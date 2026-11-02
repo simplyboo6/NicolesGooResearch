@@ -8,11 +8,11 @@ I've cloned a few repositories to this folder with the goal of creating a Skyrim
 * The belt should be craftable at a forge using a Steel Chastity Belt and Concentrated Goo
 * The key should be craftable at the forge using a Black Soul Gem and an Iron Ingot
 * The belt will be called the Goo Resistant Chastity Belt, the description will be along the lines of: A chastity belt with Goo worked into the metal, softening it and
-  making it skin tight, stopping any goo from entering under the belt, blocking blocks and piercings.
+  making it skin tight, stopping any goo from entering under the belt, blocking plugs and piercings.
 
 # Phase 2
 This is poorly defined but will involve a quest where when the player is wearing devious devices visibly NPCs will have a conversation prompt
-to point you to one of the court wizards. Accepting starts a quest "Goo Protecton". The court wizard will direct you to a secluded researcher
+to point you to one of the court wizards. Accepting starts a quest "Goo Protection". The court wizard will direct you to a secluded researcher
 near a draugr ruin living in a small hut. On her desk you find a journal where she expresses her frustrations about the goo in draugr ruins
 and works towards finding a solution. She's not there and is currently out gathering materials and she says she'll be back later.
 
