@@ -65,13 +65,13 @@ Current status: **nothing implemented yet**. Next session starts at Phase 0.
 - C++ plugins are Windows-only builds (CI: DDNG `windows-2022`, UD `windows-latest`; UDNative has no CI). The bundled Papyrus compiler itself is managed .NET (CLR v2.0.50727, PE-probed 2026-11-02) → Mono/Wine-runnable locally; only native PEs (`papyrus.exe`, `PapyrusAssembler.exe`, possibly `AFKPexAnon.exe` — unverified for CLR) would need Wine. Mutagen is native Linux.
 - `DeviousCurses_0.9.0.1.7z` (this folder) is **Devious Curses**, not Devious Devices NG — different mod; DDNG material is in the sibling repo.
 - **Quest-device mechanics (verified in sources):** `zadLibs.psc:5-14` + `:79` — `zad_QuestItem`-tagged devices: DD's removal API refuses to remove (`:408`; tighten/untighten ditto `:543`,`:560`); removal only via RemoveQuestDevice + token; `RemoveQuestDevice()` (`zadLibs.psc:500-521`) requires a per-mod `RemovalToken` keyword on the device that is not in `zadStandardKeywords` (`:510`); mods using the tag are strongly encouraged to register for the `DDI_Quest_SigTerm` cleanup event (`:14`); UD honors the same tags via `UD_CustomDevice_RenderScript.psc:1456-1462` + its own `UD_QuestKeywords` list.
-- Tools on a fresh Debian box: `7zip` (was missing, now installed), .NET SDK + Wine (to install), MO2/Proton for the game (user side).
+- Tools on a fresh Debian box: 7-Zip (binary `7zz`; was missing, now installed), `mono-runtime` + .NET SDK (to install; `wine` only if Mono fails), MO2/Proton for the game and GUI tools (user side).
 
 ## Moving to a different PC (reproduction checklist)
 
 1. Clone the four sibling repos above from `https://github.com/IHateMyKite/<name>.git` into the same parent folder as this one, same relative names.
 2. Copy this entire folder as-is (it self-contains `spec.md`, this plan, the Devious Curses 7z, and `AGENTS.md`).
-   The workspace-level `AGENTS.md` snapshot is already inside this repo as `WORKSPACE.md`; place a copy of it at the new parent folder (beside the cloned sibling repos) so sessions starting there see it.
+   The workspace-level `AGENTS.md` snapshot is already inside this repo as `WORKSPACE.md`; place a copy of it at the new parent folder **as `AGENTS.md`** (beside the cloned sibling repos) so sessions starting there load it.
 3. Install: 7-Zip (binary `7zz`), Mono (`mono-runtime`) for the local Papyrus loop, .NET SDK for Mutagen; `wine` only if Mono fails; your MO2 (Proton) game install with the prerequisite mods from `../UnforgivingDevices/README.md`'s "Required/optional mods" table (that table is UD's own — `spec.md` lists none — and predates DDNG's current `0_4_3` release; verify versions).
 4. Start a session **inside this folder** — `AGENTS.md` hands it the full state. Run Phase 0 first.
 5. Record progress by ticking the checkboxes here and moving per-phase learnings into the "Verified context" list; keep those lists current so the next machine picks up cleanly.

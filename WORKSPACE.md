@@ -1,8 +1,6 @@
 # AGENTS.md
 
-> Snapshot of the workspace-level AGENTS.md (the parent workspace is not a git repo, so this copy lives in-repo). When this project moves to another PC, place a copy of this file next to the cloned sibling repos' parent folder so sessions starting there resolve it; keep it in sync with the live workspace.
-
-# AGENTS.md
+> Snapshot of the workspace-level AGENTS.md (the parent workspace is not a git repo, so this copy lives in-repo). When this project moves to another PC, place a copy of this file in the new parent folder **as `AGENTS.md`** (the folder that holds the cloned sibling repos) so sessions starting there load it; keep it in sync with the live workspace.
 
 Multi-repo workspace for Skyrim mod development. The root itself is **not** a git repo — it contains four independent repositories (`IHateMyKite/*` on GitHub). Scope `git` commands per repo (`git -C <repo> ...`); branch is `main` in all of them.
 
