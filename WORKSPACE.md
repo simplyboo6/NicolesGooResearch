@@ -2,6 +2,8 @@
 
 > Snapshot of the workspace-level AGENTS.md (the parent workspace is not a git repo, so this copy lives in-repo). When this project moves to another PC, place a copy of this file next to the cloned sibling repos' parent folder so sessions starting there resolve it; keep it in sync with the live workspace.
 
+# AGENTS.md
+
 Multi-repo workspace for Skyrim mod development. The root itself is **not** a git repo — it contains four independent repositories (`IHateMyKite/*` on GitHub). Scope `git` commands per repo (`git -C <repo> ...`); branch is `main` in all of them.
 
 ## Repositories
@@ -16,12 +18,12 @@ Multi-repo workspace for Skyrim mod development. The root itself is **not** a gi
 
 Relationship: `UnforgivingDevices` (Papyrus) depends on the `UDNative` DLL which lives in `UnforgivingDevicesNative`, and on the Devious Devices framework that `DeviousDevicesNG` provides.
 
-## Builds are Windows-only — there is no runnable build/test gate on Linux
+## Toolchain is Windows-native — but local compiles are usually reachable from Linux
 
-- Both C++ plugins: CommonLibSSE-based, C++23, vcpkg manifests, MSVC + Ninja (DeviousDevicesNG also offers clang-cl presets). All presets assume Windows (VCPKG_ROOT set; x64-windows-skse triplet for DeviousDevicesNG, x64-windows-static-md for UnforgivingDevicesNative). Both pull CommonLibSSE via the additional vcpkg registry naitro2010/skyrim-vcpkg-ports (same baseline 2630ab53 in both vcpkg-configuration.json files).
-- CI gates exist for DeviousDevicesNG (C++ and Papyrus jobs, both on windows-2022) and UnforgivingDevices Papyrus (windows-latest). UnforgivingDevicesNative has NO CI at all — the shipped DLL is the one committed under SKSE/plugins/.
-- Papyrus compiles are likewise Windows bat-file driven and CI-run; there is no local compiler available here.
-- Therefore: verification on this machine means confirming changes against how CI invokes things (paths, include lists, CMake source lists) — not running builds.
+- Native-only pieces: the C++ SKSE plugins (MSVC/clang-cl, CI on GitHub Actions Windows: UnforgivingDevices windows-latest, DeviousDevicesNG windows-2022; UnforgivingDevicesNative has no CI) — never locally compiled from Linux. Native PE binaries (`papyrus.exe`, `PapyrusAssembler.exe`) also need Wine.
+- The Papyrus COMPILER bundled in `IHateMyKite/PAPYRUS` is managed .NET (`PapyrusCompiler.exe`, `PCompiler.dll`, `Antlr3.Runtime.dll` all carry CLR headers, v2.0.50727 — verified by PE probe), so it should run under Mono on this box (`mono PapyrusCompiler.exe`), Wine+dotnet as fallback. Confirm with a live-run before relying on it.
+- Mutagen (C#/.NET) is native on Linux — no Windows needed.
+- Therefore: verification here = local compile via Mono/Wine where possible, CI as the authoritative gate; Proton is available on the user's game setup for GUI tools (xEdit/CK) and manual play-testing.
 
 ## C++ plugin gotchas
 
