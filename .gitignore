@@ -7,9 +7,20 @@ obj/
 # Compiled Papyrus (CI/source-of-truth compiles these)
 *.pex
 
+# Local PAPYRUS compiler clone (see PLAN.md Phase 0)
+PAPYRUS/
+
+# Editor swap files
+*.swp
+*.swo
+.*.swp
+
 # Extracted archives (keep repo light; re-extract from the 7z on a new machine)
 DeviousCurses_*/
 *_extracted/
+# Top-level folders inside the Devious Curses 7z, in case it is extracted in place
+Base/
+UD/
 
 # The redistributable archive itself: 35 MB, kept in the folder but out of git history
 DeviousCurses_0.9.0.1.7z

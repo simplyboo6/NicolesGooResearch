@@ -4,6 +4,7 @@ I've cloned a few repositories to this folder with the goal of creating a Skyrim
 * Adds a new chastity belt to the game
 * This belt it completely inescapable through struggling and can only be unlocked with a special unique key called the Soul Key
 * It should block abadon goo from traps or potions spawning in plugs or genital piercings
+* It should also block Purified Goo, which spawns non-abadon devices, from spawning devices onto the wearer while the belt is on
 * The belt should be craftable at a forge using a Steel Chastity Belt and Concentrated Goo
 * The key should be craftable at the forge using a Black Soul Gem and an Iron Ingot
 * The belt will be called the Goo Resistant Chastity Belt, the description will be along the lines of: A chastity belt with Goo worked into the metal, softening it and

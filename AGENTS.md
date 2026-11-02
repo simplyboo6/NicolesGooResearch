@@ -1,6 +1,6 @@
 # AGENTS.md — Goo Resistant Chastity Belt
 
-Independent Skyrim SE/AE mod (this folder = its future repo) delivering the three phases of `spec.md`: the Goo Resistant Chastity Belt, the "Goo Protection" quest, and the belt-evolution/Soul Key arc. Built on Devious Devices NG + Unforgiving Devices, with Devious Curses involved from Phase 3.
+Independent Skyrim SE/AE mod (this folder = its future repo) delivering the three phases of `spec.md`: the Goo Resistant Chastity Belt, the "Goo Protection" quest, and the belt-evolution/Soul Key arc (three spec phases, plus a Phase 4 packaging step per PLAN.md). Built on Devious Devices NG + Unforgiving Devices, with Devious Curses upon Phase 3 (the spec calls it "Devious Curses NG"; the 7z in this folder is Devious Curses 0.9.0.1's UD-integration build — same mod).
 
 ## Read first
 
@@ -10,9 +10,9 @@ Independent Skyrim SE/AE mod (this folder = its future repo) delivering the thre
 
 ## Environment
 
-- Host: **Debian 13, no Windows toolchain here.** No local Papyrus compiler yet — CI (push to `main` of each repo → GitHub Actions on Windows) is the current compile gate; a Phase 0 spike should establish a local Wine-based compile loop via the `PAPYRUS` repo's bundled compiler (`../UnforgivingDevices` build files clone it from `IHateMyKite/PAPYRUS`).
+- Host: **Debian 12 (bookworm), no Windows toolchain here.** No local Papyrus compiler yet — CI (UD and DDNG build on push to `main` in GitHub Actions on Windows — UD `windows-latest`, DDNG `windows-2022`; UnforgivingDevicesNative has NO CI) is the current compile gate; a Phase 0 spike should establish a local Wine-based compile loop via the `PAPYRUS` repo's bundled compiler (`../UnforgivingDevices` build files clone it from `IHateMyKite/PAPYRUS`).
 - Record editing via **Mutagen** (C#/.NET, runs natively on Linux; per plan decision). Verify its Skyrim flavour/version support before relying on it (Phase 0).
-- `7zip` installed (needed to open `DeviousCurses_0.9.0.1.7z` in this folder).
+- 7-Zip installed (binary `7zz` on Debian; needed for `DeviousCurses_0.9.0.1.7z` in this folder).
 - The user runs the game themselves via MO2 (Proton) — play-testing is a user task; generate play-test checklists for that. Reading `Papyrus.log` from the Proton prefix is fair game for smoke-testing.
 
 ## Hard rules
