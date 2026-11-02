@@ -1,0 +1,46 @@
+name: Build MO2 package
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.403
+
+      - name: Install Papyrus runtime dependencies
+        run: |
+          sudo dpkg --add-architecture i386
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            mono-runtime wine wine32:i386 p7zip-full unzip
+
+      - name: Fetch pinned external sources
+        env:
+          DEPS_DIR: ${{ runner.temp }}/goobelt-deps
+        run: tools/bootstrap-deps.sh --pin
+
+      - name: Build package
+        env:
+          DEPS_DIR: ${{ runner.temp }}/goobelt-deps
+          VERSION: 0.0.0-ci.${{ github.run_number }}
+        run: tools/build-package.sh "$VERSION"
+
+      - name: Upload MO2 package
+        uses: actions/upload-artifact@v4
+        with:
+          name: GooBelt-Phase1-Test-${{ github.run_number }}
+          path: build/GooBelt-Phase1-Test-*.zip
+          if-no-files-found: error

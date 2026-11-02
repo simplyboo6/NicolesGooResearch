@@ -1,0 +1,132 @@
+#!/bin/bash
+# Build a complete MO2-ready GooBelt archive from the generated ESP, compiled PEX,
+# packaging templates and loose textures.
+#
+# Usage: tools/build-package.sh <version>
+#   e.g. tools/build-package.sh 0.1.17
+#
+# Optional environment:
+#   OUTPUT=...          Output zip path (default: build/GooBelt-Phase1-Test-<version>.zip)
+#   SKIP_COMPILE=1      Reuse existing Scripts/*.pex instead of running the compiler
+#   TEXTURE_SOURCE=...  Texture root (default: assets/textures)
+#   DOTNET=...          dotnet executable (default: dotnet, then DEPS_DIR/dotnet, repo parent, ~/.dotnet)
+set -euo pipefail
+
+SCRIPT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)
+ROOT=$(cd "$SCRIPT_DIR/.." && pwd -P)
+
+VERSION=${1:-}
+if [[ -z "$VERSION" ]]; then
+    echo "usage: $0 <version>" >&2
+    exit 2
+fi
+if [[ ! "$VERSION" =~ ^[0-9A-Za-z._-]+$ ]]; then
+    echo "error: version may contain only letters, digits, dot, underscore and hyphen" >&2
+    exit 2
+fi
+
+OUTPUT=$(realpath -m -- "${OUTPUT:-"$ROOT/build/GooBelt-Phase1-Test-$VERSION.zip"}")
+TEXTURE_SOURCE=${TEXTURE_SOURCE:-"$ROOT/assets/textures"}
+TEMPLATE_DIR="$ROOT/packaging"
+DOTNET=${DOTNET:-dotnet}
+SEVEN_ZIP=${SEVEN_ZIP:-7z}
+if ! command -v "$SEVEN_ZIP" >/dev/null 2>&1 && [[ "$SEVEN_ZIP" == "7z" ]] && command -v 7zz >/dev/null 2>&1; then
+    SEVEN_ZIP=7zz
+fi
+
+# CI and isolated local builds put the pinned sibling checkouts in DEPS_DIR.
+# bootstrap defaults to a cache beside the repo; use it automatically.
+if [[ -z "${DEPS_DIR:-}" && -d "$ROOT/../.goobelt-deps/PAPYRUS" ]]; then
+    DEPS_DIR="$ROOT/../.goobelt-deps"
+fi
+if [[ -n "${DEPS_DIR:-}" ]]; then
+    export PAPYRUS_DIR=${PAPYRUS_DIR:-"$DEPS_DIR/PAPYRUS"}
+    export UD_SRC_DIR=${UD_SRC_DIR:-"$DEPS_DIR/UnforgivingDevices/Scripts/Source"}
+    export GOOBELT_DD_SOURCE=${GOOBELT_DD_SOURCE:-"$DEPS_DIR/DeviousDevicesNG/Devious Devices - Expansion.esm"}
+fi
+mkdir -p "$ROOT/build"
+STAGE=$(mktemp -d "$ROOT/build/package.XXXXXX")
+TMP_ZIP="${OUTPUT}.tmp.$$"
+trap 'rm -rf "$STAGE"; rm -f "$TMP_ZIP"' EXIT
+
+fail() {
+    echo "error: $*" >&2
+    exit 1
+}
+
+command -v "$SEVEN_ZIP" >/dev/null 2>&1 || fail "$SEVEN_ZIP not found (install 7-Zip)"
+command -v unzip >/dev/null 2>&1 || fail "unzip not found"
+command -v sha256sum >/dev/null 2>&1 || fail "sha256sum not found"
+
+if ! command -v "$DOTNET" >/dev/null 2>&1; then
+    if [[ -n "${DEPS_DIR:-}" && -x "$DEPS_DIR/dotnet/dotnet" ]]; then
+        DOTNET="$DEPS_DIR/dotnet/dotnet"
+    elif [[ -x "$ROOT/../dotnet/dotnet" ]]; then
+        DOTNET="$ROOT/../dotnet/dotnet"
+    elif [[ -x "$HOME/.dotnet/dotnet" ]]; then
+        DOTNET="$HOME/.dotnet/dotnet"
+    else
+        fail "dotnet not found (install the .NET SDK, run tools/bootstrap-deps.sh --install-dotnet, or set DOTNET)"
+    fi
+fi
+
+for file in "$TEMPLATE_DIR/README.txt" "$TEMPLATE_DIR/TESTPLAN.txt"; do
+    [[ -f "$file" ]] || fail "missing packaging template: $file"
+done
+for file in belt_latex_d.dds belt_latex_n.dds; do
+    [[ -f "$TEXTURE_SOURCE/goobelt/latex_2/$file" ]] || fail "missing texture: $TEXTURE_SOURCE/goobelt/latex_2/$file"
+done
+
+cd "$ROOT"
+
+echo "Generating ESP..."
+"$DOTNET" restore "$ROOT/tools/GooBelt.Records/GooBelt.Records.csproj" --locked-mode
+"$DOTNET" run --project "$ROOT/tools/GooBelt.Records" --no-restore
+[[ -f "$ROOT/build/GooBelt.esp" ]] || fail "generator did not write build/GooBelt.esp"
+
+if [[ "${SKIP_COMPILE:-0}" != "1" ]]; then
+    echo "Compiling Papyrus..."
+    "$ROOT/tools/compile-papyrus.sh"
+else
+    echo "Skipping Papyrus compile (SKIP_COMPILE=1)"
+fi
+for file in GooBelt_BeltRenderScript.pex GooBelt_InitScript.pex GooBelt_EquipScript.pex; do
+    [[ -f "$ROOT/Scripts/$file" ]] || fail "missing compiled script: Scripts/$file"
+done
+
+mkdir -p "$STAGE/GooBelt/Scripts" "$STAGE/GooBelt/textures/goobelt/latex_2"
+cp "$ROOT/build/GooBelt.esp" "$STAGE/GooBelt/GooBelt.esp"
+for file in GooBelt_BeltRenderScript.pex GooBelt_InitScript.pex GooBelt_EquipScript.pex; do
+    cp "$ROOT/Scripts/$file" "$STAGE/GooBelt/Scripts/"
+done
+for file in belt_latex_d.dds belt_latex_n.dds; do
+    cp "$TEXTURE_SOURCE/goobelt/latex_2/$file" "$STAGE/GooBelt/textures/goobelt/latex_2/"
+done
+sed "s/@VERSION@/$VERSION/g" "$TEMPLATE_DIR/README.txt" > "$STAGE/GooBelt/README.txt"
+sed "s/@VERSION@/$VERSION/g" "$TEMPLATE_DIR/TESTPLAN.txt" > "$STAGE/GooBelt/TESTPLAN.txt"
+
+mkdir -p "$(dirname "$OUTPUT")"
+rm -f "$TMP_ZIP"
+(cd "$STAGE/GooBelt" && "$SEVEN_ZIP" a -tzip "$TMP_ZIP" . >/dev/null)
+
+expected_esp=$(sha256sum "$STAGE/GooBelt/GooBelt.esp" | awk '{print $1}')
+actual_esp=$(unzip -p "$TMP_ZIP" GooBelt.esp | sha256sum | awk '{print $1}')
+[[ "$expected_esp" == "$actual_esp" ]] || fail "archive ESP hash does not match generated ESP"
+
+for entry in \
+    "GooBelt.esp" \
+    "README.txt" \
+    "TESTPLAN.txt" \
+    "Scripts/GooBelt_BeltRenderScript.pex" \
+    "Scripts/GooBelt_InitScript.pex" \
+    "Scripts/GooBelt_EquipScript.pex" \
+    "textures/goobelt/latex_2/belt_latex_d.dds" \
+    "textures/goobelt/latex_2/belt_latex_n.dds"; do
+    unzip -Z1 "$TMP_ZIP" | grep -Fxq "$entry" || fail "archive is missing $entry"
+done
+
+mv "$TMP_ZIP" "$OUTPUT"
+trap - EXIT
+rm -rf "$STAGE"
+echo "Built $OUTPUT"
+sha256sum "$OUTPUT"

@@ -1,0 +1,187 @@
+# Custom belt texture — research and handoff
+
+Date: 2026-11-02. Scope: replace DD's Lustrous Black padded-belt texture with a custom
+smooth black latex texture.
+
+## Assumption
+
+The belt is **female-only by design** (user decision 2026-11-02). The current rendered
+model uses DD Expansion's `zadx_chastitybelt_Padded_ls_BlackAA` (`058633`), which has
+only a female worn model. Male wearers will not render the belt. Do not change this
+without an explicit request; the alternative is DD's unisex ebonite belt (`A20020`) or
+a custom ArmorAddon with both genders.
+
+## Current asset facts (verified)
+
+- Rendered model: `Meshes/Devious/Devices/beltPadded_1.nif` (same padded mesh as the
+  steel belt).
+- ArmorAddon: `zadx_chastitybelt_Padded_ls_BlackAA` — `058633:Devious Devices -
+  Expansion.esm`.
+- Alternate texture names/indexes: `beltPadded:1` (index 1) and `beltPadded:2`
+  (index 0), both pointing at TextureSet `000D62:Devious Devices - Expansion.esm`
+  (`zadx_chastitybelt_ls_blackTS`).
+- TextureSet `000D62` raw paths (relative to `Data\Textures`; **no** `textures\` prefix):
+  - Diffuse `devious\devices\Naaitsab\lustrous\beltPadded_ls_black_d.dds`
+  - Normal `devious\devices\Naaitsab\lustrous\beltPadded_ls_n.dds`
+  - Environment mask/subsurface `devious\devices\Naaitsab\lustrous\beltPadded_ls_em.dds` (TX02)
+  - Environment `devious\cubemaps\zad_chitin_e.dds` (TX05)
+- Base DD files: 1024×1024, 11 mips; diffuse/emissive DXT1, normal DXT5.
+  The installed "Devious Devices upscaled" replaces the diffuse with 2048×2048 DXT5.
+- Normal map is tangent-space **DirectX** (green/Y inverted; flat = 128,128,255),
+  DXT5; its alpha is the gloss/specular mask.
+- The NIF default texture paths *do* include `textures\` (`textures\devious\devices\beltPadded_d.dds`);
+  that is normal for NIF `BSShaderTextureSet` paths. TextureSet paths do **not**.
+
+## What a custom texture needs
+
+Target 2048×2048 (matches the upscaled setup):
+
+| Map | Format | Colour space | Mipmaps | Notes |
+| --- | --- | --- | --- | --- |
+| Diffuse/albedo | BC1 if opaque, BC3/BC7 for quality | sRGB | 12 | no baked lighting |
+| Normal + gloss | BC3/DXT5 (safe) or BC7 | linear | 12 | DirectX Y-; alpha = gloss/spec |
+| Environment | reuse `zad_chitin_e.dds` | linear/sRGB | as supplied | cubemap; drives the shine |
+| Environment mask (optional) | BC1/BC4 | linear | 12 | only if using `_em` |
+
+Latex look: near-black diffuse, smooth normal with seams/creases only, high gloss in
+the normal alpha, and the chitin cubemap for reflections. Do not bake highlights into
+the diffuse.
+
+## Application path (does not edit DD)
+
+1. Put custom files under `textures/goobelt/latex_2/` in this mod.
+2. Generate a `TextureSet` `GooBelt_LatexBlackTS` with `Diffuse`
+   (`goobelt\latex_2\belt_latex_d.dds`), `NormalOrGloss`
+   (`goobelt\latex_2\belt_latex_n.dds`) and `Environment`
+   (`devious\cubemaps\zad_chitin_e.dds`). Paths are relative to `Data\Textures`;
+   never prefix them with `textures\`, never use forward slashes, and match the
+   on-disk case (Linux/Proton is case-sensitive).
+3. Generate an `ArmorAddon` `GooBelt_LatexBlackAA` copied from `058633` (female model,
+   `beltPadded_1.nif`). The source has **empty `SkinTexture`** and puts the texture set
+   in the **WorldModel.Female.Model.AlternateTextures** entries `beltPadded:1` (index 1)
+   and `beltPadded:2` (index 0). Copy those entries and point both at the new
+   TextureSet; keep the male model empty. Setting only `SkinTexture` will not work.
+4. Point the rendered belt's `Armature` at the new ArmorAddon.
+5. Never replace DD's `000D62` TextureSet or the DD texture path in the final mod; that
+   retextures every DD Lustrous Black item. Use it only as a diagnostic.
+
+A Mutagen spike has already written and re-read a TextureSet plus an ArmorAddon with
+custom alternate textures successfully; the generator can create these records when
+the custom art is ready.
+
+## Root cause and final non-global build (0.1.14/0.1.17)
+
+**Root cause found in the records (2026-11-02):** our custom `000D62` override used
+`textures/goobelt/...` and `Textures/devious/...`. A TextureSet path is already relative
+to `Data\Textures`, so the game looked for `Data\Textures\textures\...` (and, on
+Linux, wrong case). DD's own `000D62`, Nye's Latex Pack 2's TextureSets and the files on
+disk all use paths relative to `Textures` (DD: `devious\devices\...`; Nye:
+`NyesLatexPack2\...` with the file at `textures/NyesLatexPack/...`). This also explains
+why the reference-path diagnostic made **both** DD's and our belt purple: our "reference"
+paths still had the prefix/case error. 0.1.14 sets:
+`goobelt\latex_2\belt_latex_{d,n}.dds`, `devious\devices\Naaitsab\lustrous\beltPadded_ls_em.dds`
+and `devious\cubemaps\zad_chitin_e.dds`.
+
+The generated Gemini art (research artifact, not committed)
+was processed as follows:
+
+- Diffuse brightened ×3.6: mean 4.35/255 versus the reference 4.43/255 (still near-black).
+- `assets/textures/goobelt/latex_2/belt_latex_d.dds`: 2048×2048 DXT5, 12 mips.
+  (0.1.10 re-exported the diffuse as DXT5; the final file is the DXT5 work copy.)
+- Normal RGB + gloss alpha: 2048×2048 DXT5, 12 mips, in
+  `assets/textures/goobelt/latex_2/belt_latex_n.dds`. The generated gloss is a
+  binary UV mask (material islands = white), so the result is **uniform high gloss**
+  on the belt, not a varying roughness map.
+- **0.1.14 global diagnostic succeeded in-game:** both DD's and GooBelt rendered black,
+  proving the path fix and the custom DDS (it deliberately used the global `000D62`
+  override). Package `build/GooBelt-Phase1-Test-0.1.14.zip` (SHA-256 `356b7657...`).
+- **0.1.15/0.1.16 were invisible:** 0.1.15 copied the source ARMA field-by-field and did not render; 0.1.16 incorrectly changed the ARMA model path to `Meshes/Devious/Devices/beltPadded_1.nif`. ArmorAddon model paths are relative to `Data\Meshes`, and the source raw path is `Devious\Devices\beltPadded_1.nif` (no `Meshes\`). 0.1.17 deep-copies DD `058633` and remaps only the alternate textures; the ARMA should now render.
+- **0.1.17 is the final non-global build:** custom `GooBelt_LatexBlackTS` (00080C) and
+  female-only `GooBelt_LatexBlackAA` (00080D) deep-copied from DD `058633`, preserving the
+  source `Model.Data` (12 bytes) and `WorldModel.Female.Model.AlternateTextures`
+  (`beltPadded:1` index 1, `beltPadded:2` index 0). No `000D62` override; DD's belt keeps
+  DD's texture. `GenderedItem<Model>` constructor order is **male, female**. FormIDs
+  000803-00080B are unchanged from 0.1.14 (TS/ARMA added after existing records), so the
+  existing save should still resolve the belt forms.
+- Rebuild: `tools/build-package.sh 0.1.17` (last archive SHA-256 `60ad33fc...`); verifier
+  `PASS: 231 checks`; ESP `2c2e3bf...`. Older 0.1.4-0.1.13 packages are historical.
+- Packaging: `tools/build-package.sh` generates the ESP, compiles scripts, stages templates/assets, zips, and verifies the archive ESP hash. The 0.1.13 archive once shipped the old 0.1.12 ESP; the script prevents that.
+
+
+## Tooling on this machine
+
+- **GIMP 3.0.4** with the built-in `file-dds` plugin: paint/edit, BC1/BC2/BC3/BC4/BC5
+  save (BC7 decode only), mipmaps. Best for UV work and DXT5 normal-map touch-up.
+  For BC7 export use `gimp-dds-tools` (texconv-backed) or texconv directly.
+- **ImageMagick 7.1.1** (`convert`): tested writing valid mipmapped DXT1/DXT5 DDS
+  (`-define dds:compression=dxt1|dxt5 -define dds:mipmaps=12`). Good for batch/procedural
+  work, less control over normal-map colour-space flags.
+- **texconv** (Microsoft DirectXTex) under Wine: recommended if BC7 and explicit
+  `-srgbi`/`-srgbo` / `-m 12` control are needed. Not installed yet; download the
+  Windows release and run with the existing Wine prefix.
+- Not installed: Pillow, `nvcompress`, `compressonatorcli`, `toktx`.
+
+## Reference pack for an image model
+
+Generated under `build/texture-research/reference/` during research (not committed; derived from the
+installed DD textures, do not commit). A neutral-named pack is zipped as
+`build/texture-research/latex-material-reference.zip`:
+
+- `reference/uv_reference.png` — brightened ×8 to reveal UV islands/seams; use this as
+  the structural reference.
+- `reference/dark_reference.png` — true near-black diffuse.
+- `reference/normal_reference.png` — existing normal/gloss reference.
+- `reference/env_reference.png` — environment mask reference.
+- `TEXTURE-PROMPT.txt` — neutral prompt (no mod-specific or explicit context).
+
+The prompt is deliberately neutral so general image models will accept it. It asks for
+a black latex material atlas for a fantasy clothing/armor gear item, not the specific
+garment. If the model accepts only one image, use `uv_reference.png`.
+
+Prompt for the image model:
+
+> Create a 2048×2048 game-ready material texture atlas for a black latex/rubber panel
+> used on a fantasy clothing/armor gear item.
+>
+> Use the attached reference only as a UV/layout and seam guide: preserve the existing
+> UV island placement, panel seams, strap/plate proportions and openings exactly. Do
+> not add, remove, move or reshape straps or hardware.
+>
+> Style: smooth, deep black latex with a soft satin sheen; near-black base (#050506),
+> subtle micro-grain, smooth broad highlight gradients, crisp panel seams, very light
+> edge wear. No dirt, scratches, leather grain, metal, text or logos. Do not bake
+> lighting, shadows or reflections into the diffuse.
+>
+> Output a flat albedo/diffuse texture, 2048×2048 sRGB PNG. If possible, also produce a
+> matching tangent-space normal map (DirectX, Y-negative/green inverted, flat neutral
+> 128,128,255, no baked lighting) and a grayscale gloss map (white = glossy latex,
+> black = matte seams).
+>
+> Negative prompt: text, logos, watermarks, baked lighting, shadows, reflections,
+> metallic, leather grain, dirt, scratches, extra straps, changed UV layout, blurry,
+> low resolution, cropped.
+>
+> Delivery: return one ZIP named exactly `latex-material-textures.zip` containing
+> `latex_material_d.png`, `latex_material_n.png` (or a height/bump fallback),
+> `latex_material_g.png` and a short `README.txt`. The ZIP is the deliverable; do not
+> return only inline images. If your interface cannot zip, create the folder and
+> compress it to that ZIP before replying; if that is impossible, say which step
+> failed and provide the PNGs as a fallback.
+
+If the model cannot produce a correct normal map, give us a height/bump or grayscale
+gloss image instead; the normal map can be generated from it with GIMP/texconv.
+
+## Sources consulted
+
+- Beyond Skyrim Arcane University, DDS data format / BC1/BC3/BC7 and mipmaps:
+  https://wiki.beyondskyrim.org/wiki/Arcane_University:DDS_Data_Format
+- Beyond Skyrim Arcane University, baking / DirectX Y-, MikkTSpace:
+  https://wiki.beyondskyrim.org/wiki/Arcane_University:Baking
+- Creation Kit wiki, Model Data / alternate textures:
+  https://skyrimck.uesp.net/wiki/Model_Data
+- Creation Kit wiki, Texture Sets workshop:
+  https://tesalliance.org/forums/index.php?/topic/6866-guest-workshop-texture-sets/
+- True PBR texture slots / sRGB vs linear:
+  https://modding.wiki/en/skyrim/developers/community-shaders/true-pbr-home
+- GIMP DDS tools:
+  https://github.com/MK-HATERS/gimp-dds-tools

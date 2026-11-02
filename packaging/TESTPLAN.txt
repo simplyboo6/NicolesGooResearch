@@ -1,0 +1,113 @@
+Goo Resistant Chastity Belt — Phase 1 test plan
+================================================
+
+Use a save made BEFORE the belt was first equipped. 0.1.4+ adds a custom TextureSet/ArmorAddon; use a save made before the first belt equip. This build uses a non-global texture: a custom `GooBelt_LatexBlackTS` and female-only `GooBelt_LatexBlackAA` (copied from DD 058633, preserving the `beltPadded:1`/`beltPadded:2` alternate-texture entries) are attached only to the GooBelt. It does NOT override DD 000D62, so DD's Lustrous Black belt keeps its own texture. FormIDs 000803-00080B are unchanged from 0.1.14; the new TS/ARMA are 00080C/00080D. Papyrus logging is
+already enabled by the MO2 profile (`profiles/Default/skyrimcustom.ini`);
+the current log is:
+  .../compatdata/489830/pfx/drive_c/users/steamuser/Documents/My Games/Skyrim Special Edition/Logs/Script/Papyrus.0.log
+
+Setup
+-----
+1. Install GooBelt-Phase1-Test-@VERSION@.zip in MO2.
+2. Load order:
+     Skyrim.esm
+     SexLab.esm
+     Devious Devices - Assets.esm
+     Devious Devices - Integration.esm
+     Devious Devices - Expansion.esm
+     UnforgivingDevices.esp
+     GooBelt.esp        <-- last
+3. Launch, load the save, wait 10 seconds (the init quest registers the token).
+4. Console helpers (use the ID that `help` returns):
+     help "Goo Resistant Chastity Belt"
+     help "Soul Key"
+     help "Steel Chastity Belt"
+     help "Concentrated Black Goo"
+     help "Abadon Appetizer"
+     help "Purified goo"
+
+Tests
+-----
+
+T1 — Load and init
+  Do: load the save; check Papyrus.0.log.
+  Expect: no "missing master" / "script not found" errors; GooBelt_InitQuest runs.
+
+T2 — Crafting
+  Do: at a forge, craft the belt (1 Steel Chastity Belt (Padded) + 1 Concentrated
+      Black Goo) and the key (1 Black Soul Gem + 1 Iron Ingot).
+  Expect: both recipes visible; correct items consumed; correct items created.
+
+T3 — Equip and render / non-global texture check
+  Do: equip the belt. Also equip DD's own Lustrous Black chastity belt for comparison.
+  Expect: GooBelt renders in the custom smooth black latex texture; DD's belt keeps its normal DD black texture. If GooBelt is purple, the custom TS/ARMA is wrong; if DD's belt changes to the custom texture, the global override was not removed. The belt must render on the pelvis; the naked
+      body, hands, feet and head remain visible (the belt must NOT occupy body slot 32);
+      UD device menu opens; no missing-script or "RegisterForModEvent" log lines.
+
+T4 — Inescapability and health display
+  Do: try struggle, cut, and lockpick; let the device sit; take a few hits.
+  Expect: no struggle/cut/lockpick option (or it does nothing); durability/condition
+      do not drop; the UI shows Perfect/Excellent health, not Abysmal; the belt cannot
+      be removed from the inventory.
+
+T5 — Soul Key removal
+  Do: add the Soul Key, use the key unlock in the UD device menu.
+  Expect: belt removes; key remains in inventory (current implementation is reusable).
+      The log should show `GooBelt: authorized unlock (keyCount=...)` and a
+      `GooBelt: registered removal token with UD` or `injected removal token on demand`.
+      If the UI shows layered menus, note whether the belt is also worn by a follower:
+      0.1.2+ suppresses the duplicate player menu for non-player wearers. Use the player's
+      UD device menu rather than trying to remove the belt from the inventory.
+
+T5b — Inventory unequip UI (double-menu check)
+  Do: with the belt equipped by the player, click/unequip it from the inventory.
+  Expect: one UD device menu, not two. If a follower also wears the same belt, the
+      log should show `GooBelt: suppressed player menu for non-player wearer ...`
+      for the follower event. Use the player's menu to unlock; do not expect the
+      follower's copy to be manageable from it.
+
+T6 — Keyless removal
+  Do: re-equip the belt; with no Soul Key, try the UD device menu and MCM unlock.
+  Expect: removal is refused; belt stays on.
+
+T7 — Save/reload
+  Do: save, reload, wait 10 seconds.
+  Expect: belt is still locked; Soul Key still removes it; no duplicate/goo errors.
+
+T8 — Existing devices first (important)
+  Do: remove the belt. Equip a vaginal plug, an anal plug, and a vaginal piercing
+      first. Then equip the belt.
+  Expect: existing plug(s)/piercing stay equipped; belt equips over them.
+  Then try to equip another plug/piercing.
+  Expect: new ones are blocked. Nipple piercings can still be equipped.
+
+T9 — New devices with belt already on
+  Do: with the belt on, try a vaginal plug, an anal plug, and a vaginal piercing.
+  Expect: all blocked. Try a nipple piercing.
+  Expect: allowed (by design).
+
+T10 — Abadon goo (control, then belt)
+  Do: WITHOUT the belt, drink "Abadon Appetizer"; note which devices spawn. Reload.
+      WITH the belt, drink "Abadon Appetizer".
+  Expect with belt: no anal/vaginal plugs and no vaginal piercings. Other device
+      categories may still spawn. Nipple piercings may still spawn.
+
+T11 — Purified Goo (control, then belt)
+  Do: WITHOUT the belt, drink "Purified goo"; note which devices spawn. Reload.
+      WITH the belt, drink "Purified goo".
+  Expect with belt: no anal/vaginal plugs and no vaginal piercings. Other devices
+      may still spawn. Nipple piercings may still spawn.
+
+T12 — Debug cleanup and logs
+  Do: with the belt on, run UD MCM debug "Remove All Devices".
+  Expect: belt is removed; game does not hang.
+  Do: re-equip, run DD MCM Debug "Remove All Devices"/terminate.
+  Expect: belt is removed; game does not hang. (The local DDI_Quest_SigTerm handler
+      was removed; DD's debug token scan / UD's registered token handles cleanup.)
+  Check Papyrus.0.log for GooBelt errors.
+
+Report
+------
+For each failure: test number, exact console/MCM step, what happened, and the
+matching Papyrus.0.log lines. Include the mod list/load order and whether a control
+run (no belt) produced the expected devices.

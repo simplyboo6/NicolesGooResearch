@@ -13,8 +13,8 @@ ROOT=$(cd "$SCRIPT_DIR/.." && pwd -P)
 
 SRC_DIR=${SRC_DIR:-"$ROOT/Scripts/Source"}
 OUT_DIR=${OUT_DIR:-"$ROOT/Scripts"}
-PAPYRUS_DIR=${PAPYRUS_DIR:-"$ROOT/PAPYRUS"}
-# PAPYRUS/SRC_UD is a stripped snapshot; our scripts must type-check against the
+PAPYRUS_DIR=${PAPYRUS_DIR:-"$ROOT/../PAPYRUS"}
+# $PAPYRUS_DIR/SRC_UD is a stripped snapshot; our scripts must type-check against the
 # live UD sources, so the sibling clone is required.
 UD_SRC_DIR=${UD_SRC_DIR:-"$ROOT/../UnforgivingDevices/Scripts/Source"}
 
@@ -30,9 +30,9 @@ COMPILER="$PAPYRUS_DIR/PapyrusCompiler.exe"
 ASSEMBLER="$PAPYRUS_DIR/PapyrusAssembler.exe"
 FLAGS="$PAPYRUS_DIR/Flags.flg"
 
-[[ -f "$COMPILER" ]] || fail "$COMPILER missing; clone https://github.com/IHateMyKite/PAPYRUS into the repo root as PAPYRUS"
-[[ -f "$ASSEMBLER" ]] || fail "$ASSEMBLER missing; clone https://github.com/IHateMyKite/PAPYRUS into the repo root as PAPYRUS"
-[[ -f "$FLAGS" ]] || fail "$FLAGS missing; clone https://github.com/IHateMyKite/PAPYRUS into the repo root as PAPYRUS"
+[[ -f "$COMPILER" ]] || fail "$COMPILER missing; clone https://github.com/IHateMyKite/PAPYRUS next to this repo as ../PAPYRUS"
+[[ -f "$ASSEMBLER" ]] || fail "$ASSEMBLER missing; clone https://github.com/IHateMyKite/PAPYRUS next to this repo as ../PAPYRUS"
+[[ -f "$FLAGS" ]] || fail "$FLAGS missing; clone https://github.com/IHateMyKite/PAPYRUS next to this repo as ../PAPYRUS"
 [[ -d "$SRC_DIR" ]] || fail "source directory not found: $SRC_DIR"
 [[ -d "$UD_SRC_DIR" ]] || fail "UD source directory not found: $UD_SRC_DIR; clone https://github.com/IHateMyKite/UnforgivingDevices next to this repo"
 
@@ -41,7 +41,7 @@ SOURCES=("$SRC_DIR"/*.psc)
 shopt -u nullglob
 (( ${#SOURCES[@]} > 0 )) || fail "no .psc files in $SRC_DIR"
 
-# Based on PAPYRUS/BUILD_SINGLE.bat. The live UD sources replace PAPYRUS's
+# Based on $PAPYRUS_DIR/BUILD_SINGLE.bat. The live UD sources replace PAPYRUS's
 # stripped SRC_UD snapshot; SRC_DD is PAPYRUS's DD base (not DDNG's dist source).
 INCLUDE_CANDIDATES=(
     "$SRC_DIR"
