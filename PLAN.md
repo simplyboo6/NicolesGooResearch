@@ -66,7 +66,7 @@ Current status: **nothing implemented yet**. Next session starts at Phase 0.
 
 1. Clone the four sibling repos above from `https://github.com/IHateMyKite/<name>.git` into the same parent folder as this one, same relative names.
 2. Copy this entire folder as-is (it self-contains `spec.md`, this plan, the Devious Curses 7z, and `AGENTS.md`).
-   Also copy the WORKSPACE-level `AGENTS.md` (`/home/sb6/skyrim/AGENTS.md`) to the new PC's equivalent parent folder — it is in no git repo and is the only record of the sibling repos' build/CI/release gotchas.
+   The workspace-level `AGENTS.md` snapshot is already inside this repo as `WORKSPACE.md`; place a copy of it at the new parent folder (beside the cloned sibling repos) so sessions starting there see it.
 3. Install: `7zip`, .NET SDK, `wine` (+ winecfg X), your MO2 (Proton) game install with the prerequisite mods from `../UnforgivingDevices/README.md`'s "Required/optional mods" table — note that table is UD's own (`spec.md` lists none) and predates DDNG's current `0_4_3` release, so verify current DDNG version against it.
 4. Start a session **inside this folder** — `AGENTS.md` hands it the full state. Run Phase 0 first.
 5. Record progress by ticking the checkboxes here and moving per-phase learnings into the "Verified context" list; keep those lists current so the next machine picks up cleanly.

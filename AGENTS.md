@@ -6,7 +6,7 @@ Independent Skyrim SE/AE mod (this folder = its future repo) delivering the thre
 
 1. `spec.md` — the requirements (phases 1–3).
 2. `PLAN.md` — current plan, phase checklist, decisions, known-unknowns, and the **verified context** list. Follow it; keep its checkboxes/status current and append newly verified facts you learn (with `file:line` evidence).
-3. `../AGENTS.md` — workspace-level facts about the sibling repos (how their builds/CI/release pipelines actually work).
+3. `WORKSPACE.md` — in-repo snapshot of the workspace-level AGENTS.md: sibling-repo build/CI/release facts. Keep it in sync when the workspace layout changes.
 
 ## Environment
 
@@ -21,10 +21,11 @@ Independent Skyrim SE/AE mod (this folder = its future repo) delivering the thre
 - Record edits go only into this mod's plugin (Mutagen reads other ESPs read-only).
 - Don't edit `../UnforgivingDevices`, `../DeviousDevicesNG`, etc. directly.
 - Follow UD/DD conventions explicitly documented in the sibling repos: device scripts via `../UnforgivingDevices/docs/RenderDeviceTemplate.psc`; keep our own `Scripts/Source` flat; quest devices tagged per `zadLibs` rules (see PLAN.md verified context).
+- **Keep `PLAN.md` updated as work goes.** It is the handoff source of truth: tick phase checkboxes when completed, append newly verified facts (with `file:line` evidence) to the Verified context list, move resolved items out of Known-unknowns, and refresh "Current status" at the end of every session.
 
 ## Workflow
 
-- Old branch hygiene doesn't apply — this repo starts fresh (`git init` already done; `master` branch, nothing pushed).
+- Old branch hygiene doesn't apply — this repo starts fresh (`git init` already done; `main` branch, nothing pushed).
 - Any claim about library/API behavior from a review, doc, or memory gets verified against the sources or a minimal dead-simple script before code depends on it ("reasoned, unverified" claims must be labeled as such).
 - Each phase round ends with: plan checkboxes updated, verification evidence recorded, and manual residue listed for the user (CK polish, in-game testing).
 - When done with a chunk, use the reviewer flow: review the diff → one fix round → re-review; anything unresolved gets surfaced to the user as an open finding, snapshot into `PLAN.md` "Known-unknowns" so nothing silently disappears.
