@@ -1,0 +1,36 @@
+I've cloned a few repositories to this folder with the goal of creating a Skyrim mod that does the following:
+
+# Phase 1
+* Adds a new chastity belt to the game
+* This belt it completely inescapable through struggling and can only be unlocked with a special unique key called the Soul Key
+* It should block abadon goo from traps or potions spawning in plugs or genital piercings
+* The belt should be craftable at a forge using a Steel Chastity Belt and Concentrated Goo
+* The key should be craftable at the forge using a Black Soul Gem and an Iron Ingot
+* The belt will be called the Goo Resistant Chastity Belt, the description will be along the lines of: A chastity belt with Goo worked into the metal, softening it and
+  making it skin tight, stopping any goo from entering under the belt, blocking blocks and piercings.
+
+# Phase 2
+This is poorly defined but will involve a quest where when the player is wearing devious devices visibly NPCs will have a conversation prompt
+to point you to one of the court wizards. Accepting starts a quest "Goo Protecton". The court wizard will direct you to a secluded researcher
+near a draugr ruin living in a small hut. On her desk you find a journal where she expresses her frustrations about the goo in draugr ruins
+and works towards finding a solution. She's not there and is currently out gathering materials and she says she'll be back later.
+
+The player then receives the crafting recipe for the belt. Once it has been crafted and equipped the quest updates with a "Find a way to remove the belt".
+It has no marker but going back to the hut will find the researcher who will offer to sell you the crafting blueprints for the key if you can provide
+her a Black Soul Gem so she can craft the key herself.
+
+# Phase 3
+This will generally cover more quests involving the belt evolving into a Belt of Lesser Warding that will also work like a Warding Charm, blocking
+devices from Devious Curses NG being equipped. The soul key part of the quest will be pushed, at this point the Goo Resistant Chastity belt can be struggled out of, though
+hard and will be destroyed. Each time the warding is applied the user gets a notification saying the belt has absorbed the power of the warding charm. After 10 times
+the belt will evolve. At this point you can go to the researcher who will put a collar on you that will be to measure the evolution of the black goo within the belt.
+She asks you keep it on to observe if the belt evolves further. Once it does evolve further, after 10 more warding triggers into the Belt of Warding (Greater) the user
+can return to the researcher. She'll talk about developing a key that can negotiate with the sentient belt called the Soul Key. 
+
+The quest then progresses by the user bringing a black soul gem to the researcher which produces a Soul Key (Lesser), this allows the belt to be removed but in return
+it locks on a random device that cannot be removed until the belt is locked back on. The researcher asks for some more time to overcome the issue and removes the collar.
+When you return to her in a few days you find her naked other than wearing a belt the same as yours and also trapped, as she tries to use herself as a research subject.
+
+She believes she's found a way but it requires a Dragon Soul, an empty Black Soul Gem and Concentrated Goo to craft. She will craft the key for you. Each will cost two
+of the item. Once she has crafted one key it takes 2 weeks of in game time before she can craft another greater key. The greater key is destroyed upon use but the lesser
+key can be reused.

@@ -1,0 +1,19 @@
+# Build outputs
+build/
+bin/
+obj/
+*.dll
+
+# Compiled Papyrus (CI/source-of-truth compiles these)
+*.pex
+
+# Extracted archives (keep repo light; re-extract from the 7z on a new machine)
+DeviousCurses_*/
+*_extracted/
+
+# The redistributable archive itself: 35 MB, kept in the folder but out of git history
+DeviousCurses_0.9.0.1.7z
+
+# Mutagen/C# tooling leftovers
+Release/
+*.user
