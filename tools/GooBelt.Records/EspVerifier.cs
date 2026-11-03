@@ -1,6 +1,7 @@
 using Mutagen.Bethesda;
 using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Skyrim;
+using Noggog;
 using System.Text;
 
 namespace GooBelt.Records;
@@ -45,9 +46,17 @@ internal static class EspVerifier
         Check("no DD 000D62 override", mod.TextureSets.All(textureSet => textureSet.FormKey != new FormKey(GameForms.DeviousExpansion, 0x000D62)));
         Check("two keyword records", mod.Keywords.Count == 2);
         Check("one key record", mod.Keys.Count == 1);
-        Check("one quest record", mod.Quests.Count == 1);
-        Check("two constructible object records", mod.ConstructibleObjects.Count == 2);
+        Check("three quest records", mod.Quests.Count == 3);
+        Check("one constructible object record", mod.ConstructibleObjects.Count == 1);
+        Check("one journal book", mod.Books.Count == 1);
+        Check("one NPC record", mod.Npcs.Count == 1);
+        Check("two Phase 2 globals", mod.Globals.Count == 2);
+        Check("six dialogue topics", mod.DialogTopics.Count == 6);
+        Check("one worldspace override", mod.Worldspaces.Count == 1);
+        Check("no cells", mod.Cells.Count == 0);
+        Check("Devious Curses is not a master", !masters.Contains(GameForms.DeviousCurses));
         Check("header form version is 1.71", mod.ModHeader.Stats.Version == 1.71f);
+        Check("TES4 record FormID is zero", mod.ModHeader.FormID == 0);
 
         var removalToken = mod.Keywords.SingleOrDefault(keyword => keyword.EditorID == "GooBelt_RemovalToken");
         var deviceKeyword = mod.Keywords.SingleOrDefault(keyword => keyword.EditorID == "GooBelt_DeviceKeyword");
@@ -56,7 +65,7 @@ internal static class EspVerifier
         Check("GooBelt_DeviceKeyword exists", deviceKeyword is not null);
         Check("GooBelt_SoulKey exists", soulKey is not null);
         Check("Soul Key name", soulKey?.Name?.String == "Soul Key");
-        Check("Soul Key model", soulKey?.Model?.File == GameForms.SoulKeyModel);
+        Check("Soul Key raw model path", soulKey?.Model?.File.GivenPath == GameForms.SoulKeyModel);
 
         if (removalToken is null || deviceKeyword is null || soulKey is null)
         {
@@ -77,10 +86,9 @@ internal static class EspVerifier
 
         VerifyInitQuest(mod, removalToken.FormKey, Check);
 
-        var soulKeyRecipe = mod.ConstructibleObjects.SingleOrDefault(recipe => recipe.EditorID == "GooBelt_Recipe_SoulKey");
         var beltRecipe = mod.ConstructibleObjects.SingleOrDefault(recipe => recipe.EditorID == "GooBelt_Recipe_Belt");
         Check("GooBelt_Recipe_Belt exists", beltRecipe is not null);
-        Check("GooBelt_Recipe_SoulKey exists", soulKeyRecipe is not null);
+        Check("GooBelt_Recipe_SoulKey is absent", !mod.ConstructibleObjects.Any(recipe => recipe.EditorID == "GooBelt_Recipe_SoulKey"));
 
         var gooResistant = mod.Armors.SingleOrDefault(armor => armor.EditorID == "GooBelt_GooResistant_Inventory");
         if (beltRecipe is not null && gooResistant is not null)
@@ -93,22 +101,183 @@ internal static class EspVerifier
             Check("belt recipe uses one Concentrated Goo", HasItem(beltRecipe, GameForms.ConcentratedGoo, 1));
         }
 
-        if (soulKeyRecipe is not null)
-        {
-            Check("Soul Key recipe creates the Soul Key", soulKeyRecipe.CreatedObject.FormKey == soulKey.FormKey);
-            Check("Soul Key recipe workbench is the forge", soulKeyRecipe.WorkbenchKeyword.FormKey == GameForms.CraftingSmithingForge);
-            Check("Soul Key recipe creates one item", soulKeyRecipe.CreatedObjectCount == 1);
-            Check("Soul Key recipe has two ingredients", soulKeyRecipe.Items?.Count == 2);
-            Check("Soul Key recipe uses one Black Soul Gem", HasItem(soulKeyRecipe, GameForms.BlackSoulGem, 1));
-            Check("Soul Key recipe uses one Iron Ingot", HasItem(soulKeyRecipe, GameForms.IronIngot, 1));
-        }
+        VerifyPhase2(mod, beltRecipe, soulKey, Check);
+        VerifySeq(path, mod, Check);
 
         return (checks, failures);
+    }
+
+    private static void VerifySeq(string espPath, SkyrimMod mod, Action<string, bool> check)
+    {
+        var seqPath = Path.Combine(Path.GetDirectoryName(Path.GetFullPath(espPath))!, "seq", "GooBelt.seq");
+        check("SEQ file exists", File.Exists(seqPath));
+        if (!File.Exists(seqPath))
+        {
+            return;
+        }
+
+        var bytes = File.ReadAllBytes(seqPath);
+        check("SEQ has two SGE quests", bytes.Length == 8);
+        if (bytes.Length != 8)
+        {
+            return;
+        }
+
+        var expected = mod.Quests
+            .Where(quest => quest.Flags.HasFlag(Quest.Flag.StartGameEnabled))
+            .Select(quest => ((uint)GameForms.Masters.Count << 24) | (quest.FormKey.ID & 0x00FFFFFFu))
+            .ToArray();
+        var actual = new uint[2];
+        for (var i = 0; i < 2; i++)
+        {
+            actual[i] = System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(bytes.AsSpan(i * 4, 4));
+        }
+
+        check("SEQ entries match SGE quests", expected.SequenceEqual(actual));
+    }
+
+    private static void VerifyPhase2(SkyrimMod mod, ConstructibleObject? beltRecipe, Key soulKey, Action<string, bool> check)
+    {
+        var visibleDd = mod.Globals.SingleOrDefault(global => global.EditorID == "GooBelt_VisibleDD");
+        var recipeUnlocked = mod.Globals.SingleOrDefault(global => global.EditorID == "GooBelt_BeltRecipeUnlocked");
+        check("visible DD global exists", visibleDd is not null);
+        check("belt recipe global exists", recipeUnlocked is not null);
+        check("belt recipe has unlock condition",
+            beltRecipe?.Conditions.Any(condition => condition.Data is GetGlobalValueConditionData global
+                && global.Global.Link.FormKey == recipeUnlocked?.FormKey
+                && condition.CompareOperator == CompareOperator.EqualTo
+                && ((ConditionFloat)condition).ComparisonValue == 1) == true);
+
+        var monitor = mod.Quests.SingleOrDefault(quest => quest.EditorID == "GooBelt_GuardMonitor");
+        check("guard monitor quest exists", monitor is not null);
+        check("guard monitor is start-game enabled", monitor?.Flags.HasFlag(Quest.Flag.StartGameEnabled) == true);
+        check("guard monitor is hidden", monitor?.Type == Quest.TypeEnum.None);
+        check("guard monitor runs once", monitor?.Flags.HasFlag(Quest.Flag.RunOnce) == true);
+        check("guard monitor has no objectives", monitor?.Objectives.Count == 0);
+        check("guard monitor has no stages", monitor?.Stages.Count == 0);
+        var monitorScript = monitor?.VirtualMachineAdapter?.Scripts.SingleOrDefault(script => script.Name == "GooBelt_GuardMonitorScript");
+        check("guard monitor script exists", monitorScript is not null);
+        check("guard monitor VisibilityDD link", monitorScript is not null && ObjectProperty(monitorScript, "VisibleDD") == visibleDd?.FormKey);
+        check("guard monitor main quest link", monitorScript is not null && ObjectProperty(monitorScript, "GooProtection") == mod.Quests.SingleOrDefault(quest => quest.EditorID == "GooProtection")?.FormKey);
+        check("guard monitor libs link", monitorScript is not null && ObjectProperty(monitorScript, "libs") == GameForms.DdLibsQuest);
+
+        check("all quests use QuestFormVersion 0", mod.Quests.All(quest => quest.QuestFormVersion == 0));
+
+        var main = mod.Quests.SingleOrDefault(quest => quest.EditorID == "GooProtection");
+        check("main quest exists", main is not null);
+        check("main quest is a side quest", main?.Type == Quest.TypeEnum.SideQuest);
+        check("main quest is not start-game enabled", main?.Flags.HasFlag(Quest.Flag.StartGameEnabled) == false);
+        check("main quest name", main?.Name?.String == "Goo Protection");
+        check("main quest stages", main is not null && new ushort[] { 10, 20, 30, 40, 50, 60, 100 }.All(stage => main.Stages.Any(s => s.Index == stage)));
+        check("main quest completes at 100", main?.Stages.SingleOrDefault(s => s.Index == 100)?.LogEntries.Any(entry => entry.Flags == QuestLogEntry.Flag.CompleteQuest) == true);
+        check("main quest objective 40 has no marker", main?.Objectives.SingleOrDefault(o => o.Index == 40)?.Targets.Count == 0);
+        check("main quest objective 50 targets Nicole", main?.Objectives.SingleOrDefault(o => o.Index == 50)?.Targets.SingleOrDefault()?.AliasID == 2);
+        check("main quest objective 60 targets Nicole", main?.Objectives.SingleOrDefault(o => o.Index == 60)?.Targets.SingleOrDefault()?.AliasID == 2);
+        check("main quest objective 10 targets Wylandriah alias", main?.Objectives.SingleOrDefault(o => o.Index == 10)?.Targets.SingleOrDefault()?.AliasID == 1);
+        check("main quest objective 20 targets marker alias", main?.Objectives.SingleOrDefault(o => o.Index == 20)?.Targets.SingleOrDefault()?.AliasID == 4);
+        check("main quest has five aliases", main?.Aliases.Count == 5);
+        check("Wylandriah alias uses placed reference", main?.Aliases.SingleOrDefault(alias => alias.ID == 1)?.ForcedReference.FormKeyNullable == GameForms.WylandriahRef);
+        check("Nicole alias is optional", main?.Aliases.SingleOrDefault(alias => alias.ID == 2)?.Flags?.HasFlag(QuestAlias.Flag.Optional) == true);
+        check("Journal alias is optional", main?.Aliases.SingleOrDefault(alias => alias.ID == 3)?.Flags?.HasFlag(QuestAlias.Flag.Optional) == true);
+        var mainScript = main?.VirtualMachineAdapter?.Scripts.SingleOrDefault(script => script.Name == "GooBelt_QuestController");
+        check("main quest script exists", mainScript is not null);
+        check("main quest SoulKey link", mainScript is not null && ObjectProperty(mainScript, "SoulKey") == soulKey.FormKey);
+        check("main quest recipe global link", mainScript is not null && ObjectProperty(mainScript, "BeltRecipeUnlocked") == recipeUnlocked?.FormKey);
+        var lesserWarding = mod.Armors.SingleOrDefault(armor => armor.EditorID == "GooBelt_LesserWarding_Inventory");
+        var greaterWarding = mod.Armors.SingleOrDefault(armor => armor.EditorID == "GooBelt_GreaterWarding_Inventory");
+        check("main quest LesserWarding link", mainScript is not null && ObjectProperty(mainScript, "GooBeltLesserWarding") == lesserWarding?.FormKey);
+        check("main quest GreaterWarding link", mainScript is not null && ObjectProperty(mainScript, "GooBeltGreaterWarding") == greaterWarding?.FormKey);
+        check("main quest marker alias is optional", main?.Aliases.SingleOrDefault(alias => alias.ID == 4)?.Flags?.HasFlag(QuestAlias.Flag.Optional) == true);
+        check("Nicole alias uses placed NPC", main?.Aliases.SingleOrDefault(alias => alias.ID == 2)?.ForcedReference.FormKeyNullable is not null);
+        check("Journal alias uses placed book", main?.Aliases.SingleOrDefault(alias => alias.ID == 3)?.ForcedReference.FormKeyNullable is not null);
+        check("marker alias uses placed marker", main?.Aliases.SingleOrDefault(alias => alias.ID == 4)?.ForcedReference.FormKeyNullable is not null);
+        check("main quest controller has NicoleRef", mainScript is not null && ObjectProperty(mainScript, "NicoleRef") is not null);
+
+        var journal = mod.Books.SingleOrDefault(book => book.EditorID == "GooBelt_Journal");
+        check("journal exists", journal is not null);
+        check("journal has text", !string.IsNullOrWhiteSpace(journal?.BookText?.String));
+        check("journal raw model path", journal?.Model?.File.GivenPath == GameForms.JournalModel);
+        check("journal has inventory art", journal?.InventoryArt.FormKeyNullable == GameForms.JournalInventoryArt);
+
+        var nicole = mod.Npcs.SingleOrDefault(npc => npc.EditorID == "GooBelt_Nicole");
+        check("Nicole exists", nicole is not null);
+        check("Nicole is essential", nicole?.Configuration.Flags.HasFlag(NpcConfiguration.Flag.Essential) == true);
+        check("Nicole is female", nicole?.Configuration.Flags.HasFlag(NpcConfiguration.Flag.Female) == true);
+        check("Nicole uses traits-only template", nicole?.Configuration.TemplateFlags == NpcConfiguration.TemplateFlag.Traits);
+        check("Nicole uses a mage class", nicole?.Class.FormKey == GameForms.NicoleClass);
+        check("Nicole has explicit race", nicole?.Race.FormKey == GameForms.NicoleRace);
+        check("Nicole has explicit voice", nicole?.Voice.FormKey == GameForms.NicoleVoice);
+        check("Nicole has vanilla mage robes", nicole?.DefaultOutfit.FormKey == GameForms.MageRobesOutfit);
+
+        var tamriel = mod.Worldspaces.SingleOrDefault(world => world.EditorID == "Tamriel");
+        var bleakCell = tamriel?.SubCells
+            .SelectMany(block => block.Items)
+            .SelectMany(subBlock => subBlock.Items)
+            .SingleOrDefault(cell => cell.FormKey == GameForms.ShackCell);
+        check("wilderness shack cell override", bleakCell is not null);
+        var journalScript = bleakCell?.Persistent
+            .OfType<IPlacedObjectGetter>()
+            .FirstOrDefault(reference => reference.EditorID == "GooBelt_JournalRef")
+            ?.VirtualMachineAdapter?.Scripts.SingleOrDefault(script => script.Name == "GooBelt_JournalScript");
+        check("journal ref has script", journalScript is not null);
+        check("journal has quest property", journalScript is ScriptEntry journalEntry && ObjectProperty(journalEntry, "GooProtection") == mod.Quests.SingleOrDefault(quest => quest.EditorID == "GooProtection")?.FormKey);
+
+        check("static shack refs placed in cell", bleakCell is not null && bleakCell.Temporary.Count + bleakCell.Persistent.Count == 32);
+        check("static Nicole ref is placed", bleakCell?.Temporary.Concat(bleakCell.Persistent).OfType<IPlacedNpcGetter>().Any(npc => npc.FormKey == main?.Aliases.SingleOrDefault(alias => alias.ID == 2)?.ForcedReference.FormKeyNullable) == true);
+        check("static journal ref is placed", bleakCell?.Temporary.Concat(bleakCell.Persistent).OfType<IPlacedObjectGetter>().Any(obj => obj.FormKey == main?.Aliases.SingleOrDefault(alias => alias.ID == 3)?.ForcedReference.FormKeyNullable) == true);
+        check("shack objective points at journal", main?.Aliases.SingleOrDefault(alias => alias.ID == 4)?.ForcedReference.FormKeyNullable == main?.Aliases.SingleOrDefault(alias => alias.ID == 3)?.ForcedReference.FormKeyNullable);
+
+        var guardQuestionTopic = mod.DialogTopics.SingleOrDefault(topic => topic.EditorID == "GooBelt_GuardQuestionTopic");
+        check("guard question topic exists", guardQuestionTopic is not null);
+        check("guard question topic is custom", guardQuestionTopic?.Subtype == DialogTopic.SubtypeEnum.Custom && guardQuestionTopic?.SubtypeName == "CUST");
+        check("guard question topic is on monitor", guardQuestionTopic?.Quest.FormKey == monitor?.FormKey);
+        check("guard question topic has branch", guardQuestionTopic?.Branch.FormKeyNullable is not null);
+        var guardQuestionBranch = mod.DialogBranches.SingleOrDefault(branch => branch.EditorID == "GooBelt_GuardQuestionBranch");
+        check("guard question branch exists", guardQuestionBranch is not null);
+        check("guard question branch links topic", guardQuestionBranch?.StartingTopic.FormKeyNullable == guardQuestionTopic?.FormKey);
+        var guardQuestionInfo = guardQuestionTopic?.Responses.SingleOrDefault();
+        check("guard question info has faction condition", guardQuestionInfo?.Conditions.Any(condition => condition.Data is GetInFactionConditionData faction && faction.Faction.Link.FormKey == GameForms.GuardDialogueFaction) == true);
+        check("guard question info has visibility condition", guardQuestionInfo?.Conditions.Any(condition => condition.Data is GetGlobalValueConditionData global && global.Global.Link.FormKey == visibleDd?.FormKey) == true);
+        check("guard question info has pre-stage condition", guardQuestionInfo?.Conditions.Any(condition => condition.Data is GetStageConditionData stage && stage.Quest.Link.FormKey == main?.FormKey && condition.CompareOperator == CompareOperator.LessThan && ((ConditionFloat)condition).ComparisonValue == 10) == true);
+        var guardView = mod.DialogViews.SingleOrDefault(view => view.EditorID == "GooBelt_GuardMonitorView");
+        check("guard monitor view exists", guardView is not null);
+        check("guard monitor view links branch", guardView?.Branches.Any(branch => branch.FormKey == guardQuestionBranch?.FormKey) == true);
+
+        var wylandriahTopic = mod.DialogTopics.SingleOrDefault(topic => topic.EditorID == "GooBelt_WylandriahTopic");
+        check("Wylandriah topic exists", wylandriahTopic is not null);
+        check("Wylandriah topic subtype name", wylandriahTopic?.SubtypeName == "CUST");
+        check("Wylandriah topic has a branch", wylandriahTopic?.Branch.FormKey is not null);
+        check("Wylandriah branch starts at topic", mod.DialogBranches.SingleOrDefault(branch => branch.FormKey == wylandriahTopic?.Branch.FormKey)?.StartingTopic.FormKey == wylandriahTopic?.FormKey);
+        check("Wylandriah topic stage condition", wylandriahTopic?.Responses.SingleOrDefault()?.Conditions.Any(condition => condition.Data is GetStageConditionData stage && stage.Quest.Link.FormKey == main?.FormKey) == true);
+        check("Wylandriah topic subject condition", wylandriahTopic?.Responses.SingleOrDefault()?.Conditions.Any(condition => condition.Data is GetIsIDConditionData id && id.Object.Link.FormKey == GameForms.Wylandriah) == true);
+        check("Wylandriah topic fragment", wylandriahTopic?.Responses.SingleOrDefault()?.VirtualMachineAdapter?.ScriptFragments?.OnEnd?.ScriptName == "TIF_GooBelt_Wylandriah");
+
+        var nicoleTopic = mod.DialogTopics.SingleOrDefault(topic => topic.EditorID == "GooBelt_NicoleKeyTopic");
+        check("Nicole topic exists", nicoleTopic is not null);
+        check("Nicole topic subtype name", nicoleTopic?.SubtypeName == "CUST");
+        check("Nicole topic has a branch", nicoleTopic?.Branch.FormKey is not null);
+        check("Nicole branch starts at topic", mod.DialogBranches.SingleOrDefault(branch => branch.FormKey == nicoleTopic?.Branch.FormKey)?.StartingTopic.FormKey == nicoleTopic?.FormKey);
+        check("Nicole topic subject condition", nicoleTopic?.Responses.SingleOrDefault()?.Conditions.Any(condition => condition.Data is GetIsIDConditionData id && id.Object.Link.FormKey == nicole?.FormKey) == true);
+        check("Nicole topic stage condition", nicoleTopic?.Responses.SingleOrDefault()?.Conditions.Any(condition => condition.Data is GetStageConditionData stage && stage.Quest.Link.FormKey == main?.FormKey && condition.CompareOperator == CompareOperator.GreaterThanOrEqualTo && ((ConditionFloat)condition).ComparisonValue == 60) == true);
+        check("Nicole topic fragment", nicoleTopic?.Responses.SingleOrDefault()?.VirtualMachineAdapter?.ScriptFragments?.OnEnd?.ScriptName == "TIF_GooBelt_Nicole");
+
+        var nicoleBeltTopic = mod.DialogTopics.SingleOrDefault(topic => topic.EditorID == "GooBelt_NicoleBeltTopic");
+        check("Nicole belt topic exists", nicoleBeltTopic is not null);
+        check("Nicole belt topic stage condition", nicoleBeltTopic?.Responses.SingleOrDefault()?.Conditions.Any(condition => condition.Data is GetStageConditionData stage && stage.Quest.Link.FormKey == main?.FormKey && condition.CompareOperator == CompareOperator.EqualTo && ((ConditionFloat)condition).ComparisonValue == 50) == true);
+        check("Nicole belt topic fragment", nicoleBeltTopic?.Responses.SingleOrDefault()?.VirtualMachineAdapter?.ScriptFragments?.OnEnd?.ScriptName == "TIF_GooBelt_NicoleBelt");
+        check("Nicole why topic exists", mod.DialogTopics.Any(topic => topic.EditorID == "GooBelt_NicoleWhyTopic"));
+        check("Nicole barrow topic exists", mod.DialogTopics.Any(topic => topic.EditorID == "GooBelt_NicoleBarrowTopic"));
+        check("five player dialogue branches", mod.DialogBranches.Count == 5 && mod.DialogBranches.All(branch => branch.Category == DialogBranch.CategoryType.Player && branch.Flags?.HasFlag(DialogBranch.Flag.TopLevel) == true));
+        var mainView = mod.DialogViews.SingleOrDefault(view => view.EditorID == "GooBelt_GooProtectionView");
+        check("GooProtection dialogue view", mainView is not null && mainView.Quest.FormKey == main?.FormKey && mainView.Branches.Count == 4);
+        check("dialogue view branch metadata", mod.DialogViews.All(view => view.ENAM?.Length == 4 && view.DNAM?.Length == 1));
+        check("no Soul Key recipe", !mod.ConstructibleObjects.Any(recipe => recipe.EditorID == "GooBelt_Recipe_SoulKey"));
     }
 
     private static void VerifyLatexAssets(SkyrimMod mod, TextureSet? textureSet, Action<string, bool> check)
     {
         check("texture set exists", textureSet is not null);
+        check("texture set uses fixed 00080C FormID", textureSet?.FormKey == new FormKey(GameForms.GooBelt, 0x00080C));
         if (textureSet is null)
         {
             return;
@@ -145,6 +314,7 @@ internal static class EspVerifier
         }
 
         check("custom latex armature editor id", armature.EditorID == "GooBelt_LatexBlackAA");
+        check("custom latex armature uses fixed 00080D FormID", armature.FormKey == new FormKey(GameForms.GooBelt, 0x00080D));
         check("custom latex armature uses DD padded belt mesh", armature.WorldModel?.Female?.File?.GivenPath == GameForms.LatexBeltModel);
         check("custom latex armature is female-only", armature.WorldModel?.Male?.File is null);
         check("custom latex armature has no SkinTexture", armature.SkinTexture?.Female is null && armature.SkinTexture?.Male is null);
@@ -187,6 +357,7 @@ internal static class EspVerifier
         }
 
         check($"{variant.Suffix}: inventory name", inventory.Name?.String == variant.Name);
+        check($"{variant.Suffix}: inventory raw belt model", inventory.WorldModel?.Female?.Model?.File.GivenPath == GameForms.BeltModel);
         check($"{variant.Suffix}: inventory body slot", inventory.BodyTemplate?.FirstPersonFlags == (BipedObjectFlag)0);
         check($"{variant.Suffix}: rendered body slot", rendered.BodyTemplate?.FirstPersonFlags == (BipedObjectFlag)0x80000);
         check($"{variant.Suffix}: rendered armature", latexArmature is not null && rendered.Armature is { Count: 1 } && rendered.Armature[0].FormKey == latexArmature.Value);
@@ -211,6 +382,7 @@ internal static class EspVerifier
             check($"{variant.Suffix}: libs link", ObjectProperty(inventoryScript, "libs") == GameForms.DdLibsQuest);
             check($"{variant.Suffix}: deviceName", StringProperty(inventoryScript, "deviceName") == variant.Name);
             check($"{variant.Suffix}: deviceKey link", ObjectProperty(inventoryScript, "deviceKey") == soulKey);
+            check($"{variant.Suffix}: GooProtectionQuest link", ObjectProperty(inventoryScript, "GooProtectionQuest") == mod.Quests.SingleOrDefault(quest => quest.EditorID == "GooProtection")?.FormKey);
             check($"{variant.Suffix}: NumberOfKeysNeeded", IntProperty(inventoryScript, "NumberOfKeysNeeded") == 1);
             check($"{variant.Suffix}: DestroyOnRemove", BoolProperty(inventoryScript, "DestroyOnRemove") == false);
             check($"{variant.Suffix}: KeyBreakChance", FloatProperty(inventoryScript, "KeyBreakChance") == 0f);

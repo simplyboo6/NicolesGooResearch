@@ -17,6 +17,8 @@ PAPYRUS_DIR=${PAPYRUS_DIR:-"$ROOT/../PAPYRUS"}
 # $PAPYRUS_DIR/SRC_UD is a stripped snapshot; our scripts must type-check against the
 # live UD sources, so the sibling clone is required.
 UD_SRC_DIR=${UD_SRC_DIR:-"$ROOT/../UnforgivingDevices/Scripts/Source"}
+# Compile-only signature stubs for optional soft dependencies.
+COMPAT_DIR=${COMPAT_DIR:-"$ROOT/Scripts/Compat"}
 
 fail() {
     echo "error: $*" >&2
@@ -45,6 +47,7 @@ shopt -u nullglob
 # stripped SRC_UD snapshot; SRC_DD is PAPYRUS's DD base (not DDNG's dist source).
 INCLUDE_CANDIDATES=(
     "$SRC_DIR"
+    "$COMPAT_DIR"
     "$PAPYRUS_DIR/SRC"
     "$UD_SRC_DIR"
     "$PAPYRUS_DIR/SRC_SLAL"

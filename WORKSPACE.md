@@ -46,3 +46,21 @@ Relationship: `UnforgivingDevices` (Papyrus) depends on the `UDNative` DLL which
 
 - Mod documentation (often stale): https://ihatemykite.github.io/Documentation/index.html
 - CI workflow files under each repo's `.github/workflows/` are the authoritative build recipes when in doubt.
+
+
+## Local Mutagen documentation clone
+
+- `../Mutagen-docs` is a sparse clone of the Mutagen `docs` branch (source for
+  https://mutagen-modding.github.io/Mutagen/), checked out at the docs source only.
+- High-value topics for this workspace:
+  - `docs/plugins/AssetLink.md` — `RawPath` vs `DataRelativePath`; model paths are raw MODL
+    strings and must not be prefixed with `Meshes/`.
+  - `docs/plugins/FormKey-Allocation-and-Persistence.md` — allocator pitfalls; do not assume
+    `GetNextFormKey()` is safe after a hand-assigned FormKey.
+  - `docs/plugins/Create,-Duplicate,-and-Override.md` — override vs duplicate.
+  - `docs/linkcache/ModContexts.md`, `docs/loadorder/Winning-Overrides.md`.
+  - `docs/plugins/Binary-Exporting.md`, `docs/plugins/specific/index.md`,
+    `docs/game-specific/skyrim/Skyrim-Link-Interfaces.md`.
+  - `docs/Big-Cheat-Sheet.md`, `docs/best-practices/*.md`.
+- `docs/plugins/specific/index.md` states the generated code is the source of truth; use the
+  docs for concepts and the IDE/XML definitions for exact fields.

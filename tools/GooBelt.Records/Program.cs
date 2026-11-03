@@ -20,6 +20,8 @@ foreach (var master in GameForms.Masters)
 
 var mod = RecordBuilder.Build();
 mod.BeginWrite.ToPath(output).WithLoadOrder(loadOrder).Write();
+HeaderFix.FixRecordCount(output, Environment.GetEnvironmentVariable("GOOBELT_CK_SOURCE"));
+SeqFile.Write(mod, output);
 
 var (checks, failures) = EspVerifier.Verify(output);
 if (failures.Count > 0)

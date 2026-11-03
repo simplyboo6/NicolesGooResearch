@@ -6,7 +6,7 @@
 #   e.g. tools/build-package.sh 0.1.17
 #
 # Optional environment:
-#   OUTPUT=...          Output zip path (default: build/GooBelt-Phase1-Test-<version>.zip)
+#   OUTPUT=...          Output zip path (default: build/GooBelt-Phase2-Test-<version>.zip)
 #   SKIP_COMPILE=1      Reuse existing Scripts/*.pex instead of running the compiler
 #   TEXTURE_SOURCE=...  Texture root (default: assets/textures)
 #   DOTNET=...          dotnet executable (default: dotnet, then DEPS_DIR/dotnet, repo parent, ~/.dotnet)
@@ -25,7 +25,7 @@ if [[ ! "$VERSION" =~ ^[0-9A-Za-z._-]+$ ]]; then
     exit 2
 fi
 
-OUTPUT=$(realpath -m -- "${OUTPUT:-"$ROOT/build/GooBelt-Phase1-Test-$VERSION.zip"}")
+OUTPUT=$(realpath -m -- "${OUTPUT:-"$ROOT/build/GooBelt-Phase2-Test-$VERSION.zip"}")
 TEXTURE_SOURCE=${TEXTURE_SOURCE:-"$ROOT/assets/textures"}
 TEMPLATE_DIR="$ROOT/packaging"
 DOTNET=${DOTNET:-dotnet}
@@ -45,6 +45,13 @@ if [[ -n "${DEPS_DIR:-}" ]]; then
     export GOOBELT_DD_SOURCE=${GOOBELT_DD_SOURCE:-"$DEPS_DIR/DeviousDevicesNG/Devious Devices - Expansion.esm"}
 fi
 mkdir -p "$ROOT/build"
+if [[ -z "${GOOBELT_CK_SOURCE:-}" ]]; then
+    if [[ -f "$ROOT/assets/ck/GooBelt.ck-edited.esp" ]]; then
+        export GOOBELT_CK_SOURCE="$ROOT/assets/ck/GooBelt.ck-edited.esp"
+    elif [[ -f "$ROOT/build/GooBelt.ck-edited.esp" ]]; then
+        export GOOBELT_CK_SOURCE="$ROOT/build/GooBelt.ck-edited.esp"
+    fi
+fi
 STAGE=$(mktemp -d "$ROOT/build/package.XXXXXX")
 TMP_ZIP="${OUTPUT}.tmp.$$"
 trap 'rm -rf "$STAGE"; rm -f "$TMP_ZIP"' EXIT
@@ -90,15 +97,33 @@ if [[ "${SKIP_COMPILE:-0}" != "1" ]]; then
 else
     echo "Skipping Papyrus compile (SKIP_COMPILE=1)"
 fi
-for file in GooBelt_BeltRenderScript.pex GooBelt_InitScript.pex GooBelt_EquipScript.pex; do
+PEX_FILES=(
+    GooBelt_BeltRenderScript.pex
+    GooBelt_InitScript.pex
+    GooBelt_EquipScript.pex
+    GooBelt_GuardMonitorScript.pex
+    GooBelt_QuestController.pex
+    GooBelt_JournalScript.pex
+    TIF_GooBelt_GuardComment.pex
+    TIF_GooBelt_Wylandriah.pex
+    TIF_GooBelt_Nicole.pex
+    TIF_GooBelt_NicoleBelt.pex
+)
+for file in "${PEX_FILES[@]}"; do
     [[ -f "$ROOT/Scripts/$file" ]] || fail "missing compiled script: Scripts/$file"
 done
 
 mkdir -p "$STAGE/GooBelt/Scripts" "$STAGE/GooBelt/textures/goobelt/latex_2"
 cp "$ROOT/build/GooBelt.esp" "$STAGE/GooBelt/GooBelt.esp"
-for file in GooBelt_BeltRenderScript.pex GooBelt_InitScript.pex GooBelt_EquipScript.pex; do
+for file in "${PEX_FILES[@]}"; do
     cp "$ROOT/Scripts/$file" "$STAGE/GooBelt/Scripts/"
 done
+[[ -f "$ROOT/build/seq/GooBelt.seq" ]] || fail "generator did not write build/seq/GooBelt.seq"
+mkdir -p "$STAGE/GooBelt/seq"
+cp "$ROOT/build/seq/GooBelt.seq" "$STAGE/GooBelt/seq/"
+mkdir -p "$STAGE/GooBelt/docs"
+cp "$ROOT/docs/manual-ck-residue.md" "$STAGE/GooBelt/docs/"
+cp "$ROOT/docs/manual-shack-placement.md" "$STAGE/GooBelt/docs/"
 for file in belt_latex_d.dds belt_latex_n.dds; do
     cp "$TEXTURE_SOURCE/goobelt/latex_2/$file" "$STAGE/GooBelt/textures/goobelt/latex_2/"
 done
@@ -120,8 +145,18 @@ for entry in \
     "Scripts/GooBelt_BeltRenderScript.pex" \
     "Scripts/GooBelt_InitScript.pex" \
     "Scripts/GooBelt_EquipScript.pex" \
+    "Scripts/GooBelt_GuardMonitorScript.pex" \
+    "Scripts/GooBelt_QuestController.pex" \
+    "Scripts/GooBelt_JournalScript.pex" \
+    "Scripts/TIF_GooBelt_GuardComment.pex" \
+    "Scripts/TIF_GooBelt_Wylandriah.pex" \
+    "Scripts/TIF_GooBelt_Nicole.pex" \
+    "Scripts/TIF_GooBelt_NicoleBelt.pex" \
     "textures/goobelt/latex_2/belt_latex_d.dds" \
-    "textures/goobelt/latex_2/belt_latex_n.dds"; do
+    "textures/goobelt/latex_2/belt_latex_n.dds" \
+    "seq/GooBelt.seq" \
+    "docs/manual-ck-residue.md" \
+    "docs/manual-shack-placement.md"; do
     unzip -Z1 "$TMP_ZIP" | grep -Fxq "$entry" || fail "archive is missing $entry"
 done
 

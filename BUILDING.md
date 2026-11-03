@@ -23,11 +23,18 @@ tools/bootstrap-deps.sh --install-dotnet
 ## Build
 
 ```sh
+export GOOBELT_SKYRIM_SOURCE="/path/to/Skyrim Special Edition/Data/Skyrim.esm"
 tools/bootstrap-deps.sh --pin
-tools/build-package.sh 0.1.17
+tools/build-package.sh 0.3.18
 ```
 
-The package is written to `build/GooBelt-Phase1-Test-<version>.zip`.
+`GOOBELT_SKYRIM_SOURCE` is required for the static exterior cell override. If
+`assets/ck/GooBelt.ck-edited.esp` exists, `build-package.sh` merges its terrain,
+navmesh, and `GooBelt_*` placements after generation; set
+`GOOBELT_CK_SOURCE` to point at a different CK-edited donor.
+
+The package is written to `build/GooBelt-Phase2-Test-<version>.zip` and includes the generated
+`seq/GooBelt.seq`.
 `bootstrap-deps.sh` defaults to a `.goobelt-deps/` cache beside the repo;
 `build-package.sh` detects it automatically. Builds are reproducible at the
 source/content level; the generated ESP is byte-identical for the same inputs,
@@ -52,8 +59,10 @@ versioned README/test plan from `packaging/`, stages the ESP/PEX and
 `assets/textures/`, and
 verifies the archive ESP hash and required entries.
 
-Devious Curses is not needed to build this mod; it is only a Phase 3 runtime
-dependency. Its local archive is kept in the parent `skyrim_ae/` folder.
+Devious Curses is not needed to build this mod. Phase 2 uses it as a soft runtime
+visibility dependency through the compile-only `Scripts/Compat/DCursesLib.psc`
+stub; Phase 3 will use its runtime API more heavily. Its local archive is kept in
+the parent `skyrim_ae/` folder.
 
 ## CI
 

@@ -65,7 +65,6 @@ internal static class RecordBuilder
 
         BuildInitQuest(mod, removalToken.FormKey);
         BuildBeltRecipe(mod, inventories["GooResistant"]);
-        BuildSoulKeyRecipe(mod, soulKey);
 
         // Keep the 0.1.14 armor FormIDs stable: allocate the new TS/ARMA after the
         // existing records, then attach the rendered belts to the custom ARMA.
@@ -76,12 +75,26 @@ internal static class RecordBuilder
             rendered.Armature.Add(new FormLink<IArmorAddonGetter>(latexArmature.FormKey));
         }
 
+        Phase2Records.Build(mod, inventories["GooResistant"], soulKey);
+
+        // TES4's record FormID is always 0.  ModHeader.FormID is not the next
+        // form ID; setting it to 0x80E made CK report a header/form-count mismatch.
+        mod.ModHeader.FormID = 0;
+        var ckSource = Environment.GetEnvironmentVariable("GOOBELT_CK_SOURCE");
+        if (!string.IsNullOrWhiteSpace(ckSource))
+        {
+            CkMerge.Apply(mod, Path.GetFullPath(ckSource));
+        }
+
+        // Leave HEDR.NumRecords to Mutagen's writer; HeaderFix restores the
+        // CK-saved count when a donor is present, otherwise adds TES4.
         return mod;
     }
 
     private static TextureSet BuildLatexTextureSet(SkyrimMod mod)
     {
         var textureSet = mod.TextureSets.AddNew();
+        ((IMajorRecordInternal)textureSet).FormKey = GameForms.LatexTextureSetFormKey;
         textureSet.EditorID = "GooBelt_LatexBlackTS";
         textureSet.Flags = (TextureSet.Flag)0;
         textureSet.Diffuse = new AssetLink<SkyrimTextureAssetType>(GameForms.LatexDiffusePath);
@@ -227,6 +240,7 @@ internal static class RecordBuilder
     {
         var quest = mod.Quests.AddNew();
         quest.EditorID = "GooBelt_InitQuest";
+        quest.QuestFormVersion = 0;
         quest.Name = "Goo Belt Init";
         quest.Flags = Quest.Flag.StartGameEnabled | Quest.Flag.RunOnce;
         quest.Priority = 0;
@@ -249,20 +263,6 @@ internal static class RecordBuilder
         {
             ContainerEntry(GameForms.SteelBeltInventory, 1),
             ContainerEntry(GameForms.ConcentratedGoo, 1),
-        };
-    }
-
-    private static void BuildSoulKeyRecipe(SkyrimMod mod, Key soulKey)
-    {
-        var recipe = mod.ConstructibleObjects.AddNew();
-        recipe.EditorID = "GooBelt_Recipe_SoulKey";
-        recipe.WorkbenchKeyword = new FormLinkNullable<IKeywordGetter>(GameForms.CraftingSmithingForge);
-        recipe.CreatedObject = new FormLinkNullable<IConstructibleGetter>(soulKey.FormKey);
-        recipe.CreatedObjectCount = 1;
-        recipe.Items = new ExtendedList<ContainerEntry>
-        {
-            ContainerEntry(GameForms.BlackSoulGem, 1),
-            ContainerEntry(GameForms.IronIngot, 1),
         };
     }
 

@@ -1,6 +1,15 @@
 Scriptname GooBelt_EquipScript extends UD_CustomDevice_EquipScript
 
+GooBelt_QuestController Property GooProtectionQuest Auto
+
 Actor _lastUnequipActor = None
+
+Event OnEquipped(Actor akActor)
+    parent.OnEquipped(akActor)
+    if GooProtectionQuest
+        GooProtectionQuest.NotifyBeltEquipped(akActor)
+    endif
+EndEvent
 
 Event OnUnequipped(Actor akActor)
     _lastUnequipActor = akActor

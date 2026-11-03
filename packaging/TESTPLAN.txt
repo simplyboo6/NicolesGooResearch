@@ -1,4 +1,4 @@
-Goo Resistant Chastity Belt — Phase 1 test plan
+Goo Resistant Chastity Belt — Phase 1 + Phase 2 test plan
 ================================================
 
 Use a save made BEFORE the belt was first equipped. 0.1.4+ adds a custom TextureSet/ArmorAddon; use a save made before the first belt equip. This build uses a non-global texture: a custom `GooBelt_LatexBlackTS` and female-only `GooBelt_LatexBlackAA` (copied from DD 058633, preserving the `beltPadded:1`/`beltPadded:2` alternate-texture entries) are attached only to the GooBelt. It does NOT override DD 000D62, so DD's Lustrous Black belt keeps its own texture. FormIDs 000803-00080B are unchanged from 0.1.14; the new TS/ARMA are 00080C/00080D. Papyrus logging is
@@ -8,7 +8,7 @@ the current log is:
 
 Setup
 -----
-1. Install GooBelt-Phase1-Test-@VERSION@.zip in MO2.
+1. Install GooBelt-Phase2-Test-@VERSION@.zip in MO2.
 2. Load order:
      Skyrim.esm
      SexLab.esm
@@ -16,7 +16,8 @@ Setup
      Devious Devices - Integration.esm
      Devious Devices - Expansion.esm
      UnforgivingDevices.esp
-     GooBelt.esp        <-- last
+     Devious Curses.esp  (recommended for clothing-aware visibility)
+     GooBelt.esp         <-- last
 3. Launch, load the save, wait 10 seconds (the init quest registers the token).
 4. Console helpers (use the ID that `help` returns):
      help "Goo Resistant Chastity Belt"
@@ -35,8 +36,9 @@ T1 — Load and init
 
 T2 — Crafting
   Do: at a forge, craft the belt (1 Steel Chastity Belt (Padded) + 1 Concentrated
-      Black Goo) and the key (1 Black Soul Gem + 1 Iron Ingot).
-  Expect: both recipes visible; correct items consumed; correct items created.
+      Black Goo). Check that a Soul Key recipe is NOT available.
+  Expect: belt recipe visible only after the Phase 2 journal gate; correct items
+      consumed; no craftable Soul Key recipe.
 
 T3 — Equip and render / non-global texture check
   Do: equip the belt. Also equip DD's own Lustrous Black chastity belt for comparison.
@@ -111,3 +113,53 @@ Report
 For each failure: test number, exact console/MCM step, what happened, and the
 matching Papyrus.0.log lines. Include the mod list/load order and whether a control
 run (no belt) produced the expected devices.
+
+
+Phase 2 tests
+-------------
+
+P1 — Guard prompt and journal visibility
+  Do: load a save with no Goo Protection quest. Equip a visible DD device and
+      approach a generic guard and use the player topic about the goo. Check the
+      journal before and after.
+  Expect: no Goo Protection entry before the guard conversation; the quest then
+      appears at stage 10.
+  Repeat with only a clothing-hidden device (e.g. a plug under armor). Expect no
+      prompt if Devious Curses reports zero visible devices.
+
+P2 — Wylandriah and the shack
+  Do: follow the stage 10 marker to Wylandriah in Riften.
+  Expect: she mentions Nicole and Yngol Barrow; stage 20 points to the wilderness
+      shack cell. Travel to grid 37,10.
+
+P3 — Shack, journal, recipe gates
+  Do: approach the Yngol Barrow wilderness shack. Confirm the shack, smelter, forge,
+      enchanting table, desk, and journal appear. Read the journal. Check a forge.
+  Expect: Nicole is absent initially; journal advances to stage 30, unlocks the belt
+      recipe, and shows the recipe notification; the Soul Key recipe remains absent.
+
+P4 — Craft, equip, and one-day return
+  Do: craft and equip the GooBelt. Check the journal. Wait or sleep one game day.
+  Expect: stage 40 tells you to return tomorrow and has no marker; Nicole stays
+      disabled until the delay expires, then enables at stage 50 and is essential
+      and wearing mage robes.
+
+P5 — Confession and repeatable key sale
+  Do: talk to Nicole; select "I put on the belt." Then buy a key with
+      1 Black Soul Gem + 500 gold. Repeat.
+  Expect: Nicole is surprised and annoyed at the snooping; she offers the key.
+      Each purchase removes exactly one gem and 500 gold and adds one Soul
+      Key; no key recipe is added; first purchase completes the quest; later
+      purchases still work.
+
+P6 — Persistence and logs
+  Do: save/reload at stages 10, 30, 40, 50, 60, and after a purchase. Use `sqv
+      GooProtection` and `sqv GooBelt_GuardMonitor`. Check Papyrus.0.log.
+  Expect: no quest reset, no duplicate Nicole, no GooBelt errors; expected
+      `GooBelt:` traces only.
+
+P7 — Manual residue
+  Do: the generated `seq/GooBelt.seq` is already packaged. If Nicole has a dark
+      face, generate facegen. If the spawned shack/furniture or Nicole cannot
+      path correctly, adjust spawner offsets or check NAVCUT/navmesh.
+  Expect: guard dialogue, correct Nicole face, and valid NPC pathing.

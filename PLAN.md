@@ -2,7 +2,7 @@
 
 Goal: an independent Skyrim SE/AE mod building on Devious Devices NG + Unforgiving Devices, delivering the three phases in `spec.md`. This folder is the mod's repo (local git repo on `main`, nothing pushed).
 
-Current status: **Phase 1 complete: functional tests and the non-global 0.1.17 custom texture are confirmed in-game** (2026-11-02). The purple cause was TextureSet paths relative to `Data\Textures` being given a `textures\` prefix; 0.1.14 fixed that and the user confirmed both belts render black. 0.1.17 now removes the global `000D62` override: it adds `GooBelt_LatexBlackTS` (00080C) and a female-only `GooBelt_LatexBlackAA` (00080D) copied from DD `058633`, with the `beltPadded:1`/`beltPadded:2` alternate-texture entries; only GooBelt uses the custom texture, and DD's Black Lustrous belt keeps its own. FormIDs 000803-00080B are unchanged from 0.1.14. Verifier **PASS: 231 checks**; rebuild with `tools/build-package.sh 0.1.17` (last archive SHA-256 `60ad33fc...`, ESP `2c2e3bf...`). Phase 2 prep is below.
+Current status: **Phase 2 records/scripts generated and compiling; verifier PASS 328; manual residue pending** (2026-11-02). Phase 1 is complete: functional tests and the non-global 0.1.17 custom texture are confirmed in-game. The purple cause was TextureSet paths relative to `Data\Textures` being given a `textures\` prefix; 0.1.14 fixed that and the user confirmed both belts render black. 0.1.17 now removes the global `000D62` override: it adds `GooBelt_LatexBlackTS` (00080C) and a female-only `GooBelt_LatexBlackAA` (00080D) copied from DD `058633`, with the `beltPadded:1`/`beltPadded:2` alternate-texture entries; only GooBelt uses the custom texture, and DD's Black Lustrous belt keeps its own. FormIDs 000803-00080B are unchanged from 0.1.14. Verifier **PASS: 231 checks**; rebuild with `tools/build-package.sh 0.1.17` (last archive SHA-256 `60ad33fc...`, ESP `2c2e3bf...`). Phase 2 prep is below.
 
 ## Reproducible build (2026-11-02)
 
@@ -26,13 +26,179 @@ Current status: **Phase 1 complete: functional tests and the non-global 0.1.17 c
 - **MO2:** verified one GooBelt mod, enabled; `GooBelt.esp` last in plugin order; no later `000D62` conflict; no overwrite conflict; textures at `textures/goobelt/latex_2/`. Install 0.1.17 before retesting; 0.1.14 is the last confirmed-good package.
 - **Repo cleanup done:** `PAPYRUS/` moved to `../PAPYRUS/`; `DeviousCurses_0.9.0.1.7z` and `DeviousCurses_extracted/` moved to the parent `skyrim_ae/` folder; `tools/compile-papyrus.sh` defaults to `../PAPYRUS`; old diagnostic packages/dirs and `tools/patch-belt-nif.py` removed; `.gitignore` no longer ignores the moved sibling artifacts and now ignores `*.kate-swp`.
 
-## Phase 2 prep (2026-11-02)
+## Phase 2 spec and todo (2026-11-02)
 
-- [ ] **P2.1 Design/quest data:** quest `Goo Protection` (stages/objectives, no marker at the final "Find a way to remove the belt" step), court-wizard intro, researcher NPC, small hut interior near a draugr ruin, journal book, dialogue skeleton.
-- [ ] **P2.2 Scripts:** stage logic; "wearing visible DD" detection via DDNG API and the NPC conversation prompt; recipe grant after journal; researcher sells key blueprints for a Black Soul Gem; quest item/alias wiring.
-- [ ] **P2.3 Mutagen records:** QUST, NPC_, cell/interior, BOOK, DIAL/INFO, recipes; read-back verification like `tools/GooBelt.Records`.
-- [ ] **P2.4 Phase 2 test checklist:** trigger prompt while visibly restrained; court wizard directions; hut/journal; belt recipe grant; craft/equip; "Find a way..." stage; return and Black Soul Gem blueprint sale. Manual residue: voice/facegen/CK polish.
-- **Known unknowns:** which court wizard(s) to use, hut location/cell, NPC voice/facegen assets, exact "visible DD" predicate, dialogue conditions/aliases, and whether the recipe is a CObj/blueprint or a faction/quest grant. Resolve before generating records.
+Authoritative spec: `PHASE2_SPEC.md`. User decisions locked there: Wylandriah is the Riften court
+wizard; Nicole is the essential researcher in an exterior shack near Yngol Barrow; the shack is a
+static cell override containing a smelter, forge, enchanting table,
+desk, and journal; guards only prompt while devices are visible; the main quest is hidden until the guard
+comment; the belt recipe unlocks from the journal; Nicole sells the actual Soul Key repeatedly for
+1 Black Soul Gem + 500 gold; the Phase 1 key recipe is removed. Devious Curses is a soft dependency
+for visibility, Fuz Ro D-oh is accepted for voice, and manual CK residue is limited to conditional
+navmesh/facegen plus optional polish.
+
+- [x] **P2.0 Phase 2 spec draft:** `PHASE2_SPEC.md` written with Wylandriah/Nicole, exterior shack,
+  guard-only visibility, hidden journal entry, repeatable actual-key sale, no key recipe, and
+  manual-residue definition; independent review still pending.
+- [x] **P2.1 Technical spikes:** resolved the runtime shack spawner at `NorTempleExterior01Snow`
+  (`0001F6D6:Skyrim.esm`) with no cell/worldspace override, `IsGuardFaction` (`00086EEE`), hidden
+  monitor + generated SEQ, `DCursesLib.NumDevicesVisible` soft compile stub, topic-info fragments,
+  recipe condition, and a traits-only `POIMageYisra` template for Nicole.
+- [x] **P2.2 Mutagen records:** implemented `GooProtection` (`000812`), `GooBelt_GuardMonitor`
+  (`000813`), `GooBelt_ShackSpawner` (`000814`), globals `00080E`/`00080F`, `GooBelt_Journal`
+  (`000810`), `GooBelt_Nicole` (`000811`), topics `000815/000817/00081A`, belt recipe gate, and
+  the generated `seq/GooBelt.seq`; removed `GooBelt_Recipe_SoulKey`; no cells or worldspaces.
+- [x] **P2.3 Papyrus scripts:** implemented visibility monitor (Devious Curses soft path + DD
+  fallback), quest controller, journal read, equip notification, repeatable key sale, Nicole
+  enable, trace logging, fail-closed checks; compiled 10 PEX files.
+- [x] **P2.4 Verifier:** **PASS: 336 checks** covering the static cell override, merged CK data, dialogue, stages, aliases, recipes, and scripts.
+  no key recipe, belt gate, quest stages/aliases/objectives, dialogue conditions/fragments,
+  Nicole essential/traits-only template/class/outfit, guard combat/unique gates, fixed TS/ARMA
+  FormIDs, and script properties.
+- [x] **P2.5 Build/package:** `tools/build-package.sh 0.3.18` builds `GooBelt-Phase2-Test-0.3.18.zip`
+  (ESP SHA-256 `7c77307a...`), merging the CK donor (`assets/ck/GooBelt.ck-edited.esp`);
+  verifier **PASS: 336 checks**.
+- [ ] **P2.6 Manual residue (last):** `docs/manual-ck-residue.md` defines the process. Pending:
+  static shack placement/CK polish; Nicole template facegen only if needed; exterior
+  navmesh/NAVCUT only if pathing fails; optional shack/furniture offset polish. SEQ is generated,
+  so no SSEEdit/CK step is required for it.
+- [ ] **P2.7 Play-test:** guard prompt visibility (including clothing-hidden devices), journal
+  invisibility before guard comment, Wylandriah, shack/crafting area/journal, belt recipe gate,
+  key recipe absence, belt equip stage/no marker, Nicole essential/mage robes, repeatable key sale,
+  save/reload, and log review.
+- [x] **P2.8 Documentation/status:** `PHASE2_SPEC.md`, `spec.md`, `PLAN.md`, `AGENTS.md`,
+  packaging templates, and `docs/manual-ck-residue.md` updated with Phase 2 decisions and evidence;
+  independent review found and fixed the dialogue-branch, alias, model-path, and seek/sequence
+  issues; manual play-test remains.
+
+
+
+
+### Phase 2 implementation evidence (2026-11-02)
+
+- `build/GooBelt.esp` re-read verifier **PASS: 336 checks**; static cell override with
+  terrain/navmesh/refs, no `GooBelt_Recipe_SoulKey`, and a generated
+  `build/seq/GooBelt.seq` (`05000809`, `05000813`: init and guard monitor).
+- FormIDs: `GooBelt_VisibleDD` 00080E, `GooBelt_BeltRecipeUnlocked` 00080F, journal 000810,
+  Nicole 000811, main quest 000812, guard monitor 000813, guard topic 000815,
+  Wylandriah topic 000817, Nicole topics 00081A/00083A/00083E/000840.
+- 10 PEX compiled: Phase 1's three, the guard monitor, quest controller, journal,
+  and three `TIF_GooBelt_*` fragments.
+- Devious Curses is not a master; `Scripts/Compat/DCursesLib.psc` is a compile-only signature.
+  Fuz Ro D-oh is accepted for unvoiced dialogue.
+- Package `build/GooBelt-Phase2-Test-0.3.18.zip`; merged ESP SHA-256
+  `7c77307a6784416e9518fe1f3b85c71ccd78c7a29408f1a3c3b2c5456721919b`. The CK-edited donor is
+  `assets/ck/GooBelt.ck-edited.esp`; the generated 0.3.8 baseline is
+  `build/GooBelt.generated-0.3.8.esp`. `build-package.sh` now auto-merges the donor when
+  present (`GOOBELT_CK_SOURCE` override).
+- Manual residue documented in `docs/manual-ck-residue.md`: spawner/navmesh validation, optional
+  Nicole facegen, and placement polish. Use the correct SSEEdit at
+  `/mnt/NVME2/skyrim_se_adult_new/SSEEdit 4.1.5f/SSEEdit64.exe`, not `/usr/bin/xedit`.
+
+### Phase 2 splash-crash debugging (2026-11-03)
+
+- **State:** the game still crashed on the splash screen through `0.2.0`. Fresh log
+  `crash-2026-11-03-09-48-04.log` confirms the same `TESQuest::sub_*` / `TESTopic::InitItemImpl`
+  stack and `GooProtection`/`GooBelt_NicoleKeyTopic`.
+- **Confirmed by live test:** `0.2.2` loads and the game runs; the SNAM fix resolved the
+  splash crash. Live test also exposed the guard prompt not firing and a broken spawner anchor
+  binding, so `0.2.3` adds a player-initiated guard fallback topic and switches guard conditions
+  from `IsGuardFaction` to `GuardDialogueFaction` (`0002BE3B`), matching vanilla guard dialogue.
+  Removed the redundant `GetQuestRunning == 0` condition: `GetStage < 10` already covers the
+  pre-start state and allows a quest that is running at stage 0.
+- **0.2.6/0.2.7 fix quest start:** live log showed the fallback fragment ran but reported
+  `stage=0`. `GooProtection` is not Start Game Enabled, and `Start()` initializes the quest
+  asynchronously, resetting the stage. `StartMainQuest` now requests `Start()` and applies
+  `SetStage(10)` + objective on the next monitor update (`_pendingStart`). Removed the old
+  stage-10 repair migration in 0.2.7 because user will use a clean save. Also removed the
+  auto-Hello `IsUnique == 0` condition, which could suppress greetings when evaluated against
+  the player on some dialogue paths.
+- **0.2.8 fixes StartQuest Stopped:** console `StartQuest GooProtection` left the quest
+  Stopped and stage 0. The non-optional `Wylandriah` unique-actor alias prevented startup
+  while she was in an unloaded cell. Her alias is now Optional + AllowDisabled; the quest can
+  start in Whiterun and the alias can fill later.
+- **0.2.9 fixes quest markers/shack:** objective 10 now targets Wylandriah's placed reference
+  `00019DF0` (forced reference), so the marker does not depend on a filled unique-actor alias.
+  The spawner no longer binds the non-persistent `0001F6D6` anchor; it resolves the Bleak Falls
+  exterior reference at runtime and falls back to the player when already in
+  `BleakFallsBarrowExterior` (`00009B0E`). Intended shack position is anchor
+  `(-2304,-43520,6080)` plus `(1200,2400,0)`, i.e. `(-1104,-41120,6080)`; the shack only spawns
+  at stage >= 20 once the player is near the anchor.
+- **0.3.0 removes the automatic guard Hello** and keeps only the player-initiated guard
+  question. Objective 20 now starts on the persistent Bleak Falls map marker
+  (`00016232`) and re-points to the exact shack marker after spawn.
+- **0.3.1 fixes journal opening:** the journal book was missing `InventoryArt` (vanilla
+  journals use `000B7E3D`), which crashed `BookMenuEx` on open. Added it.
+- **0.3.2 static shack:** removed the runtime spawner. The shack, furniture, journal, Nicole,
+  and marker are now placed references in a `BleakFallsBarrowExterior` cell override, with
+  EditorIDs (`GooBelt_Shack`, `GooBelt_Forge`, etc.) for CK editing. Quest aliases are forced
+  to the static Nicole/journal/marker refs. Manual CK guide:
+  `docs/manual-shack-placement.md`. Building now requires `GOOBELT_SKYRIM_SOURCE` pointing at
+  `Skyrim.esm`.
+- **0.3.3 Yngol relocation:** moved the static shack group from `BleakFallsBarrowExterior` to
+  `YngolBarrowExterior` (`0000B452`) around `(158400, 46400, -13372)`. Yngol's exterior is
+  unguarded and the sampled terrain around the marker is level. Fixed the TES4 record FormID
+  (must be 0) and recomputed HEDR `NumRecords` after writing the cell override.
+- **0.3.4 Anise's Cabin shell:** replaced the single `WRHouseShack01` static with 26 modular
+  `Shack*` wall/roof/frame/door pieces copied from `AnisesCabinExterior01`, preserving their
+  relative layout. The basement (`AnisesCabin01`) is deliberately not copied. This avoids the
+  single shack static's bad ground pivot that buried the building in rock.
+- **0.3.5 HEDR 1.70:** CKPE is loaded but still rejects the ESP as too new, so the generator
+  writes HEDR 1.70 instead of 1.71; TES4 FormID remains 0 and HEDR count remains CK-compatible.
+- **0.3.6 record FormVersion 43:** the installed CK is 1.5.73, which supports HEDR 1.70 but
+  not per-record form version 44. The generator now writes all records at FormVersion 43.
+- **0.3.8 wilderness cell:** moved the static shack group to Tamriel exterior cell 37,10
+  (`0000B474`), northwest of Yngol Barrow, around `(153600, 43008, -13900)`.
+- **0.3.9 CK donor:** adopted the user's CK-edited installed ESP, preserving terrain
+  (`Landscape`), two navmesh records, and all moved `GooBelt_*` reference placements. Its HEDR
+  count is 136. The script-generated donor became `build/GooBelt.generated-0.3.8.esp`.
+- **0.3.11 start retry:** the guard fragment was still calling `Start()` while
+  dialogue was active; it now queues `_pendingStart` only and retries `Start()` from
+  `OnUpdate`, logging the result before applying stage 10.
+- **0.3.12/0.3.13 alias fill:** the static Nicole/journal/marker refs are now persistent,
+  and all five `GooProtection` aliases are optional. `StartQuest` was still stopping at
+  stage 0 because required alias fill was blocking startup.
+- **0.3.14 journal marker:** removed the independent XMarker reference; `GooProtection`
+  alias 4 `ShackObjective` now points at `GooBelt_JournalRef`, so the stage-20 objective
+  marker follows the journal. The cell now has 30 temporary + 2 persistent refs.
+- **0.3.16 journal read:** moved `GooBelt_JournalScript` from the Book base to the placed
+  journal reference and changed it to `extends ObjectReference`, eliminating the Papyrus
+  base-type bind error and allowing `OnRead` to unlock the recipe. Added the recipe-unlocked
+  notification.
+- **0.3.18 Nicole return arc:** one-game-day delay before Nicole enables; stage 40 tells the
+  player to return tomorrow, stage 50 returns her to the shack, stage 60 records her
+  confrontation and key offer. Journal now unlocks a recipe notification. Added Nicole
+  confession/lore dialogue and guard/Wylandriah flavour text.
+- **0.3.17 Wylandriah alias reservation:** `FreeformRiften14` alias 7 reserves Wylandriah's
+  reference (`ReservesLocationOrReference`); our required alias 1 lacked `AllowReserved`, so
+  it could not fill and `StartQuest` stopped at stage 0. Added `AllowReserved` while keeping
+  the forced reference to `00019DF0`; this is the root of the marker/start loop.
+- **0.3.10 build-tool merge:** added `CkMerge.cs`; it merges the donor cell's `Landscape`,
+  `NavigationMeshes`, and `GooBelt_*` placement/rotation/scale into each generated ESP.
+  `HeaderFix` restores the donor HEDR count (136) when a donor is used. `build-package.sh`
+  defaults `GOOBELT_CK_SOURCE` to the committed `assets/ck/GooBelt.ck-edited.esp`.
+- **0.3.7 reverted the version downgrade:** HEDR is back to 1.71 and records to FormVersion 44;
+  the CKPE `bSupportFormat171` setting is restored to `true`. The three CKPE diagnostic flags
+  (`bSkipTopicInfoValidation`, `bOwnArchiveLoader`, `bTintSelectedObjects`) remain disabled.
+- **Crash signature:** `EXCEPTION_ACCESS_VIOLATION` at `SkyrimSE.exe+03D3A5D`; probable stack
+  passes through `TESQuest`/`TESTopic`; `RBP` is `GooProtection` (`000812`) and `RDI` is
+  `GooBelt_NicoleKeyTopic` (`00081A`) during `InitTESThread`.
+- **Already changed while debugging:** removed `INFO.Topic`/`Speaker` backlinks, set dialogue
+  `DIAL.Version2=3` and `INFO.Version2=6`, added `DialogBranch`/`DialogView` (ENAM/DNAM), set topic
+  names/flags, made Nicole/Journal/ShackMarker aliases optional, removed forced marker ref, gave
+  Nicole explicit race/voice, and fixed raw model paths.
+- **Suspects left, in bisect order:** INFO `VMAD`/TIF fragments; topic conditions
+  (`GetIsID`/`IsUnique`/`IsInCombat`/`GetStage`); main-quest aliases/objectives; start-game monitor
+  or spawner quest scripts; `GooProtection` `DialogView`/branch wiring; NPC template/head data.
+- **Diagnostic rule:** keep the verifier green, but do not treat `PASS: 336` as engine proof. Toggle
+  one class of records at a time and get a fresh crash log after each build.
+- **Correct tools:** use the SSEEdit installation under
+  `/mnt/NVME2/skyrim_se_adult_new/SSEEdit 4.1.5f/` (xEdit supports `-script:"...pas"` for headless
+  checks); never `/usr/bin/xedit`.
+
+**Current Phase 2 unknowns:** the splash crash, in-game static shack placement and navmesh,
+Nicole template facegen, and the Devious Curses soft-dependency runtime path. These are active
+debug/play-test items, not unresolved record design.
 
 
 ## Phases
@@ -79,7 +245,7 @@ Current status: **Phase 1 complete: functional tests and the non-global 0.1.17 c
   - [x] `help "Goo Resistant Chastity Belt"` then `player.additem <FormID> 1` (base inventory form `xx000803` when the ESP is first in its load position); equip it. Confirm the belt renders and the device menu is UD's.
   - [x] Struggle, cut, and lockpick attempts are unavailable/do nothing; durability/condition do not drop. Confirm the only unlock option is the key.
   - [x] Craft/console-add the Soul Key (`xx000802`), select the key unlock; confirm the belt removes and the key remains (reusable).
-  - [x] Craft the belt at a forge from 1 Steel Chastity Belt (Padded) + 1 Concentrated Black Goo; craft the key from 1 Black Soul Gem + 1 Iron Ingot. Confirm both recipes appear and consume the right items.
+  - [x] Craft the belt at a forge from 1 Steel Chastity Belt (Padded) + 1 Concentrated Black Goo; craft the key from 1 Black Soul Gem + 1 Iron Ingot. Confirm both recipes appear and consume the right items. **Phase 2 supersedes the key recipe: it is removed, and the belt recipe is journal-gated.**
   - [x] **Existing-first test:** equip a vaginal/anal plug (and a vaginal piercing), then equip the belt. Both must stay equipped; the belt must equip over them. Then try a new plug/piercing: blocked. Nipple piercings must remain equippable before and after.
   - [x] Trigger Abadon goo (trap/potion) with the belt worn: anal/vaginal plugs and vaginal piercings must not spawn; nipple piercings may still spawn.
   - [x] Trigger Purified Goo with the belt worn: same plug/vaginal-piercing blocks; nipple piercings not blocked.
@@ -91,6 +257,8 @@ Current status: **Phase 1 complete: functional tests and the non-global 0.1.17 c
   - Mutagen: quest record, researcher NPC, hut interior, journal book, dialogue skeleton (simple INFO/QUST chains; flag voice/facegen-dependent polish as manual residue).
   - Scripts: stage logic, "wearing visible DD" detection via DDNG API for the NPC conversation prompt, recipe grant, researcher-sells-blueprints-for-Black-Soul-Gem flow.
 - [ ] **Phase 3 — Belt evolution** (`spec.md` Phase 3)
+  - [x] **Before starting:** removed the 0.2.3–0.2.5 backwards-compatibility migration from
+    `GooBelt_GuardMonitorScript.psc` (0.2.7); clean saves only.
   - Warding counter → notification → belt form swaps; Devious Curses integration uses the surface from Phase 0 (`DCurses_WardingGem`/`wardingCharmChance`, `DCurses_EventTriggered`, the standard device keywords).
   - Lesser/Greater Soul Key semantics (lesser reusable, greater destroyed on use), the "locks on a random device" removal side-effect, 2-week in-game crafting timer, researcher transformation (script side; her being in a belt requires outfit swap via script).
 - [ ] **Phase 4 — Packaging & walkthrough**
@@ -188,3 +356,11 @@ Full notes and the image-model prompt: `docs/custom-texture.md`. In short:
 4. Install: 7-Zip (binary may be `7z` or `7zz` depending on distro), Mono (`mono-runtime`) for the Papyrus front-end, Wine for `PapyrusAssembler.exe`, and .NET SDK 9/10 (10.0.403 verified) for Mutagen 0.54.4; your MO2 (Proton) game install with the prerequisite mods from `../UnforgivingDevices/README.md`'s "Required/optional mods" table (that table is UD's own — `spec.md` lists none — and predates DDNG's current `0_4_3` release; verify versions).
 5. Start a session **inside this folder** — `AGENTS.md` hands it the full state. Phase 0 is complete; on new hardware re-run the Phase 0 verification (above) before starting Phase 1.
 6. Record progress by ticking the checkboxes here and moving per-phase learnings into the "Verified context" list; keep those lists current so the next machine picks up cleanly.
+
+
+## Local Mutagen docs
+
+`../Mutagen-docs` is a sparse clone of Mutagen's `docs` branch for record/API reference. Key
+topics: `AssetLink.md` (raw MODL paths), `FormKey-Allocation-and-Persistence.md` (allocator
+pitfalls), `Create,-Duplicate,-and-Override.md`, `ModContexts.md`, `Binary-Exporting.md`, and
+`Big-Cheat-Sheet.md`. Generated Mutagen code remains authoritative for exact fields.

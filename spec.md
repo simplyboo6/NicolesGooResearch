@@ -16,9 +16,45 @@ to point you to one of the court wizards. Accepting starts a quest "Goo Protecti
 near a draugr ruin living in a small hut. On her desk you find a journal where she expresses her frustrations about the goo in draugr ruins
 and works towards finding a solution. She's not there and is currently out gathering materials and she says she'll be back later.
 
-The player then receives the crafting recipe for the belt. Once it has been crafted and equipped the quest updates with a "Find a way to remove the belt".
-It has no marker but going back to the hut will find the researcher who will offer to sell you the crafting blueprints for the key if you can provide
-her a Black Soul Gem so she can craft the key herself.
+The player then receives the crafting recipe for the belt. Once it has been crafted and
+equipped, the quest tells the player to return to the hut tomorrow. Nicole returns after one
+game day; the player must tell her they put on the belt, after which she offers to sell them the
+Soul Key in exchange for a Black Soul Gem and gold.
+
+## Phase 2 clarifications
+
+- The court wizard is **Wylandriah** in Riften.
+- The researcher is **Nicole**. She is essential and wears vanilla mage robes.
+- Nicole's shack is an exterior-only static shack in the wilderness cell at Tamriel grid 37,10,
+  northwest of **Yngol Barrow**. It contains a smelter, forge, enchanting table, and a desk under
+  the roof with Nicole's journal. It is a deliberate cell override, has no interior cell, and no
+  loading door.
+- The main quest does not appear in the journal until the player asks a guard about the goo.
+- Nicole returns one game day after the belt is equipped. The player must tell her they put it on
+  before she offers the **actual Soul Key** for 1 Black Soul Gem + 500 gold, repeatably. The Phase
+  1 key crafting recipe is disabled.
+- Devious Curses is a soft dependency for visibility detection; Fuz Ro D-oh is an accepted voice
+  soft dependency.
+- `PHASE2_SPEC.md` is the authoritative implementation specification for Phase 2.
+
+### Nicole's backstory
+
+Nicole was a field researcher attached to the College of Winterhold, studying how the black goo
+found in Nordic ruins reacts to enchanted metals and restraint fittings. An expedition into
+Yngol Barrow ended badly: a containment vessel failed, a colleague was lost to the goo, and
+Nicole was left with a lifelong fear of crowded halls and a stubborn need to understand what
+happened. She has lived in a small field shack near the ruin ever since.
+
+The shack is part laboratory, part forge, part apology. Nicole's journal records failed alloys,
+the corrosive behaviour of raw goo, and the breakthrough: worked into steel while still warm, the
+goo softens the metal just enough to make a skin-tight seal without losing its strength. She is
+short with visitors, precise about materials, and uncomfortable being thanked. She keeps a
+smelter, forge, and enchanting table because she refuses to depend on a city she no longer trusts.
+
+When the player first arrives she is away gathering concentrated goo and black soul gems. She
+returns after the player has equipped the crafted belt, which is when she realises the player is
+wearing her unfinished work. She will sell the Soul Key because she needs the Black Soul Gem for
+her own research, not because she is generous.
 
 # Phase 3
 This will generally cover more quests involving the belt evolving into a Belt of Lesser Warding that will also work like a Warding Charm, blocking
