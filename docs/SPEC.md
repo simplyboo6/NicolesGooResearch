@@ -1,10 +1,7 @@
-# Goo Resistant Chastity Belt — Consolidated Specification
+# Goo Resistant Chastity Belt — Specification
 
-This is the single authoritative requirements document for the mod. It replaces the separate
-Phase 1/2 brief (`docs/spec.md`) and the Phase 2 implementation specification
-(`docs/PHASE2_SPEC.md`). Where an earlier document conflicted with a later user decision, the
-later decision is recorded here; the implementation evidence and live status remain in
-`PLAN.md`.
+This is the authoritative requirements document for the mod. Implementation status, evidence,
+and open task tracking live in `PLAN.md` and `TODO.md`.
 
 The mod is an independent Skyrim SE/AE add-on built on **Devious Devices NG** and
 **Unforgiving Devices**, with **Devious Curses** support in Phase 3. It must not modify those
@@ -21,8 +18,7 @@ sources.
    Soul Keys, and Nicole's self-experiment.
 4. **Phase 4 — Packaging and walkthrough:** FOMOD packaging, CI, and the player walkthrough.
 
-Phase 3 is design-only at the time of consolidation. Phase 4 is an implementation/packaging
-phase, not additional story content.
+Phase 3 is future work. Phase 4 covers packaging and the player walkthrough.
 
 ## 2. Dependencies and compatibility
 
@@ -30,8 +26,8 @@ phase, not additional story content.
 - **Phase 2 optional:** Devious Curses. The preferred path is a soft dependency: the plugin does
   not master Devious Curses, and runtime code guards use of it with
   `Game.GetModByName("Devious Curses.esp") != 255`.
-- **Voice:** Fuz Ro D-oh is an accepted soft dependency for unvoiced dialogue. Custom voice
-  acting is not required.
+- **Voice:** Fuz Ro D-oh can cover unvoiced lines. All Nicole Phase 2 lines use AI-generated
+  voice files.
 - **No other-mod edits:** do not edit `../UnforgivingDevices`, `../DeviousDevicesNG`,
   `../DeviousCurses_extracted`, or any other external mod. The only intended fallback that would
   touch another mod is a PR into Unforgiving Devices, and only with explicit user approval.
@@ -63,8 +59,8 @@ phase, not additional story content.
 - Phase 1 also has a forge recipe for the Soul Key:
   - 1 × Black Soul Gem.
   - 1 × Iron Ingot.
-- **Phase 2 supersedes the key recipe:** the key recipe is removed from the final plugin. The
-  belt recipe remains, but becomes journal-gated in Phase 2.
+- The Soul Key forge recipe is removed from the final plugin. The belt recipe remains, but is
+  journal-gated in Phase 2.
 
 ### 3.3 Inescapability and removal
 
@@ -77,8 +73,8 @@ phase, not additional story content.
   `UD_blockSlotUpdate` debug bulk-cleanup path.
 - The token must be injected on demand as well as at init because UD can drop the registration
   after `UpdateQuestKeywords` or a reload.
-- UD MCM debug **Remove All Devices** removes the belt through the debug path. This is a known
-  consequence of the current token/cleanup design, not an intended normal unlock.
+- UD MCM debug **Remove All Devices** can remove the belt through its debug path. This is not an
+  intended normal unlock.
 - Weapon hits, struggle attempts, lockpicking, and ordinary device-menu removal must not reduce
   durability, health, or unlock state.
 
@@ -114,6 +110,9 @@ remain under it; the belt's worn keywords then block new ones.
   source female model and alternate textures.
 - TextureSet paths are relative to `Data\Textures`; do **not** prefix them with `textures\`.
 - Do not change DD's own belt textures or add a global texture override.
+- The belt must use the custom black-latex appearance consistently in the world and in the
+  inventory. If the inventory or world model shows a different texture, fix the relevant
+  model/ArmorAddon/TextureSet rather than accepting a mismatch.
 - Fine visual polish belongs to manual CK work, not automated records.
 
 ### 3.6 Phase 1 acceptance
@@ -139,35 +138,64 @@ remain under it; the belt's worn keywords then block new ones.
 | Researcher | **Nicole**, essential, female, vanilla mage robes |
 | Shack | Exterior-only static shack northwest of **Yngol Barrow**, Tamriel grid 37,10 |
 | Shack placement | Static placed references in an exterior cell override; editable in Creation Kit; no interior cell or loading door |
-| Shack contents | Smelter, forge, enchanting table, desk, journal |
+| Shack contents | Smelter, forge, enchanting table, desk, journal, bookshelf, dresser, bed, candles/lighting, then clutter |
 | Guard prompt | Generic guards only, never named guards |
 | Visibility | Devices visible to NPCs; clothing-hidden devices do not count |
-| Journal visibility | The main quest does not appear in the journal until the guard comment is heard |
+| Journal access | The journal can be read before the guard or Wylandriah; reading it starts the quest and skips to stage 30 |
+| Alternate entry | Wylandriah can be spoken to before a guard; she starts the quest at stage 20 |
 | Belt recipe | Unlocked by reading Nicole's journal |
+| Nicole return | **3 game days** after the belt is equipped |
+| Goo test | Nicole gives the player one `UD_ConcentratedBlackGoo` ingredient (`1553DF:UnforgivingDevices.esp`); the player must consume it and confirm |
+| Nicole after test | Nicole equips the Goo Resistant Chastity Belt and wears it from then on |
 | Key source | Nicole sells the actual Soul Key item for 1 Black Soul Gem + 500 gold |
 | Key recipe | Removed/disabled; the Phase 1 key recipe is unavailable |
 | Key purchase limit | Repeatable, no cap |
 | Devious Curses | Soft dependency preferred; hard dependency only if the soft route cannot work |
-| Voice | Fuz Ro D-oh accepted; no custom voice acting required |
+| Voice | AI-generated voice lines for all Nicole Phase 2 lines |
 
 ### 4.2 Quest entry and guard prompt
 
-The main quest is hidden until the player hears a guard comment.
+The main quest is hidden until the player hears a guard comment, speaks to Wylandriah, or reads
+Nicole's journal.
 
-- `GooBelt_GuardMonitor` is a hidden Start Game Enabled, Run Once quest with type **None**. It
-  has no name, objectives, or journal entries.
-- The guard prompt is a player-initiated dialogue topic:
-  **"I hate the goo in those Nordic ruins."**
-- It is available only when:
-  - the speaker is in `GuardDialogueFaction` (`0002BE3B`);
-  - `GooBelt_VisibleDD` is 1;
-  - `GooProtection` has not reached stage 10;
-  - the speaker is not in combat.
-- The guard reply points the player to **Wylandriah** in Riften and starts
-  `Goo Protection` at stage 10 through `TIF_GooBelt_GuardComment`.
-- The automatic `Hello` greeting is deliberately removed because it was unreliable.
-- The guard question is the only entry point; a separate "accept quest" prompt is not required.
-- The monitor's SEQ file is generated from the Start Game Enabled quest list.
+There are three entry paths:
+
+1. **Guard entry:** a generic guard offers the player topic
+   **"I hate the traps in these damned ruins."**
+   The guard replies:
+   **"I hear Wylandriah in Riften does research into a lot of strange things, perhaps she can help?"**
+   This starts `Goo Protection` at stage 10 through `TIF_GooBelt_GuardComment`.
+2. **Wylandriah entry:** the player can speak to Wylandriah before ever talking to a guard. Her
+   topic is available at stage 0 and starts `GooProtection` at stage 20, skipping stage 10. If
+   the guard already started the quest, the same topic advances stage 10 → 20.
+3. **Journal entry:** reading `GooBelt_Journal` before stage 20 starts `GooProtection` directly
+   at stage 30, completing/skipping objectives 10 and 20. This can be done before speaking to a
+   guard or Wylandriah.
+
+The main quest can therefore start at:
+
+- **stage 10** from the guard;
+- **stage 20** from Wylandriah;
+- **stage 30** from the journal.
+
+Guard and Wylandriah topics are removed as soon as their stage window closes:
+the guard topic is gone at stage 10+, and the Wylandriah topic is gone at stage 20+.
+
+Guard topic conditions:
+
+- the speaker is in `GuardDialogueFaction` (`0002BE3B`);
+- `GooBelt_VisibleDD` is 1;
+- `GooProtection` has not reached stage 10 (so the topic disappears after the quest starts,
+  including when Wylandriah or the journal sets a later stage);
+- the speaker is not in combat.
+
+The automatic `Hello` greeting is deliberately removed because it was unreliable. The guard
+question is a player-initiated topic, not an automatic greeting. The guard response points the
+player to Wylandriah and starts the quest.
+
+The guard and pre-guard Wylandriah topics must be hosted by a running Start Game Enabled quest.
+Phase 2 uses `GooBelt_GuardMonitor` for visibility sampling and both entry topics; keep it for
+this phase.
 
 ### 4.3 Visibility detection
 
@@ -194,17 +222,18 @@ in dialogue. Equip/unequip events are optional; the timer is sufficient.
 
 ### 4.4 Quest stages and objectives
 
-`GooProtection` is a non-Start-Game-Enabled **Side Quest** named **Goo Protection**. It starts at
-stage 10 only from the guard monitor.
+`GooProtection` is a non-Start-Game-Enabled **Side Quest** named **Goo Protection**. It can start
+at stage 10 from the guard, stage 20 from Wylandriah, or stage 30 from the journal shortcut.
 
 | Stage | Entry | Objective | Marker | Side effects |
 | --- | --- | --- | --- | --- |
-| 10 | Guard comment heard | Talk to Wylandriah in Riften | Wylandriah | Main quest appears in the journal |
-| 20 | Wylandriah dialogue | Find Nicole's shack in the wilderness near Yngol Barrow | `GooBelt_JournalRef` | Nicole remains disabled |
-| 30 | Journal read at the shack | Craft and wear the Goo Resistant Chastity Belt | None | Belt recipe unlocked |
-| 40 | Belt equipped after stage 30 | Return to Nicole's shack tomorrow | **None** | One-game-day Nicole return timer starts |
-| 50 | Timer expires | Talk to Nicole | Nicole | Nicole is enabled; player tells her they wore the belt |
-| 60 | Nicole confrontation | Ask Nicole for a Soul Key | Nicole | Key purchase becomes available |
+| 10 | Guard comment | Talk to Wylandriah in Riften | Wylandriah | Main quest appears in the journal |
+| 20 | Wylandriah dialogue, from guard or direct entry | Find Nicole's shack in the wilderness near Yngol Barrow | `GooBelt_JournalRef` | Nicole remains disabled; direct Wylandriah entry skips stage 10 |
+| 30 | Journal read at the shack | Craft and wear the Goo Resistant Chastity Belt | None | Belt recipe unlocked; journal shortcut starts here |
+| 40 | Belt equipped after stage 30 | Return to Nicole's shack in a few days | **None** | Three-game-day Nicole return timer starts |
+| 50 | Return timer expires | Talk to Nicole | Nicole | Nicole is enabled; only the "put on the belt" conversation is available |
+| 60 | Player tells Nicole they wore the belt | Eat the Concentrated Black Goo and speak to Nicole | Nicole | Nicole gives one `UD_ConcentratedBlackGoo`; only the "eaten the goo" conversation is available |
+| 70 | Player confirms the goo was eaten | Ask Nicole for a Soul Key | Nicole | Key purchase and the three top-level topics unlock; Nicole equips the belt |
 | 100 | First successful key purchase | None | None | Quest completes; repeat purchases remain available |
 
 Rules:
@@ -212,55 +241,158 @@ Rules:
 - Stage 100 is set immediately after the first successful key purchase.
 - The stage-40 objective has no alias target and no visible marker.
 - Nicole enables only after `Utility.GetCurrentGameTime()` reaches the stored return time
-  (`GooBelt_NicoleReturnTime`), one game day after the belt is equipped; stage 50 is set at that
-  point.
+  (`GooBelt_NicoleReturnTime`), three game days after the belt is equipped; stage 50 is set at
+  that point.
 - If the player is already wearing the belt when stage 30 is set, advance directly to stage 40.
-- Journal reads before stage 20 must not advance the quest to 30.
+- Reading the journal at any stage below 20 starts `GooProtection` at stage 30 (or advances an
+  already-running quest to 30), completes/skips objectives 10 and 20, and displays objective 30.
+  It must not require the guard or Wylandriah conversation first.
+- Reading the journal at stage 20 advances normally to stage 30.
+- Reading the journal at stage 30 or later only ensures the recipe is unlocked; it must not
+  reset objectives or the return timer.
 - The stage-20 objective targets the placed journal reference; there is no separate visible
   marker ref.
+- The guard topic must be removed once `GooProtection` reaches stage 10. Wylandriah's topic must
+  be available only at stage 0 or 10 and removed once the quest reaches stage 20. Do not leave
+  either option available after its relevant stage.
+- The stage-50 prompt must be removed after that conversation; the stage-60 prompt must be
+  removed after stage 60.
 
 Quest description:
 
-> A reclusive researcher near Yngol Barrow may know how to survive the goo. Craft her belt and
-> wear it to earn her help.
+> A reclusive researcher near Yngol Barrow may know more about the goo. Read her journal, craft
+> her belt, and earn her help.
 
-### 4.5 Wylandriah
+### 4.5 Dialogue style and line lengths
+
+Skyrim's dialogue editor has hard limits and vanilla dialogue is written in short spoken lines:
+
+- A **response** is limited to 150 characters in the Creation Kit; keep each response to one or
+  two short sentences (roughly 15–30 words).
+- A **player topic** is limited to 80 characters by default; keep it to one short sentence.
+- An Info may contain several responses, but they are sequential spoken lines, not a paragraph.
+  Split long exposition into multiple short responses, or put it in the journal.
+- Do not use a single wall of text for Wylandriah, Nicole, or any other NPC. Split the supplied
+  lore into the short lines listed below.
+- The player dialogue topics in this spec are all within the 80-character limit.
+
+Sources: [Bethesda Tutorial: Dialogue](https://ck.uesp.net/wiki/Bethesda_Tutorial_Dialogue)
+(150-character response limit), [Topic Info](https://skyrimck.uesp.net/wiki/Topic_Info)
+(multiple responses per Info), and the [extended dialogue length tutorial](https://www.nexusmods.com/skyrim/mods/30423)
+(80-character player-topic limit).
+
+### 4.6 Wylandriah
 
 - Vanilla Wylandriah in Riften.
-- Dialogue is available at stage 10 only.
-- She explains that a reclusive researcher named Nicole studies the goo near Yngol Barrow and
-  that Nicole's shack is the best lead.
-- Dialogue advances the quest to stage 20 and displays the shack objective.
+- Dialogue is available at stage 0 or 10 and must disappear once the quest reaches stage 20.
+- If spoken to before the guard: start `GooProtection` at stage 20, skipping stage 10.
+- If spoken to after the guard: advance stage 10 → 20.
+- Player topic:
+  **"Do you know anything about the traps in the ruins?"**
+- Wylandriah responses (each a short line, delivered after the player prompt):
+  - **"They're interesting. They go off randomly when you're aroused enough."**
+  - **"Nobody knows who created the curse, or why the old Nords filled their tombs with goo traps."**
+  - **"The goo can take any shape, but it always forms restraints. The possibilities are endless."**
+  - **"My colleague Nicole was studying it at Yngol Barrow. She's likely still there."**
+- The pre-guard topic must be hosted by a running Start Game Enabled quest; it cannot live on
+  the non-running `GooProtection` quest. Its fragment starts `GooProtection` at stage 20 and
+  displays the shack objective. The stage-10 topic can be hosted by `GooProtection`.
 - Her alias is required and forced to her placed reference. It must use `AllowDisabled` and
   `AllowReserved`: `FreeformRiften14` reserves Wylandriah's reference, and omitting
   `AllowReserved` prevents the required alias from filling and stops the quest at stage 0.
 - No new voice assets; use existing Wylandriah voice lines or Fuz Ro D-oh silent voice.
 
-### 4.6 Nicole
+### 4.7 Nicole
 
 - New NPC `GooBelt_Nicole`, name **Nicole**.
 - Female, essential, unique.
 - Uses `POIMageYisra` as a **Traits-only** template to avoid custom facegen, with a local mage
-  class and mage-robe outfit. Verify effective appearance and template voice in game.
-- Initially disabled; enabled one game day after the belt is equipped.
+  class and mage-robe outfit. Verify effective appearance and template voice in game. Generate
+  facegen only if the template fails.
+- Levels with the player using PC-level scaling, with sensible minimum and maximum levels for a
+  researcher rather than a fixed low-level NPC.
+- Her class, combat style, perks, and spell list should focus mainly on **Alteration** and
+  **Conjuration**: Alteration armour/utility spells and Conjuration summons/undead. She should
+  not default to a Destruction mage. Higher-tier spells should replace lower-tier ones as she
+  levels.
+- Initially disabled; enabled three game days after the belt is equipped.
 - Lives/works at the shack, under or beside the roof.
-- Dialogue:
-  - At stage 50, the player says **"I put on the belt."** Nicole reacts with surprise and anger
-    at the snooping, then offers to sell a key.
-  - At stage 50+, she also answers **"Why did you make the belt?"** and **"What happened at
-    Yngol Barrow?"**
-  - At stage 60+, she offers the key sale: one Black Soul Gem and 500 gold, with the gem being
-    the part she actually needs.
-- Nicole is not a vendor-faction merchant for this transaction; the sale is dialogue/script
-  driven.
+- The stage-50 and stage-60 conversations are the only Nicole conversations available at those
+  stages. The stage-70 topics unlock after the goo test.
 
-### 4.7 Nicole's backstory
+#### Stage 50: player returns
+
+Player: **"I, err... put on the belt in your journal"**
+
+Nicole (split into short responses, not one long speech):
+
+- **"You put on a chastity belt without having the key...?"**
+- **"I'm furious you read my diary, but maybe you hate the goo as much as I do."**
+- **"I've figured out how to make a key. First, help me with a test."**
+- **"Eat this concentrated black goo and come back when you have."**
+
+Nicole hands the player one `UD_ConcentratedBlackGoo` ingredient and advances the quest to
+stage 60.
+
+#### Stage 60: player has eaten the goo
+
+Player: **"I've eaten the goo"**
+
+Nicole:
+
+- **"You really are a very trusting person..."**
+- **"The test worked. The belt stopped the piercings and plugs forming under it."**
+- **"Bring me a black soul gem and 500 gold, and I'll craft you a key."**
+
+This advances the quest to stage 70 and unlocks the key purchase and the three top-level topics.
+
+#### Stage 70+ top-level topics
+
+**"How are you doing? It must be lonely out here"**
+
+- **"I sometimes get to Windhelm, but most days are the same."**
+- **"Researching alone means I won't lose anyone else, but yes, it's lonely."**
+- **"Thank you. Your test made me feel safer; I'll be wearing the belt from now on."**
+
+**"Where do you think the research could go from here?"**
+
+- **"The belt reacts to plugs and piercings. It gets warmer and resonates."**
+- **"I want to strengthen it, perhaps with a soul gem conduit or more exposure."**
+- **"Maybe it could one day repel other devices."**
+
+**"Why does the key need a soul gem?"**
+
+- **"The goo is barely sentient. It remembers why it was created and reacts."**
+- **"The soul in the key negotiates with the goo, and the lock opens."**
+- **"Heating it resets its memory and gives it a new purpose."**
+
+These are the only post-test top-level lore topics. Do not add generic versions of "Why did you
+make the belt?" or "What happened at Yngol Barrow?"
+
+#### Nicole's belt
+
+After the stage-60 conversation, Nicole equips the Goo Resistant Chastity Belt and wears it
+permanently. Her outfit and rendered equipment must show the belt. This is narrative payoff for
+the test and must persist across save/reload.
+
+#### Key sale
+
+At stage 70+, Nicole offers the key sale. The purchase topic is **"I need a Soul Key."** and the
+response remains the existing price explanation. The original "I put on the belt" prompt must no
+longer be available after stage 50, and the "I've eaten the goo" prompt must no longer be
+available after stage 60.
+
+Nicole is not a vendor-faction merchant for this transaction; the sale is dialogue/script
+driven.
+
+### 4.8 Nicole's backstory
 
 Nicole was a field researcher attached to the College of Winterhold, studying how the black goo
-found in Nordic ruins reacts to enchanted metals and restraint fittings. An expedition into
-Yngol Barrow ended badly: a containment vessel failed, a colleague was lost to the goo, and
-Nicole was left with a lifelong fear of crowded halls and a stubborn need to understand what
-happened. She has lived in a small field shack near the ruin ever since.
+found in Nordic ruins reacts to enchanted metals and restraint fittings. Her close friend and
+colleague **Amelia** accompanied her to Yngol Barrow. The expedition ended badly: a containment
+vessel failed, both women were restrained by the goo, and Amelia was killed so Nicole could
+escape. Nicole has lived with the guilt and a stubborn need to understand what happened ever
+since.
 
 The shack is part laboratory, part forge, part apology. Nicole's journal records failed alloys,
 the corrosive behaviour of raw goo, and the breakthrough: worked into steel while still warm, the
@@ -271,12 +403,11 @@ trusts.
 
 When the player first arrives she is away gathering concentrated goo and black soul gems. She
 returns after the player has equipped the crafted belt, which is when she realises the player is
-wearing her unfinished work. She will sell the Soul Key because she needs the Black Soul Gem for
-her own research, not because she is generous.
+wearing her unfinished work. She tests the belt on the player because she cannot bear to test it
+on herself yet. She will sell the Soul Key because she needs the Black Soul Gem for her own
+research, not because she is generous.
 
-These details are provisional in tone and may be revised without changing the quest structure.
-
-### 4.8 The shack
+### 4.9 The shack
 
 - Use static placed references in a `wilderness cell 37,10` (`0000B474`) exterior cell override.
 - Place the shack, crafting stations, desk, journal, Nicole, and objective target with stable
@@ -285,32 +416,41 @@ These details are provisional in tone and may be revised without changing the qu
   references; accept that other mods editing the same cell need conflict resolution. Do not
   create a partial override with missing master data.
 - Use an Anise's Cabin modular exterior shell (the `Shack*` pieces) with a roof. Do not copy the
-  basement interior (`AnisesCabin01`).
+  basement interior (`AnisesCabin01`). Fix roof gaps or clipping as part of the CK pass.
 - No interior cell and no loading door.
 - Under the roof:
   - smelter;
   - forge;
   - enchanting table;
-  - desk/table with Nicole's journal.
-- The shack is an exterior-only workshop, not a home.
+  - desk/table with Nicole's journal;
+  - bookshelf;
+  - dresser;
+  - bed;
+  - candles/table lighting.
+- Add clutter only after the structural furniture and lighting are placed and checked.
+- The shack is an exterior-only workshop and temporary home, not a grand laboratory.
 - If the existing navmesh cannot support Nicole's pathing, use `L_NAVCUT` collision primitives
   or manual placement. Do not edit the vanilla navmesh if `NAVCUT` is sufficient.
-- The CK-authored terrain, navmesh, and final `GooBelt_*` reference placements are preserved in
-  the tracked donor `assets/ck/GooBelt.ck-edited.esp`; the build merges that donor into the
-  generated ESP.
+- The CK-authored terrain, navmesh, furniture, decoration, and final `GooBelt_*` reference
+  placements are preserved in the tracked donor `assets/ck/GooBelt.ck-edited.esp`; the build
+  merges that donor into the generated ESP.
 
-### 4.9 Journal and belt recipe
+### 4.10 Journal and belt recipe
 
 - New book `GooBelt_Journal`, displayed name **Nicole's Journal**, placed on the desk.
 - The journal uses a vanilla book model and custom text; no custom meshes or textures.
-- The journal is readable once the shack is present at stage 20.
+- The journal is readable as soon as the shack is present, including before the guard or
+  Wylandriah conversation.
 - On read:
   - unlock the belt recipe (`GooBelt_BeltRecipeUnlocked = 1`);
-  - if the quest is at stage 20, advance to stage 30 and display objective 30;
+  - if the quest is below stage 20, start or advance it to stage 30, complete/skip objectives
+    10 and 20, and display objective 30;
+  - if the quest is at stage 20, advance normally to stage 30;
   - if the player already wears the GooBelt, immediately advance to stage 40 and start the
-    one-game-day timer;
+    three-game-day timer;
   - show `Nicole's notes have unlocked the Goo Resistant Chastity Belt recipe.`
-- Reading before stage 20 may unlock the recipe but must not advance the quest.
+- Reading at stage 30 or later must be idempotent: unlock the recipe if needed, do not reset the
+  quest stage, objectives, or return timer.
 - The Phase 1 belt `ConstructibleObject` remains and gains a condition requiring
   `GooBelt_BeltRecipeUnlocked == 1`.
 - The Phase 1 Soul Key `ConstructibleObject` is removed entirely. There must be no craftable
@@ -318,7 +458,63 @@ These details are provisional in tone and may be revised without changing the qu
 - Do not set the Nicole return timer from the journal read unless the belt is already equipped;
   the authoritative timer starts when the belt is equipped.
 
-### 4.10 Key sale
+#### Journal text
+
+The journal dates are deliberately **pre-game**: Skyrim begins on 17th Last Seed, 4E 201, so
+the expedition is set in 4E 199. There is a deliberate grieving gap between the 20th and 27th.
+
+> **17th of Last Seed, 4E 199**
+>
+> Me and Amelia have arrived at the ruins. It's perfect for our research, near Winterhold for
+> supplies and next to Yngol Barrow for a reliable source of goo. We'll start delving
+> tomorrow.
+>
+> **18th of Last Seed, 4E 199**
+>
+> Our first delve went well and we've cleared out the Draugr for now, those bastards always come
+> back. We've located the goo traps and we now need to work on a vessel to safely transport it
+> out of the ruins.
+>
+> **19th of Last Seed, 4E 199**
+>
+> I don't even know what just happend. I've just managed to get out of the arm restraints. My
+> bodies still wrapped in restraints and I can feel unwelcome intruders inside me and see dried
+> blood on the catsuit I'm stuck inside, Amelia's blood.
+>
+> **20th of Last Seed, 4E 199**
+>
+> Yesterday is still fresh and raw in my mind. I've been in a daze while escaping the rest of the
+> restraints but I'm finally free. They destroy themselves when removed. Good. I never want to
+> see them again.
+>
+> **27th of Last Seed, 4E 199**
+>
+> Today I went back in to fetch Amelia's lifeless body, the beautiful person I once knew is gone
+> from my life forever, all because of the goo. The containment vessel broke as it fell from her
+> shocked hands, splashing the dark substance all over both of our bodies, leaving us both
+> restrained and helpless as the Draugr moved towards us. We'd be too slow to escape with our
+> legs bound. Amelia looked at me pleasing and gesturing as she could for me to go. She died so
+> that I could live.
+>
+> **28th of Last Seed, 4E 199**
+>
+> I've decided to continue with the research, I want to focus on making sure this doesn't happen
+> to anyone again. I feel like the goo is key to this. I'm going to work on merging it into metal
+> as a first step to see the results. It feels right to try and merge it into a Chastity Belt
+> first, it will offer the most protection against the goos violation.
+>
+> **18th of Hearthfire, 4E 199**
+>
+> I've done it! I've figured out how to work the goo into steel. Heating both together and
+> pouring the hot goo onto the hot metal caused the metal to have an almost rubbery texture to it
+> while still being as hard as steel. The goo also forms a skin tight layer that I think should
+> block any additional goo from entering.
+>
+> **19th of Hearthfire, 4E 199**
+>
+> I'm off to gather more resources before I can test further, I should be back in a few days.
+
+### 4.11 Key sale
 
 Nicole sells the actual `GooBelt_SoulKey` item for:
 
@@ -330,14 +526,23 @@ The transaction is atomic:
 1. Check both counts.
 2. Remove both.
 3. Add one `GooBelt_SoulKey` to the player.
-4. If the quest is at stage 60, complete objective 60 and set stage 100.
+4. If the quest is at stage 70, complete objective 70 and set stage 100.
 
 If either item is missing, no items are removed and no stage changes. Repeat purchases after
 completion are allowed and do not change the quest stage.
 
-### 4.11 Record and script contract (Phase 2)
+The goo test itself is not a purchase: Nicole gives the player one **`UD_ConcentratedBlackGoo`**
+ingredient (`1553DF:UnforgivingDevices.esp`) when the stage-50 conversation advances to stage 60.
+This is specifically Unforgiving Devices' **Concentrated Black Goo**, not `UD_BlackGoo` and not a
+generic "black goo". The player must consume that item before the "I've eaten the goo" option
+becomes available. Consumption must be detected for this item only; dropping, transferring, or
+crafting it must not count.
+
+### 4.12 Record and script contract (Phase 2)
 
 Reserve new FormIDs from `00080E` onward; do not reuse `000803–00080D`.
+
+Fixed Phase 2 records:
 
 | FormID | Record |
 | --- | --- |
@@ -347,25 +552,39 @@ Reserve new FormIDs from `00080E` onward; do not reuse `000803–00080D`.
 | `000811` | `GooBelt_Nicole` NPC |
 | `000812` | `GooProtection` quest |
 | `000813` | `GooBelt_GuardMonitor` quest |
-| `000834` | Wylandriah dialogue topic |
-| `000837` | Nicole key-sale topic |
-| `00083A` | Nicole "I put on the belt." topic |
-| `00083E` | Nicole "Why did you make the belt?" topic |
-| `000840` | Nicole "What happened at Yngol Barrow?" topic |
-| `000844` | guard dialogue topic |
+
+Dialogue topics are addressed by EditorID rather than hard-coded FormID because adding/removing
+topics changes the generated allocation. Topic EditorIDs:
+
+- `GooBelt_GuardQuestionTopic`
+- `GooBelt_WylandriahTopic`
+- `GooBelt_NicoleBeltTopic` (stage 50, "I, err... put on the belt in your journal")
+- `GooBelt_NicoleGooTopic` (stage 60, "I've eaten the goo")
+- `GooBelt_NicoleKeyTopic` (stage 70+, key sale)
+- `GooBelt_NicoleCheckInTopic` ("How are you doing? It must be lonely out here")
+- `GooBelt_NicoleResearchTopic` ("Where do you think the research could go from here?")
+- `GooBelt_NicoleKeyLoreTopic` ("Why does the key need a soul gem?")
+
 
 Scripts:
 
-- `GooBelt_GuardMonitorScript` (extends Quest): owns visibility sampling, the guard topic
-  conditions, and deferred starting of `GooProtection` at stage 10.
-- `GooBelt_QuestController` (extends Quest): handles stages, journal unlock, the one-game-day
-  Nicole timer, `NicoleConfronted()`, and `TryBuySoulKey()`.
+- `GooBelt_GuardMonitorScript` (extends Quest): owns visibility sampling and hosts the guard
+  topic plus the pre-guard Wylandriah topic. It starts `GooProtection` at stage 10 from the
+  guard, or stage 20 from Wylandriah.
+- `GooBelt_QuestController` (extends Quest): handles stages 10-100, the journal shortcut,
+  recipe unlock, the three-game-day Nicole timer, the goo test state, `NicoleBeltConversation()`,
+  `NicoleGooConsumed()`, `NicoleTestComplete()`, and `TryBuySoulKey()`.
 - `GooBelt_JournalScript` (extends ObjectReference, attached to the placed journal reference):
-  `OnRead` advances stage 20 → 30, unlocks the recipe, and shows the notification.
+  `OnRead` starts/skips the quest, advances stage 20 → 30, unlocks the recipe, and shows the
+  notification.
 - `GooBelt_EquipScript` (extends `UD_CustomDevice_EquipScript`): notifies the controller when
   the player equips the belt.
-- `TIF_GooBelt_GuardComment`, `TIF_GooBelt_Wylandriah`, `TIF_GooBelt_Nicole`,
-  `TIF_GooBelt_NicoleBelt`: dialogue fragments.
+- Dialogue fragments: `TIF_GooBelt_GuardComment`, `TIF_GooBelt_Wylandriah`,
+  `TIF_GooBelt_Nicole` (key sale), `TIF_GooBelt_NicoleBelt` (stage 50), and a new
+  `TIF_GooBelt_NicoleGoo` (stage 60) as needed.
+- Add a consumed-state global or quest property (for example `GooBelt_GooConsumed`) so the
+  stage-60 topic cannot be selected until the exact `UD_ConcentratedBlackGoo` ingredient is
+  consumed.
 - All scripts use `GooBelt:` trace prefixes and fail closed with a trace when required forms or
   properties are missing.
 
@@ -387,24 +606,30 @@ records.
 Dialogue records must carry valid `SNAM` subtype names (`CUST`/`HIT_` as appropriate). All
 `QUST` `QuestFormVersion` fields stay `0` for this plugin.
 
-### 4.12 Persistence and edge cases
+### 4.13 Persistence and edge cases
 
 - Save/reload at every stage.
 - Quest already running, completed, or reset.
 - Guard comment delivered twice; stage and quest checks prevent duplicates.
-- Player reads the journal before meeting Wylandriah.
+- Player reads the journal before meeting Wylandriah: start at stage 30 and skip objectives
+  10/20.
+- Player reads the journal before hearing the guard comment: same shortcut; guard and
+  Wylandriah topics must remain unavailable.
 - Player equips the belt before reading the journal.
+- Player tells Nicole they wore the belt, then leaves before eating the goo.
+- Player consumes the goo but does not immediately speak to Nicole.
 - Player has no Black Soul Gem or insufficient gold.
 - Player buys a key repeatedly.
 - Player already owns a Soul Key from a Phase 1 save.
 - Nicole disabled/enabled across save/reload.
+- Nicole's belt remains equipped across save/reload.
 - Console `SetStage` jumps.
 - No key recipe is available at any forge.
 - Belt recipe is unavailable before the journal is read and available afterwards.
-- Quest does not appear in the journal before the guard comment.
+- The guard and Wylandriah topics are gone once the quest leaves their stage windows.
 - Clothing-hidden devices do not trigger the guard prompt.
 
-### 4.13 Automated verification
+### 4.14 Automated verification
 
 `tools/GooBelt.Records` must generate and re-read the plugin, and its verifier must assert:
 
@@ -412,33 +637,59 @@ Dialogue records must carry valid `SNAM` subtype names (`CUST`/`HIT_` as appropr
 - no runtime spawner quest or script;
 - no Soul Key recipe;
 - the belt recipe has the unlock condition;
-- quest stages, objectives, aliases, scripts, and properties;
+- quest stages 10, 20, 30, 40, 50, 60, 70, and 100, objectives, aliases, scripts, and
+  properties;
 - guard, Wylandriah, and Nicole dialogue conditions and fragments;
-- Nicole's essential flag, outfit, template, and initially-disabled state;
+- guard topic removed by stage 10; Wylandriah topic available at stage 0/10 and removed at
+  stage 20; stage-50 and stage-60 topics removed when their stage passes;
+- journal shortcut sets stage 30 from below stage 20 and does not reset later stages;
+- Nicole's essential flag, outfit, template, initially-disabled state, PC-level scaling, and
+  belt equip behavior;
+- Nicole's class/combat style/perks and spell list are primarily Alteration and Conjuration;
+- goo test uses `UD_ConcentratedBlackGoo` (`1553DF`) and has a consumed-state gate;
+- three new top-level Nicole topics and no generic lore topics;
 - globals, fixed texture/ArmorAddon FormIDs, and the absence of a key recipe;
 - generated SEQ entries for Start Game Enabled quests.
 
 Papyrus scripts must compile, and the package build must succeed.
 
-### 4.14 Phase 2 manual acceptance
+### 4.15 Phase 2 manual acceptance
 
 - Guard comments only with visible DD; clothing-hidden devices do not trigger it.
-- The quest is absent from the journal before the guard comment.
-- Wylandriah directs the player to Nicole's shack.
-- The shack contains the smelter, forge, enchanting table, desk, and journal under the roof.
-- The journal unlocks the belt recipe; the key recipe is unavailable at a forge.
+- The quest is absent from the journal before the guard comment unless the journal shortcut is
+  used.
+- Reading the journal before the guard/Wylandriah starts the quest at stage 30, unlocks the
+  recipe, and skips objectives 10/20.
+- Speaking to Wylandriah before a guard starts the quest at stage 20 and skips stage 10.
+- Wylandriah directs the player to Nicole's shack and her topic disappears afterwards.
+- The guard topic disappears after the quest starts.
+- The shack contains the smelter, forge, enchanting table, desk, journal, bookshelf, dresser,
+  bed, and candle lighting under a repaired roof.
+- Clutter is present only after the structural furniture and lighting are checked.
+- The journal shows the dated entries and unlocks the belt recipe; the key recipe is unavailable
+  at a forge.
 - Equipping the belt advances to the return stage with no visible marker.
-- Nicole appears after one game day, is essential, and wears mage robes.
-- The "I put on the belt" conversation advances to the key offer.
+- Nicole appears after three game days, is essential, wears mage robes, and levels with the
+  player.
+- Nicole uses mostly Alteration and Conjuration spells in combat, not a default Destruction
+  loadout.
+- The stage-50 "I, err... put on the belt in your journal" conversation gives the goo and
+  advances to stage 60.
+- The "I've eaten the goo" conversation is unavailable before consuming the specific
+  Unforgiving Devices `UD_ConcentratedBlackGoo` ingredient and advances to stage 70 after
+  consumption.
+- Nicole's stage-50 and stage-60 entries disappear when their stages pass.
+- The key purchase and all three top-level topics are available at stage 70.
+- Nicole equips the belt after the test and keeps it across save/reload.
 - The key sale removes exactly one Black Soul Gem and 500 gold, adds one key, and is repeatable.
 - Missing ingredients remove nothing and change no stage.
 - Save/reload works at every stage.
 - Fuz Ro D-oh subtitles work if used.
+- Nicole's facegen/appearance is correct, or the template fallback is documented.
 
 ## 5. Phase 3 — Belt Evolution and the Soul Key Arc
 
-Phase 3 is not implemented yet. The requirements below preserve the original brief; unresolved
-mechanics are called out rather than silently designed around.
+Phase 3 is future work. Unresolved mechanics are called out rather than silently designed around.
 
 ### 5.1 Warding belt and evolution
 
@@ -575,7 +826,7 @@ Phase 1 records (fixed; do not renumber):
 | `00080C` | `GooBelt_LatexBlackTS` |
 | `00080D` | `GooBelt_LatexBlackAA` |
 
-Phase 2 records start at `00080E` as listed in §4.11. Do not reuse or renumber existing records.
+Phase 2 records start at `00080E` as listed in §4.12. Do not reuse or renumber existing records.
 New records should use stable EditorIDs and the `GooBelt_` prefix.
 
 ## 8. Verification Policy
@@ -593,10 +844,9 @@ New records should use stable EditorIDs and the `GooBelt_` prefix.
 
 - `docs/custom-texture.md` — texture/ArmorAddon research and the custom black-latex
   implementation.
-- `docs/manual-ck-residue.md` — definition, current residue, and the CK/SSEEdit process.
+- `docs/manual-ck-residue.md` — definition, residue, and the CK/SSEEdit process.
 - `docs/manual-shack-placement.md` — CK placement, terrain, navmesh, and donor-merge workflow.
-- `docs/SPEC.md` — this document; the single requirements source.
-- `PLAN.md` — current implementation status, evidence, known-unknowns, and phase checklists.
+- `PLAN.md` — implementation status, evidence, known-unknowns, and phase checklists.
 - `packaging/TESTPLAN.txt` — the player-facing test checklist (rendered into release packages).
 
 ## 10. References
@@ -608,4 +858,9 @@ New records should use stable EditorIDs and the `GooBelt_` prefix.
 - [NAVCUT](https://skyrimck.uesp.net/wiki/NAVCUT).
 - [xEdit deleted-navmesh tool](https://www.nexusmods.com/skyrimspecialedition/mods/89312).
 - [Template Data](https://skyrimck.uesp.net/wiki/Template_Data).
+- [Bethesda Tutorial: Dialogue](https://ck.uesp.net/wiki/Bethesda_Tutorial_Dialogue) — response
+  text limit and dialogue structure.
+- [Topic Info](https://skyrimck.uesp.net/wiki/Topic_Info) — multiple responses per Info.
+- [Extended dialogue length tutorial](https://www.nexusmods.com/skyrim/mods/30423) — default
+  80-character player-topic limit.
 - [Fuz Ro D-oh](https://www.nexusmods.com/skyrimspecialedition/mods/15109).

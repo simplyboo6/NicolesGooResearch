@@ -6,7 +6,8 @@ Independent Skyrim SE/AE mod (this folder is the mod's repo, initialised locally
 
 1. `docs/SPEC.md` — the consolidated requirements (phases 1–4).
 2. `PLAN.md` — current plan, phase checklist, decisions, known-unknowns, and the **verified context** list. Follow it; keep its checkboxes/status current and append newly verified facts you learn (with `file:line` evidence).
-3. `WORKSPACE.md` — in-repo snapshot of the workspace-level AGENTS.md: sibling-repo build/CI/release facts. Keep it in sync when the workspace layout changes.
+3. `TODO.md` — the remaining Phase 2 implementation/test work, including the 2026-11-04 dialogue and journal changes.
+4. `WORKSPACE.md` — in-repo snapshot of the workspace-level AGENTS.md: sibling-repo build/CI/release facts. Keep it in sync when the workspace layout changes.
 
 ## Environment
 
