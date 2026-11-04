@@ -45,6 +45,9 @@ T3 — Equip and render / non-global texture check
   Expect: GooBelt renders in the custom smooth black latex texture; DD's belt keeps its normal DD black texture. If GooBelt is purple, the custom TS/ARMA is wrong; if DD's belt changes to the custom texture, the global override was not removed. The belt must render on the pelvis; the naked
       body, hands, feet and head remain visible (the belt must NOT occupy body slot 32);
       UD device menu opens; no missing-script or "RegisterForModEvent" log lines.
+  Do: inspect the belt in the inventory preview and drop it on the ground, then pick it up.
+  Expect: the inventory preview and the ground model are also smooth black latex, not the
+      steel `beltPadded_go.nif` appearance. The worn, inventory, and ground appearances match.
 
 T4 — Inescapability and health display
   Do: try struggle, cut, and lockpick; let the device sit; take a few hits.

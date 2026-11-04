@@ -39,6 +39,42 @@ internal static class Dump
         }
 
         Console.WriteLine();
+        Console.WriteLine("ARMORS");
+        foreach (var armor in mod.Armors.OrderBy(armor => armor.FormKey.ID))
+        {
+            Console.WriteLine($"  {armor.EditorID}  {armor.FormKey}  name={armor.Name}");
+            Console.WriteLine($"    world: male={armor.WorldModel?.Male?.Model?.File.GivenPath ?? "none"} female={armor.WorldModel?.Female?.Model?.File.GivenPath ?? "none"}");
+            Console.WriteLine($"    flags={armor.BodyTemplate?.FirstPersonFlags}");
+            Console.WriteLine($"    armatures={string.Join(", ", armor.Armature.Select(link => link.FormKey))}");
+            Console.WriteLine($"    scripts={string.Join(", ", armor.VirtualMachineAdapter?.Scripts.Select(script => script.Name) ?? [])}");
+        }
+
+        Console.WriteLine();
+        Console.WriteLine("ARMOR ADDONS");
+        foreach (var addon in mod.ArmorAddons.OrderBy(addon => addon.FormKey.ID))
+        {
+            Console.WriteLine($"  {addon.EditorID}  {addon.FormKey}");
+            Console.WriteLine($"    world: male={addon.WorldModel?.Male?.File.GivenPath ?? "none"} female={addon.WorldModel?.Female?.File.GivenPath ?? "none"}");
+            var female = addon.WorldModel?.Female;
+            Console.WriteLine($"    femaleData={female?.Data?.Length ?? 0} alternateTextures={female?.AlternateTextures?.Count ?? 0}");
+            foreach (var alternate in female?.AlternateTextures ?? [])
+            {
+                Console.WriteLine($"      alt: name={alternate.Name} index={alternate.Index} texture={alternate.NewTexture.FormKeyNullable?.ToString() ?? "none"}");
+            }
+        }
+
+        Console.WriteLine();
+        Console.WriteLine("TEXTURE SETS");
+        foreach (var textureSet in mod.TextureSets.OrderBy(textureSet => textureSet.FormKey.ID))
+        {
+            Console.WriteLine($"  {textureSet.EditorID}  {textureSet.FormKey}");
+            Console.WriteLine($"    diffuse={textureSet.Diffuse.GivenPath}");
+            Console.WriteLine($"    normal={textureSet.NormalOrGloss.GivenPath}");
+            Console.WriteLine($"    envMask={textureSet.EnvironmentMaskOrSubsurfaceTint.GivenPath}");
+            Console.WriteLine($"    environment={textureSet.Environment.GivenPath}");
+        }
+
+        Console.WriteLine();
         Console.WriteLine("DIALOGUE");
         foreach (var topic in mod.DialogTopics.OrderBy(topic => topic.EditorID, StringComparer.Ordinal))
         {

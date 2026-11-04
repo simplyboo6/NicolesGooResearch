@@ -482,6 +482,34 @@ internal static class EspVerifier
                 && !path.StartsWith("textures", StringComparison.OrdinalIgnoreCase)
                 && !path.Contains('/'));
         }
+
+        var groundModel = Path.Combine("assets", "meshes", "goobelt", "beltPadded_go_black.nif");
+        check("custom latex ground model exists", File.Exists(groundModel));
+        if (File.Exists(groundModel))
+        {
+            var data = File.ReadAllBytes(groundModel);
+            foreach (var path in new[]
+            {
+                @"textures\goobelt\latex_2\belt_latex_d.dds",
+                @"textures\goobelt\latex_2\belt_latex_n.dds",
+                @"textures\goobelt\latex_2\belt_latex_em.dds",
+                @"textures\goobelt\latex_2\zad_chitin_e_001.dds",
+            })
+            {
+                check($"custom latex ground model uses {path}", data.AsSpan().IndexOf(Encoding.ASCII.GetBytes(path)) >= 0);
+            }
+
+            foreach (var path in new[]
+            {
+                @"textures\devious\devices\beltPadded_d.dds",
+                @"textures\devious\devices\beltPadded_n.dds",
+                @"textures\devious\devices\beltPadded_em.dds",
+                @"textures\devious\cubemaps\zad_shinydull_e.dds",
+            })
+            {
+                check($"custom latex ground model does not use {path}", data.AsSpan().IndexOf(Encoding.ASCII.GetBytes(path)) < 0);
+            }
+        }
     }
 
     private static void VerifyLatexArmature(ArmorAddon? armature, TextureSet? textureSet, Action<string, bool> check)
@@ -537,6 +565,7 @@ internal static class EspVerifier
 
         check($"{variant.Suffix}: inventory name", inventory.Name?.String == variant.Name);
         check($"{variant.Suffix}: inventory raw belt model", inventory.WorldModel?.Female?.Model?.File.GivenPath == GameForms.BeltModel);
+        check($"{variant.Suffix}: rendered raw belt model", rendered.WorldModel?.Female?.Model?.File.GivenPath == GameForms.BeltModel);
         check($"{variant.Suffix}: inventory body slot", inventory.BodyTemplate?.FirstPersonFlags == (BipedObjectFlag)0);
         check($"{variant.Suffix}: rendered body slot", rendered.BodyTemplate?.FirstPersonFlags == (BipedObjectFlag)0x80000);
         check($"{variant.Suffix}: rendered armature", latexArmature is not null && rendered.Armature is { Count: 1 } && rendered.Armature[0].FormKey == latexArmature.Value);

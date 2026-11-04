@@ -49,11 +49,14 @@ the diffuse.
 
 ## Application path (does not edit DD)
 
-1. Put custom files under `textures/goobelt/latex_2/` in this mod.
+1. Put custom files under `textures/goobelt/latex_2/` in this mod. The environment mask
+   and chitin cubemap are copied to `belt_latex_em.dds` and `zad_chitin_e_001.dds` so the
+   package is self-contained.
 2. Generate a `TextureSet` `GooBelt_LatexBlackTS` with `Diffuse`
    (`goobelt\latex_2\belt_latex_d.dds`), `NormalOrGloss`
-   (`goobelt\latex_2\belt_latex_n.dds`) and `Environment`
-   (`devious\cubemaps\zad_chitin_e.dds`). Paths are relative to `Data\Textures`;
+   (`goobelt\latex_2\belt_latex_n.dds`), `EnvironmentMaskOrSubsurfaceTint`
+   (`goobelt\latex_2\belt_latex_em.dds`) and `Environment`
+   (`goobelt\latex_2\zad_chitin_e_001.dds`). Paths are relative to `Data\Textures`;
    never prefix them with `textures\`, never use forward slashes, and match the
    on-disk case (Linux/Proton is case-sensitive).
 3. Generate an `ArmorAddon` `GooBelt_LatexBlackAA` copied from `058633` (female model,
@@ -62,8 +65,17 @@ the diffuse.
    and `beltPadded:2` (index 0). Copy those entries and point both at the new
    TextureSet; keep the male model empty. Setting only `SkinTexture` will not work.
 4. Point the rendered belt's `Armature` at the new ArmorAddon.
-5. Never replace DD's `000D62` TextureSet or the DD texture path in the final mod; that
+5. Generate a custom ground model `goobelt\beltPadded_go_black.nif` from DD's
+   `beltPadded_go.nif` and remap its four `BSShaderTextureSet` paths to the custom
+   assets. The ARMO `WorldModel` (inventory preview and dropped model) cannot use
+   ArmorAddon alternate textures, so a NIF copy is required. Both the inventory and
+   rendered armors use this ground model.
+6. Never replace DD's `000D62` TextureSet or the DD texture path in the final mod; that
    retextures every DD Lustrous Black item. Use it only as a diagnostic.
+
+The ground-model texture paths are length-preserving replacements because the NIF stores
+them as length-prefixed `SizedString` values. `tools/patch-belt-ground-model.py` performs
+the replacement and rejects any path pair whose byte lengths differ.
 
 A Mutagen spike has already written and re-read a TextureSet plus an ArmorAddon with
 custom alternate textures successfully; the generator can create these records when

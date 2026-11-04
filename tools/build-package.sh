@@ -9,6 +9,7 @@
 #   OUTPUT=...          Output zip path (default: build/GooBelt-Phase2-Test-<version>.zip)
 #   SKIP_COMPILE=1      Reuse existing Scripts/*.pex instead of running the compiler
 #   TEXTURE_SOURCE=...  Texture root (default: assets/textures)
+#   MESH_SOURCE=...     Mesh root (default: assets/meshes)
 #   DOTNET=...          dotnet executable (default: dotnet, then DEPS_DIR/dotnet, repo parent, ~/.dotnet)
 set -euo pipefail
 
@@ -27,6 +28,7 @@ fi
 
 OUTPUT=$(realpath -m -- "${OUTPUT:-"$ROOT/build/GooBelt-Phase2-Test-$VERSION.zip"}")
 TEXTURE_SOURCE=${TEXTURE_SOURCE:-"$ROOT/assets/textures"}
+MESH_SOURCE=${MESH_SOURCE:-"$ROOT/assets/meshes"}
 TEMPLATE_DIR="$ROOT/packaging"
 DOTNET=${DOTNET:-dotnet}
 SEVEN_ZIP=${SEVEN_ZIP:-7z}
@@ -81,9 +83,10 @@ fi
 for file in "$TEMPLATE_DIR/README.txt" "$TEMPLATE_DIR/TESTPLAN.txt"; do
     [[ -f "$file" ]] || fail "missing packaging template: $file"
 done
-for file in belt_latex_d.dds belt_latex_n.dds; do
+for file in belt_latex_d.dds belt_latex_n.dds belt_latex_em.dds zad_chitin_e_001.dds; do
     [[ -f "$TEXTURE_SOURCE/goobelt/latex_2/$file" ]] || fail "missing texture: $TEXTURE_SOURCE/goobelt/latex_2/$file"
 done
+[[ -f "$MESH_SOURCE/goobelt/beltPadded_go_black.nif" ]] || fail "missing mesh: $MESH_SOURCE/goobelt/beltPadded_go_black.nif"
 
 cd "$ROOT"
 
@@ -115,7 +118,7 @@ for file in "${PEX_FILES[@]}"; do
     [[ -f "$ROOT/Scripts/$file" ]] || fail "missing compiled script: Scripts/$file"
 done
 
-mkdir -p "$STAGE/GooBelt/Scripts" "$STAGE/GooBelt/textures/goobelt/latex_2"
+mkdir -p "$STAGE/GooBelt/Scripts" "$STAGE/GooBelt/textures/goobelt/latex_2" "$STAGE/GooBelt/meshes/goobelt"
 cp "$ROOT/build/GooBelt.esp" "$STAGE/GooBelt/GooBelt.esp"
 for file in "${PEX_FILES[@]}"; do
     cp "$ROOT/Scripts/$file" "$STAGE/GooBelt/Scripts/"
@@ -126,8 +129,12 @@ cp "$ROOT/build/seq/GooBelt.seq" "$STAGE/GooBelt/seq/"
 mkdir -p "$STAGE/GooBelt/docs"
 cp "$ROOT/docs/manual-ck-residue.md" "$STAGE/GooBelt/docs/"
 cp "$ROOT/docs/manual-shack-placement.md" "$STAGE/GooBelt/docs/"
-for file in belt_latex_d.dds belt_latex_n.dds; do
+for file in belt_latex_d.dds belt_latex_n.dds belt_latex_em.dds zad_chitin_e_001.dds; do
     cp "$TEXTURE_SOURCE/goobelt/latex_2/$file" "$STAGE/GooBelt/textures/goobelt/latex_2/"
+done
+cp "$MESH_SOURCE/goobelt/beltPadded_go_black.nif" "$STAGE/GooBelt/meshes/goobelt/"
+for path in 'textures\goobelt\latex_2\belt_latex_d.dds' 'textures\goobelt\latex_2\belt_latex_n.dds' 'textures\goobelt\latex_2\belt_latex_em.dds' 'textures\goobelt\latex_2\zad_chitin_e_001.dds'; do
+    LC_ALL=C grep -a -q -F "$path" "$STAGE/GooBelt/meshes/goobelt/beltPadded_go_black.nif" || fail "ground mesh is missing $path"
 done
 sed "s/@VERSION@/$VERSION/g" "$TEMPLATE_DIR/README.txt" > "$STAGE/GooBelt/README.txt"
 sed "s/@VERSION@/$VERSION/g" "$TEMPLATE_DIR/TESTPLAN.txt" > "$STAGE/GooBelt/TESTPLAN.txt"
@@ -144,8 +151,11 @@ EXPECTED_ENTRIES=(
     "GooBelt.esp"
     "README.txt"
     "TESTPLAN.txt"
+    "meshes/goobelt/beltPadded_go_black.nif"
     "textures/goobelt/latex_2/belt_latex_d.dds"
     "textures/goobelt/latex_2/belt_latex_n.dds"
+    "textures/goobelt/latex_2/belt_latex_em.dds"
+    "textures/goobelt/latex_2/zad_chitin_e_001.dds"
     "seq/GooBelt.seq"
     "docs/manual-ck-residue.md"
     "docs/manual-shack-placement.md"
@@ -170,5 +180,5 @@ echo "Verifier: $VERIFIER_LINE"
 echo "Scripts:  ${#PEX_FILES[@]} PEX"
 echo "ESP:      $ESP_HASH  build/GooBelt.esp"
 echo "ZIP:      $ZIP_HASH  $OUTPUT"
-echo "Archive:  ESP, SEQ, README, TESTPLAN, 2 docs, 2 textures, PEX:"
+echo "Archive:  ESP, SEQ, README, TESTPLAN, 2 docs, 1 mesh, 4 textures, PEX:"
 printf '          %s\n' "${PEX_FILES[@]}"

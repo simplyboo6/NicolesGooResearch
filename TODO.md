@@ -128,7 +128,7 @@ Code is implemented; the in-game shortcut checks remain under **Verification and
 ## Nicole NPC and voice
 
 - [ ] **[code][test]** Replace `CombatMageElemental` with a custom class/combat style and spell
-      list focused on Alteration (armour/utility) and Conjuration (summons/undead).
+      list focused on Alteration (armour/utility) and Conjuration (summons/undead) and Restoration.
 - [ ] **[code][test]** Give Nicole PC-level scaling with sensible min/max levels, perks, stats,
       and AI packages; verify she does not default to Destruction.
 - [ ] **[code]** Update EspVerifier for Nicole's custom class/combat style, level scaling, spell
@@ -139,10 +139,13 @@ Code is implemented; the in-game shortcut checks remain under **Verification and
 
 ## Belt visuals
 
-- [ ] **[code][test]** Inspect the belt in the inventory, on the ground, and worn; the black
+- [x] **[code]** Inspect the belt records: the inventory and rendered ARMOs both used DD's
+      steel-textured `beltPadded_go.nif`; only the worn ArmorAddon used the custom latex
+      TextureSet.
+- [ ] **[test]** Inspect the belt in the inventory, on the ground, and worn in-game; the black
       latex must match in all three.
-- [ ] **[code]** Fix the inventory/world model, ArmorAddon, TextureSet, or inventory art if the
-      custom black-latex appearance is not used consistently.
+- [x] **[code]** Added `goobelt\beltPadded_go_black.nif` with the custom latex texture paths and
+      pointed all six belt ARMOs at it; packaged the mesh and four textures.
 - [ ] **[test]** Confirm DD's own belt is unchanged and no global texture override is used.
 - [ ] **[test]** Confirm the belt renders correctly on Nicole.
 

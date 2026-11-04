@@ -74,7 +74,7 @@ internal static class GameForms
         Environment.GetEnvironmentVariable("GOOBELT_DD_SOURCE")
         ?? Path.Combine("..", "DeviousDevicesNG", "Devious Devices - Expansion.esm");
     // Model.File is a raw MODL path relative to Data\Meshes; do not add "Meshes\".
-    public const string BeltModel = @"Devious\Devices\beltPadded_go.nif";
+    public const string BeltModel = @"goobelt\beltPadded_go_black.nif";
     public const string SoulKeyModel = @"Clutter\Key01.nif";
     public const string JournalModel = @"Clutter\Books\JournalLowPoly01.nif";
     // ArmorAddon model paths are relative to Data\Meshes; the source ARMA raw path is
@@ -86,8 +86,8 @@ internal static class GameForms
     // prefix, use backslashes, and match the on-disk case (Linux/Proton is case-sensitive).
     public const string LatexDiffusePath = @"goobelt\latex_2\belt_latex_d.dds";
     public const string LatexNormalPath = @"goobelt\latex_2\belt_latex_n.dds";
-    public const string LatexEnvironmentPath = @"devious\cubemaps\zad_chitin_e.dds";
-    public const string LatexEnvironmentMaskPath = @"devious\devices\Naaitsab\lustrous\beltPadded_ls_em.dds";
+    public const string LatexEnvironmentPath = @"goobelt\latex_2\zad_chitin_e_001.dds";
+    public const string LatexEnvironmentMaskPath = @"goobelt\latex_2\belt_latex_em.dds";
 
     public static FormKey Key(ModKey mod, uint id) => new(mod, id);
 }

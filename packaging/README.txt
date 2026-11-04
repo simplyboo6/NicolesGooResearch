@@ -23,8 +23,11 @@ Contents:
   Scripts/TIF_GooBelt_GuardComment.pex
   Scripts/TIF_GooBelt_Wylandriah.pex
   Scripts/TIF_GooBelt_Nicole.pex
+  meshes/goobelt/beltPadded_go_black.nif
   textures/goobelt/latex_2/belt_latex_d.dds
   textures/goobelt/latex_2/belt_latex_n.dds
+  textures/goobelt/latex_2/belt_latex_em.dds
+  textures/goobelt/latex_2/zad_chitin_e_001.dds
 
 Phase 2:
 - Generic guards comment when the player is visibly wearing Devious Devices.

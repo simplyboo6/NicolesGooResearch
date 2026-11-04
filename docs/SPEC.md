@@ -108,6 +108,10 @@ remain under it; the belt's worn keywords then block new ones.
 - Custom female-only ArmorAddon `GooBelt_LatexBlackAA` (`00080D`), copied from DD's
   `zadx_chastitybelt_Padded_ls_BlackAA` (`058633:Devious Devices - Expansion.esm`) with the
   source female model and alternate textures.
+- Custom ground/world model `goobelt\beltPadded_go_black.nif`, a copy of DD's
+  `beltPadded_go.nif` with the four `BSShaderTextureSet` paths remapped to the custom latex
+  assets. Both the inventory and rendered armors point at it, so the inventory preview and the
+  dropped model match the worn model.
 - TextureSet paths are relative to `Data\Textures`; do **not** prefix them with `textures\`.
 - Do not change DD's own belt textures or add a global texture override.
 - The belt must use the custom black-latex appearance consistently in the world and in the
@@ -320,8 +324,8 @@ Sources: [Bethesda Tutorial: Dialogue](https://ck.uesp.net/wiki/Bethesda_Tutoria
   facegen only if the template fails.
 - Levels with the player using PC-level scaling, with sensible minimum and maximum levels for a
   researcher rather than a fixed low-level NPC.
-- Her class, combat style, perks, and spell list should focus mainly on **Alteration** and
-  **Conjuration**: Alteration armour/utility spells and Conjuration summons/undead. She should
+- Her class, combat style, perks, and spell list should focus mainly on **Alteration**,
+  **Conjuration** and **Restoration**: Alteration armour/utility spells, Conjuration summons/undead, Restoration heals and damages undead. She should
   not default to a Destruction mage. Higher-tier spells should replace lower-tier ones as she
   levels.
 - Initially disabled; enabled three game days after the belt is equipped.
@@ -793,9 +797,9 @@ These are open design questions, not settled requirements:
 
 - Build MO2 packages with `tools/build-package.sh <version>`; do not hand-zip stale staging
   files.
-- The generator writes `build/GooBelt.esp`, compiles Papyrus, stages `packaging/` and
-  `assets/textures/`, renders the versioned readme/test plan, zips, and verifies the archive ESP
-  hash and required entries.
+- The generator writes `build/GooBelt.esp`, compiles Papyrus, stages `packaging/`,
+  `assets/meshes/`, and `assets/textures/`, renders the versioned readme/test plan, zips, and
+  verifies the archive ESP hash and required entries.
 - `GOOBELT_SKYRIM_SOURCE` must point at the game's `Data/Skyrim.esm` for the static cell
   override.
 - `build-package.sh` merges the tracked CK donor `assets/ck/GooBelt.ck-edited.esp` by default;
