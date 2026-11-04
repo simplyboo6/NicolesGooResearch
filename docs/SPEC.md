@@ -232,8 +232,9 @@ at stage 10 from the guard, stage 20 from Wylandriah, or stage 30 from the journ
 | 30 | Journal read at the shack | Craft and wear the Goo Resistant Chastity Belt | None | Belt recipe unlocked; journal shortcut starts here |
 | 40 | Belt equipped after stage 30 | Return to Nicole's shack in a few days | **None** | Three-game-day Nicole return timer starts |
 | 50 | Return timer expires | Talk to Nicole | Nicole | Nicole is enabled; the "put on the belt" conversation and the goo-test choices are available |
-| 60 | Player chooses "Okay (eat goo)" | Eat the Concentrated Black Goo | Nicole | Nicole force-feeds exactly one `UD_ConcentratedBlackGoo`; the quest advances automatically to stage 70 |
-| 70 | Forced goo test completes | Ask Nicole for a Soul Key | Nicole | Key purchase and the three top-level topics unlock; Nicole equips the belt |
+| 60 | Player chooses "Okay (eat goo)" | Eat the Concentrated Black Goo | Nicole | Nicole force-feeds exactly one `UD_ConcentratedBlackGoo`; the quest advances automatically to stage 65 |
+| 65 | Goo test result | Talk to Nicole about the goo test | Nicole | The stage-65 result conversation plays Nicole's success lines and advances to stage 70 |
+| 70 | Stage-65 result conversation completes | Ask Nicole for a Soul Key | Nicole | Key purchase and the three top-level topics unlock; Nicole equips the belt |
 | 100 | First successful key purchase | None | None | Quest completes; repeat purchases remain available |
 
 Rules:
@@ -261,8 +262,9 @@ Rules:
 - **"Okay (eat goo)"** adds and immediately consumes one exact `UD_ConcentratedBlackGoo` through
   `EquipItem`. No inventory handoff, manual eating, or event-based consumption detection is
   required. The item is not left in the player's inventory.
-- Stage 60 is transient: it is set when the forced feed starts, then stage 70 is set after the
-  goo effect begins. There is no separate "I've eaten the goo" conversation.
+- Stage 60 is transient: it is set when the forced feed starts, then stage 65 is set so the
+  player can talk to Nicole about the result. The goo effect finishes equipping its devices
+  before that next conversation.
 
 Quest description:
 
@@ -334,7 +336,7 @@ Player: **"I, err... put on the belt in your journal"**
 Nicole (split into short responses, not one long speech):
 
 - **"You put on a chastity belt without having the key...?"**
-- **"Putting aside how angry I am at you for reading my diary, maybe you even hate the goo as much as me."**
+- **"Putting aside how angry I am at you for reading my journal, perhaps you hate the goo as much as me."**
 - **"Or perhaps you just have poor decision making skills."**
 - **"Luckily for you, I think I've figured out how to make the key."**
 - **"Though since you were so willing to put it on, you can help with my test first."**
@@ -342,18 +344,30 @@ Nicole (split into short responses, not one long speech):
 
 After the sixth line, Nicole presents two player choices:
 
-- **"Okay (eat goo)"** — force-feeds one exact `UD_ConcentratedBlackGoo` ingredient via
-  `EquipItem`; Nicole then says:
-  - **"You really are a very trusting person..."**
-  - **"The test was massively successful. The belt stopped the piercing and plugs forming under the belt."**
-  - **"If you give me a black soul gem and 500 gold, I'll craft you a key."**
-  The quest advances through stage 60 to stage 70, Nicole equips the belt, and the key purchase
-  and top-level topics unlock.
-- **"Maybe later"** — closes the conversation without changing stage. The player can speak to
-  Nicole again and retry. No goo is added until they choose Okay.
+- **"Okay (eat goo)"** — Nicole replies **"Down the hatch."**, then force-feeds one exact
+  `UD_ConcentratedBlackGoo` ingredient via `EquipItem` and closes the conversation while the goo
+  equips its devices. The quest advances through stage 60 to stage 65. The reply is required:
+  a zero-response linked INFO does not render in the dialogue list.
+- **"Maybe later"** — Nicole replies **"Suit yourself. I'll be here when you're ready."** and
+  the conversation closes without changing stage. The player can speak to Nicole again and
+  retry. No goo is added until they choose Okay.
 
-The choices are available only at stage 50. There is no separate stage-60 player topic; the
-result lines are part of the Okay choice.
+The choices are available only at stage 50. The force-feed runs in the Okay INFO's `OnEnd`
+fragment so the goo devices can finish equipping before the next conversation.
+
+#### Stage 65: the goo test result
+
+Once the goo has finished equipping its devices, stage 65 adds the top-level topic
+**"The test worked, can I have the key please?"**. Nicole's response (split into short
+responses):
+
+- **"You really are a very trusting person..."**
+- **"I'm happy to hear the test was a success."**
+- **"If you give me a black soul gem and 500 gold, I'll craft you a key."**
+
+Choosing it advances the quest to stage 70, equips Nicole's belt, and unlocks the key purchase
+and the three stage-70 top-level topics. The stage-65 topic is removed once the quest reaches
+stage 70.
 
 #### Stage 70+ top-level topics
 
@@ -474,49 +488,48 @@ the expedition is set in 4E 199. There is a deliberate grieving gap between the 
 > **17th of Last Seed, 4E 199**
 >
 > Me and Amelia have arrived at the ruins. It's perfect for our research, near Winterhold for
-> supplies and next to Yngol Barrow for a reliable source of goo. We'll start delving
-> tomorrow.
+> supplies and next to Yngol Barrow for a reliable source of goo. We'll start delving tomorrow.
 >
 > **18th of Last Seed, 4E 199**
 >
 > Our first delve went well and we've cleared out the Draugr for now, those bastards always come
-> back. We've located the goo traps and we now need to work on a vessel to safely transport it
-> out of the ruins.
+> back. We've located the goo traps and we now need to work on a vessel to safely transport it out
+> of the ruins.
 >
 > **19th of Last Seed, 4E 199**
 >
 > I don't even know what just happend. I've just managed to get out of the arm restraints. My
-> bodies still wrapped in restraints and I can feel unwelcome intruders inside me and see dried
-> blood on the catsuit I'm stuck inside, Amelia's blood.
+> body's still wrapped in restraints and I can feel unwelcome intruders inside of me and see dried
+> blood on the catsuit locked onto me, Amelia's blood.
 >
 > **20th of Last Seed, 4E 199**
 >
 > Yesterday is still fresh and raw in my mind. I've been in a daze while escaping the rest of the
-> restraints but I'm finally free. They destroy themselves when removed. Good. I never want to
-> see them again.
+> restraints but I'm finally free. They destroy themselves when removed. Good. I never want to see
+> them again.
 >
 > **27th of Last Seed, 4E 199**
 >
 > Today I went back in to fetch Amelia's lifeless body, the beautiful person I once knew is gone
 > from my life forever, all because of the goo. The containment vessel broke as it fell from her
 > shocked hands, splashing the dark substance all over both of our bodies, leaving us both
-> restrained and helpless as the Draugr moved towards us. We'd be too slow to escape with our
-> legs bound. Amelia looked at me pleasing and gesturing as she could for me to go. She died so
-> that I could live.
+> restrained and helpless as the Draugr moved towards us. We'd be too slow to escape with our legs
+> bound. Amelia looked at me pleading and gesturing as she could for me to go. She died so that I
+> could live.
 >
 > **28th of Last Seed, 4E 199**
 >
-> I've decided to continue with the research, I want to focus on making sure this doesn't happen
-> to anyone again. I feel like the goo is key to this. I'm going to work on merging it into metal
-> as a first step to see the results. It feels right to try and merge it into a Chastity Belt
-> first, it will offer the most protection against the goos violation.
+> I've decided to continue with the research. I want to focus on making sure this doesn't happen
+> to anyone again. I feel like the goo is the key. I'm going to work on merging it into metal as a
+> first step to see the results. It feels right to try and merge it into a Chastity Belt first, it
+> will offer the most protection against the goos violation.
 >
 > **18th of Hearthfire, 4E 199**
 >
-> I've done it! I've figured out how to work the goo into steel. Heating both together and
-> pouring the hot goo onto the hot metal caused the metal to have an almost rubbery texture to it
-> while still being as hard as steel. The goo also forms a skin tight layer that I think should
-> block any additional goo from entering.
+> I've done it! I've figured out how to work the goo into steel. Heating both together and pouring
+> the hot goo onto the hot metal caused the metal to have an almost rubbery texture to it while
+> still being as hard as steel. The goo also forms a skin tight layer that I think should block
+> any additional goo from entering.
 >
 > **19th of Hearthfire, 4E 199**
 >
@@ -570,6 +583,7 @@ topics changes the generated allocation. Topic EditorIDs:
 - `GooBelt_NicoleBeltTopic` (stage 50, "I, err... put on the belt in your journal")
 - `GooBelt_NicoleEatGooTopic` (stage 50, "Okay (eat goo)")
 - `GooBelt_NicoleLaterTopic` (stage 50, "Maybe later")
+- `GooBelt_NicoleGooDoneTopic` (stage 65, "The test worked, can I have the key please?")
 - `GooBelt_NicoleKeyTopic` (stage 70+, key sale)
 - `GooBelt_NicoleCheckInTopic` ("How are you doing? It must be lonely out here")
 - `GooBelt_NicoleResearchTopic` ("Where do you think the research could go from here?")
@@ -590,8 +604,9 @@ Scripts:
 - `GooBelt_EquipScript` (extends `UD_CustomDevice_EquipScript`): notifies the controller when
   the player equips the belt.
 - Dialogue fragments: `TIF_GooBelt_GuardComment`, `TIF_GooBelt_Wylandriah`,
-  `TIF_GooBelt_Nicole` (key sale), `TIF_GooBelt_NicoleEatGoo` ("Okay (eat goo)"), and
-  `TIF_GooBelt_NicoleLater` ("Maybe later").
+  `TIF_GooBelt_Nicole` (key sale), `TIF_GooBelt_NicoleEatGoo` ("Okay (eat goo)"),
+  `TIF_GooBelt_NicoleLater` ("Maybe later"), and `TIF_GooBelt_NicoleGooDone` (stage-65
+  result conversation).
 - The two stage-50 choice topics must be linked from the stage-50 response so they appear
   immediately as player options. They are not top-level topics.
 - No `GooBelt_GooConsumed` global or player-alias consumption detection is required.
@@ -648,7 +663,7 @@ Dialogue records must carry valid `SNAM` subtype names (`CUST`/`HIT_` as appropr
 - no runtime spawner quest or script;
 - no Soul Key recipe;
 - the belt recipe has the unlock condition;
-- quest stages 10, 20, 30, 40, 50, 60, 70, and 100, objectives, aliases, scripts, and
+- quest stages 10, 20, 30, 40, 50, 60, 65, 70, and 100, objectives, aliases, scripts, and
   properties;
 - guard, Wylandriah, and Nicole dialogue conditions and fragments;
 - guard topic removed by stage 10; Wylandriah topic available at stage 0/10 and removed at
@@ -658,9 +673,10 @@ Dialogue records must carry valid `SNAM` subtype names (`CUST`/`HIT_` as appropr
 - Nicole's essential flag, outfit, template, initially-disabled state, PC-level scaling, and
   belt equip behavior;
 - Nicole's class/combat style/perks and spell list are primarily Alteration and Conjuration;
-- the "Okay (eat goo)" topic has OnBegin/OnEnd fragments and the exact
-  `UD_ConcentratedBlackGoo` (`1553DF`) property; "Maybe later" is a goodbye choice; no
-  player-alias consumption detection or consumed-state global is present;
+- the "Okay (eat goo)" topic has an OnEnd fragment and the exact `UD_ConcentratedBlackGoo`
+  (`1553DF`) property; the stage-65 result topic exists with the three success lines; "Maybe
+  later" is a goodbye choice; no player-alias consumption detection or consumed-state global is
+  present;
 - three new top-level Nicole topics and no generic lore topics;
 - globals, fixed texture/ArmorAddon FormIDs, and the absence of a key recipe;
 - generated SEQ entries for Start Game Enabled quests.
@@ -691,10 +707,12 @@ Papyrus scripts must compile, and the package build must succeed.
   "Okay (eat goo)" and "Maybe later"; "Maybe later" leaves the quest at stage 50 and can be
   retried.
 - Choosing "Okay (eat goo)" force-feeds exactly one Unforgiving Devices
-  `UD_ConcentratedBlackGoo`, advances through stage 60 to stage 70, equips Nicole's belt, and
-  unlocks the key purchase; no manual inventory eating is required.
-- The stage-50 response and both choices disappear after stage 50; there is no stage-60
-  conversation.
+  `UD_ConcentratedBlackGoo` and advances through stage 60 to stage 65; no manual inventory
+  eating is required. The stage-65 "The test worked, can I have the key please?" conversation
+  plays the three success lines, advances to stage 70, equips Nicole's belt, and unlocks the key
+  purchase.
+- The stage-50 response and both choices disappear after stage 50; the stage-65 result topic
+  disappears after stage 70.
 - The key purchase and all three top-level topics are available at stage 70.
 - Nicole equips the belt after the test and keeps it across save/reload.
 - The key sale removes exactly one Black Soul Gem and 500 gold, adds one key, and is repeatable.

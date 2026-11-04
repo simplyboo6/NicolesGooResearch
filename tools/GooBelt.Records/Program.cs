@@ -5,6 +5,27 @@ using Mutagen.Bethesda.Plugins.Order;
 using Mutagen.Bethesda.Plugins.Records;
 using Mutagen.Bethesda.Skyrim;
 
+if (args.Length >= 1 && args[0] == "--dump")
+{
+    if (args.Length > 2)
+    {
+        Console.Error.WriteLine("Usage: dotnet run --project tools/GooBelt.Records --dump [<plugin>]");
+        return 2;
+    }
+
+    var dumpPath = args.Length == 2
+        ? Path.GetFullPath(args[1])
+        : Path.GetFullPath(Path.Combine(Directory.GetCurrentDirectory(), "build", "GooBelt.esp"));
+    if (!File.Exists(dumpPath))
+    {
+        Console.Error.WriteLine($"error: plugin not found: {dumpPath}");
+        return 1;
+    }
+
+    Dump.Run(dumpPath);
+    return 0;
+}
+
 var output = ResolveOutput(args);
 var outputDirectory = Path.GetDirectoryName(output);
 if (outputDirectory is not null)
@@ -50,7 +71,7 @@ static string ResolveOutput(string[] arguments)
         return Path.GetFullPath(arguments[1]);
     }
 
-    Console.Error.WriteLine("Usage: dotnet run --project tools/GooBelt.Records [--output <path>]");
+    Console.Error.WriteLine("Usage: dotnet run --project tools/GooBelt.Records [--output <path> | --dump [<plugin>]]");
     Environment.Exit(2);
     return string.Empty;
 }

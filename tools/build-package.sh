@@ -54,7 +54,8 @@ if [[ -z "${GOOBELT_CK_SOURCE:-}" ]]; then
 fi
 STAGE=$(mktemp -d "$ROOT/build/package.XXXXXX")
 TMP_ZIP="${OUTPUT}.tmp.$$"
-trap 'rm -rf "$STAGE"; rm -f "$TMP_ZIP"' EXIT
+GEN_LOG=$(mktemp)
+trap 'rm -rf "$STAGE"; rm -f "$TMP_ZIP" "$GEN_LOG"' EXIT
 
 fail() {
     echo "error: $*" >&2
@@ -88,8 +89,10 @@ cd "$ROOT"
 
 echo "Generating ESP..."
 "$DOTNET" restore "$ROOT/tools/GooBelt.Records/GooBelt.Records.csproj" --locked-mode
-"$DOTNET" run --project "$ROOT/tools/GooBelt.Records" --no-restore
+"$DOTNET" run --project "$ROOT/tools/GooBelt.Records" --no-restore | tee "$GEN_LOG"
 [[ -f "$ROOT/build/GooBelt.esp" ]] || fail "generator did not write build/GooBelt.esp"
+VERIFIER_LINE=$(grep -E '^(PASS|FAILED):' "$GEN_LOG" | tail -n 1)
+[[ "$VERIFIER_LINE" == PASS:* ]] || fail "generator did not report PASS"
 
 if [[ "${SKIP_COMPILE:-0}" != "1" ]]; then
     echo "Compiling Papyrus..."
@@ -97,19 +100,17 @@ if [[ "${SKIP_COMPILE:-0}" != "1" ]]; then
 else
     echo "Skipping Papyrus compile (SKIP_COMPILE=1)"
 fi
-PEX_FILES=(
-    GooBelt_BeltRenderScript.pex
-    GooBelt_InitScript.pex
-    GooBelt_EquipScript.pex
-    GooBelt_GuardMonitorScript.pex
-    GooBelt_QuestController.pex
-    GooBelt_JournalScript.pex
-    TIF_GooBelt_GuardComment.pex
-    TIF_GooBelt_Wylandriah.pex
-    TIF_GooBelt_Nicole.pex
-    TIF_GooBelt_NicoleEatGoo.pex
-    TIF_GooBelt_NicoleLater.pex
-)
+# Derive the packaged PEX list from the sources so adding a script cannot
+# silently leave it out of the archive.
+shopt -s nullglob
+PAPYRUS_SOURCES=("$ROOT/Scripts/Source"/*.psc)
+shopt -u nullglob
+(( ${#PAPYRUS_SOURCES[@]} > 0 )) || fail "no Papyrus sources in Scripts/Source"
+PEX_FILES=()
+for source in "${PAPYRUS_SOURCES[@]}"; do
+    PEX_FILES+=("$(basename "$source" .psc).pex")
+done
+mapfile -t PEX_FILES < <(printf '%s\n' "${PEX_FILES[@]}" | sort)
 for file in "${PEX_FILES[@]}"; do
     [[ -f "$ROOT/Scripts/$file" ]] || fail "missing compiled script: Scripts/$file"
 done
@@ -139,31 +140,35 @@ expected_esp=$(sha256sum "$STAGE/GooBelt/GooBelt.esp" | awk '{print $1}')
 actual_esp=$(unzip -p "$TMP_ZIP" GooBelt.esp | sha256sum | awk '{print $1}')
 [[ "$expected_esp" == "$actual_esp" ]] || fail "archive ESP hash does not match generated ESP"
 
-for entry in \
-    "GooBelt.esp" \
-    "README.txt" \
-    "TESTPLAN.txt" \
-    "Scripts/GooBelt_BeltRenderScript.pex" \
-    "Scripts/GooBelt_InitScript.pex" \
-    "Scripts/GooBelt_EquipScript.pex" \
-    "Scripts/GooBelt_GuardMonitorScript.pex" \
-    "Scripts/GooBelt_QuestController.pex" \
-    "Scripts/GooBelt_JournalScript.pex" \
-    "Scripts/TIF_GooBelt_GuardComment.pex" \
-    "Scripts/TIF_GooBelt_Wylandriah.pex" \
-    "Scripts/TIF_GooBelt_Nicole.pex" \
-    "Scripts/TIF_GooBelt_NicoleEatGoo.pex" \
-    "Scripts/TIF_GooBelt_NicoleLater.pex" \
-    "textures/goobelt/latex_2/belt_latex_d.dds" \
-    "textures/goobelt/latex_2/belt_latex_n.dds" \
-    "seq/GooBelt.seq" \
-    "docs/manual-ck-residue.md" \
-    "docs/manual-shack-placement.md"; do
-    unzip -Z1 "$TMP_ZIP" | grep -Fxq "$entry" || fail "archive is missing $entry"
+EXPECTED_ENTRIES=(
+    "GooBelt.esp"
+    "README.txt"
+    "TESTPLAN.txt"
+    "textures/goobelt/latex_2/belt_latex_d.dds"
+    "textures/goobelt/latex_2/belt_latex_n.dds"
+    "seq/GooBelt.seq"
+    "docs/manual-ck-residue.md"
+    "docs/manual-shack-placement.md"
+)
+for file in "${PEX_FILES[@]}"; do
+    EXPECTED_ENTRIES+=("Scripts/$file")
+done
+ARCHIVE_ENTRIES=$(unzip -Z1 "$TMP_ZIP")
+for entry in "${EXPECTED_ENTRIES[@]}"; do
+    grep -Fxq "$entry" <<<"$ARCHIVE_ENTRIES" || fail "archive is missing $entry"
 done
 
 mv "$TMP_ZIP" "$OUTPUT"
+ESP_HASH=$expected_esp
+ZIP_HASH=$(sha256sum "$OUTPUT" | awk '{print $1}')
 trap - EXIT
-rm -rf "$STAGE"
-echo "Built $OUTPUT"
-sha256sum "$OUTPUT"
+rm -rf "$STAGE" "$GEN_LOG"
+echo
+echo "=== GooBelt build manifest ==="
+echo "Version:  $VERSION"
+echo "Verifier: $VERIFIER_LINE"
+echo "Scripts:  ${#PEX_FILES[@]} PEX"
+echo "ESP:      $ESP_HASH  build/GooBelt.esp"
+echo "ZIP:      $ZIP_HASH  $OUTPUT"
+echo "Archive:  ESP, SEQ, README, TESTPLAN, 2 docs, 2 textures, PEX:"
+printf '          %s\n' "${PEX_FILES[@]}"

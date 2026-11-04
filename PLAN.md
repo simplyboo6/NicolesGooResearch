@@ -2,7 +2,7 @@
 
 Goal: an independent Skyrim SE/AE mod building on Devious Devices NG + Unforgiving Devices, delivering the three phases in `docs/SPEC.md`. This folder is the mod's repo (local git repo on `main`, nothing pushed).
 
-Current status: **Phase 2 core quest/dialogue and forced goo choice implemented; verifier PASS 415; package build passes; remaining journal/Nicole/texture/CK work is tracked in `TODO.md`** (2026-11-04).
+Current status: **Phase 2 core quest/dialogue, forced goo choice, stage-65 result conversation, and early journal shortcut implemented; verifier PASS 430; package 0.3.26 builds; remaining Nicole/texture/CK work is tracked in `TODO.md`** (2026-11-04). The journal now starts `GooProtection` at stage 30 from below stage 20 (or advances stage 20 → 30), skips objectives 10/20, handles asynchronous `Start()`, and re-reads are recipe-unlock-only. The goo test now advances through transient stage 60 to stage 65; talking to Nicole there plays the success lines and advances to stage 70.
 Spec update **2026-11-04:** guard/Wylandriah dialogue, early journal shortcut, forced goo choice, three-day return, Nicole belt, and shack decoration are specified in `docs/SPEC.md`; core dialogue/stage implementation is done and the remaining work is tracked in `TODO.md`. Phase 1 is complete: functional tests and the non-global 0.1.17 custom texture are confirmed in-game. The purple cause was TextureSet paths relative to `Data\Textures` being given a `textures\` prefix; 0.1.14 fixed that and the user confirmed both belts render black. 0.1.17 now removes the global `000D62` override: it adds `GooBelt_LatexBlackTS` (00080C) and a female-only `GooBelt_LatexBlackAA` (00080D) copied from DD `058633`, with the `beltPadded:1`/`beltPadded:2` alternate-texture entries; only GooBelt uses the custom texture, and DD's Black Lustrous belt keeps its own. FormIDs 000803-00080B are unchanged from 0.1.14. Verifier **PASS: 231 checks**; rebuild with `tools/build-package.sh 0.1.17` (last archive SHA-256 `60ad33fc...`, ESP `2c2e3bf...`). Phase 2 prep is below.
 
 ## Reproducible build (2026-11-02)
@@ -157,7 +157,7 @@ navmesh/facegen plus optional polish.
   dialogue was active; it now queues `_pendingStart` only and retries `Start()` from
   `OnUpdate`, logging the result before applying stage 10.
 - **0.3.12/0.3.13 alias fill:** the static Nicole/journal/marker refs are now persistent,
-  and all five `GooProtection` aliases are optional. `StartQuest` was still stopping at
+  and the player, Nicole, journal, and shack-objective aliases are optional; Wylandriah stays required with `AllowDisabled | AllowReserved` so her reserved reference can fill. `StartQuest` was still stopping at
   stage 0 because required alias fill was blocking startup.
 - **0.3.14 journal marker:** removed the independent XMarker reference; `GooProtection`
   alias 4 `ShackObjective` now points at `GooBelt_JournalRef`, so the stage-20 objective
@@ -166,6 +166,23 @@ navmesh/facegen plus optional polish.
   journal reference and changed it to `extends ObjectReference`, eliminating the Papyrus
   base-type bind error and allowing `OnRead` to unlock the recipe. Added the recipe-unlocked
   notification.
+- **0.3.26 eat-goo choice fix:** the stage-50 Okay INFO had no NPC response, so Skyrim did not
+  render the linked choice (the same zero-response issue fixed on "Maybe later"). Added
+  **"Down the hatch."**; verifier PASS 430; `GooBelt-Phase2-Test-0.3.26.zip` (ESP
+  `09ab180a...`).
+- **0.3.25 iteration workflow:** `build-package.sh` now derives the packaged PEX list from
+  `Scripts/Source/*.psc` (so a new script cannot be silently omitted) and prints a single
+  manifest with the verifier result, PEX list, ESP hash, and ZIP hash. Added a read-only
+  `--dump` record inspector to `tools/GooBelt.Records`; the one-build-per-change workflow is
+  documented in `AGENTS.md`. `GooBelt-Phase2-Test-0.3.25.zip` (ESP `b09e57bc...`).
+- **0.3.24 stage-65 goo result:** the Okay choice force-feeds and advances to stage 65; the new
+  top-level topic **"The test worked, can I have the key please?"** plays Nicole's success
+  lines, advances to stage 70, and equips her belt. Verifier PASS 429; package
+  `GooBelt-Phase2-Test-0.3.24.zip` (ESP `b09e57bc...`; includes `TIF_GooBelt_NicoleGooDone.pex`).
+- **0.3.21 goo-test dialogue:** moved the forced goo feed to the Okay INFO's `OnEnd` fragment so
+  the three success lines play before the device equip can close the conversation; gave
+  "Maybe later" a real reply so it is a normal linked goodbye choice. Includes the stage-30
+  journal shortcut and the updated journal/dialogue text.
 - **0.3.18 Nicole return arc:** one-game-day delay before Nicole enables; stage 40 tells the
   player to return tomorrow, stage 50 returns her to the shack, stage 60 records her
   confrontation and key offer. Journal now unlocks a recipe notification. Added Nicole

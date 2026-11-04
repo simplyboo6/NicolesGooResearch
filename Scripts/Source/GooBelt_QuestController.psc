@@ -24,26 +24,49 @@ Function SetShackMarker(ObjectReference akMarker)
 EndFunction
 
 Function JournalRead()
-    if BeltRecipeUnlocked && BeltRecipeUnlocked.GetValue() < 1
-        BeltRecipeUnlocked.SetValue(1)
-        Debug.Notification("Nicole's notes have unlocked the Goo Resistant Chastity Belt recipe.")
+    UnlockBeltRecipe()
+
+    if IsCompleted() || !IsRunning()
+        return
     endif
 
-    if GetStage() != 20
+    Int stage = GetStage()
+    if stage >= 30
+        ; Reading later only ensures the recipe is unlocked. Do not reset the
+        ; stage, objectives, or the Nicole return timer.
         return
     endif
 
     SetStage(30)
-    SetObjectiveCompleted(20, True)
+    if stage < 20
+        ; The player skipped the guard and Wylandriah conversations entirely.
+        SetObjectiveCompleted(10, True)
+        SetObjectiveDisplayed(10, False)
+        SetObjectiveCompleted(20, True)
+        SetObjectiveDisplayed(20, False)
+    else
+        SetObjectiveCompleted(20, True)
+    endif
     SetObjectiveDisplayed(30, True)
-    Debug.Trace("GooBelt: journal unlocked the belt recipe")
+    Debug.Trace("GooBelt: journal advanced Goo Protection to stage 30")
 
     Actor player = Game.GetPlayer()
-    if player && ((GooBeltInventory && player.IsEquipped(GooBeltInventory)) \
-        || (GooBeltLesserWarding && player.IsEquipped(GooBeltLesserWarding)) \
-        || (GooBeltGreaterWarding && player.IsEquipped(GooBeltGreaterWarding)))
+    if player && IsWearingGooBelt(player)
         NotifyBeltEquipped(player)
     endif
+EndFunction
+
+Function UnlockBeltRecipe()
+    if BeltRecipeUnlocked && BeltRecipeUnlocked.GetValue() < 1
+        BeltRecipeUnlocked.SetValue(1)
+        Debug.Notification("Nicole's notes have unlocked the Goo Resistant Chastity Belt recipe.")
+    endif
+EndFunction
+
+Bool Function IsWearingGooBelt(Actor akActor)
+    return akActor && ((GooBeltInventory && akActor.IsEquipped(GooBeltInventory)) \
+        || (GooBeltLesserWarding && akActor.IsEquipped(GooBeltLesserWarding)) \
+        || (GooBeltGreaterWarding && akActor.IsEquipped(GooBeltGreaterWarding)))
 EndFunction
 
 Function NotifyBeltEquipped(Actor akActor)
@@ -104,6 +127,9 @@ Function NicoleFeedGoo()
     SetStage(60)
     SetObjectiveCompleted(50, True)
     SetObjectiveDisplayed(60, True)
+    SetStage(65)
+    SetObjectiveCompleted(60, True)
+    SetObjectiveDisplayed(65, True)
     Debug.Trace("GooBelt: Nicole force-fed the player the concentrated black goo")
 EndFunction
 
@@ -116,12 +142,12 @@ Function NicoleLater()
 EndFunction
 
 Function NicoleTestComplete()
-    if GetStage() != 60
+    if GetStage() != 65
         return
     endif
 
     SetStage(70)
-    SetObjectiveCompleted(60, True)
+    SetObjectiveCompleted(65, True)
     SetObjectiveDisplayed(70, True)
     EquipNicoleBelt()
     Debug.Trace("GooBelt: goo test complete; key purchase unlocked")

@@ -6,10 +6,3 @@ Function Fragment_0(ObjectReference akSpeakerRef)
         controller.NicoleFeedGoo()
     endif
 EndFunction
-
-Function Fragment_1(ObjectReference akSpeakerRef)
-    GooBelt_QuestController controller = GetOwningQuest() as GooBelt_QuestController
-    if controller
-        controller.NicoleTestComplete()
-    endif
-EndFunction

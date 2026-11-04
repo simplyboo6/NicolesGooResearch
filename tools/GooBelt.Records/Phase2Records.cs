@@ -13,6 +13,7 @@ internal static class Phase2Records
     private const string WylandriahScript = "TIF_GooBelt_Wylandriah";
     private const string NicoleScript = "TIF_GooBelt_Nicole";
     private const string NicoleEatGooScript = "TIF_GooBelt_NicoleEatGoo";
+    private const string NicoleGooDoneScript = "TIF_GooBelt_NicoleGooDone";
     private const string NicoleLaterScript = "TIF_GooBelt_NicoleLater";
 
     private static uint _nextFormId = 0x00080E;
@@ -45,9 +46,9 @@ internal static class Phase2Records
         CreateView(mod, monitor, "GooBelt_GuardMonitorView", guardBranch, wylandriahBranch);
 
         var keyBranch = BuildNicoleDialogue(mod, main, nicole);
-        var beltBranch = BuildNicoleReturnDialogue(mod, main, nicole);
+        var (beltBranch, gooDoneBranch) = BuildNicoleReturnDialogue(mod, main, nicole);
         var loreBranches = BuildNicoleLoreDialogue(mod, main, nicole);
-        CreateView(mod, main, "GooBelt_GooProtectionView", [keyBranch, beltBranch, .. loreBranches]);
+        CreateView(mod, main, "GooBelt_GooProtectionView", [keyBranch, beltBranch, gooDoneBranch, .. loreBranches]);
 
         foreach (var inventory in mod.Armors.Where(a => a.EditorID?.EndsWith("_Inventory", StringComparison.Ordinal) == true))
         {
@@ -308,6 +309,7 @@ internal static class Phase2Records
         quest.Stages.Add(Stage(40, "Return to Nicole's shack in a few days. She may have come back."));
         quest.Stages.Add(Stage(50, "Nicole has returned to the shack."));
         quest.Stages.Add(Stage(60, "Eat the Concentrated Black Goo."));
+        quest.Stages.Add(Stage(65, "Talk to Nicole about the goo test."));
         quest.Stages.Add(Stage(70, "Ask Nicole for a Soul Key."));
         quest.Stages.Add(Stage(100, "", complete: true));
 
@@ -317,6 +319,7 @@ internal static class Phase2Records
         quest.Objectives.Add(Objective(40, "Return to Nicole's shack in a few days"));
         quest.Objectives.Add(Objective(50, "Talk to Nicole", 2));
         quest.Objectives.Add(Objective(60, "Eat the Concentrated Black Goo", 2));
+        quest.Objectives.Add(Objective(65, "Talk to Nicole about the goo test", 2));
         quest.Objectives.Add(Objective(70, "Ask Nicole for a Soul Key", 2));
 
         quest.Aliases.Add(new QuestAlias
@@ -476,7 +479,7 @@ internal static class Phase2Records
         return branch;
     }
 
-    private static DialogBranch BuildNicoleReturnDialogue(SkyrimMod mod, Quest main, Npc nicole)
+    private static (DialogBranch Belt, DialogBranch GooDone) BuildNicoleReturnDialogue(SkyrimMod mod, Quest main, Npc nicole)
     {
         var topic = AssignKey(mod.DialogTopics.AddNew());
         topic.EditorID = "GooBelt_NicoleBeltTopic";
@@ -495,7 +498,7 @@ internal static class Phase2Records
         info.Flags = new DialogResponseFlags { Flags = 0 };
         AddResponses(info,
             "You put on a chastity belt without having the key...?",
-            "Putting aside how angry I am at you for reading my diary, maybe you even hate the goo as much as me.",
+            "Putting aside how angry I am at you for reading my journal, perhaps you hate the goo as much as me.",
             "Or perhaps you just have poor decision making skills.",
             "Luckily for you, I think I've figured out how to make the key.",
             "Though since you were so willing to put it on, you can help with my test first.",
@@ -515,12 +518,9 @@ internal static class Phase2Records
         var eatInfo = NewInfo(mod, eatGoo);
         eatInfo.Conditions.Add(StageCondition(main.FormKey, CompareOperator.EqualTo, 50));
         eatInfo.Conditions.Add(SubjectIsCondition(nicole.FormKey));
-        eatInfo.Flags = new DialogResponseFlags { Flags = 0 };
-        AddResponses(eatInfo,
-            "You really are a very trusting person...",
-            "The test was massively successful. The belt stopped the piercing and plugs forming under the belt.",
-            "If you give me a black soul gem and 500 gold, I'll craft you a key.");
-        AttachBeginEndFragment(eatInfo, NicoleEatGooScript);
+        eatInfo.Flags = new DialogResponseFlags { Flags = DialogResponses.Flag.Goodbye };
+        AddResponses(eatInfo, "Down the hatch.");
+        AttachFragment(eatInfo, NicoleEatGooScript);
         eatGoo.Responses.Add(eatInfo);
 
         var later = AssignKey(mod.DialogTopics.AddNew());
@@ -537,13 +537,36 @@ internal static class Phase2Records
         laterInfo.Conditions.Add(StageCondition(main.FormKey, CompareOperator.EqualTo, 50));
         laterInfo.Conditions.Add(SubjectIsCondition(nicole.FormKey));
         laterInfo.Flags = new DialogResponseFlags { Flags = DialogResponses.Flag.Goodbye };
+        AddResponses(laterInfo, "Suit yourself. I'll be here when you're ready.");
         AttachFragment(laterInfo, NicoleLaterScript);
         later.Responses.Add(laterInfo);
+
+        var gooDone = AssignKey(mod.DialogTopics.AddNew());
+        gooDone.EditorID = "GooBelt_NicoleGooDoneTopic";
+        gooDone.Version2 = 3;
+        gooDone.Name = "The test worked, can I have the key please?";
+        gooDone.Quest = new FormLinkNullable<IQuestGetter>(main.FormKey);
+        gooDone.Category = DialogTopic.CategoryEnum.Topic;
+        gooDone.Subtype = DialogTopic.SubtypeEnum.Custom;
+        gooDone.SubtypeName = "CUST";
+        var gooDoneBranch = AddBranch(mod, main, gooDone, "GooBelt_NicoleGooDoneBranch");
+        gooDone.Branch = new FormLinkNullable<IDialogBranchGetter>(gooDoneBranch.FormKey);
+
+        var gooDoneInfo = NewInfo(mod, gooDone);
+        gooDoneInfo.Conditions.Add(StageCondition(main.FormKey, CompareOperator.EqualTo, 65));
+        gooDoneInfo.Conditions.Add(SubjectIsCondition(nicole.FormKey));
+        gooDoneInfo.Flags = new DialogResponseFlags { Flags = 0 };
+        AddResponses(gooDoneInfo,
+            "You really are a very trusting person...",
+            "I'm happy to hear the test was a success.",
+            "If you give me a black soul gem and 500 gold, I'll craft you a key.");
+        AttachFragment(gooDoneInfo, NicoleGooDoneScript);
+        gooDone.Responses.Add(gooDoneInfo);
 
         info.LinkTo.Add(new FormLink<IDialogTopicGetter>(eatGoo.FormKey));
         info.LinkTo.Add(new FormLink<IDialogTopicGetter>(later.FormKey));
 
-        return branch;
+        return (branch, gooDoneBranch);
     }
 
     private static IReadOnlyList<DialogBranch> BuildNicoleLoreDialogue(SkyrimMod mod, Quest main, Npc nicole)
@@ -740,8 +763,8 @@ internal static class Phase2Records
         "of the ruins.\n\n" +
         "19th of Last Seed, 4E 199\n\n" +
         "I don't even know what just happend. I've just managed to get out of the arm restraints. My " +
-        "bodies still wrapped in restraints and I can feel unwelcome intruders inside me and see dried " +
-        "blood on the catsuit I'm stuck inside, Amelia's blood.\n\n" +
+        "body's still wrapped in restraints and I can feel unwelcome intruders inside of me and see dried " +
+        "blood on the catsuit locked onto me, Amelia's blood.\n\n" +
         "20th of Last Seed, 4E 199\n\n" +
         "Yesterday is still fresh and raw in my mind. I've been in a daze while escaping the rest of the " +
         "restraints but I'm finally free. They destroy themselves when removed. Good. I never want to see " +
@@ -751,11 +774,11 @@ internal static class Phase2Records
         "from my life forever, all because of the goo. The containment vessel broke as it fell from her " +
         "shocked hands, splashing the dark substance all over both of our bodies, leaving us both " +
         "restrained and helpless as the Draugr moved towards us. We'd be too slow to escape with our legs " +
-        "bound. Amelia looked at me pleasing and gesturing as she could for me to go. She died so that I " +
+        "bound. Amelia looked at me pleading and gesturing as she could for me to go. She died so that I " +
         "could live.\n\n" +
         "28th of Last Seed, 4E 199\n\n" +
-        "I've decided to continue with the research, I want to focus on making sure this doesn't happen to " +
-        "anyone again. I feel like the goo is key to this. I'm going to work on merging it into metal as a " +
+        "I've decided to continue with the research. I want to focus on making sure this doesn't happen to " +
+        "anyone again. I feel like the goo is the key. I'm going to work on merging it into metal as a " +
         "first step to see the results. It feels right to try and merge it into a Chastity Belt first, it " +
         "will offer the most protection against the goos violation.\n\n" +
         "18th of Hearthfire, 4E 199\n\n" +
