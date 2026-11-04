@@ -1,8 +1,8 @@
 # Goo Resistant Chastity Belt — Plan & Status
 
-Goal: an independent Skyrim SE/AE mod building on Devious Devices NG + Unforgiving Devices, delivering the three phases in `spec.md`. This folder is the mod's repo (local git repo on `main`, nothing pushed).
+Goal: an independent Skyrim SE/AE mod building on Devious Devices NG + Unforgiving Devices, delivering the three phases in `docs/SPEC.md`. This folder is the mod's repo (local git repo on `main`, nothing pushed).
 
-Current status: **Phase 2 records/scripts generated and compiling; verifier PASS 328; manual residue pending** (2026-11-02). Phase 1 is complete: functional tests and the non-global 0.1.17 custom texture are confirmed in-game. The purple cause was TextureSet paths relative to `Data\Textures` being given a `textures\` prefix; 0.1.14 fixed that and the user confirmed both belts render black. 0.1.17 now removes the global `000D62` override: it adds `GooBelt_LatexBlackTS` (00080C) and a female-only `GooBelt_LatexBlackAA` (00080D) copied from DD `058633`, with the `beltPadded:1`/`beltPadded:2` alternate-texture entries; only GooBelt uses the custom texture, and DD's Black Lustrous belt keeps its own. FormIDs 000803-00080B are unchanged from 0.1.14. Verifier **PASS: 231 checks**; rebuild with `tools/build-package.sh 0.1.17` (last archive SHA-256 `60ad33fc...`, ESP `2c2e3bf...`). Phase 2 prep is below.
+Current status: **Phase 2 records/scripts generated and compiling; verifier PASS 336; manual residue pending** (2026-11-02). Phase 1 is complete: functional tests and the non-global 0.1.17 custom texture are confirmed in-game. The purple cause was TextureSet paths relative to `Data\Textures` being given a `textures\` prefix; 0.1.14 fixed that and the user confirmed both belts render black. 0.1.17 now removes the global `000D62` override: it adds `GooBelt_LatexBlackTS` (00080C) and a female-only `GooBelt_LatexBlackAA` (00080D) copied from DD `058633`, with the `beltPadded:1`/`beltPadded:2` alternate-texture entries; only GooBelt uses the custom texture, and DD's Black Lustrous belt keeps its own. FormIDs 000803-00080B are unchanged from 0.1.14. Verifier **PASS: 231 checks**; rebuild with `tools/build-package.sh 0.1.17` (last archive SHA-256 `60ad33fc...`, ESP `2c2e3bf...`). Phase 2 prep is below.
 
 ## Reproducible build (2026-11-02)
 
@@ -28,7 +28,7 @@ Current status: **Phase 2 records/scripts generated and compiling; verifier PASS
 
 ## Phase 2 spec and todo (2026-11-02)
 
-Authoritative spec: `PHASE2_SPEC.md`. User decisions locked there: Wylandriah is the Riften court
+Authoritative spec: `docs/SPEC.md`. User decisions locked there: Wylandriah is the Riften court
 wizard; Nicole is the essential researcher in an exterior shack near Yngol Barrow; the shack is a
 static cell override containing a smelter, forge, enchanting table,
 desk, and journal; guards only prompt while devices are visible; the main quest is hidden until the guard
@@ -37,7 +37,7 @@ comment; the belt recipe unlocks from the journal; Nicole sells the actual Soul 
 for visibility, Fuz Ro D-oh is accepted for voice, and manual CK residue is limited to conditional
 navmesh/facegen plus optional polish.
 
-- [x] **P2.0 Phase 2 spec draft:** `PHASE2_SPEC.md` written with Wylandriah/Nicole, exterior shack,
+- [x] **P2.0 Phase 2 spec draft:** `docs/SPEC.md` written with Wylandriah/Nicole, exterior shack,
   guard-only visibility, hidden journal entry, repeatable actual-key sale, no key recipe, and
   manual-residue definition; independent review still pending.
 - [x] **P2.1 Technical spikes:** resolved the runtime shack spawner at `NorTempleExterior01Snow`
@@ -46,7 +46,7 @@ navmesh/facegen plus optional polish.
   recipe condition, and a traits-only `POIMageYisra` template for Nicole.
 - [x] **P2.2 Mutagen records:** implemented `GooProtection` (`000812`), `GooBelt_GuardMonitor`
   (`000813`), `GooBelt_ShackSpawner` (`000814`), globals `00080E`/`00080F`, `GooBelt_Journal`
-  (`000810`), `GooBelt_Nicole` (`000811`), topics `000815/000817/00081A`, belt recipe gate, and
+  (`000810`), `GooBelt_Nicole` (`000811`), topics `000834/000837/000844`, belt recipe gate, and
   the generated `seq/GooBelt.seq`; removed `GooBelt_Recipe_SoulKey`; no cells or worldspaces.
 - [x] **P2.3 Papyrus scripts:** implemented visibility monitor (Devious Curses soft path + DD
   fallback), quest controller, journal read, equip notification, repeatable key sale, Nicole
@@ -66,7 +66,7 @@ navmesh/facegen plus optional polish.
   invisibility before guard comment, Wylandriah, shack/crafting area/journal, belt recipe gate,
   key recipe absence, belt equip stage/no marker, Nicole essential/mage robes, repeatable key sale,
   save/reload, and log review.
-- [x] **P2.8 Documentation/status:** `PHASE2_SPEC.md`, `spec.md`, `PLAN.md`, `AGENTS.md`,
+- [x] **P2.8 Documentation/status:** `docs/SPEC.md`, `PLAN.md`, `AGENTS.md`,
   packaging templates, and `docs/manual-ck-residue.md` updated with Phase 2 decisions and evidence;
   independent review found and fixed the dialogue-branch, alias, model-path, and seek/sequence
   issues; manual play-test remains.
@@ -81,7 +81,7 @@ navmesh/facegen plus optional polish.
   `build/seq/GooBelt.seq` (`05000809`, `05000813`: init and guard monitor).
 - FormIDs: `GooBelt_VisibleDD` 00080E, `GooBelt_BeltRecipeUnlocked` 00080F, journal 000810,
   Nicole 000811, main quest 000812, guard monitor 000813, guard topic 000815,
-  Wylandriah topic 000817, Nicole topics 00081A/00083A/00083E/000840.
+  Wylandriah topic 000834, Nicole topics 000837/00083A/00083E/000840, guard topic 000844.
 - 10 PEX compiled: Phase 1's three, the guard monitor, quest controller, journal,
   and three `TIF_GooBelt_*` fragments.
 - Devious Curses is not a master; `Scripts/Compat/DCursesLib.psc` is a compile-only signature.
@@ -208,7 +208,7 @@ debug/play-test items, not unresolved record design.
   - [x] Live-run the Papyrus loop. `mono` 6.12 runs the managed `PapyrusCompiler.exe` but cannot run the native `PapyrusAssembler.exe` (PE32 i386); `wine` 10 assembles the emitted `.pas` correctly. Wrapper committed at `tools/compile-papyrus.sh` (Mono compile → Wine assemble; include list based on `../PAPYRUS/BUILD_SINGLE.bat`, with the live `../UnforgivingDevices/Scripts/Source` replacing the bundled stale `SRC_UD` snapshot; `UD_SRC_DIR` is required). Verified on a trivial script and on real `UD_AbadonQuest_script.psc` (9,009-byte PEX, disassembles cleanly). CI remains the authoritative gate.
   - [x] Extract and inventory `../DeviousCurses_0.9.0.1.7z` (`7z x ... -o../DeviousCurses_extracted/`; this box's binary is `7z`). Archive ships both `.psc` sources and the `DeviousCurses.dll` SKSE plugin; surface recorded in "Verified context" (Phase 3 dependency).
   - [x] Inventory BOTH goo entry paths. No external/hookable pre-equip veto exists in UD (no external API/function; all published events are post-equip). UD does have internal `OnEquippedFilter` belt/bra sanity filters, but they return 0 for silent scripted equips and are not a veto for goo. Abadon plug/piercing gates are worn-keyword + UD-filter checks; Purified Goo's manager only checks worn category keywords (its slot-aware predicate is dead code). Design consequence recorded; scope resolved below.
-- [x] **Phase 1 — Goo Resistant Chastity Belt** (`spec.md` Phase 1)
+- [x] **Phase 1 — Goo Resistant Chastity Belt** (`docs/SPEC.md` Phase 1)
   - [x] **P1.1 Decide the quest-tag removal model** (2026-11-02): register a private removal-token keyword into `UDCustomDeviceMain.UD_QuestKeywords` at init (and re-register on `UD_QuestKeywordUpdate`) so UD's own quest-device path (`unlockRestrain` → `libs.RemoveQuestDevice` → `UD_UnlockToken`) can remove the belt; override `unlockRestrain` in our render script to call `parent.unlockRestrain` only when `_removalAuthorized` (Soul Key/Phase 3) or when UD's debug bulk-cleanup marker `StorageUtil.GetIntValue(Wearer, "UD_blockSlotUpdate") == 1` is set (`UD/UD_CustomDevice_NPCSlot.psc:989`), otherwise no-op. Keep the token on the **inventory** device only; rendered keeps the suppression keywords and normal DD/UD keywords. This avoids the `zad_QuestItem`-without-quest-keyword state desync and the `removeAllDevices` spin.
   - [x] **P1.2 Confirm record sources** (verified 2026-11-02): Steel Chastity Belt = `zad_beltPaddedInventory` (`009A7B:Devious Devices - Integration.esm`, name "Steel Chastity Belt (Padded)"); Concentrated Goo = `UD_ConcentratedBlackGoo` (`1553DF:UnforgivingDevices.esp`); Black Soul Gem and Iron Ingot = vanilla `Skyrim.esm`.
   - [x] **P1.3 Build the Mutagen record generator** (2026-11-02): `tools/GooBelt.Records/` creates 3 inventory/rendered belt pairs (GooResistant/LesserWarding/GreaterWarding), `GooBelt_RemovalToken` + `GooBelt_DeviceKeyword`, `GooBelt_SoulKey`, `GooBelt_InitQuest`, and the two forge recipes. The rendered belt carries `zad_DeviousPlugAnal`/`zad_DeviousPlugVaginal`/`zad_DeviousPiercingsVaginal`; the inventory carries `zad_QuestItem`/`zad_BlockGeneric`/the removal token. The rendered script gets one Soul Lock (difficulty 255 disables lockpicking, accessibility 100 allows the key) and `zad_deviceKey` = Soul Key.
@@ -253,10 +253,10 @@ debug/play-test items, not unresolved record design.
   - [x] Re-equip, save/reload, then confirm the belt is still locked and the Soul Key still removes it (token persistence).
   - [x] Report the `Papyrus.log` `[GooBelt]` lines and any failed step; attach `Papyrus.log` if the belt fails to initialize.
 
-- [ ] **Phase 2 — "Goo Protection" quest** (`spec.md` Phase 2)
+- [ ] **Phase 2 — "Goo Protection" quest** (`docs/SPEC.md` Phase 2)
   - Mutagen: quest record, researcher NPC, hut interior, journal book, dialogue skeleton (simple INFO/QUST chains; flag voice/facegen-dependent polish as manual residue).
   - Scripts: stage logic, "wearing visible DD" detection via DDNG API for the NPC conversation prompt, recipe grant, researcher-sells-blueprints-for-Black-Soul-Gem flow.
-- [ ] **Phase 3 — Belt evolution** (`spec.md` Phase 3)
+- [ ] **Phase 3 — Belt evolution** (`docs/SPEC.md` Phase 3)
   - [x] **Before starting:** removed the 0.2.3–0.2.5 backwards-compatibility migration from
     `GooBelt_GuardMonitorScript.psc` (0.2.7); clean saves only.
   - Warding counter → notification → belt form swaps; Devious Curses integration uses the surface from Phase 0 (`DCurses_WardingGem`/`wardingCharmChance`, `DCurses_EventTriggered`, the standard device keywords).
@@ -351,9 +351,9 @@ Full notes and the image-model prompt: `docs/custom-texture.md`. In short:
 
 1. Clone the four sibling repos above from `https://github.com/IHateMyKite/<name>.git` into the same parent folder as this one, same relative names.
 2. Clone `https://github.com/IHateMyKite/PAPYRUS.git` **next to this repo as `../PAPYRUS`**. Its `SRC_UD` is a stripped snapshot; the compile wrapper uses the live `../UnforgivingDevices/Scripts/Source` instead, so the sibling clone from step 1 is required.
-3. Copy this entire folder as-is (it self-contains `spec.md`, this plan, and `AGENTS.md`); copy `../PAPYRUS`, `../DeviousCurses_0.9.0.1.7z` and `../DeviousCurses_extracted/` separately into the new parent folder.
+3. Copy this entire folder as-is (it self-contains `docs/SPEC.md`, this plan, and `AGENTS.md`); copy `../PAPYRUS`, `../DeviousCurses_0.9.0.1.7z` and `../DeviousCurses_extracted/` separately into the new parent folder.
    The workspace-level `AGENTS.md` snapshot is already inside this repo as `WORKSPACE.md`; place a copy of it at the new parent folder **as `AGENTS.md`** (beside the cloned sibling repos) so sessions starting there load it.
-4. Install: 7-Zip (binary may be `7z` or `7zz` depending on distro), Mono (`mono-runtime`) for the Papyrus front-end, Wine for `PapyrusAssembler.exe`, and .NET SDK 9/10 (10.0.403 verified) for Mutagen 0.54.4; your MO2 (Proton) game install with the prerequisite mods from `../UnforgivingDevices/README.md`'s "Required/optional mods" table (that table is UD's own — `spec.md` lists none — and predates DDNG's current `0_4_3` release; verify versions).
+4. Install: 7-Zip (binary may be `7z` or `7zz` depending on distro), Mono (`mono-runtime`) for the Papyrus front-end, Wine for `PapyrusAssembler.exe`, and .NET SDK 9/10 (10.0.403 verified) for Mutagen 0.54.4; your MO2 (Proton) game install with the prerequisite mods from `../UnforgivingDevices/README.md`'s "Required/optional mods" table (that table is UD's own — `docs/SPEC.md` lists none — and predates DDNG's current `0_4_3` release; verify versions).
 5. Start a session **inside this folder** — `AGENTS.md` hands it the full state. Phase 0 is complete; on new hardware re-run the Phase 0 verification (above) before starting Phase 1.
 6. Record progress by ticking the checkboxes here and moving per-phase learnings into the "Verified context" list; keep those lists current so the next machine picks up cleanly.
 
