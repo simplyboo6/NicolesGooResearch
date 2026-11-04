@@ -2,6 +2,7 @@ Scriptname GooBelt_QuestController extends Quest
 
 GlobalVariable Property BeltRecipeUnlocked Auto
 Key Property SoulKey Auto
+Ingredient Property ConcentratedGoo Auto
 MiscObject Property BlackSoulGem Auto
 MiscObject Property Gold Auto
 Armor Property GooBeltInventory Auto
@@ -20,17 +21,6 @@ Function SetShackMarker(ObjectReference akMarker)
     if markerAlias && akMarker
         markerAlias.ForceRefTo(akMarker)
     endif
-EndFunction
-
-Function Stage20()
-    if GetStage() != 10
-        return
-    endif
-
-    SetStage(20)
-    SetObjectiveCompleted(10, True)
-    SetObjectiveDisplayed(20, True)
-    Debug.Trace("GooBelt: Wylandriah sent player to Nicole")
 EndFunction
 
 Function JournalRead()
@@ -68,10 +58,10 @@ Function NotifyBeltEquipped(Actor akActor)
     SetStage(40)
     SetObjectiveCompleted(30, True)
     SetObjectiveDisplayed(40, True)
-    StorageUtil.SetFloatValue(akActor, "GooBelt_NicoleReturnTime", Utility.GetCurrentGameTime() + 1.0)
+    StorageUtil.SetFloatValue(akActor, "GooBelt_NicoleReturnTime", Utility.GetCurrentGameTime() + 3.0)
     RegisterForSingleUpdate(30.0)
-    Debug.Notification("Nicole isn't back yet. Return to the shack tomorrow.")
-    Debug.Trace("GooBelt: belt equipped; Nicole returns after one game day")
+    Debug.Notification("Nicole isn't back yet. Return to the shack in a few days.")
+    Debug.Trace("GooBelt: belt equipped; Nicole returns after three game days")
 EndFunction
 
 Event OnUpdate()
@@ -95,22 +85,61 @@ Event OnUpdate()
     SetObjectiveCompleted(40, True)
     SetObjectiveDisplayed(50, True)
     Debug.Notification("Nicole has returned to the shack.")
-    Debug.Trace("GooBelt: Nicole returned after the one-day delay")
+    Debug.Trace("GooBelt: Nicole returned after the three-game-day delay")
 EndEvent
 
-Function NicoleConfronted()
+Function NicoleFeedGoo()
     if GetStage() != 50
         return
     endif
 
+    Actor player = Game.GetPlayer()
+    if !player || !ConcentratedGoo
+        Debug.Trace("GooBelt: cannot force-feed the goo (player or ingredient missing)")
+        return
+    endif
+
+    player.AddItem(ConcentratedGoo, 1, true)
+    player.EquipItem(ConcentratedGoo)
     SetStage(60)
     SetObjectiveCompleted(50, True)
     SetObjectiveDisplayed(60, True)
-    Debug.Trace("GooBelt: Nicole confronted about wearing the belt")
+    Debug.Trace("GooBelt: Nicole force-fed the player the concentrated black goo")
+EndFunction
+
+Function NicoleLater()
+    if GetStage() != 50
+        return
+    endif
+
+    Debug.Trace("GooBelt: player deferred the goo test")
+EndFunction
+
+Function NicoleTestComplete()
+    if GetStage() != 60
+        return
+    endif
+
+    SetStage(70)
+    SetObjectiveCompleted(60, True)
+    SetObjectiveDisplayed(70, True)
+    EquipNicoleBelt()
+    Debug.Trace("GooBelt: goo test complete; key purchase unlocked")
+EndFunction
+
+Function EquipNicoleBelt()
+    Actor nicole = NicoleRef as Actor
+    if !nicole || !GooBeltInventory
+        Debug.Trace("GooBelt: cannot equip Nicole's belt (Nicole or belt missing)")
+        return
+    endif
+
+    nicole.EquipItem(GooBeltInventory, true, true)
+    Debug.Trace("GooBelt: equipped the Goo Resistant Chastity Belt on Nicole")
 EndFunction
 
 Function TryBuySoulKey(Actor akSpeaker)
-    if GetStage() < 60
+    if GetStage() < 70
         return
     endif
 
@@ -135,6 +164,8 @@ Function TryBuySoulKey(Actor akSpeaker)
     Debug.Trace("GooBelt: sold Soul Key for one Black Soul Gem and 500 gold")
     Debug.Notification("Nicole hands you a Soul Key.")
 
-    SetStage(100)
-    SetObjectiveCompleted(60, True)
+    if GetStage() == 70
+        SetStage(100)
+        SetObjectiveCompleted(70, True)
+    endif
 EndFunction

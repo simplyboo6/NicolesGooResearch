@@ -7,31 +7,25 @@ zadLibs Property libs Auto
 Bool _loggedMissingMain = False
 Int _lastVisible = -1
 Bool _pendingStart = False
+Int _pendingStage = 10
 
 Event OnInit()
     RegisterForSingleUpdate(2.0)
 EndEvent
 
 Event OnUpdate()
-    ; Start() initializes the quest asynchronously and resets stage 0, so stage 10
-    ; must be applied on a later update rather than immediately after Start().
+    ; Start() initializes the quest asynchronously and resets stage 0, so the
+    ; requested entry stage must be applied on a later update.
     if _pendingStart
         if !GooProtection
             _pendingStart = False
         elseif GooProtection.IsRunning()
-            if GooProtection.GetStage() < 10
-                GooProtection.SetStage(10)
-            endif
-            GooProtection.SetObjectiveDisplayed(10, True)
-            if VisibleDD
-                VisibleDD.SetValue(0)
-            endif
+            ApplyMainStage(_pendingStage)
             _pendingStart = False
-            Debug.Trace("GooBelt: guard comment started Goo Protection stage=" + GooProtection.GetStage())
             return
         else
             Bool started = GooProtection.Start()
-            Debug.Trace("GooBelt: Goo Protection start attempt=" + started)
+            Debug.Trace("GooBelt: Goo Protection start attempt=" + started + " targetStage=" + _pendingStage)
             RegisterForSingleUpdate(0.5)
             return
         endif
@@ -103,31 +97,64 @@ Bool Function HasVisibleDevice(Actor akActor)
 EndFunction
 
 Function StartMainQuest()
+    StartMainQuestAt(10)
+EndFunction
+
+Function StartWylandriahEntry()
+    StartMainQuestAt(20)
+EndFunction
+
+Function StartMainQuestAt(Int aiStage)
     if !GooProtection
         Debug.Trace("GooBelt: cannot start Goo Protection (quest property missing)")
         return
     endif
 
-    ; The main quest is deliberately not Start Game Enabled. Start() resets the
-    ; stage asynchronously, so finish the stage/objective on the next update.
     if GooProtection.IsRunning()
-        if GooProtection.GetStage() < 10
-            GooProtection.SetStage(10)
-        endif
-        GooProtection.SetObjectiveDisplayed(10, True)
-        if VisibleDD
-            VisibleDD.SetValue(0)
-        endif
-        Debug.Trace("GooBelt: guard comment started Goo Protection stage=" + GooProtection.GetStage())
+        ApplyMainStage(aiStage)
         return
     endif
 
     ; Do not call Start() inside the dialogue fragment: Skyrim can reject it
     ; while dialogue is still active. Queue it and let OnUpdate retry after the
     ; conversation has closed.
+    if _pendingStart && aiStage < _pendingStage
+        return
+    endif
+
+    _pendingStage = aiStage
     if !_pendingStart
         _pendingStart = True
-        Debug.Trace("GooBelt: queued Goo Protection start")
+        Debug.Trace("GooBelt: queued Goo Protection start at stage " + aiStage)
     endif
     RegisterForSingleUpdate(0.25)
+EndFunction
+
+Function ApplyMainStage(Int aiStage)
+    if aiStage <= 10
+        if GooProtection.GetStage() >= 20
+            return
+        endif
+
+        if GooProtection.GetStage() < 10
+            GooProtection.SetStage(10)
+        endif
+        GooProtection.SetObjectiveDisplayed(10, True)
+    else
+        if GooProtection.GetStage() < 20
+            GooProtection.SetStage(20)
+        endif
+
+        GooProtection.SetObjectiveCompleted(10, True)
+        if GooProtection.GetStage() >= 30
+            GooProtection.SetObjectiveCompleted(20, True)
+        else
+            GooProtection.SetObjectiveDisplayed(20, True)
+        endif
+    endif
+
+    if VisibleDD
+        VisibleDD.SetValue(0)
+    endif
+    Debug.Trace("GooBelt: Goo Protection entered at stage=" + GooProtection.GetStage())
 EndFunction

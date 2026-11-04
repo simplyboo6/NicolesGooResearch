@@ -12,7 +12,8 @@ internal static class Phase2Records
     private const string GuardScript = "TIF_GooBelt_GuardComment";
     private const string WylandriahScript = "TIF_GooBelt_Wylandriah";
     private const string NicoleScript = "TIF_GooBelt_Nicole";
-    private const string NicoleBeltScript = "TIF_GooBelt_NicoleBelt";
+    private const string NicoleEatGooScript = "TIF_GooBelt_NicoleEatGoo";
+    private const string NicoleLaterScript = "TIF_GooBelt_NicoleLater";
 
     private static uint _nextFormId = 0x00080E;
 
@@ -39,22 +40,14 @@ internal static class Phase2Records
         var monitor = BuildGuardMonitor(mod, visibleDd, guardian);
         BuildStaticShack(mod, journal, nicole, main);
 
-        BuildWylandriahDialogue(mod, main);
-        BuildNicoleDialogue(mod, main, nicole);
-        BuildNicoleReturnDialogue(mod, main, nicole);
-        BuildNicoleLoreDialogue(mod, main, nicole);
+        var guardBranch = BuildGuardQuestionDialogue(mod, monitor, main, visibleDd);
+        var wylandriahBranch = BuildWylandriahDialogue(mod, monitor, main);
+        CreateView(mod, monitor, "GooBelt_GuardMonitorView", guardBranch, wylandriahBranch);
 
-        var view = AssignKey(mod.DialogViews.AddNew());
-        view.EditorID = "GooBelt_GooProtectionView";
-        view.Quest = new FormLink<IQuestGetter>(main.FormKey);
-        view.ENAM = new MemorySlice<byte>(new byte[] { 0, 0, 0, 0 });
-        view.DNAM = new MemorySlice<byte>(new byte[] { 0 });
-        view.Branches.Add(new FormLink<IDialogBranchGetter>(mod.DialogBranches.Single(branch => branch.EditorID == "GooBelt_WylandriahBranch").FormKey));
-        view.Branches.Add(new FormLink<IDialogBranchGetter>(mod.DialogBranches.Single(branch => branch.EditorID == "GooBelt_NicoleBranch").FormKey));
-        view.Branches.Add(new FormLink<IDialogBranchGetter>(mod.DialogBranches.Single(branch => branch.EditorID == "GooBelt_NicoleBeltBranch").FormKey));
-        view.Branches.Add(new FormLink<IDialogBranchGetter>(mod.DialogBranches.Single(branch => branch.EditorID == "GooBelt_NicoleLoreBranch").FormKey));
-
-        BuildGuardQuestionDialogue(mod, monitor, main, visibleDd);
+        var keyBranch = BuildNicoleDialogue(mod, main, nicole);
+        var beltBranch = BuildNicoleReturnDialogue(mod, main, nicole);
+        var loreBranches = BuildNicoleLoreDialogue(mod, main, nicole);
+        CreateView(mod, main, "GooBelt_GooProtectionView", [keyBranch, beltBranch, .. loreBranches]);
 
         foreach (var inventory in mod.Armors.Where(a => a.EditorID?.EndsWith("_Inventory", StringComparison.Ordinal) == true))
         {
@@ -289,7 +282,7 @@ internal static class Phase2Records
         quest.EditorID = "GooProtection";
         quest.QuestFormVersion = 0;
         quest.Name = "Goo Protection";
-        quest.Description = "A reclusive researcher near Yngol Barrow may know how to survive the goo. Craft her belt and wear it to earn her help.";
+        quest.Description = "A reclusive researcher near Yngol Barrow may know more about the goo. Read her journal, craft her belt, and earn her help.";
         quest.Type = Quest.TypeEnum.SideQuest;
         quest.Priority = 50;
         quest.NextAliasID = 5;
@@ -299,6 +292,7 @@ internal static class Phase2Records
         script.Properties.Add(ObjectProperty("SoulKey", soulKey.FormKey));
         script.Properties.Add(ObjectProperty("BlackSoulGem", GameForms.BlackSoulGem));
         script.Properties.Add(ObjectProperty("Gold", GameForms.Gold));
+        script.Properties.Add(ObjectProperty("ConcentratedGoo", GameForms.ConcentratedGoo));
         script.Properties.Add(ObjectProperty("GooBeltInventory", gooResistant.FormKey));
         var lesserWarding = mod.Armors.Single(armor => armor.EditorID == "GooBelt_LesserWarding_Inventory");
         var greaterWarding = mod.Armors.Single(armor => armor.EditorID == "GooBelt_GreaterWarding_Inventory");
@@ -311,17 +305,19 @@ internal static class Phase2Records
         quest.Stages.Add(Stage(10, "Wylandriah may know more about the goo."));
         quest.Stages.Add(Stage(20, "Find Nicole's shack in the wilderness near Yngol Barrow."));
         quest.Stages.Add(Stage(30, "Craft and wear the Goo Resistant Chastity Belt."));
-        quest.Stages.Add(Stage(40, "Return to Nicole's shack tomorrow. She may have come back."));
+        quest.Stages.Add(Stage(40, "Return to Nicole's shack in a few days. She may have come back."));
         quest.Stages.Add(Stage(50, "Nicole has returned to the shack."));
-        quest.Stages.Add(Stage(60, "Nicole has offered to sell you a Soul Key."));
+        quest.Stages.Add(Stage(60, "Eat the Concentrated Black Goo."));
+        quest.Stages.Add(Stage(70, "Ask Nicole for a Soul Key."));
         quest.Stages.Add(Stage(100, "", complete: true));
 
         quest.Objectives.Add(Objective(10, "Talk to Wylandriah in Riften", 1));
         quest.Objectives.Add(Objective(20, "Find Nicole's shack in the wilderness near Yngol Barrow", 4));
         quest.Objectives.Add(Objective(30, "Craft and wear the Goo Resistant Chastity Belt"));
-        quest.Objectives.Add(Objective(40, "Return to Nicole's shack tomorrow"));
+        quest.Objectives.Add(Objective(40, "Return to Nicole's shack in a few days"));
         quest.Objectives.Add(Objective(50, "Talk to Nicole", 2));
-        quest.Objectives.Add(Objective(60, "Ask Nicole for a Soul Key", 2));
+        quest.Objectives.Add(Objective(60, "Eat the Concentrated Black Goo", 2));
+        quest.Objectives.Add(Objective(70, "Ask Nicole for a Soul Key", 2));
 
         quest.Aliases.Add(new QuestAlias
         {
@@ -394,7 +390,7 @@ internal static class Phase2Records
         return objective;
     }
 
-    private static void BuildGuardQuestionDialogue(SkyrimMod mod, Quest monitor, Quest main, GlobalInt visibleDd)
+    private static DialogBranch BuildGuardQuestionDialogue(SkyrimMod mod, Quest monitor, Quest main, GlobalInt visibleDd)
     {
         var branch = AssignKey(mod.DialogBranches.AddNew());
         branch.EditorID = "GooBelt_GuardQuestionBranch";
@@ -405,7 +401,7 @@ internal static class Phase2Records
         var topic = AssignKey(mod.DialogTopics.AddNew());
         topic.EditorID = "GooBelt_GuardQuestionTopic";
         topic.Version2 = 3;
-        topic.Name = "I hate the goo in those Nordic ruins.";
+        topic.Name = "I hate the traps in these damned ruins.";
         topic.Quest = new FormLinkNullable<IQuestGetter>(monitor.FormKey);
         topic.Category = DialogTopic.CategoryEnum.Topic;
         topic.Subtype = DialogTopic.SubtypeEnum.Custom;
@@ -419,48 +415,44 @@ internal static class Phase2Records
         info.Conditions.Add(StageCondition(main.FormKey, CompareOperator.LessThan, 10));
         info.Conditions.Add(SimpleCondition(new IsInCombatConditionData(), CompareOperator.EqualTo, 0));
         info.Flags = new DialogResponseFlags { Flags = 0 };
-        info.Responses.Add(new DialogResponse
-        {
-            ResponseNumber = 1,
-            Text = "Then you want Wylandriah, the court wizard in Riften. She does all sorts of odd research. If anyone knows what that goo is, it's her.",
-        });
+        AddResponses(info,
+            "I hear Wylandriah in Riften does research into a lot of strange things, perhaps she can help?");
         AttachFragment(info, GuardScript);
         topic.Responses.Add(info);
 
-        var view = AssignKey(mod.DialogViews.AddNew());
-        view.EditorID = "GooBelt_GuardMonitorView";
-        view.Quest = new FormLink<IQuestGetter>(monitor.FormKey);
-        view.ENAM = new MemorySlice<byte>(new byte[] { 0, 0, 0, 0 });
-        view.DNAM = new MemorySlice<byte>(new byte[] { 0 });
-        view.Branches.Add(new FormLink<IDialogBranchGetter>(branch.FormKey));
+        return branch;
     }
 
-    private static void BuildWylandriahDialogue(SkyrimMod mod, Quest main)
+    private static DialogBranch BuildWylandriahDialogue(SkyrimMod mod, Quest monitor, Quest main)
     {
         var topic = AssignKey(mod.DialogTopics.AddNew());
         topic.EditorID = "GooBelt_WylandriahTopic";
         topic.Version2 = 3;
-        topic.Name = "I need help with this goo.";
-        topic.Quest = new FormLinkNullable<IQuestGetter>(main.FormKey);
+        topic.Name = "Do you know anything about the traps in the ruins?";
+        topic.Quest = new FormLinkNullable<IQuestGetter>(monitor.FormKey);
         topic.Category = DialogTopic.CategoryEnum.Topic;
         topic.Subtype = DialogTopic.SubtypeEnum.Custom;
         topic.SubtypeName = "CUST";
-        topic.Branch = new FormLinkNullable<IDialogBranchGetter>(AddBranch(mod, main, topic, "GooBelt_WylandriahBranch"));
+        var branch = AddBranch(mod, monitor, topic, "GooBelt_WylandriahBranch");
+        topic.Branch = new FormLinkNullable<IDialogBranchGetter>(branch.FormKey);
 
         var info = NewInfo(mod, topic);
-        info.Conditions.Add(StageCondition(main.FormKey, CompareOperator.EqualTo, 10));
+        info.Conditions.Add(StageCondition(main.FormKey, CompareOperator.LessThan, 20));
         info.Conditions.Add(SubjectIsCondition(GameForms.Wylandriah));
         info.Flags = new DialogResponseFlags { Flags = 0 };
-        info.Responses.Add(new DialogResponse
-        {
-            ResponseNumber = 1,
-            Text = "Goo? Then you want Nicole. She has a shack in the wilderness northwest of Yngol Barrow. Mind the draugr, and the cold.",
-        });
+        AddResponses(info,
+            "They're interesting. They're set to go off randomly when you're aroused enough.",
+            "Nobody knows who created the curse or the source of the goo.",
+            "The old Nords set goo traps in their burial sites, but nobody knows why.",
+            "The goo can take any shape, but it innately forms restraints. The possibilities are endless.",
+            "When I was at Winterhold, my colleague Nicole planned to study it further at Yngol Barrow with her close friend. She's likely still there.");
         AttachFragment(info, WylandriahScript);
         topic.Responses.Add(info);
+
+        return branch;
     }
 
-    private static void BuildNicoleDialogue(SkyrimMod mod, Quest main, Npc nicole)
+    private static DialogBranch BuildNicoleDialogue(SkyrimMod mod, Quest main, Npc nicole)
     {
         var topic = AssignKey(mod.DialogTopics.AddNew());
         topic.EditorID = "GooBelt_NicoleKeyTopic";
@@ -470,98 +462,158 @@ internal static class Phase2Records
         topic.Category = DialogTopic.CategoryEnum.Topic;
         topic.Subtype = DialogTopic.SubtypeEnum.Custom;
         topic.SubtypeName = "CUST";
-        topic.Branch = new FormLinkNullable<IDialogBranchGetter>(AddBranch(mod, main, topic, "GooBelt_NicoleBranch"));
+        var branch = AddBranch(mod, main, topic, "GooBelt_NicoleBranch");
+        topic.Branch = new FormLinkNullable<IDialogBranchGetter>(branch.FormKey);
 
         var info = NewInfo(mod, topic);
-        info.Conditions.Add(StageCondition(main.FormKey, CompareOperator.GreaterThanOrEqualTo, 60));
+        info.Conditions.Add(StageCondition(main.FormKey, CompareOperator.GreaterThanOrEqualTo, 70));
         info.Conditions.Add(SubjectIsCondition(nicole.FormKey));
         info.Flags = new DialogResponseFlags { Flags = 0 };
-        info.Responses.Add(new DialogResponse
-        {
-            ResponseNumber = 1,
-            Text = "One Black Soul Gem and five hundred septims. The gem matters more than the coin.",
-        });
+        AddResponses(info, "One Black Soul Gem and five hundred septims. The gem matters more than the coin.");
         AttachFragment(info, NicoleScript);
         topic.Responses.Add(info);
+
+        return branch;
     }
 
-    private static void BuildNicoleReturnDialogue(SkyrimMod mod, Quest main, Npc nicole)
+    private static DialogBranch BuildNicoleReturnDialogue(SkyrimMod mod, Quest main, Npc nicole)
     {
         var topic = AssignKey(mod.DialogTopics.AddNew());
         topic.EditorID = "GooBelt_NicoleBeltTopic";
         topic.Version2 = 3;
-        topic.Name = "I put on the belt.";
+        topic.Name = "I, err... put on the belt in your journal";
         topic.Quest = new FormLinkNullable<IQuestGetter>(main.FormKey);
         topic.Category = DialogTopic.CategoryEnum.Topic;
         topic.Subtype = DialogTopic.SubtypeEnum.Custom;
         topic.SubtypeName = "CUST";
-        topic.Branch = new FormLinkNullable<IDialogBranchGetter>(AddBranch(mod, main, topic, "GooBelt_NicoleBeltBranch"));
+        var branch = AddBranch(mod, main, topic, "GooBelt_NicoleBeltBranch");
+        topic.Branch = new FormLinkNullable<IDialogBranchGetter>(branch.FormKey);
 
         var info = NewInfo(mod, topic);
         info.Conditions.Add(StageCondition(main.FormKey, CompareOperator.EqualTo, 50));
         info.Conditions.Add(SubjectIsCondition(nicole.FormKey));
         info.Flags = new DialogResponseFlags { Flags = 0 };
-        info.Responses.Add(new DialogResponse
-        {
-            ResponseNumber = 1,
-            Text = "You put it on? Gods, I left that in my journal, not on the workbench with a note saying 'please wear me'. You went through my notes, didn't you? I should be furious. I am furious. But that belt was made to keep something far worse out of you. Fine. I can sell you a Soul Key, for a price.",
-        });
-        AttachFragment(info, NicoleBeltScript);
+        AddResponses(info,
+            "You put on a chastity belt without having the key...?",
+            "Putting aside how angry I am at you for reading my diary, maybe you even hate the goo as much as me.",
+            "Or perhaps you just have poor decision making skills.",
+            "Luckily for you, I think I've figured out how to make the key.",
+            "Though since you were so willing to put it on, you can help with my test first.",
+            "Eat this concentrated black goo and I'll help you get out.");
         topic.Responses.Add(info);
+
+        var eatGoo = AssignKey(mod.DialogTopics.AddNew());
+        eatGoo.EditorID = "GooBelt_NicoleEatGooTopic";
+        eatGoo.Version2 = 3;
+        eatGoo.Name = "Okay (eat goo)";
+        eatGoo.Quest = new FormLinkNullable<IQuestGetter>(main.FormKey);
+        eatGoo.Category = DialogTopic.CategoryEnum.Topic;
+        eatGoo.Subtype = DialogTopic.SubtypeEnum.Custom;
+        eatGoo.SubtypeName = "CUST";
+        eatGoo.Branch = new FormLinkNullable<IDialogBranchGetter>(branch.FormKey);
+
+        var eatInfo = NewInfo(mod, eatGoo);
+        eatInfo.Conditions.Add(StageCondition(main.FormKey, CompareOperator.EqualTo, 50));
+        eatInfo.Conditions.Add(SubjectIsCondition(nicole.FormKey));
+        eatInfo.Flags = new DialogResponseFlags { Flags = 0 };
+        AddResponses(eatInfo,
+            "You really are a very trusting person...",
+            "The test was massively successful. The belt stopped the piercing and plugs forming under the belt.",
+            "If you give me a black soul gem and 500 gold, I'll craft you a key.");
+        AttachBeginEndFragment(eatInfo, NicoleEatGooScript);
+        eatGoo.Responses.Add(eatInfo);
+
+        var later = AssignKey(mod.DialogTopics.AddNew());
+        later.EditorID = "GooBelt_NicoleLaterTopic";
+        later.Version2 = 3;
+        later.Name = "Maybe later";
+        later.Quest = new FormLinkNullable<IQuestGetter>(main.FormKey);
+        later.Category = DialogTopic.CategoryEnum.Topic;
+        later.Subtype = DialogTopic.SubtypeEnum.Custom;
+        later.SubtypeName = "CUST";
+        later.Branch = new FormLinkNullable<IDialogBranchGetter>(branch.FormKey);
+
+        var laterInfo = NewInfo(mod, later);
+        laterInfo.Conditions.Add(StageCondition(main.FormKey, CompareOperator.EqualTo, 50));
+        laterInfo.Conditions.Add(SubjectIsCondition(nicole.FormKey));
+        laterInfo.Flags = new DialogResponseFlags { Flags = DialogResponses.Flag.Goodbye };
+        AttachFragment(laterInfo, NicoleLaterScript);
+        later.Responses.Add(laterInfo);
+
+        info.LinkTo.Add(new FormLink<IDialogTopicGetter>(eatGoo.FormKey));
+        info.LinkTo.Add(new FormLink<IDialogTopicGetter>(later.FormKey));
+
+        return branch;
     }
 
-    private static void BuildNicoleLoreDialogue(SkyrimMod mod, Quest main, Npc nicole)
+    private static IReadOnlyList<DialogBranch> BuildNicoleLoreDialogue(SkyrimMod mod, Quest main, Npc nicole)
     {
-        var branch = AssignKey(mod.DialogBranches.AddNew());
-        branch.EditorID = "GooBelt_NicoleLoreBranch";
-        branch.Quest = new FormLink<IQuestGetter>(main.FormKey);
-        branch.Category = DialogBranch.CategoryType.Player;
-        branch.Flags = DialogBranch.Flag.TopLevel;
+        var checkIn = AddNicoleLoreTopic(
+            mod,
+            main,
+            nicole,
+            "GooBelt_NicoleCheckInTopic",
+            "How are you doing? It must be lonely out here",
+            "I sometimes get to Windhelm, but most days are the same.",
+            "At least researching alone means I won't lose anyone else, but yes, it's lonely here.",
+            "Thank you, by the way. Your testing really made me feel safer. I'll be wearing the belt from now on.");
+        var checkInBranch = AddBranch(mod, main, checkIn, "GooBelt_NicoleCheckInBranch");
+        checkIn.Branch = new FormLinkNullable<IDialogBranchGetter>(checkInBranch.FormKey);
 
-        var why = AssignKey(mod.DialogTopics.AddNew());
-        why.EditorID = "GooBelt_NicoleWhyTopic";
-        why.Version2 = 3;
-        why.Name = "Why did you make the belt?";
-        why.Quest = new FormLinkNullable<IQuestGetter>(main.FormKey);
-        why.Category = DialogTopic.CategoryEnum.Topic;
-        why.Subtype = DialogTopic.SubtypeEnum.Custom;
-        why.SubtypeName = "CUST";
-        why.Branch = new FormLinkNullable<IDialogBranchGetter>(branch.FormKey);
+        var research = AddNicoleLoreTopic(
+            mod,
+            main,
+            nicole,
+            "GooBelt_NicoleResearchTopic",
+            "Where do you think the research could go from here?",
+            "The goo-infused belt seems to react to plugs and piercings; it gets warmer and resonates slightly.",
+            "I'm curious to explore that and maybe strengthen it. Perhaps it could repel other devices in future.",
+            "Maybe using a soul gem conduit, or forcing enough exposure.");
+        var researchBranch = AddBranch(mod, main, research, "GooBelt_NicoleResearchBranch");
+        research.Branch = new FormLinkNullable<IDialogBranchGetter>(researchBranch.FormKey);
 
-        var whyInfo = NewInfo(mod, why);
-        whyInfo.Conditions.Add(StageCondition(main.FormKey, CompareOperator.GreaterThanOrEqualTo, 50));
-        whyInfo.Conditions.Add(SubjectIsCondition(nicole.FormKey));
-        whyInfo.Responses.Add(new DialogResponse
-        {
-            ResponseNumber = 1,
-            Text = "Because the goo at Yngol Barrow does not behave like anything else I have studied. It creeps with intent, remembers pressure, and hates clean steel. My colleague died because we mistook it for ordinary corrosion. The belt was the first containment design that held.",
-        });
-        why.Responses.Add(whyInfo);
+        var keyLore = AddNicoleLoreTopic(
+            mod,
+            main,
+            nicole,
+            "GooBelt_NicoleKeyLoreTopic",
+            "Why does the key need a soul gem?",
+            "The goo has some form of basic sentience. It remembers why it was created and can react.",
+            "The soul trapped within the key negotiates and reassures the goo, allowing the lock to open.",
+            "Heating it seemed to reset its memory and give it a new purpose.");
+        var keyLoreBranch = AddBranch(mod, main, keyLore, "GooBelt_NicoleKeyLoreBranch");
+        keyLore.Branch = new FormLinkNullable<IDialogBranchGetter>(keyLoreBranch.FormKey);
 
-        var barrow = AssignKey(mod.DialogTopics.AddNew());
-        barrow.EditorID = "GooBelt_NicoleBarrowTopic";
-        barrow.Version2 = 3;
-        barrow.Name = "What happened at Yngol Barrow?";
-        barrow.Quest = new FormLinkNullable<IQuestGetter>(main.FormKey);
-        barrow.Category = DialogTopic.CategoryEnum.Topic;
-        barrow.Subtype = DialogTopic.SubtypeEnum.Custom;
-        barrow.SubtypeName = "CUST";
-        barrow.Branch = new FormLinkNullable<IDialogBranchGetter>(branch.FormKey);
-
-        var barrowInfo = NewInfo(mod, barrow);
-        barrowInfo.Conditions.Add(StageCondition(main.FormKey, CompareOperator.GreaterThanOrEqualTo, 50));
-        barrowInfo.Conditions.Add(SubjectIsCondition(nicole.FormKey));
-        barrowInfo.Responses.Add(new DialogResponse
-        {
-            ResponseNumber = 1,
-            Text = "A College expedition, years ago. We opened a sealed chamber beneath the barrow and something in the goo woke up. I have been trying to understand it ever since. The shack is my workshop, not a home.",
-        });
-        barrow.Responses.Add(barrowInfo);
-
-        branch.StartingTopic = new FormLinkNullable<IDialogTopicGetter>(why.FormKey);
+        return [checkInBranch, researchBranch, keyLoreBranch];
     }
 
-    private static FormKey AddBranch(SkyrimMod mod, Quest quest, DialogTopic topic, string editorId)
+    private static DialogTopic AddNicoleLoreTopic(
+        SkyrimMod mod,
+        Quest main,
+        Npc nicole,
+        string editorId,
+        string name,
+        params string[] responses)
+    {
+        var topic = AssignKey(mod.DialogTopics.AddNew());
+        topic.EditorID = editorId;
+        topic.Version2 = 3;
+        topic.Name = name;
+        topic.Quest = new FormLinkNullable<IQuestGetter>(main.FormKey);
+        topic.Category = DialogTopic.CategoryEnum.Topic;
+        topic.Subtype = DialogTopic.SubtypeEnum.Custom;
+        topic.SubtypeName = "CUST";
+
+        var info = NewInfo(mod, topic);
+        info.Conditions.Add(StageCondition(main.FormKey, CompareOperator.GreaterThanOrEqualTo, 70));
+        info.Conditions.Add(SubjectIsCondition(nicole.FormKey));
+        info.Flags = new DialogResponseFlags { Flags = 0 };
+        AddResponses(info, responses);
+        topic.Responses.Add(info);
+        return topic;
+    }
+
+    private static DialogBranch AddBranch(SkyrimMod mod, Quest quest, DialogTopic topic, string editorId)
     {
         var branch = AssignKey(mod.DialogBranches.AddNew());
         branch.EditorID = editorId;
@@ -569,7 +621,32 @@ internal static class Phase2Records
         branch.StartingTopic = new FormLinkNullable<IDialogTopicGetter>(topic.FormKey);
         branch.Category = DialogBranch.CategoryType.Player;
         branch.Flags = DialogBranch.Flag.TopLevel;
-        return branch.FormKey;
+        return branch;
+    }
+
+    private static void CreateView(SkyrimMod mod, Quest quest, string editorId, params DialogBranch[] branches)
+    {
+        var view = AssignKey(mod.DialogViews.AddNew());
+        view.EditorID = editorId;
+        view.Quest = new FormLink<IQuestGetter>(quest.FormKey);
+        view.ENAM = new MemorySlice<byte>(new byte[] { 0, 0, 0, 0 });
+        view.DNAM = new MemorySlice<byte>(new byte[] { 0 });
+        foreach (var branch in branches)
+        {
+            view.Branches.Add(new FormLink<IDialogBranchGetter>(branch.FormKey));
+        }
+    }
+
+    private static void AddResponses(DialogResponses info, params string[] texts)
+    {
+        for (var index = 0; index < texts.Length; index++)
+        {
+            info.Responses.Add(new DialogResponse
+            {
+                ResponseNumber = (byte)(index + 1),
+                Text = texts[index],
+            });
+        }
     }
 
     private static DialogResponses NewInfo(SkyrimMod mod, DialogTopic topic)
@@ -586,6 +663,19 @@ internal static class Phase2Records
         {
             FileName = scriptName,
             OnEnd = new ScriptFragment { ScriptName = scriptName, FragmentName = "Fragment_0" },
+        };
+        info.VirtualMachineAdapter = adapter;
+    }
+
+    private static void AttachBeginEndFragment(DialogResponses info, string scriptName)
+    {
+        var adapter = new DialogResponsesAdapter { Version = 5, ObjectFormat = 2 };
+        adapter.Scripts.Add(new ScriptEntry { Name = scriptName, Flags = ScriptEntry.Flag.Local });
+        adapter.ScriptFragments = new ScriptFragments
+        {
+            FileName = scriptName,
+            OnBegin = new ScriptFragment { ScriptName = scriptName, FragmentName = "Fragment_0" },
+            OnEnd = new ScriptFragment { ScriptName = scriptName, FragmentName = "Fragment_1" },
         };
         info.VirtualMachineAdapter = adapter;
     }
@@ -641,11 +731,38 @@ internal static class Phase2Records
     };
 
     private const string JournalText =
-        "Nicole's field journal. The goo in these ruins does not behave like any corrosion I know. " +
-        "It creeps, it remembers pressure, and it hates clean steel. My first alloy cracked in the cold. " +
-        "The second held, but only until the draugr woke. Then I tried working the goo into the steel while " +
-        "the metal was still warm. It softened just enough to seal against skin, and the goo could not find " +
-        "a way under it. A belt is the obvious shape. Ugly, practical, and far too personal. " +
-        "I need more concentrated goo and a black soul gem to stabilise the key. If I am not here, I am out " +
-        "gathering. Give me a day before you come looking. Do not touch the forge.\n\n-Nicole";
+        "17th of Last Seed, 4E 199\n\n" +
+        "Me and Amelia have arrived at the ruins. It's perfect for our research, near Winterhold for " +
+        "supplies and next to Yngol Barrow for a reliable source of goo. We'll start delving tomorrow.\n\n" +
+        "18th of Last Seed, 4E 199\n\n" +
+        "Our first delve went well and we've cleared out the Draugr for now, those bastards always come " +
+        "back. We've located the goo traps and we now need to work on a vessel to safely transport it out " +
+        "of the ruins.\n\n" +
+        "19th of Last Seed, 4E 199\n\n" +
+        "I don't even know what just happend. I've just managed to get out of the arm restraints. My " +
+        "bodies still wrapped in restraints and I can feel unwelcome intruders inside me and see dried " +
+        "blood on the catsuit I'm stuck inside, Amelia's blood.\n\n" +
+        "20th of Last Seed, 4E 199\n\n" +
+        "Yesterday is still fresh and raw in my mind. I've been in a daze while escaping the rest of the " +
+        "restraints but I'm finally free. They destroy themselves when removed. Good. I never want to see " +
+        "them again.\n\n" +
+        "27th of Last Seed, 4E 199\n\n" +
+        "Today I went back in to fetch Amelia's lifeless body, the beautiful person I once knew is gone " +
+        "from my life forever, all because of the goo. The containment vessel broke as it fell from her " +
+        "shocked hands, splashing the dark substance all over both of our bodies, leaving us both " +
+        "restrained and helpless as the Draugr moved towards us. We'd be too slow to escape with our legs " +
+        "bound. Amelia looked at me pleasing and gesturing as she could for me to go. She died so that I " +
+        "could live.\n\n" +
+        "28th of Last Seed, 4E 199\n\n" +
+        "I've decided to continue with the research, I want to focus on making sure this doesn't happen to " +
+        "anyone again. I feel like the goo is key to this. I'm going to work on merging it into metal as a " +
+        "first step to see the results. It feels right to try and merge it into a Chastity Belt first, it " +
+        "will offer the most protection against the goos violation.\n\n" +
+        "18th of Hearthfire, 4E 199\n\n" +
+        "I've done it! I've figured out how to work the goo into steel. Heating both together and pouring " +
+        "the hot goo onto the hot metal caused the metal to have an almost rubbery texture to it while " +
+        "still being as hard as steel. The goo also forms a skin tight layer that I think should block any " +
+        "additional goo from entering.\n\n" +
+        "19th of Hearthfire, 4E 199\n\n" +
+        "I'm off to gather more resources before I can test further, I should be back in a few days.";
 }

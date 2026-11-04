@@ -107,7 +107,8 @@ PEX_FILES=(
     TIF_GooBelt_GuardComment.pex
     TIF_GooBelt_Wylandriah.pex
     TIF_GooBelt_Nicole.pex
-    TIF_GooBelt_NicoleBelt.pex
+    TIF_GooBelt_NicoleEatGoo.pex
+    TIF_GooBelt_NicoleLater.pex
 )
 for file in "${PEX_FILES[@]}"; do
     [[ -f "$ROOT/Scripts/$file" ]] || fail "missing compiled script: Scripts/$file"
@@ -151,7 +152,8 @@ for entry in \
     "Scripts/TIF_GooBelt_GuardComment.pex" \
     "Scripts/TIF_GooBelt_Wylandriah.pex" \
     "Scripts/TIF_GooBelt_Nicole.pex" \
-    "Scripts/TIF_GooBelt_NicoleBelt.pex" \
+    "Scripts/TIF_GooBelt_NicoleEatGoo.pex" \
+    "Scripts/TIF_GooBelt_NicoleLater.pex" \
     "textures/goobelt/latex_2/belt_latex_d.dds" \
     "textures/goobelt/latex_2/belt_latex_n.dds" \
     "seq/GooBelt.seq" \

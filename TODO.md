@@ -38,50 +38,54 @@ Key files: `tools/GooBelt.Records/Phase2Records.cs`,
       AI packages.
 - [x] **AI voice:** all Nicole Phase 2 lines, one consistent voice model.
 - [x] **Post-100:** keep the three topics and repeatable key sale.
-- [ ] **Goo detection:** prefer player-alias `OnMagicEffectApply` for
-      `UD_ConcentratedBlackGoo_ME` (`1553DA`), gated to stage 60; verify in game. Use
-      `OnItemRemoved` only if it can be proven not to fire for drops/transfers/crafting.
+- [x] **Goo test:** stage-50 choices **"Okay (eat goo)"** / **"Maybe later"**; Okay forces
+      one exact `UD_ConcentratedBlackGoo` via `EquipItem`, Maybe later leaves stage 50 and can be
+      retried. No manual consumption detection.
 
 ## Core quest and dialogue
 
-- [ ] **[code][test]** Remove the guard and Wylandriah dialogue as the quest progresses:
+Core quest and dialogue records are implemented; the verifier covers the stage and dialogue conditions. In-game acceptance remains in **Verification and release**.
+
+- [x] **[code]** Remove the guard and Wylandriah dialogue as the quest progresses:
       guard topic stage < 10; Wylandriah topic stage 0/10 only; gone at stage 20.
-- [ ] **[code]** Add Wylandriah as a first entry point. Host her stage-0 topic on the SGE monitor,
+- [x] **[code]** Add Wylandriah as a first entry point. Host her stage-0 topic on the SGE monitor,
       start `GooProtection` at stage 20, and skip stage 10.
-- [ ] **[code]** Replace the guard prompt with
+- [x] **[code]** Replace the guard prompt with
       `"I hate the traps in these damned ruins."`
-- [ ] **[code]** Replace the guard response with
+- [x] **[code]** Replace the guard response with
       `"I hear Wylandriah in Riften does research into a lot of strange things, perhaps she can help?"`
-- [ ] **[code]** Replace Wylandriah's prompt with
+- [x] **[code]** Replace Wylandriah's prompt with
       `"Do you know anything about the traps in the ruins?"`
-- [ ] **[code]** Split Wylandriah's lore into short responses: traps/arousal, curse/goo source,
+- [x] **[code]** Split Wylandriah's lore into short responses: traps/arousal, curse/goo source,
       goo shaping into restraints, and Nicole at Yngol Barrow.
-- [ ] **[code]** Update `GooProtection` to stages 10, 20, 30, 40, 50, 60, 70, 100; add the
+- [x] **[code]** Update `GooProtection` to stages 10, 20, 30, 40, 50, 60, 70, 100; add the
       stage-60 goo objective and stage-70 key objective, and update stage logs and description.
-- [ ] **[code]** Change the Nicole return timer from one to **three game days**; update objective
+- [x] **[code]** Change the Nicole return timer from one to **three game days**; update objective
       40, notifications, and traces.
-- [ ] **[code]** Replace the stage-50 Nicole topic with
-      `"I, err... put on the belt in your journal"` and the four short response lines.
-- [ ] **[code]** Add the stage-60 `"I've eaten the goo"` topic, available only after the exact
-      ingredient is consumed; advance to stage 70.
-- [ ] **[code]** Add the stage-70 key-sale topic (`"I need a Soul Key."`) and move key purchase
+- [x] **[code]** Replace the stage-50 Nicole topic with
+      `"I, err... put on the belt in your journal"` and the recovered six-line response.
+- [x] **[code]** Add the stage-50 choices `"Okay (eat goo)"` and `"Maybe later"`; link both from
+      the stage-50 response, force-feed on Okay, and leave stage 50 retryable on Maybe later.
+- [x] **[code]** Add Nicole's three post-feed lines to the Okay choice and advance through
+      transient stage 60 to stage 70.
+- [x] **[code]** Add the stage-70 key-sale topic (`"I need a Soul Key."`) and move key purchase
       from stage 60 to stage 70.
-- [ ] **[code]** Remove the stage-50 prompt after stage 50 and the stage-60 prompt after stage 60.
-- [ ] **[code]** Remove the old "Why did you make the belt?" and "What happened at Yngol
+- [x] **[code]** Remove the stage-50 prompt and both choices after stage 50.
+- [x] **[code]** Remove the old "Why did you make the belt?" and "What happened at Yngol
       Barrow?" topics.
-- [ ] **[code]** Add the three top-level topics:
+- [x] **[code]** Add the three top-level topics:
   - `"How are you doing? It must be lonely out here"`
   - `"Where do you think the research could go from here?"`
   - `"Why does the key need a soul gem?"`
-- [ ] **[code]** Keep the three topics and repeatable key sale available after stage 100.
-- [ ] **[code][test]** Audit dialogue against the short-line standard: player topics ≤80
+- [x] **[code]** Keep the three topics and repeatable key sale available after stage 100.
+- [x] **[code]** Audit dialogue against the short-line standard: player topics ≤80
       characters; each NPC response ≤150 characters and one or two sentences.
-- [ ] **[code][test]** Ensure Wylandriah-first entry starts at stage 20 and the guard topic is
+- [x] **[code]** Ensure Wylandriah-first entry starts at stage 20 and the guard topic is
       gone when the quest starts that way.
 
 ## Journal and entry shortcut
 
-- [ ] **[code]** Replace `JournalText` in `Phase2Records.cs` with the eight dated entries from
+- [x] **[code]** Replace `JournalText` in `Phase2Records.cs` with the eight dated entries from
       `docs/SPEC.md`; remove the old "Give me a day" text.
 - [ ] **[code][test]** Reading the journal below stage 20 must start `GooProtection` at stage 30
       (or advance to it), unlock the recipe, and skip objectives 10/20. Handle asynchronous
@@ -97,28 +101,25 @@ Key files: `tools/GooBelt.Records/Phase2Records.cs`,
 
 ## Scripts and records
 
-- [ ] **[code]** `GooBelt_QuestController`:
-  - add a direct Wylandriah start at stage 20;
-  - implement the early journal start/skip to stage 30;
-  - change the timer to 3 days;
-  - add stage 60/70 flow;
-  - add `NicoleBeltConversation()`, `NicoleGooConsumed()`, and `NicoleTestComplete()`;
-  - update `TryBuySoulKey()` for stage 70 and stage 100;
-  - equip the belt on Nicole after the test.
+- [x] **[code]** `GooBelt_QuestController`: 3-day timer, forced stage-50 choice flow,
+      transient stage 60 → 70, `NicoleFeedGoo()`, `NicoleLater()`, `NicoleTestComplete()`,
+      `TryBuySoulKey()` stage 70/100, and Nicole belt equip.
+- [ ] **[code]** `GooBelt_QuestController`/journal: direct Wylandriah start at stage 20 and
+      early journal start/skip to stage 30.
 - [ ] **[code]** `GooBelt_JournalScript`: support the early-start/skip path without racing
       `Start()`.
 - [ ] **[code]** `GooBelt_EquipScript`: keep stage 30 → 40 notification working after an early
       journal start.
-- [ ] **[code]** Add/update fragments for the stage-50, stage-60, and three top-level topics.
-- [ ] **[code]** Add the exact goo item property and consumed-state global. Use
-      `UD_ConcentratedBlackGoo` (`1553DF`), not `UD_BlackGoo`; detect consumption through
-      `OnMagicEffectApply` for `UD_ConcentratedBlackGoo_ME` (`1553DA`) if verified, otherwise
-      the filtered `OnItemRemoved` fallback.
-- [ ] **[code]** Add the Nicole belt property/equip path and keep it across save/reload.
-- [ ] **[code]** Update `EspVerifier` for stages 60/70, new topics, journal shortcut, goo
-      consumed-state, Nicole belt, and PC-level/spell checks.
-- [ ] **[code]** Keep `GooBelt_GuardMonitor`; extend it with the pre-guard Wylandriah topic.
-- [ ] **[code]** Regenerate `build/seq/GooBelt.seq` after SGE quest changes.
+- [x] **[code]** Add/update fragments for the stage-50 choices; the top-level topics need no fragment.
+- [x] **[code]** Add the exact `UD_ConcentratedBlackGoo` (`1553DF`) property; the Okay
+      fragment adds one and force-feeds it with `EquipItem`. No consumed-state global or
+      player-alias detection.
+- [x] **[code]** Add the Nicole belt property/equip path and keep it across save/reload.
+- [x] **[code]** Update EspVerifier for stages 60/70, the stage-50 choices, and the
+      OnBegin/OnEnd fragment property wiring.
+- [ ] **[code]** Update EspVerifier for the journal shortcut and Nicole NPC level/spell checks.
+- [x] **[code]** Keep `GooBelt_GuardMonitor`; extend it with the pre-guard Wylandriah topic.
+- [x] **[code]** Regenerate `build/seq/GooBelt.seq` after SGE quest changes.
 
 ## Nicole NPC and voice
 
@@ -126,7 +127,7 @@ Key files: `tools/GooBelt.Records/Phase2Records.cs`,
       list focused on Alteration (armour/utility) and Conjuration (summons/undead).
 - [ ] **[code][test]** Give Nicole PC-level scaling with sensible min/max levels, perks, stats,
       and AI packages; verify she does not default to Destruction.
-- [ ] **[code][test]** Have Nicole equip the belt after the stage-60 test and keep it equipped.
+- [ ] **[code][test]** Have Nicole equip the belt after the forced goo test and keep it equipped.
 - [ ] **[voice][test]** Generate AI voice lines for all Nicole Phase 2 lines with one consistent
       voice; package FUZ/LIP files and verify subtitles/timing.
 
@@ -148,13 +149,13 @@ Key files: `tools/GooBelt.Records/Phase2Records.cs`,
 - [ ] **[test]** Journal-shortcut path: read journal before guard/Wylandriah → stage 30 → craft →
       equip → 3-day wait → Nicole → goo → key.
 - [ ] **[test]** Guard and Wylandriah topics disappear at their stage limits.
-- [ ] **[test]** Stage-50/60 prompts disappear after their stages.
+- [ ] **[test]** Stage-50 response and both choices disappear after stage 50.
 - [ ] **[test]** All three top-level topics and key sale work at stage 70 and after stage 100.
 - [ ] **[test]** Key purchase removes exactly 1 Black Soul Gem + 500 gold, adds 1 key, and sets
       stage 100.
 - [ ] **[test]** Save/reload at stages 30, 40, 50, 60, 70, and 100.
-- [ ] **[test]** Consuming the exact UD ingredient advances the test; dropping/transferring it
-      does not.
+- [ ] **[test]** "Okay (eat goo)" force-feeds exactly one `UD_ConcentratedBlackGoo` and advances
+      through stage 60 to 70; "Maybe later" leaves stage 50 and can be retried.
 - [ ] **[test]** Review `Papyrus.0.log` for GooBelt errors.
 - [ ] **[docs]** Update `PLAN.md`, `AGENTS.md`, and `packaging/TESTPLAN.txt`.
 - [ ] **[code]** Re-run the verifier and `tools/build-package.sh`; update package hashes in
