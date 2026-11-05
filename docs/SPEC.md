@@ -28,8 +28,8 @@ Phase 3 is future work. Phase 4 covers packaging and the player walkthrough.
   `Game.GetModByName("Devious Curses.esp") != 255`.
 - **Voice:** Fuz Ro D-oh can cover unvoiced lines. All Nicole Phase 2 lines use AI-generated
   voice files.
-- **No other-mod edits:** do not edit `../UnforgivingDevices`, `../DeviousDevicesNG`,
-  `../DeviousCurses_extracted`, or any other external mod. The only intended fallback that would
+- **No other-mod edits:** do not edit the UnforgivingDevices, DeviousDevicesNG, or Devious
+  Curses checkouts, or any other external mod. The only intended fallback that would
   touch another mod is a PR into Unforgiving Devices, and only with explicit user approval.
 - The belt is **female-only**. The worn model has no male variant by user decision.
 - Existing saves with Phase 1 belts and Soul Keys must continue to work. Phase 2 disables the
@@ -815,7 +815,9 @@ These are open design questions, not settled requirements:
   `assets/meshes/`, and `assets/textures/`, renders the versioned readme/test plan, zips, and
   verifies the archive ESP hash and required entries.
 - `GOOBELT_SKYRIM_SOURCE` must point at the game's `Data/Skyrim.esm` for source records copied by
-  the generator (class and combat style records).
+  the generator (class and combat style records). Alternatively a copy can live at
+  `tools/deps/Skyrim.esm`: the generator prefers the environment variable, then that copy, then
+  `../Skyrim.esm`. The Devious Devices Expansion source follows the same order.
 - The tracked manual source is `assets/ck/GooBelt.esp`, with the same ModKey as the output. It is
   CK-editable and contains only the manual world scene, future interior, new CK records, and the
   two scene stubs (`GooBelt_Nicole` 0x811, `GooBelt_Journal` 0x810). `GOOBELT_CK_SOURCE`
@@ -833,7 +835,8 @@ These are open design questions, not settled requirements:
   are packaged automatically, and derives the archive entry list from the staged tree.
 - Do not commit generated ESPs, PEX, zips, dependency checkouts, or compiler binaries. The
   manual CK source and its assets are the exception: they are tracked source.
-- CI builds with the pinned dependencies in `tools/deps.lock`.
+- CI builds with the same pinned dependencies: `tools/deps.lock` is the pin source and its
+  sparse patterns limit each checkout under `tools/deps` to the files the build reads.
 
 ### 6.2 Manual CK residue
 

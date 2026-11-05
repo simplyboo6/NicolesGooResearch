@@ -1,15 +1,16 @@
 # Building GooBelt
 
 The repo contains source and the required runtime assets only. The compiler and
-the two Skyrim source projects are fetched outside the repository by
-`tools/bootstrap-deps.sh`, pinned to the commits in `tools/deps.lock`.
+the two Skyrim source projects are fetched into `tools/deps/` by
+`tools/bootstrap-deps.sh`, pinned to the commits in `tools/deps.lock`. Only
+`Skyrim.esm` stays external.
 
 ## Prerequisites
 
 - `git`, `curl`, `7z` or `7zz`, `unzip`
 - `mono` and `wine` (for the managed Papyrus compiler and native assembler)
 - .NET SDK pinned by `global.json`; `tools/bootstrap-deps.sh --install-dotnet`
-  installs it into the dependency directory if needed
+  installs it into `tools/deps/dotnet` when the default `DEPS_DIR` is used
 
 On Debian/Ubuntu:
 
@@ -29,7 +30,9 @@ tools/build-package.sh 0.3.31
 ```
 
 `GOOBELT_SKYRIM_SOURCE` is required for source records copied by the generator
-(class and combat style records).
+(class and combat style records). Instead of the environment variable you can copy
+the game's `Skyrim.esm` to `tools/deps/Skyrim.esm`; the generator prefers the
+environment variable, then that copy, then `../Skyrim.esm`.
 
 `assets/ck/GooBelt.esp` is the CK-editable manual source, with the same ModKey
 as the output. It holds the world scene, future interior, decoration, and two
@@ -45,8 +48,11 @@ destructive bootstrap/recovery step, not routine editing. See `assets/ck/README.
 
 The package is written to `build/GooBelt-Phase2-Test-<version>.zip` and includes the generated
 `seq/GooBelt.seq`.
-`bootstrap-deps.sh` defaults to a `.goobelt-deps/` cache beside the repo;
-`build-package.sh` detects it automatically. Builds are reproducible at the
+`bootstrap-deps.sh` fetches the pinned checkouts into `tools/deps/` and
+`build-package.sh` detects them automatically. `--check` validates an existing
+checkout without network access; `--refresh` (or `--refresh=PAPYRUS`) removes one
+or all checkouts and re-fetches them, which is how a changed pin in
+`tools/deps.lock` gets its new sparse scope. Builds are reproducible at the
 source/content level; the generated ESP is byte-identical for the same inputs,
 while Papyrus emission timestamps and ZIP mtimes can change archive hashes.
 
@@ -78,6 +84,18 @@ the parent `skyrim_ae/` folder.
 
 `.github/workflows/build.yml` runs the same bootstrap and build steps on
 Ubuntu, with `.NET` installed by `actions/setup-dotnet`, then uploads the ZIP
-as a build artifact. External source revisions are pinned by
-`tools/deps.lock`; update that file deliberately when moving to newer
-UD/DDNG/PAPYRUS revisions.
+as a build artifact. The pinned checkouts are fetched into the workspace at
+`tools/deps` (there is no separate cache).
+
+The package job needs the game's `Skyrim.esm` available on the runner:
+GitHub and Gitea *hosted* runners have no game files, so use a self-hosted
+runner or a step that places the file before the build. `GOOBELT_SKYRIM_SOURCE`
+must point at an existing file on that runner, not at a path from a developer
+machine; the workflow checks it up front and fails fast when it is wrong. A
+copy at `tools/deps/Skyrim.esm` works too, but `actions/checkout`'s clean
+removes one left over from a previous run, so it has to be placed again every
+time.
+
+External source revisions are pinned by `tools/deps.lock`; update that file
+deliberately when moving to newer UD/DDNG/PAPYRUS revisions, then run
+`tools/bootstrap-deps.sh --refresh` locally.

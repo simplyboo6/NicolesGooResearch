@@ -5,21 +5,30 @@ delivering the four phases in `docs/SPEC.md`.
 
 Current status (2026-11-05): Phase 2 core quest/dialogue, the early journal shortcut, the
 stage-65 goo result, belt visuals, Nicole's NPC code pass, and the manual CK source/build-merge
-migration are implemented. `0.3.31` builds from the tracked `assets/ck/GooBelt.esp` source with
-verifier **PASS 536** and 13 PEX. The legacy full donor and `CkMerge` are retired. Remaining
-work is the CK/xEdit smoke test, Nicole's custom facegen and voice, in-game acceptance, and
-Creation Kit/house polish.
+migration are implemented. Build dependencies (`PAPYRUS`, `UnforgivingDevices`,
+`DeviousDevicesNG`) are now fetched into `tools/deps` by `tools/bootstrap-deps.sh` from the
+pins and sparse patterns in `tools/deps.lock`; only `Skyrim.esm` stays external, and the fetch
+was exercised with `--pin`/`--check` but no package build or verifier run has been done since
+the change (this box has no `Skyrim.esm`). `0.3.31` builds from the tracked
+`assets/ck/GooBelt.esp` source with verifier **PASS 536** and 13 PEX. The legacy full donor and
+`CkMerge` are retired. The verifier has since gained two additional-race checks on the copied
+armature, so the next build is expected to report 538. Remaining work is the CK/xEdit smoke test, Nicole's custom
+facegen and voice, in-game acceptance, and Creation Kit/house polish.
 
 ## Build and dependencies
 
-- `tools/bootstrap-deps.sh` clones the pinned external sources outside this repo:
-  PAPYRUS, UnforgivingDevices, and DeviousDevicesNG (`tools/deps.lock`). Use `--check` to
-  verify, `--pin` to enforce, and `--install-dotnet` to install the SDK locally.
+- `tools/bootstrap-deps.sh` fetches the pinned external sources into this repo at
+  `tools/deps` (PAPYRUS, UnforgivingDevices, DeviousDevicesNG; pins and sparse scope in
+  `tools/deps.lock`). Use `--check` to verify, `--refresh[=NAME]` to re-fetch after a pin
+  change, and `--install-dotnet` to install the SDK locally. Papyrus compiles against the
+  pinned UD GitHub tree at `tools/deps/UnforgivingDevices/Scripts/Source`; no sibling
+  clones are required (setting `UD_SRC_DIR` opts back into a live checkout).
 - `tools/build-package.sh <version>` runs the Mutagen generator, compiles Papyrus, stages the
   package, zips it, and prints one manifest (verifier, PEX list, ESP hash, ZIP hash). Build
   once per change, at the end; do not rebuild for docs.
-- `GOOBELT_SKYRIM_SOURCE` must point at the live game's `Data/Skyrim.esm` for class/combat-style
-  records copied by the generator (on this box:
+- `GOOBELT_SKYRIM_SOURCE` points at the game's `Data/Skyrim.esm` for class/combat-style
+  records copied by the generator; without it the generator falls back to
+  `tools/deps/Skyrim.esm`, then `../Skyrim.esm` (on this box:
   `/mnt/NVME2/SteamLibrary/steamapps/common/Skyrim Special Edition/Data/Skyrim.esm`).
 - CI is `.github/workflows/build.yml`; it runs the pinned bootstrap and uploads the package.
 - Record inspection: `dotnet run --project tools/GooBelt.Records -- --dump [plugin]`.
@@ -165,6 +174,17 @@ Creation Kit/house polish.
   Oakflesh/Stoneflesh (`0005AD5C`/`0005AD5D`), and Conjure Flame Atronach (`000204C3`); no
   Destruction spells appeared. The pickpocket guard logged recovery after a removal attempt. The
   08:58 stack dump was UD_ModifierManager/UD slot load, not a GooBelt error.
+- **In-repo dependency fetch (verified 2026-11-05):** `tools/bootstrap-deps.sh` clones each lock
+  entry with `--filter=blob:none --no-checkout --sparse`, applies the lock's no-cone patterns,
+  then fetches and checks out the pinned SHA (`tools/bootstrap-deps.sh:196-218`; pins and scopes
+  in `tools/deps.lock:9-11`). A clean `--pin` into `/tmp/opencode/deps` measured PAPYRUS 9.9 MB
+  (compiler/assembler/Flags/SRC only, no `Natural Docs`/`GeneratedDocu`), UnforgivingDevices
+  4.1 MB with 203 `.psc` under `Scripts/Source`, and DeviousDevicesNG 4.5 MB
+  (`Devious Devices - Expansion.esm`, 3,828,110 bytes). `--check` re-validated the same tree
+  without network; `--refresh` and `--refresh=PAPYRUS` re-fetched after removal; a second
+  `--pin` stayed on the same three SHAs. Compile defaults now point at these checkouts
+  (`tools/compile-papyrus.sh:16,20`) and `tools/GooBelt.Records` still builds against Mutagen
+  0.54.4 with 0 warnings.
 - **Inescapability:** DD/UD's struggle, cut, lockpick, and durability paths are script-level;
   `GooBelt_BeltRenderScript`/`GooBelt_EquipScript` override the relevant gates and force zero
   durability/lock chances. Keep the inventory VMAD (`UD_CustomDevice_EquipScript`) and rendered
@@ -176,8 +196,9 @@ Creation Kit/house polish.
 - `0.3.30` reorganises the records tool into `Records/`, `Data/`, `Verify/`, and
   `Infrastructure/`, adds `--verify`/`--help`, and keeps the ESP hash unchanged.
 
-1. Clone this repo beside the sibling checkouts and run `tools/bootstrap-deps.sh`.
-2. Set `GOOBELT_SKYRIM_SOURCE` to the live game's `Data/Skyrim.esm` (path above).
+1. Run `tools/bootstrap-deps.sh`; it fetches the pinned sources into `tools/deps`.
+2. Set `GOOBELT_SKYRIM_SOURCE` to the live game's `Data/Skyrim.esm` (path above), or copy
+   that file to `tools/deps/Skyrim.esm`.
 3. Build with `tools/build-package.sh <version>` and install the resulting ZIP in MO2.
 4. Use `--dump` for record checks; the verifier's FormID audit rejects moved or duplicate IDs.
 5. Use the live MO2 logs for play-test failures.
