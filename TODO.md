@@ -4,7 +4,7 @@ Open work only. `docs/SPEC.md` is authoritative; `PLAN.md` and `AGENTS.md` hold 
 decisions, and verified implementation facts.
 
 Current state: core quest/dialogue, the early journal shortcut, the stage-65 goo result, the
-belt visuals, and Nicole's NPC code pass are implemented. `0.3.29` builds with verifier
+belt visuals, and Nicole's NPC code pass are implemented. `0.3.30` builds with verifier
 **PASS 558** and 13 PEX. Remaining work is Nicole's voice pass, in-game acceptance, and
 Creation Kit/shack polish.
 
@@ -21,7 +21,7 @@ Tags:
       list focused on Alteration (armour/utility), Conjuration (summons/undead), and Restoration.
 - [x] **[code]** Give Nicole PC-level scaling with sensible min/max levels, perks, stats,
       and AI packages; verify she does not default to Destruction.
-- [x] **[code]** Update `EspVerifier` for Nicole's custom class/combat style, level scaling, spell
+- [x] **[code]** Update `Verify/ContentVerifier.cs` for Nicole's custom class/combat style, level scaling, spell
       list, perks, and AI packages.
 - [x] **[code]** Have Nicole equip the belt after the forced goo test and keep it equipped.
 - [x] **[code]** Block pickpocketing Nicole's belt; return and re-equip the inventory or rendered

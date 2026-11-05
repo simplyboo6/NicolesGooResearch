@@ -8,7 +8,7 @@
 - the final positions/rotations of every `GooBelt_*` placed reference.
 
 `tools/build-package.sh` merges this cell data into the freshly generated
-`build/GooBelt.esp` using `tools/GooBelt.Records/CkMerge.cs`. Without this donor,
+`build/GooBelt.esp` using `tools/GooBelt.Records/Infrastructure/PluginIO.cs`. Without this donor,
 the generated plugin has the shack refs but no terrain or navmesh edits.
 
 To update it, save the edited plugin from CK over this file, then rebuild.

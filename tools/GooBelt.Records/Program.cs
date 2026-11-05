@@ -1,21 +1,24 @@
 using GooBelt.Records;
 using Mutagen.Bethesda;
-using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Plugins.Order;
 using Mutagen.Bethesda.Plugins.Records;
 using Mutagen.Bethesda.Skyrim;
+
+if (args.Length > 0 && (args[0] == "--help" || args[0] == "-h"))
+{
+    PrintUsage(Console.Out);
+    return 0;
+}
 
 if (args.Length >= 1 && args[0] == "--dump")
 {
     if (args.Length > 2)
     {
-        Console.Error.WriteLine("Usage: dotnet run --project tools/GooBelt.Records --dump [<plugin>]");
+        PrintUsage(Console.Error);
         return 2;
     }
 
-    var dumpPath = args.Length == 2
-        ? Path.GetFullPath(args[1])
-        : Path.GetFullPath(Path.Combine(Directory.GetCurrentDirectory(), "build", "GooBelt.esp"));
+    var dumpPath = args.Length == 2 ? Path.GetFullPath(args[1]) : DefaultOutputPath();
     if (!File.Exists(dumpPath))
     {
         Console.Error.WriteLine($"error: plugin not found: {dumpPath}");
@@ -26,52 +29,87 @@ if (args.Length >= 1 && args[0] == "--dump")
     return 0;
 }
 
-var output = ResolveOutput(args);
-var outputDirectory = Path.GetDirectoryName(output);
-if (outputDirectory is not null)
+if (args.Length >= 1 && args[0] == "--verify")
 {
-    Directory.CreateDirectory(outputDirectory);
-}
-
-var loadOrder = new LoadOrder<IModListingGetter<ISkyrimModGetter>>();
-foreach (var master in GameForms.Masters)
-{
-    loadOrder.Add(new ModListing<ISkyrimModGetter>(master, new SkyrimMod(master, SkyrimRelease.SkyrimSE), true, string.Empty));
-}
-
-var mod = RecordBuilder.Build();
-mod.BeginWrite.ToPath(output).WithLoadOrder(loadOrder).Write();
-HeaderFix.FixRecordCount(output, Environment.GetEnvironmentVariable("GOOBELT_CK_SOURCE"));
-SeqFile.Write(mod, output);
-
-var (checks, failures) = EspVerifier.Verify(output);
-if (failures.Count > 0)
-{
-    Console.Error.WriteLine($"FAILED: {failures.Count} of {checks} checks failed for {output}");
-    foreach (var failure in failures)
+    if (args.Length > 2)
     {
-        Console.Error.WriteLine($"  - {failure}");
+        PrintUsage(Console.Error);
+        return 2;
     }
 
-    return 1;
+    var verifyPath = args.Length == 2 ? Path.GetFullPath(args[1]) : DefaultOutputPath();
+    if (!File.Exists(verifyPath))
+    {
+        Console.Error.WriteLine($"error: plugin not found: {verifyPath}");
+        return 1;
+    }
+
+    return VerifyAndReport(verifyPath);
 }
 
-Console.WriteLine($"PASS: {checks} checks ({output})");
-return 0;
-
-static string ResolveOutput(string[] arguments)
+if (args.Length == 0)
 {
-    if (arguments.Length == 0)
+    return Build(null);
+}
+
+if (args.Length == 2 && args[0] == "--output")
+{
+    return Build(args[1]);
+}
+
+PrintUsage(Console.Error);
+return 2;
+
+static int Build(string? outputArgument)
+{
+    var output = outputArgument is null
+        ? DefaultOutputPath()
+        : Path.GetFullPath(outputArgument);
+    var outputDirectory = Path.GetDirectoryName(output);
+    if (outputDirectory is not null)
     {
-        return Path.GetFullPath(Path.Combine(Directory.GetCurrentDirectory(), "build", "GooBelt.esp"));
+        Directory.CreateDirectory(outputDirectory);
     }
 
-    if (arguments.Length == 2 && arguments[0] == "--output")
+    var loadOrder = new LoadOrder<IModListingGetter<ISkyrimModGetter>>();
+    foreach (var master in GameForms.Masters)
     {
-        return Path.GetFullPath(arguments[1]);
+        loadOrder.Add(new ModListing<ISkyrimModGetter>(master, new SkyrimMod(master, SkyrimRelease.SkyrimSE), true, string.Empty));
     }
 
-    Console.Error.WriteLine("Usage: dotnet run --project tools/GooBelt.Records [--output <path> | --dump [<plugin>]]");
-    Environment.Exit(2);
-    return string.Empty;
+    var result = GooBeltBuilder.Build();
+    result.Mod.BeginWrite.ToPath(output).WithLoadOrder(loadOrder).Write();
+    HeaderFix.FixRecordCount(output, result.DonorRecordCount);
+    SeqFile.Write(result.Mod, output);
+    return VerifyAndReport(output);
+}
+
+static int VerifyAndReport(string output)
+{
+    var (checks, failures) = EspVerifier.Verify(output);
+    if (failures.Count > 0)
+    {
+        Console.Error.WriteLine($"FAILED: {failures.Count} of {checks} checks failed for {output}");
+        foreach (var failure in failures)
+        {
+            Console.Error.WriteLine($"  - {failure}");
+        }
+
+        return 1;
+    }
+
+    Console.WriteLine($"PASS: {checks} checks ({output})");
+    return 0;
+}
+
+static string DefaultOutputPath() =>
+    Path.GetFullPath(Path.Combine(Directory.GetCurrentDirectory(), "build", "GooBelt.esp"));
+
+static void PrintUsage(TextWriter writer)
+{
+    writer.WriteLine("Usage:");
+    writer.WriteLine("  dotnet run --project tools/GooBelt.Records [--output <path>]");
+    writer.WriteLine("  dotnet run --project tools/GooBelt.Records -- --verify [<plugin>]");
+    writer.WriteLine("  dotnet run --project tools/GooBelt.Records -- --dump [<plugin>]");
+    writer.WriteLine("  dotnet run --project tools/GooBelt.Records -- --help");
 }

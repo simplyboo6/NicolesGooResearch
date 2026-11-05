@@ -68,10 +68,10 @@ internal static class Dump
         foreach (var textureSet in mod.TextureSets.OrderBy(textureSet => textureSet.FormKey.ID))
         {
             Console.WriteLine($"  {textureSet.EditorID}  {textureSet.FormKey}");
-            Console.WriteLine($"    diffuse={textureSet.Diffuse.GivenPath}");
-            Console.WriteLine($"    normal={textureSet.NormalOrGloss.GivenPath}");
-            Console.WriteLine($"    envMask={textureSet.EnvironmentMaskOrSubsurfaceTint.GivenPath}");
-            Console.WriteLine($"    environment={textureSet.Environment.GivenPath}");
+            Console.WriteLine($"    diffuse={textureSet.Diffuse?.GivenPath ?? "none"}");
+            Console.WriteLine($"    normal={textureSet.NormalOrGloss?.GivenPath ?? "none"}");
+            Console.WriteLine($"    envMask={textureSet.EnvironmentMaskOrSubsurfaceTint?.GivenPath ?? "none"}");
+            Console.WriteLine($"    environment={textureSet.Environment?.GivenPath ?? "none"}");
         }
 
         Console.WriteLine();

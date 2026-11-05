@@ -1,0 +1,192 @@
+using Mutagen.Bethesda.Plugins;
+using Mutagen.Bethesda.Skyrim;
+
+namespace GooBelt.Records;
+
+internal static class DialogueVerifier
+{
+    public static void Verify(VerificationContext context)
+    {
+        var mod = context.Mod;
+        var main = mod.Quests.SingleOrDefault(quest => quest.EditorID == "GooProtection");
+        var monitor = mod.Quests.SingleOrDefault(quest => quest.EditorID == "GooBelt_GuardMonitor");
+        var visibleDd = mod.Globals.SingleOrDefault(global => global.EditorID == "GooBelt_VisibleDD");
+        var nicole = mod.Npcs.SingleOrDefault(npc => npc.EditorID == "GooBelt_Nicole");
+
+        var guardQuestionTopic = mod.DialogTopics.SingleOrDefault(topic => topic.EditorID == "GooBelt_GuardQuestionTopic");
+        context.Check("guard question topic exists", guardQuestionTopic is not null);
+        context.Check("guard question topic is custom", guardQuestionTopic?.Subtype == DialogTopic.SubtypeEnum.Custom && guardQuestionTopic?.SubtypeName == "CUST");
+        context.Check("guard question topic is on monitor", guardQuestionTopic?.Quest.FormKey == monitor?.FormKey);
+        context.Check("guard question topic prompt", guardQuestionTopic?.Name?.String == "I hate the traps in these damned ruins.");
+        context.Check("guard question topic has branch", guardQuestionTopic?.Branch.FormKeyNullable is not null);
+        var guardQuestionBranch = mod.DialogBranches.SingleOrDefault(branch => branch.EditorID == "GooBelt_GuardQuestionBranch");
+        context.Check("guard question branch exists", guardQuestionBranch is not null);
+        context.Check("guard question branch links topic", guardQuestionBranch?.StartingTopic.FormKeyNullable == guardQuestionTopic?.FormKey);
+        var guardQuestionInfo = guardQuestionTopic?.Responses.SingleOrDefault();
+        context.Check("guard question info has faction condition", guardQuestionInfo?.Conditions.Any(condition => condition.Data is GetInFactionConditionData faction && faction.Faction.Link.FormKey == GameForms.GuardDialogueFaction) == true);
+        context.Check("guard question info has visibility condition", guardQuestionInfo?.Conditions.Any(condition => condition.Data is GetGlobalValueConditionData global && global.Global.Link.FormKey == visibleDd?.FormKey) == true);
+        context.Check("guard question info has pre-stage condition", guardQuestionInfo?.Conditions.Any(condition => condition.Data is GetStageConditionData stage && stage.Quest.Link.FormKey == main?.FormKey && condition.CompareOperator == CompareOperator.LessThan && ((ConditionFloat)condition).ComparisonValue == 10) == true);
+        context.Check("guard question response", context.ResponsesMatch(guardQuestionTopic, "I hear Wylandriah in Riften does research into a lot of strange things, perhaps she can help?"));
+        var guardView = mod.DialogViews.SingleOrDefault(view => view.EditorID == "GooBelt_GuardMonitorView");
+        context.Check("guard monitor view exists", guardView is not null);
+        context.Check("guard monitor view links guard branch", guardView?.Branches.Any(branch => branch.FormKey == guardQuestionBranch?.FormKey) == true);
+
+        var wylandriahTopic = mod.DialogTopics.SingleOrDefault(topic => topic.EditorID == "GooBelt_WylandriahTopic");
+        context.Check("Wylandriah topic exists", wylandriahTopic is not null);
+        context.Check("Wylandriah topic is on monitor", wylandriahTopic?.Quest.FormKey == monitor?.FormKey);
+        context.Check("Wylandriah topic prompt", wylandriahTopic?.Name?.String == "Do you know anything about the traps in the ruins?");
+        context.Check("Wylandriah topic subtype name", wylandriahTopic?.SubtypeName == "CUST");
+        context.Check("Wylandriah topic has a branch", wylandriahTopic?.Branch.FormKey is not null);
+        context.Check("Wylandriah topic has five response lines", wylandriahTopic?.Responses.SingleOrDefault()?.Responses.Count == 5);
+        context.Check("Wylandriah response lines", context.ResponsesMatch(wylandriahTopic,
+            "They're interesting. They're set to go off randomly when you're aroused enough.",
+            "Nobody knows who created the curse or the source of the goo.",
+            "The old Nords set goo traps in their burial sites, but nobody knows why.",
+            "The goo can take any shape, but it innately forms restraints. The possibilities are endless.",
+            "When I was at Winterhold, my colleague Nicole planned to study it further at Yngol Barrow with her close friend. She's likely still there."));
+        context.Check("Wylandriah branch starts at topic", mod.DialogBranches.SingleOrDefault(branch => branch.FormKey == wylandriahTopic?.Branch.FormKey)?.StartingTopic.FormKey == wylandriahTopic?.FormKey);
+        context.Check("Wylandriah topic stage condition", wylandriahTopic?.Responses.SingleOrDefault()?.Conditions.Any(condition => condition.Data is GetStageConditionData stage && stage.Quest.Link.FormKey == main?.FormKey && condition.CompareOperator == CompareOperator.LessThan && ((ConditionFloat)condition).ComparisonValue == 20) == true);
+        context.Check("Wylandriah topic subject condition", wylandriahTopic?.Responses.SingleOrDefault()?.Conditions.Any(condition => condition.Data is GetIsIDConditionData id && id.Object.Link.FormKey == GameForms.Wylandriah) == true);
+        context.Check("Wylandriah topic fragment", wylandriahTopic?.Responses.SingleOrDefault()?.VirtualMachineAdapter?.ScriptFragments?.OnEnd?.ScriptName == "TIF_GooBelt_Wylandriah");
+        context.Check("guard monitor view links Wylandriah branch", guardView?.Branches.Any(branch => branch.FormKey == wylandriahTopic?.Branch.FormKey) == true);
+
+        var nicoleTopic = mod.DialogTopics.SingleOrDefault(topic => topic.EditorID == "GooBelt_NicoleKeyTopic");
+        context.Check("Nicole topic exists", nicoleTopic is not null);
+        context.Check("Nicole topic subtype name", nicoleTopic?.SubtypeName == "CUST");
+        context.Check("Nicole topic has a branch", nicoleTopic?.Branch.FormKey is not null);
+        context.Check("Nicole branch starts at topic", mod.DialogBranches.SingleOrDefault(branch => branch.FormKey == nicoleTopic?.Branch.FormKey)?.StartingTopic.FormKey == nicoleTopic?.FormKey);
+        context.Check("Nicole topic subject condition", nicoleTopic?.Responses.SingleOrDefault()?.Conditions.Any(condition => condition.Data is GetIsIDConditionData id && id.Object.Link.FormKey == nicole?.FormKey) == true);
+        context.Check("Nicole topic stage condition", nicoleTopic?.Responses.SingleOrDefault()?.Conditions.Any(condition => condition.Data is GetStageConditionData stage && stage.Quest.Link.FormKey == main?.FormKey && condition.CompareOperator == CompareOperator.GreaterThanOrEqualTo && ((ConditionFloat)condition).ComparisonValue == 70) == true);
+        context.Check("Nicole topic fragment", nicoleTopic?.Responses.SingleOrDefault()?.VirtualMachineAdapter?.ScriptFragments?.OnEnd?.ScriptName == "TIF_GooBelt_Nicole");
+        context.Check("Nicole key topic is on GooProtection", nicoleTopic?.Quest.FormKey == main?.FormKey);
+        context.Check("Nicole key branch is on GooProtection", mod.DialogBranches.SingleOrDefault(branch => branch.FormKey == nicoleTopic?.Branch.FormKeyNullable)?.Quest.FormKey == main?.FormKey);
+
+        var nicoleBeltTopic = mod.DialogTopics.SingleOrDefault(topic => topic.EditorID == "GooBelt_NicoleBeltTopic");
+        context.Check("Nicole belt topic exists", nicoleBeltTopic is not null);
+        context.Check("Nicole belt topic prompt", nicoleBeltTopic?.Name?.String == "I, err... put on the belt in your journal");
+        context.Check("Nicole belt branch starts at stage-50 topic", mod.DialogBranches.SingleOrDefault(branch => branch.FormKey == nicoleBeltTopic?.Branch.FormKey)?.StartingTopic.FormKey == nicoleBeltTopic?.FormKey);
+        context.Check("Nicole belt response has no fragment", nicoleBeltTopic?.Responses.SingleOrDefault()?.VirtualMachineAdapter is null);
+        context.Check("Nicole belt topic has six response lines", nicoleBeltTopic?.Responses.SingleOrDefault()?.Responses.Count == 6);
+        context.Check("Nicole belt topic stage condition", nicoleBeltTopic?.Responses.SingleOrDefault()?.Conditions.Any(condition => condition.Data is GetStageConditionData stage && stage.Quest.Link.FormKey == main?.FormKey && condition.CompareOperator == CompareOperator.EqualTo && ((ConditionFloat)condition).ComparisonValue == 50) == true);
+        context.Check("Nicole belt topic is on GooProtection", nicoleBeltTopic?.Quest.FormKey == main?.FormKey);
+        context.Check("Nicole belt branch is on GooProtection", mod.DialogBranches.SingleOrDefault(branch => branch.FormKey == nicoleBeltTopic?.Branch.FormKeyNullable)?.Quest.FormKey == main?.FormKey);
+        context.Check("Nicole belt response lines", context.ResponsesMatch(nicoleBeltTopic,
+            "You put on a chastity belt without having the key...?",
+            "Putting aside how angry I am at you for reading my journal, perhaps you hate the goo as much as me.",
+            "Or perhaps you just have poor decision making skills.",
+            "Luckily for you, I think I've figured out how to make the key.",
+            "Though since you were so willing to put it on, you can help with my test first.",
+            "Eat this concentrated black goo and I'll help you get out."));
+
+        var eatGooTopic = mod.DialogTopics.SingleOrDefault(topic => topic.EditorID == "GooBelt_NicoleEatGooTopic");
+        context.Check("Nicole eat-goo topic exists", eatGooTopic is not null);
+        context.Check("Nicole eat-goo topic prompt", eatGooTopic?.Name?.String == "Okay (eat goo)");
+        context.Check("Nicole eat-goo topic has one NPC response", eatGooTopic?.Responses.SingleOrDefault()?.Responses.Count == 1);
+        context.Check("Nicole eat-goo topic response line", context.ResponsesMatch(eatGooTopic, "Down the hatch."));
+        context.Check("Nicole eat-goo topic is a goodbye", eatGooTopic?.Responses.SingleOrDefault()?.Flags?.Flags == DialogResponses.Flag.Goodbye);
+        context.Check("Nicole eat-goo topic stage condition", eatGooTopic?.Responses.SingleOrDefault()?.Conditions.Any(condition => condition.Data is GetStageConditionData stage && stage.Quest.Link.FormKey == main?.FormKey && condition.CompareOperator == CompareOperator.EqualTo && ((ConditionFloat)condition).ComparisonValue == 50) == true);
+        var eatGooFragments = eatGooTopic?.Responses.SingleOrDefault()?.VirtualMachineAdapter?.ScriptFragments;
+        context.Check("Nicole eat-goo topic OnEnd fragment", eatGooFragments?.OnEnd is { ScriptName: "TIF_GooBelt_NicoleEatGoo", FragmentName: "Fragment_0" });
+        context.Check("Nicole eat-goo topic has no OnBegin fragment", eatGooFragments?.OnBegin is null);
+        context.Check("Nicole eat-goo topic is on GooProtection", eatGooTopic?.Quest.FormKey == main?.FormKey);
+        context.Check("Nicole eat-goo branch is on GooProtection", mod.DialogBranches.SingleOrDefault(branch => branch.FormKey == eatGooTopic?.Branch.FormKeyNullable)?.Quest.FormKey == main?.FormKey);
+
+        var laterTopic = mod.DialogTopics.SingleOrDefault(topic => topic.EditorID == "GooBelt_NicoleLaterTopic");
+        context.Check("Nicole later topic exists", laterTopic is not null);
+        context.Check("Nicole later topic prompt", laterTopic?.Name?.String == "Maybe later");
+        context.Check("Nicole later topic has one NPC response", laterTopic?.Responses.SingleOrDefault()?.Responses.Count == 1);
+        context.Check("Nicole later topic response line", context.ResponsesMatch(laterTopic, "Suit yourself. I'll be here when you're ready."));
+        context.Check("Nicole later topic is a goodbye", laterTopic?.Responses.SingleOrDefault()?.Flags?.Flags == DialogResponses.Flag.Goodbye);
+        context.Check("Nicole later topic stage condition", laterTopic?.Responses.SingleOrDefault()?.Conditions.Any(condition => condition.Data is GetStageConditionData stage && stage.Quest.Link.FormKey == main?.FormKey && condition.CompareOperator == CompareOperator.EqualTo && ((ConditionFloat)condition).ComparisonValue == 50) == true);
+        context.Check("Nicole later topic fragment", laterTopic?.Responses.SingleOrDefault()?.VirtualMachineAdapter?.ScriptFragments?.OnEnd?.ScriptName == "TIF_GooBelt_NicoleLater");
+        context.Check("Nicole later topic is on GooProtection", laterTopic?.Quest.FormKey == main?.FormKey);
+        context.Check("Nicole later branch is on GooProtection", mod.DialogBranches.SingleOrDefault(branch => branch.FormKey == laterTopic?.Branch.FormKeyNullable)?.Quest.FormKey == main?.FormKey);
+        context.Check("Nicole stage-50 response links eat-goo choice", nicoleBeltTopic?.Responses.SingleOrDefault()?.LinkTo.Any(link => link.FormKey == eatGooTopic?.FormKey) == true);
+        context.Check("Nicole stage-50 response links later choice", nicoleBeltTopic?.Responses.SingleOrDefault()?.LinkTo.Any(link => link.FormKey == laterTopic?.FormKey) == true);
+
+        var gooDoneTopic = mod.DialogTopics.SingleOrDefault(topic => topic.EditorID == "GooBelt_NicoleGooDoneTopic");
+        context.Check("Nicole goo-done topic exists", gooDoneTopic is not null);
+        context.Check("Nicole goo-done topic prompt", gooDoneTopic?.Name?.String == "The test worked, can I have the key please?");
+        context.Check("Nicole goo-done branch starts at topic", mod.DialogBranches.SingleOrDefault(branch => branch.FormKey == gooDoneTopic?.Branch.FormKeyNullable)?.StartingTopic.FormKey == gooDoneTopic?.FormKey);
+        context.Check("Nicole goo-done topic response lines", context.ResponsesMatch(gooDoneTopic,
+            "You really are a very trusting person...",
+            "I'm happy to hear the test was a success.",
+            "If you give me a black soul gem and 500 gold, I'll craft you a key."));
+        context.Check("Nicole goo-done topic stage condition", gooDoneTopic?.Responses.SingleOrDefault()?.Conditions.Any(condition => condition.Data is GetStageConditionData stage && stage.Quest.Link.FormKey == main?.FormKey && condition.CompareOperator == CompareOperator.EqualTo && ((ConditionFloat)condition).ComparisonValue == 65) == true);
+        context.Check("Nicole goo-done topic fragment", gooDoneTopic?.Responses.SingleOrDefault()?.VirtualMachineAdapter?.ScriptFragments?.OnEnd?.ScriptName == "TIF_GooBelt_NicoleGooDone");
+        context.Check("Nicole goo-done topic is on GooProtection", gooDoneTopic?.Quest.FormKey == main?.FormKey);
+        context.Check("Nicole goo-done branch is on GooProtection", mod.DialogBranches.SingleOrDefault(branch => branch.FormKey == gooDoneTopic?.Branch.FormKeyNullable)?.Quest.FormKey == main?.FormKey);
+
+        context.Check("retired Nicole why topic is absent", !mod.DialogTopics.Any(topic => topic.EditorID == "GooBelt_NicoleWhyTopic"));
+        context.Check("retired Nicole barrow topic is absent", !mod.DialogTopics.Any(topic => topic.EditorID == "GooBelt_NicoleBarrowTopic"));
+        var mainView = mod.DialogViews.SingleOrDefault(view => view.EditorID == "GooBelt_GooProtectionView");
+        var loreBranchKeys = new List<FormKey>();
+        foreach (var (editorId, expectedResponses) in new (string EditorId, string[] Responses)[]
+        {
+            ("GooBelt_NicoleCheckInTopic", [
+                "I sometimes get to Windhelm, but most days are the same.",
+                "At least researching alone means I won't lose anyone else, but yes, it's lonely here.",
+                "Thank you, by the way. Your testing really made me feel safer. I'll be wearing the belt from now on.",
+            ]),
+            ("GooBelt_NicoleResearchTopic", [
+                "The goo-infused belt seems to react to plugs and piercings; it gets warmer and resonates slightly.",
+                "I'm curious to explore that and maybe strengthen it. Perhaps it could repel other devices in future.",
+                "Maybe using a soul gem conduit, or forcing enough exposure.",
+            ]),
+            ("GooBelt_NicoleKeyLoreTopic", [
+                "The goo has some form of basic sentience. It remembers why it was created and can react.",
+                "The soul trapped within the key negotiates and reassures the goo, allowing the lock to open.",
+                "Heating it seemed to reset its memory and give it a new purpose.",
+            ]),
+        })
+        {
+            var loreTopic = mod.DialogTopics.SingleOrDefault(topic => topic.EditorID == editorId);
+            var loreBranchKey = loreTopic?.Branch.FormKeyNullable;
+            var loreBranch = mod.DialogBranches.SingleOrDefault(branch => branch.FormKey == loreBranchKey);
+            context.Check($"{editorId} exists", loreTopic is not null);
+            context.Check($"{editorId} is on GooProtection", loreTopic?.Quest.FormKey == main?.FormKey);
+            context.Check($"{editorId} has three response lines", loreTopic?.Responses.SingleOrDefault()?.Responses.Count == 3);
+            context.Check($"{editorId} response lines", context.ResponsesMatch(loreTopic, expectedResponses));
+            context.Check($"{editorId} stage condition", loreTopic?.Responses.SingleOrDefault()?.Conditions.Any(condition => condition.Data is GetStageConditionData stage && stage.Quest.Link.FormKey == main?.FormKey && condition.CompareOperator == CompareOperator.GreaterThanOrEqualTo && ((ConditionFloat)condition).ComparisonValue == 70) == true);
+            context.Check($"{editorId} has top-level branch starting at topic",
+                loreBranch is not null
+                && loreBranch.Category == DialogBranch.CategoryType.Player
+                && loreBranch.Flags?.HasFlag(DialogBranch.Flag.TopLevel) == true
+                && loreBranch.StartingTopic.FormKeyNullable == loreTopic?.FormKey);
+            context.Check($"{editorId} branch is on GooProtection", loreBranch?.Quest.FormKey == main?.FormKey);
+            context.Check($"{editorId} branch is linked from main view", mainView?.Branches.Any(link => link.FormKey == loreBranchKey) == true);
+            if (loreBranchKey is not null)
+            {
+                loreBranchKeys.Add(loreBranchKey.Value);
+            }
+        }
+        context.Check("lore topics have distinct branches", loreBranchKeys.Count == 3 && loreBranchKeys.Distinct().Count() == 3);
+        context.Check("eight player dialogue branches", mod.DialogBranches.Count == 8 && mod.DialogBranches.All(branch => branch.Category == DialogBranch.CategoryType.Player && branch.Flags?.HasFlag(DialogBranch.Flag.TopLevel) == true));
+        context.Check("GooProtection dialogue view", mainView is not null && mainView.Quest.FormKey == main?.FormKey);
+        context.Check("GooProtection view has six branches", mainView?.Branches.Count == 6);
+        FormKey?[] expectedMainBranchKeys =
+        [
+            nicoleTopic?.Branch.FormKeyNullable,
+            nicoleBeltTopic?.Branch.FormKeyNullable,
+            gooDoneTopic?.Branch.FormKeyNullable,
+            .. loreBranchKeys.Select(key => (FormKey?)key),
+        ];
+        context.Check("GooProtection view has exactly the six expected branches",
+            mainView is not null
+            && expectedMainBranchKeys.All(key => key.HasValue)
+            && context.SameBranches(mainView.Branches.Select(link => link.FormKey), expectedMainBranchKeys.Select(key => key!.Value).ToArray()));
+        var guardBranchKey = guardQuestionBranch?.FormKey;
+        var wylandriahBranchKey = wylandriahTopic?.Branch.FormKeyNullable;
+        context.Check("monitor view has exactly guard and Wylandriah branches",
+            guardView is not null
+            && guardBranchKey is not null
+            && wylandriahBranchKey is not null
+            && context.SameBranches(guardView.Branches.Select(link => link.FormKey), guardBranchKey.Value, wylandriahBranchKey.Value));
+        context.Check("dialogue view branch metadata", mod.DialogViews.All(view => view.ENAM?.Length == 4 && view.DNAM?.Length == 1));
+        context.Check("all player topic prompts are 80 characters or less", mod.DialogTopics.All(topic => (topic.Name?.String?.Length ?? 0) <= 80));
+        context.Check("all NPC responses are 150 characters or less", mod.DialogTopics
+            .SelectMany(topic => topic.Responses)
+            .SelectMany(info => info.Responses)
+            .All(response => (response.Text.String?.Length ?? 0) <= 150));
+    }
+}

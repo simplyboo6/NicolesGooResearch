@@ -5,8 +5,9 @@ namespace GooBelt.Records;
 
 internal static class FormIdAudit
 {
-    public static void Verify(SkyrimMod mod, Action<string, bool> check)
+    public static void Verify(VerificationContext context)
     {
+        var mod = context.Mod;
         var records = mod.EnumerateMajorRecords().ToList();
         var namedRecords = records
             .Where(record => record.EditorID is not null)
@@ -15,7 +16,7 @@ internal static class FormIdAudit
 
         foreach (var (editorId, expectedId) in FormIdManifest.Expected)
         {
-            check(
+            context.Check(
                 $"FormID persisted for {editorId}",
                 namedRecords.TryGetValue(editorId, out var matches)
                 && matches.Count == 1
@@ -25,10 +26,10 @@ internal static class FormIdAudit
         var ownedEditorIds = namedRecords.Keys
             .Where(editorId => editorId.StartsWith("GooBelt_", StringComparison.Ordinal) || editorId == "GooProtection")
             .ToList();
-        check("FormID manifest covers every owned record", ownedEditorIds.Count == FormIdManifest.Expected.Count);
+        context.Check("FormID manifest covers every owned record", ownedEditorIds.Count == FormIdManifest.Expected.Count);
         foreach (var editorId in ownedEditorIds.Where(editorId => !FormIdManifest.Expected.ContainsKey(editorId)))
         {
-            check($"FormID manifest missing {editorId}", false);
+            context.Check($"FormID manifest missing {editorId}", false);
         }
 
         var outOfRange = ownedEditorIds
@@ -36,10 +37,10 @@ internal static class FormIdAudit
             .Where(record => !IsDeclaredFormId(record.FormKey.ID))
             .Select(record => record.EditorID)
             .ToList();
-        check("owned FormIDs are in declared ranges", outOfRange.Count == 0);
+        context.Check("owned FormIDs are in declared ranges", outOfRange.Count == 0);
         foreach (var editorId in outOfRange)
         {
-            check($"owned FormID out of range for {editorId}", false);
+            context.Check($"owned FormID out of range for {editorId}", false);
         }
 
         var duplicateFormKeys = records
@@ -47,13 +48,13 @@ internal static class FormIdAudit
             .Where(group => group.Count() > 1)
             .Select(group => group.Key)
             .ToList();
-        check("FormKeys are unique", duplicateFormKeys.Count == 0);
+        context.Check("FormKeys are unique", duplicateFormKeys.Count == 0);
         foreach (var duplicate in duplicateFormKeys)
         {
-            check($"duplicate FormKey {duplicate}", false);
+            context.Check($"duplicate FormKey {duplicate}", false);
         }
 
-        check("NextFormID is reserved correctly", ((IModGetter)mod).NextFormID == FormIds.NextFree);
+        context.Check("NextFormID is reserved correctly", ((IModGetter)mod).NextFormID == FormIds.NextFree);
     }
 
     private static bool IsDeclaredFormId(uint id) =>

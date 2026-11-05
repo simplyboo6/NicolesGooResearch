@@ -1,6 +1,7 @@
 # Build outputs
 build/
 .goobelt-deps/
+.dotnet/
 PAPYRUS/
 bin/
 obj/
@@ -19,3 +20,5 @@ obj/
 # Mutagen/C# tooling leftovers
 Release/
 *.user
+TestResults/
+*.trx

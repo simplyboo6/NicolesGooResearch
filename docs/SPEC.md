@@ -581,9 +581,9 @@ Fixed Phase 2 records:
 | `000812` | `GooProtection` quest |
 | `000813` | `GooBelt_GuardMonitor` quest |
 
-All GooBelt FormIDs are fixed in `tools/GooBelt.Records/FormIds.cs`.
-`tools/GooBelt.Records/FormIdManifest.cs` is the checked-in authoritative snapshot, and
-`EspVerifier` fails if an ID moves, is missing, or is duplicated. EditorIDs remain the record
+All GooBelt FormIDs are fixed in `tools/GooBelt.Records/Data/FormIds.cs`.
+`tools/GooBelt.Records/Data/FormIdManifest.cs` is the checked-in authoritative snapshot, and
+`Verify/FormIdAudit.cs` fails if an ID moves, is missing, or is duplicated. EditorIDs remain the record
 identity, but FormIDs are no longer allocation-dependent. Topic EditorIDs:
 
 - `GooBelt_GuardQuestionTopic`
@@ -869,7 +869,7 @@ Phase 1 records (fixed; do not renumber):
 | `00080D` | `GooBelt_LatexBlackAA` |
 
 Placed references `00082E`–`000833`, dialogue records `000834`–`000851`, and Nicole's class/combat
-style `000852`/`000853` are fixed in `FormIds.cs`; `FormIdManifest.cs` is authoritative.
+style `000852`/`000853` are fixed in `Data/FormIds.cs`; `Data/FormIdManifest.cs` is authoritative.
 
 Phase 2 records start at `00080E` as listed in §4.12. Do not reuse or renumber existing records.
 New records should use stable EditorIDs and the `GooBelt_` prefix.

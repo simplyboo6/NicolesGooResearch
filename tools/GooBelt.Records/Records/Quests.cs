@@ -1,0 +1,184 @@
+using Mutagen.Bethesda;
+using Mutagen.Bethesda.Plugins;
+using Mutagen.Bethesda.Skyrim;
+
+namespace GooBelt.Records;
+
+internal static class Quests
+{
+    internal sealed record Globals(GlobalInt VisibleDd, GlobalInt BeltRecipeUnlocked);
+
+    public static Globals BuildGlobals(SkyrimMod mod)
+    {
+        var visibleDd = new GlobalInt(mod) { EditorID = "GooBelt_VisibleDD", Data = 0 };
+        visibleDd.WithFormKey(FormIds.VisibleDd);
+        mod.Globals.Add(visibleDd);
+
+        var beltRecipeUnlocked = new GlobalInt(mod) { EditorID = "GooBelt_BeltRecipeUnlocked", Data = 0 };
+        beltRecipeUnlocked.WithFormKey(FormIds.BeltRecipeUnlocked);
+        mod.Globals.Add(beltRecipeUnlocked);
+
+        return new Globals(visibleDd, beltRecipeUnlocked);
+    }
+
+    public static Quest BuildInitQuest(SkyrimMod mod, FormKey removalToken)
+    {
+        var quest = mod.Quests.AddNew().WithFormKey(FormIds.InitQuest);
+        quest.EditorID = "GooBelt_InitQuest";
+        quest.QuestFormVersion = 0;
+        quest.Name = "Goo Belt Init";
+        quest.Flags = Quest.Flag.StartGameEnabled | Quest.Flag.RunOnce;
+        quest.Priority = 0;
+
+        var script = BuildHelpers.Script("GooBelt_InitScript");
+        script.Properties.Add(BuildHelpers.ObjectProperty("RemovalToken", removalToken));
+        quest.VirtualMachineAdapter = BuildHelpers.QuestAdapter(script);
+        return quest;
+    }
+
+    public static Quest BuildMainQuest(SkyrimMod mod, Items.BeltSet belts, Key soulKey)
+    {
+        var quest = mod.Quests.AddNew().WithFormKey(FormIds.GooProtectionQuest);
+        quest.EditorID = "GooProtection";
+        quest.QuestFormVersion = 0;
+        quest.Name = "Goo Protection";
+        quest.Description = "A reclusive researcher near Yngol Barrow may know more about the goo. Read her journal, craft her belt, and earn her help.";
+        quest.Type = Quest.TypeEnum.SideQuest;
+        quest.Priority = 50;
+        quest.NextAliasID = 5;
+
+        var script = BuildHelpers.Script("GooBelt_QuestController");
+        script.Properties.Add(BuildHelpers.ObjectProperty("BeltRecipeUnlocked", FormIds.BeltRecipeUnlocked));
+        script.Properties.Add(BuildHelpers.ObjectProperty("SoulKey", soulKey.FormKey));
+        script.Properties.Add(BuildHelpers.ObjectProperty("BlackSoulGem", GameForms.BlackSoulGem));
+        script.Properties.Add(BuildHelpers.ObjectProperty("Gold", GameForms.Gold));
+        script.Properties.Add(BuildHelpers.ObjectProperty("ConcentratedGoo", GameForms.ConcentratedGoo));
+        script.Properties.Add(BuildHelpers.ObjectProperty("GooBeltInventory", belts.GooResistantInventory.FormKey));
+        script.Properties.Add(BuildHelpers.ObjectProperty("GooBeltRendered", belts.GooResistantRendered.FormKey));
+        script.Properties.Add(BuildHelpers.ObjectProperty("GooBeltLesserWarding", belts.LesserWardingInventory.FormKey));
+        script.Properties.Add(BuildHelpers.ObjectProperty("GooBeltGreaterWarding", belts.GreaterWardingInventory.FormKey));
+        quest.VirtualMachineAdapter = BuildHelpers.QuestAdapter(script);
+
+        quest.Stages.Add(Stage(10, "Wylandriah may know more about the goo."));
+        quest.Stages.Add(Stage(20, "Find Nicole's shack in the wilderness near Yngol Barrow."));
+        quest.Stages.Add(Stage(30, "Craft and wear the Goo Resistant Chastity Belt."));
+        quest.Stages.Add(Stage(40, "Return to Nicole's shack in a few days. She may have come back."));
+        quest.Stages.Add(Stage(50, "Nicole has returned to the shack."));
+        quest.Stages.Add(Stage(60, "Eat the Concentrated Black Goo."));
+        quest.Stages.Add(Stage(65, "Talk to Nicole about the goo test."));
+        quest.Stages.Add(Stage(70, "Ask Nicole for a Soul Key."));
+        quest.Stages.Add(Stage(100, "", complete: true));
+
+        quest.Objectives.Add(Objective(10, "Talk to Wylandriah in Riften", 1));
+        quest.Objectives.Add(Objective(20, "Find Nicole's shack in the wilderness near Yngol Barrow", 4));
+        quest.Objectives.Add(Objective(30, "Craft and wear the Goo Resistant Chastity Belt"));
+        quest.Objectives.Add(Objective(40, "Return to Nicole's shack in a few days"));
+        quest.Objectives.Add(Objective(50, "Talk to Nicole", 2));
+        quest.Objectives.Add(Objective(60, "Eat the Concentrated Black Goo", 2));
+        quest.Objectives.Add(Objective(65, "Talk to Nicole about the goo test", 2));
+        quest.Objectives.Add(Objective(70, "Ask Nicole for a Soul Key", 2));
+
+        quest.Aliases.Add(new QuestAlias
+        {
+            ID = 0,
+            Name = "Player",
+            Type = QuestAlias.TypeEnum.Reference,
+            Flags = QuestAlias.Flag.Optional,
+            UniqueActor = new FormLinkNullable<INpcGetter>(GameForms.Player),
+        });
+        quest.Aliases.Add(new QuestAlias
+        {
+            ID = 1,
+            Name = "Wylandriah",
+            Type = QuestAlias.TypeEnum.Reference,
+            // FreeformRiften14 reserves Wylandriah's reference; without
+            // AllowReserved this required alias cannot fill and the quest
+            // immediately stops at stage 0.
+            Flags = QuestAlias.Flag.AllowDisabled | QuestAlias.Flag.AllowReserved,
+            ForcedReference = new FormLinkNullable<IPlacedGetter>(GameForms.WylandriahRef),
+        });
+        quest.Aliases.Add(new QuestAlias
+        {
+            ID = 2,
+            Name = "Nicole",
+            Type = QuestAlias.TypeEnum.Reference,
+            Flags = QuestAlias.Flag.AllowDisabled | QuestAlias.Flag.Optional,
+        });
+        quest.Aliases.Add(new QuestAlias
+        {
+            ID = 3,
+            Name = "Journal",
+            Type = QuestAlias.TypeEnum.Reference,
+            Flags = QuestAlias.Flag.Optional,
+        });
+        quest.Aliases.Add(new QuestAlias
+        {
+            ID = 4,
+            Name = "ShackObjective",
+            Type = QuestAlias.TypeEnum.Reference,
+            Flags = QuestAlias.Flag.Optional | QuestAlias.Flag.AllowReuseInQuest,
+        });
+
+        return quest;
+    }
+
+    public static Quest BuildGuardMonitor(SkyrimMod mod, Globals globals, Quest main)
+    {
+        var quest = mod.Quests.AddNew().WithFormKey(FormIds.GuardMonitor);
+        quest.EditorID = "GooBelt_GuardMonitor";
+        quest.QuestFormVersion = 0;
+        quest.Flags = Quest.Flag.StartGameEnabled | Quest.Flag.RunOnce;
+        quest.Type = Quest.TypeEnum.None;
+        quest.Priority = 0;
+
+        var script = BuildHelpers.Script("GooBelt_GuardMonitorScript");
+        script.Properties.Add(BuildHelpers.ObjectProperty("VisibleDD", globals.VisibleDd.FormKey));
+        script.Properties.Add(BuildHelpers.ObjectProperty("GooProtection", main.FormKey));
+        script.Properties.Add(BuildHelpers.ObjectProperty("libs", GameForms.DdLibsQuest));
+        quest.VirtualMachineAdapter = BuildHelpers.QuestAdapter(script);
+        return quest;
+    }
+
+    public static void BindShackRefs(Quest main, World.ShackRefs refs)
+    {
+        var nicoleAlias = main.Aliases.Single(alias => alias.ID == 2);
+        nicoleAlias.ForcedReference = new FormLinkNullable<IPlacedGetter>(refs.NicoleRef.FormKey);
+        var journalAlias = main.Aliases.Single(alias => alias.ID == 3);
+        journalAlias.ForcedReference = new FormLinkNullable<IPlacedGetter>(refs.JournalRef.FormKey);
+        var markerAlias = main.Aliases.Single(alias => alias.ID == 4);
+        // The stage-20 marker points at the journal, not a separate XMarker.
+        markerAlias.ForcedReference = new FormLinkNullable<IPlacedGetter>(refs.JournalRef.FormKey);
+
+        var controller = main.VirtualMachineAdapter?.Scripts.SingleOrDefault(script => script.Name == "GooBelt_QuestController");
+        if (controller is not null)
+        {
+            controller.Properties.Add(BuildHelpers.ObjectProperty("NicoleRef", refs.NicoleRef.FormKey));
+        }
+    }
+
+    private static QuestStage Stage(ushort index, string text, bool complete = false)
+    {
+        var stage = new QuestStage { Index = index };
+        if (!string.IsNullOrEmpty(text) || complete)
+        {
+            stage.LogEntries.Add(new QuestLogEntry
+            {
+                Entry = text,
+                Flags = complete ? QuestLogEntry.Flag.CompleteQuest : null,
+            });
+        }
+
+        return stage;
+    }
+
+    private static QuestObjective Objective(ushort index, string text, int? targetAlias = null)
+    {
+        var objective = new QuestObjective { Index = index, DisplayText = text };
+        if (targetAlias is not null)
+        {
+            objective.Targets.Add(new QuestObjectiveTarget { AliasID = targetAlias.Value });
+        }
+
+        return objective;
+    }
+}

@@ -119,7 +119,7 @@ and then rebuild, the rebuild will overwrite your work. Choose one:
 - **One-off edit:** edit the generated `build/GooBelt.esp` after the final build, then manually
   replace `GooBelt.esp` in the zip. Do not run the generator afterward.
 - **Move built-in refs permanently:** edit the coordinates in
-  `tools/GooBelt.Records/Phase2Records.cs` (`BuildStaticShack`) and rebuild. This does not keep
+  `tools/GooBelt.Records/Records/World.cs` (`BuildStaticShack`) and rebuild. This does not keep
   arbitrary CK decoration.
 
 When baking the final package, the generator requires the game master:

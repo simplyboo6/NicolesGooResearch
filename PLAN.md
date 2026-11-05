@@ -3,10 +3,11 @@
 Goal: an independent Skyrim SE/AE mod built on Devious Devices NG + Unforgiving Devices,
 delivering the four phases in `docs/SPEC.md`.
 
-Current status (2026-11-04): Phase 2 core quest/dialogue, the early journal shortcut, the
-stage-65 goo result, belt visuals, and Nicole's NPC code pass are implemented. `0.3.29` builds
-with verifier **PASS 558** and 13 PEX. Remaining work is Nicole's voice pass, in-game
-acceptance, and Creation Kit/shack polish; see `TODO.md`.
+Current status (2026-11-05): Phase 2 core quest/dialogue, the early journal shortcut, the
+stage-65 goo result, belt visuals, and Nicole's NPC code pass are implemented. `0.3.30` builds
+with verifier **PASS 558** and 13 PEX. The records tool is split into `Records/`, `Data/`,
+`Verify/`, and `Infrastructure/`; use `--verify` for existing plugins. Remaining work is
+Nicole's voice pass, in-game acceptance, and Creation Kit/shack polish; see `TODO.md`.
 
 ## Build and dependencies
 
@@ -20,6 +21,7 @@ acceptance, and Creation Kit/shack polish; see `TODO.md`.
   (on this box: `/mnt/NVME2/SteamLibrary/steamapps/common/Skyrim Special Edition/Data/Skyrim.esm`).
 - CI is `.github/workflows/build.yml`; it runs the pinned bootstrap and uploads the package.
 - Record inspection: `dotnet run --project tools/GooBelt.Records -- --dump [plugin]`.
+- Existing-plugin verification: `dotnet run --project tools/GooBelt.Records -- --verify [plugin]`.
 - Live MO2 instance: `/mnt/NVME2/skyrim_se_adult_new`. Use its SSEEdit installation
   (`/mnt/NVME2/skyrim_se_adult_new/SSEEdit 4.1.5f/`), not `/usr/bin/xedit`, and do not inspect
   `/mnt/Disky`.
@@ -76,8 +78,8 @@ acceptance, and Creation Kit/shack polish; see `TODO.md`.
   `UD_CustomBelt_RenderScript`, and the removal token is registered in
   `UDCustomDeviceMain.UD_QuestKeywords` and injected on demand. Soul Lock value `0x7FE400`
   encodes difficulty 255 and accessibility 100.
-- **Records:** all GooBelt FormIDs are explicit in `FormIds.cs` and checked against the
-  `FormIdManifest.cs` snapshot on every build. Phase 1 uses `000800`–`00080D`, Phase 2
+- **Records:** all GooBelt FormIDs are explicit in `Data/FormIds.cs` and checked against the
+  `Data/FormIdManifest.cs` snapshot on every build. Phase 1 uses `000800`–`00080D`, Phase 2
   `00080E`–`000851`, Nicole's class/combat style are `000852`/`000853`, and `NextFormID` is
   `000854`. No `NextKey`/`AssignKey` allocator remains. Masters are written in explicit load
   order with `Skyrim.esm` first.
@@ -97,10 +99,13 @@ acceptance, and Creation Kit/shack polish; see `TODO.md`.
 - **Inescapability:** DD/UD's struggle, cut, lockpick, and durability paths are script-level;
   `GooBelt_BeltRenderScript`/`GooBelt_EquipScript` override the relevant gates and force zero
   durability/lock chances. Keep the inventory VMAD (`UD_CustomDevice_EquipScript`) and rendered
-  VMAD (`UD_CustomBelt_RenderScript`) property contracts in `RecordBuilder` unchanged unless the
+  VMAD (`UD_CustomBelt_RenderScript`) property contracts in `Records/Items.cs` unchanged unless the
   device API changes.
 
 ## Reproduction checklist
+
+- `0.3.30` reorganises the records tool into `Records/`, `Data/`, `Verify/`, and
+  `Infrastructure/`, adds `--verify`/`--help`, and keeps the ESP hash unchanged.
 
 1. Clone this repo beside the sibling checkouts and run `tools/bootstrap-deps.sh`.
 2. Set `GOOBELT_SKYRIM_SOURCE` to the live game's `Data/Skyrim.esm` (path above).
