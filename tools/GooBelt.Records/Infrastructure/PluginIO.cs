@@ -1,78 +1,15 @@
 using System.Buffers.Binary;
 using Mutagen.Bethesda;
-using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Skyrim;
 
 namespace GooBelt.Records;
 
-internal static class CkMerge
-{
-    // Merge the CK-authored cell back into a freshly generated plugin:
-    // terrain, navmeshes, and the placement of the GooBelt placed references.
-    public static uint? Apply(SkyrimMod mod, string donorPath)
-    {
-        if (!File.Exists(donorPath))
-        {
-            return null;
-        }
-
-        var donor = SkyrimMod.CreateFromBinary(donorPath, SkyrimRelease.SkyrimSE);
-        var donorCell = donor.EnumerateMajorRecords<ICellGetter>()
-            .FirstOrDefault(cell => cell.FormKey == GameForms.ShackCell);
-        var targetCell = mod.Worldspaces
-            .SelectMany(world => world.SubCells)
-            .SelectMany(block => block.Items)
-            .SelectMany(subBlock => subBlock.Items)
-            .FirstOrDefault(cell => cell.FormKey == GameForms.ShackCell);
-        if (donorCell is null || targetCell is null)
-        {
-            return null;
-        }
-
-        if (donorCell.Landscape is not null)
-        {
-            targetCell.Landscape = donorCell.Landscape.DeepCopy();
-        }
-
-        targetCell.NavigationMeshes.Clear();
-        foreach (var navmesh in donorCell.NavigationMeshes)
-        {
-            targetCell.NavigationMeshes.Add(navmesh.DeepCopy());
-        }
-
-        var donorRefs = donorCell.Temporary
-            .Concat(donorCell.Persistent)
-            .OfType<IPlacedGetter>()
-            .Where(reference => reference.EditorID?.StartsWith("GooBelt_", StringComparison.Ordinal) == true)
-            .GroupBy(reference => reference.EditorID!)
-            .ToDictionary(group => group.Key, group => group.First());
-
-        foreach (var targetRef in targetCell.Temporary.Concat(targetCell.Persistent).OfType<IPlaced>())
-        {
-            if (targetRef.EditorID is null ||
-                !donorRefs.TryGetValue(targetRef.EditorID, out var donorRef) ||
-                donorRef.Placement is null)
-            {
-                continue;
-            }
-
-            targetRef.Placement = new Placement
-            {
-                Position = donorRef.Placement.Position,
-                Rotation = donorRef.Placement.Rotation,
-            };
-            targetRef.Scale = donorRef.Scale;
-        }
-
-        return donor.ModHeader.Stats.NumRecords;
-    }
-}
-
 internal static class HeaderFix
 {
-    // Mutagen can leave HEDR.NumRecords out of sync after adding a cell override
-    // and nested placed references. CK reports that as a form-count mismatch.
-    public static void FixRecordCount(string path, uint? donorRecordCount = null)
+    // HEDR.NumRecords counts every record (excluding TES4) plus every group, recursively.
+    // Mutagen can leave this stale after adding nested worldspace/cell records, and copying a
+    // source plugin's count is wrong because the merged file has different contents.
+    public static void FixRecordCount(string path)
     {
         var bytes = File.ReadAllBytes(path);
         if (bytes.Length < 24 || bytes[0] != (byte)'T' || bytes[1] != (byte)'E' ||
@@ -94,18 +31,113 @@ internal static class HeaderFix
                 hedRData = pos + 6;
                 break;
             }
+
             pos += 6 + subSize;
         }
+
         if (hedRData < 0 || hedRData + 12 > headerEnd)
         {
             throw new InvalidDataException("HEDR subrecord not found");
         }
 
-        // CK counts the TES4 record in "Forms loaded"; Mutagen omits it.
-        var count = donorRecordCount
-            ?? BinaryPrimitives.ReadUInt32LittleEndian(bytes.AsSpan(hedRData + 4, 4)) + 1;
+        var count = CountRecordsAndGroups(path);
         BinaryPrimitives.WriteUInt32LittleEndian(bytes.AsSpan(hedRData + 4, 4), count);
         File.WriteAllBytes(path, bytes);
+    }
+
+    public static uint CountRecordsAndGroups(string path)
+    {
+        var bytes = File.ReadAllBytes(path);
+        var start = 24 + (int)BinaryPrimitives.ReadUInt32LittleEndian(bytes.AsSpan(4, 4));
+        return CountRange(bytes, start, bytes.Length);
+    }
+
+    public static void FixNextFormId(string path, uint nextFormId)
+    {
+        var bytes = File.ReadAllBytes(path);
+        var tes4Size = BinaryPrimitives.ReadUInt32LittleEndian(bytes.AsSpan(4, 4));
+        var headerEnd = 24 + (int)tes4Size;
+        var pos = 24;
+        while (pos + 6 <= headerEnd)
+        {
+            var sig = bytes.AsSpan(pos, 4);
+            var size = BinaryPrimitives.ReadUInt16LittleEndian(bytes.AsSpan(pos + 4, 2));
+            if (sig.SequenceEqual("HEDR"u8))
+            {
+                BinaryPrimitives.WriteUInt32LittleEndian(bytes.AsSpan(pos + 6 + 8, 4), nextFormId);
+                File.WriteAllBytes(path, bytes);
+                return;
+            }
+
+            pos += 6 + size;
+        }
+
+        throw new InvalidDataException("HEDR subrecord not found");
+    }
+
+    public static uint ReadNextFormId(string path)
+    {
+        var bytes = File.ReadAllBytes(path);
+        var tes4Size = BinaryPrimitives.ReadUInt32LittleEndian(bytes.AsSpan(4, 4));
+        var headerEnd = 24 + (int)tes4Size;
+        var pos = 24;
+        while (pos + 6 <= headerEnd)
+        {
+            var sig = bytes.AsSpan(pos, 4);
+            var size = BinaryPrimitives.ReadUInt16LittleEndian(bytes.AsSpan(pos + 4, 2));
+            if (sig.SequenceEqual("HEDR"u8))
+            {
+                return BinaryPrimitives.ReadUInt32LittleEndian(bytes.AsSpan(pos + 6 + 8, 4));
+            }
+
+            pos += 6 + size;
+        }
+
+        throw new InvalidDataException("HEDR subrecord not found");
+    }
+
+    public static uint ReadRecordCount(string path)
+    {
+        var bytes = File.ReadAllBytes(path);
+        var tes4Size = BinaryPrimitives.ReadUInt32LittleEndian(bytes.AsSpan(4, 4));
+        var headerEnd = 24 + (int)tes4Size;
+        var pos = 24;
+        while (pos + 6 <= headerEnd)
+        {
+            var sig = bytes.AsSpan(pos, 4);
+            var size = BinaryPrimitives.ReadUInt16LittleEndian(bytes.AsSpan(pos + 4, 2));
+            if (sig.SequenceEqual("HEDR"u8))
+            {
+                return BinaryPrimitives.ReadUInt32LittleEndian(bytes.AsSpan(pos + 6 + 4, 4));
+            }
+
+            pos += 6 + size;
+        }
+
+        throw new InvalidDataException("HEDR subrecord not found");
+    }
+
+    private static uint CountRange(byte[] data, int start, int end)
+    {
+        uint count = 0;
+        var position = start;
+        while (position + 24 <= end)
+        {
+            var signature = data.AsSpan(position, 4);
+            var size = (int)BinaryPrimitives.ReadUInt32LittleEndian(data.AsSpan(position + 4, 4));
+            count++;
+            if (signature.SequenceEqual("GRUP"u8))
+            {
+                count += CountRange(data, position + 24, position + size);
+                position += size;
+            }
+            else
+            {
+                position += 24 + size;
+            }
+        }
+
+        return count;
     }
 }
 

@@ -68,51 +68,31 @@ internal static class Npcs
         GameForms.Key(GameForms.Skyrim, 0x00068BCC), // Ward Absorb
     ];
 
-    public static Npc BuildNicole(SkyrimMod mod)
+    public static void ApplyProfile(SkyrimMod mod, SkyrimMod skyrim, Npc nicole)
     {
-        var npc = new Npc(mod)
-        {
-            Packages = new ExtendedList<IFormLinkGetter<IPackageGetter>>(),
-        };
-        npc.WithFormKey(FormIds.Nicole);
-        mod.Npcs.Add(npc);
-        npc.EditorID = "GooBelt_Nicole";
-        npc.Name = "Nicole";
-        npc.ShortName = "Nicole";
-        npc.Configuration = new NpcConfiguration
-        {
-            Flags = NpcConfiguration.Flag.Female
-                | NpcConfiguration.Flag.Essential
-                | NpcConfiguration.Flag.Unique
-                | NpcConfiguration.Flag.UseTemplate
-                | NpcConfiguration.Flag.AutoCalcStats,
-            TemplateFlags = NpcConfiguration.TemplateFlag.Traits,
-            Level = new PcLevelMult { LevelMult = 1.0f },
-            CalcMinLevel = 10,
-            CalcMaxLevel = 50,
-            HealthOffset = 50,
-            MagickaOffset = 500,
-            StaminaOffset = 0,
-        };
-        npc.Template = new FormLinkNullable<INpcGetter>(GameForms.NicoleTemplate);
-        npc.Race = new FormLink<IRaceGetter>(GameForms.NicoleRace);
-        npc.Voice = new FormLinkNullable<IVoiceTypeGetter>(GameForms.NicoleVoice);
-        npc.DefaultOutfit = new FormLinkNullable<IOutfitGetter>(GameForms.MageRobesOutfit);
-        npc.Height = 1.0f;
-        npc.Weight = 1.0f;
-        npc.ObjectBounds = new ObjectBounds();
-        npc.AIData = new AIData
+        // Appearance, race, voice, height, weight, and the template come from the CK source.
+        // Everything below is gameplay data owned by the generator.
+        nicole.Name = "Nicole";
+        nicole.ShortName = "Nicole";
+        nicole.Configuration.Flags |= NpcConfiguration.Flag.Female
+            | NpcConfiguration.Flag.Essential
+            | NpcConfiguration.Flag.Unique
+            | NpcConfiguration.Flag.AutoCalcStats;
+        nicole.Configuration.Level = new PcLevelMult { LevelMult = 1.0f };
+        nicole.Configuration.CalcMinLevel = 10;
+        nicole.Configuration.CalcMaxLevel = 50;
+        nicole.Configuration.HealthOffset = 50;
+        nicole.Configuration.MagickaOffset = 500;
+        nicole.Configuration.StaminaOffset = 0;
+        nicole.DefaultOutfit = new FormLinkNullable<IOutfitGetter>(GameForms.MageRobesOutfit);
+        nicole.ObjectBounds = new ObjectBounds();
+        nicole.AIData = new AIData
         {
             Aggression = Aggression.Unaggressive,
             Confidence = Confidence.Brave,
             Assistance = Assistance.HelpsFriendsAndAllies,
             Mood = Mood.Neutral,
         };
-        return npc;
-    }
-
-    public static void BuildProfile(SkyrimMod mod, SkyrimMod skyrim, Npc nicole)
-    {
         var sourceClass = skyrim.Classes.Single(record => record.FormKey == GameForms.NicoleClassSource);
         var nicoleClass = sourceClass.DeepCopy();
         nicoleClass.WithFormKey(FormIds.NicoleClass);
@@ -152,14 +132,13 @@ internal static class Npcs
         nicole.Class = new FormLink<IClassGetter>(nicoleClass.FormKey);
         nicole.CombatStyle = new FormLinkNullable<ICombatStyleGetter>(nicoleCombatStyle.FormKey);
 
-        nicole.ActorEffect ??= new ExtendedList<IFormLinkGetter<ISpellRecordGetter>>();
-        nicole.Perks ??= new ExtendedList<PerkPlacement>();
-
+        nicole.ActorEffect = new ExtendedList<IFormLinkGetter<ISpellRecordGetter>>();
         foreach (var spell in Spells)
         {
             nicole.ActorEffect.Add(new FormLink<ISpellRecordGetter>(spell));
         }
 
+        nicole.Perks = new ExtendedList<PerkPlacement>();
         foreach (var perk in Perks)
         {
             nicole.Perks.Add(new PerkPlacement
@@ -169,6 +148,7 @@ internal static class Npcs
             });
         }
 
+        nicole.Packages.Clear();
         nicole.Packages.Add(new FormLink<IPackageGetter>(GameForms.NicoleSandboxPackage));
     }
 }

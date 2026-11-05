@@ -10,6 +10,51 @@ if (args.Length > 0 && (args[0] == "--help" || args[0] == "-h"))
     return 0;
 }
 
+if (args.Length >= 1 && args[0] == "--bootstrap-source")
+{
+    if (args.Length > 3)
+    {
+        PrintUsage(Console.Error);
+        return 2;
+    }
+
+    var fullPath = args.Length >= 2 ? Path.GetFullPath(args[1]) : DefaultOutputPath();
+    var sourcePath = args.Length >= 3 ? Path.GetFullPath(args[2]) : DefaultManualSourcePath();
+    try
+    {
+        ManualSource.Bootstrap(fullPath, sourcePath);
+        Console.WriteLine($"Wrote manual source: {sourcePath}");
+        return 0;
+    }
+    catch (Exception ex) when (ex is FileNotFoundException or InvalidDataException or InvalidOperationException)
+    {
+        Console.Error.WriteLine($"error: {ex.Message}");
+        return 1;
+    }
+}
+
+if (args.Length >= 1 && args[0] == "--verify-source")
+{
+    if (args.Length > 2)
+    {
+        PrintUsage(Console.Error);
+        return 2;
+    }
+
+    var sourcePath = args.Length == 2 ? Path.GetFullPath(args[1]) : DefaultManualSourcePath();
+    try
+    {
+        ManualSource.Load(sourcePath);
+        Console.WriteLine($"PASS: manual source verified ({sourcePath})");
+        return 0;
+    }
+    catch (Exception ex) when (ex is FileNotFoundException or InvalidDataException)
+    {
+        Console.Error.WriteLine($"error: {ex.Message}");
+        return 1;
+    }
+}
+
 if (args.Length >= 1 && args[0] == "--dump")
 {
     if (args.Length > 2)
@@ -77,11 +122,20 @@ static int Build(string? outputArgument)
         loadOrder.Add(new ModListing<ISkyrimModGetter>(master, new SkyrimMod(master, SkyrimRelease.SkyrimSE), true, string.Empty));
     }
 
-    var result = GooBeltBuilder.Build();
-    result.Mod.BeginWrite.ToPath(output).WithLoadOrder(loadOrder).Write();
-    HeaderFix.FixRecordCount(output, result.DonorRecordCount);
-    SeqFile.Write(result.Mod, output);
-    return VerifyAndReport(output);
+    try
+    {
+        var result = GooBeltBuilder.Build();
+        result.Mod.BeginWrite.ToPath(output).WithLoadOrder(loadOrder).Write();
+        HeaderFix.FixRecordCount(output);
+        HeaderFix.FixNextFormId(output, result.NextFormId);
+        SeqFile.Write(result.Mod, output);
+        return VerifyAndReport(output);
+    }
+    catch (Exception ex) when (ex is FileNotFoundException or InvalidDataException or InvalidOperationException)
+    {
+        Console.Error.WriteLine($"error: {ex.Message}");
+        return 1;
+    }
 }
 
 static int VerifyAndReport(string output)
@@ -105,11 +159,16 @@ static int VerifyAndReport(string output)
 static string DefaultOutputPath() =>
     Path.GetFullPath(Path.Combine(Directory.GetCurrentDirectory(), "build", "GooBelt.esp"));
 
+static string DefaultManualSourcePath() =>
+    Path.GetFullPath(Path.Combine(Directory.GetCurrentDirectory(), "assets", "ck", "GooBelt.esp"));
+
 static void PrintUsage(TextWriter writer)
 {
     writer.WriteLine("Usage:");
     writer.WriteLine("  dotnet run --project tools/GooBelt.Records [--output <path>]");
     writer.WriteLine("  dotnet run --project tools/GooBelt.Records -- --verify [<plugin>]");
     writer.WriteLine("  dotnet run --project tools/GooBelt.Records -- --dump [<plugin>]");
+    writer.WriteLine("  dotnet run --project tools/GooBelt.Records -- --bootstrap-source [<full-plugin>] [<source>]");
+    writer.WriteLine("  dotnet run --project tools/GooBelt.Records -- --verify-source [<source>]");
     writer.WriteLine("  dotnet run --project tools/GooBelt.Records -- --help");
 }

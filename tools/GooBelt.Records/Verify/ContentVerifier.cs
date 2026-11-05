@@ -203,32 +203,48 @@ internal static class ContentVerifier
         context.Check("Nicole has explicit voice", nicole?.Voice.FormKey == GameForms.NicoleVoice);
         context.Check("Nicole has vanilla mage robes", nicole?.DefaultOutfit.FormKey == GameForms.MageRobesOutfit);
 
-        var tamriel = mod.Worldspaces.SingleOrDefault(world => world.EditorID == "Tamriel");
-        var bleakCell = tamriel?.SubCells
-            .SelectMany(block => block.Items)
-            .SelectMany(subBlock => subBlock.Items)
-            .SingleOrDefault(cell => cell.FormKey == GameForms.ShackCell);
+        var cells = ManualSource.AllCells(mod);
+        var bleakCell = cells.SingleOrDefault(cell => cell.FormKey == GameForms.ShackCell);
         context.Check("wilderness shack cell override", bleakCell is not null);
-        var journalScript = bleakCell?.Persistent
-            .OfType<IPlacedObjectGetter>()
-            .FirstOrDefault(reference => reference.EditorID == "GooBelt_JournalRef")
-            ?.VirtualMachineAdapter?.Scripts.SingleOrDefault(script => script.Name == "GooBelt_JournalScript");
+        context.Check("shack cell has landscape", bleakCell?.Landscape is not null);
+        context.Check("shack cell has navmesh", bleakCell?.NavigationMeshes.Count > 0);
+
+        var placed = cells.SelectMany(cell => cell.Persistent.Concat(cell.Temporary)).ToList();
+        var journalRefs = placed.OfType<IPlacedObjectGetter>()
+            .Where(reference => reference.EditorID == ManualIds.JournalRefEditorId)
+            .ToList();
+        var nicoleRefs = placed.OfType<IPlacedNpcGetter>()
+            .Where(reference => reference.EditorID == ManualIds.NicoleRefEditorId)
+            .ToList();
+        var journalRef = journalRefs.SingleOrDefault();
+        var nicoleRef = nicoleRefs.SingleOrDefault();
+        context.Check("journal ref appears once", journalRefs.Count == 1);
+        context.Check("Nicole ref appears once", nicoleRefs.Count == 1);
+        context.Check("journal ref is persistent", journalRef is not null && IsPersistent(cells, journalRef.FormKey));
+        context.Check("Nicole ref is persistent", nicoleRef is not null && IsPersistent(cells, nicoleRef.FormKey));
+        context.Check("Nicole ref is initially disabled", nicoleRef is not null && (nicoleRef.MajorRecordFlagsRaw & 0x800) != 0);
+        context.Check("legacy shack refs are present", placed.Count(reference => ManualIds.IsLegacyRef(reference.FormKey.ID)) >= 32);
+
+        var journalScript = journalRef?.VirtualMachineAdapter?.Scripts.SingleOrDefault(script => script.Name == "GooBelt_JournalScript");
         context.Check("journal ref has script", journalScript is not null);
         context.Check("journal has quest property", journalScript is ScriptEntry journalEntry && context.ObjectProperty(journalEntry, "GooProtection") == mod.Quests.SingleOrDefault(quest => quest.EditorID == "GooProtection")?.FormKey);
 
-        context.Check("static shack refs placed in cell", bleakCell is not null && bleakCell.Temporary.Count + bleakCell.Persistent.Count == 32);
-        context.Check("static Nicole ref is placed", bleakCell?.Temporary.Concat(bleakCell.Persistent).OfType<IPlacedNpcGetter>().Any(npc => npc.FormKey == main?.Aliases.SingleOrDefault(alias => alias.ID == 2)?.ForcedReference.FormKeyNullable) == true);
-        var nicoleRef = bleakCell?.Persistent.Concat(bleakCell.Temporary)
-            .OfType<IPlacedNpcGetter>()
-            .SingleOrDefault(reference => reference.EditorID == "GooBelt_NicoleRef");
         var nicoleRefScript = nicoleRef?.VirtualMachineAdapter?.Scripts.SingleOrDefault(script => script.Name == "GooBelt_NicoleScript");
         context.Check("Nicole ref has script", nicoleRefScript is not null);
         context.Check("Nicole ref GooProtection property", nicoleRefScript is ScriptEntry nicoleEntry && context.ObjectProperty(nicoleEntry, "GooProtection") == main?.FormKey);
         context.Check("Nicole ref GooBeltInventory property", nicoleRefScript is ScriptEntry inventoryEntry && context.ObjectProperty(inventoryEntry, "GooBeltInventory") == gooResistantInventory?.FormKey);
         context.Check("Nicole ref GooBeltRendered property", nicoleRefScript is ScriptEntry renderedEntry && context.ObjectProperty(renderedEntry, "GooBeltRendered") == gooResistantRendered?.FormKey);
-        context.Check("static journal ref is placed", bleakCell?.Temporary.Concat(bleakCell.Persistent).OfType<IPlacedObjectGetter>().Any(obj => obj.FormKey == main?.Aliases.SingleOrDefault(alias => alias.ID == 3)?.ForcedReference.FormKeyNullable) == true);
-        context.Check("shack objective points at journal", main?.Aliases.SingleOrDefault(alias => alias.ID == 4)?.ForcedReference.FormKeyNullable == main?.Aliases.SingleOrDefault(alias => alias.ID == 3)?.ForcedReference.FormKeyNullable);
+
+        var nicoleAlias = main?.Aliases.SingleOrDefault(alias => alias.ID == 2)?.ForcedReference.FormKeyNullable;
+        var journalAlias = main?.Aliases.SingleOrDefault(alias => alias.ID == 3)?.ForcedReference.FormKeyNullable;
+        var markerAlias = main?.Aliases.SingleOrDefault(alias => alias.ID == 4)?.ForcedReference.FormKeyNullable;
+        context.Check("Nicole alias uses placed Nicole", nicoleAlias is not null && nicoleAlias == nicoleRef?.FormKey);
+        context.Check("journal alias uses placed journal", journalAlias is not null && journalAlias == journalRef?.FormKey);
+        context.Check("shack objective points at journal", markerAlias == journalAlias);
     }
+
+    private static bool IsPersistent(IReadOnlyList<ICellGetter> cells, FormKey key) =>
+        cells.Any(cell => cell.Persistent.Any(reference => reference.FormKey == key));
 
     private static void VerifyLatexAssets(VerificationContext context, TextureSet? textureSet)
     {

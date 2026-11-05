@@ -3,11 +3,19 @@
 This guide assumes you have never used Creation Kit (CK). It covers moving the shack, its
 furniture, Nicole, the journal, and the objective marker, plus rebuilding the exterior navmesh.
 
+Edit the partial manual source `assets/ck/GooBelt.esp` directly in CK and rebuild. The build
+merges that source into the generated ESP. The source contains the manual scene plus two stubs
+(`GooBelt_Nicole`, `GooBelt_Journal`); the source NPC supplies appearance/template data and the
+journal stub is replaced by the Mutagen journal. Everything else in the scene is copied
+generically. See `assets/ck/README.md`.
+
 ## Before you start
 
-- Make a backup copy of `build/GooBelt.esp` and a save you can return to.
+- Make a backup copy of `assets/ck/GooBelt.esp` and a save you can return to.
+- Put the source file in a development MO2 mod or the CK Data folder as `GooBelt.esp`; do not
+  edit the generated `build/GooBelt.esp`.
 - Use the same mod setup/load order you play with.
-- Keep `Skyrim.esm` **read-only**. Only save `GooBelt.esp`.
+- Keep `Skyrim.esm` **read-only**. Only save the source `GooBelt.esp`.
 - The shack is in the wilderness exterior cell **grid 37,10** (`0000B474`), just northwest of **Yngol Barrow**. It has no EditorID; find it by FormID or grid coordinates. It is a real cell override, not a runtime-spawned object.
 
 > **Conflict warning:** `GooBelt.esp` overrides `YngolBarrowExterior`. If another mod also
@@ -28,17 +36,19 @@ click the object in the Render Window.
 | `GooBelt_JournalRef` | Nicole's journal | `(153500, 42800, -13825)` |
 | `GooBelt_NicoleRef` | Nicole | `(153650, 43100, -13900)` |
 
-Nicole starts **initially disabled** and is enabled by the quest at stage 40. Keep that flag
-when moving her.
+The positions in the table are the original generated baseline; read the current values from
+the reference dialog. Nicole starts **initially disabled** and is enabled by the quest at
+stage 40. Keep that flag when moving her. Her source NPC record owns appearance, Trait, and
+template data; code applies her gameplay fields after the merge.
 
 ## Open the plugin
 
 1. Launch Creation Kit from the same MO2/Proton setup you use for Skyrim.
 2. If the **Data** window does not open by itself, click **File → Data...** in the CK menu bar.
-3. In the **Data** window, make sure `Skyrim.esm`, `SexLab.esm`,
-   `Devious Devices - Assets.esm`, `Devious Devices - Integration.esm`, and
-   `UnforgivingDevices.esp` are loaded.
-4. Select `GooBelt.esp`, click **Set as Active File**, then click **OK** and wait for CK to load.
+3. In the **Data** window, make sure `Skyrim.esm` is loaded. The source needs no code masters;
+   add any asset masters only if the scene uses them.
+4. Select the source `GooBelt.esp`, click **Set as Active File**, then click **OK** and wait for
+   CK to load.
 
 If CK asks about backup files or missing assets, read the message. Missing assets from other
 mods are usually warnings; do not let CK overwrite `Skyrim.esm`.
@@ -111,23 +121,23 @@ Generation Dialog**, generate for the cell, then review and fix the result by ha
 
 ## Saving and keeping your CK changes
 
-`tools/build-package.sh` regenerates `build/GooBelt.esp`. If you save CK changes into that ESP
-and then rebuild, the rebuild will overwrite your work. Choose one:
-
-- **Best for decoration:** make a separate `GooBelt-Decor.esp` patch that loads after
-  `GooBelt.esp`; put your added clutter in the patch.
-- **One-off edit:** edit the generated `build/GooBelt.esp` after the final build, then manually
-  replace `GooBelt.esp` in the zip. Do not run the generator afterward.
-- **Move built-in refs permanently:** edit the coordinates in
-  `tools/GooBelt.Records/Records/World.cs` (`BuildStaticShack`) and rebuild. This does not keep
-  arbitrary CK decoration.
+- Edit `assets/ck/GooBelt.esp` directly in CK, save it in place, then rebuild.
+- The build copies every world/cell/placed ref/new record from the source, copies the source
+  NPC, and skips the source journal stub.
+- Do not save into `build/GooBelt.esp`; it is generated and will be overwritten.
+- Do not delete/recreate `GooBelt_NicoleRef` or `GooBelt_JournalRef`; move them so their FormIDs
+  stay stable. Keep both persistent.
+- New records use FormIDs `>= 0x1000`. Do not run a FormID compaction/reindex unless you intend
+  to break save compatibility.
+- Validate the source with
+  `dotnet run --project tools/GooBelt.Records -- --verify-source`, then run
+  `tools/build-package.sh <version>`.
 
 When baking the final package, the generator requires the game master:
 
 ```bash
 export GOOBELT_SKYRIM_SOURCE="/path/to/Skyrim Special Edition/Data/Skyrim.esm"
-export DEPS_DIR="/path/to/goobelt-deps"
-tools/build-package.sh 0.3.2
+tools/build-package.sh 0.3.31
 ```
 
 ## Final checks

@@ -140,8 +140,8 @@ remain under it; the belt's worn keywords then block new ones.
 | --- | --- |
 | Court wizard | **Wylandriah**, Riften |
 | Researcher | **Nicole**, essential, female, vanilla mage robes |
-| Shack | Exterior-only static shack northwest of **Yngol Barrow**, Tamriel grid 37,10 |
-| Shack placement | Static placed references in an exterior cell override; editable in Creation Kit; no interior cell or loading door |
+| Shack | Static shack northwest of **Yngol Barrow**, Tamriel grid 37,10; may be converted to a house with an interior |
+| Shack placement | Manual source `assets/ck/GooBelt.esp`: exterior cell override plus future interior cells, doors, and placed refs; editable in Creation Kit |
 | Shack contents | Smelter, forge, enchanting table, desk, journal, bookshelf, dresser, bed, candles/lighting, then clutter |
 | Guard prompt | Generic guards only, never named guards |
 | Visibility | Devices visible to NPCs; clothing-hidden devices do not count |
@@ -319,9 +319,13 @@ Sources: [Bethesda Tutorial: Dialogue](https://ck.uesp.net/wiki/Bethesda_Tutoria
 
 - New NPC `GooBelt_Nicole`, name **Nicole**.
 - Female, essential, unique.
-- Uses `POIMageYisra` as a **Traits-only** template to avoid custom facegen, with a local mage
-  class and mage-robe outfit. Verify effective appearance and template voice in game. Generate
-  facegen only if the template fails.
+- Uses a **custom facegen**. Nicole's final NPC must not inherit Traits from an NPC template:
+  the tracked manual source stub owns race, gender, height, weight, voice, death item, sounds,
+  animation, head parts, hair, eyes, tint layers, face morphs/parts, and skin-related appearance
+  fields; Mutagen owns class, combat style, stats, level, flags, factions, spells/perks, AI data,
+  packages, outfit, scripts, and quest bindings. Generate facegen with CK Ctrl+F4 from the source
+  stub named `GooBelt.esp`; package the resulting `FaceGeom`/`FaceTint` files. The final NPC's
+  appearance fields must match the record used for the export.
 - Levels with the player using PC-level scaling, with sensible minimum and maximum levels for a
   researcher rather than a fixed low-level NPC.
 - Her class, combat style, perks, and spell list should focus mainly on **Alteration**,
@@ -445,8 +449,9 @@ research, not because she is generous.
   create a partial override with missing master data.
 - Use an Anise's Cabin modular exterior shell (the `Shack*` pieces) with a roof. Do not copy the
   basement interior (`AnisesCabin01`). Fix roof gaps or clipping as part of the CK pass.
-- No interior cell and no loading door.
-- Under the roof:
+- The shack may be converted to a house with an interior cell and loading door. Author the
+  interior, door link, furnishings, lighting, clutter, and navmesh in the tracked manual source.
+- Under the roof or in the interior:
   - smelter;
   - forge;
   - enchanting table;
@@ -456,12 +461,16 @@ research, not because she is generous.
   - bed;
   - candles/table lighting.
 - Add clutter only after the structural furniture and lighting are placed and checked.
-- The shack is an exterior-only workshop and temporary home, not a grand laboratory.
+- The shack is a workshop and temporary home, not a grand laboratory.
 - If the existing navmesh cannot support Nicole's pathing, use `L_NAVCUT` collision primitives
   or manual placement. Do not edit the vanilla navmesh if `NAVCUT` is sufficient.
-- The CK-authored terrain, navmesh, furniture, decoration, and final `GooBelt_*` reference
-  placements are preserved in the tracked donor `assets/ck/GooBelt.ck-edited.esp`; the build
-  merges that donor into the generated ESP.
+- The CK-authored worldspace, exterior cell, future interior cells, terrain, navmesh, furniture,
+  decoration, and final placed references are preserved in the tracked manual source
+  `assets/ck/GooBelt.esp`. The source uses the same ModKey as the output and contains only manual
+  scene records plus two scene stubs (`GooBelt_Nicole` 0x811 and `GooBelt_Journal` 0x810). The
+  build copies the world/cell/ref/new records generically, copies the source NPC for
+  appearance/template ownership, skips the source journal stub, applies Nicole's gameplay fields,
+  and injects the code-owned scripts and quest bindings.
 
 ### 4.10 Journal and belt recipe
 
@@ -727,7 +736,8 @@ Papyrus scripts must compile, and the package build must succeed.
 - Missing ingredients remove nothing and change no stage.
 - Save/reload works at every stage.
 - Fuz Ro D-oh subtitles work if used.
-- Nicole's facegen/appearance is correct, or the template fallback is documented.
+- Nicole's custom facegen renders correctly (no dark face/tint mismatch) and survives
+  save/reload.
 
 ## 5. Phase 3 — Belt Evolution and the Soul Key Arc
 
@@ -804,14 +814,25 @@ These are open design questions, not settled requirements:
 - The generator writes `build/GooBelt.esp`, compiles Papyrus, stages `packaging/`,
   `assets/meshes/`, and `assets/textures/`, renders the versioned readme/test plan, zips, and
   verifies the archive ESP hash and required entries.
-- `GOOBELT_SKYRIM_SOURCE` must point at the game's `Data/Skyrim.esm` for the static cell
-  override.
-- `build-package.sh` merges the tracked CK donor `assets/ck/GooBelt.ck-edited.esp` by default;
-  `GOOBELT_CK_SOURCE` overrides it. The donor supplies terrain, navmesh, and final `GooBelt_*`
-  placements. Without it, the generated plugin has the shack refs but no terrain or navmesh
-  edits.
-- Do not commit generated ESPs, PEX, zips, dependency checkouts, or compiler binaries. The CK
-  donor is the exception: it is tracked source.
+- `GOOBELT_SKYRIM_SOURCE` must point at the game's `Data/Skyrim.esm` for source records copied by
+  the generator (class and combat style records).
+- The tracked manual source is `assets/ck/GooBelt.esp`, with the same ModKey as the output. It is
+  CK-editable and contains only the manual world scene, future interior, new CK records, and the
+  two scene stubs (`GooBelt_Nicole` 0x811, `GooBelt_Journal` 0x810). `GOOBELT_CK_SOURCE`
+  overrides the path. Keeping the same name also makes CK-exported facegen paths
+  (`FaceGeom/GooBelt.esp`, `FaceTint/GooBelt.esp`) match the final plugin.
+- The build copies every source worldspace/cell/placed ref/new record generically. It copies the
+  source NPC (appearance/Traits/template) and applies code gameplay fields, skips the source
+  journal stub, and injects the code-owned VMAD and quest bindings. No manual coordinates or
+  per-item names live in code.
+- Code-owned FormIDs stay below `0x1000`; new source records use `>= 0x1000`; legacy placed refs
+  `0x814`-`0x833` keep their IDs for save stability.
+- `HEDR.NumRecords` is computed from the final file as records excluding TES4 plus groups, not
+  copied from the source.
+- `build-package.sh` stages `assets/meshes` and `assets/textures` recursively so facegen assets
+  are packaged automatically, and derives the archive entry list from the staged tree.
+- Do not commit generated ESPs, PEX, zips, dependency checkouts, or compiler binaries. The
+  manual CK source and its assets are the exception: they are tracked source.
 - CI builds with the pinned dependencies in `tools/deps.lock`.
 
 ### 6.2 Manual CK residue
@@ -823,18 +844,22 @@ reason, researched workaround, fallback, and verification for each item.
 
 Expected residue:
 
-1. **Exterior navmesh** — only if the existing navmesh plus `L_NAVCUT` cannot support Nicole's
-   pathing. Creation Kit is the practical generator/finaliser; xEdit fixes deleted navmesh, not
-   generates it.
-2. **Nicole facegen** — only if the vanilla template approach fails to produce a correct face.
-   Prefer Traits-only template inheritance; CK Ctrl+F4 is the fallback.
-3. **Optional visual polish** — lighting, clutter, occlusion, and fine placement. Not required
-   for functional acceptance.
+1. **Worldspace/cell/object placement and navmesh** — author the exterior shack, future house
+   interior, doors, furniture, lighting, clutter, and navmesh in the tracked manual source
+   `assets/ck/GooBelt.esp`. Creation Kit is the practical generator/finaliser; xEdit fixes
+   deleted navmesh, not generates it.
+2. **Nicole facegen** — required for the custom face. Author the appearance on the source NPC,
+   export both NIF/DDS files with CK Ctrl+F4, and package them. The final NPC must not inherit
+   Traits from a template.
+3. **Nicole source appearance/template** — authored on the source `GooBelt_Nicole` NPC; code
+   applies gameplay fields after the merge.
+4. **Visual polish** — lighting, clutter, occlusion, and fine placement.
 
 Not CK residue:
 
-- static shack/furniture/journal/Nicole records;
-- NPC records, essential flag, outfit, and class;
+- NPC gameplay records: class, combat style, stats, level, flags, factions, spells/perks, AI
+  data, packages, outfit, scripts, and quest bindings;
+- the journal record and its text;
 - quests, dialogue, aliases, globals, and recipe conditions;
 - SEQ generation (`tools/GooBelt.Records` writes `build/seq/GooBelt.seq`);
 - Papyrus compilation.
@@ -868,11 +893,14 @@ Phase 1 records (fixed; do not renumber):
 | `00080C` | `GooBelt_LatexBlackTS` |
 | `00080D` | `GooBelt_LatexBlackAA` |
 
-Placed references `00082E`–`000833`, dialogue records `000834`–`000851`, and Nicole's class/combat
-style `000852`/`000853` are fixed in `Data/FormIds.cs`; `Data/FormIdManifest.cs` is authoritative.
+Dialogue records `000834`–`000851` and Nicole's class/combat style `000852`/`000853` are fixed in
+`Data/FormIds.cs`; `Data/FormIdManifest.cs` is authoritative for code-owned records.
 
-Phase 2 records start at `00080E` as listed in §4.12. Do not reuse or renumber existing records.
-New records should use stable EditorIDs and the `GooBelt_` prefix.
+Placed references `000814`–`000833` are manual-source owned but keep their existing FormIDs for
+save stability. Code-owned FormIDs stay below `0001000`;
+new records created in Creation Kit use `>= 0001000`. Phase 2 records start at `00080E` as listed
+in §4.12. Do not reuse or renumber existing records. New records should use stable EditorIDs and
+the `GooBelt_` prefix where possible.
 
 ## 8. Verification Policy
 
@@ -890,7 +918,8 @@ New records should use stable EditorIDs and the `GooBelt_` prefix.
 - `docs/custom-texture.md` — texture/ArmorAddon research and the custom black-latex
   implementation.
 - `docs/manual-ck-residue.md` — definition, residue, and the CK/SSEEdit process.
-- `docs/manual-shack-placement.md` — CK placement, terrain, navmesh, and donor-merge workflow.
+- `docs/manual-shack-placement.md` — CK placement, terrain, navmesh, house interior, facegen,
+  and manual-source/build-merge workflow.
 - `PLAN.md` — implementation status, evidence, known-unknowns, and phase checklists.
 - `packaging/TESTPLAN.txt` — the player-facing test checklist (rendered into release packages).
 

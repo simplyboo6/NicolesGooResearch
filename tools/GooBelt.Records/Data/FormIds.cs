@@ -3,8 +3,8 @@ using Mutagen.Bethesda.Plugins;
 namespace GooBelt.Records;
 
 /// <summary>
-/// Stable FormIDs owned by GooBelt.esp. Keep these values in sync with
-/// <see cref="FormIdManifest"/>; the verifier fails if a record moves.
+/// Stable FormIDs owned by the generator. Manual scene refs are tracked in
+/// <see cref="ManualIds"/>; keep these values in sync with <see cref="FormIdManifest"/>.
 /// </summary>
 internal static class FormIds
 {
@@ -12,8 +12,6 @@ internal static class FormIds
     public const uint Phase1End = 0x00080D;
     public const uint Phase2Start = 0x00080E;
     public const uint Phase2End = 0x000851;
-    public const uint ShackPartStart = 0x000814;
-    public const uint ShackPartEnd = 0x00082D;
     public const uint NextFree = 0x000854;
 
     public static readonly FormKey RemovalToken = Id(0x000800);
@@ -36,12 +34,6 @@ internal static class FormIds
     public static readonly FormKey Nicole = Id(0x000811);
     public static readonly FormKey GooProtectionQuest = Id(0x000812);
     public static readonly FormKey GuardMonitor = Id(0x000813);
-    public static readonly FormKey Forge = Id(0x00082E);
-    public static readonly FormKey Smelter = Id(0x00082F);
-    public static readonly FormKey EnchantingTable = Id(0x000830);
-    public static readonly FormKey Desk = Id(0x000831);
-    public static readonly FormKey JournalRef = Id(0x000832);
-    public static readonly FormKey NicoleRef = Id(0x000833);
 
     public static readonly FormKey GuardQuestionBranch = Id(0x000834);
     public static readonly FormKey GuardQuestionTopic = Id(0x000835);
@@ -75,20 +67,6 @@ internal static class FormIds
     public static readonly FormKey GooProtectionView = Id(0x000851);
     public static readonly FormKey NicoleClass = Id(0x000852);
     public static readonly FormKey NicoleCombatStyle = Id(0x000853);
-
-    public static FormKey ShackPart(int index)
-    {
-        var maxIndex = (int)(ShackPartEnd - ShackPartStart);
-        if (index < 0 || index > maxIndex)
-        {
-            throw new ArgumentOutOfRangeException(
-                nameof(index),
-                index,
-                $"Shack part index must be between 0 and {maxIndex}.");
-        }
-
-        return Id(ShackPartStart + (uint)index);
-    }
 
     private static FormKey Id(uint id) => new(GameForms.GooBelt, id);
 }

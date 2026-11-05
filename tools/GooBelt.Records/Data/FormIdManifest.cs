@@ -1,8 +1,8 @@
 namespace GooBelt.Records;
 
 /// <summary>
-/// Checked-in snapshot of every FormID owned by GooBelt.esp. This is intentionally
-/// separate from <see cref="FormIds"/> so the verifier catches accidental ID drift.
+/// Checked-in snapshot of every code-owned FormID. Manual scene records are tracked in
+/// <see cref="ManualIds"/>; this separation lets the verifier catch accidental ID drift.
 /// </summary>
 internal static class FormIdManifest
 {
@@ -27,38 +27,6 @@ internal static class FormIdManifest
         ["GooBelt_Nicole"] = 0x000811,
         ["GooProtection"] = 0x000812,
         ["GooBelt_GuardMonitor"] = 0x000813,
-        ["GooBelt_ShackPart_00_ShackWallDoor01"] = 0x000814,
-        ["GooBelt_ShackPart_01_ShackWall03"] = 0x000815,
-        ["GooBelt_ShackPart_02_ShackWallL01"] = 0x000816,
-        ["GooBelt_ShackPart_03_ShackWallR01"] = 0x000817,
-        ["GooBelt_ShackPart_04_ShackRoofSide03"] = 0x000818,
-        ["GooBelt_ShackPart_05_ShackFrameTurnCorner01"] = 0x000819,
-        ["GooBelt_ShackPart_06_ShackFrameTurnCorner02"] = 0x00081A,
-        ["GooBelt_ShackPart_07_ShackRoofCorner02"] = 0x00081B,
-        ["GooBelt_ShackPart_08_ShackRoofCorner01"] = 0x00081C,
-        ["GooBelt_ShackPart_09_ShackFrameREnd02"] = 0x00081D,
-        ["GooBelt_ShackPart_10_ShackFrameLEnd02"] = 0x00081E,
-        ["GooBelt_ShackPart_11_ShackWallWindow01"] = 0x00081F,
-        ["GooBelt_ShackPart_12_ShackWallL01"] = 0x000820,
-        ["GooBelt_ShackPart_13_ShackWallR01"] = 0x000821,
-        ["GooBelt_ShackPart_14_ShackWallR01"] = 0x000822,
-        ["GooBelt_ShackPart_15_ShackWallL01"] = 0x000823,
-        ["GooBelt_ShackPart_16_ShackRoofSide01"] = 0x000824,
-        ["GooBelt_ShackPart_17_ShackRoofSide04"] = 0x000825,
-        ["GooBelt_ShackPart_18_ShackRoofSide02"] = 0x000826,
-        ["GooBelt_ShackPart_19_ShackRoofSide03"] = 0x000827,
-        ["GooBelt_ShackPart_20_ShackWall05"] = 0x000828,
-        ["GooBelt_ShackPart_21_ShackWall01"] = 0x000829,
-        ["GooBelt_ShackPart_22_ShackFrameREnd02"] = 0x00082A,
-        ["GooBelt_ShackPart_23_ShackFrameLEnd02"] = 0x00082B,
-        ["GooBelt_ShackPart_24_ShackFrameREnd01"] = 0x00082C,
-        ["GooBelt_ShackPart_25_ShackFrameLEnd01"] = 0x00082D,
-        ["GooBelt_Forge"] = 0x00082E,
-        ["GooBelt_Smelter"] = 0x00082F,
-        ["GooBelt_EnchantingTable"] = 0x000830,
-        ["GooBelt_Desk"] = 0x000831,
-        ["GooBelt_JournalRef"] = 0x000832,
-        ["GooBelt_NicoleRef"] = 0x000833,
         ["GooBelt_GuardQuestionBranch"] = 0x000834,
         ["GooBelt_GuardQuestionTopic"] = 0x000835,
         ["GooBelt_GuardQuestionInfo"] = 0x000836,

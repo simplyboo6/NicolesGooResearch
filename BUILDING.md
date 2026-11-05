@@ -25,13 +25,23 @@ tools/bootstrap-deps.sh --install-dotnet
 ```sh
 export GOOBELT_SKYRIM_SOURCE="/path/to/Skyrim Special Edition/Data/Skyrim.esm"
 tools/bootstrap-deps.sh --pin
-tools/build-package.sh 0.3.18
+tools/build-package.sh 0.3.31
 ```
 
-`GOOBELT_SKYRIM_SOURCE` is required for the static exterior cell override. If
-`assets/ck/GooBelt.ck-edited.esp` exists, `build-package.sh` merges its terrain,
-navmesh, and `GooBelt_*` placements after generation; set
-`GOOBELT_CK_SOURCE` to point at a different CK-edited donor.
+`GOOBELT_SKYRIM_SOURCE` is required for source records copied by the generator
+(class and combat style records).
+
+`assets/ck/GooBelt.esp` is the CK-editable manual source, with the same ModKey
+as the output. It holds the world scene, future interior, decoration, and two
+scene stubs (`GooBelt_Nicole`, `GooBelt_Journal`). The build copies the world,
+cells, placed refs, and new records generically, copies the source NPC, skips the
+source journal stub, applies Nicole's gameplay fields, and injects code bindings.
+Set `GOOBELT_CK_SOURCE` to override the source path.
+
+Validate the source with
+`dotnet run --project tools/GooBelt.Records -- --verify-source`. Recreate it from
+a full output with `--bootstrap-source <full-plugin> <source>`; that is a
+destructive bootstrap/recovery step, not routine editing. See `assets/ck/README.md`.
 
 The package is written to `build/GooBelt-Phase2-Test-<version>.zip` and includes the generated
 `seq/GooBelt.seq`.

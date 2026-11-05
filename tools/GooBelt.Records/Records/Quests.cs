@@ -139,20 +139,20 @@ internal static class Quests
         return quest;
     }
 
-    public static void BindShackRefs(Quest main, World.ShackRefs refs)
+    public static void BindShackRefs(Quest main, FormKey journalRef, FormKey nicoleRef)
     {
         var nicoleAlias = main.Aliases.Single(alias => alias.ID == 2);
-        nicoleAlias.ForcedReference = new FormLinkNullable<IPlacedGetter>(refs.NicoleRef.FormKey);
+        nicoleAlias.ForcedReference = new FormLinkNullable<IPlacedGetter>(nicoleRef);
         var journalAlias = main.Aliases.Single(alias => alias.ID == 3);
-        journalAlias.ForcedReference = new FormLinkNullable<IPlacedGetter>(refs.JournalRef.FormKey);
+        journalAlias.ForcedReference = new FormLinkNullable<IPlacedGetter>(journalRef);
         var markerAlias = main.Aliases.Single(alias => alias.ID == 4);
         // The stage-20 marker points at the journal, not a separate XMarker.
-        markerAlias.ForcedReference = new FormLinkNullable<IPlacedGetter>(refs.JournalRef.FormKey);
+        markerAlias.ForcedReference = new FormLinkNullable<IPlacedGetter>(journalRef);
 
         var controller = main.VirtualMachineAdapter?.Scripts.SingleOrDefault(script => script.Name == "GooBelt_QuestController");
         if (controller is not null)
         {
-            controller.Properties.Add(BuildHelpers.ObjectProperty("NicoleRef", refs.NicoleRef.FormKey));
+            controller.Properties.Add(BuildHelpers.ObjectProperty("NicoleRef", nicoleRef));
         }
     }
 

@@ -48,12 +48,13 @@ if [[ -n "${DEPS_DIR:-}" ]]; then
 fi
 mkdir -p "$ROOT/build"
 if [[ -z "${GOOBELT_CK_SOURCE:-}" ]]; then
-    if [[ -f "$ROOT/assets/ck/GooBelt.ck-edited.esp" ]]; then
-        export GOOBELT_CK_SOURCE="$ROOT/assets/ck/GooBelt.ck-edited.esp"
-    elif [[ -f "$ROOT/build/GooBelt.ck-edited.esp" ]]; then
-        export GOOBELT_CK_SOURCE="$ROOT/build/GooBelt.ck-edited.esp"
-    fi
+    export GOOBELT_CK_SOURCE="$ROOT/assets/ck/GooBelt.esp"
 fi
+[[ -f "$GOOBELT_CK_SOURCE" ]] || {
+    echo "error: manual CK source not found: $GOOBELT_CK_SOURCE" >&2
+    echo "Run: dotnet run --project tools/GooBelt.Records -- --bootstrap-source build/GooBelt.esp assets/ck/GooBelt.esp" >&2
+    exit 1
+}
 STAGE=$(mktemp -d "$ROOT/build/package.XXXXXX")
 TMP_ZIP="${OUTPUT}.tmp.$$"
 GEN_LOG=$(mktemp)
@@ -118,7 +119,7 @@ for file in "${PEX_FILES[@]}"; do
     [[ -f "$ROOT/Scripts/$file" ]] || fail "missing compiled script: Scripts/$file"
 done
 
-mkdir -p "$STAGE/GooBelt/Scripts" "$STAGE/GooBelt/textures/goobelt/latex_2" "$STAGE/GooBelt/meshes/goobelt"
+mkdir -p "$STAGE/GooBelt/Scripts" "$STAGE/GooBelt/meshes" "$STAGE/GooBelt/textures"
 cp "$ROOT/build/GooBelt.esp" "$STAGE/GooBelt/GooBelt.esp"
 for file in "${PEX_FILES[@]}"; do
     cp "$ROOT/Scripts/$file" "$STAGE/GooBelt/Scripts/"
@@ -129,10 +130,8 @@ cp "$ROOT/build/seq/GooBelt.seq" "$STAGE/GooBelt/seq/"
 mkdir -p "$STAGE/GooBelt/docs"
 cp "$ROOT/docs/manual-ck-residue.md" "$STAGE/GooBelt/docs/"
 cp "$ROOT/docs/manual-shack-placement.md" "$STAGE/GooBelt/docs/"
-for file in belt_latex_d.dds belt_latex_n.dds belt_latex_em.dds zad_chitin_e_001.dds; do
-    cp "$TEXTURE_SOURCE/goobelt/latex_2/$file" "$STAGE/GooBelt/textures/goobelt/latex_2/"
-done
-cp "$MESH_SOURCE/goobelt/beltPadded_go_black.nif" "$STAGE/GooBelt/meshes/goobelt/"
+cp -R "$MESH_SOURCE/." "$STAGE/GooBelt/meshes/"
+cp -R "$TEXTURE_SOURCE/." "$STAGE/GooBelt/textures/"
 for path in 'textures\goobelt\latex_2\belt_latex_d.dds' 'textures\goobelt\latex_2\belt_latex_n.dds' 'textures\goobelt\latex_2\belt_latex_em.dds' 'textures\goobelt\latex_2\zad_chitin_e_001.dds'; do
     LC_ALL=C grep -a -q -F "$path" "$STAGE/GooBelt/meshes/goobelt/beltPadded_go_black.nif" || fail "ground mesh is missing $path"
 done
@@ -163,6 +162,12 @@ EXPECTED_ENTRIES=(
 for file in "${PEX_FILES[@]}"; do
     EXPECTED_ENTRIES+=("Scripts/$file")
 done
+while IFS= read -r file; do
+    EXPECTED_ENTRIES+=("meshes/${file#"$MESH_SOURCE/"}")
+done < <(find "$MESH_SOURCE" -type f | LC_ALL=C sort)
+while IFS= read -r file; do
+    EXPECTED_ENTRIES+=("textures/${file#"$TEXTURE_SOURCE/"}")
+done < <(find "$TEXTURE_SOURCE" -type f | LC_ALL=C sort)
 ARCHIVE_ENTRIES=$(unzip -Z1 "$TMP_ZIP")
 for entry in "${EXPECTED_ENTRIES[@]}"; do
     grep -Fxq "$entry" <<<"$ARCHIVE_ENTRIES" || fail "archive is missing $entry"
@@ -177,8 +182,9 @@ echo
 echo "=== GooBelt build manifest ==="
 echo "Version:  $VERSION"
 echo "Verifier: $VERIFIER_LINE"
+echo "Source:   $GOOBELT_CK_SOURCE"
 echo "Scripts:  ${#PEX_FILES[@]} PEX"
 echo "ESP:      $ESP_HASH  build/GooBelt.esp"
 echo "ZIP:      $ZIP_HASH  $OUTPUT"
-echo "Archive:  ESP, SEQ, README, TESTPLAN, 2 docs, 1 mesh, 4 textures, PEX:"
+echo "Archive:  ESP, SEQ, README, TESTPLAN, 2 docs, assets, PEX:"
 printf '          %s\n' "${PEX_FILES[@]}"

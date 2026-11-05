@@ -88,6 +88,9 @@ internal static class EspVerifier
         ContentVerifier.Verify(context, path);
         DialogueVerifier.Verify(context);
         VerifySeq(context, path);
+        context.Check(
+            "HEDR record count matches the file",
+            HeaderFix.ReadRecordCount(path) == HeaderFix.CountRecordsAndGroups(path));
 
         return (context.Checks, context.Failures);
     }
@@ -120,7 +123,6 @@ internal static class EspVerifier
         context.Check("two Phase 2 globals", mod.Globals.Count == 2);
         context.Check("ten dialogue topics", mod.DialogTopics.Count == 10);
         context.Check("one worldspace override", mod.Worldspaces.Count == 1);
-        context.Check("no cells", mod.Cells.Count == 0);
         context.Check("Devious Curses is not a master", !mod.ModHeader.MasterReferences.Select(reference => reference.Master).Contains(GameForms.DeviousCurses));
         context.Check("header form version is 1.71", mod.ModHeader.Stats.Version == 1.71f);
         context.Check("TES4 record FormID is zero", mod.ModHeader.FormID == 0);

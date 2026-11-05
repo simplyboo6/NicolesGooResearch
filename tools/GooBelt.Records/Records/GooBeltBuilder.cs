@@ -4,13 +4,13 @@ using Mutagen.Bethesda.Skyrim;
 
 namespace GooBelt.Records;
 
-internal sealed record BuildResult(SkyrimMod Mod, uint? DonorRecordCount);
+internal sealed record BuildResult(SkyrimMod Mod, uint NextFormId);
 
 internal sealed class BuildOptions
 {
     public required string SkyrimSource { get; init; }
     public required string DeviousExpansionSource { get; init; }
-    public string? CkSource { get; init; }
+    public required string CkSource { get; init; }
 
     public static BuildOptions FromEnvironment()
     {
@@ -19,7 +19,9 @@ internal sealed class BuildOptions
         {
             SkyrimSource = Path.GetFullPath(GameForms.SkyrimSource),
             DeviousExpansionSource = Path.GetFullPath(GameForms.DeviousExpansionSource),
-            CkSource = string.IsNullOrWhiteSpace(ckSource) ? null : Path.GetFullPath(ckSource),
+            CkSource = Path.GetFullPath(string.IsNullOrWhiteSpace(ckSource)
+                ? Path.Combine("assets", "ck", "GooBelt.esp")
+                : ckSource),
         };
     }
 }
@@ -30,7 +32,7 @@ internal sealed class SourceMods
     {
         Skyrim = Load(
             options.SkyrimSource,
-            "Skyrim.esm not found for static shack placement: {0}. " +
+            "Skyrim.esm not found for code record sources: {0}. " +
             "Set GOOBELT_SKYRIM_SOURCE to the game's Data/Skyrim.esm.");
         var expansion = Load(options.DeviousExpansionSource, "DD Expansion source not found: {0}");
         DeviousExpansionArmature = expansion.ArmorAddons.Single(addon => addon.FormKey == GameForms.BeltLatexBlackArmature);
@@ -73,27 +75,25 @@ internal static class GooBeltBuilder
         var globals = Quests.BuildGlobals(context.Mod);
         Items.BuildBeltRecipe(context.Mod, belts.GooResistantInventory);
         Items.BuildLatexAssets(context.Mod, context.Sources.DeviousExpansionArmature, belts);
-        var journal = Items.BuildJournal(context.Mod);
-        var nicole = Npcs.BuildNicole(context.Mod);
+        Items.BuildJournal(context.Mod);
         var main = Quests.BuildMainQuest(context.Mod, belts, soulKey);
         var monitor = Quests.BuildGuardMonitor(context.Mod, globals, main);
-        var shack = World.BuildStaticShack(context.Mod, context.Sources.Skyrim, journal, nicole, main, belts);
-        Quests.BindShackRefs(main, shack);
+
+        var manual = ManualSource.Load(context.Options.CkSource);
+        ManualSource.Apply(context.Mod, manual);
+        var nicole = context.Mod.Npcs.Single(npc => npc.FormKey == FormIds.Nicole);
+        Npcs.ApplyProfile(context.Mod, context.Sources.Skyrim, nicole);
         Dialogue.Build(context.Mod, monitor, main, nicole, globals.VisibleDd);
-        Npcs.BuildProfile(context.Mod, context.Sources.Skyrim, nicole);
+
+        var refs = ManualSource.ResolveRequiredRefs(context.Mod);
+        ManualSource.InjectBindings(context.Mod, main, belts);
+        Quests.BindShackRefs(main, refs.JournalRef, refs.NicoleRef);
 
         // TES4's record FormID is always 0.  ModHeader.FormID is not the next
         // form ID; setting it to 0x80E made CK report a header/form-count mismatch.
         context.Mod.ModHeader.FormID = 0;
-        uint? donorRecordCount = null;
-        if (context.Options.CkSource is not null)
-        {
-            donorRecordCount = CkMerge.Apply(context.Mod, context.Options.CkSource);
-        }
-
-        // Leave HEDR.NumRecords to Mutagen's writer; HeaderFix restores the
-        // CK-saved count when a donor is present, otherwise adds TES4.
-        ((IMod)context.Mod).NextFormID = FormIds.NextFree;
-        return new BuildResult(context.Mod, donorRecordCount);
+        var nextFormId = ManualSource.NextFormId(manual, context.Mod);
+        ((IMod)context.Mod).NextFormID = nextFormId;
+        return new BuildResult(context.Mod, nextFormId);
     }
 }

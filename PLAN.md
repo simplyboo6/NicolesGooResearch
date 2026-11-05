@@ -4,10 +4,11 @@ Goal: an independent Skyrim SE/AE mod built on Devious Devices NG + Unforgiving 
 delivering the four phases in `docs/SPEC.md`.
 
 Current status (2026-11-05): Phase 2 core quest/dialogue, the early journal shortcut, the
-stage-65 goo result, belt visuals, and Nicole's NPC code pass are implemented. `0.3.30` builds
-with verifier **PASS 558** and 13 PEX. The records tool is split into `Records/`, `Data/`,
-`Verify/`, and `Infrastructure/`; use `--verify` for existing plugins. Remaining work is
-Nicole's voice pass, in-game acceptance, and Creation Kit/shack polish; see `TODO.md`.
+stage-65 goo result, belt visuals, Nicole's NPC code pass, and the manual CK source/build-merge
+migration are implemented. `0.3.31` builds from the tracked `assets/ck/GooBelt.esp` source with
+verifier **PASS 536** and 13 PEX. The legacy full donor and `CkMerge` are retired. Remaining
+work is the CK/xEdit smoke test, Nicole's custom facegen and voice, in-game acceptance, and
+Creation Kit/house polish.
 
 ## Build and dependencies
 
@@ -17,11 +18,17 @@ Nicole's voice pass, in-game acceptance, and Creation Kit/shack polish; see `TOD
 - `tools/build-package.sh <version>` runs the Mutagen generator, compiles Papyrus, stages the
   package, zips it, and prints one manifest (verifier, PEX list, ESP hash, ZIP hash). Build
   once per change, at the end; do not rebuild for docs.
-- `GOOBELT_SKYRIM_SOURCE` must point at the live game's `Data/Skyrim.esm` for the cell override
-  (on this box: `/mnt/NVME2/SteamLibrary/steamapps/common/Skyrim Special Edition/Data/Skyrim.esm`).
+- `GOOBELT_SKYRIM_SOURCE` must point at the live game's `Data/Skyrim.esm` for class/combat-style
+  records copied by the generator (on this box:
+  `/mnt/NVME2/SteamLibrary/steamapps/common/Skyrim Special Edition/Data/Skyrim.esm`).
 - CI is `.github/workflows/build.yml`; it runs the pinned bootstrap and uploads the package.
 - Record inspection: `dotnet run --project tools/GooBelt.Records -- --dump [plugin]`.
 - Existing-plugin verification: `dotnet run --project tools/GooBelt.Records -- --verify [plugin]`.
+- Manual CK workflow: edit `assets/ck/GooBelt.esp` in CK and rebuild. Source validation:
+  `dotnet run --project tools/GooBelt.Records -- --verify-source assets/ck/GooBelt.esp`.
+  Bootstrap from a full output: `--bootstrap-source <full-plugin> <source>`.
+  The build copies the world/cell/ref/new records generically, copies the source NPC for
+  appearance/template ownership, skips the source journal stub, and injects code bindings.
 - Live MO2 instance: `/mnt/NVME2/skyrim_se_adult_new`. Use its SSEEdit installation
   (`/mnt/NVME2/skyrim_se_adult_new/SSEEdit 4.1.5f/`), not `/usr/bin/xedit`, and do not inspect
   `/mnt/Disky`.
@@ -52,13 +59,38 @@ Nicole's voice pass, in-game acceptance, and Creation Kit/shack polish; see `TOD
   combat style, a static tiered spell list (no runtime swaps), and `DefaultSandboxEditorLocation256`.
 - Nicole's belt cannot be retained after pickpocketing: the placed-NPC script recovers the
   inventory or rendered belt and re-equips it.
+- Manual CK work lives in the CK-editable partial source `assets/ck/GooBelt.esp` with the same
+  ModKey as the output. It contains the manual world scene, future interior, and two scene stubs
+  (`GooBelt_Nicole` 0x811, `GooBelt_Journal` 0x810). The build copies world/cell/ref/new records
+  generically, copies the source NPC for appearance/template ownership, skips the source journal
+  stub, applies Nicole's gameplay fields, and injects code bindings. There is no per-item code or
+  coordinate list.
+- The source is the only place manual placement, navmesh, decoration, house interior, and Nicole's
+  appearance/template are authored. The full `assets/ck/GooBelt.ck-edited.esp` donor is retired.
+- Code IDs stay below `0x1000`; new manual records use `>= 0x1000`; legacy manual refs
+  `0x814`-`0x833` remain fixed for save stability. Required refs are resolved by EditorID.
+- The exterior-only shack rule is replaced: a house interior and loading door are allowed, with
+  the interior CK-authored in the manual source.
+- Nicole gets a custom facegen. The final NPC must not inherit Traits from a template; the source
+  stub owns Traits/appearance fields and code owns gameplay fields.
 
 ## Active known-unknowns
 
 - In-game static shack placement, navmesh/NAVCUT, and Nicole's pathing around the shack.
 - Nicole's AI spell selection, sandbox behaviour, belt rendering, and pickpocket guard need
   play-testing.
-- Nicole's facegen and voice remain.
+- CK/xEdit must still smoke-open `assets/ck/GooBelt.esp`, add/save an interior cell/light,
+  rebuild, and confirm no missing refs, unwanted masters, renumbering, or header warnings.
+- CK must confirm it accepts a source plugin containing the target cell, two local stubs, and new
+  `>= 0x1000` records without adding unwanted masters or renumbering.
+- Spike required: confirm the source/EPS facegen path and folder behaviour with the final output
+  named `GooBelt.esp`, and that Ctrl+F4 exports from a stub NPC with no script/quest data.
+- Facegen design: UESP documents Traits as race, gender, height, weight, voice, death item,
+  sounds, animation, and Character Gen (head/hair/eyes/tint/morphs). Those semantics and the CK
+  "Use Traits blocks Character Gen Morphs saves" issue still need a CK spike.
+- Interior conversion: door linking, interior navmesh, and Nicole's sandbox pathing across the
+  exterior/interior cells.
+- Nicole's custom facegen and voice remain.
 - Phase 3: Devious Curses warding-charm consumption detection has no confirmed outgoing event;
   candidates are item-count monitoring, forcing the MCM chance to 100%, or accepting the
   chance-based behaviour.
@@ -74,6 +106,41 @@ Nicole's voice pass, in-game acceptance, and Creation Kit/shack polish; see `TOD
 - **Dialogue:** player topics require a `DialogBranch`/`DialogView`; topics carry `SNAM`;
   linked choices need at least one NPC response line to render in-game. `build/seq/GooBelt.seq`
   covers start-game-enabled quests and is regenerated automatically.
+- **Manual source implementation (2026-11-05):** `assets/ck/GooBelt.esp` is the tracked CK
+  source (same ModKey, Skyrim-only master, `NextFormID 0x1000`). `--bootstrap-source` creates it
+  from a full output; `--verify-source` validates it. The generator copies the world/cell/ref/new
+  records, copies the source NPC, skips the source journal, applies code gameplay, injects VMAD,
+  and binds aliases by EditorID. `0.3.31` builds with **PASS 536** and 13 PEX. The baseline
+  comparison showed only the corrected HEDR count changed.
+- **Manual source/merge spike (headless PASS, 2026-11-05):** a partial `GooBelt.esp` with the
+  target cell, `GooBelt_Nicole`/`GooBelt_Journal` stubs, a new interior cell, a new static, and a
+  placed ref was written and read back, then merged into a code-only target. The source needed
+  only `Skyrim.esm`; the merged output kept the five real masters, code NPC/book won over the
+  stubs, new records copied, no duplicate FormKeys appeared, `NextFormID` ended at `0x1003`, and
+  HEDR counts matched records+groups (source 57, merged 129). Artifacts:
+  `build/manual-source-spike/`. CK/xEdit smoke-open remains.
+- **Mutagen filename/ModKey rule (verified in spike):** Mutagen refuses to write a plugin whose
+  filename does not match its ModKey (`GooBelt.esp != GooBelt.source.esp`). The manual source must
+  therefore be named exactly `GooBelt.esp` in its own directory.
+- **Generic top-level copy caveat (verified in spike):** `EnumerateMajorRecords()` also yields
+  nested placed refs, landscape, and navmesh records. A generic copier must skip
+  `IPlacedGetter`/`ILandscapeGetter`/`INavigationMeshGetter` plus worldspaces/cells before calling
+  `GetTopLevelGroup`, or it throws `Unknown major record type`.
+- **HEDR record counting (verified by parsing binaries, 2026-11-05):** `HEDR.NumRecords` equals
+  file records excluding TES4 plus groups. Checked against the former donor
+  `assets/ck/GooBelt.ck-edited.esp` (97 records + 39 groups = 136), `Skyrim.esm`
+  (869687 + 50494 = 920181), and `Update.esm` (16487 + 4898 = 21385). `build/GooBelt.esp`
+  `0.3.30` stamped 136 but actually contained 88 records + 32 groups = 120 because `HeaderFix`
+  copied the donor count. `0.3.31` computes and writes the real count (120).
+- **The former legacy donor was not a manual-only source (verified by parsing, 2026-11-05):**
+  `assets/ck/GooBelt.ck-edited.esp` was a full ~0.3.18 snapshot with 9 masters (including
+  `Update.esm`, `Dragonborn.esm`, `SexLabAroused.esm`, and DD Expansion/Contraptions), stale
+  QUST/ARMO/DIAL/BOOK/NPC records, `GooBelt_ShackMarkerRef` at `0x833`, and `GooBelt_NicoleRef`
+  at `0x834`. Copying it wholesale would collide with current records and regress content; the
+  new source must be bootstrapped/cleaned first.
+- **Legacy placement ownership (pre-0.3.31):** `Records/World.cs` created the cell and refs from
+  hard-coded coordinates, while `Infrastructure/PluginIO.cs` copied only landscape/navmesh/
+  placement from the donor. Both were removed in 0.3.31.
 - **Devices:** the inventory ARMO uses `UD_CustomDevice_EquipScript`, the rendered ARMO uses
   `UD_CustomBelt_RenderScript`, and the removal token is registered in
   `UDCustomDeviceMain.UD_QuestKeywords` and injected on demand. Soul Lock value `0x7FE400`
@@ -82,12 +149,14 @@ Nicole's voice pass, in-game acceptance, and Creation Kit/shack polish; see `TOD
   `Data/FormIdManifest.cs` snapshot on every build. Phase 1 uses `000800`–`00080D`, Phase 2
   `00080E`–`000851`, Nicole's class/combat style are `000852`/`000853`, and `NextFormID` is
   `000854`. No `NextKey`/`AssignKey` allocator remains. Masters are written in explicit load
-  order with `Skyrim.esm` first.
+  order with `Skyrim.esm` first. The source migration keeps code IDs `< 0x1000`, moves the
+  existing placed refs `0x814`-`0x833` to manual ownership (IDs unchanged), and reserves
+  `>= 0x1000` for new CK records.
 - **Nicole:** custom class `GooBelt_NicoleClass` (Alteration/Conjuration/Restoration = 3 each,
   Destruction = 0), custom `GooBelt_NicoleCombatStyle` copied from `csHumanMagic`, traits-only
-  `POIMageYisra` template, `PcLevelMult` 1.0 with min 10 / max 50, +50 health / +500 magicka,
-  `DefaultSandboxEditorLocation256`, and a static tiered spell/perk list. No Destruction spells
-  or perks.
+  `POIMageYisra` template (to be removed for custom facegen), `PcLevelMult` 1.0 with min 10 /
+  max 50, +50 health / +500 magicka, `DefaultSandboxEditorLocation256`, and a static tiered
+  spell/perk list. No Destruction spells or perks.
 - **Belt recovery:** `GooBelt_NicoleScript` on `GooBelt_NicoleRef` watches `OnItemRemoved` and
   returns/re-equips either the inventory or rendered belt; `GooBelt_QuestController` re-equips on
   player load. Skyrim's quest-object flag is alias-based, so the script guard is the reliable
