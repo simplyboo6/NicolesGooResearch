@@ -7,7 +7,9 @@ Current state: core quest/dialogue, the early journal shortcut, the stage-65 goo
 belt visuals, Nicole's NPC code pass, and the manual CK source/build-merge migration are
 implemented. `0.3.31` builds with verifier **PASS 536** and 13 PEX from the tracked
 `assets/ck/GooBelt.esp` source. Remaining work is the CK smoke test, Nicole's custom facegen and
-voice, in-game acceptance, and Creation Kit/house polish.
+voice, in-game acceptance, and the farmhouse conversion: the modular shack is being replaced by
+the snowy `Farmhouse04Snow` exterior with the Loreius Farm interior layout, owned by Nicole
+through a faction. Guides: `docs/ck-farmhouse-exterior.md` and `docs/ck-farmhouse-interior.md`.
 
 Tags:
 
@@ -80,15 +82,17 @@ refs `0x814`-`0x833` keep their IDs.
 - [ ] **[test]** Confirm Nicole renders the custom face in game (no dark face or mismatched tint)
       and after save/reload.
 - [ ] **[code][test]** Once the house has a bed and food, add sleep/eat AI packages and verify
-      Nicole's daily schedule.
+      Nicole's daily schedule. Packages are code-owned (`Records/Npcs.cs` clears and replaces
+      Nicole's package list), so CK cannot set them; playtest whether the existing sandbox already
+      uses the new bed before writing a Sleep package.
 - [ ] **[voice][test]** Generate AI voice lines for all Nicole Phase 2 lines with one consistent
       voice; package FUZ/LIP files and verify subtitles/timing.
 
 ## In-game acceptance
 
-- [ ] **[test]** Guard path: visible DD → guard → Wylandriah → shack/journal → craft → equip →
+- [ ] **[test]** Guard path: visible DD → guard → Wylandriah → house/journal → craft → equip →
       3-day wait → Nicole → goo → key.
-- [ ] **[test]** Wylandriah-first path: talk to her before a guard → stage 20 → shack/journal →
+- [ ] **[test]** Wylandriah-first path: talk to her before a guard → stage 20 → house/journal →
       craft → equip → 3-day wait → Nicole → goo → key.
 - [ ] **[test]** Journal-shortcut path: read the journal before guard/Wylandriah → stage 30 →
       craft → equip → 3-day wait → Nicole → goo → key.
@@ -107,7 +111,7 @@ refs `0x814`-`0x833` keep their IDs.
 - [ ] **[test]** Nicole uses the custom class/spells/perks: she levels with the player, summons or
       raises undead, uses Alteration armour/utility and Restoration heals/wards/turn-undead, and
       does not default to Destruction or melee.
-- [ ] **[test]** Nicole sandboxes around the shack, desk, journal, forge, smelter, and enchanting
+- [ ] **[test]** Nicole sandboxes around the house, desk, journal, forge, smelter, and enchanting
       table.
 - [ ] **[test]** At stage 70+, try to pickpocket the inventory belt and the rendered belt from
       Nicole (including with Perfect Touch); both are returned and re-equipped, with no duplicate
@@ -122,26 +126,49 @@ refs `0x814`-`0x833` keep their IDs.
 - [ ] **[test]** Confirm DD's own belt is unchanged and no global texture override is used.
 - [ ] **[test]** Confirm the belt renders correctly on Nicole.
 
-## Creation Kit, house, and manual source
+## Farmhouse conversion
 
-- [ ] **[CK]** Add a bookshelf, dresser, and bed under the roof.
-- [ ] **[CK]** Add candles/table lighting without clipping or making the interior too dark.
-- [ ] **[CK]** Fix roof gaps/clipping and check the shack inside and outside.
-- [ ] **[CK]** After furniture and lighting are final, add small clutter in moderation.
-- [ ] **[CK]** Check collision and navmesh around the new furniture; use `L_NAVCUT` only if
-      needed; do not delete vanilla navmesh.
-- [ ] **[CK]** Save all placements, decoration, and future structural changes into
+Decisions: exterior shell `Farmhouse04Snow` (snowy, matching Yngol Barrow), interior is a copy of
+the Loreius Farm layout, ownership through `GooBelt_NicoleHouseFaction` so the player can be
+welcomed later by membership, journal and Nicole moved inside by hand. Step-by-step guides:
+`docs/ck-farmhouse-exterior.md` and `docs/ck-farmhouse-interior.md`.
+
+- [ ] **[code]** Replace the `"legacy shack refs are present" >= 32` verifier check with per-ref
+      checks (journal, Nicole, and the four station refs `GooBelt_Forge`, `GooBelt_Smelter`,
+      `GooBelt_EnchantingTable`, `GooBelt_Desk`). The 32 is exactly today's 26 shell parts plus
+      those six refs, so deleting the shell fails the build until this lands. Must be built before
+      the shell is deleted; record it in `PLAN.md`.
+- [ ] **[code]** Wording sweep "shack" -> "farmhouse"/"house": quest objective texts in
+      `Records/Quests.cs`, journal and dialogue text, `GooBelt_QuestController` notifications, and
+      `docs/SPEC.md`. Keep "near Yngol Barrow"; leave the unused `SetShackMarker` function alone.
+- [ ] **[code]** Decide how code gets a handle on `GooBelt_NicoleHouseFaction` before the welcome
+      is built: a code-owned faction at `0x000854` with a source stub (recommended, typed
+      `FormKey`, re-point ownership once) or `Game.GetFormFromFile` with the CK-assigned ID
+      recorded in `PLAN.md`.
+- [ ] **[CK]** Exterior: clear the 26 `GooBelt_ShackPart_*` refs, place `Farmhouse04Snow`, add and
+      seat the matching door (read its base object from a vanilla reference via **Use Info**), keep
+      the four station refs, and rebuild the exterior navmesh under the new footprint and up to the
+      threshold.
+- [ ] **[CK]** Create `GooBelt_NicoleHouseFaction` and add Nicole as a rank-0 member on the
+      `GooBelt_Nicole` stub (code never writes `Factions`, so CK membership survives the merge).
+- [ ] **[CK]** Create `GooBelt_HouseInterior` (`Nicole's House`) from the Loreius Farm layout, with
+      the vanilla lighting template/image space/acoustic space, no location, and faction ownership.
+- [ ] **[CK]** Add a reachable double bed owned by the faction.
+- [ ] **[CK]** Link both doors with teleport, keep both persistent, and confirm the portal appears
+      after navmesh finalization.
+- [ ] **[CK]** Move `GooBelt_JournalRef` and `GooBelt_NicoleRef` inside with `Ctrl+M` (never
+      `Ctrl+V`/`Ctrl+D`), confirm FormIDs `00000832`/`00000833`, keep both persistent, and keep
+      Nicole initially disabled.
+- [ ] **[CK]** Finalize and check the interior navmesh.
+- [ ] **[CK]** Save all placements, decoration, and structural changes into
       `assets/ck/GooBelt.esp` (the manual source), never into `build/GooBelt.esp`. Only the two
       scene stubs and the required EditorIDs are code-aware; everything else is copied generically.
-- [ ] **[test]** Confirm Nicole can path around the shack and interact with the player.
-- [ ] **[test]** Confirm the stage-20 objective still points at the journal.
+- [ ] **[test]** Exterior: house sits on the ground, threshold usable, stations reachable, no
+      floating/clipping.
+- [ ] **[test]** Interior: door works both ways, journal readable on the table, lighting matches the
+      copied vanilla room, Nicole paths and sits, follower follows, door portal works.
+- [ ] **[test]** Faction ownership: trespass while alone and steal prompts on her containers before
+      the welcome, no trespass after membership is granted.
+- [ ] **[test]** Confirm the stage-20 objective still points at the journal after the move and that
+      Nicole interacts with the player inside.
 
-### House interior conversion
-
-- [ ] **[CK]** Add `GooBelt_ShackInterior` and a load door; link the exterior door to it.
-- [ ] **[CK]** Decide whether Nicole and the journal stay outside or move inside. Moving them must
-      preserve `GooBelt_NicoleRef` and `GooBelt_JournalRef` FormIDs and keep both refs persistent.
-- [ ] **[CK]** Add interior furniture, lighting, and clutter; finalise interior navmesh and check
-      that Nicole can path in and out.
-- [ ] **[test]** Verify the interior scene loads, the door links both ways, Nicole sandboxes
-      correctly, and the stage-20 objective still resolves after moving the journal.

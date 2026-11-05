@@ -79,6 +79,10 @@ and navmesh are authored in `assets/ck/GooBelt.esp` and copied into the generate
 build. There are no generated placeholder coordinates to copy back into code. Only the required
 `GooBelt_NicoleRef`/`GooBelt_JournalRef` EditorIDs and the two scene stubs are code-aware.
 
+The conversion in progress replaces the shack with the `Farmhouse04Snow` exterior shell and copies
+the Loreius Farm layout into `GooBelt_HouseInterior`, owned by `GooBelt_NicoleHouseFaction`. Steps
+and key references are in `docs/ck-farmhouse-exterior.md` and `docs/ck-farmhouse-interior.md`.
+
 ## Open assumptions
 
 - The key price is **500 gold + 1 Black Soul Gem**.

@@ -3,6 +3,11 @@
 This guide assumes you have never used Creation Kit (CK). It covers moving the shack, its
 furniture, Nicole, the journal, and the objective marker, plus rebuilding the exterior navmesh.
 
+> **Superseded for the farmhouse conversion.** The modular shack is being replaced by
+> `Farmhouse04Snow` with the Loreius Farm interior; use `docs/ck-farmhouse-exterior.md` and
+> `docs/ck-farmhouse-interior.md` for that work. This document is retained for the shack-era steps
+> and background.
+
 Edit the partial manual source `assets/ck/GooBelt.esp` directly in CK and rebuild. The build
 merges that source into the generated ESP. The source contains the manual scene plus two stubs
 (`GooBelt_Nicole`, `GooBelt_Journal`); the source NPC supplies appearance/template data and the
@@ -68,8 +73,9 @@ mods are usually warnings; do not let CK overwrite `Skyrim.esm`.
 ## Move and rotate an object
 
 1. Click an object to select it.
-2. Press `G`, then click where you want it to go. (Or type the position in the reference dialog.)
-3. Press `E` to rotate it.
+2. Left-click drag to move it on the horizontal plane, or hold `Z` while dragging to move it
+   vertically. (Or type the position in the reference dialog.)
+3. Right-click drag to rotate it, or press `W` for the rotation gizmo.
 4. `Ctrl+Z` undoes the last change.
 5. Keep the door facing the approach path, and keep furniture from overlapping the walls.
 

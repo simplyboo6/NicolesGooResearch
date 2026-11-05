@@ -80,6 +80,13 @@ facegen and voice, in-game acceptance, and Creation Kit/house polish.
   `0x814`-`0x833` remain fixed for save stability. Required refs are resolved by EditorID.
 - The exterior-only shack rule is replaced: a house interior and loading door are allowed, with
   the interior CK-authored in the manual source.
+- Exterior conversion is decided: the modular `GooBelt_ShackPart_*` shell is replaced by the
+  vanilla snowy farmhouse static `Farmhouse04Snow` in the same grid 37,10 cell, and the interior
+  is a cleaned-up copy of the Loreius Farm layout in a new `GooBelt_HouseInterior` cell. Cell and
+  furniture are owned by `GooBelt_NicoleHouseFaction` (Nicole a member) so the player can be
+  welcomed later through faction membership. `GooBelt_JournalRef` and `GooBelt_NicoleRef` move
+  inside with CK's FormID-preserving `Ctrl+M`, keeping `00000832`/`00000833`. Guides:
+  `docs/ck-farmhouse-exterior.md`, `docs/ck-farmhouse-interior.md`; work items in `TODO.md`.
 - Nicole gets a custom facegen. The final NPC must not inherit Traits from a template; the source
   stub owns Traits/appearance fields and code owns gameplay fields.
 
@@ -99,6 +106,12 @@ facegen and voice, in-game acceptance, and Creation Kit/house polish.
   "Use Traits blocks Character Gen Morphs saves" issue still need a CK spike.
 - Interior conversion: door linking, interior navmesh, and Nicole's sandbox pathing across the
   exterior/interior cells.
+- Farmhouse conversion gate: `ContentVerifier` still requires 32 legacy-range refs, which is
+  exactly today's 26 shell parts plus the four stations and the two required refs; the count must
+  be replaced with per-ref checks before the shell is deleted, or the build fails by construction.
+- Faction bridge: how code reaches `GooBelt_NicoleHouseFaction` (code-owned faction at `0x000854`
+  with a source stub, or `Game.GetFormFromFile` with the CK-assigned ID) is undecided until the
+  welcome mechanic is built. Nicole's sleep package depends on the same code-owned package list.
 - Nicole's custom facegen and voice remain.
 - Phase 3: Devious Curses warding-charm consumption detection has no confirmed outgoing event;
   candidates are item-count monitoring, forcing the MCM chance to 100%, or accepting the
