@@ -1,15 +1,18 @@
 #!/bin/bash
 # Fetch the external sources that are not committed to this repo.
 #
-# The build uses three sibling projects from GitHub: PAPYRUS (compiler),
+# The build uses three projects from GitHub: PAPYRUS (compiler),
 # UnforgivingDevices (script APIs) and DeviousDevicesNG (source records). They are
-# pinned in tools/deps.lock and cloned outside this repository; no binaries are
-# added to the repo.
+# pinned in tools/deps.lock and fetched into this repository under tools/deps;
+# no binaries are added to the repo. Only Skyrim.esm stays external.
 #
-# Usage: tools/bootstrap-deps.sh [--pin] [--check] [--install-dotnet]
+# Each checkout is a partial clone limited by the sparse patterns in the lock, so
+# only the files the build reads are downloaded.
+#
+# Usage: tools/bootstrap-deps.sh [--pin] [--check] [--refresh[=NAME]] [--install-dotnet]
 #
 # Environment:
-#   DEPS_DIR=...        Where to put the three checkouts (default: repo parent)
+#   DEPS_DIR=...        Where to put the three checkouts (default: tools/deps)
 #   DOTNET=...          Existing dotnet executable
 #   DOTNET_VERSION=...  SDK version for --install-dotnet (default: 10.0.403)
 set -euo pipefail
@@ -17,14 +20,17 @@ set -euo pipefail
 SCRIPT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)
 ROOT=$(cd "$SCRIPT_DIR/.." && pwd -P)
 LOCK="$ROOT/tools/deps.lock"
-DEPS_DIR=${DEPS_DIR:-"$(cd "$ROOT/.." && pwd -P)/.goobelt-deps"}
+DEFAULT_DEPS_DIR="$ROOT/tools/deps"
+DEPS_DIR=${DEPS_DIR:-"$DEFAULT_DEPS_DIR"}
 DOTNET_VERSION=${DOTNET_VERSION:-10.0.403}
 PIN=0
 CHECK=0
+REFRESH=0
+REFRESH_NAME=""
 INSTALL_DOTNET=0
 
 usage() {
-    echo "usage: $0 [--pin] [--check] [--install-dotnet]" >&2
+    echo "usage: $0 [--pin] [--check] [--refresh[=NAME]] [--install-dotnet]" >&2
 }
 
 fail() {
@@ -36,11 +42,54 @@ for argument in "$@"; do
     case "$argument" in
         --pin) PIN=1 ;;
         --check) CHECK=1 ;;
+        --refresh) REFRESH=1 ;;
+        --refresh=*)
+            REFRESH=1
+            REFRESH_NAME=${argument#--refresh=}
+            [[ -n "$REFRESH_NAME" ]] || fail "--refresh= needs a dependency name"
+            ;;
         --install-dotnet) INSTALL_DOTNET=1 ;;
         -h|--help) usage; exit 0 ;;
         *) usage; fail "unknown argument: $argument" ;;
     esac
 done
+
+[[ "$REFRESH" == "1" && "$CHECK" == "1" ]] && fail "--refresh cannot be combined with --check"
+
+# The paths each checkout must contain, declared once for the fetcher and --check.
+# Directory entries must be non-empty: an empty sparse match would silently compile
+# against nothing. --check asserts these without touching the network.
+required_paths() {
+    case "$1" in
+        PAPYRUS)
+            printf '%s\n' PapyrusCompiler.exe PapyrusAssembler.exe Flags.flg SRC
+            ;;
+        UnforgivingDevices)
+            printf '%s\n' Scripts/Source
+            ;;
+        DeviousDevicesNG)
+            printf '%s\n' 'Devious Devices - Expansion.esm'
+            ;;
+        *)
+            return 1
+            ;;
+    esac
+}
+
+verify_dep_paths() {
+    local name=$1
+    local dest=$2
+    local path
+    # An unknown name would otherwise yield no paths and pass vacuously.
+    required_paths "$name" >/dev/null || fail "$name: no required-path list for this dependency (see $LOCK)"
+    while IFS= read -r path; do
+        if [[ -d "$dest/$path" ]]; then
+            [[ -n "$(ls -A "$dest/$path")" ]] || fail "$name: $path is empty in $dest"
+        else
+            [[ -f "$dest/$path" ]] || fail "$name: missing $path in $dest"
+        fi
+    done < <(required_paths "$name")
+}
 
 command -v git >/dev/null 2>&1 || fail "git not found; install git"
 [[ -f "$LOCK" ]] || fail "missing dependency lock file: $LOCK"
@@ -72,7 +121,7 @@ find_dotnet() {
     if [[ -n "${DOTNET:-}" ]] && command -v "$DOTNET" >/dev/null 2>&1 && has_sdk "$DOTNET"; then
         return 0
     fi
-    for candidate in "$DEPS_DIR/dotnet/dotnet" "$ROOT/../dotnet/dotnet" "$HOME/.dotnet/dotnet"; do
+    for candidate in "$DEPS_DIR/dotnet/dotnet" "$HOME/.dotnet/dotnet"; do
         if [[ -x "$candidate" ]] && has_sdk "$candidate"; then
             DOTNET="$candidate"
             return 0
@@ -114,11 +163,30 @@ if [[ "$CHECK" == "0" ]]; then
     fi
 fi
 
+if [[ "$REFRESH" == "1" ]]; then
+    # Delete the pinned checkouts before the fetch loop so a changed pin or sparse
+    # scope is re-applied from scratch; DEPS_DIR may also hold the SDK, so remove
+    # only the directories named by the lock.
+    removed=0
+    while IFS='|' read -r name _ || [[ -n "$name" ]]; do
+        [[ -z "$name" || "$name" == \#* ]] && continue
+        if [[ -z "$REFRESH_NAME" || "$name" == "$REFRESH_NAME" ]]; then
+            echo "Refreshing $name: removing $DEPS_DIR/$name"
+            rm -rf "${DEPS_DIR:?}/$name"
+            removed=$((removed + 1))
+        fi
+    done < "$LOCK"
+    (( removed > 0 )) || fail "unknown dependency for --refresh: $REFRESH_NAME (see $LOCK)"
+fi
+
 check_dep() {
     local name=$1
     local url=$2
     local sha=$3
+    local sparse=$4
     local dest="$DEPS_DIR/$name"
+    local -a patterns=()
+    IFS=';' read -r -a patterns <<<"$sparse"
 
     if [[ "$CHECK" == "1" ]]; then
         [[ -d "$dest/.git" ]] || fail "missing $name at $dest"
@@ -126,6 +194,7 @@ check_dep() {
         local actual
         actual=$(git -C "$dest" rev-parse HEAD)
         [[ "$actual" == "$sha" ]] || fail "$name is at $actual, expected $sha"
+        verify_dep_paths "$name" "$dest"
         echo "$name: $actual"
         return
     fi
@@ -133,7 +202,12 @@ check_dep() {
     local created=0
     if [[ ! -d "$dest/.git" ]]; then
         echo "Cloning $name into $dest"
-        git clone --no-checkout "$url" "$dest"
+        # A blobless partial clone keeps the fetch to trees plus the sparse files;
+        # servers without partial-clone support reject --filter, so retry plainly.
+        if ! git clone --filter=blob:none --no-checkout --sparse "$url" "$dest"; then
+            rm -rf "$dest"
+            git clone --no-checkout --sparse "$url" "$dest"
+        fi
         created=1
     fi
 
@@ -141,8 +215,15 @@ check_dep() {
         if [[ "$created" == "0" && "$PIN" == "1" && -n "$(git -C "$dest" status --porcelain)" ]]; then
             fail "$name has local changes; commit/stash them or use a clean DEPS_DIR"
         fi
+        # The sparse scope must be set before the first checkout: the clone has no
+        # worktree, and checking out first would materialise every path. --no-cone
+        # keeps the lock's patterns literal instead of cone directory expansion.
+        git -C "$dest" sparse-checkout set --no-cone "${patterns[@]}"
+        # Some servers refuse fetching a bare SHA, so fall back to a full ref fetch.
+        # With --filter=blob:none that still downloads commits and trees only.
         git -C "$dest" fetch --depth 1 origin "$sha" 2>/dev/null || git -C "$dest" fetch origin
-        git -C "$dest" checkout --detach "$sha" >/dev/null
+        git -C "$dest" checkout --detach "$sha" >/dev/null 2>&1 \
+            || fail "$name: cannot check out $sha from $url (check $LOCK)"
     else
         local actual
         actual=$(git -C "$dest" rev-parse HEAD)
@@ -151,17 +232,23 @@ check_dep() {
         fi
     fi
 
+    verify_dep_paths "$name" "$dest"
     echo "$name: $(git -C "$dest" rev-parse HEAD)"
 }
 
-while IFS='|' read -r name url sha; do
+while IFS='|' read -r name url sha sparse || [[ -n "$name" ]]; do
     [[ -z "$name" || "$name" == \#* ]] && continue
-    check_dep "$name" "$url" "$sha"
+    [[ -n "$sparse" ]] || fail "$name: lock entry has no sparse-pattern column (see $LOCK)"
+    check_dep "$name" "$url" "$sha" "$sparse"
 done < "$LOCK"
 
 if [[ "$CHECK" == "1" ]]; then
     echo "Dependencies OK under $DEPS_DIR"
 else
     echo "Dependencies ready under $DEPS_DIR"
-    echo "Use DEPS_DIR=$DEPS_DIR when running tools/build-package.sh"
+    if [[ "$DEPS_DIR" == "$DEFAULT_DEPS_DIR" ]]; then
+        echo "tools/build-package.sh picks up $DEPS_DIR automatically"
+    else
+        echo "Use DEPS_DIR=$DEPS_DIR when running tools/build-package.sh"
+    fi
 fi

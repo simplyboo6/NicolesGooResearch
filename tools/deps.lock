@@ -1,5 +1,11 @@
 # Pinned external sources used by the local and CI build.
-# Format: <directory>|<git-url>|<commit-sha>
-PAPYRUS|https://github.com/IHateMyKite/PAPYRUS.git|ae23267fe8f8d9c1ebad69c00ff3acf794b8d0eb
-UnforgivingDevices|https://github.com/IHateMyKite/UnforgivingDevices.git|262df6fac414919e8576abd114bb0ea179a439ad
-DeviousDevicesNG|https://github.com/IHateMyKite/DeviousDevicesNG.git|f521932f2c479dd0389c0ad3ee830cc5e86fa5bb
+#
+# Format: <directory>|<git-url>|<commit-sha>|<sparse-paths>
+#
+# <directory> is created under DEPS_DIR (default: tools/deps). The semicolon-separated
+# <sparse-paths> are no-cone sparse-checkout patterns that limit each fetch to the files
+# the build actually reads. Update these pins deliberately, then run
+# `tools/bootstrap-deps.sh --refresh` so the changed scope is re-applied.
+PAPYRUS|https://github.com/IHateMyKite/PAPYRUS.git|ae23267fe8f8d9c1ebad69c00ff3acf794b8d0eb|/*.exe;/*.dll;/*.flg;/*.md;/SRC*
+UnforgivingDevices|https://github.com/IHateMyKite/UnforgivingDevices.git|262df6fac414919e8576abd114bb0ea179a439ad|/Scripts/Source
+DeviousDevicesNG|https://github.com/IHateMyKite/DeviousDevicesNG.git|f521932f2c479dd0389c0ad3ee830cc5e86fa5bb|/Devious Devices - Expansion.esm
