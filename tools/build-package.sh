@@ -10,7 +10,7 @@
 #   SKIP_COMPILE=1      Reuse existing Scripts/*.pex instead of running the compiler
 #   TEXTURE_SOURCE=...  Texture root (default: assets/textures)
 #   MESH_SOURCE=...     Mesh root (default: assets/meshes)
-#   DOTNET=...          dotnet executable (default: dotnet, then DEPS_DIR/dotnet, repo parent, ~/.dotnet)
+#   DOTNET=...          dotnet executable (default: dotnet, then DEPS_DIR/dotnet, ~/.dotnet)
 set -euo pipefail
 
 SCRIPT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)
@@ -36,10 +36,9 @@ if ! command -v "$SEVEN_ZIP" >/dev/null 2>&1 && [[ "$SEVEN_ZIP" == "7z" ]] && co
     SEVEN_ZIP=7zz
 fi
 
-# CI and isolated local builds put the pinned sibling checkouts in DEPS_DIR.
-# bootstrap defaults to a cache beside the repo; use it automatically.
-if [[ -z "${DEPS_DIR:-}" && -d "$ROOT/../.goobelt-deps/PAPYRUS" ]]; then
-    DEPS_DIR="$ROOT/../.goobelt-deps"
+# The pinned checkouts live in tools/deps by default; bootstrap creates them there.
+if [[ -z "${DEPS_DIR:-}" && -d "$ROOT/tools/deps/PAPYRUS" ]]; then
+    DEPS_DIR="$ROOT/tools/deps"
 fi
 if [[ -n "${DEPS_DIR:-}" ]]; then
     export PAPYRUS_DIR=${PAPYRUS_DIR:-"$DEPS_DIR/PAPYRUS"}
@@ -72,8 +71,6 @@ command -v sha256sum >/dev/null 2>&1 || fail "sha256sum not found"
 if ! command -v "$DOTNET" >/dev/null 2>&1; then
     if [[ -n "${DEPS_DIR:-}" && -x "$DEPS_DIR/dotnet/dotnet" ]]; then
         DOTNET="$DEPS_DIR/dotnet/dotnet"
-    elif [[ -x "$ROOT/../dotnet/dotnet" ]]; then
-        DOTNET="$ROOT/../dotnet/dotnet"
     elif [[ -x "$HOME/.dotnet/dotnet" ]]; then
         DOTNET="$HOME/.dotnet/dotnet"
     else

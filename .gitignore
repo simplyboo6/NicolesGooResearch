@@ -1,8 +1,7 @@
 # Build outputs
 build/
-.goobelt-deps/
+tools/deps/
 .dotnet/
-PAPYRUS/
 bin/
 obj/
 *.dll

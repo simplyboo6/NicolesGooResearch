@@ -13,10 +13,11 @@ ROOT=$(cd "$SCRIPT_DIR/.." && pwd -P)
 
 SRC_DIR=${SRC_DIR:-"$ROOT/Scripts/Source"}
 OUT_DIR=${OUT_DIR:-"$ROOT/Scripts"}
-PAPYRUS_DIR=${PAPYRUS_DIR:-"$ROOT/../PAPYRUS"}
-# $PAPYRUS_DIR/SRC_UD is a stripped snapshot; our scripts must type-check against the
-# live UD sources, so the sibling clone is required.
-UD_SRC_DIR=${UD_SRC_DIR:-"$ROOT/../UnforgivingDevices/Scripts/Source"}
+PAPYRUS_DIR=${PAPYRUS_DIR:-"$ROOT/tools/deps/PAPYRUS"}
+# The pinned UD sources under tools/deps are the default: $PAPYRUS_DIR/SRC_UD is a
+# stripped snapshot, so our scripts type-check against the full pinned tree. Set
+# UD_SRC_DIR explicitly to compile against a live sibling clone instead.
+UD_SRC_DIR=${UD_SRC_DIR:-"$ROOT/tools/deps/UnforgivingDevices/Scripts/Source"}
 # Compile-only signature stubs for optional soft dependencies.
 COMPAT_DIR=${COMPAT_DIR:-"$ROOT/Scripts/Compat"}
 
@@ -32,11 +33,11 @@ COMPILER="$PAPYRUS_DIR/PapyrusCompiler.exe"
 ASSEMBLER="$PAPYRUS_DIR/PapyrusAssembler.exe"
 FLAGS="$PAPYRUS_DIR/Flags.flg"
 
-[[ -f "$COMPILER" ]] || fail "$COMPILER missing; clone https://github.com/IHateMyKite/PAPYRUS next to this repo as ../PAPYRUS"
-[[ -f "$ASSEMBLER" ]] || fail "$ASSEMBLER missing; clone https://github.com/IHateMyKite/PAPYRUS next to this repo as ../PAPYRUS"
-[[ -f "$FLAGS" ]] || fail "$FLAGS missing; clone https://github.com/IHateMyKite/PAPYRUS next to this repo as ../PAPYRUS"
+[[ -f "$COMPILER" ]] || fail "$COMPILER missing; run tools/bootstrap-deps.sh (fetches the pinned PAPYRUS checkout, or set PAPYRUS_DIR)"
+[[ -f "$ASSEMBLER" ]] || fail "$ASSEMBLER missing; run tools/bootstrap-deps.sh (fetches the pinned PAPYRUS checkout, or set PAPYRUS_DIR)"
+[[ -f "$FLAGS" ]] || fail "$FLAGS missing; run tools/bootstrap-deps.sh (fetches the pinned PAPYRUS checkout, or set PAPYRUS_DIR)"
 [[ -d "$SRC_DIR" ]] || fail "source directory not found: $SRC_DIR"
-[[ -d "$UD_SRC_DIR" ]] || fail "UD source directory not found: $UD_SRC_DIR; clone https://github.com/IHateMyKite/UnforgivingDevices next to this repo"
+[[ -d "$UD_SRC_DIR" ]] || fail "UD source directory not found: $UD_SRC_DIR; run tools/bootstrap-deps.sh (fetches the pinned UnforgivingDevices sources, or set UD_SRC_DIR)"
 
 shopt -s nullglob
 SOURCES=("$SRC_DIR"/*.psc)
