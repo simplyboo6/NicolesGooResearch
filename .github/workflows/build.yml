@@ -16,8 +16,6 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Check Skyrim.esm source
-        env:
-          GOOBELT_SKYRIM_SOURCE: ${{ vars.GOOBELT_SKYRIM_SOURCE }}
         run: |
           if [[ -n "$GOOBELT_SKYRIM_SOURCE" ]]; then
             if [[ ! -f "$GOOBELT_SKYRIM_SOURCE" ]]; then
@@ -42,13 +40,10 @@ jobs:
             mono-runtime wine wine32:i386 p7zip-full unzip
 
       - name: Fetch pinned external sources
-        env:
-          GOOBELT_SKYRIM_SOURCE: ${{ vars.GOOBELT_SKYRIM_SOURCE }}
         run: tools/bootstrap-deps.sh --pin
 
       - name: Build package
         env:
-          GOOBELT_SKYRIM_SOURCE: ${{ vars.GOOBELT_SKYRIM_SOURCE }}
           VERSION: 0.0.0-ci.${{ github.run_number }}
         run: tools/build-package.sh "$VERSION"
 
