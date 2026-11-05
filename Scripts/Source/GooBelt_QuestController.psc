@@ -6,6 +6,7 @@ Ingredient Property ConcentratedGoo Auto
 MiscObject Property BlackSoulGem Auto
 MiscObject Property Gold Auto
 Armor Property GooBeltInventory Auto
+Armor Property GooBeltRendered Auto
 Armor Property GooBeltLesserWarding Auto
 Armor Property GooBeltGreaterWarding Auto
 ObjectReference Property NicoleRef Auto
@@ -153,6 +154,12 @@ Function NicoleTestComplete()
     Debug.Trace("GooBelt: goo test complete; key purchase unlocked")
 EndFunction
 
+Event OnPlayerLoadGame()
+    if GetStage() >= 70
+        EquipNicoleBelt()
+    endif
+EndEvent
+
 Function EquipNicoleBelt()
     Actor nicole = NicoleRef as Actor
     if !nicole || !GooBeltInventory
@@ -160,7 +167,37 @@ Function EquipNicoleBelt()
         return
     endif
 
-    nicole.EquipItem(GooBeltInventory, true, true)
+    if nicole.IsEquipped(GooBeltInventory) && (!GooBeltRendered || nicole.IsEquipped(GooBeltRendered))
+        return
+    endif
+
+    ; RemoveItem (and the unequip it triggers) fires OnItemRemoved on Nicole's script;
+    ; AddItem fires OnItemAdded. This guard stops the recovery handler from re-entering
+    ; while the belt is restored.
+    StorageUtil.SetIntValue(nicole, "GooBelt_NicoleBeltRecovery", 1)
+
+    if !nicole.IsEquipped(GooBeltInventory)
+        if GooBeltRendered
+            Int renderedCount = nicole.GetItemCount(GooBeltRendered)
+            if renderedCount > 0
+                nicole.RemoveItem(GooBeltRendered, renderedCount, true)
+            endif
+        endif
+
+        if nicole.GetItemCount(GooBeltInventory) < 1
+            nicole.AddItem(GooBeltInventory, 1, true)
+        endif
+        nicole.EquipItem(GooBeltInventory, true, true)
+    endif
+
+    if GooBeltRendered && !nicole.IsEquipped(GooBeltRendered)
+        if nicole.GetItemCount(GooBeltRendered) < 1
+            nicole.AddItem(GooBeltRendered, 1, true)
+        endif
+        nicole.EquipItem(GooBeltRendered, true, true)
+    endif
+
+    StorageUtil.SetIntValue(nicole, "GooBelt_NicoleBeltRecovery", 0)
     Debug.Trace("GooBelt: equipped the Goo Resistant Chastity Belt on Nicole")
 EndFunction
 

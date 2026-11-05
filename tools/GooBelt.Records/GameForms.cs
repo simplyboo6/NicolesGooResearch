@@ -32,10 +32,73 @@ internal static class GameForms
     public static readonly FormKey Wylandriah = Key(Skyrim, 0x00019DEF);
     public static readonly FormKey WylandriahRef = Key(Skyrim, 0x00019DF0);
     public static readonly FormKey NicoleTemplate = Key(Skyrim, 0x000D4FF9);
-    public static readonly FormKey NicoleClass = Key(Skyrim, 0x0001317A);
+    public static readonly FormKey NicoleClassSource = Key(Skyrim, 0x0001317A);
+    public static readonly FormKey NicoleCombatStyleSource = Key(Skyrim, 0x0003BE1C);
+    public static readonly FormKey NicoleSandboxPackage = Key(Skyrim, 0x0009361E);
     public static readonly FormKey NicoleRace = Key(Skyrim, 0x00013748);
     public static readonly FormKey NicoleVoice = Key(Skyrim, 0x00013ADD);
     public static readonly FormKey MageRobesOutfit = Key(Skyrim, 0x000E9AC4);
+
+    public static readonly FormKey[] NicoleSpells =
+    [
+        Key(Skyrim, 0x0005AD5C), // Oakflesh
+        Key(Skyrim, 0x0005AD5D), // Stoneflesh
+        Key(Skyrim, 0x00051B16), // Ironflesh
+        Key(Skyrim, 0x0005AD5E), // Ebonyflesh
+        Key(Skyrim, 0x0005AD5F), // Paralyze
+        Key(Skyrim, 0x000640B6), // Conjure Familiar
+        Key(Skyrim, 0x000204C3), // Conjure Flame Atronach
+        Key(Skyrim, 0x000204C4), // Conjure Frost Atronach
+        Key(Skyrim, 0x000204C5), // Conjure Storm Atronach
+        Key(Skyrim, 0x0010DDEC), // Conjure Dremora Lord
+        Key(Skyrim, 0x0007E8E1), // Raise Zombie
+        Key(Skyrim, 0x00065BD7), // Reanimate Corpse
+        Key(Skyrim, 0x00096D94), // Revenant
+        Key(Skyrim, 0x00096D95), // Dread Zombie
+        Key(Skyrim, 0x00012FCC), // Healing
+        Key(Skyrim, 0x0002F3B8), // Fast Healing
+        Key(Skyrim, 0x000B62EF), // Close Wounds
+        Key(Skyrim, 0x000B62EE), // Grand Healing
+        Key(Skyrim, 0x00013018), // Lesser Ward
+        Key(Skyrim, 0x000211F1), // Steadfast Ward
+        Key(Skyrim, 0x000211F0), // Greater Ward
+        Key(Skyrim, 0x0005DD5D), // Turn Undead
+        Key(Skyrim, 0x0005DD5E), // Turn Greater Undead
+        Key(Skyrim, 0x0005DD60), // Repel Undead
+    ];
+
+    public static readonly FormKey[] NicolePerks =
+    [
+        Key(Skyrim, 0x000F2CA6), // Alteration Novice
+        Key(Skyrim, 0x000C44B7), // Alteration Apprentice
+        Key(Skyrim, 0x000C44B8), // Alteration Adept
+        Key(Skyrim, 0x000C44B9), // Alteration Expert
+        Key(Skyrim, 0x000153CD), // Alteration Dual Casting
+        Key(Skyrim, 0x000D7999), // Mage Armor 30
+        Key(Skyrim, 0x000D799A), // Mage Armor 50
+        Key(Skyrim, 0x00053128), // Magic Resistance 30
+        Key(Skyrim, 0x00053129), // Magic Resistance 50
+        Key(Skyrim, 0x000581FC), // Stability
+        Key(Skyrim, 0x000F2CA7), // Conjuration Novice
+        Key(Skyrim, 0x000C44BB), // Conjuration Apprentice
+        Key(Skyrim, 0x000C44BC), // Conjuration Adept
+        Key(Skyrim, 0x000C44BD), // Conjuration Expert
+        Key(Skyrim, 0x000153CE), // Conjuration Dual Casting
+        Key(Skyrim, 0x000CB419), // Atromancy
+        Key(Skyrim, 0x000CB41A), // Elemental Potency
+        Key(Skyrim, 0x000581DD), // Necromancy
+        Key(Skyrim, 0x000581DE), // Dark Souls
+        Key(Skyrim, 0x000F2CAA), // Restoration Novice
+        Key(Skyrim, 0x000C44C7), // Restoration Apprentice
+        Key(Skyrim, 0x000C44C8), // Restoration Adept
+        Key(Skyrim, 0x000C44C9), // Restoration Expert
+        Key(Skyrim, 0x000153D1), // Restoration Dual Casting
+        Key(Skyrim, 0x000581F4), // Recovery 30
+        Key(Skyrim, 0x000581F5), // Recovery 50
+        Key(Skyrim, 0x000581F8), // Regeneration
+        Key(Skyrim, 0x000581F9), // Respite
+        Key(Skyrim, 0x00068BCC), // Ward Absorb
+    ];
     public static readonly FormKey ForgeFurniture = Key(Skyrim, 0x000CAE0B);
     public static readonly FormKey SmelterFurniture = Key(Skyrim, 0x0009C6CE);
     public static readonly FormKey EnchantingFurniture = Key(Skyrim, 0x000BAD0D);
@@ -80,8 +143,6 @@ internal static class GameForms
     // ArmorAddon model paths are relative to Data\Meshes; the source ARMA raw path is
     // Devious\Devices\beltPadded_1.nif (no Meshes\ prefix).
     public const string LatexBeltModel = @"Devious\Devices\beltPadded_1.nif";
-    public static readonly FormKey LatexTextureSetFormKey = Key(GooBelt, 0x00080C);
-    public static readonly FormKey LatexArmatureFormKey = Key(GooBelt, 0x00080D);
     // TextureSet paths are relative to Data\Textures: do NOT include a "textures\"
     // prefix, use backslashes, and match the on-disk case (Linux/Proton is case-sensitive).
     public const string LatexDiffusePath = @"goobelt\latex_2\belt_latex_d.dds";

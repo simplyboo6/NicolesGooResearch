@@ -33,22 +33,26 @@ Phase 2:
 - Generic guards comment when the player is visibly wearing Devious Devices.
 - The main "Goo Protection" quest is hidden until that comment is overheard.
 - Wylandriah in Riften points the player to Nicole's exterior shack near
-  Bleak Falls Barrow. The shack is spawned at runtime at a vanilla Bleak Falls
-  anchor; GooBelt does not override the Tamriel worldspace or exterior cell.
-- The spawned shack contains a smelter, forge, enchanting table, desk, and
-  Nicole's journal.
+  Yngol Barrow. The shack, furniture, journal, and Nicole are static references
+  in the wilderness cell override; they are not spawned at runtime.
+- The shack contains a smelter, forge, enchanting table, desk, and Nicole's
+  journal.
 - Reading the journal unlocks the belt recipe.
 - Equipping the belt enables Nicole and adds the unmarked "Find a way to remove
   the belt" objective.
+- Nicole uses a custom Alteration/Conjuration/Restoration class and combat
+  style, levels with the player, and sandboxes around the shack.
 - Nicole sells the actual Soul Key repeatedly for 1 Black Soul Gem + 500 gold.
+- Nicole's belt cannot be kept by pickpocketing; theft is reverted and she
+  re-equips it.
 - The Phase 1 Soul Key forge recipe is removed.
 
 Manual residue for this build:
 - The generated `seq/GooBelt.seq` is included in this package; it is produced by
   `tools/GooBelt.Records` and covers the init, guard monitor, quest controller, journal, and dialogue fragments
   quests.
-- Exterior navmesh and Nicole facegen are conditional: see
-  `docs/manual-ck-residue.md`.
+- Exterior navmesh, Nicole facegen, and Nicole AI/belt/pickpocket checks are
+  conditional: see `docs/manual-ck-residue.md`.
 - Voice uses Fuz Ro D-oh or bundled silent voice files.
 
 Full test plan: TESTPLAN.txt

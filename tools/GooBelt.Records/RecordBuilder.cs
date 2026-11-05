@@ -14,22 +14,33 @@ internal static class RecordBuilder
     // Difficulty 255 disables lockpicking; accessibility 100 lets the wearer use the Soul Key.
     private const int SoulLock = 0x7FE400;
 
-    private sealed record Variant(string Suffix, string Name, string Description);
+    private sealed record Variant(
+        string Suffix,
+        string Name,
+        string Description,
+        FormKey InventoryKey,
+        FormKey RenderedKey);
 
     private static readonly Variant[] Variants =
     [
         new(
             "GooResistant",
             "Goo Resistant Chastity Belt",
-            "A chastity belt with Goo worked into the metal, softening it and making it skin tight, stopping any goo from entering under the belt, blocking plugs and piercings."),
+            "A chastity belt with Goo worked into the metal, softening it and making it skin tight, stopping any goo from entering under the belt, blocking plugs and piercings.",
+            FormIds.GooResistantInventory,
+            FormIds.GooResistantRendered),
         new(
             "LesserWarding",
             "Belt of Lesser Warding",
-            "A chastity belt with Goo worked into the metal, softening it and making it skin tight. It has absorbed the power of a warding charm, blocking plugs and piercings."),
+            "A chastity belt with Goo worked into the metal, softening it and making it skin tight. It has absorbed the power of a warding charm, blocking plugs and piercings.",
+            FormIds.LesserWardingInventory,
+            FormIds.LesserWardingRendered),
         new(
             "GreaterWarding",
             "Belt of Warding (Greater)",
-            "A chastity belt with Goo worked into the metal, softening it and making it skin tight. It has absorbed the power of a greater warding charm, blocking plugs and piercings."),
+            "A chastity belt with Goo worked into the metal, softening it and making it skin tight. It has absorbed the power of a greater warding charm, blocking plugs and piercings.",
+            FormIds.GreaterWardingInventory,
+            FormIds.GreaterWardingRendered),
     ];
 
     public static SkyrimMod Build()
@@ -37,14 +48,17 @@ internal static class RecordBuilder
         var mod = new SkyrimMod(GameForms.GooBelt, SkyrimRelease.SkyrimSE);
 
         var removalToken = mod.Keywords.AddNew();
+        ((IMajorRecordInternal)removalToken).FormKey = FormIds.RemovalToken;
         removalToken.EditorID = "GooBelt_RemovalToken";
         removalToken.Color = Color.Black;
 
         var deviceKeyword = mod.Keywords.AddNew();
+        ((IMajorRecordInternal)deviceKeyword).FormKey = FormIds.DeviceKeyword;
         deviceKeyword.EditorID = "GooBelt_DeviceKeyword";
         deviceKeyword.Color = Color.Black;
 
         var soulKey = mod.Keys.AddNew();
+        ((IMajorRecordInternal)soulKey).FormKey = FormIds.SoulKey;
         soulKey.EditorID = "GooBelt_SoulKey";
         soulKey.Name = "Soul Key";
         soulKey.Model = new Model { File = GameForms.SoulKeyModel };
@@ -56,18 +70,20 @@ internal static class RecordBuilder
         foreach (var variant in Variants)
         {
             var inventory = mod.Armors.AddNew();
+            ((IMajorRecordInternal)inventory).FormKey = variant.InventoryKey;
             var rendered = mod.Armors.AddNew();
+            ((IMajorRecordInternal)rendered).FormKey = variant.RenderedKey;
 
             BuildInventory(variant, inventory, rendered, removalToken.FormKey, deviceKeyword.FormKey, soulKey.FormKey);
             BuildRendered(variant, inventory, rendered, removalToken.FormKey, deviceKeyword.FormKey, soulKey.FormKey);
             inventories[variant.Suffix] = inventory;
         }
 
-        BuildInitQuest(mod, removalToken.FormKey);
-        BuildBeltRecipe(mod, inventories["GooResistant"]);
+        BuildInitQuest(mod, FormIds.InitQuest, removalToken.FormKey);
+        BuildBeltRecipe(mod, FormIds.BeltRecipe, inventories["GooResistant"]);
 
-        // Keep the 0.1.14 armor FormIDs stable: allocate the new TS/ARMA after the
-        // existing records, then attach the rendered belts to the custom ARMA.
+        // The TS/ARMA keep their fixed FormIDs; attach the rendered belts to the
+        // custom ARMA after it is built.
         var latexTextureSet = BuildLatexTextureSet(mod);
         var latexArmature = BuildLatexArmature(mod, LoadSourceArmature(), latexTextureSet.FormKey);
         foreach (var rendered in mod.Armors.Where(armor => armor.EditorID?.EndsWith("_Rendered", StringComparison.Ordinal) == true))
@@ -94,7 +110,7 @@ internal static class RecordBuilder
     private static TextureSet BuildLatexTextureSet(SkyrimMod mod)
     {
         var textureSet = mod.TextureSets.AddNew();
-        ((IMajorRecordInternal)textureSet).FormKey = GameForms.LatexTextureSetFormKey;
+        ((IMajorRecordInternal)textureSet).FormKey = FormIds.LatexTextureSet;
         textureSet.EditorID = "GooBelt_LatexBlackTS";
         textureSet.Flags = (TextureSet.Flag)0;
         textureSet.Diffuse = new AssetLink<SkyrimTextureAssetType>(GameForms.LatexDiffusePath);
@@ -122,7 +138,7 @@ internal static class RecordBuilder
         // weight slider, etc.), then remap only the two alternate textures. Manual
         // field-by-field copies kept producing an ARMA that the game did not render.
         var armature = source.DeepCopy();
-        ((IMajorRecordInternal)armature).FormKey = GameForms.LatexArmatureFormKey;
+        ((IMajorRecordInternal)armature).FormKey = FormIds.LatexArmature;
         armature.EditorID = "GooBelt_LatexBlackAA";
 
         var sourceFemale = source.WorldModel?.Female
@@ -209,6 +225,7 @@ internal static class RecordBuilder
             GameForms.SexLabNoStrip,
             GameForms.ZadDeviousBelt,
             GameForms.ZadLockable,
+            GameForms.ZadQuestItem,
             GameForms.UdUnforgivingDevice,
             GameForms.ZadPlugAnal,
             GameForms.ZadPlugVaginal,
@@ -236,9 +253,10 @@ internal static class RecordBuilder
         rendered.VirtualMachineAdapter = CreateAdapter(script);
     }
 
-    private static void BuildInitQuest(SkyrimMod mod, FormKey removalToken)
+    private static void BuildInitQuest(SkyrimMod mod, FormKey key, FormKey removalToken)
     {
         var quest = mod.Quests.AddNew();
+        ((IMajorRecordInternal)quest).FormKey = key;
         quest.EditorID = "GooBelt_InitQuest";
         quest.QuestFormVersion = 0;
         quest.Name = "Goo Belt Init";
@@ -252,9 +270,10 @@ internal static class RecordBuilder
         quest.VirtualMachineAdapter.Scripts.Add(script);
     }
 
-    private static void BuildBeltRecipe(SkyrimMod mod, Armor createdBelt)
+    private static void BuildBeltRecipe(SkyrimMod mod, FormKey key, Armor createdBelt)
     {
         var recipe = mod.ConstructibleObjects.AddNew();
+        ((IMajorRecordInternal)recipe).FormKey = key;
         recipe.EditorID = "GooBelt_Recipe_Belt";
         recipe.WorkbenchKeyword = new FormLinkNullable<IKeywordGetter>(GameForms.CraftingSmithingForge);
         recipe.CreatedObject = new FormLinkNullable<IConstructibleGetter>(createdBelt.FormKey);

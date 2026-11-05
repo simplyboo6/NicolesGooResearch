@@ -32,6 +32,8 @@ internal static class EspVerifier
             }
         }
 
+        FormIdAudit.Verify(mod, Check);
+
         var masters = mod.ModHeader.MasterReferences.Select(reference => reference.Master).ToList();
         foreach (var expected in GameForms.Masters)
         {
@@ -199,7 +201,9 @@ internal static class EspVerifier
         check("main quest SoulKey link", mainScript is not null && ObjectProperty(mainScript, "SoulKey") == soulKey.FormKey);
         check("main quest ConcentratedGoo link", mainScript is not null && ObjectProperty(mainScript, "ConcentratedGoo") == GameForms.ConcentratedGoo);
         var gooResistantInventory = mod.Armors.SingleOrDefault(armor => armor.EditorID == "GooBelt_GooResistant_Inventory");
+        var gooResistantRendered = mod.Armors.SingleOrDefault(armor => armor.EditorID == "GooBelt_GooResistant_Rendered");
         check("main quest GooBeltInventory link", mainScript is not null && ObjectProperty(mainScript, "GooBeltInventory") == gooResistantInventory?.FormKey);
+        check("main quest GooBeltRendered link", mainScript is not null && ObjectProperty(mainScript, "GooBeltRendered") == gooResistantRendered?.FormKey);
         check("main quest recipe global link", mainScript is not null && ObjectProperty(mainScript, "BeltRecipeUnlocked") == recipeUnlocked?.FormKey);
         var lesserWarding = mod.Armors.SingleOrDefault(armor => armor.EditorID == "GooBelt_LesserWarding_Inventory");
         var greaterWarding = mod.Armors.SingleOrDefault(armor => armor.EditorID == "GooBelt_GreaterWarding_Inventory");
@@ -238,7 +242,36 @@ internal static class EspVerifier
         check("Nicole is essential", nicole?.Configuration.Flags.HasFlag(NpcConfiguration.Flag.Essential) == true);
         check("Nicole is female", nicole?.Configuration.Flags.HasFlag(NpcConfiguration.Flag.Female) == true);
         check("Nicole uses traits-only template", nicole?.Configuration.TemplateFlags == NpcConfiguration.TemplateFlag.Traits);
-        check("Nicole uses a mage class", nicole?.Class.FormKey == GameForms.NicoleClass);
+        check("Nicole uses POIMageYisra template", nicole?.Template.FormKey == GameForms.NicoleTemplate);
+        check("Nicole uses template flag", nicole?.Configuration.Flags.HasFlag(NpcConfiguration.Flag.UseTemplate) == true);
+        var nicoleClass = mod.Classes.SingleOrDefault(record => record.EditorID == "GooBelt_NicoleClass");
+        check("Nicole class exists", nicoleClass is not null);
+        check("Nicole links custom class", nicoleClass is not null && nicole?.Class.FormKey == nicoleClass.FormKey);
+        check("Nicole class alteration weight", SkillWeight(nicoleClass, Skill.Alteration, 3));
+        check("Nicole class conjuration weight", SkillWeight(nicoleClass, Skill.Conjuration, 3));
+        check("Nicole class restoration weight", SkillWeight(nicoleClass, Skill.Restoration, 3));
+        check("Nicole class destruction weight", SkillWeight(nicoleClass, Skill.Destruction, 0));
+
+        var nicoleCombatStyle = mod.CombatStyles.SingleOrDefault(record => record.EditorID == "GooBelt_NicoleCombatStyle");
+        check("Nicole combat style exists", nicoleCombatStyle is not null);
+        check("Nicole links custom combat style", nicoleCombatStyle is not null && nicole?.CombatStyle.FormKey == nicoleCombatStyle.FormKey);
+        check("Nicole combat style favours magic", nicoleCombatStyle is not null
+            && nicoleCombatStyle.EquipmentScoreMultMagic > nicoleCombatStyle.EquipmentScoreMultMelee
+            && nicoleCombatStyle.EquipmentScoreMultMagic > nicoleCombatStyle.EquipmentScoreMultRanged);
+
+        var nicoleLevel = nicole?.Configuration.Level;
+        check("Nicole uses PC level mult", nicoleLevel is PcLevelMult);
+        check("Nicole level multiplier", nicoleLevel is PcLevelMult levelMult && levelMult.LevelMult == 1.0f);
+        check("Nicole calc min level", nicole?.Configuration.CalcMinLevel == 10);
+        check("Nicole calc max level", nicole?.Configuration.CalcMaxLevel == 50);
+        check("Nicole health offset", nicole?.Configuration.HealthOffset == 50);
+        check("Nicole magicka offset", nicole?.Configuration.MagickaOffset == 500);
+        check("Nicole stamina offset", nicole?.Configuration.StaminaOffset == 0);
+        check("Nicole auto-calc stats", nicole?.Configuration.Flags.HasFlag(NpcConfiguration.Flag.AutoCalcStats) == true);
+        check("Nicole spells match", SameFormKeys(nicole?.ActorEffect?.Select(link => link.FormKey) ?? [], GameForms.NicoleSpells));
+        check("Nicole perks match", SameFormKeys(nicole?.Perks?.Select(perk => perk.Perk.FormKey) ?? [], GameForms.NicolePerks));
+        check("Nicole sandbox package", nicole?.Packages.Any(link => link.FormKey == GameForms.NicoleSandboxPackage) == true);
+
         check("Nicole has explicit race", nicole?.Race.FormKey == GameForms.NicoleRace);
         check("Nicole has explicit voice", nicole?.Voice.FormKey == GameForms.NicoleVoice);
         check("Nicole has vanilla mage robes", nicole?.DefaultOutfit.FormKey == GameForms.MageRobesOutfit);
@@ -258,6 +291,14 @@ internal static class EspVerifier
 
         check("static shack refs placed in cell", bleakCell is not null && bleakCell.Temporary.Count + bleakCell.Persistent.Count == 32);
         check("static Nicole ref is placed", bleakCell?.Temporary.Concat(bleakCell.Persistent).OfType<IPlacedNpcGetter>().Any(npc => npc.FormKey == main?.Aliases.SingleOrDefault(alias => alias.ID == 2)?.ForcedReference.FormKeyNullable) == true);
+        var nicoleRef = bleakCell?.Persistent.Concat(bleakCell.Temporary)
+            .OfType<IPlacedNpcGetter>()
+            .SingleOrDefault(reference => reference.EditorID == "GooBelt_NicoleRef");
+        var nicoleRefScript = nicoleRef?.VirtualMachineAdapter?.Scripts.SingleOrDefault(script => script.Name == "GooBelt_NicoleScript");
+        check("Nicole ref has script", nicoleRefScript is not null);
+        check("Nicole ref GooProtection property", nicoleRefScript is ScriptEntry nicoleEntry && ObjectProperty(nicoleEntry, "GooProtection") == main?.FormKey);
+        check("Nicole ref GooBeltInventory property", nicoleRefScript is ScriptEntry inventoryEntry && ObjectProperty(inventoryEntry, "GooBeltInventory") == gooResistantInventory?.FormKey);
+        check("Nicole ref GooBeltRendered property", nicoleRefScript is ScriptEntry renderedEntry && ObjectProperty(renderedEntry, "GooBeltRendered") == gooResistantRendered?.FormKey);
         check("static journal ref is placed", bleakCell?.Temporary.Concat(bleakCell.Persistent).OfType<IPlacedObjectGetter>().Any(obj => obj.FormKey == main?.Aliases.SingleOrDefault(alias => alias.ID == 3)?.ForcedReference.FormKeyNullable) == true);
         check("shack objective points at journal", main?.Aliases.SingleOrDefault(alias => alias.ID == 4)?.ForcedReference.FormKeyNullable == main?.Aliases.SingleOrDefault(alias => alias.ID == 3)?.ForcedReference.FormKeyNullable);
 
@@ -451,6 +492,16 @@ internal static class EspVerifier
     {
         var keys = actual.ToList();
         return keys.Count == expected.Length && keys.ToHashSet().SetEquals(expected);
+    }
+
+    private static bool SkillWeight(Class? record, Skill skill, byte expected) =>
+        record is not null && record.SkillWeights.TryGetValue(skill, out var weight) && weight == expected;
+
+    private static bool SameFormKeys(IEnumerable<FormKey> actual, IEnumerable<FormKey> expected)
+    {
+        var actualKeys = actual.ToList();
+        var expectedKeys = expected.ToList();
+        return actualKeys.Count == expectedKeys.Count && actualKeys.ToHashSet().SetEquals(expectedKeys);
     }
 
     private static void VerifyLatexAssets(SkyrimMod mod, TextureSet? textureSet, Action<string, bool> check)
@@ -659,6 +710,7 @@ internal static class EspVerifier
         GameForms.SexLabNoStrip,
         GameForms.ZadDeviousBelt,
         GameForms.ZadLockable,
+        GameForms.ZadQuestItem,
         GameForms.UdUnforgivingDevice,
         GameForms.ZadPlugAnal,
         GameForms.ZadPlugVaginal,

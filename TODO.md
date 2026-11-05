@@ -3,9 +3,10 @@
 Open work only. `docs/SPEC.md` is authoritative; `PLAN.md` and `AGENTS.md` hold current status,
 decisions, and verified implementation facts.
 
-Current state: core quest/dialogue, the early journal shortcut, the stage-65 goo result, and the
-belt visuals are implemented. `0.3.27` builds with verifier **PASS 442**. Remaining work is
-Nicole's NPC/voice pass, in-game acceptance, and Creation Kit/shack polish.
+Current state: core quest/dialogue, the early journal shortcut, the stage-65 goo result, the
+belt visuals, and Nicole's NPC code pass are implemented. `0.3.29` builds with verifier
+**PASS 558** and 13 PEX. Remaining work is Nicole's voice pass, in-game acceptance, and
+Creation Kit/shack polish.
 
 Tags:
 
@@ -16,13 +17,17 @@ Tags:
 
 ## Nicole NPC and voice
 
-- [ ] **[code][test]** Replace `CombatMageElemental` with a custom class/combat style and spell
+- [x] **[code]** Replace `CombatMageElemental` with a custom class/combat style and spell
       list focused on Alteration (armour/utility), Conjuration (summons/undead), and Restoration.
-- [ ] **[code][test]** Give Nicole PC-level scaling with sensible min/max levels, perks, stats,
+- [x] **[code]** Give Nicole PC-level scaling with sensible min/max levels, perks, stats,
       and AI packages; verify she does not default to Destruction.
-- [ ] **[code]** Update `EspVerifier` for Nicole's custom class/combat style, level scaling, spell
+- [x] **[code]** Update `EspVerifier` for Nicole's custom class/combat style, level scaling, spell
       list, perks, and AI packages.
-- [ ] **[code][test]** Have Nicole equip the belt after the forced goo test and keep it equipped.
+- [x] **[code]** Have Nicole equip the belt after the forced goo test and keep it equipped.
+- [x] **[code]** Block pickpocketing Nicole's belt; return and re-equip the inventory or rendered
+      belt if the player removes it.
+- [ ] **[code][test]** Once the CK shack has a bed and food, add sleep/eat AI packages and verify
+      Nicole's daily schedule.
 - [ ] **[voice][test]** Generate AI voice lines for all Nicole Phase 2 lines with one consistent
       voice; package FUZ/LIP files and verify subtitles/timing.
 
@@ -46,6 +51,15 @@ Tags:
       through stage 60 to 65; "Maybe later" leaves stage 50 and can be retried.
 - [ ] **[test]** The stage-65 result topic plays all three lines, advances to stage 70, equips
       Nicole's belt, and disappears after 70.
+- [ ] **[test]** Nicole uses the custom class/spells/perks: she levels with the player, summons or
+      raises undead, uses Alteration armour/utility and Restoration heals/wards/turn-undead, and
+      does not default to Destruction or melee.
+- [ ] **[test]** Nicole sandboxes around the shack, desk, journal, forge, smelter, and enchanting
+      table.
+- [ ] **[test]** At stage 70+, try to pickpocket the inventory belt and the rendered belt from
+      Nicole (including with Perfect Touch); both are returned and re-equipped, with no duplicate
+      belt left in the player's inventory.
+- [ ] **[test]** Save/reload after a pickpocket attempt; Nicole still wears the complete belt.
 - [ ] **[test]** Review `Papyrus.0.log` for GooBelt errors.
 
 ## Belt visuals

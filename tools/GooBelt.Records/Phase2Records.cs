@@ -16,22 +16,14 @@ internal static class Phase2Records
     private const string NicoleGooDoneScript = "TIF_GooBelt_NicoleGooDone";
     private const string NicoleLaterScript = "TIF_GooBelt_NicoleLater";
 
-    private static uint _nextFormId = 0x00080E;
-
-    private static FormKey NextKey() => new(GameForms.GooBelt, _nextFormId++);
-
-    private static T AssignKey<T>(T record) where T : IMajorRecordInternal
-    {
-        record.FormKey = NextKey();
-        return record;
-    }
-
     public static void Build(SkyrimMod mod, Armor gooResistant, Key soulKey)
     {
-        var visibleDd = AssignKey(new GlobalInt(mod) { EditorID = "GooBelt_VisibleDD", Data = 0 });
+        var visibleDd = new GlobalInt(mod) { EditorID = "GooBelt_VisibleDD", Data = 0 };
+        ((IMajorRecordInternal)visibleDd).FormKey = FormIds.VisibleDd;
         mod.Globals.Add(visibleDd);
 
-        var beltRecipeUnlocked = AssignKey(new GlobalInt(mod) { EditorID = "GooBelt_BeltRecipeUnlocked", Data = 0 });
+        var beltRecipeUnlocked = new GlobalInt(mod) { EditorID = "GooBelt_BeltRecipeUnlocked", Data = 0 };
+        ((IMajorRecordInternal)beltRecipeUnlocked).FormKey = FormIds.BeltRecipeUnlocked;
         mod.Globals.Add(beltRecipeUnlocked);
 
         var journal = BuildJournal(mod);
@@ -39,16 +31,19 @@ internal static class Phase2Records
         var guardian = new QuestRefs();
         var main = BuildMainQuest(mod, gooResistant, soulKey, beltRecipeUnlocked, guardian);
         var monitor = BuildGuardMonitor(mod, visibleDd, guardian);
-        BuildStaticShack(mod, journal, nicole, main);
+        var skyrim = LoadSkyrim();
+        BuildStaticShack(mod, skyrim, journal, nicole, main, gooResistant);
 
         var guardBranch = BuildGuardQuestionDialogue(mod, monitor, main, visibleDd);
         var wylandriahBranch = BuildWylandriahDialogue(mod, monitor, main);
-        CreateView(mod, monitor, "GooBelt_GuardMonitorView", guardBranch, wylandriahBranch);
+        CreateView(mod, monitor, FormIds.GuardMonitorView, "GooBelt_GuardMonitorView", guardBranch, wylandriahBranch);
 
         var keyBranch = BuildNicoleDialogue(mod, main, nicole);
         var (beltBranch, gooDoneBranch) = BuildNicoleReturnDialogue(mod, main, nicole);
         var loreBranches = BuildNicoleLoreDialogue(mod, main, nicole);
-        CreateView(mod, main, "GooBelt_GooProtectionView", [keyBranch, beltBranch, gooDoneBranch, .. loreBranches]);
+        CreateView(mod, main, FormIds.GooProtectionView, "GooBelt_GooProtectionView", [keyBranch, beltBranch, gooDoneBranch, .. loreBranches]);
+
+        BuildNicoleProfiles(mod, skyrim, nicole);
 
         foreach (var inventory in mod.Armors.Where(a => a.EditorID?.EndsWith("_Inventory", StringComparison.Ordinal) == true))
         {
@@ -73,6 +68,8 @@ internal static class Phase2Records
                 ComparisonValue = 1,
             });
         }
+
+        ((IMod)mod).NextFormID = FormIds.NextFree;
     }
 
     private sealed class QuestRefs
@@ -83,7 +80,8 @@ internal static class Phase2Records
 
     private static Book BuildJournal(SkyrimMod mod)
     {
-        var book = AssignKey(mod.Books.AddNew());
+        var book = mod.Books.AddNew();
+        ((IMajorRecordInternal)book).FormKey = FormIds.Journal;
         book.EditorID = "GooBelt_Journal";
         book.Name = "Nicole's Journal";
         book.BookText = JournalText;
@@ -98,7 +96,12 @@ internal static class Phase2Records
 
     private static Npc BuildNicole(SkyrimMod mod)
     {
-        var npc = AssignKey(mod.Npcs.AddNew());
+        var npc = new Npc(mod)
+        {
+            Packages = new ExtendedList<IFormLinkGetter<IPackageGetter>>(),
+        };
+        ((IMajorRecordInternal)npc).FormKey = FormIds.Nicole;
+        mod.Npcs.Add(npc);
         npc.EditorID = "GooBelt_Nicole";
         npc.Name = "Nicole";
         npc.ShortName = "Nicole";
@@ -107,11 +110,17 @@ internal static class Phase2Records
             Flags = NpcConfiguration.Flag.Female
                 | NpcConfiguration.Flag.Essential
                 | NpcConfiguration.Flag.Unique
-                | NpcConfiguration.Flag.UseTemplate,
+                | NpcConfiguration.Flag.UseTemplate
+                | NpcConfiguration.Flag.AutoCalcStats,
             TemplateFlags = NpcConfiguration.TemplateFlag.Traits,
+            Level = new PcLevelMult { LevelMult = 1.0f },
+            CalcMinLevel = 10,
+            CalcMaxLevel = 50,
+            HealthOffset = 50,
+            MagickaOffset = 500,
+            StaminaOffset = 0,
         };
         npc.Template = new FormLinkNullable<INpcGetter>(GameForms.NicoleTemplate);
-        npc.Class = new FormLink<IClassGetter>(GameForms.NicoleClass);
         npc.Race = new FormLink<IRaceGetter>(GameForms.NicoleRace);
         npc.Voice = new FormLinkNullable<IVoiceTypeGetter>(GameForms.NicoleVoice);
         npc.DefaultOutfit = new FormLinkNullable<IOutfitGetter>(GameForms.MageRobesOutfit);
@@ -128,7 +137,7 @@ internal static class Phase2Records
         return npc;
     }
 
-    private static void BuildStaticShack(SkyrimMod mod, Book journal, Npc nicole, Quest main)
+    private static SkyrimMod LoadSkyrim()
     {
         var sourcePath = Path.GetFullPath(GameForms.SkyrimSource);
         if (!File.Exists(sourcePath))
@@ -138,13 +147,78 @@ internal static class Phase2Records
                 "Set GOOBELT_SKYRIM_SOURCE to the game's Data/Skyrim.esm.");
         }
 
-        var skyrim = SkyrimMod.CreateFromBinary(sourcePath, SkyrimRelease.SkyrimSE);
+        return SkyrimMod.CreateFromBinary(sourcePath, SkyrimRelease.SkyrimSE);
+    }
+
+    private static void BuildNicoleProfiles(SkyrimMod mod, SkyrimMod skyrim, Npc nicole)
+    {
+        var sourceClass = skyrim.Classes.Single(record => record.FormKey == GameForms.NicoleClassSource);
+        var nicoleClass = sourceClass.DeepCopy();
+        ((IMajorRecordInternal)nicoleClass).FormKey = FormIds.NicoleClass;
+        nicoleClass.EditorID = "GooBelt_NicoleClass";
+        nicoleClass.Name = "Goo Researcher";
+        nicoleClass.SkillWeights.Clear();
+        foreach (var skill in Enum.GetValues<Skill>())
+        {
+            nicoleClass.SkillWeights[skill] = skill is Skill.Alteration or Skill.Conjuration or Skill.Restoration
+                ? (byte)3
+                : (byte)0;
+        }
+
+        nicoleClass.StatWeights.Clear();
+        foreach (var stat in Enum.GetValues<BasicStat>())
+        {
+            nicoleClass.StatWeights[stat] = stat switch
+            {
+                BasicStat.Health => (byte)2,
+                BasicStat.Magicka => (byte)4,
+                _ => (byte)0,
+            };
+        }
+
+        nicoleClass.BleedoutDefault = 0.1f;
+        nicoleClass.VoicePoints = 0;
+        nicoleClass.MaxTrainingLevel = 0;
+        nicoleClass.Teaches = null;
+        mod.Classes.Add(nicoleClass);
+
+        var sourceCombatStyle = skyrim.CombatStyles.Single(record => record.FormKey == GameForms.NicoleCombatStyleSource);
+        var nicoleCombatStyle = sourceCombatStyle.DeepCopy();
+        ((IMajorRecordInternal)nicoleCombatStyle).FormKey = FormIds.NicoleCombatStyle;
+        nicoleCombatStyle.EditorID = "GooBelt_NicoleCombatStyle";
+        mod.CombatStyles.Add(nicoleCombatStyle);
+
+        nicole.Class = new FormLink<IClassGetter>(nicoleClass.FormKey);
+        nicole.CombatStyle = new FormLinkNullable<ICombatStyleGetter>(nicoleCombatStyle.FormKey);
+
+        nicole.ActorEffect ??= new ExtendedList<IFormLinkGetter<ISpellRecordGetter>>();
+        nicole.Perks ??= new ExtendedList<PerkPlacement>();
+
+        foreach (var spell in GameForms.NicoleSpells)
+        {
+            nicole.ActorEffect.Add(new FormLink<ISpellRecordGetter>(spell));
+        }
+
+        foreach (var perk in GameForms.NicolePerks)
+        {
+            nicole.Perks.Add(new PerkPlacement
+            {
+                Perk = new FormLink<IPerkGetter>(perk),
+                Rank = 1,
+            });
+        }
+
+        nicole.Packages.Add(new FormLink<IPackageGetter>(GameForms.NicoleSandboxPackage));
+    }
+
+    private static void BuildStaticShack(SkyrimMod mod, SkyrimMod skyrim, Book journal, Npc nicole, Quest main, Armor gooResistant)
+    {
         var cellKey = GameForms.ShackCell;
         var cell = skyrim.ToImmutableLinkCache()
             .ResolveContext<ICell, ICellGetter>(cellKey)
             .GetOrAddAsOverride(mod);
 
-        PlacedObject PlaceObject(FormKey baseKey, string editorId, float x, float y, float z, float angleZ = 0, bool persistent = false)
+        PlacedObject PlaceObject(FormKey baseKey, string editorId, FormKey formKey, float x, float y, float z, float angleZ = 0, bool persistent = false)
         {
             var placed = new PlacedObject(mod)
             {
@@ -156,7 +230,7 @@ internal static class Phase2Records
                     Rotation = new P3Float(0, 0, angleZ),
                 },
             };
-            ((IMajorRecordInternal)placed).FormKey = NextKey();
+            ((IMajorRecordInternal)placed).FormKey = formKey;
             (persistent ? cell.Persistent : cell.Temporary).Add(placed);
             return placed;
         }
@@ -203,16 +277,16 @@ internal static class Phase2Records
                         sourcePlacement.Rotation.Z),
                 },
             };
-            ((IMajorRecordInternal)placed).FormKey = NextKey();
+            ((IMajorRecordInternal)placed).FormKey = FormIds.ShackPart(shellIndex);
             cell.Temporary.Add(placed);
             shellIndex++;
         }
 
-        var forge = PlaceObject(GameForms.ForgeFurniture, "GooBelt_Forge", 153750, 43100, -13900, 90);
-        var smelter = PlaceObject(GameForms.SmelterFurniture, "GooBelt_Smelter", 153450, 43100, -13900, 90);
-        var enchanter = PlaceObject(GameForms.EnchantingFurniture, "GooBelt_EnchantingTable", 153750, 42800, -13900, 180);
-        var desk = PlaceObject(GameForms.DeskStatic, "GooBelt_Desk", 153500, 42800, -13900, 180);
-        var journalRef = PlaceObject(journal.FormKey, "GooBelt_JournalRef", 153500, 42800, -13825, 180, persistent: true);
+        var forge = PlaceObject(GameForms.ForgeFurniture, "GooBelt_Forge", FormIds.Forge, 153750, 43100, -13900, 90);
+        var smelter = PlaceObject(GameForms.SmelterFurniture, "GooBelt_Smelter", FormIds.Smelter, 153450, 43100, -13900, 90);
+        var enchanter = PlaceObject(GameForms.EnchantingFurniture, "GooBelt_EnchantingTable", FormIds.EnchantingTable, 153750, 42800, -13900, 180);
+        var desk = PlaceObject(GameForms.DeskStatic, "GooBelt_Desk", FormIds.Desk, 153500, 42800, -13900, 180);
+        var journalRef = PlaceObject(journal.FormKey, "GooBelt_JournalRef", FormIds.JournalRef, 153500, 42800, -13825, 180, persistent: true);
         // OnRead is an ObjectReference event; put the script on the placed book
         // reference rather than the Book base to avoid a base-type bind failure.
         journalRef.VirtualMachineAdapter = AdapterFor("GooBelt_JournalScript");
@@ -230,7 +304,13 @@ internal static class Phase2Records
             },
             MajorRecordFlagsRaw = 0x800, // InitiallyDisabled; enabled at stage 40.
         };
-        ((IMajorRecordInternal)nicoleRef).FormKey = NextKey();
+        ((IMajorRecordInternal)nicoleRef).FormKey = FormIds.NicoleRef;
+        nicoleRef.VirtualMachineAdapter = AdapterFor("GooBelt_NicoleScript");
+        var nicoleRefScript = nicoleRef.VirtualMachineAdapter.Scripts.Single(script => script.Name == "GooBelt_NicoleScript");
+        var gooResistantRendered = mod.Armors.Single(armor => armor.EditorID == "GooBelt_GooResistant_Rendered");
+        nicoleRefScript.Properties.Add(ObjectProperty("GooProtection", main.FormKey));
+        nicoleRefScript.Properties.Add(ObjectProperty("GooBeltInventory", gooResistant.FormKey));
+        nicoleRefScript.Properties.Add(ObjectProperty("GooBeltRendered", gooResistantRendered.FormKey));
         cell.Persistent.Add(nicoleRef);
 
         var nicoleAlias = main.Aliases.Single(alias => alias.ID == 2);
@@ -255,7 +335,8 @@ internal static class Phase2Records
 
     private static Quest BuildGuardMonitor(SkyrimMod mod, GlobalInt visibleDd, QuestRefs refs)
     {
-        var quest = AssignKey(mod.Quests.AddNew());
+        var quest = mod.Quests.AddNew();
+        ((IMajorRecordInternal)quest).FormKey = FormIds.GuardMonitor;
         quest.EditorID = "GooBelt_GuardMonitor";
         quest.QuestFormVersion = 0;
         quest.Flags = Quest.Flag.StartGameEnabled | Quest.Flag.RunOnce;
@@ -279,7 +360,8 @@ internal static class Phase2Records
         GlobalInt beltRecipeUnlocked,
         QuestRefs guardian)
     {
-        var quest = AssignKey(mod.Quests.AddNew());
+        var quest = mod.Quests.AddNew();
+        ((IMajorRecordInternal)quest).FormKey = FormIds.GooProtectionQuest;
         quest.EditorID = "GooProtection";
         quest.QuestFormVersion = 0;
         quest.Name = "Goo Protection";
@@ -295,6 +377,8 @@ internal static class Phase2Records
         script.Properties.Add(ObjectProperty("Gold", GameForms.Gold));
         script.Properties.Add(ObjectProperty("ConcentratedGoo", GameForms.ConcentratedGoo));
         script.Properties.Add(ObjectProperty("GooBeltInventory", gooResistant.FormKey));
+        var gooResistantRendered = mod.Armors.Single(armor => armor.EditorID == "GooBelt_GooResistant_Rendered");
+        script.Properties.Add(ObjectProperty("GooBeltRendered", gooResistantRendered.FormKey));
         var lesserWarding = mod.Armors.Single(armor => armor.EditorID == "GooBelt_LesserWarding_Inventory");
         var greaterWarding = mod.Armors.Single(armor => armor.EditorID == "GooBelt_GreaterWarding_Inventory");
         script.Properties.Add(ObjectProperty("GooBeltLesserWarding", lesserWarding.FormKey));
@@ -395,13 +479,15 @@ internal static class Phase2Records
 
     private static DialogBranch BuildGuardQuestionDialogue(SkyrimMod mod, Quest monitor, Quest main, GlobalInt visibleDd)
     {
-        var branch = AssignKey(mod.DialogBranches.AddNew());
+        var branch = mod.DialogBranches.AddNew();
+        ((IMajorRecordInternal)branch).FormKey = FormIds.GuardQuestionBranch;
         branch.EditorID = "GooBelt_GuardQuestionBranch";
         branch.Quest = new FormLink<IQuestGetter>(monitor.FormKey);
         branch.Category = DialogBranch.CategoryType.Player;
         branch.Flags = DialogBranch.Flag.TopLevel;
 
-        var topic = AssignKey(mod.DialogTopics.AddNew());
+        var topic = mod.DialogTopics.AddNew();
+        ((IMajorRecordInternal)topic).FormKey = FormIds.GuardQuestionTopic;
         topic.EditorID = "GooBelt_GuardQuestionTopic";
         topic.Version2 = 3;
         topic.Name = "I hate the traps in these damned ruins.";
@@ -412,7 +498,7 @@ internal static class Phase2Records
         topic.Branch = new FormLinkNullable<IDialogBranchGetter>(branch.FormKey);
         branch.StartingTopic = new FormLinkNullable<IDialogTopicGetter>(topic.FormKey);
 
-        var info = NewInfo(mod, topic);
+        var info = NewInfo(mod, topic, FormIds.GuardQuestionInfo, "GooBelt_GuardQuestionInfo");
         info.Conditions.Add(FactionCondition(GameForms.GuardDialogueFaction));
         info.Conditions.Add(GlobalCondition(visibleDd.FormKey, CompareOperator.EqualTo, 1));
         info.Conditions.Add(StageCondition(main.FormKey, CompareOperator.LessThan, 10));
@@ -428,7 +514,8 @@ internal static class Phase2Records
 
     private static DialogBranch BuildWylandriahDialogue(SkyrimMod mod, Quest monitor, Quest main)
     {
-        var topic = AssignKey(mod.DialogTopics.AddNew());
+        var topic = mod.DialogTopics.AddNew();
+        ((IMajorRecordInternal)topic).FormKey = FormIds.WylandriahTopic;
         topic.EditorID = "GooBelt_WylandriahTopic";
         topic.Version2 = 3;
         topic.Name = "Do you know anything about the traps in the ruins?";
@@ -436,10 +523,10 @@ internal static class Phase2Records
         topic.Category = DialogTopic.CategoryEnum.Topic;
         topic.Subtype = DialogTopic.SubtypeEnum.Custom;
         topic.SubtypeName = "CUST";
-        var branch = AddBranch(mod, monitor, topic, "GooBelt_WylandriahBranch");
+        var branch = AddBranch(mod, monitor, topic, FormIds.WylandriahBranch, "GooBelt_WylandriahBranch");
         topic.Branch = new FormLinkNullable<IDialogBranchGetter>(branch.FormKey);
 
-        var info = NewInfo(mod, topic);
+        var info = NewInfo(mod, topic, FormIds.WylandriahInfo, "GooBelt_WylandriahInfo");
         info.Conditions.Add(StageCondition(main.FormKey, CompareOperator.LessThan, 20));
         info.Conditions.Add(SubjectIsCondition(GameForms.Wylandriah));
         info.Flags = new DialogResponseFlags { Flags = 0 };
@@ -457,7 +544,8 @@ internal static class Phase2Records
 
     private static DialogBranch BuildNicoleDialogue(SkyrimMod mod, Quest main, Npc nicole)
     {
-        var topic = AssignKey(mod.DialogTopics.AddNew());
+        var topic = mod.DialogTopics.AddNew();
+        ((IMajorRecordInternal)topic).FormKey = FormIds.NicoleKeyTopic;
         topic.EditorID = "GooBelt_NicoleKeyTopic";
         topic.Version2 = 3;
         topic.Name = "I need a Soul Key.";
@@ -465,10 +553,10 @@ internal static class Phase2Records
         topic.Category = DialogTopic.CategoryEnum.Topic;
         topic.Subtype = DialogTopic.SubtypeEnum.Custom;
         topic.SubtypeName = "CUST";
-        var branch = AddBranch(mod, main, topic, "GooBelt_NicoleBranch");
+        var branch = AddBranch(mod, main, topic, FormIds.NicoleBranch, "GooBelt_NicoleBranch");
         topic.Branch = new FormLinkNullable<IDialogBranchGetter>(branch.FormKey);
 
-        var info = NewInfo(mod, topic);
+        var info = NewInfo(mod, topic, FormIds.NicoleKeyInfo, "GooBelt_NicoleKeyInfo");
         info.Conditions.Add(StageCondition(main.FormKey, CompareOperator.GreaterThanOrEqualTo, 70));
         info.Conditions.Add(SubjectIsCondition(nicole.FormKey));
         info.Flags = new DialogResponseFlags { Flags = 0 };
@@ -481,7 +569,8 @@ internal static class Phase2Records
 
     private static (DialogBranch Belt, DialogBranch GooDone) BuildNicoleReturnDialogue(SkyrimMod mod, Quest main, Npc nicole)
     {
-        var topic = AssignKey(mod.DialogTopics.AddNew());
+        var topic = mod.DialogTopics.AddNew();
+        ((IMajorRecordInternal)topic).FormKey = FormIds.NicoleBeltTopic;
         topic.EditorID = "GooBelt_NicoleBeltTopic";
         topic.Version2 = 3;
         topic.Name = "I, err... put on the belt in your journal";
@@ -489,10 +578,10 @@ internal static class Phase2Records
         topic.Category = DialogTopic.CategoryEnum.Topic;
         topic.Subtype = DialogTopic.SubtypeEnum.Custom;
         topic.SubtypeName = "CUST";
-        var branch = AddBranch(mod, main, topic, "GooBelt_NicoleBeltBranch");
+        var branch = AddBranch(mod, main, topic, FormIds.NicoleBeltBranch, "GooBelt_NicoleBeltBranch");
         topic.Branch = new FormLinkNullable<IDialogBranchGetter>(branch.FormKey);
 
-        var info = NewInfo(mod, topic);
+        var info = NewInfo(mod, topic, FormIds.NicoleBeltInfo, "GooBelt_NicoleBeltInfo");
         info.Conditions.Add(StageCondition(main.FormKey, CompareOperator.EqualTo, 50));
         info.Conditions.Add(SubjectIsCondition(nicole.FormKey));
         info.Flags = new DialogResponseFlags { Flags = 0 };
@@ -505,7 +594,8 @@ internal static class Phase2Records
             "Eat this concentrated black goo and I'll help you get out.");
         topic.Responses.Add(info);
 
-        var eatGoo = AssignKey(mod.DialogTopics.AddNew());
+        var eatGoo = mod.DialogTopics.AddNew();
+        ((IMajorRecordInternal)eatGoo).FormKey = FormIds.NicoleEatGooTopic;
         eatGoo.EditorID = "GooBelt_NicoleEatGooTopic";
         eatGoo.Version2 = 3;
         eatGoo.Name = "Okay (eat goo)";
@@ -515,7 +605,7 @@ internal static class Phase2Records
         eatGoo.SubtypeName = "CUST";
         eatGoo.Branch = new FormLinkNullable<IDialogBranchGetter>(branch.FormKey);
 
-        var eatInfo = NewInfo(mod, eatGoo);
+        var eatInfo = NewInfo(mod, eatGoo, FormIds.NicoleEatGooInfo, "GooBelt_NicoleEatGooInfo");
         eatInfo.Conditions.Add(StageCondition(main.FormKey, CompareOperator.EqualTo, 50));
         eatInfo.Conditions.Add(SubjectIsCondition(nicole.FormKey));
         eatInfo.Flags = new DialogResponseFlags { Flags = DialogResponses.Flag.Goodbye };
@@ -523,7 +613,8 @@ internal static class Phase2Records
         AttachFragment(eatInfo, NicoleEatGooScript);
         eatGoo.Responses.Add(eatInfo);
 
-        var later = AssignKey(mod.DialogTopics.AddNew());
+        var later = mod.DialogTopics.AddNew();
+        ((IMajorRecordInternal)later).FormKey = FormIds.NicoleLaterTopic;
         later.EditorID = "GooBelt_NicoleLaterTopic";
         later.Version2 = 3;
         later.Name = "Maybe later";
@@ -533,7 +624,7 @@ internal static class Phase2Records
         later.SubtypeName = "CUST";
         later.Branch = new FormLinkNullable<IDialogBranchGetter>(branch.FormKey);
 
-        var laterInfo = NewInfo(mod, later);
+        var laterInfo = NewInfo(mod, later, FormIds.NicoleLaterInfo, "GooBelt_NicoleLaterInfo");
         laterInfo.Conditions.Add(StageCondition(main.FormKey, CompareOperator.EqualTo, 50));
         laterInfo.Conditions.Add(SubjectIsCondition(nicole.FormKey));
         laterInfo.Flags = new DialogResponseFlags { Flags = DialogResponses.Flag.Goodbye };
@@ -541,7 +632,8 @@ internal static class Phase2Records
         AttachFragment(laterInfo, NicoleLaterScript);
         later.Responses.Add(laterInfo);
 
-        var gooDone = AssignKey(mod.DialogTopics.AddNew());
+        var gooDone = mod.DialogTopics.AddNew();
+        ((IMajorRecordInternal)gooDone).FormKey = FormIds.NicoleGooDoneTopic;
         gooDone.EditorID = "GooBelt_NicoleGooDoneTopic";
         gooDone.Version2 = 3;
         gooDone.Name = "The test worked, can I have the key please?";
@@ -549,10 +641,10 @@ internal static class Phase2Records
         gooDone.Category = DialogTopic.CategoryEnum.Topic;
         gooDone.Subtype = DialogTopic.SubtypeEnum.Custom;
         gooDone.SubtypeName = "CUST";
-        var gooDoneBranch = AddBranch(mod, main, gooDone, "GooBelt_NicoleGooDoneBranch");
+        var gooDoneBranch = AddBranch(mod, main, gooDone, FormIds.NicoleGooDoneBranch, "GooBelt_NicoleGooDoneBranch");
         gooDone.Branch = new FormLinkNullable<IDialogBranchGetter>(gooDoneBranch.FormKey);
 
-        var gooDoneInfo = NewInfo(mod, gooDone);
+        var gooDoneInfo = NewInfo(mod, gooDone, FormIds.NicoleGooDoneInfo, "GooBelt_NicoleGooDoneInfo");
         gooDoneInfo.Conditions.Add(StageCondition(main.FormKey, CompareOperator.EqualTo, 65));
         gooDoneInfo.Conditions.Add(SubjectIsCondition(nicole.FormKey));
         gooDoneInfo.Flags = new DialogResponseFlags { Flags = 0 };
@@ -576,11 +668,14 @@ internal static class Phase2Records
             main,
             nicole,
             "GooBelt_NicoleCheckInTopic",
+            "GooBelt_NicoleCheckInInfo",
+            FormIds.NicoleCheckInTopic,
+            FormIds.NicoleCheckInInfo,
             "How are you doing? It must be lonely out here",
             "I sometimes get to Windhelm, but most days are the same.",
             "At least researching alone means I won't lose anyone else, but yes, it's lonely here.",
             "Thank you, by the way. Your testing really made me feel safer. I'll be wearing the belt from now on.");
-        var checkInBranch = AddBranch(mod, main, checkIn, "GooBelt_NicoleCheckInBranch");
+        var checkInBranch = AddBranch(mod, main, checkIn, FormIds.NicoleCheckInBranch, "GooBelt_NicoleCheckInBranch");
         checkIn.Branch = new FormLinkNullable<IDialogBranchGetter>(checkInBranch.FormKey);
 
         var research = AddNicoleLoreTopic(
@@ -588,11 +683,14 @@ internal static class Phase2Records
             main,
             nicole,
             "GooBelt_NicoleResearchTopic",
+            "GooBelt_NicoleResearchInfo",
+            FormIds.NicoleResearchTopic,
+            FormIds.NicoleResearchInfo,
             "Where do you think the research could go from here?",
             "The goo-infused belt seems to react to plugs and piercings; it gets warmer and resonates slightly.",
             "I'm curious to explore that and maybe strengthen it. Perhaps it could repel other devices in future.",
             "Maybe using a soul gem conduit, or forcing enough exposure.");
-        var researchBranch = AddBranch(mod, main, research, "GooBelt_NicoleResearchBranch");
+        var researchBranch = AddBranch(mod, main, research, FormIds.NicoleResearchBranch, "GooBelt_NicoleResearchBranch");
         research.Branch = new FormLinkNullable<IDialogBranchGetter>(researchBranch.FormKey);
 
         var keyLore = AddNicoleLoreTopic(
@@ -600,11 +698,14 @@ internal static class Phase2Records
             main,
             nicole,
             "GooBelt_NicoleKeyLoreTopic",
+            "GooBelt_NicoleKeyLoreInfo",
+            FormIds.NicoleKeyLoreTopic,
+            FormIds.NicoleKeyLoreInfo,
             "Why does the key need a soul gem?",
             "The goo has some form of basic sentience. It remembers why it was created and can react.",
             "The soul trapped within the key negotiates and reassures the goo, allowing the lock to open.",
             "Heating it seemed to reset its memory and give it a new purpose.");
-        var keyLoreBranch = AddBranch(mod, main, keyLore, "GooBelt_NicoleKeyLoreBranch");
+        var keyLoreBranch = AddBranch(mod, main, keyLore, FormIds.NicoleKeyLoreBranch, "GooBelt_NicoleKeyLoreBranch");
         keyLore.Branch = new FormLinkNullable<IDialogBranchGetter>(keyLoreBranch.FormKey);
 
         return [checkInBranch, researchBranch, keyLoreBranch];
@@ -614,12 +715,16 @@ internal static class Phase2Records
         SkyrimMod mod,
         Quest main,
         Npc nicole,
-        string editorId,
+        string topicEditorId,
+        string infoEditorId,
+        FormKey topicKey,
+        FormKey infoKey,
         string name,
         params string[] responses)
     {
-        var topic = AssignKey(mod.DialogTopics.AddNew());
-        topic.EditorID = editorId;
+        var topic = mod.DialogTopics.AddNew();
+        ((IMajorRecordInternal)topic).FormKey = topicKey;
+        topic.EditorID = topicEditorId;
         topic.Version2 = 3;
         topic.Name = name;
         topic.Quest = new FormLinkNullable<IQuestGetter>(main.FormKey);
@@ -627,7 +732,7 @@ internal static class Phase2Records
         topic.Subtype = DialogTopic.SubtypeEnum.Custom;
         topic.SubtypeName = "CUST";
 
-        var info = NewInfo(mod, topic);
+        var info = NewInfo(mod, topic, infoKey, infoEditorId);
         info.Conditions.Add(StageCondition(main.FormKey, CompareOperator.GreaterThanOrEqualTo, 70));
         info.Conditions.Add(SubjectIsCondition(nicole.FormKey));
         info.Flags = new DialogResponseFlags { Flags = 0 };
@@ -636,9 +741,10 @@ internal static class Phase2Records
         return topic;
     }
 
-    private static DialogBranch AddBranch(SkyrimMod mod, Quest quest, DialogTopic topic, string editorId)
+    private static DialogBranch AddBranch(SkyrimMod mod, Quest quest, DialogTopic topic, FormKey key, string editorId)
     {
-        var branch = AssignKey(mod.DialogBranches.AddNew());
+        var branch = mod.DialogBranches.AddNew();
+        ((IMajorRecordInternal)branch).FormKey = key;
         branch.EditorID = editorId;
         branch.Quest = new FormLink<IQuestGetter>(quest.FormKey);
         branch.StartingTopic = new FormLinkNullable<IDialogTopicGetter>(topic.FormKey);
@@ -647,9 +753,10 @@ internal static class Phase2Records
         return branch;
     }
 
-    private static void CreateView(SkyrimMod mod, Quest quest, string editorId, params DialogBranch[] branches)
+    private static void CreateView(SkyrimMod mod, Quest quest, FormKey key, string editorId, params DialogBranch[] branches)
     {
-        var view = AssignKey(mod.DialogViews.AddNew());
+        var view = mod.DialogViews.AddNew();
+        ((IMajorRecordInternal)view).FormKey = key;
         view.EditorID = editorId;
         view.Quest = new FormLink<IQuestGetter>(quest.FormKey);
         view.ENAM = new MemorySlice<byte>(new byte[] { 0, 0, 0, 0 });
@@ -672,9 +779,11 @@ internal static class Phase2Records
         }
     }
 
-    private static DialogResponses NewInfo(SkyrimMod mod, DialogTopic topic)
+    private static DialogResponses NewInfo(SkyrimMod mod, DialogTopic topic, FormKey key, string editorId)
     {
-        var info = AssignKey(new DialogResponses(mod) { Version2 = 6 });
+        var info = new DialogResponses(mod) { Version2 = 6 };
+        ((IMajorRecordInternal)info).FormKey = key;
+        info.EditorID = editorId;
         return info;
     }
 

@@ -113,7 +113,7 @@ was processed as follows:
   source `Model.Data` (12 bytes) and `WorldModel.Female.Model.AlternateTextures`
   (`beltPadded:1` index 1, `beltPadded:2` index 0). No `000D62` override; DD's belt keeps
   DD's texture. `GenderedItem<Model>` constructor order is **male, female**. FormIDs
-  000803-00080B are unchanged from 0.1.14 (TS/ARMA added after existing records), so the
+  000803-00080A are unchanged from 0.1.14 (TS/ARMA added after existing records), so the
   existing save should still resolve the belt forms.
 - Rebuild: `tools/build-package.sh 0.1.17` (last archive SHA-256 `60ad33fc...`); verifier
   `PASS: 231 checks`; ESP `2c2e3bf...`. Older 0.1.4-0.1.13 packages are historical.

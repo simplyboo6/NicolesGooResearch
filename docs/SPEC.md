@@ -326,8 +326,9 @@ Sources: [Bethesda Tutorial: Dialogue](https://ck.uesp.net/wiki/Bethesda_Tutoria
   researcher rather than a fixed low-level NPC.
 - Her class, combat style, perks, and spell list should focus mainly on **Alteration**,
   **Conjuration** and **Restoration**: Alteration armour/utility spells, Conjuration summons/undead, Restoration heals and damages undead. She should
-  not default to a Destruction mage. Higher-tier spells should replace lower-tier ones as she
-  levels.
+  not default to a Destruction mage. Her spell list is a static tiered list: she carries all
+  tiers, and the AI uses the highest suitable spell that her magicka, skill, and combat state
+  allow. There is no runtime spell removal or swapping in Phase 2.
 - Initially disabled; enabled three game days after the belt is equipped.
 - Lives/works at the shack, under or beside the roof.
 - The stage-50 conversation and its two goo-test choices are the only Nicole conversations
@@ -400,7 +401,8 @@ make the belt?" or "What happened at Yngol Barrow?"
 
 After the forced goo test, Nicole equips the Goo Resistant Chastity Belt and wears it
 permanently. Her outfit and rendered equipment must show the belt. This is narrative payoff for
-the test and must persist across save/reload.
+the test and must persist across save/reload. The player must not be able to take the belt by
+pickpocketing; any theft of the inventory or rendered belt is reverted and Nicole re-equips it.
 
 #### Key sale
 
@@ -579,8 +581,10 @@ Fixed Phase 2 records:
 | `000812` | `GooProtection` quest |
 | `000813` | `GooBelt_GuardMonitor` quest |
 
-Dialogue topics are addressed by EditorID rather than hard-coded FormID because adding/removing
-topics changes the generated allocation. Topic EditorIDs:
+All GooBelt FormIDs are fixed in `tools/GooBelt.Records/FormIds.cs`.
+`tools/GooBelt.Records/FormIdManifest.cs` is the checked-in authoritative snapshot, and
+`EspVerifier` fails if an ID moves, is missing, or is duplicated. EditorIDs remain the record
+identity, but FormIDs are no longer allocation-dependent. Topic EditorIDs:
 
 - `GooBelt_GuardQuestionTopic`
 - `GooBelt_WylandriahTopic`
@@ -675,7 +679,7 @@ Dialogue records must carry valid `SNAM` subtype names (`CUST`/`HIT_` as appropr
 - the journal has the eight dated entries and no old one-day text;
 - journal shortcut sets stage 30 from below stage 20 and does not reset later stages;
 - Nicole's essential flag, outfit, template, initially-disabled state, PC-level scaling, and
-  belt equip behavior;
+  belt equip behavior, including the pickpocket recovery guard;
 - Nicole's class/combat style/perks and spell list are primarily Alteration and Conjuration;
 - the "Okay (eat goo)" topic has an OnEnd fragment and the exact `UD_ConcentratedBlackGoo`
   (`1553DF`) property; the stage-65 result topic exists with the three success lines; "Maybe
@@ -849,8 +853,8 @@ Phase 1 records (fixed; do not renumber):
 
 | FormID | Record |
 | --- | --- |
-| `000800` | `GooBelt_DeviceKeyword` |
-| `000801` | `GooBelt_RemovalToken` |
+| `000800` | `GooBelt_RemovalToken` |
+| `000801` | `GooBelt_DeviceKeyword` |
 | `000802` | `GooBelt_SoulKey` |
 | `000803` | Goo Resistant belt inventory |
 | `000804` | Goo Resistant belt rendered |
@@ -863,6 +867,9 @@ Phase 1 records (fixed; do not renumber):
 | `00080B` | Soul Key forge recipe (removed in Phase 2) |
 | `00080C` | `GooBelt_LatexBlackTS` |
 | `00080D` | `GooBelt_LatexBlackAA` |
+
+Placed references `00082E`–`000833`, dialogue records `000834`–`000851`, and Nicole's class/combat
+style `000852`/`000853` are fixed in `FormIds.cs`; `FormIdManifest.cs` is authoritative.
 
 Phase 2 records start at `00080E` as listed in §4.12. Do not reuse or renumber existing records.
 New records should use stable EditorIDs and the `GooBelt_` prefix.
