@@ -69,13 +69,42 @@ internal static class GameForms
     public static readonly FormKey UdUnforgivingDevice = Key(UnforgivingDevices, 0x0011A352);
     public static readonly FormKey ConcentratedGoo = Key(UnforgivingDevices, 0x001553DF);
 
-    public static string SkyrimSource =>
-        Environment.GetEnvironmentVariable("GOOBELT_SKYRIM_SOURCE")
-        ?? Path.Combine("..", "Skyrim.esm");
+    // Prefer the shared build-input folder: tools/deps is where the pinned checkouts and
+    // a copied Skyrim.esm live, so one copy serves every build. ../Skyrim.esm keeps the
+    // older sibling-checkout layout working. The relative candidates resolve from the
+    // working directory, which is the repo root; tools/build-package.sh cds there before
+    // dotnet run, and BuildOptions.FromEnvironment is the only consumer.
+    public static string SkyrimSource
+    {
+        get
+        {
+            var configured = Environment.GetEnvironmentVariable("GOOBELT_SKYRIM_SOURCE");
+            if (!string.IsNullOrWhiteSpace(configured))
+            {
+                return configured;
+            }
+            var shared = Path.Combine("tools", "deps", "Skyrim.esm");
+            return File.Exists(shared) ? shared : Path.Combine("..", "Skyrim.esm");
+        }
+    }
 
-    public static string DeviousExpansionSource =>
-        Environment.GetEnvironmentVariable("GOOBELT_DD_SOURCE")
-        ?? Path.Combine("..", "DeviousDevicesNG", "Devious Devices - Expansion.esm");
+    // Same fallback order as SkyrimSource: the shared tools/deps copy first, then the
+    // sibling layout the pinned DeviousDevicesNG checkout used to sit in.
+    public static string DeviousExpansionSource
+    {
+        get
+        {
+            var configured = Environment.GetEnvironmentVariable("GOOBELT_DD_SOURCE");
+            if (!string.IsNullOrWhiteSpace(configured))
+            {
+                return configured;
+            }
+            var shared = Path.Combine("tools", "deps", "DeviousDevicesNG", "Devious Devices - Expansion.esm");
+            return File.Exists(shared)
+                ? shared
+                : Path.Combine("..", "DeviousDevicesNG", "Devious Devices - Expansion.esm");
+        }
+    }
     // Model.File is a raw MODL path relative to Data\Meshes; do not add "Meshes\".
     public const string BeltModel = @"goobelt\beltPadded_go_black.nif";
     public const string SoulKeyModel = @"Clutter\Key01.nif";

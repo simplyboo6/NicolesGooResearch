@@ -319,6 +319,10 @@ internal static class ContentVerifier
         context.Check("custom latex armature is female-only", armature.WorldModel?.Male?.File is null);
         context.Check("custom latex armature has no SkinTexture", armature.SkinTexture?.Female is null && armature.SkinTexture?.Male is null);
         context.Check("custom latex armature race", armature.Race.FormKey == GameForms.DefaultRace);
+        context.Check("custom latex armature additional races stay within known masters",
+            armature.AdditionalRaces.All(race => GameForms.Masters.Contains(race.FormKey.ModKey)));
+        context.Check("custom latex armature keeps the source additional races",
+            armature.AdditionalRaces.Count > 0);
         context.Check("custom latex armature slots", armature.BodyTemplate?.FirstPersonFlags == (BipedObjectFlag)0x480000);
         context.Check("custom latex armature copies source Model.Data",
             armature.WorldModel?.Female?.Data is { Length: 12 } data

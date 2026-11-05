@@ -33,8 +33,12 @@ internal sealed class SourceMods
         Skyrim = Load(
             options.SkyrimSource,
             "Skyrim.esm not found for code record sources: {0}. " +
-            "Set GOOBELT_SKYRIM_SOURCE to the game's Data/Skyrim.esm.");
-        var expansion = Load(options.DeviousExpansionSource, "DD Expansion source not found: {0}");
+            "Set GOOBELT_SKYRIM_SOURCE to the game's Data/Skyrim.esm, or copy it to " +
+            "tools/deps/Skyrim.esm; the build expects tools/bootstrap-deps.sh to have run.");
+        var expansion = Load(
+            options.DeviousExpansionSource,
+            "DD Expansion source not found: {0}. " +
+            "Run tools/bootstrap-deps.sh to fetch the pinned DeviousDevicesNG checkout.");
         DeviousExpansionArmature = expansion.ArmorAddons.Single(addon => addon.FormKey == GameForms.BeltLatexBlackArmature);
     }
 
