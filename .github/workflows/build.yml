@@ -15,6 +15,20 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v4
 
+      - name: Check Skyrim.esm source
+        env:
+          GOOBELT_SKYRIM_SOURCE: ${{ vars.GOOBELT_SKYRIM_SOURCE }}
+        run: |
+          if [[ -n "$GOOBELT_SKYRIM_SOURCE" ]]; then
+            if [[ ! -f "$GOOBELT_SKYRIM_SOURCE" ]]; then
+              echo "error: GOOBELT_SKYRIM_SOURCE is set to '$GOOBELT_SKYRIM_SOURCE', which does not exist on this runner" >&2
+              exit 1
+            fi
+          elif [[ ! -f tools/deps/Skyrim.esm ]]; then
+            echo "error: Skyrim.esm source is not configured. The GOOBELT_SKYRIM_SOURCE repository variable must point at the runner's Skyrim.esm (or place a copy at tools/deps/Skyrim.esm)." >&2
+            exit 1
+          fi
+
       - name: Set up .NET
         uses: actions/setup-dotnet@v4
         with:
@@ -29,12 +43,12 @@ jobs:
 
       - name: Fetch pinned external sources
         env:
-          DEPS_DIR: ${{ runner.temp }}/goobelt-deps
+          GOOBELT_SKYRIM_SOURCE: ${{ vars.GOOBELT_SKYRIM_SOURCE }}
         run: tools/bootstrap-deps.sh --pin
 
       - name: Build package
         env:
-          DEPS_DIR: ${{ runner.temp }}/goobelt-deps
+          GOOBELT_SKYRIM_SOURCE: ${{ vars.GOOBELT_SKYRIM_SOURCE }}
           VERSION: 0.0.0-ci.${{ github.run_number }}
         run: tools/build-package.sh "$VERSION"
 
