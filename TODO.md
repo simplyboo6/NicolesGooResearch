@@ -9,7 +9,7 @@ farmhouse code prerequisites and the CK farmhouse conversion are integrated. `0.
 with verifier **PASS ~560** and 13 PEX from the tracked `assets/ck/GooBelt.esp` source. The
 snowy `Farmhouse01Snow` exterior and `GooBeltNicoleHouseInterior` interior are in place, owned by
 Nicole through the code-owned `GooBelt_NicoleHouseFaction`. Remaining work is the CK/xEdit smoke
-test, in-game acceptance, Nicole's custom facegen and voice, and her programmatic faction
+test, in-game acceptance, Nicole's custom facegen, and her programmatic faction
 membership. Guides: `docs/ck-farmhouse-exterior.md` and `docs/ck-farmhouse-interior.md`.
 
 Tags:
@@ -17,7 +17,6 @@ Tags:
 - **[code]** Papyrus/Mutagen/verifier work.
 - **[CK]** Creation Kit or manual-source work.
 - **[test]** requires an in-game check.
-- **[voice]** AI-generated voice/FUZ/LIP work.
 
 ## Manual CK source and build merge
 
@@ -62,7 +61,7 @@ CK records use `>= 0x1000`; legacy scene refs `0x82E`-`0x833` keep their IDs.
 - [ ] **[test]** After the CK smoke test, verify the farmhouse, furniture, journal, Nicole, and
       navigation in game; confirm the stage-20 marker still points at the journal.
 
-## Nicole NPC and voice
+## Nicole NPC
 
 - [x] **[code]** Replace `CombatMageElemental` with a custom class/combat style and spell
       list focused on Alteration (armour/utility), Conjuration (summons/undead), and Restoration.
@@ -92,8 +91,6 @@ CK records use `>= 0x1000`; legacy scene refs `0x82E`-`0x833` keep their IDs.
       in the house bed). Verify she switches at dusk/night and returns outdoors in the morning.
       CK cannot set these packages because the generator clears and replaces Nicole's package
       list; only the station, bed, and station placement are CK-owned.
-- [ ] **[voice][test]** Generate AI voice lines for all Nicole Phase 2 lines with one consistent
-      voice; package FUZ/LIP files and verify subtitles/timing.
 
 ## In-game acceptance
 

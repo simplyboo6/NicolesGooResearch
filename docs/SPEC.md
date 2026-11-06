@@ -26,8 +26,7 @@ Phase 3 is future work. Phase 4 covers packaging and the player walkthrough.
 - **Phase 2 optional:** Devious Curses. The preferred path is a soft dependency: the plugin does
   not master Devious Curses, and runtime code guards use of it with
   `Game.GetModByName("Devious Curses.esp") != 255`.
-- **Voice:** Fuz Ro D-oh can cover unvoiced lines. All Nicole Phase 2 lines use AI-generated
-  voice files.
+- **Voice:** Fuz Ro D-oh can cover unvoiced lines.
 - **No other-mod edits:** do not edit the UnforgivingDevices, DeviousDevicesNG, or Devious
   Curses checkouts, or any other external mod. The only intended fallback that would
   touch another mod is a PR into Unforgiving Devices, and only with explicit user approval.
@@ -157,7 +156,6 @@ remain under it; the belt's worn keywords then block new ones.
 | Key recipe | Removed/disabled; the Phase 1 key recipe is unavailable |
 | Key purchase limit | Repeatable, no cap |
 | Devious Curses | Soft dependency preferred; hard dependency only if the soft route cannot work |
-| Voice | AI-generated voice lines for all Nicole Phase 2 lines |
 
 ### 4.2 Quest entry and guard prompt
 

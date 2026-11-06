@@ -14,7 +14,7 @@ pins and sparse patterns in `tools/deps.lock`; only `Skyrim.esm` stays external.
 13 PEX. The legacy full donor and
 `CkMerge` are retired. `0.3.32` added the code-owned `GooBelt_NicoleHouseFaction` stub and
 replaced the legacy-ref count with per-ref station checks. `0.3.33` added the faction's required
-`Can Be Owner` flag to both the code record and the source stub. `0.3.34` integrated the CK farmhouse conversion (exterior `Farmhouse01Snow`, `GooBeltNicoleHouseInterior`, linked doors, journal/Nicole moved inside); `0.3.39` reports **PASS 562** and 13 PEX after dropping the station/desk checks, adding the stage-50 player welcome into Nicole's household faction, removing the duplicate belt-equip return notification, switching Nicole to `FemaleSultry`, and rewording the stage-50 opening line. Remaining work is the CK/xEdit smoke test, in-game acceptance, Nicole's custom facegen and voice, and house polish.
+`Can Be Owner` flag to both the code record and the source stub. `0.3.34` integrated the CK farmhouse conversion (exterior `Farmhouse01Snow`, `GooBeltNicoleHouseInterior`, linked doors, journal/Nicole moved inside); `0.3.39` reports **PASS 562** and 13 PEX after dropping the station/desk checks, adding the stage-50 player welcome into Nicole's household faction, removing the duplicate belt-equip return notification, switching Nicole to `FemaleSultry`, and rewording the stage-50 opening line. Remaining work is the CK/xEdit smoke test, in-game acceptance, Nicole's custom facegen, and house polish.
 
 ## Build and dependencies
 
@@ -53,7 +53,7 @@ replaced the legacy-ref count with per-ref station checks. `0.3.33` added the fa
   latex, quest-tag removal gate, Soul Key, and in-game tests are complete.
 - [ ] **Phase 2 — "Goo Protection" quest:** core dialogue, stages, journal shortcut, goo test,
   key sale, belt visuals, Nicole's custom NPC code, and the farmhouse code prerequisites are
-  implemented. Open: the farmhouse CK conversion, Nicole's voice pass, and in-game acceptance.
+  implemented. Open: the farmhouse CK conversion and in-game acceptance.
   See `TODO.md`.
 - [ ] **Phase 3 — belt evolution:** warding counter, Lesser/Greater Soul Keys, Nicole's
   self-experiment, and Devious Curses integration.
@@ -118,7 +118,7 @@ replaced the legacy-ref count with per-ref station checks. `0.3.33` added the fa
   reapplies it on load for existing stage-50 saves); in-game trespass and container-ownership
   checks remain play-test items. The related `REL` record is still not authored. Nicole's sleep
   package depends on the same code-owned package list.
-- Nicole's custom facegen and voice remain.
+- Nicole's custom facegen remains.
 - Phase 3: Devious Curses warding-charm consumption detection has no confirmed outgoing event;
   candidates are item-count monitoring, forcing the MCM chance to 100%, or accepting the
   chance-based behaviour.

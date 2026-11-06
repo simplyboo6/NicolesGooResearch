@@ -67,8 +67,8 @@ Sources: [Creation Kit Template Data](https://skyrimck.uesp.net/wiki/Template_Da
 ### 4. Voice — not CK residue
 
 Custom dialogue is unvoiced. Fuz Ro D-oh - Silent Voice is an accepted soft dependency; it makes
-unvoiced dialogue readable and gives the responses a duration. Alternatively, bundle silent FUZ
-files generated outside CK. No Creation Kit voice step is required.
+unvoiced dialogue readable and gives the responses a duration. No Creation Kit voice step is
+required.
 
 Source: [Fuz Ro D-oh](https://www.nexusmods.com/skyrimspecialedition/mods/15109).
 
