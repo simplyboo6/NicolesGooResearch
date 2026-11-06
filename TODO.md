@@ -172,6 +172,9 @@ by hand. Step-by-step guides: `docs/ck-farmhouse-exterior.md` and
       `assets/ck/GooBelt.esp` (the manual source), never into `build/GooBelt.esp`. Only the three
       code-visible stubs and the required EditorIDs are code-aware; everything else is copied
       generically.
+- [ ] **[CK]** While placing `GooBelt_NicoleHouseMapMarker` (`docs/ck-map-marker.md`), fix the
+      floating rocks around the farmhouse exterior: drop each to the ground with `F`, adjust the
+      landscape or tuck it under a static, and confirm none float in-game.
 - [ ] **[test]** Exterior: house sits on the ground, threshold usable, stations reachable, no
       floating/clipping.
 - [ ] **[test]** Interior: door works both ways, journal readable on the table, lighting matches the
