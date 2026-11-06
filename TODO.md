@@ -34,6 +34,7 @@ CK records use `>= 0x1000`; legacy scene refs `0x82E`-`0x833` keep their IDs.
       warnings. Decide whether the old donor's `NAVI` record is needed.
 - [ ] **[test]** After the CK smoke test, verify the farmhouse, furniture, journal, Nicole, and
       navigation in game; confirm the stage-20 marker still points at the journal.
+- [ ] **[CK] Add fast travel marker according to guide.
 
 ## Nicole NPC
 
