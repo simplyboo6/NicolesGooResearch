@@ -80,11 +80,13 @@ internal static class GooBeltBuilder
         Items.BuildBeltRecipe(context.Mod, belts.GooResistantInventory);
         Items.BuildLatexAssets(context.Mod, context.Sources.DeviousExpansionArmature, belts);
         Items.BuildJournal(context.Mod);
+        Factions.BuildNicoleHouseFaction(context.Mod);
         var main = Quests.BuildMainQuest(context.Mod, belts, soulKey);
         var monitor = Quests.BuildGuardMonitor(context.Mod, globals, main);
 
         var manual = ManualSource.Load(context.Options.CkSource);
         ManualSource.Apply(context.Mod, manual);
+        Locations.BuildNicoleHouseLocation(context.Mod);
         var nicole = context.Mod.Npcs.Single(npc => npc.FormKey == FormIds.Nicole);
         Npcs.ApplyProfile(context.Mod, context.Sources.Skyrim, nicole);
         Dialogue.Build(context.Mod, monitor, main, nicole, globals.VisibleDd);

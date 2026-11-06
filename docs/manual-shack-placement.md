@@ -3,16 +3,19 @@
 This guide assumes you have never used Creation Kit (CK). It covers moving the shack, its
 furniture, Nicole, the journal, and the objective marker, plus rebuilding the exterior navmesh.
 
-> **Superseded for the farmhouse conversion.** The modular shack is being replaced by
-> `Farmhouse04Snow` with the Loreius Farm interior; use `docs/ck-farmhouse-exterior.md` and
+> **Superseded for the farmhouse conversion.** The modular shack has been replaced by
+> `Farmhouse01Snow` with the Loreius Farm interior; use `docs/ck-farmhouse-exterior.md` and
 > `docs/ck-farmhouse-interior.md` for that work. This document is retained for the shack-era steps
 > and background.
 
 Edit the partial manual source `assets/ck/GooBelt.esp` directly in CK and rebuild. The build
-merges that source into the generated ESP. The source contains the manual scene plus two stubs
-(`GooBelt_Nicole`, `GooBelt_Journal`); the source NPC supplies appearance/template data and the
-journal stub is replaced by the Mutagen journal. Everything else in the scene is copied
-generically. See `assets/ck/README.md`.
+merges that source into the generated ESP. The source contains the manual scene plus three
+code-visible stubs (`GooBelt_Nicole` 0x811, `GooBelt_Journal` 0x810,
+`GooBelt_NicoleHouseFaction` 0x854); the source NPC supplies appearance/template data and the
+journal and faction stubs are replaced by the Mutagen records. Insert or repair the code-owned
+stub, including `Can Be Owner`, with `--add-source-stubs`. Everything else in the scene is copied
+generically. See
+`assets/ck/README.md`.
 
 ## Before you start
 
@@ -129,7 +132,7 @@ Generation Dialog**, generate for the cell, then review and fix the result by ha
 
 - Edit `assets/ck/GooBelt.esp` directly in CK, save it in place, then rebuild.
 - The build copies every world/cell/placed ref/new record from the source, copies the source
-  NPC, and skips the source journal stub.
+  NPC, and skips the source journal and faction stubs.
 - Do not save into `build/GooBelt.esp`; it is generated and will be overwritten.
 - Do not delete/recreate `GooBelt_NicoleRef` or `GooBelt_JournalRef`; move them so their FormIDs
   stay stable. Keep both persistent.

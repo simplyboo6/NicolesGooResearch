@@ -7,13 +7,16 @@ Current status (2026-11-05): Phase 2 core quest/dialogue, the early journal shor
 stage-65 goo result, belt visuals, Nicole's NPC code pass, and the manual CK source/build-merge
 migration are implemented. Build dependencies (`PAPYRUS`, `UnforgivingDevices`,
 `DeviousDevicesNG`) are now fetched into `tools/deps` by `tools/bootstrap-deps.sh` from the
-pins and sparse patterns in `tools/deps.lock`; only `Skyrim.esm` stays external, and the fetch
-was exercised with `--pin`/`--check` but no package build or verifier run has been done since
-the change (this box has no `Skyrim.esm`). `0.3.31` builds from the tracked
-`assets/ck/GooBelt.esp` source with verifier **PASS 536** and 13 PEX. The legacy full donor and
-`CkMerge` are retired. The verifier has since gained two additional-race checks on the copied
-armature, so the next build is expected to report 538. Remaining work is the CK/xEdit smoke test, Nicole's custom
-facegen and voice, in-game acceptance, and Creation Kit/house polish.
+pins and sparse patterns in `tools/deps.lock`; only `Skyrim.esm` stays external. A clean
+`tools/bootstrap-deps.sh` fetch and a full `tools/build-package.sh` run were exercised on
+2026-11-05, with `GOOBELT_SKYRIM_SOURCE` pointing at the live game's `Data/Skyrim.esm`.
+`0.3.31` builds from the tracked `assets/ck/GooBelt.esp` source with verifier **PASS 536** and
+13 PEX. The legacy full donor and
+`CkMerge` are retired. `0.3.32` added the code-owned `GooBelt_NicoleHouseFaction` stub and
+replaced the legacy-ref count with per-ref station checks. `0.3.33` added the faction's required
+`Can Be Owner` flag to both the code record and the source stub. `0.3.34` integrated the CK farmhouse conversion (exterior `Farmhouse01Snow`, `GooBeltNicoleHouseInterior`, linked doors, journal/Nicole moved inside); `0.3.35` reports **PASS 554** and 13 PEX after dropping the station/desk checks. Remaining work is the CK/xEdit smoke
+test, in-game acceptance, Nicole's custom facegen and voice, programmatic faction membership, and
+house polish.
 
 ## Build and dependencies
 
@@ -35,9 +38,11 @@ facegen and voice, in-game acceptance, and Creation Kit/house polish.
 - Existing-plugin verification: `dotnet run --project tools/GooBelt.Records -- --verify [plugin]`.
 - Manual CK workflow: edit `assets/ck/GooBelt.esp` in CK and rebuild. Source validation:
   `dotnet run --project tools/GooBelt.Records -- --verify-source assets/ck/GooBelt.esp`.
+  Insert a missing code-owned stub with `--add-source-stubs`.
   Bootstrap from a full output: `--bootstrap-source <full-plugin> <source>`.
   The build copies the world/cell/ref/new records generically, copies the source NPC for
-  appearance/template ownership, skips the source journal stub, and injects code bindings.
+  appearance/template ownership, skips the source journal and faction stubs, and injects code
+  bindings.
 - Live MO2 instance: `/mnt/NVME2/skyrim_se_adult_new`. Use its SSEEdit installation
   (`/mnt/NVME2/skyrim_se_adult_new/SSEEdit 4.1.5f/`), not `/usr/bin/xedit`, and do not inspect
   `/mnt/Disky`.
@@ -49,8 +54,9 @@ facegen and voice, in-game acceptance, and Creation Kit/house polish.
 - [x] **Phase 1 — Goo Resistant Chastity Belt:** three belt variants, female-only custom black
   latex, quest-tag removal gate, Soul Key, and in-game tests are complete.
 - [ ] **Phase 2 — "Goo Protection" quest:** core dialogue, stages, journal shortcut, goo test,
-  key sale, belt visuals, and Nicole's custom NPC code are implemented. Open: Nicole's voice
-  pass, in-game acceptance, and shack decoration/navmesh. See `TODO.md`.
+  key sale, belt visuals, Nicole's custom NPC code, and the farmhouse code prerequisites are
+  implemented. Open: the farmhouse CK conversion, Nicole's voice pass, and in-game acceptance.
+  See `TODO.md`.
 - [ ] **Phase 3 — belt evolution:** warding counter, Lesser/Greater Soul Keys, Nicole's
   self-experiment, and Devious Curses integration.
 - [ ] **Phase 4 — packaging and walkthrough:** FOMOD, release workflow, and walkthrough.
@@ -69,22 +75,26 @@ facegen and voice, in-game acceptance, and Creation Kit/house polish.
 - Nicole's belt cannot be retained after pickpocketing: the placed-NPC script recovers the
   inventory or rendered belt and re-equips it.
 - Manual CK work lives in the CK-editable partial source `assets/ck/GooBelt.esp` with the same
-  ModKey as the output. It contains the manual world scene, future interior, and two scene stubs
-  (`GooBelt_Nicole` 0x811, `GooBelt_Journal` 0x810). The build copies world/cell/ref/new records
+  ModKey as the output. It contains the manual world scene, future interior, and three
+  code-visible stubs (`GooBelt_Nicole` 0x811, `GooBelt_Journal` 0x810,
+  `GooBelt_NicoleHouseFaction` 0x854). The build copies world/cell/ref/new records
   generically, copies the source NPC for appearance/template ownership, skips the source journal
-  stub, applies Nicole's gameplay fields, and injects code bindings. There is no per-item code or
-  coordinate list.
+  and faction stubs, applies Nicole's gameplay fields, and injects code bindings. There is no
+  per-item code or coordinate list.
 - The source is the only place manual placement, navmesh, decoration, house interior, and Nicole's
   appearance/template are authored. The full `assets/ck/GooBelt.ck-edited.esp` donor is retired.
 - Code IDs stay below `0x1000`; new manual records use `>= 0x1000`; legacy manual refs
-  `0x814`-`0x833` remain fixed for save stability. Required refs are resolved by EditorID.
+  `0x82E`-`0x833` remain fixed for save stability. Required refs are resolved by EditorID.
 - The exterior-only shack rule is replaced: a house interior and loading door are allowed, with
   the interior CK-authored in the manual source.
 - Exterior conversion is decided: the modular `GooBelt_ShackPart_*` shell is replaced by the
-  vanilla snowy farmhouse static `Farmhouse04Snow` in the same grid 37,10 cell, and the interior
-  is a cleaned-up copy of the Loreius Farm layout in a new `GooBelt_HouseInterior` cell. Cell and
-  furniture are owned by `GooBelt_NicoleHouseFaction` (Nicole a member) so the player can be
-  welcomed later through faction membership. `GooBelt_JournalRef` and `GooBelt_NicoleRef` move
+  vanilla snowy farmhouse static `Farmhouse01Snow` in the same grid 37,10 cell, and the interior
+  is a cleaned-up copy of the Loreius Farm layout in a new `GooBeltNicoleHouseInterior` cell. Cell and
+  furniture are owned by `GooBelt_NicoleHouseFaction` so the player can be welcomed later through
+  faction membership. The faction is code-owned at `0x000854` and mirrored by a source stub, with
+  `Can Be Owner` ticked so CK lists it in the Owner dropdown. CK re-points ownership only against
+  the existing stub; adding Nicole's rank-0 membership programmatically is a tracked TODO because
+  CK crashed on that edit. `GooBelt_JournalRef` and `GooBelt_NicoleRef` move
   inside with CK's FormID-preserving `Ctrl+M`, keeping `00000832`/`00000833`. Guides:
   `docs/ck-farmhouse-exterior.md`, `docs/ck-farmhouse-interior.md`; work items in `TODO.md`.
 - Nicole gets a custom facegen. The final NPC must not inherit Traits from a template; the source
@@ -92,26 +102,23 @@ facegen and voice, in-game acceptance, and Creation Kit/house polish.
 
 ## Active known-unknowns
 
-- In-game static shack placement, navmesh/NAVCUT, and Nicole's pathing around the shack.
+- In-game farmhouse placement, exterior/interior navmesh/portals, and Nicole's pathing.
 - Nicole's AI spell selection, sandbox behaviour, belt rendering, and pickpocket guard need
   play-testing.
 - CK/xEdit must still smoke-open `assets/ck/GooBelt.esp`, add/save an interior cell/light,
   rebuild, and confirm no missing refs, unwanted masters, renumbering, or header warnings.
-- CK must confirm it accepts a source plugin containing the target cell, two local stubs, and new
+- CK must confirm it accepts a source plugin containing the target cell, three local stubs, and new
   `>= 0x1000` records without adding unwanted masters or renumbering.
 - Spike required: confirm the source/EPS facegen path and folder behaviour with the final output
   named `GooBelt.esp`, and that Ctrl+F4 exports from a stub NPC with no script/quest data.
 - Facegen design: UESP documents Traits as race, gender, height, weight, voice, death item,
   sounds, animation, and Character Gen (head/hair/eyes/tint/morphs). Those semantics and the CK
   "Use Traits blocks Character Gen Morphs saves" issue still need a CK spike.
-- Interior conversion: door linking, interior navmesh, and Nicole's sandbox pathing across the
-  exterior/interior cells.
-- Farmhouse conversion gate: `ContentVerifier` still requires 32 legacy-range refs, which is
-  exactly today's 26 shell parts plus the four stations and the two required refs; the count must
-  be replaced with per-ref checks before the shell is deleted, or the build fails by construction.
-- Faction bridge: how code reaches `GooBelt_NicoleHouseFaction` (code-owned faction at `0x000854`
-  with a source stub, or `Game.GetFormFromFile` with the CK-assigned ID) is undecided until the
-  welcome mechanic is built. Nicole's sleep package depends on the same code-owned package list.
+- In-game validation of the converted interior: door portal, lighting, Nicole's sandbox pathing,
+  and follower traversal across the exterior/interior cells.
+- Welcome mechanic: Nicole's rank-0 `GooBelt_NicoleHouseFaction` membership must be added
+  programmatically (TODO); the related `REL` record is also not authored. Nicole's sleep package
+  depends on the same code-owned package list.
 - Nicole's custom facegen and voice remain.
 - Phase 3: Devious Curses warding-charm consumption detection has no confirmed outgoing event;
   candidates are item-count monitoring, forcing the MCM chance to 100%, or accepting the
@@ -129,11 +136,19 @@ facegen and voice, in-game acceptance, and Creation Kit/house polish.
   linked choices need at least one NPC response line to render in-game. `build/seq/GooBelt.seq`
   covers start-game-enabled quests and is regenerated automatically.
 - **Manual source implementation (2026-11-05):** `assets/ck/GooBelt.esp` is the tracked CK
-  source (same ModKey, Skyrim-only master, `NextFormID 0x1000`). `--bootstrap-source` creates it
-  from a full output; `--verify-source` validates it. The generator copies the world/cell/ref/new
-  records, copies the source NPC, skips the source journal, applies code gameplay, injects VMAD,
-  and binds aliases by EditorID. `0.3.31` builds with **PASS 536** and 13 PEX. The baseline
-  comparison showed only the corrected HEDR count changed.
+  source (same ModKey, Skyrim-only master; the current CK source reserves up to `0x20CE`). `--bootstrap-source` creates it
+  from a full output; `--verify-source` validates it; `--add-source-stubs` inserts or repairs the
+  code-owned stub, including `Can Be Owner`. The generator copies the world/cell/ref/new records, copies the source NPC,
+  skips the source journal and faction stubs, applies code gameplay, injects VMAD, and binds
+  aliases by EditorID. `0.3.31` built with **PASS 536** and 13 PEX; the baseline comparison showed
+  only the corrected HEDR count changed. The `0.3.34` source adds the CK farmhouse conversion, and
+  `ManualSource.Apply` now copies only the `GooBeltNicoleHouseInterior` interior cell.
+- **Farmhouse code prerequisites (2026-11-05):** the verifier no longer requires station refs;
+  journal and Nicole plus functional structural checks (cells, navmesh, doors, ownership) are kept,
+  while the forge, smelter, enchanting table, and desk are CK-owned scene content. The station
+  sweep no longer blocks shell deletion. `GooBelt_NicoleHouseFaction` is code-owned at `0x000854`
+  with a source stub carrying `Can Be Owner`; `--add-source-stubs` inserts or repairs the stub and
+  `ManualSource.Apply` skips it so the code record wins. `0.3.35` builds with the reduced **554** checks and 13 PEX after dropping the station/desk checks.
 - **Manual source/merge spike (headless PASS, 2026-11-05):** a partial `GooBelt.esp` with the
   target cell, `GooBelt_Nicole`/`GooBelt_Journal` stubs, a new interior cell, a new static, and a
   placed ref was written and read back, then merged into a code-only target. The source needed
@@ -169,11 +184,14 @@ facegen and voice, in-game acceptance, and Creation Kit/house polish.
   encodes difficulty 255 and accessibility 100.
 - **Records:** all GooBelt FormIDs are explicit in `Data/FormIds.cs` and checked against the
   `Data/FormIdManifest.cs` snapshot on every build. Phase 1 uses `000800`–`00080D`, Phase 2
-  `00080E`–`000851`, Nicole's class/combat style are `000852`/`000853`, and `NextFormID` is
-  `000854`. No `NextKey`/`AssignKey` allocator remains. Masters are written in explicit load
-  order with `Skyrim.esm` first. The source migration keeps code IDs `< 0x1000`, moves the
-  existing placed refs `0x814`-`0x833` to manual ownership (IDs unchanged), and reserves
-  `>= 0x1000` for new CK records.
+  `00080E`–`000854`, Nicole's class/combat style are `000852`/`000853`,
+  `GooBelt_NicoleHouseFaction` is `000854`, and the next free code-owned ID is `000855`. The
+  written output `NextFormID` follows the CK source (currently `0020CE`), so the manual range and
+  all CK-created records stay reserved. No
+  `NextKey`/`AssignKey` allocator remains. Masters are written in explicit load order with
+  `Skyrim.esm` first. The source migration keeps code IDs `< 0x1000`, moves the existing placed
+  refs `0x82E`-`0x833` to manual ownership (IDs unchanged), and reserves `>= 0x1000` for new CK
+  records.
 - **Nicole:** custom class `GooBelt_NicoleClass` (Alteration/Conjuration/Restoration = 3 each,
   Destruction = 0), custom `GooBelt_NicoleCombatStyle` copied from `csHumanMagic`, traits-only
   `POIMageYisra` template (to be removed for custom facegen), `PcLevelMult` 1.0 with min 10 /

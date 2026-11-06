@@ -103,7 +103,7 @@ internal static class ContentVerifier
         foreach (var (stageIndex, expectedLog) in new (ushort Index, string Log)[]
         {
             (30, "Craft and wear the Goo Resistant Chastity Belt."),
-            (40, "Return to Nicole's shack in a few days. She may have come back."),
+            (40, "Return to Nicole's farmhouse in a few days. She may have come back."),
             (60, "Eat the Concentrated Black Goo."),
             (65, "Talk to Nicole about the goo test."),
             (70, "Ask Nicole for a Soul Key."),
@@ -199,15 +199,45 @@ internal static class ContentVerifier
         context.Check("Nicole perks match", context.SameFormKeys(nicole?.Perks?.Select(perk => perk.Perk.FormKey) ?? [], Npcs.Perks));
         context.Check("Nicole sandbox package", nicole?.Packages.Any(link => link.FormKey == GameForms.NicoleSandboxPackage) == true);
 
+        var houseFaction = mod.Factions.SingleOrDefault(faction => faction.EditorID == Factions.NicoleHouseEditorId);
+        context.Check("Nicole's house faction exists", houseFaction is not null);
+        context.Check("Nicole's house faction FormID", houseFaction?.FormKey == FormIds.NicoleHouseFaction);
+        context.Check("Nicole's house faction name", houseFaction?.Name?.String == "Nicole's Household");
+        context.Check("Nicole's house faction can be an owner",
+            houseFaction?.Flags.HasFlag(Factions.NicoleHouseOwnerFlag) == true);
+        context.Check("Nicole's house faction has one rank", houseFaction is { Ranks.Count: 1 });
+        context.Check("Nicole's house faction rank is zero", houseFaction is { Ranks.Count: 1 } && houseFaction.Ranks[0].Number == 0u);
+
+        context.Check("Nicole belongs to Nicole's house faction",
+            nicole is not null
+            && nicole.Factions.Count(entry => entry.Faction.FormKey == FormIds.NicoleHouseFaction) == 1
+            && nicole.Factions.Single(entry => entry.Faction.FormKey == FormIds.NicoleHouseFaction).Rank == 0);
+
         context.Check("Nicole has explicit race", nicole?.Race.FormKey == GameForms.NicoleRace);
         context.Check("Nicole has explicit voice", nicole?.Voice.FormKey == GameForms.NicoleVoice);
         context.Check("Nicole has vanilla mage robes", nicole?.DefaultOutfit.FormKey == GameForms.MageRobesOutfit);
 
         var cells = ManualSource.AllCells(mod);
-        var bleakCell = cells.SingleOrDefault(cell => cell.FormKey == GameForms.ShackCell);
-        context.Check("wilderness shack cell override", bleakCell is not null);
-        context.Check("shack cell has landscape", bleakCell?.Landscape is not null);
-        context.Check("shack cell has navmesh", bleakCell?.NavigationMeshes.Count > 0);
+        var houseCell = cells.SingleOrDefault(cell => cell.FormKey == GameForms.HouseCell);
+        context.Check("wilderness house cell override", houseCell is not null);
+        context.Check("house cell has landscape", houseCell?.Landscape is not null);
+        context.Check("house cell has navmesh", houseCell?.NavigationMeshes.Count > 0);
+
+        var houseLocation = mod.Locations.SingleOrDefault(location => location.EditorID == Locations.NicoleHouseEditorId);
+        context.Check("Nicole's house location exists", houseLocation is not null);
+        context.Check("Nicole's house location FormID", houseLocation?.FormKey == FormIds.NicoleHouseLocation);
+        context.Check("Nicole's house location name", houseLocation?.Name?.String == "Nicole's House");
+        context.Check("Nicole's house location has a fast-travel marker",
+            houseLocation?.WorldLocationMarkerRef.FormKeyNullable is not null);
+
+        var interiorCell = cells.SingleOrDefault(cell => cell.EditorID == ManualIds.HouseInteriorEditorId);
+        context.Check("house interior cell exists", interiorCell is not null);
+        context.Check("house interior is owned by Nicole's faction",
+            interiorCell?.Owner.FormKeyNullable == FormIds.NicoleHouseFaction);
+        context.Check("house interior uses faction rank 0", interiorCell?.FactionRank == 0);
+        context.Check("house interior uses the code-owned house location",
+            interiorCell?.Location.FormKeyNullable == FormIds.NicoleHouseLocation);
+        context.Check("house interior has navmesh", interiorCell?.NavigationMeshes.Count > 0);
 
         var placed = cells.SelectMany(cell => cell.Persistent.Concat(cell.Temporary)).ToList();
         var journalRefs = placed.OfType<IPlacedObjectGetter>()
@@ -222,8 +252,29 @@ internal static class ContentVerifier
         context.Check("Nicole ref appears once", nicoleRefs.Count == 1);
         context.Check("journal ref is persistent", journalRef is not null && IsPersistent(cells, journalRef.FormKey));
         context.Check("Nicole ref is persistent", nicoleRef is not null && IsPersistent(cells, nicoleRef.FormKey));
+        context.Check("journal ref is inside the house interior",
+            interiorCell is not null && journalRef is not null && interiorCell.Persistent.Any(reference => reference.FormKey == journalRef.FormKey));
+        context.Check("Nicole ref is inside the house interior",
+            interiorCell is not null && nicoleRef is not null && interiorCell.Persistent.Any(reference => reference.FormKey == nicoleRef.FormKey));
         context.Check("Nicole ref is initially disabled", nicoleRef is not null && (nicoleRef.MajorRecordFlagsRaw & 0x800) != 0);
-        context.Check("legacy shack refs are present", placed.Count(reference => ManualIds.IsLegacyRef(reference.FormKey.ID)) >= 32);
+
+        var interiorDoor = interiorCell?.Persistent
+            .OfType<IPlacedObjectGetter>()
+            .FirstOrDefault(reference => reference.TeleportDestination?.Door.FormKeyNullable is not null);
+        // Exterior persistent refs live in the worldspace persistent cell, not the grid cell.
+        var exteriorDoor = cells
+            .Where(cell => cell.FormKey != interiorCell?.FormKey)
+            .SelectMany(cell => cell.Persistent)
+            .OfType<IPlacedObjectGetter>()
+            .FirstOrDefault(reference => reference.TeleportDestination?.Door.FormKeyNullable == interiorDoor?.FormKey);
+        context.Check("house interior door is persistent", interiorDoor is not null);
+        context.Check("house exterior door is persistent", exteriorDoor is not null);
+        context.Check("house exterior door is the fast-travel marker",
+            exteriorDoor is not null
+            && exteriorDoor.FormKey == houseLocation?.WorldLocationMarkerRef.FormKeyNullable);
+        context.Check("house doors link to each other",
+            exteriorDoor?.TeleportDestination?.Door.FormKeyNullable == interiorDoor?.FormKey
+            && interiorDoor?.TeleportDestination?.Door.FormKeyNullable == exteriorDoor?.FormKey);
 
         var journalScript = journalRef?.VirtualMachineAdapter?.Scripts.SingleOrDefault(script => script.Name == "GooBelt_JournalScript");
         context.Check("journal ref has script", journalScript is not null);
@@ -240,7 +291,7 @@ internal static class ContentVerifier
         var markerAlias = main?.Aliases.SingleOrDefault(alias => alias.ID == 4)?.ForcedReference.FormKeyNullable;
         context.Check("Nicole alias uses placed Nicole", nicoleAlias is not null && nicoleAlias == nicoleRef?.FormKey);
         context.Check("journal alias uses placed journal", journalAlias is not null && journalAlias == journalRef?.FormKey);
-        context.Check("shack objective points at journal", markerAlias == journalAlias);
+        context.Check("house objective points at journal", markerAlias == journalAlias);
     }
 
     private static bool IsPersistent(IReadOnlyList<ICellGetter> cells, FormKey key) =>

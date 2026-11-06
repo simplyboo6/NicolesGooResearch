@@ -29,13 +29,13 @@ No SSEEdit/CK step is needed. If the quest list changes, regenerate the plugin; 
 
 **Artifact:** edits to the existing Yngol Barrow wilderness cell 37,10 navmesh, only if required.
 
-**Why:** The static shack, forge, smelter, enchanting table, and Nicole must not block
-NPC pathing. The vanilla cell already has navmesh; adding objects can make parts of it invalid.
+**Why:** The farmhouse, forge, smelter, enchanting table, and Nicole must not block NPC pathing.
+The vanilla cell already has navmesh; adding objects can make parts of it invalid.
 
 **Workaround:** Prefer no navmesh edit:
 - Adjust the placed-reference offsets so the furniture and Nicole sit on existing walkable space.
 - Add `L_NAVCUT` collision primitives around objects that obstruct the navmesh.
-- Verify Nicole can path around the shack and to the roadside.
+- Verify Nicole can path around the farmhouse and to the roadside.
 
 If pathing still fails, use Creation Kit to edit and finalise the exterior navmesh. xEdit can
 repair deleted navmesh, but it does not generate a usable replacement.
@@ -72,16 +72,18 @@ files generated outside CK. No Creation Kit voice step is required.
 
 Source: [Fuz Ro D-oh](https://www.nexusmods.com/skyrimspecialedition/mods/15109).
 
-### 5. Shack/house placement — manual source
+### 5. Farmhouse placement — manual source
 
-The exterior cell, placed references, furniture, lighting, clutter, future interior cells, doors,
-and navmesh are authored in `assets/ck/GooBelt.esp` and copied into the generated ESP by the
-build. There are no generated placeholder coordinates to copy back into code. Only the required
-`GooBelt_NicoleRef`/`GooBelt_JournalRef` EditorIDs and the two scene stubs are code-aware.
+The exterior cell, placed references, furniture, lighting, clutter, interior cell, doors, and
+navmesh are authored in `assets/ck/GooBelt.esp` and copied into the generated ESP by the build.
+There are no generated placeholder coordinates to copy back into code. Only journal and Nicole are
+code-enforced; the forge, smelter, enchanting table, and desk are CK-owned scene content rather
+than verifier-required. The three code-visible stubs stay.
 
-The conversion in progress replaces the shack with the `Farmhouse04Snow` exterior shell and copies
-the Loreius Farm layout into `GooBelt_HouseInterior`, owned by `GooBelt_NicoleHouseFaction`. Steps
-and key references are in `docs/ck-farmhouse-exterior.md` and `docs/ck-farmhouse-interior.md`.
+The conversion replaced the shack with the `Farmhouse01Snow` exterior shell and copied the
+Loreius Farm layout into `GooBeltNicoleHouseInterior`, owned by `GooBelt_NicoleHouseFaction` (code-owned
+at `0x000854`, with a source stub). Steps and key references are in
+`docs/ck-farmhouse-exterior.md` and `docs/ck-farmhouse-interior.md`.
 
 ## Open assumptions
 
@@ -89,7 +91,7 @@ and key references are in `docs/ck-farmhouse-exterior.md` and `docs/ck-farmhouse
 - The guard question is available until `GooProtection` reaches stage 10; the stage condition
   removes it, so it cannot replay after the quest starts.
 - The hidden monitor quest is **Type None**, so it cannot appear in the journal.
-- The shack is a static cell override in the wilderness cell at grid 37,10 (`0000B474`).
+- The farmhouse is a static cell override in the wilderness cell at grid 37,10 (`0000B474`).
   `assets/ck/GooBelt.esp` supplies terrain, navmesh, placements, the house interior,
   decoration, and Nicole's appearance/template.
 - Static placement and navmesh still need a play-test.

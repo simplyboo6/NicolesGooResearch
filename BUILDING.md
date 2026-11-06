@@ -35,16 +35,18 @@ the game's `Skyrim.esm` to `tools/deps/Skyrim.esm`; the generator prefers the
 environment variable, then that copy, then `../Skyrim.esm`.
 
 `assets/ck/GooBelt.esp` is the CK-editable manual source, with the same ModKey
-as the output. It holds the world scene, future interior, decoration, and two
-scene stubs (`GooBelt_Nicole`, `GooBelt_Journal`). The build copies the world,
-cells, placed refs, and new records generically, copies the source NPC, skips the
-source journal stub, applies Nicole's gameplay fields, and injects code bindings.
+as the output. It holds the world scene, future interior, decoration, and three
+code-visible stubs (`GooBelt_Nicole` 0x811, `GooBelt_Journal` 0x810,
+`GooBelt_NicoleHouseFaction` 0x854). The build copies the world, cells, placed refs,
+and new records generically, copies the source NPC, skips the source journal and
+faction stubs, applies Nicole's gameplay fields, and injects code bindings.
 Set `GOOBELT_CK_SOURCE` to override the source path.
 
 Validate the source with
-`dotnet run --project tools/GooBelt.Records -- --verify-source`. Recreate it from
-a full output with `--bootstrap-source <full-plugin> <source>`; that is a
-destructive bootstrap/recovery step, not routine editing. See `assets/ck/README.md`.
+`dotnet run --project tools/GooBelt.Records -- --verify-source`. Insert or repair the code-owned
+stub with `--add-source-stubs`, including `Can Be Owner`. Recreate it from a full output with
+`--bootstrap-source <full-plugin> <source>`; that is a destructive
+bootstrap/recovery step, not routine editing. See `assets/ck/README.md`.
 
 The package is written to `build/GooBelt-Phase2-Test-<version>.zip` and includes the generated
 `seq/GooBelt.seq`.

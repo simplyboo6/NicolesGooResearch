@@ -6,10 +6,10 @@ to Nicole through a faction, adds a reachable double bed, links the load doors b
 `GooBelt_JournalRef` and `GooBelt_NicoleRef` inside **without changing their FormIDs**.
 
 Edit the tracked manual source `assets/ck/GooBelt.esp` and rebuild; never edit
-`build/GooBelt.esp`. New CK records use FormIDs `>= 0x1000`. Legacy refs `0x814`-`0x833` keep
+`build/GooBelt.esp`. New CK records use FormIDs `>= 0x1000`. Legacy refs `0x82E`-`0x833` keep
 their IDs and the two required refs must keep theirs.
 
-> The plan uses `Farmhouse04Snow` for the exterior (snowy, matching Yngol Barrow) with the
+> The plan uses `Farmhouse01Snow` for the exterior (snowy, matching Yngol Barrow) with the
 > **Loreius Farm interior layout** copied into a new cell. The interior does not have to match the
 > exterior footprint; Bethesda interiors routinely do not, and a mismatch is invisible in game.
 
@@ -17,36 +17,40 @@ their IDs and the two required refs must keep theirs.
 
 | Item | Value |
 |---|---|
-| Interior cell | EditorID `GooBelt_HouseInterior`, name `Nicole's House` |
+| Interior cell | EditorID `GooBeltNicoleHouseInterior`, name `Nicole's House` |
 | Layout | a copy of the vanilla Loreius Farm interior, cleaned up |
-| Owner | new faction `GooBelt_NicoleHouseFaction`, with Nicole as a member |
+| Owner | code-owned faction `GooBelt_NicoleHouseFaction` (`0x000854`), with Nicole as a member |
 | Bed | a double bed owned by the faction, reachable and on navmesh |
 | Doors | exterior door ⇄ interior door, teleport set in both directions, both persistent |
 | Journal | `GooBelt_JournalRef` (`00000832`) moved inside, persistent, on the table |
 | Nicole | `GooBelt_NicoleRef` (`00000833`) moved inside, persistent, **initially disabled** |
 
-## 1. Create the faction
+## 1. Use the code-owned faction
 
 The house is owned through a faction rather than directly by Nicole so the player can later be
-welcomed by membership as the relationship grows. Code never writes Nicole's `Factions` list, so
-CK membership survives the build merge.
+welcomed by membership as the relationship grows. Nicole's membership is code-owned (tracked as a
+TODO in `TODO.md`); do not add her through the CK Factions tab, which crashed during this pass.
 
-1. **Object Window → Character → Faction**, right-click, **New**.
-2. EditorID `GooBelt_NicoleHouseFaction`, Name `Nicole's Household`.
-3. Leave the faction behaviour flags at their defaults — no vendor/merchant data and no
-   crime-faction behaviour. Keep a single rank (rank 0) and leave the rank name empty.
-4. OK, then add Nicole as a member:
-   - **Object Window → Actors → Actor → `GooBelt_Nicole`** (double-click),
-   - **Factions** tab, right-click, **New**, choose `GooBelt_NicoleHouseFaction`, rank 0.
-   - Do not change any other field on the stub NPC in this pass.
-5. Save (`Ctrl+S`).
+The faction is code-owned at FormID `0x000854` so code gets a typed `FormKey` instead of a
+load-order-dependent lookup. The manual source already carries a stub with the same EditorID and
+FormID; Mutagen overwrites it in the build. **Do not create a new faction** — a CK-created faction
+would get a `>= 0x1000` FormID and would not match the code-owned record.
 
-If the faction does not appear in the picker, save and reopen the plugin.
+1. **Object Window → Character → Faction**, select `GooBelt_NicoleHouseFaction`
+   (`Nicole's Household`) and confirm the EditorID and name.
+2. Confirm **Can Be Owner** is ticked, or CK will not list the faction in the Owner dropdown.
+   Leave the other behaviour flags at their defaults — no vendor/merchant data and no crime-faction
+   behaviour. Keep its single rank (rank 0) and leave the rank name empty.
+3. Save (`Ctrl+S`).
+
+If the faction does not appear in the picker, save and reopen the plugin. If it is missing from
+the source entirely, run `dotnet run --project tools/GooBelt.Records -- --add-source-stubs`, which
+also sets `Can Be Owner`.
 
 ## 2. Create the interior cell
 
 1. **Cell View** → right-click in the cell list → **New**.
-2. EditorID `GooBelt_HouseInterior`, Name `Nicole's House`.
+2. EditorID `GooBeltNicoleHouseInterior`, Name `Nicole's House`.
 3. In the Cell dialog:
    - **Lighting Template**: the same value as the Loreius Farm interior cell (open that cell and
      read the field if you do not already know it). Without a lighting template the room is black.
@@ -128,7 +132,7 @@ Notes:
 - Nicole is enabled by the quest controller at stage 40. If she is not initially disabled, the
   verifier fails.
 - If `Ctrl+M` ever produces a new FormID, the fallback is xEdit: open the plugin, find the
-  reference, change its **Cell** field to `GooBelt_HouseInterior` (the ref then lives in that cell's
+  reference, change its **Cell** field to `GooBeltNicoleHouseInterior` (the ref then lives in that cell's
   group), keep the FormID, adjust the position, and save. Reopen CK afterwards.
 
 ## 7. Interior navmesh
@@ -156,7 +160,7 @@ produce a starting mesh for the cell; review and fix it by hand, then finalize a
 
 In game:
 
-- use `coc GooBelt_HouseInterior` for a fast entry while iterating;
+- use `coc GooBeltNicoleHouseInterior` for a fast entry while iterating;
 - the door works both ways and the arrival faces into the room;
 - the journal is readable on the table and the quest marker points inside;
 - Nicole walks the room, sits, and can path to the door and back outside;
@@ -171,14 +175,12 @@ In game:
   list and adds the vanilla sandbox package (`0x0009361E`). CK cannot change that. Playtest first
   — the sandbox may already use the bed now that her spawn is in the house. If she ignores it, the
   fix is a code-owned Sleep package in that list, not a CK edit.
-- **The welcome as the relationship grows.** Two ways to give code a handle on
-  `GooBelt_NicoleHouseFaction`:
-  - make the faction code-owned at `0x000854` with a source stub, the same pattern as the
-    `GooBelt_Nicole`/`GooBelt_Journal` stubs, then re-point the ownership dropdowns once; or
-  - keep the CK faction and fetch it in Papyrus with `Game.GetFormFromFile(<local id>,
-    "GooBelt.esp")`, recording the ID in `PLAN.md`.
-  Decide when the welcome is built, together with whether "relationship" means a `REL` record and
-  `SetRelationshipRank`, a faction rank, or quest stages. All are listed in `TODO.md`.
+- **The welcome as the relationship grows.** The faction is code-owned at `0x000854` with a source
+  stub, the same pattern as the `GooBelt_Nicole`/`GooBelt_Journal` stubs, so code can use a typed
+  `FormKey` and CK can still author ownership. Nicole's rank-0 membership is a code TODO because
+  the CK Factions tab crashed when adding her. Decide when the welcome is built, together with
+  whether "relationship" means a `REL` record and `SetRelationshipRank`, a faction rank, or quest
+  stages. All are listed in `TODO.md`.
 
 ## Reference
 

@@ -12,7 +12,7 @@ sources.
 
 1. **Phase 1 — Goo Resistant Chastity Belt:** the belt, its key, its inescapability, and its goo
    blocking.
-2. **Phase 2 — Goo Protection quest:** the guard prompt, Wylandriah, Nicole's shack, the journal,
+2. **Phase 2 — Goo Protection quest:** the guard prompt, Wylandriah, Nicole's farmhouse, the journal,
    the gated belt recipe, and the repeatable Soul Key sale.
 3. **Phase 3 — Belt evolution:** warding variants, the researcher's collar, the Lesser/Greater
    Soul Keys, and Nicole's self-experiment.
@@ -140,9 +140,11 @@ remain under it; the belt's worn keywords then block new ones.
 | --- | --- |
 | Court wizard | **Wylandriah**, Riften |
 | Researcher | **Nicole**, essential, female, vanilla mage robes |
-| Shack | Static shack northwest of **Yngol Barrow**, Tamriel grid 37,10; may be converted to a house with an interior |
-| Shack placement | Manual source `assets/ck/GooBelt.esp`: exterior cell override plus future interior cells, doors, and placed refs; editable in Creation Kit |
-| Shack contents | Smelter, forge, enchanting table, desk, journal, bookshelf, dresser, bed, candles/lighting, then clutter |
+| Farmhouse | Snowy `Farmhouse01Snow` exterior northwest of **Yngol Barrow**, Tamriel grid 37,10 |
+| Interior | `GooBeltNicoleHouseInterior` (**Nicole's House**), based on the Loreius Farm layout |
+| Placement | Manual source `assets/ck/GooBelt.esp`: exterior cell override, interior cell, doors, and placed refs; editable in Creation Kit |
+| Ownership | `GooBelt_NicoleHouseFaction` (code-owned `0x000854`, `Can Be Owner`) with Nicole's rank-0 membership; `GooBelt_NicoleHouseLocation` (`0x000855`) points at the exterior door as the fast-travel marker |
+| House contents | Smelter, forge, enchanting table, desk, journal, bookshelf, dresser, bed, candles/lighting, then clutter |
 | Guard prompt | Generic guards only, never named guards |
 | Visibility | Devices visible to NPCs; clothing-hidden devices do not count |
 | Journal access | The journal can be read before the guard or Wylandriah; reading it starts the quest and skips to stage 30 |
@@ -232,9 +234,9 @@ at stage 10 from the guard, stage 20 from Wylandriah, or stage 30 from the journ
 | Stage | Entry | Objective | Marker | Side effects |
 | --- | --- | --- | --- | --- |
 | 10 | Guard comment | Talk to Wylandriah in Riften | Wylandriah | Main quest appears in the journal |
-| 20 | Wylandriah dialogue, from guard or direct entry | Find Nicole's shack in the wilderness near Yngol Barrow | `GooBelt_JournalRef` | Nicole remains disabled; direct Wylandriah entry skips stage 10 |
-| 30 | Journal read at the shack | Craft and wear the Goo Resistant Chastity Belt | None | Belt recipe unlocked; journal shortcut starts here |
-| 40 | Belt equipped after stage 30 | Return to Nicole's shack in a few days | **None** | Three-game-day Nicole return timer starts |
+| 20 | Wylandriah dialogue, from guard or direct entry | Find Nicole's farmhouse in the wilderness near Yngol Barrow | `GooBelt_JournalRef` | Nicole remains disabled; direct Wylandriah entry skips stage 10 |
+| 30 | Journal read at the farmhouse | Craft and wear the Goo Resistant Chastity Belt | None | Belt recipe unlocked; journal shortcut starts here |
+| 40 | Belt equipped after stage 30 | Return to Nicole's farmhouse in a few days | **None** | Three-game-day Nicole return timer starts |
 | 50 | Return timer expires | Talk to Nicole | Nicole | Nicole is enabled; the "put on the belt" conversation and the goo-test choices are available |
 | 60 | Player chooses "Okay (eat goo)" | Eat the Concentrated Black Goo | Nicole | Nicole force-feeds exactly one `UD_ConcentratedBlackGoo`; the quest advances automatically to stage 65 |
 | 65 | Goo test result | Talk to Nicole about the goo test | Nicole | The stage-65 result conversation plays Nicole's success lines and advances to stage 70 |
@@ -309,7 +311,7 @@ Sources: [Bethesda Tutorial: Dialogue](https://ck.uesp.net/wiki/Bethesda_Tutoria
   - **"When I was at Winterhold, my colleague Nicole planned to study it further at Yngol Barrow with her close friend. She's likely still there."**
 - The pre-guard topic must be hosted by a running Start Game Enabled quest; it cannot live on
   the non-running `GooProtection` quest. Its fragment starts `GooProtection` at stage 20 and
-  displays the shack objective. The stage-10 topic can be hosted by `GooProtection`.
+  displays the farmhouse objective. The stage-10 topic can be hosted by `GooProtection`.
 - Her alias is required and forced to her placed reference. It must use `AllowDisabled` and
   `AllowReserved`: `FreeformRiften14` reserves Wylandriah's reference, and omitting
   `AllowReserved` prevents the required alias from filling and stops the quest at stage 0.
@@ -334,7 +336,7 @@ Sources: [Bethesda Tutorial: Dialogue](https://ck.uesp.net/wiki/Bethesda_Tutoria
   tiers, and the AI uses the highest suitable spell that her magicka, skill, and combat state
   allow. There is no runtime spell removal or swapping in Phase 2.
 - Initially disabled; enabled three game days after the belt is equipped.
-- Lives/works at the shack, under or beside the roof.
+- Lives and works at the farmhouse, with her journal, stations, and bed inside.
 - The stage-50 conversation and its two goo-test choices are the only Nicole conversations
   available at that stage. The stage-70 topics unlock after the forced goo test.
 
@@ -426,7 +428,7 @@ vessel failed, both women were restrained by the goo, and Amelia was killed so N
 escape. Nicole has lived with the guilt and a stubborn need to understand what happened ever
 since.
 
-The shack is part laboratory, part forge, part apology. Nicole's journal records failed alloys,
+The farmhouse is part laboratory, part forge, part apology. Nicole's journal records failed alloys,
 the corrosive behaviour of raw goo, and the breakthrough: worked into steel while still warm, the
 goo softens the metal just enough to make a skin-tight seal without losing its strength. She is
 short with visitors, precise about materials, and uncomfortable being thanked. She keeps a
@@ -439,44 +441,45 @@ wearing her unfinished work. She tests the belt on the player because she cannot
 on herself yet. She will sell the Soul Key because she needs the Black Soul Gem for her own
 research, not because she is generous.
 
-### 4.9 The shack
+### 4.9 The farmhouse
 
-- Use static placed references in a `wilderness cell 37,10` (`0000B474`) exterior cell override.
-- Place the shack, crafting stations, desk, journal, Nicole, and objective target with stable
-  EditorIDs so they are editable in Creation Kit.
+- Use static placed references in the `wilderness cell 37,10` (`0000B474`) exterior cell override.
+- Replace the modular `GooBelt_ShackPart_*` shell with the vanilla snowy farmhouse static
+  `Farmhouse01Snow` and a matching exterior door. Delete the shell refs but keep the four
+  crafting stations, journal, and Nicole with their existing EditorIDs and FormIDs.
+- Add `GooBeltNicoleHouseInterior` (**Nicole's House**) as a loading-cell copy of the Loreius Farm
+  interior layout, with the vanilla lighting template, image space, acoustic space, no location,
+  and `GooBelt_NicoleHouseFaction` ownership.
 - The cell override is intentional. Preserve the master cell fields and add only the GooBelt
   references; accept that other mods editing the same cell need conflict resolution. Do not
   create a partial override with missing master data.
-- Use an Anise's Cabin modular exterior shell (the `Shack*` pieces) with a roof. Do not copy the
-  basement interior (`AnisesCabin01`). Fix roof gaps or clipping as part of the CK pass.
-- The shack may be converted to a house with an interior cell and loading door. Author the
-  interior, door link, furnishings, lighting, clutter, and navmesh in the tracked manual source.
-- Under the roof or in the interior:
-  - smelter;
-  - forge;
-  - enchanting table;
-  - desk/table with Nicole's journal;
-  - bookshelf;
-  - dresser;
-  - bed;
-  - candles/table lighting.
+- Author the interior, door link, furnishings, lighting, clutter, and navmesh in the tracked
+  manual source. Link both doors with teleport, keep both persistent, and confirm the portal after
+  finalizing the navmesh.
+- Move the journal and Nicole inside with CK's FormID-preserving move-paste. Keep
+  `GooBelt_JournalRef` (`00000832`) and `GooBelt_NicoleRef` (`00000833`) persistent, and keep
+  Nicole initially disabled until the stage-50 return.
+- Include a reachable double bed owned by the faction.
+- The house contains the smelter, forge, enchanting table, desk/table with Nicole's journal,
+  bookshelf, dresser, bed, and candle/table lighting.
 - Add clutter only after the structural furniture and lighting are placed and checked.
-- The shack is a workshop and temporary home, not a grand laboratory.
-- If the existing navmesh cannot support Nicole's pathing, use `L_NAVCUT` collision primitives
-  or manual placement. Do not edit the vanilla navmesh if `NAVCUT` is sufficient.
-- The CK-authored worldspace, exterior cell, future interior cells, terrain, navmesh, furniture,
+- The farmhouse is a workshop and home, not a grand laboratory.
+- If the existing exterior navmesh cannot support Nicole's pathing, use `L_NAVCUT` collision
+  primitives or manual placement. Do not edit the vanilla navmesh if `NAVCUT` is sufficient.
+- The CK-authored worldspace, exterior cell, interior cell, terrain, navmesh, furniture,
   decoration, and final placed references are preserved in the tracked manual source
   `assets/ck/GooBelt.esp`. The source uses the same ModKey as the output and contains only manual
-  scene records plus two scene stubs (`GooBelt_Nicole` 0x811 and `GooBelt_Journal` 0x810). The
-  build copies the world/cell/ref/new records generically, copies the source NPC for
-  appearance/template ownership, skips the source journal stub, applies Nicole's gameplay fields,
-  and injects the code-owned scripts and quest bindings.
+  scene records plus three code-visible stubs (`GooBelt_Nicole` 0x811, `GooBelt_Journal` 0x810,
+  and `GooBelt_NicoleHouseFaction` 0x854). The build copies the world/cell/ref/new records
+  generically, copies the source NPC for appearance/template ownership, skips the source journal
+  and faction stubs, applies Nicole's gameplay fields, and injects the code-owned scripts and
+  quest bindings.
 
 ### 4.10 Journal and belt recipe
 
 - New book `GooBelt_Journal`, displayed name **Nicole's Journal**, placed on the desk.
 - The journal uses a vanilla book model and custom text; no custom meshes or textures.
-- The journal is readable as soon as the shack is present, including before the guard or
+- The journal is readable as soon as the farmhouse is present, including before the guard or
   Wylandriah conversation.
 - On read:
   - unlock the belt recipe (`GooBelt_BeltRecipeUnlocked = 1`);
@@ -638,7 +641,7 @@ Quest aliases:
 | 1 | Wylandriah | required, forced ref, `AllowDisabled \| AllowReserved` |
 | 2 | Nicole | optional, `AllowDisabled`, forced to placed Nicole ref |
 | 3 | Journal | optional, forced to placed journal ref |
-| 4 | ShackObjective | optional, `AllowReuseInQuest`, forced to placed journal ref |
+| 4 | HouseObjective | optional, `AllowReuseInQuest`, forced to placed journal ref |
 
 Masters: keep the Phase 1 master order. Devious Curses is **not** a master on the soft path. The
 plugin should carry `Skyrim.esm`, `SexLab.esm`, `Devious Devices - Assets.esm`,
@@ -676,7 +679,11 @@ Dialogue records must carry valid `SNAM` subtype names (`CUST`/`HIT_` as appropr
 
 `tools/GooBelt.Records` must generate and re-read the plugin, and its verifier must assert:
 
-- one `wilderness cell 37,10` cell override with the static shack and merged CK data;
+- one `wilderness cell 37,10` cell override with the farmhouse and merged CK data;
+- the journal and Nicole by EditorID; functional structural checks cover the interior cell,
+  navmesh, doors, and ownership, while the forge/smelter/enchanting table/desk are CK-owned scene
+  content rather than verifier-required;
+- the code-owned `GooBelt_NicoleHouseFaction` at `000854` with `Can Be Owner` and one rank;
 - no runtime spawner quest or script;
 - no Soul Key recipe;
 - the belt recipe has the unlock condition;
@@ -708,10 +715,10 @@ Papyrus scripts must compile, and the package build must succeed.
 - Reading the journal before the guard/Wylandriah starts the quest at stage 30, unlocks the
   recipe, and skips objectives 10/20.
 - Speaking to Wylandriah before a guard starts the quest at stage 20 and skips stage 10.
-- Wylandriah directs the player to Nicole's shack and her topic disappears afterwards.
+- Wylandriah directs the player to Nicole's farmhouse and her topic disappears afterwards.
 - The guard topic disappears after the quest starts.
-- The shack contains the smelter, forge, enchanting table, desk, journal, bookshelf, dresser,
-  bed, and candle lighting under a repaired roof.
+- The house contains the smelter, forge, enchanting table, desk, journal, bookshelf, dresser,
+  bed, and candle lighting inside.
 - Clutter is present only after the structural furniture and lighting are checked.
 - The journal shows the dated entries and unlocks the belt recipe; the key recipe is unavailable
   at a forge.
@@ -820,15 +827,17 @@ These are open design questions, not settled requirements:
   `../Skyrim.esm`. The Devious Devices Expansion source follows the same order.
 - The tracked manual source is `assets/ck/GooBelt.esp`, with the same ModKey as the output. It is
   CK-editable and contains only the manual world scene, future interior, new CK records, and the
-  two scene stubs (`GooBelt_Nicole` 0x811, `GooBelt_Journal` 0x810). `GOOBELT_CK_SOURCE`
-  overrides the path. Keeping the same name also makes CK-exported facegen paths
-  (`FaceGeom/GooBelt.esp`, `FaceTint/GooBelt.esp`) match the final plugin.
+  three code-visible stubs (`GooBelt_Nicole` 0x811, `GooBelt_Journal` 0x810,
+  `GooBelt_NicoleHouseFaction` 0x854). `--add-source-stubs` inserts or repairs the code-owned
+  stub, including `Can Be Owner`.
+  `GOOBELT_CK_SOURCE` overrides the path. Keeping the same name also makes CK-exported facegen
+  paths (`FaceGeom/GooBelt.esp`, `FaceTint/GooBelt.esp`) match the final plugin.
 - The build copies every source worldspace/cell/placed ref/new record generically. It copies the
   source NPC (appearance/Traits/template) and applies code gameplay fields, skips the source
-  journal stub, and injects the code-owned VMAD and quest bindings. No manual coordinates or
-  per-item names live in code.
+  journal and faction stubs, and injects the code-owned VMAD and quest bindings. No manual
+  coordinates or per-item names live in code.
 - Code-owned FormIDs stay below `0x1000`; new source records use `>= 0x1000`; legacy placed refs
-  `0x814`-`0x833` keep their IDs for save stability.
+  `0x82E`-`0x833` keep their IDs for save stability.
 - `HEDR.NumRecords` is computed from the final file as records excluding TES4 plus groups, not
   copied from the source.
 - `build-package.sh` stages `assets/meshes` and `assets/textures` recursively so facegen assets
@@ -847,7 +856,7 @@ reason, researched workaround, fallback, and verification for each item.
 
 Expected residue:
 
-1. **Worldspace/cell/object placement and navmesh** — author the exterior shack, future house
+1. **Worldspace/cell/object placement and navmesh** — author the farmhouse exterior, house
    interior, doors, furniture, lighting, clutter, and navmesh in the tracked manual source
    `assets/ck/GooBelt.esp`. Creation Kit is the practical generator/finaliser; xEdit fixes
    deleted navmesh, not generates it.
@@ -896,10 +905,11 @@ Phase 1 records (fixed; do not renumber):
 | `00080C` | `GooBelt_LatexBlackTS` |
 | `00080D` | `GooBelt_LatexBlackAA` |
 
-Dialogue records `000834`–`000851` and Nicole's class/combat style `000852`/`000853` are fixed in
-`Data/FormIds.cs`; `Data/FormIdManifest.cs` is authoritative for code-owned records.
+Dialogue records `000834`–`000851`, Nicole's class/combat style `000852`/`000853`,
+`GooBelt_NicoleHouseFaction` `000854`, and `GooBelt_NicoleHouseLocation` `000855` are fixed in `Data/FormIds.cs`; `Data/FormIdManifest.cs` is
+authoritative for code-owned records.
 
-Placed references `000814`–`000833` are manual-source owned but keep their existing FormIDs for
+Placed references `00082E`–`000833` are manual-source owned but keep their existing FormIDs for
 save stability. Code-owned FormIDs stay below `0001000`;
 new records created in Creation Kit use `>= 0001000`. Phase 2 records start at `00080E` as listed
 in §4.12. Do not reuse or renumber existing records. New records should use stable EditorIDs and

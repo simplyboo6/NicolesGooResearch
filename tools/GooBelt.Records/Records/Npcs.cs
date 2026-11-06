@@ -69,8 +69,7 @@ internal static class Npcs
     ];
 
     public static void ApplyProfile(SkyrimMod mod, SkyrimMod skyrim, Npc nicole)
-    {
-        // Appearance, race, voice, height, weight, and the template come from the CK source.
+    {        // Appearance, race, voice, height, weight, and the template come from the CK source.
         // Everything below is gameplay data owned by the generator.
         nicole.Name = "Nicole";
         nicole.ShortName = "Nicole";
@@ -148,7 +147,35 @@ internal static class Npcs
             });
         }
 
+        AddHouseFactionRank(nicole);
+
         nicole.Packages.Clear();
         nicole.Packages.Add(new FormLink<IPackageGetter>(GameForms.NicoleSandboxPackage));
+    }
+
+    private static void AddHouseFactionRank(Npc nicole)
+    {
+        // Mutagen generates Npc.Factions with an init-only setter. The backing list is
+        // mutable, so we add to it directly and remove any stale house-faction entries.
+        var source = nicole.DeepCopy();
+        var factions = source.Factions ?? new ExtendedList<RankPlacement>();
+        foreach (var stale in factions
+            .Where(entry => entry.Faction.FormKey == FormIds.NicoleHouseFaction)
+            .ToList())
+        {
+            factions.Remove(stale);
+        }
+
+        factions.Add(new RankPlacement
+        {
+            Faction = new FormLink<IFactionGetter>(FormIds.NicoleHouseFaction),
+            Rank = 0,
+        });
+
+        // Npc.Factions has an init-only setter. Write through reflection so the build's
+        // Mutagen record contains the code-owned membership.
+        typeof(Npc)
+            .GetField("_Factions", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)
+            ?.SetValue(nicole, factions);
     }
 }

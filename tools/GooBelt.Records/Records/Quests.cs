@@ -60,19 +60,19 @@ internal static class Quests
         quest.VirtualMachineAdapter = BuildHelpers.QuestAdapter(script);
 
         quest.Stages.Add(Stage(10, "Wylandriah may know more about the goo."));
-        quest.Stages.Add(Stage(20, "Find Nicole's shack in the wilderness near Yngol Barrow."));
+        quest.Stages.Add(Stage(20, "Find Nicole's farmhouse in the wilderness near Yngol Barrow."));
         quest.Stages.Add(Stage(30, "Craft and wear the Goo Resistant Chastity Belt."));
-        quest.Stages.Add(Stage(40, "Return to Nicole's shack in a few days. She may have come back."));
-        quest.Stages.Add(Stage(50, "Nicole has returned to the shack."));
+        quest.Stages.Add(Stage(40, "Return to Nicole's farmhouse in a few days. She may have come back."));
+        quest.Stages.Add(Stage(50, "Nicole has returned to the farmhouse."));
         quest.Stages.Add(Stage(60, "Eat the Concentrated Black Goo."));
         quest.Stages.Add(Stage(65, "Talk to Nicole about the goo test."));
         quest.Stages.Add(Stage(70, "Ask Nicole for a Soul Key."));
         quest.Stages.Add(Stage(100, "", complete: true));
 
         quest.Objectives.Add(Objective(10, "Talk to Wylandriah in Riften", 1));
-        quest.Objectives.Add(Objective(20, "Find Nicole's shack in the wilderness near Yngol Barrow", 4));
+        quest.Objectives.Add(Objective(20, "Find Nicole's farmhouse in the wilderness near Yngol Barrow", 4));
         quest.Objectives.Add(Objective(30, "Craft and wear the Goo Resistant Chastity Belt"));
-        quest.Objectives.Add(Objective(40, "Return to Nicole's shack in a few days"));
+        quest.Objectives.Add(Objective(40, "Return to Nicole's farmhouse in a few days"));
         quest.Objectives.Add(Objective(50, "Talk to Nicole", 2));
         quest.Objectives.Add(Objective(60, "Eat the Concentrated Black Goo", 2));
         quest.Objectives.Add(Objective(65, "Talk to Nicole about the goo test", 2));
@@ -114,7 +114,7 @@ internal static class Quests
         quest.Aliases.Add(new QuestAlias
         {
             ID = 4,
-            Name = "ShackObjective",
+            Name = "HouseObjective",
             Type = QuestAlias.TypeEnum.Reference,
             Flags = QuestAlias.Flag.Optional | QuestAlias.Flag.AllowReuseInQuest,
         });

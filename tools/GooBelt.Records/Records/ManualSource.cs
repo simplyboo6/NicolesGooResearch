@@ -11,7 +11,10 @@ internal sealed record ManualRefs(FormKey JournalRef, FormKey NicoleRef);
 
 /// <summary>
 /// The tracked CK-authored plugin. It uses the same ModKey as the generated output so local
-/// FormKeys resolve directly; only the world scene and the two scene stubs are copied.
+/// FormKeys resolve directly. The source carries the world scene and three code-visible stubs
+/// (GooBelt_Nicole 0x811, GooBelt_Journal 0x810, GooBelt_NicoleHouseFaction 0x854). The build
+/// copies the world scene and NPC, but skips the journal and faction stubs because Mutagen owns
+/// those records.
 /// </summary>
 internal static class ManualSource
 {
@@ -36,16 +39,20 @@ internal static class ManualSource
         }
 
         var full = SkyrimMod.CreateFromBinary(fullPluginPath, SkyrimRelease.SkyrimSE);
-        var tamriel = full.Worldspaces.Single(world => world.EditorID == "Tamriel");
-        var targetCell = AllCells(full).Single(cell => cell.FormKey == GameForms.ShackCell);
-
         var source = new SkyrimMod(GameForms.GooBelt, SkyrimRelease.SkyrimSE);
-        var sourceWorld = tamriel.DeepCopy();
-        sourceWorld.SubCells.Clear();
-        WorldspaceExt.AddCell(sourceWorld, targetCell.DeepCopy());
-        source.Worldspaces.Add(sourceWorld);
+        foreach (var world in full.Worldspaces)
+        {
+            source.Worldspaces.Add(world.DeepCopy());
+        }
+
+        // Copy every manual interior cell; the source validation allows only the house interior,
+        // so a baseline with extra cell overrides fails loudly instead of being carried over.
+        foreach (var cell in AllCells(full).Where(cell => cell.Flags.HasFlag(Cell.Flag.IsInteriorCell)))
+        {
+            source.Cells.AddInteriorCell(cell.DeepCopy());
+        }
+
         StripCodeVmads(source);
-        RemoveStaleMarker(source);
 
         var npc = full.Npcs.Single(record => record.FormKey == FormIds.Nicole).DeepCopy();
         // CK needs the stub to be valid without the code-owned class/combat-style records.
@@ -53,16 +60,107 @@ internal static class ManualSource
         npc.CombatStyle = new FormLinkNullable<ICombatStyleGetter>(GameForms.NicoleCombatStyleSource);
         source.Npcs.Add(npc);
         source.Books.Add(full.Books.Single(record => record.FormKey == FormIds.Journal).DeepCopy());
+        Factions.BuildNicoleHouseFaction(source);
 
         source.ModHeader.FormID = 0;
         source.ModHeader.Stats.Version = 1.71f;
-        ((IMod)source).NextFormID = ManualIds.NewRecordStart;
+        var maxLocalId = source.EnumerateMajorRecords()
+            .Where(record => record.FormKey.ModKey == GameForms.GooBelt)
+            .Select(record => record.FormKey.ID)
+            .Aggregate(0u, Math.Max);
+        var nextFormId = Math.Max(ManualIds.NewRecordStart, maxLocalId + 1u);
+        ((IMod)source).NextFormID = nextFormId;
         Write(source, [GameForms.Skyrim], outputPath);
         HeaderFix.FixRecordCount(outputPath);
-        HeaderFix.FixNextFormId(outputPath, ManualIds.NewRecordStart);
+        HeaderFix.FixNextFormId(outputPath, nextFormId);
 
         var written = SkyrimMod.CreateFromBinary(outputPath, SkyrimRelease.SkyrimSE);
         Validate(written);
+    }
+
+    /// <summary>
+    /// Adds code-owned stubs that CK must see but Mutagen generates. Existing manual edits are
+    /// preserved; only a missing stub is inserted.
+    /// </summary>
+    public static void EnsureStubs(string path)
+    {
+        if (!File.Exists(path))
+        {
+            throw new FileNotFoundException($"Manual CK source not found: {path}", path);
+        }
+
+        var source = SkyrimMod.CreateFromBinary(path, SkyrimRelease.SkyrimSE);
+        var records = source.EnumerateMajorRecords().ToList();
+
+        var factionStubs = records
+            .Where(record => record.EditorID == Factions.NicoleHouseEditorId)
+            .ToList();
+        if (factionStubs.Count > 1)
+        {
+            throw new InvalidDataException(
+                $"Manual source has {factionStubs.Count} records with EditorID {Factions.NicoleHouseEditorId}; keep exactly one.");
+        }
+
+        if (factionStubs.Count == 1 && factionStubs[0].FormKey != FormIds.NicoleHouseFaction)
+        {
+            throw new InvalidDataException(
+                $"{Factions.NicoleHouseEditorId} must be moved/renumbered to {FormIds.NicoleHouseFaction}; found {factionStubs[0].FormKey}.");
+        }
+
+        var factionStub = factionStubs.Count == 1 ? factionStubs[0] as Faction : null;
+        if (factionStubs.Count == 1 && factionStub is null)
+        {
+            throw new InvalidDataException(
+                $"{Factions.NicoleHouseEditorId} must be a faction record.");
+        }
+
+        if (factionStubs.Count == 0)
+        {
+            var occupant = records.FirstOrDefault(record => record.FormKey == FormIds.NicoleHouseFaction);
+            if (occupant is not null)
+            {
+                throw new InvalidDataException(
+                    $"{FormIds.NicoleHouseFaction} is occupied by another record ({occupant.EditorID ?? "<no EditorID>"}); expected {Factions.NicoleHouseEditorId}.");
+            }
+        }
+
+        var maxLocalId = records
+            .Where(record => record.FormKey.ModKey == GameForms.GooBelt)
+            .Select(record => record.FormKey.ID)
+            .Aggregate(0u, Math.Max);
+        var nextFormId = Math.Max(
+            ManualIds.NewRecordStart,
+            Math.Max(((IModGetter)source).NextFormID, maxLocalId + 1u));
+
+        var changed = false;
+        if (factionStub is null)
+        {
+            Factions.BuildNicoleHouseFaction(source);
+            changed = true;
+        }
+        else if (!factionStub.Flags.HasFlag(Factions.NicoleHouseOwnerFlag))
+        {
+            factionStub.Flags |= Factions.NicoleHouseOwnerFlag;
+            changed = true;
+        }
+
+        if (!changed)
+        {
+            // The correct stub already exists: validate the file as-is without rewriting it, so
+            // manual edits and header values are left untouched.
+            Validate(source);
+            return;
+        }
+
+        // Validate the candidate before writing so a rejected source is never mutated on disk.
+        ((IMod)source).NextFormID = nextFormId;
+        Validate(source);
+
+        var masters = source.ModHeader.MasterReferences.Select(reference => reference.Master).ToList();
+        Write(source, masters, path);
+        HeaderFix.FixRecordCount(path);
+        HeaderFix.FixNextFormId(path, nextFormId);
+        Validate(SkyrimMod.CreateFromBinary(path, SkyrimRelease.SkyrimSE));
     }
 
     public static void Apply(SkyrimMod target, SkyrimMod source)
@@ -73,7 +171,9 @@ internal static class ManualSource
             target.Worldspaces.Add(world.DeepCopy());
         }
 
-        foreach (var cell in AllCells(source).Where(cell => cell.Flags.HasFlag(Cell.Flag.IsInteriorCell)))
+        foreach (var cell in AllCells(source).Where(cell =>
+                     cell.Flags.HasFlag(Cell.Flag.IsInteriorCell)
+                     && cell.EditorID == ManualIds.HouseInteriorEditorId))
         {
             target.Cells.AddInteriorCell(cell.DeepCopy());
         }
@@ -85,9 +185,9 @@ internal static class ManualSource
                 continue;
             }
 
-            // The journal is generated by Mutagen; the source copy exists only so CK can
-            // display and place its reference.
-            if (record.FormKey == FormIds.Journal)
+            // The journal and the house faction are generated by Mutagen; their source copies
+            // exist only so CK can display and reference them.
+            if (record.FormKey == FormIds.Journal || record.FormKey == FormIds.NicoleHouseFaction)
             {
                 continue;
             }
@@ -113,10 +213,15 @@ internal static class ManualSource
         }
 
         var cells = AllMutableCells(mod);
-        if (!cells.Any(cell => cell.Persistent.Any(refr => refr.FormKey == journal.FormKey))
-            || !cells.Any(cell => cell.Persistent.Any(refr => refr.FormKey == nicole.FormKey)))
+        var interior = cells.SingleOrDefault(cell =>
+            cell.EditorID == ManualIds.HouseInteriorEditorId
+            && cell.Flags.HasFlag(Cell.Flag.IsInteriorCell))
+            ?? throw new InvalidDataException($"Manual source is missing the {ManualIds.HouseInteriorEditorId} interior cell.");
+        if (!interior.Persistent.Any(refr => refr.FormKey == journal.FormKey)
+            || !interior.Persistent.Any(refr => refr.FormKey == nicole.FormKey))
         {
-            throw new InvalidDataException("Required journal/Nicole refs must be persistent.");
+            throw new InvalidDataException(
+                $"Required {ManualIds.JournalRefEditorId}/{ManualIds.NicoleRefEditorId} refs must be persistent in {ManualIds.HouseInteriorEditorId}.");
         }
 
         if ((nicole.MajorRecordFlagsRaw & 0x800) == 0)
@@ -200,7 +305,7 @@ internal static class ManualSource
         return cells.Values.ToList();
     }
 
-    private static IReadOnlyList<Cell> AllMutableCells(SkyrimMod mod)
+    public static IReadOnlyList<Cell> AllMutableCells(SkyrimMod mod)
     {
         var cells = new Dictionary<FormKey, Cell>();
         foreach (var world in mod.Worldspaces)
@@ -276,23 +381,6 @@ internal static class ManualSource
         }
     }
 
-    private static void RemoveStaleMarker(SkyrimMod mod)
-    {
-        foreach (var cell in AllMutableCells(mod))
-        {
-            foreach (var list in new[] { cell.Persistent, cell.Temporary })
-            {
-                for (var i = list.Count - 1; i >= 0; i--)
-                {
-                    if (list[i].EditorID == "GooBelt_ShackMarkerRef")
-                    {
-                        list.RemoveAt(i);
-                    }
-                }
-            }
-        }
-    }
-
     private static void Validate(SkyrimMod source)
     {
         if (source.ModKey != GameForms.GooBelt)
@@ -328,7 +416,9 @@ internal static class ManualSource
         foreach (var record in records.Where(record => record.FormKey.ModKey == GameForms.GooBelt))
         {
             var id = record.FormKey.ID;
-            var allowed = id is 0x00000810 or 0x00000811
+            var allowed = record.FormKey == FormIds.Journal
+                || record.FormKey == FormIds.Nicole
+                || record.FormKey == FormIds.NicoleHouseFaction
                 || ManualIds.IsLegacyRef(id)
                 || id >= ManualIds.NewRecordStart;
             if (!allowed)
@@ -338,9 +428,45 @@ internal static class ManualSource
             }
         }
 
-        if (AllCells(source).All(cell => cell.FormKey != GameForms.ShackCell))
+        var cells = AllCells(source);
+        if (cells.All(cell => cell.FormKey != GameForms.HouseCell))
         {
-            throw new InvalidDataException("Manual source is missing the grid 37,10 shack cell.");
+            throw new InvalidDataException("Manual source is missing the grid 37,10 house cell.");
+        }
+
+        var interiorCells = cells.Where(cell => cell.Flags.HasFlag(Cell.Flag.IsInteriorCell)).ToList();
+        var unexpectedInteriors = interiorCells
+            .Where(cell => cell.EditorID != ManualIds.HouseInteriorEditorId)
+            .ToList();
+        if (unexpectedInteriors.Count > 0)
+        {
+            throw new InvalidDataException(
+                $"Manual source contains unexpected interior cell overrides: {string.Join(", ", unexpectedInteriors.Select(cell => cell.EditorID ?? cell.FormKey.ToString()))}.");
+        }
+
+        var houseInterior = interiorCells.SingleOrDefault(cell => cell.EditorID == ManualIds.HouseInteriorEditorId)
+            ?? throw new InvalidDataException($"Manual source is missing the {ManualIds.HouseInteriorEditorId} interior cell.");
+        if (houseInterior.Owner.FormKeyNullable != FormIds.NicoleHouseFaction)
+        {
+            throw new InvalidDataException(
+                $"{ManualIds.HouseInteriorEditorId} must be owned by {Factions.NicoleHouseEditorId}; found {houseInterior.Owner.FormKeyNullable?.ToString() ?? "none"}.");
+        }
+
+        if (houseInterior.FactionRank != 0)
+        {
+            throw new InvalidDataException(
+                $"{ManualIds.HouseInteriorEditorId} must use faction rank 0; found {houseInterior.FactionRank?.ToString() ?? "none"}.");
+        }
+
+        if (houseInterior.Location.FormKeyNullable is not null)
+        {
+            throw new InvalidDataException(
+                $"{ManualIds.HouseInteriorEditorId} must not inherit a location; found {houseInterior.Location.FormKeyNullable}.");
+        }
+
+        if (houseInterior.NavigationMeshes.Count == 0)
+        {
+            throw new InvalidDataException($"{ManualIds.HouseInteriorEditorId} must have interior navmesh.");
         }
 
         if (!source.Npcs.Any(npc => npc.FormKey == FormIds.Nicole && npc.EditorID == "GooBelt_Nicole"))
@@ -351,6 +477,15 @@ internal static class ManualSource
         if (!source.Books.Any(book => book.FormKey == FormIds.Journal && book.EditorID == "GooBelt_Journal"))
         {
             throw new InvalidDataException("Manual source is missing the GooBelt_Journal stub.");
+        }
+
+        if (!source.Factions.Any(faction =>
+                faction.FormKey == FormIds.NicoleHouseFaction
+                && faction.EditorID == Factions.NicoleHouseEditorId
+                && faction.Flags.HasFlag(Factions.NicoleHouseOwnerFlag)))
+        {
+            throw new InvalidDataException(
+                $"Manual source is missing a valid {Factions.NicoleHouseEditorId} stub (faction at {FormIds.NicoleHouseFaction} with Can Be Owner).");
         }
 
         if (((IModGetter)source).NextFormID < ManualIds.NewRecordStart)

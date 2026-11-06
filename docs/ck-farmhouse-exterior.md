@@ -2,7 +2,7 @@
 
 This guide assumes you have never used Creation Kit (CK). It converts the exterior at the
 Yngol Barrow site from the modular `GooBelt_ShackPart_*` shell to the vanilla snowy farmhouse
-static `Farmhouse04Snow`, and leaves the interior, ownership, bed, and the journal/Nicole move to
+static `Farmhouse01Snow`, and leaves the interior, ownership, bed, and the journal/Nicole move to
 `docs/ck-farmhouse-interior.md`.
 
 Edit the tracked manual source `assets/ck/GooBelt.esp` directly in CK and rebuild. The build
@@ -18,17 +18,16 @@ is retained for the shack-era steps and background.
 | Change | Detail |
 |---|---|
 | Deleted refs | the 26 refs whose EditorID starts `GooBelt_ShackPart_` (walls, roof, frames, door) |
-| Added refs | `Farmhouse04Snow` static and one exterior door (new CK records, FormIDs `>= 0x1000`) |
-| Kept refs | `GooBelt_Forge`, `GooBelt_Smelter`, `GooBelt_EnchantingTable`, `GooBelt_Desk`, `GooBelt_JournalRef`, `GooBelt_NicoleRef` |
+| Added refs | `Farmhouse01Snow` static and one exterior door (new CK records, FormIDs `>= 0x1000`) |
+| Kept refs | `GooBelt_JournalRef`, `GooBelt_NicoleRef`, plus the forge/smelter/enchanting table/desk as CK-owned scene content |
 | Kept cell | Tamriel grid 37,10 (`0000B474`), including its landscape and navmesh |
 
 ## Before you start
 
 - Commit or stash the repo, and keep a save you can return to.
-- Make sure the verifier relaxation has landed first. `Verify/ContentVerifier.cs` currently
-  asserts that at least **32** placed refs still exist in the legacy range `0x814`-`0x833` — that
-  is exactly the 26 shell parts plus the four stations, the journal, and Nicole. Deleting the
-  shell before the check is relaxed makes the build fail (safely). This is tracked in `TODO.md`.
+- The verifier now enforces only the journal and Nicole refs plus functional structural checks
+  (cells, navmesh, doors, ownership). The forge, smelter, enchanting table, and desk are
+  CK-owned scene content and are not verifier-required.
 - Only `Skyrim.esm` is needed as a master. The build rejects any master that is not already in
   `GameForms.Masters`.
 - Do not delete the grid 37,10 cell, its landscape, or all of its navmesh: the verifier checks
@@ -57,12 +56,12 @@ is retained for the shack-era steps and background.
 3. Leave `GooBelt_Forge`, `GooBelt_Smelter`, `GooBelt_EnchantingTable`, `GooBelt_Desk`,
    `GooBelt_JournalRef`, and `GooBelt_NicoleRef` in place for now.
 
-## 3. Place `Farmhouse04Snow`
+## 3. Place `Farmhouse01Snow`
 
 1. Open the **Object Window** (`View → Object Window`), go to **WorldObjects → Static**, and type
    `farmhouse` in the filter. The snowy variants are the ones with a `Snow` suffix; confirm the
    preview shows the intact building you want before placing it.
-2. Drag `Farmhouse04Snow` into the Render Window.
+2. Drag `Farmhouse01Snow` into the Render Window.
 3. Position and rotate it:
    - left-click drag moves it on the horizontal plane;
    - hold `Z` while dragging to move it vertically only (`X` and `C` constrain to the other axes);
@@ -81,7 +80,7 @@ is retained for the shack-era steps and background.
 
 The prefab is only the shell; the door is a separate record and must match the frame.
 
-1. Find the door base that vanilla pairs with this building: select `Farmhouse04Snow` in the
+1. Find the door base that vanilla pairs with this building: select `Farmhouse01Snow` in the
    Object Window, right-click it, and choose **Use Info**. CK lists the references that use the
    static; double-click one and press `Ctrl+L` to load that cell.
 2. In that cell, select the building's door and read its **Base Object** in the reference dialog.
@@ -95,12 +94,12 @@ The prefab is only the shell; the door is a separate record and must match the f
 
 ## 5. Keep the crafting furniture
 
-`GooBelt_Forge`, `GooBelt_Smelter`, `GooBelt_EnchantingTable`, and `GooBelt_Desk` can be moved
-freely; their FormIDs do not change, and no code depends on their coordinates. A forge and smelter
-outside under a lean-to and the enchanting table and desk inside is the intended layout, but this
-pass only has to leave them reachable and not clipping into the new walls.
-
-Do not delete them: the relaxed verifier check will require all four by EditorID.
+`GooBelt_Forge`, `GooBelt_Smelter`, `GooBelt_EnchantingTable`, and `GooBelt_Desk` are CK-owned
+scene content. `GooBelt_NicoleHouseLocation` (`0x000855`) is code-owned; its map marker is
+authored in CK as described in `docs/ck-map-marker.md`. The stations can be moved freely; their
+FormIDs do not change, and no code depends on their coordinates. A forge and smelter outside
+under a lean-to and the enchanting table and desk inside is the intended layout, but none of
+these four is verifier-required.
 
 ## 6. Rebuild the exterior navmesh
 
@@ -130,8 +129,8 @@ fix it by hand, then finalize and check again.
 - Validate the source:
   `dotnet run --project tools/GooBelt.Records -- --verify-source`.
 - Build once with `tools/build-package.sh <version>` and read the manifest.
-- If the build reports the legacy-reference count, the verifier relaxation has not landed yet.
-  Do not work around it by keeping the old shell pieces.
+- If the build reports a missing station, journal, or Nicole ref, fix the placement instead of
+  restoring the old shell pieces.
 
 ## 8. In-game checkpoint
 

@@ -130,13 +130,13 @@ P1 — Guard prompt and journal visibility
   Repeat with only a clothing-hidden device (e.g. a plug under armor). Expect no
       prompt if Devious Curses reports zero visible devices.
 
-P2 — Wylandriah and the shack
+P2 — Wylandriah and the farmhouse
   Do: follow the stage 10 marker to Wylandriah in Riften.
   Expect: she mentions Nicole and Yngol Barrow; stage 20 points to the wilderness
-      shack cell. Travel to grid 37,10.
+      farmhouse cell. Travel to grid 37,10.
 
-P3 — Shack, journal, recipe gates
-  Do: approach the Yngol Barrow wilderness shack. Confirm the shack, smelter, forge,
+P3 — Farmhouse, journal, recipe gates
+  Do: approach the Yngol Barrow wilderness farmhouse. Confirm the house, smelter, forge,
       enchanting table, desk, and journal appear. Read the journal. Check a forge.
   Expect: Nicole is absent initially; journal advances to stage 30, unlocks the belt
       recipe, and shows the recipe notification; the Soul Key recipe remains absent.
@@ -161,7 +161,7 @@ P5b — Nicole's belt and pickpocket guard
       Also test console `removeitem` to move either belt from Nicole to the player.
   Expect: the belt is returned and Nicole re-equips the complete device; the player
       keeps no duplicate belt. Save/reload and confirm Nicole still wears it.
-  Do: observe Nicole near the shack and in combat with hostile creatures.
+  Do: observe Nicole near the farmhouse and in combat with hostile creatures.
   Expect: she sandboxes around the desk/journal/forge area, levels with the player,
       uses Alteration armour/utility, Conjuration summons/undead, and Restoration
       heals/wards/turn-undead, and does not default to Destruction or melee.
@@ -175,6 +175,6 @@ P6 — Persistence and logs
 
 P7 — Manual residue
   Do: the generated `seq/GooBelt.seq` is already packaged. If Nicole has a dark
-      face, generate facegen. If the spawned shack/furniture or Nicole cannot
-      path correctly, adjust spawner offsets or check NAVCUT/navmesh.
+      face, generate facegen. If the farmhouse/furniture or Nicole cannot path
+      correctly, adjust placements or check NAVCUT/navmesh.
   Expect: guard dialogue, correct Nicole face, and valid NPC pathing.

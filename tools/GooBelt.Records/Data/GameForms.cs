@@ -39,12 +39,8 @@ internal static class GameForms
     public static readonly FormKey NicoleVoice = Key(Skyrim, 0x00013ADD);
     public static readonly FormKey MageRobesOutfit = Key(Skyrim, 0x000E9AC4);
 
-    public static readonly FormKey ForgeFurniture = Key(Skyrim, 0x000CAE0B);
-    public static readonly FormKey SmelterFurniture = Key(Skyrim, 0x0009C6CE);
-    public static readonly FormKey EnchantingFurniture = Key(Skyrim, 0x000BAD0D);
-    public static readonly FormKey DeskStatic = Key(Skyrim, 0x00024CB9);
     // Empty wilderness cell immediately northwest of Yngol Barrow, grid 37,10.
-    public static readonly FormKey ShackCell = Key(Skyrim, 0x0000B474);
+    public static readonly FormKey HouseCell = Key(Skyrim, 0x0000B474);
     public static readonly FormKey JournalInventoryArt = Key(Skyrim, 0x000B7E3D);
     public static readonly FormKey Gold = Key(Skyrim, 0x0000000F);
     public static readonly FormKey ArmorClothingKeyword = Key(Skyrim, 0x000C27BD);

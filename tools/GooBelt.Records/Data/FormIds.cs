@@ -11,8 +11,8 @@ internal static class FormIds
     public const uint Phase1Start = 0x000800;
     public const uint Phase1End = 0x00080D;
     public const uint Phase2Start = 0x00080E;
-    public const uint Phase2End = 0x000851;
-    public const uint NextFree = 0x000854;
+    public const uint Phase2End = 0x000855;
+    public const uint NextFree = 0x000856;
 
     public static readonly FormKey RemovalToken = Id(0x000800);
     public static readonly FormKey DeviceKeyword = Id(0x000801);
@@ -67,6 +67,8 @@ internal static class FormIds
     public static readonly FormKey GooProtectionView = Id(0x000851);
     public static readonly FormKey NicoleClass = Id(0x000852);
     public static readonly FormKey NicoleCombatStyle = Id(0x000853);
+    public static readonly FormKey NicoleHouseFaction = Id(0x000854);
+    public static readonly FormKey NicoleHouseLocation = Id(0x000855);
 
     private static FormKey Id(uint id) => new(GameForms.GooBelt, id);
 }

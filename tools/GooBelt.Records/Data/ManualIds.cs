@@ -9,19 +9,18 @@ namespace GooBelt.Records;
 /// </summary>
 internal static class ManualIds
 {
-    public const uint LegacyRefStart = 0x000814;
+    public const uint LegacyRefStart = 0x00082E;
     public const uint LegacyRefEnd = 0x000833;
     public const uint NewRecordStart = 0x00001000;
 
     public const string JournalRefEditorId = "GooBelt_JournalRef";
     public const string NicoleRefEditorId = "GooBelt_NicoleRef";
+    public const string HouseInteriorEditorId = "GooBeltNicoleHouseInterior";
 
     public static readonly FormKey JournalRef = Id(0x000832);
     public static readonly FormKey NicoleRef = Id(0x000833);
 
     public static bool IsLegacyRef(uint id) => id is >= LegacyRefStart and <= LegacyRefEnd;
-
-    public static bool IsManualId(uint id) => IsLegacyRef(id) || id >= NewRecordStart;
 
     public static bool IsCodeOwnedId(uint id) => id < NewRecordStart && !IsLegacyRef(id);
 

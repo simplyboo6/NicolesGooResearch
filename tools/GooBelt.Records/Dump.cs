@@ -1,4 +1,5 @@
 using Mutagen.Bethesda;
+using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Skyrim;
 
 namespace GooBelt.Records;
@@ -132,6 +133,47 @@ internal static class Dump
         }
 
         Console.WriteLine();
+        Console.WriteLine("NPCS");
+        foreach (var npc in mod.Npcs.OrderBy(npc => npc.EditorID, StringComparer.Ordinal))
+        {
+            Console.WriteLine($"  {npc.EditorID}  {npc.FormKey}  name={npc.Name}  voice={npc.Voice.FormKeyNullable}  race={npc.Race.FormKeyNullable}  class={npc.Class.FormKeyNullable}  combat={npc.CombatStyle.FormKeyNullable}  template={npc.Template.FormKeyNullable} templateFlags={npc.Configuration.TemplateFlags}  flags={npc.Configuration.Flags}");
+            foreach (var faction in npc.Factions)
+            {
+                Console.WriteLine($"    faction {faction.Faction.FormKey} rank={faction.Rank}");
+            }
+        }
+
+        Console.WriteLine();
+        Console.WriteLine("FACTIONS");
+        foreach (var faction in mod.Factions.OrderBy(faction => faction.EditorID, StringComparer.Ordinal))
+        {
+            Console.WriteLine($"  {faction.EditorID}  {faction.FormKey}  name={faction.Name}  flags={faction.Flags}");
+            foreach (var rank in faction.Ranks)
+            {
+                Console.WriteLine($"    rank {rank.Number}: {rank.Title?.Male}");
+            }
+        }
+
+        Console.WriteLine();
+        Console.WriteLine("CELLS / REFS");
+        var allCells = ManualSource.AllCells(mod).ToList();
+        var baseNames = ResolveBaseNames(mod, allCells);
+        var printedCells = new HashSet<FormKey>();
+        foreach (var world in mod.Worldspaces.OrderBy(world => world.EditorID, StringComparer.Ordinal))
+        {
+            foreach (var cell in world.SubCells.SelectMany(block => block.Items).SelectMany(subBlock => subBlock.Items))
+            {
+                printedCells.Add(cell.FormKey);
+                PrintCell($"world {world.EditorID}", cell, baseNames);
+            }
+        }
+
+        foreach (var cell in allCells.Where(cell => printedCells.Add(cell.FormKey)))
+        {
+            PrintCell(cell.Flags.HasFlag(Cell.Flag.IsInteriorCell) ? "interior" : "exterior", cell, baseNames);
+        }
+
+        Console.WriteLine();
         Console.WriteLine("GLOBALS / BOOKS / RECIPES");
         foreach (var global in mod.Globals.OrderBy(global => global.EditorID, StringComparer.Ordinal))
         {
@@ -147,6 +189,62 @@ internal static class Dump
         {
             Console.WriteLine($"  COBJ {recipe.EditorID}  {recipe.FormKey}  creates={recipe.CreatedObject.FormKey} x{recipe.CreatedObjectCount}  conditions={recipe.Conditions.Count}");
         }
+    }
+
+    private static void PrintCell(string kind, ICellGetter cell, IReadOnlyDictionary<FormKey, string> baseNames)
+    {
+        var grid = cell.Grid is null ? string.Empty : $" grid={cell.Grid.Point.X},{cell.Grid.Point.Y}";
+        Console.WriteLine($"  {kind} {cell.EditorID} {cell.FormKey} name={cell.Name}{grid} flags={cell.Flags} owner={cell.Owner.FormKeyNullable} light={cell.LightingTemplate.FormKeyNullable} image={cell.ImageSpace.FormKeyNullable} acoustic={cell.AcousticSpace.FormKeyNullable} location={cell.Location.FormKeyNullable} landscape={cell.Landscape is not null} navmesh={cell.NavigationMeshes.Count}");
+        foreach (var reference in cell.Persistent.Concat(cell.Temporary))
+        {
+            var persistent = cell.Persistent.Any(candidate => candidate.FormKey == reference.FormKey);
+            var baseKey = BaseKey(reference);
+            var baseName = baseKey is not null && baseNames.TryGetValue(baseKey.Value, out var name) ? $" ({name})" : string.Empty;
+            var teleport = reference is IPlacedObjectGetter { TeleportDestination: { } destination }
+                ? $" teleport={destination.Door.FormKeyNullable}->{destination.Position}"
+                : string.Empty;
+            var placement = reference switch
+            {
+                IPlacedObjectGetter { Placement: { } objPlacement } => $" pos={objPlacement.Position} rot={objPlacement.Rotation}",
+                IPlacedNpcGetter { Placement: { } npcPlacement } => $" pos={npcPlacement.Position} rot={npcPlacement.Rotation}",
+                _ => string.Empty,
+            };
+            Console.WriteLine($"    {(persistent ? "PERSIST" : "temp   ")} {reference.GetType().Name} {reference.EditorID} {reference.FormKey}{placement} base={baseKey?.ToString() ?? "none"}{baseName} flags={reference.MajorRecordFlagsRaw}{teleport}");
+        }
+    }
+
+    private static FormKey? BaseKey(IPlacedGetter reference) => reference switch
+    {
+        IPlacedNpcGetter npc => npc.Base.FormKeyNullable,
+        IPlacedObjectGetter obj => obj.Base.FormKeyNullable,
+        _ => null,
+    };
+
+    private static IReadOnlyDictionary<FormKey, string> ResolveBaseNames(SkyrimMod mod, IReadOnlyList<ICellGetter> cells)
+    {
+        var names = new Dictionary<FormKey, string>();
+        if (!mod.ModHeader.MasterReferences.Any(reference => reference.Master == GameForms.Skyrim)
+            || !File.Exists(GameForms.SkyrimSource))
+        {
+            return names;
+        }
+
+        var wanted = cells
+            .SelectMany(cell => cell.Persistent.Concat(cell.Temporary))
+            .Select(BaseKey)
+            .Where(key => key is not null && key.Value.ModKey == GameForms.Skyrim)
+            .Select(key => key!.Value)
+            .ToHashSet();
+        var skyrim = SkyrimMod.CreateFromBinary(GameForms.SkyrimSource, SkyrimRelease.SkyrimSE);
+        foreach (var record in skyrim.EnumerateMajorRecords().Where(record => wanted.Contains(record.FormKey)))
+        {
+            if (record.EditorID is not null)
+            {
+                names[record.FormKey] = record.EditorID;
+            }
+        }
+
+        return names;
     }
 
     private static string Describe(Condition condition)

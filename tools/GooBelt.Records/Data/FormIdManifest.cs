@@ -59,5 +59,7 @@ internal static class FormIdManifest
         ["GooBelt_GooProtectionView"] = 0x000851,
         ["GooBelt_NicoleClass"] = 0x000852,
         ["GooBelt_NicoleCombatStyle"] = 0x000853,
+        ["GooBelt_NicoleHouseFaction"] = 0x000854,
+        ["GooBelt_NicoleHouseLocation"] = 0x000855,
     };
 }

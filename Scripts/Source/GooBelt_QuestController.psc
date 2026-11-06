@@ -13,17 +13,6 @@ ObjectReference Property NicoleRef Auto
 
 Int Property KeyPrice = 500 AutoReadOnly
 
-Function SetNicoleRef(ObjectReference akNicole)
-    NicoleRef = akNicole
-EndFunction
-
-Function SetShackMarker(ObjectReference akMarker)
-    ReferenceAlias markerAlias = GetAlias(4) as ReferenceAlias
-    if markerAlias && akMarker
-        markerAlias.ForceRefTo(akMarker)
-    endif
-EndFunction
-
 Function JournalRead()
     UnlockBeltRecipe()
 
@@ -84,7 +73,7 @@ Function NotifyBeltEquipped(Actor akActor)
     SetObjectiveDisplayed(40, True)
     StorageUtil.SetFloatValue(akActor, "GooBelt_NicoleReturnTime", Utility.GetCurrentGameTime() + 3.0)
     RegisterForSingleUpdate(30.0)
-    Debug.Notification("Nicole isn't back yet. Return to the shack in a few days.")
+    Debug.Notification("Nicole isn't back yet. Return to the farmhouse in a few days.")
     Debug.Trace("GooBelt: belt equipped; Nicole returns after three game days")
 EndFunction
 
@@ -108,7 +97,7 @@ Event OnUpdate()
     SetStage(50)
     SetObjectiveCompleted(40, True)
     SetObjectiveDisplayed(50, True)
-    Debug.Notification("Nicole has returned to the shack.")
+    Debug.Notification("Nicole has returned to the farmhouse.")
     Debug.Trace("GooBelt: Nicole returned after the three-game-day delay")
 EndEvent
 

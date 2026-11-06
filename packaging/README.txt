@@ -32,16 +32,17 @@ Contents:
 Phase 2:
 - Generic guards comment when the player is visibly wearing Devious Devices.
 - The main "Goo Protection" quest is hidden until that comment is overheard.
-- Wylandriah in Riften points the player to Nicole's exterior shack near
-  Yngol Barrow. The shack, furniture, journal, and Nicole are static references
-  in the wilderness cell override; they are not spawned at runtime.
-- The shack contains a smelter, forge, enchanting table, desk, and Nicole's
+- Wylandriah in Riften points the player to Nicole's exterior farmhouse near
+  Yngol Barrow. The house, furniture, journal, and Nicole are static references
+  in the wilderness cell override and interior cell; they are not spawned at
+  runtime.
+- The house contains a smelter, forge, enchanting table, desk, and Nicole's
   journal.
 - Reading the journal unlocks the belt recipe.
 - Equipping the belt enables Nicole and adds the unmarked "Find a way to remove
   the belt" objective.
 - Nicole uses a custom Alteration/Conjuration/Restoration class and combat
-  style, levels with the player, and sandboxes around the shack.
+  style, levels with the player, and sandboxes around the farmhouse.
 - Nicole sells the actual Soul Key repeatedly for 1 Black Soul Gem + 500 gold.
 - Nicole's belt cannot be kept by pickpocketing; theft is reverted and she
   re-equips it.
@@ -62,9 +63,9 @@ Quick smoke test
 ----------------
 1. Load a save with a visible Devious Device equipped. A generic guard should
    comment; the journal should NOT show Goo Protection before that comment.
-2. Follow the objective to Wylandriah in Riften, then to the shack near Bleak
-   Falls Barrow.
-3. Read Nicole's journal on the desk under the roof. The belt recipe should
+2. Follow the objective to Wylandriah in Riften, then to the farmhouse near
+   Yngol Barrow.
+3. Read Nicole's journal on the desk inside the house. The belt recipe should
    unlock; the Soul Key recipe must NOT appear at a forge.
 4. Craft and equip the belt. The quest should update to "Find a way to remove
    the belt" with no marker; Nicole should appear.
