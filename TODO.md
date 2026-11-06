@@ -84,10 +84,14 @@ CK records use `>= 0x1000`; legacy scene refs `0x82E`-`0x833` keep their IDs.
       appearance fields.
 - [ ] **[test]** Confirm Nicole renders the custom face in game (no dark face or mismatched tint)
       and after save/reload.
-- [ ] **[code][test]** Once the house has a bed and food, add sleep/eat AI packages and verify
-      Nicole's daily schedule. Packages are code-owned (`Records/Npcs.cs` clears and replaces
-      Nicole's package list), so CK cannot set them; playtest whether the existing sandbox already
-      uses the new bed before writing a Sleep package.
+- [ ] **[CK][code][test]** Give Nicole a code-owned daily routine: work outdoors at the forge and
+      smelter during the day, then move inside at night to potter around, cook/eat, and sleep.
+      Confirm or add a reachable cooking station in `GooBeltNicoleHouseInterior` (none is
+      currently specified), then replace the single sandbox package in `Records/Npcs.cs` with a
+      small routine package set (outdoor forge/smelter work, interior sandbox/cooking, and sleep
+      in the house bed). Verify she switches at dusk/night and returns outdoors in the morning.
+      CK cannot set these packages because the generator clears and replaces Nicole's package
+      list; only the station, bed, and station placement are CK-owned.
 - [ ] **[voice][test]** Generate AI voice lines for all Nicole Phase 2 lines with one consistent
       voice; package FUZ/LIP files and verify subtitles/timing.
 
@@ -155,6 +159,9 @@ by hand. Step-by-step guides: `docs/ck-farmhouse-exterior.md` and
 - [x] **[code]** Add Nicole as a rank-0 member of `GooBelt_NicoleHouseFaction` programmatically in
       `Npcs.ApplyProfile`, and verify it in `ContentVerifier` along with the code-owned house
       location and fast-travel marker.
+- [x] **[code]** Welcome the player into `GooBelt_NicoleHouseFaction` at rank 0 when Nicole returns
+      at stage 50, and reapply it on load for existing stage-50 saves, so the house interior is no
+      longer trespass after she is home. The controller property is verified by `ContentVerifier`.
 - [x] **[CK]** Exterior: clear the 26 `GooBelt_ShackPart_*` refs, place `Farmhouse01Snow`, add and
       seat the matching door (read its base object from a vanilla reference via **Use Info**), keep
       the stations, and rebuild the exterior navmesh under the new footprint and up to the
@@ -179,8 +186,8 @@ by hand. Step-by-step guides: `docs/ck-farmhouse-exterior.md` and
       floating/clipping.
 - [ ] **[test]** Interior: door works both ways, journal readable on the table, lighting matches the
       copied vanilla room, Nicole paths and sits, follower follows, door portal works.
-- [ ] **[test]** Faction ownership: trespass while alone and steal prompts on her containers before
-      the welcome, no trespass after membership is granted.
+- [ ] **[test]** Faction ownership: trespass while the house is empty/before stage 50 and steal
+      prompts on her containers; no trespass after the stage-50 welcome membership is granted.
 - [ ] **[test]** Confirm the stage-20 objective still points at the journal after the move and that
       Nicole interacts with the player inside.
 

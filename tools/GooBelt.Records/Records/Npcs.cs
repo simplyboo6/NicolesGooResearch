@@ -84,6 +84,7 @@ internal static class Npcs
         nicole.Configuration.MagickaOffset = 500;
         nicole.Configuration.StaminaOffset = 0;
         nicole.DefaultOutfit = new FormLinkNullable<IOutfitGetter>(GameForms.MageRobesOutfit);
+        nicole.Voice = new FormLinkNullable<IVoiceTypeGetter>(GameForms.NicoleVoice);
         nicole.ObjectBounds = new ObjectBounds();
         nicole.AIData = new AIData
         {

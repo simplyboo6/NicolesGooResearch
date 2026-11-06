@@ -130,7 +130,7 @@ internal static class Dialogue
         info.Conditions.Add(SubjectIsCondition(nicole.FormKey));
         info.Flags = new DialogResponseFlags { Flags = 0 };
         AddResponses(info,
-            "You put on a chastity belt without having the key...?",
+            "I can't believe you put on a chastity belt without having the key...",
             "Putting aside how angry I am at you for reading my journal, perhaps you hate the goo as much as me.",
             "Or perhaps you just have poor decision making skills.",
             "Luckily for you, I think I've figured out how to make the key.",

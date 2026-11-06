@@ -36,7 +36,7 @@ internal static class GameForms
     public static readonly FormKey NicoleCombatStyleSource = Key(Skyrim, 0x0003BE1C);
     public static readonly FormKey NicoleSandboxPackage = Key(Skyrim, 0x0009361E);
     public static readonly FormKey NicoleRace = Key(Skyrim, 0x00013748);
-    public static readonly FormKey NicoleVoice = Key(Skyrim, 0x00013ADD);
+    public static readonly FormKey NicoleVoice = Key(Skyrim, 0x00013AE0);
     public static readonly FormKey MageRobesOutfit = Key(Skyrim, 0x000E9AC4);
 
     // Empty wilderness cell immediately northwest of Yngol Barrow, grid 37,10.

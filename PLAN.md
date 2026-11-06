@@ -14,9 +14,7 @@ pins and sparse patterns in `tools/deps.lock`; only `Skyrim.esm` stays external.
 13 PEX. The legacy full donor and
 `CkMerge` are retired. `0.3.32` added the code-owned `GooBelt_NicoleHouseFaction` stub and
 replaced the legacy-ref count with per-ref station checks. `0.3.33` added the faction's required
-`Can Be Owner` flag to both the code record and the source stub. `0.3.34` integrated the CK farmhouse conversion (exterior `Farmhouse01Snow`, `GooBeltNicoleHouseInterior`, linked doors, journal/Nicole moved inside); `0.3.35` reports **PASS 554** and 13 PEX after dropping the station/desk checks. Remaining work is the CK/xEdit smoke
-test, in-game acceptance, Nicole's custom facegen and voice, programmatic faction membership, and
-house polish.
+`Can Be Owner` flag to both the code record and the source stub. `0.3.34` integrated the CK farmhouse conversion (exterior `Farmhouse01Snow`, `GooBeltNicoleHouseInterior`, linked doors, journal/Nicole moved inside); `0.3.39` reports **PASS 562** and 13 PEX after dropping the station/desk checks, adding the stage-50 player welcome into Nicole's household faction, removing the duplicate belt-equip return notification, switching Nicole to `FemaleSultry`, and rewording the stage-50 opening line. Remaining work is the CK/xEdit smoke test, in-game acceptance, Nicole's custom facegen and voice, and house polish.
 
 ## Build and dependencies
 
@@ -116,9 +114,10 @@ house polish.
   "Use Traits blocks Character Gen Morphs saves" issue still need a CK spike.
 - In-game validation of the converted interior: door portal, lighting, Nicole's sandbox pathing,
   and follower traversal across the exterior/interior cells.
-- Welcome mechanic: Nicole's rank-0 `GooBelt_NicoleHouseFaction` membership must be added
-  programmatically (TODO); the related `REL` record is also not authored. Nicole's sleep package
-  depends on the same code-owned package list.
+- Welcome mechanic: stage 50 now adds the player to `GooBelt_NicoleHouseFaction` at rank 0 (and
+  reapplies it on load for existing stage-50 saves); in-game trespass and container-ownership
+  checks remain play-test items. The related `REL` record is still not authored. Nicole's sleep
+  package depends on the same code-owned package list.
 - Nicole's custom facegen and voice remain.
 - Phase 3: Devious Curses warding-charm consumption detection has no confirmed outgoing event;
   candidates are item-count monitoring, forcing the MCM chance to 100%, or accepting the
@@ -148,7 +147,7 @@ house polish.
   while the forge, smelter, enchanting table, and desk are CK-owned scene content. The station
   sweep no longer blocks shell deletion. `GooBelt_NicoleHouseFaction` is code-owned at `0x000854`
   with a source stub carrying `Can Be Owner`; `--add-source-stubs` inserts or repairs the stub and
-  `ManualSource.Apply` skips it so the code record wins. `0.3.35` builds with the reduced **554** checks and 13 PEX after dropping the station/desk checks.
+  `ManualSource.Apply` skips it so the code record wins. `0.3.39` builds with the reduced **562** checks and 13 PEX after dropping the station/desk checks, adding the stage-50 player welcome, removing the duplicate belt-equip return notification, switching Nicole to `FemaleSultry`, and rewording the stage-50 opening line.
 - **Manual source/merge spike (headless PASS, 2026-11-05):** a partial `GooBelt.esp` with the
   target cell, `GooBelt_Nicole`/`GooBelt_Journal` stubs, a new interior cell, a new static, and a
   placed ref was written and read back, then merged into a code-only target. The source needed
@@ -197,6 +196,11 @@ house polish.
   `POIMageYisra` template (to be removed for custom facegen), `PcLevelMult` 1.0 with min 10 /
   max 50, +50 health / +500 magicka, `DefaultSandboxEditorLocation256`, and a static tiered
   spell/perk list. No Destruction spells or perks.
+- **House welcome:** `GooBelt_QuestController.WelcomePlayerToHouse` adds the player to
+  `GooBelt_NicoleHouseFaction` at rank 0 when stage 50 is set and again on load for saves at
+  stage 50 or later; the controller property is bound to `0x000854` and checked in
+  `ContentVerifier` (`Scripts/Source/GooBelt_QuestController.psc:157`,
+  `tools/GooBelt.Records/Records/Quests.cs:60`).
 - **Belt recovery:** `GooBelt_NicoleScript` on `GooBelt_NicoleRef` watches `OnItemRemoved` and
   returns/re-equips either the inventory or rendered belt; `GooBelt_QuestController` re-equips on
   player load. Skyrim's quest-object flag is alias-based, so the script guard is the reliable

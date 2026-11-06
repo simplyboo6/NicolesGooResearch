@@ -71,7 +71,7 @@ internal static class DialogueVerifier
         context.Check("Nicole belt topic is on GooProtection", nicoleBeltTopic?.Quest.FormKey == main?.FormKey);
         context.Check("Nicole belt branch is on GooProtection", mod.DialogBranches.SingleOrDefault(branch => branch.FormKey == nicoleBeltTopic?.Branch.FormKeyNullable)?.Quest.FormKey == main?.FormKey);
         context.Check("Nicole belt response lines", context.ResponsesMatch(nicoleBeltTopic,
-            "You put on a chastity belt without having the key...?",
+            "I can't believe you put on a chastity belt without having the key...",
             "Putting aside how angry I am at you for reading my journal, perhaps you hate the goo as much as me.",
             "Or perhaps you just have poor decision making skills.",
             "Luckily for you, I think I've figured out how to make the key.",

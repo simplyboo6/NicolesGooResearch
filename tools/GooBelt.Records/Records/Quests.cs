@@ -57,6 +57,7 @@ internal static class Quests
         script.Properties.Add(BuildHelpers.ObjectProperty("GooBeltRendered", belts.GooResistantRendered.FormKey));
         script.Properties.Add(BuildHelpers.ObjectProperty("GooBeltLesserWarding", belts.LesserWardingInventory.FormKey));
         script.Properties.Add(BuildHelpers.ObjectProperty("GooBeltGreaterWarding", belts.GreaterWardingInventory.FormKey));
+        script.Properties.Add(BuildHelpers.ObjectProperty("NicoleHouseFaction", FormIds.NicoleHouseFaction));
         quest.VirtualMachineAdapter = BuildHelpers.QuestAdapter(script);
 
         quest.Stages.Add(Stage(10, "Wylandriah may know more about the goo."));

@@ -141,6 +141,7 @@ internal static class ContentVerifier
         context.Check("Journal alias uses placed book", main?.Aliases.SingleOrDefault(alias => alias.ID == 3)?.ForcedReference.FormKeyNullable is not null);
         context.Check("marker alias uses placed marker", main?.Aliases.SingleOrDefault(alias => alias.ID == 4)?.ForcedReference.FormKeyNullable is not null);
         context.Check("main quest controller has NicoleRef", mainScript is not null && context.ObjectProperty(mainScript, "NicoleRef") is not null);
+        context.Check("main quest controller has NicoleHouseFaction", mainScript is not null && context.ObjectProperty(mainScript, "NicoleHouseFaction") == FormIds.NicoleHouseFaction);
 
         var journal = mod.Books.SingleOrDefault(book => book.EditorID == "GooBelt_Journal");
         context.Check("journal exists", journal is not null);

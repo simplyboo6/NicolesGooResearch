@@ -9,6 +9,7 @@ Armor Property GooBeltInventory Auto
 Armor Property GooBeltRendered Auto
 Armor Property GooBeltLesserWarding Auto
 Armor Property GooBeltGreaterWarding Auto
+Faction Property NicoleHouseFaction Auto
 ObjectReference Property NicoleRef Auto
 
 Int Property KeyPrice = 500 AutoReadOnly
@@ -73,7 +74,6 @@ Function NotifyBeltEquipped(Actor akActor)
     SetObjectiveDisplayed(40, True)
     StorageUtil.SetFloatValue(akActor, "GooBelt_NicoleReturnTime", Utility.GetCurrentGameTime() + 3.0)
     RegisterForSingleUpdate(30.0)
-    Debug.Notification("Nicole isn't back yet. Return to the farmhouse in a few days.")
     Debug.Trace("GooBelt: belt equipped; Nicole returns after three game days")
 EndFunction
 
@@ -95,6 +95,7 @@ Event OnUpdate()
 
     NicoleRef.Enable()
     SetStage(50)
+    WelcomePlayerToHouse()
     SetObjectiveCompleted(40, True)
     SetObjectiveDisplayed(50, True)
     Debug.Notification("Nicole has returned to the farmhouse.")
@@ -144,10 +145,28 @@ Function NicoleTestComplete()
 EndFunction
 
 Event OnPlayerLoadGame()
+    if GetStage() >= 50
+        WelcomePlayerToHouse()
+    endif
     if GetStage() >= 70
         EquipNicoleBelt()
     endif
 EndEvent
+
+Function WelcomePlayerToHouse()
+    if GetStage() < 50 || !NicoleHouseFaction
+        return
+    endif
+
+    Actor player = Game.GetPlayer()
+    if !player || player.IsInFaction(NicoleHouseFaction)
+        return
+    endif
+
+    player.AddToFaction(NicoleHouseFaction)
+    player.SetFactionRank(NicoleHouseFaction, 0)
+    Debug.Trace("GooBelt: welcomed the player into Nicole's household")
+EndFunction
 
 Function EquipNicoleBelt()
     Actor nicole = NicoleRef as Actor

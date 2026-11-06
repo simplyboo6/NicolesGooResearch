@@ -143,7 +143,7 @@ remain under it; the belt's worn keywords then block new ones.
 | Farmhouse | Snowy `Farmhouse01Snow` exterior northwest of **Yngol Barrow**, Tamriel grid 37,10 |
 | Interior | `GooBeltNicoleHouseInterior` (**Nicole's House**), based on the Loreius Farm layout |
 | Placement | Manual source `assets/ck/GooBelt.esp`: exterior cell override, interior cell, doors, and placed refs; editable in Creation Kit |
-| Ownership | `GooBelt_NicoleHouseFaction` (code-owned `0x000854`, `Can Be Owner`) with Nicole's rank-0 membership; `GooBelt_NicoleHouseLocation` (`0x000855`) points at the exterior door as the fast-travel marker |
+| Ownership | `GooBelt_NicoleHouseFaction` (code-owned `0x000854`, `Can Be Owner`) with Nicole's rank-0 membership; the player joins at rank 0 when Nicole returns at stage 50. `GooBelt_NicoleHouseLocation` (`0x000855`) points at the exterior door as the fast-travel marker |
 | House contents | Smelter, forge, enchanting table, desk, journal, bookshelf, dresser, bed, candles/lighting, then clutter |
 | Guard prompt | Generic guards only, never named guards |
 | Visibility | Devices visible to NPCs; clothing-hidden devices do not count |
@@ -250,6 +250,8 @@ Rules:
 - Nicole enables only after `Utility.GetCurrentGameTime()` reaches the stored return time
   (`GooBelt_NicoleReturnTime`), three game days after the belt is equipped; stage 50 is set at
   that point.
+- Stage 50 adds the player to `GooBelt_NicoleHouseFaction` at rank 0 so Nicole's house is no
+  longer trespass; do not grant membership before Nicole returns.
 - If the player is already wearing the belt when stage 30 is set, advance directly to stage 40.
 - Reading the journal at any stage below 20 starts `GooProtection` at stage 30 (or advances an
   already-running quest to 30), completes/skips objectives 10 and 20, and displays objective 30.
@@ -320,11 +322,11 @@ Sources: [Bethesda Tutorial: Dialogue](https://ck.uesp.net/wiki/Bethesda_Tutoria
 ### 4.7 Nicole
 
 - New NPC `GooBelt_Nicole`, name **Nicole**.
-- Female, essential, unique.
+- Female, essential, unique, voice type `FemaleSultry` (`Skyrim.esm:0x00013AE0`).
 - Uses a **custom facegen**. Nicole's final NPC must not inherit Traits from an NPC template:
-  the tracked manual source stub owns race, gender, height, weight, voice, death item, sounds,
-  animation, head parts, hair, eyes, tint layers, face morphs/parts, and skin-related appearance
-  fields; Mutagen owns class, combat style, stats, level, flags, factions, spells/perks, AI data,
+  the tracked manual source stub owns race, gender, height, weight, death item, sounds, animation,
+  head parts, hair, eyes, tint layers, face morphs/parts, and skin-related appearance fields;
+  Mutagen owns voice, class, combat style, stats, level, flags, factions, spells/perks, AI data,
   packages, outfit, scripts, and quest bindings. Generate facegen with CK Ctrl+F4 from the source
   stub named `GooBelt.esp`; package the resulting `FaceGeom`/`FaceTint` files. The final NPC's
   appearance fields must match the record used for the export.
@@ -342,11 +344,15 @@ Sources: [Bethesda Tutorial: Dialogue](https://ck.uesp.net/wiki/Bethesda_Tutoria
 
 #### Stage 50: player returns
 
+When the return timer expires, the controller enables Nicole, sets stage 50, and adds the player
+to `GooBelt_NicoleHouseFaction` at rank 0 so the interior is no longer trespass. The same welcome
+is reapplied on load for saves already at stage 50 or later.
+
 Player: **"I, err... put on the belt in your journal"**
 
 Nicole (split into short responses, not one long speech):
 
-- **"You put on a chastity belt without having the key...?"**
+- **"I can't believe you put on a chastity belt without having the key..."**
 - **"Putting aside how angry I am at you for reading my journal, perhaps you hate the goo as much as me."**
 - **"Or perhaps you just have poor decision making skills."**
 - **"Luckily for you, I think I've figured out how to make the key."**
