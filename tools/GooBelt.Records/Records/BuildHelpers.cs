@@ -62,6 +62,17 @@ internal static class BuildHelpers
         Data = new ExtendedList<string> { value },
     };
 
+    public static ScriptObjectListProperty ObjectListProperty(string name, IEnumerable<FormKey> keys)
+    {
+        var property = new ScriptObjectListProperty { Name = name };
+        foreach (var key in keys)
+        {
+            property.Objects.Add(new ScriptObjectProperty { Object = new FormLink<ISkyrimMajorRecordGetter>(key) });
+        }
+
+        return property;
+    }
+
     public static VirtualMachineAdapter Adapter(ScriptEntry script)
     {
         var adapter = new VirtualMachineAdapter { Version = 5, ObjectFormat = 2 };

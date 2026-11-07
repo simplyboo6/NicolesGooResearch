@@ -19,7 +19,8 @@ internal sealed record DeviceSpec(
     FormKey InventoryKey,
     FormKey RenderedKey,
     FormKey TextureSetKey,
-    bool HasGooProtectionQuest);
+    bool HasGooProtectionQuest,
+    bool IsWarded = false);
 
 /// <summary>
 /// Everything that differs between a belt, a bra and a collar, shared by every variant of that kind.
@@ -28,7 +29,8 @@ internal sealed record DeviceKind(
     string RenderScript,
     FormKey DeviousKeyword,
     BipedObjectFlag RenderedSlot,
-    FormKey[] RenderedKeywords);
+    FormKey[] RenderedKeywords,
+    FormKey[] WardedLockoutKeywords);
 
 internal static class DeviceCatalog
 {
@@ -45,7 +47,10 @@ internal static class DeviceCatalog
             GameForms.ZadPlugAnal,
             GameForms.ZadPlugVaginal,
             GameForms.ZadPiercingsVaginal,
-        ]);
+        ],
+        // A device under a Warded belt that adds to the lockout. The Warded belt itself carries
+        // these keywords, so they are counted before it is equipped.
+        [GameForms.ZadPlugAnal, GameForms.ZadPlugVaginal, GameForms.ZadPiercingsVaginal]);
 
     public static readonly DeviceKind Bra = new(
         "GooBelt_BraRenderScript",
@@ -60,7 +65,8 @@ internal static class DeviceCatalog
             GameForms.ZadLockable,
             GameForms.ZadQuestItem,
             GameForms.UdUnforgivingDevice,
-        ]);
+        ],
+        [GameForms.ZadPiercingsNipple]);
 
     // The collar blocks nothing: no belt, bra, plug or piercing keyword.
     public static readonly DeviceKind Collar = new(
@@ -73,7 +79,9 @@ internal static class DeviceCatalog
             GameForms.ZadLockable,
             GameForms.ZadQuestItem,
             GameForms.UdUnforgivingDevice,
-        ]);
+        ],
+        // The collar obeys a lockout but has nothing beneath it to count, so it never starts one.
+        []);
 
     public static readonly DeviceSpec GooSteelBelt = new(
         "GooBelt_GooResistant",
@@ -102,7 +110,8 @@ internal static class DeviceCatalog
         FormIds.WardedBeltInventory,
         FormIds.WardedBeltRendered,
         FormIds.WardedBeltTextureSet,
-        HasGooProtectionQuest: false);
+        HasGooProtectionQuest: false,
+        IsWarded: true);
 
     public static readonly DeviceSpec WardedBra = new(
         "GooBelt_WardedBra",
@@ -111,7 +120,8 @@ internal static class DeviceCatalog
         FormIds.WardedBraInventory,
         FormIds.WardedBraRendered,
         FormIds.WardedBraTextureSet,
-        HasGooProtectionQuest: false);
+        HasGooProtectionQuest: false,
+        IsWarded: true);
 
     public static readonly DeviceSpec WardedCollar = new(
         "GooBelt_WardedCollar",
@@ -120,7 +130,8 @@ internal static class DeviceCatalog
         FormIds.WardedCollarInventory,
         FormIds.WardedCollarRendered,
         FormIds.WardedCollarTextureSet,
-        HasGooProtectionQuest: false);
+        HasGooProtectionQuest: false,
+        IsWarded: true);
 }
 
 internal static class Items
@@ -460,6 +471,12 @@ internal static class Items
             script.Properties.Add(BuildHelpers.ObjectProperty("GooProtectionQuest", FormIds.GooProtectionQuest));
         }
 
+        if (spec.IsWarded && kind.WardedLockoutKeywords.Length > 0)
+        {
+            script.Properties.Add(BuildHelpers.ObjectProperty("WardedMonitor", FormIds.WardedMonitor));
+            script.Properties.Add(BuildHelpers.ObjectListProperty("WardedLockoutKeywords", kind.WardedLockoutKeywords));
+        }
+
         inventory.VirtualMachineAdapter = BuildHelpers.Adapter(script);
     }
 
@@ -508,6 +525,11 @@ internal static class Items
         script.Properties.Add(BuildHelpers.IntProperty("UD_StruggleCritChance", 0));
         script.Properties.Add(BuildHelpers.FloatProperty("UD_StruggleCritDuration", 0f));
         script.Properties.Add(BuildHelpers.FloatProperty("UD_StruggleCritMul", 0f));
+
+        if (spec.IsWarded)
+        {
+            script.Properties.Add(BuildHelpers.BoolProperty("ObeysWardedLockout", true));
+        }
 
         rendered.VirtualMachineAdapter = BuildHelpers.Adapter(script);
     }

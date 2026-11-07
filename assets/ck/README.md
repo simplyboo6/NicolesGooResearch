@@ -21,7 +21,7 @@ It contains:
 - `GooBelt_Journal` BOOK `0x810` (placeholder only; Mutagen owns the real text, model, inventory
   art, and recipe gate);
 - `GooBelt_NicoleHouseFaction` FACTION `0x854` (placeholder only; Mutagen owns the faction record
-  including `Can Be Owner`, and code uses its typed FormKey for the future welcome. Nicole's
+  including `Can Be Owner`, and code uses its typed FormKey for the stage-50 welcome. Nicole's
   membership is code-owned rather than authored here).
 
 The build copies the source worldspaces and the `GooBeltNicoleHouseInterior` cell, copies the

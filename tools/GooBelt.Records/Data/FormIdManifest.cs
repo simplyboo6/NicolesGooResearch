@@ -81,5 +81,6 @@ internal static class FormIdManifest
         ["GooBelt_WardedBraAA"] = 0x000868,
         ["GooBelt_WardedCollarTS"] = 0x000869,
         ["GooBelt_WardedCollarAA"] = 0x00086A,
+        ["GooBelt_WardedMonitor"] = 0x00086B,
     };
 }

@@ -87,6 +87,7 @@ internal static class EspVerifier
         VerifyRecordCounts(context);
         ContentVerifier.Verify(context, path);
         DialogueVerifier.Verify(context);
+        ScriptPropertyVerifier.Verify(context, ContentVerifier.RepoRoot());
         VerifySeq(context, path);
         context.Check(
             "HEDR record count matches the file",
@@ -117,7 +118,7 @@ internal static class EspVerifier
         context.Check("no DD 000D62 override", mod.TextureSets.All(textureSet => textureSet.FormKey != new FormKey(GameForms.DeviousExpansion, 0x000D62)));
         context.Check("two keyword records", mod.Keywords.Count == 2);
         context.Check("one key record", mod.Keys.Count == 1);
-        context.Check("three quest records", mod.Quests.Count == 3);
+        context.Check("four quest records", mod.Quests.Count == 4);
         context.Check("two constructible object records", mod.ConstructibleObjects.Count == 2);
         context.Check("one journal book", mod.Books.Count == 1);
         context.Check("Nicole NPC record appears once", mod.Npcs.Count(npc => npc.EditorID == "GooBelt_Nicole") == 1);
@@ -140,8 +141,8 @@ internal static class EspVerifier
         }
 
         var bytes = File.ReadAllBytes(seqPath);
-        context.Check("SEQ has two SGE quests", bytes.Length == 8);
-        if (bytes.Length != 8)
+        context.Check("SEQ has three SGE quests", bytes.Length == 12);
+        if (bytes.Length != 12)
         {
             return;
         }
@@ -150,8 +151,8 @@ internal static class EspVerifier
             .Where(quest => quest.Flags.HasFlag(Quest.Flag.StartGameEnabled))
             .Select(quest => ((uint)GameForms.Masters.Count << 24) | (quest.FormKey.ID & 0x00FFFFFFu))
             .ToArray();
-        var actual = new uint[2];
-        for (var i = 0; i < 2; i++)
+        var actual = new uint[3];
+        for (var i = 0; i < 3; i++)
         {
             actual[i] = BinaryPrimitives.ReadUInt32LittleEndian(bytes.AsSpan(i * 4, 4));
         }

@@ -98,6 +98,7 @@ internal static class GooBeltBuilder
         Factions.BuildNicoleHouseFaction(context.Mod);
         var main = Quests.BuildMainQuest(context.Mod, belts, soulKey);
         var monitor = Quests.BuildGuardMonitor(context.Mod, globals, main);
+        Quests.BuildWardedMonitor(context.Mod);
 
         var manual = ManualSource.Load(context.Options.CkSource);
         ManualSource.Apply(context.Mod, manual);

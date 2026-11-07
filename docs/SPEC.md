@@ -19,7 +19,7 @@ sources.
    Lesser/Greater Soul Keys, and Nicole's self-experiment.
 4. **Phase 4 — Packaging and walkthrough:** FOMOD packaging, CI, and the player walkthrough.
 
-Phase 3 is future work. Phase 4 covers packaging and the player walkthrough.
+Phase 3: the Warded set, ward charm and removal lockout are implemented; the Goo Evolution quest and Soul Key arc remain future work. Phase 4 covers packaging and the player walkthrough.
 
 ## 2. Dependencies and compatibility
 
@@ -115,8 +115,8 @@ remain under it; the belt's worn keywords then block new ones.
   texture set. Both the inventory and rendered armors use it, so the inventory preview and the
   dropped model match the worn model. No patched NIF is shipped.
 - TextureSet paths are relative to `Data\Textures`; do **not** prefix them with `textures\`.
-- Do not change DD's own belt textures or add a global texture override. The mod-owned DDS
-  files may be edited for future customisation; keep their paths, formats, sizes, and mips.
+- Do not change DD's own belt textures or add a global texture override. The mod ships no
+  Goo-Steel DDS files; only the generated Warded textures are mod-owned.
 - The belt must use the Lustrous Black appearance consistently in the world and in the
   inventory. If the inventory or world model shows a different texture, fix the relevant
   model/ArmorAddon/TextureSet rather than accepting a mismatch.
@@ -609,7 +609,7 @@ stage 50 so the choice can be retried.
 
 ### 4.12 Record and script contract (Phase 2)
 
-Phase 2 records run from `00080E` through `000862`; do not reuse `000803–00080D`.
+Phase 2 records run from `00080E` through `000862`; the Warded set and its monitor quest continue to `00086B` (see the last table in §7). Do not reuse `000803–00080D`.
 
 Fixed Phase 2 records:
 
@@ -894,7 +894,7 @@ The recipe is gated by `GooBelt_BraRecipeUnlocked == 1` and is unavailable befor
 
 ## 5. Phase 3 — Belt Evolution and the Soul Key Arc
 
-Phase 3 is future work. Unresolved mechanics are called out rather than silently designed around.
+Phase 3: the Warded set, ward charm and removal lockout are implemented; the Goo Evolution quest and Soul Key arc remain future work. Unresolved mechanics are called out rather than silently designed around.
 
 ### 5.1 Warded Goo-Steel set
 
@@ -928,20 +928,47 @@ The items above come first; this quest and the mechanics below are not yet imple
 - The player returns to Nicole, who analyzes the belt and works out that subjecting it to mana,
   with a soul gem as the source, would work. She says she has already been testing against it for
   a while.
-- Nicole unlocks the bra recipe and the collar.
+- Nicole unlocks the Warded bra recipe and the Warded collar (no Goo-Steel collar exists).
 
 ### 5.1.2 Warding scope
 
 The warding protects only against chest and lock warding. It does not protect against people
 locking devices on the player.
 
+Decision (0.3.57): the mechanism is Devious Curses' own activation path. While any Warded piece
+is locked on the player, a quest-flagged Devious Curses Warding Charm is placed in the inventory
+(one charm however many pieces are worn); Devious Curses consumes it when it wards a trap, and the
+mod restores it so the ward is non-consuming. The charm is taken back when the last piece is gone.
+The actual scope is therefore whatever Devious Curses' activation check covers (chest traps).
+Without Devious Curses nothing happens. Players only; NPCs get no wards.
+
 ### 5.1.3 Removal lockout
 
 - If the belt or bra is put on while a device it is meant to block is attached, it cannot be
   removed for a period of time.
-- The period may be 1-5 days multiplied by the number of such devices.
+- The period is one roll of 1 to 3.5 days, multiplied by the number of such devices (all four
+  devices across belt and bra give 4 to 14 days).
 - Lockouts add together: attaching the belt over plugs and then the bra over piercings gives a
   total equal to both periods added.
+- When a lockout begins for the player, a popup reads "The goo fiercely reacts to the devices it's
+  meant to protect you from and has blocked the locks to protect you."; it shows once, not when an
+  active lockout is extended.
+
+Decisions (0.3.58):
+
+- The belt counts anal plugs, vaginal plugs and vaginal piercings; the bra counts nipple
+  piercings. A single device carrying two of those keywords (DD's Plug (Pair)) counts once.
+- The duration is one roll of 1 to 3.5 game days per equip (fractional), multiplied by the count; all four devices
+  give 4 to 14 days. Time is added to
+  one timer per wearer: `expiry = max(now, expiry) + days`.
+- All three Warded pieces obey the shared timer. The collar counts nothing and never starts or
+  extends a lockout, but a collar worn or equipped during a lockout is sealed until the same expiry.
+- While sealed the Locks button is hidden and the key, lockpick and repair minigames (including NPC
+  auto-unlock) are unavailable. The Soul Key cannot remove the piece either; UD's own maintenance
+  path (`UD_blockSlotUpdate`) is still allowed.
+- Expiry does not authorize removal: the Soul Key is still needed afterwards. The player gets one
+  notification at expiry; there is no time display, because Nicole will tell the player in future.
+- Works for any wearer, since the check is a timestamp. The Goo-Steel items are unaffected.
 
 ### 5.2 Lesser Soul Key
 
@@ -974,20 +1001,17 @@ Nicole develops a key that can negotiate with the sentient belt: the **Soul Key 
 
 These are open design questions, not settled requirements:
 
-- How chest and lock warding is implemented, and whether it uses Devious Curses. The native DLL
-  exposes `DCurses_WardingGem` (`000845`) and `wardingCharmChance`, but no confirmed outgoing
-  "ward used" event; `DCurses_EventTriggered` is the candidate surface.
+- Resolved (0.3.57): chest and lock warding uses Devious Curses' charm check; see 5.1.2.
 - The evolution stress condition, including the magicka damage amount and how "different
   environments" applies.
 - Whether the can-evolve belt is a new record or the Goo-Steel belt with a persisted flag.
 - What the soul gem mana step does, and what "testing against it" refers to.
 - Whether Nicole gives the collar or unlocks a recipe for it. Nicole unlocks the Warded bra recipe;
   the player can still craft the Goo-Steel items with their existing recipes.
-- Whether the removal lockout applies to the Goo-Steel items, the Warded items, or both.
-- How the lockout counts blocked devices, which needs an investigation spike and may need a custom
-  count. The belt and bra carry the keywords they block, so worn-keyword checks may need to run
-  before the rendered device is equipped.
-- The lockout's exact duration, and how it interacts with the Soul Key.
+- Resolved (0.3.58): the lockout applies to the Warded items only, counts devices before the
+  rendered device is equipped, and the Soul Key cannot bypass it; see 5.1.3. Counting
+  (`GetWornDeviceFuzzyMatch`) is verified in game for three separate belt devices and a nipple
+  piercing; only Plug (Pair) counting once is unverified (that test was skipped).
 - Whether the earlier idea that the Goo-Steel belt can be struggled out of, destroying it, still
   applies, and when the Soul Key arc starts.
 - Whether the collar still has a role in the Soul Key arc; section 5.2 has Nicole removing it.
@@ -1026,9 +1050,9 @@ These are open design questions, not settled requirements:
   `0x82E`-`0x833` keep their IDs for save stability.
 - `HEDR.NumRecords` is computed from the final file as records excluding TES4 plus groups, not
   copied from the source.
-- `build-package.sh` stages `assets/meshes` and `assets/textures` recursively so the belt/bra NIF
-  and DDS assets are packaged automatically, and derives the archive entry list from the staged
-  tree. This includes Nicole's exported face files, and the build fails if either is missing.
+- `build-package.sh` stages `assets/meshes` and `assets/textures` recursively (Nicole's exported
+  face files and the generated Warded textures; no DD files), and derives the archive entry list
+  from the staged tree. The build fails if either face file is missing.
 - Do not commit generated ESPs, PEX, zips, dependency checkouts, or compiler binaries. The
   manual CK source and its assets are the exception: they are tracked source.
 - CI builds with the same pinned dependencies: `tools/deps.lock` is the pin source and its
@@ -1131,11 +1155,12 @@ Warded Goo-Steel set records (fixed; `000805`-`000808` are in the first table ab
 | `000868` | `GooBelt_WardedBraAA` |
 | `000869` | `GooBelt_WardedCollarTS` |
 | `00086A` | `GooBelt_WardedCollarAA` |
+| `00086B` | `GooBelt_WardedMonitor` |
 
 Placed references `00082E`–`000833` are manual-source owned but keep their existing FormIDs for
 save stability. Code-owned FormIDs stay below `0001000`;
 new records created in Creation Kit use `>= 0001000`. Phase 2 records run from `00080E` through
-`00086A` as listed in §4.12 and above. Do not reuse or renumber existing records. New records should use
+`00086B` as listed in §4.12 and above. Do not reuse or renumber existing records. New records should use
 stable EditorIDs and the `GooBelt_` prefix where possible.
 
 ## 8. Verification Policy

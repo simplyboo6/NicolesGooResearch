@@ -57,6 +57,45 @@ float Function getRelativeCondition()
     return 1.0
 EndFunction
 
+; Set only on the Warded rendered devices. While the wearer is sealed the Locks button and the
+; key, lockpick and repair minigames are removed. Expiry changes nothing else: the Soul Key is
+; still needed afterwards.
+Bool Property ObeysWardedLockout = False Auto
+
+Bool Function IsLockoutSealed()
+    return ObeysWardedLockout && GooBelt_WardedMonitorScript.IsSealed(GetWearer())
+EndFunction
+
+Function SealMenu()
+    ; The time-lock bits and UD_LockList are left alone; only the menu entries go.
+    UDCDmain.currentDeviceMenu_allowLockMenu = False
+    UDCDmain.currentDeviceMenu_allowkey = False
+    UDCDmain.currentDeviceMenu_allowlockpick = False
+    UDCDmain.currentDeviceMenu_allowlockrepair = False
+EndFunction
+
+Function onDeviceMenuInitPost(bool[] aControl)
+    parent.onDeviceMenuInitPost(aControl)
+    if IsLockoutSealed()
+        SealMenu()
+    endif
+EndFunction
+
+Function onDeviceMenuInitPostWH(bool[] aControl)
+    parent.onDeviceMenuInitPostWH(aControl)
+    if IsLockoutSealed()
+        SealMenu()
+    endif
+EndFunction
+
+Int Function LockMinigameAllowed(Float afAccesibility)
+    ; Also gates NPC auto-unlock, which would otherwise bypass the hidden menu.
+    if IsLockoutSealed()
+        return 0
+    endif
+    return parent.LockMinigameAllowed(afAccesibility)
+EndFunction
+
 Function unlockRestrain(bool abForceDestroy = false, bool abWaitForRemove = True, Bool bEvolution = False)
     Bool loc_authorized = _removalAuthorized
     Actor loc_wearer = GetWearer()
@@ -75,6 +114,15 @@ Function unlockRestrain(bool abForceDestroy = false, bool abWaitForRemove = True
 
     if !loc_authorized
         Debug.Trace("GooBelt: blocked unauthorized bra unlockRestrain (keyCount=" + loc_keyCount + ")")
+        return
+    endif
+
+    ; Refuse even with a Soul Key while sealed. UD's own maintenance (UD_blockSlotUpdate) and a
+    ; future evolution path (_removalAuthorized) stay allowed.
+    if ObeysWardedLockout && !_removalAuthorized && loc_wearer \
+        && GooBelt_WardedMonitorScript.IsSealed(loc_wearer) \
+        && StorageUtil.GetIntValue(loc_wearer, "UD_blockSlotUpdate") != 1
+        Debug.Trace("GooBelt: refused unlockRestrain while the Warded lockout is active")
         return
     endif
 

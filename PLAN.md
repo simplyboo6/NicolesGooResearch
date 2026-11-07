@@ -3,12 +3,13 @@
 Goal: an independent Skyrim SE/AE mod built on Devious Devices NG + Unforgiving Devices,
 delivering the four phases in `docs/SPEC.md`.
 
-Current status: see [`CHANGELOG.md`](CHANGELOG.md) for version history. As of `0.3.56`
+Current status: see [`CHANGELOG.md`](CHANGELOG.md) for version history. As of `0.3.62`
 (2026-11-07), Phase 2 is implemented through the farmhouse conversion; the Goo-Steel bra adds
 the post-quest device, and Nicole's exported face, daily routine, and voice are in place. The
 console-spawned Warded Goo-Steel belt/bra/collar exist with generated rune textures (Phase 3
-items only; the Goo Evolution quest is not implemented). The last recorded gate is verifier
-**PASS 910** with 16 PEX. Open work is in-game acceptance for
+items only; the Goo Evolution quest is not implemented). Wearing a Warded piece grants a
+non-consuming Devious Curses ward charm (0.3.57), and equipping one over blocked devices starts a
+shared removal lockout (0.3.58). The last recorded gate is verifier **PASS 1112** with 18 PEX (0.3.62). Open work is in-game acceptance for
 Nicole's exported face/voice/routine, the bra visuals and blocking, the Warded set in game,
 the house map marker/fast travel, and polish; see `TODO.md` and `docs/manual-ck-residue.md`.
 
@@ -50,19 +51,20 @@ the house map marker/fast travel, and polish; see `TODO.md` and `docs/manual-ck-
 
 - [x] **Phase 0 — tooling spike:** Mutagen generation/read-back, Mono+Wine Papyrus compile,
   and the UD/DD/Devious Curses API surfaces were inventoried.
-- [x] **Phase 1 — Goo-Steel Chastity Belt:** three belt variants, female-only Lustrous Black
+- [x] **Phase 1 — Goo-Steel Chastity Belt:** the Goo-Steel belt, female-only Lustrous Black
   appearance, quest-tag removal gate, Soul Key, and in-game tests are complete.
 - [ ] **Phase 2 — "Goo Protection" quest:** core dialogue, stages, journal shortcut, goo test,
   key sale, belt visuals, Nicole's custom NPC code, and the farmhouse code prerequisites are
   implemented. Open: the farmhouse CK conversion and in-game acceptance.
   See `TODO.md`.
 - [ ] **Phase 2b — Goo-Steel Chastity Bra:** post-quest optional bra unlocked by Nicole at
-  stage 70+, with a mod-owned Lustrous Black texture base, a forge recipe, and Soul Key removal.
+  stage 70+, with a texture base from DD's own Lustrous Black files, a forge recipe, and Soul Key removal.
   Open: in-game acceptance. See `TODO.md`.
 - [ ] **Phase 3 — Warded set and Goo Evolution quest (`docs/SPEC.md` 5.1):** the console-spawned
   Warded Goo-Steel belt/bra/collar with rune textures exist (0.3.51-0.3.52; in-game acceptance
-  open, see `TODO.md`); the Goo Evolution quest, Nicole's collar/recipe unlocks and Devious
-  Curses integration do not exist yet.
+  partly done, see `TODO.md`); the non-consuming Devious Curses ward charm (0.3.57) and the shared
+  removal lockout (0.3.58) are implemented and await in-game acceptance; the Goo Evolution quest
+  and Nicole's collar/recipe unlocks do not exist yet.
 - [ ] **Phase 4 — packaging and walkthrough:** FOMOD, release workflow, and walkthrough.
 
 ## Locked decisions
@@ -83,11 +85,12 @@ the house map marker/fast travel, and polish; see `TODO.md` and `docs/manual-ck-
   choice, a stage-65 result conversation, and a repeatable stage-70 Soul Key sale. The Soul Key
   is reusable.
 - Nicole uses a custom Alteration/Conjuration/Restoration class and `csHumanMagic`-derived
-  combat style, a static tiered spell list (no runtime swaps), and `DefaultSandboxEditorLocation256`.
+  combat style, a static tiered spell list (no runtime swaps), and a code-owned four-package daily
+  routine (see Nicole daily routine below).
 - Nicole's belt cannot be retained after pickpocketing: the placed-NPC script recovers the
   inventory or rendered belt and re-equips it.
 - Manual CK work lives in the CK-editable partial source `assets/ck/GooBelt.esp` with the same
-  ModKey as the output. It contains the manual world scene, future interior, and three
+  ModKey as the output. It contains the manual world scene, the interior, and three
   code-visible stubs (`GooBelt_Nicole` 0x811, `GooBelt_Journal` 0x810,
   `GooBelt_NicoleHouseFaction` 0x854). The build copies world/cell/ref/new records
   generically, copies the source NPC for appearance/template ownership, skips the source journal
@@ -105,8 +108,8 @@ the house map marker/fast travel, and polish; see `TODO.md` and `docs/manual-ck-
   furniture are owned by `GooBelt_NicoleHouseFaction` so the player can be welcomed later through
   faction membership. The faction is code-owned at `0x000854` and mirrored by a source stub, with
   `Can Be Owner` ticked so CK lists it in the Owner dropdown. CK re-points ownership only against
-  the existing stub; adding Nicole's rank-0 membership programmatically is a tracked TODO because
-  CK crashed on that edit. `GooBelt_JournalRef` and `GooBelt_NicoleRef` move
+  the existing stub; Nicole's rank-0 membership is added in code (`Records/Npcs.cs`
+  `AddHouseFactionRank`) because CK crashed on that edit. `GooBelt_JournalRef` and `GooBelt_NicoleRef` move
   inside with CK's FormID-preserving `Ctrl+M`, keeping `00000832`/`00000833`. Guides:
   `docs/ck-farmhouse-exterior.md`, `docs/ck-farmhouse-interior.md`; work items in `TODO.md`.
 - Nicole has no template; her face is exported from CK and its `FaceGeom`/`FaceTint` files are
@@ -130,18 +133,53 @@ the house map marker/fast travel, and polish; see `TODO.md` and `docs/manual-ck-
 - In-game checks: Nicole's exported face (no dark/gray face), normal movement speed, the house map
   marker and fast travel, and navmesh/rocks.
 - In-game visual check: the belt and bra must match DD's Lustrous Black items worn, in the
-  inventory preview, and on the ground; the mod-owned DDS can be edited later if the look needs
-  tuning.
+  inventory preview, and on the ground.
 - In-game bra checks: second-bra and nipple-piercing blocking, belt-only plug/genital-piercing
   blocking, Soul Key removal, inescapability, and save/reload.
-- Warded rune normal maps: the green-channel direction is reasoned, unverified until seen in
-  game (a wrong sign looks raised rather than cut).
-- Phase 3: Devious Curses warding-charm consumption detection has no confirmed outgoing event;
-  candidates are item-count monitoring, forcing the MCM chance to 100%, or accepting the
-  chance-based behaviour.
+- Confirmed in game (user play-test, 2026-11-07): the ward regenerates with no charm accumulation
+  (0.3.59 explicit `_charmGranted`/`_ignoreRemovals` tracking).
+- Still open for the ward charm: own-charm count preservation (TESTPLAN R-F) and the granted
+  charm being undroppable and unsellable (R-G), which depends on the quest-object flag surviving
+  Devious Curses' engine `RemoveItem`.
+- Confirmed in game for the lockout (user play-test, 2026-11-07): it blocks removal; the Locks
+  button is hidden while sealed; the Soul Key is refused while sealed; the lockout lifts and the
+  devices can then be removed; the expiry notification shows; the start popup appears; counting
+  works for three separate belt devices and one nipple piercing, and time adds across belt and
+  bra. A collar equipped before the lockout began was tested in the same session.
+- Still open for the lockout: a collar added mid-lockout, and the expiry notification surviving
+  sleep and reload (TESTPLAN L4, L7). Plug (Pair) counting once (L1) was deliberately skipped by
+  the user: neither passed nor failed.
 - Phase 3: the current `unlockRestrain` gate must be extended to authorize evolution unlocks.
 
 ## Verified facts the build relies on
+
+- **Warded rune normal maps (user, in game):** the user reports the runes look great, so the
+  green-channel direction is accepted as correct.
+- **Stale script instances (confirmed in game, 0.3.60):** an old Warded belt logged
+  `monitor=None keywords=-1` in the `GooBelt: LockDevice` trace, while a freshly spawned one logged a
+  monitor and `keywords=3`. Items that existed in a save before the properties were added keep a
+  script instance without them, so `CountBlockedDevices` never ran; only such items are affected.
+  Also confirmed in 0.3.60: the start popup appears; the belt counted 3 separate devices and the
+  bra 1; the second lockout added to the first (expiry 65.19 to 70.19). The remaining lockout
+  results and what is still open are listed under Active known-unknowns.
+- **Lockout roll (0.3.61):** one `RandomFloat(1.0, 3.5)` per equip times the device count (max four
+  devices, so at most 14 days); `LockoutMinDaysPerDevice`/`LockoutMaxDaysPerDevice` in
+  `Scripts/Source/GooBelt_WardedMonitorScript.psc`.
+- **Devious Curses ward (0.3.57):** the native DLL's activation check looks for
+  `Devious Curses.esp` `0x845` (`DCurses_WardingGem`), removes one with no destination, plays its
+  ward effect and cancels the trap; there is no outgoing event. The mod resolves it at runtime with
+  `Game.GetFormFromFile(0x845, "Devious Curses.esp")` (`Scripts/Source/GooBelt_WardedMonitorScript.psc`
+  `GetCharm`), so Devious Curses is never a master (`EspVerifier.cs` master check).
+- **Inventoried references (play-test 0.3.58):** `GetParentCell()`/`IsDeleted()` inference does not
+  detect a reference that is in the player's inventory (`IsCharmHeld()` returned False while the
+  charm was held), so the charm state is tracked explicitly in `GooBelt_WardedMonitorScript`
+  (`_charmGranted`, `_ignoreRemovals`) and charm references are never deleted.
+- **Lockout hooks (0.3.58):** UD `_deviceMenuInit` / `_deviceMenuInitWH`
+  (`UD_CustomDevice_RenderScript.psc:2957`, `:3102`) call `onDeviceMenuInitPost(bool[])` /
+  `onDeviceMenuInitPostWH(bool[])` after setting `UDCDmain.currentDeviceMenu_allow*`;
+  `LockMinigameAllowed(Float)` (`:4182`) gates the minigames including NPC auto-unlock
+  (`:1579-1600`); `UD_CustomDevice_EquipScript.LockDevice` (`:634`) is overridable.
+  DD `zadLibs.GetWornDeviceFuzzyMatch` is at `zadLibs.psc:743`.
 
 - **Warded set textures:** the DD padded UVs have outer-shell islands and inner-padding islands.
   The large textured atlas panels have normals facing the body (inner padding); the sparse black
@@ -264,7 +302,8 @@ the house map marker/fast travel, and polish; see `TODO.md` and `docs/manual-ck-
   The Goo-Steel Chastity Bra reserves `000856`–`00085E`
   (`BraRecipeUnlocked` 0x856, bra inventory/rendered 0x857/0x858, recipe 0x859, bra TS 0x85A,
   bra ARMA 0x85B, bra topic/branch/info 0x85C–0x85E); Nicole's routine packages occupy
-  `0x00085F`–`0x000862`, and the next free ID is `000863`. The
+  `0x00085F`–`0x000862`; the Warded collar, texture sets and armatures take `000863`–`00086A`, the
+  `GooBelt_WardedMonitor` quest is `00086B`, and the next free ID is `00086C`. The
   written output `NextFormID` follows the CK source (currently `0020CE`), so the manual range and
   all CK-created records stay reserved. No
   `NextKey`/`AssignKey` allocator remains. Masters are written in explicit load order with
@@ -274,7 +313,7 @@ the house map marker/fast travel, and polish; see `TODO.md` and `docs/manual-ck-
 - **Nicole:** custom class `GooBelt_NicoleClass` (Alteration/Conjuration/Restoration = 3 each,
   Destruction = 0), custom `GooBelt_NicoleCombatStyle` copied from `csHumanMagic`, no template and
   an exported face (race Nord `Skyrim.esm:0x00013746`; Speed Mult 100), `PcLevelMult` 1.0 with min 10 /
-  max 50, +50 health / +500 magicka, `DefaultSandboxEditorLocation256`, and a static tiered
+  max 50, +50 health / +500 magicka, the four-package daily routine, and a static tiered
   spell/perk list. No Destruction spells or perks.
 - **House welcome:** `GooBelt_QuestController.WelcomePlayerToHouse` adds the player to
   `GooBelt_NicoleHouseFaction` at rank 0 when stage 50 is set and again on load for saves at
@@ -357,9 +396,8 @@ the house map marker/fast travel, and polish; see `TODO.md` and `docs/manual-ck-
 ### Texture base (2026-11-07)
 
 `0.3.46` replaced the generated Goo-Steel atlas with DD's **Lustrous Black** maps, copied into
-the mod's own paths so they can be edited without retexturing DD's items. The six files are the
-editable source; keep the names/paths, formats (DXT5 diffuse/normal, DXT1 env mask), sizes, and
-mip counts, then rebuild.
+the mod's own paths. Superseded in 0.3.55: those copies were deleted and the texture sets now
+name DD's own files, so there are no mod-owned Goo-Steel DDS files to edit.
 
 ### Historical texture conversion (programmatic, 0.3.45)
 

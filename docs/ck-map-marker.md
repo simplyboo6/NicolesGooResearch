@@ -146,7 +146,7 @@ GOOBELT_SKYRIM_SOURCE="/mnt/NVME2/SteamLibrary/steamapps/common/Skyrim Special E
   tools/build-package.sh 0.3.37
 ```
 
-The build manifest must report `PASS` and the same 13 PEX files as before. Adding a placed
+The build manifest must report `PASS` and the same PEX files as before. Adding a placed
 reference should not change the script count.
 
 To inspect the marker after the build:

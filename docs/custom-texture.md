@@ -1,8 +1,8 @@
 # Custom belt texture — research and handoff
 
 Date: 2026-11-02. Scope: replace DD's Lustrous Black padded-belt texture with a custom
-smooth black latex texture. **Superseded 2026-11-07:** the shipped belt and bra now use DD's
-own Lustrous Black art (copied into the mod's paths); see Current shipped base below.
+smooth black latex texture. **Superseded 2026-11-07, then 0.3.55:** the shipped belt and bra
+name DD's own Lustrous Black files and the mod ships no copies; see the first section below.
 
 ## Current shipped base (2026-11-07, revised 0.3.55)
 
@@ -26,9 +26,9 @@ inventory record (verified in vanilla, in DD's records and in game on 0.3.54).
 
 The text below this section is history from before 0.3.55.
 
-## Current shipped base (2026-11-07)
+## Superseded: copied-maps base (2026-11-07 to 0.3.54)
 
-The belt and bra ship DD's **Lustrous Black** maps, copied into the mod's own texture paths so
+The belt and bra shipped DD's **Lustrous Black** maps, copied into the mod's own texture paths so
 they can be customised later without touching DD:
 
 - Belt source: `zadx_chastitybelt_ls_blackTS` (`000D62:Devious Devices - Expansion.esm`).
@@ -53,7 +53,7 @@ Records, ground NIFs, and texture paths are unchanged (`GooBelt_LatexBlackTS` `0
 unchanged. Do not repoint the records at DD's shared `Naaitsab/lustrous` paths or edit those
 files: that would retexture every DD Lustrous Black item.
 
-### Future customisation
+### Future customisation (obsolete since 0.3.55; the files no longer exist)
 
 Edit the six files in `assets/textures/goobelt/latex_2/` in place (GIMP, ImageMagick, or
 texconv), keep the names and paths, and rebuild with `tools/build-package.sh <version>`. Keep
@@ -318,8 +318,8 @@ Do not override DD's own bra texture globally.
 ## Programmatic steel-to-latex conversion (historical, 2026-11-06)
 
 This pipeline produced the 0.3.45 Goo-Steel bra textures. It is no longer the shipped asset
-base (see **Current shipped base** above); `tools/convert-goo-latex-textures.py` is retained as
-an optional tool for future devices. The Goo-Steel belt textures were the style reference and
+base (see **Current shipped base** above); `tools/convert-goo-latex-textures.py` was deleted in
+0.3.55. The Goo-Steel belt textures were the style reference and
 the original Steel Chastity Bra (Padded) maps were the target. Point `--target-*` at the maps of
 a different steel device to reuse it.
 

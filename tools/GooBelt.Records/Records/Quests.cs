@@ -143,6 +143,64 @@ internal static class Quests
         return quest;
     }
 
+    // Grants the Warded ward charm while any Warded piece is locked on the player. Runs from the
+    // start of the game so a load with a piece already worn resyncs through the alias script.
+    public static Quest BuildWardedMonitor(SkyrimMod mod)
+    {
+        var quest = mod.Quests.AddNew().WithFormKey(FormIds.WardedMonitor);
+        quest.EditorID = "GooBelt_WardedMonitor";
+        quest.QuestFormVersion = 0;
+        quest.Flags = Quest.Flag.StartGameEnabled | Quest.Flag.RunOnce;
+        quest.Type = Quest.TypeEnum.None;
+        quest.Priority = 0;
+        quest.NextAliasID = 2;
+
+        var script = BuildHelpers.Script("GooBelt_WardedMonitorScript");
+        script.Properties.Add(new ScriptObjectProperty
+        {
+            Name = "WardCharmAlias",
+            Object = new FormLink<ISkyrimMajorRecordGetter>(FormIds.WardedMonitor),
+            Alias = 1,
+        });
+        script.Properties.Add(BuildHelpers.ObjectProperty("WardedBeltRendered", FormIds.WardedBeltRendered));
+        script.Properties.Add(BuildHelpers.ObjectProperty("WardedBraRendered", FormIds.WardedBraRendered));
+        script.Properties.Add(BuildHelpers.ObjectProperty("WardedCollarRendered", FormIds.WardedCollarRendered));
+        var adapter = BuildHelpers.QuestAdapter(script);
+
+        var playerScript = BuildHelpers.Script("GooBelt_WardedPlayerAlias");
+        adapter.Aliases.Add(new QuestFragmentAlias
+        {
+            Property = new ScriptObjectProperty
+            {
+                Name = "Player",
+                Object = new FormLink<ISkyrimMajorRecordGetter>(FormIds.WardedMonitor),
+                Alias = 0,
+            },
+            Version = 5,
+            ObjectFormat = 2,
+            Scripts = { playerScript },
+        });
+        quest.VirtualMachineAdapter = adapter;
+
+        quest.Aliases.Add(new QuestAlias
+        {
+            ID = 0,
+            Name = "Player",
+            Type = QuestAlias.TypeEnum.Reference,
+            ForcedReference = new FormLinkNullable<IPlacedGetter>(GameForms.PlayerRef),
+        });
+        // Filled by script with the granted charm. QuestObject makes the engine refuse to drop or
+        // sell it; AllowReuseInQuest lets the same alias take a replacement after a re-grant.
+        quest.Aliases.Add(new QuestAlias
+        {
+            ID = 1,
+            Name = "WardCharm",
+            Type = QuestAlias.TypeEnum.Reference,
+            Flags = QuestAlias.Flag.Optional | QuestAlias.Flag.QuestObject | QuestAlias.Flag.AllowReuseInQuest,
+        });
+        return quest;
+    }
+
     public static void BindShackRefs(Quest main, FormKey journalRef, FormKey nicoleRef)
     {
         var nicoleAlias = main.Aliases.Single(alias => alias.ID == 2);

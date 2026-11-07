@@ -1,7 +1,7 @@
 Goo-Steel Chastity Belt — Phase 1 + Phase 2 test plan
 ==================================================
 
-Use a save made BEFORE the belt was first equipped. 0.1.4+ adds a custom TextureSet/ArmorAddon; use a save made before the first belt equip. This build uses a non-global texture: a custom `GooBelt_LatexBlackTS` and female-only `GooBelt_LatexBlackAA` (copied from DD 058633, preserving the `beltPadded:1`/`beltPadded:2` alternate-texture entries) are attached only to the GooBelt. It does NOT override DD 000D62, so DD's Lustrous Black belt keeps its own texture. FormIDs 000803-00080A are unchanged from 0.1.14; the new TS/ARMA are 00080C/00080D. Papyrus logging is
+Use a save made BEFORE the belt was first equipped. 0.1.4+ adds a custom TextureSet/ArmorAddon; use a save made before the first belt equip. This build uses a non-global texture: a custom `GooBelt_LatexBlackTS` and female-only `GooBelt_LatexBlackAA` (copied from DD 058633, preserving the `beltPadded:1`/`beltPadded:2` alternate-texture entries) are attached only to the GooBelt. It does NOT override DD 000D62, so DD's Lustrous Black belt keeps its own texture. FormIDs 000803-000804 and 00080A are unchanged from 0.1.14 (000805-000808 now belong to the Warded belt and bra); the new TS/ARMA are 00080C/00080D. Papyrus logging is
 already enabled by the MO2 profile (`profiles/Default/skyrimcustom.ini`);
 the current log is:
   .../compatdata/489830/pfx/drive_c/users/steamuser/Documents/My Games/Skyrim Special Edition/Logs/Script/Papyrus.0.log
@@ -170,7 +170,7 @@ P5b — Nicole's belt and pickpocket guard
   Expect: the belt is returned and Nicole re-equips the complete device; the player
       keeps no duplicate belt. Save/reload and confirm Nicole still wears it.
   Do: observe Nicole near the farmhouse and in combat with hostile creatures.
-  Expect: she sandboxes around the desk/journal/forge area, levels with the player,
+  Expect: she works around the forge/smelter area (P5c covers the routine), levels with the player,
       uses Alteration armour/utility, Conjuration summons/undead, and Restoration
       heals/wards/turn-undead, and does not default to Destruction or melee.
 
@@ -285,3 +285,119 @@ G1 — Ground and inventory visuals (ARMO alternate textures)
       Lustrous black on the Goo-Steel ones, and not DD's plain steel/leather look. The Goo-Steel
       belt and bra look the same as before in worn, dropped and preview views: their texture sets
       now name DD's own Lustrous files and its chitin cubemap, so check the shine too.
+
+Warded ward charm (needs Devious Curses.esp)
+--------------------------------------------
+
+W6 — Charm is non-consuming
+  Do: in Devious Curses' MCM set the chest trap chance to 100%. Note your own Warding Charm
+      count (0 is fine). Wear 1 Warded piece, then open a trapped chest (repeat with 2 and 3
+      pieces worn).
+  Expect: a Warding Charm is in the inventory while any piece is worn, exactly one however many
+      pieces are worn. The trap is warded each time (Devious Curses' shatter message, then
+      "The runes flare, and the charm reforms."), and your own charm count is unchanged.
+      Papyrus.0.log shows `GooBelt:` lines for each decision.
+
+W7 — Charm is ours
+  Do: with a Warded piece worn, try to drop or sell the charm. If you own other Warding
+      Charms, drop one of those.
+  Expect: the granted charm cannot be dropped or sold; your own charms can, and dropping one
+      does not trigger the "reforms" notification.
+
+W8 — Lifetime
+  Do: wear all three pieces, remove them one at a time in a different order each run. Then
+      remove the last one.
+  Expect: the charm stays until the last piece is gone, then it is taken back silently with
+      no message.
+
+W9 — Resync
+  Do: save with a Warded piece worn, reload; also save with none worn and a charm in the
+      inventory only if you own your own, then reload.
+  Expect: after load the charm is present exactly while a piece is worn.
+
+Ward test rig (repeatable; needs Devious Curses.esp)
+----------------------------------------------------
+
+Setup in DC's MCM, then save: Base Event Chance 100 (this is NOT 100%: DC applies arousal and
+scaling multipliers; the play-test log showed `Event: 100% -> (arousal 100 1.40) (container 1)
+(unknown 1) (scaling 0.50) Total: 70.00%`); Container Modifier (slider, 0 to 10, default 1.0)
+raised to at least 2.0, then confirm `Total:` is at least 100% in the log; Restraints Cap raised well above the number
+of worn devices (default 7; DC skips events when over it); the minimum gold value
+(minGoldRequired, default 20) set to 0; the arousal minimum at its lowest. Restore the settings
+afterwards.
+Trap source: a fresh chest each time with the console command `player.placeatme 3ac21`
+(Skyrim.esm TreasBanditChest), then open it. Use a fresh one each time. Get the IDs with `help warded 4 armo` (ours) and
+`help "warding charm" 4 misc` (the charm).
+Evidence for every step: on-screen messages, the inventory count of Warding Charm, and the
+`GooBelt:` lines in Papyrus.0.log. SKSE/DeviousCurses.log does have per-roll lines: it logs
+`Event: ... Total: x%` per roll, and `Warding: x (y)` is a count check, where x =
+wardingCharmChance / (count^2 + 1). At the default 0.5 setting, 0.50 = 0 charms, 0.25 = 1,
+0.10 = 2, 0.05 = 3. A second activation of the same chest logged no `Event:` line, so always use
+a fresh chest.
+
+R-A — Control, nothing worn, no charm
+  Do: open a fresh chest.   Expect: a curse triggers. Reload the save.
+R-B — Control, one real charm only
+  Do: add one charm (`player.additem <charm id> 1`), open a fresh chest.
+  Expect: DC's shatter message, charm count 0, no curse. Reload the save.
+R-C — Equip one Warded piece
+  Expect: the charm count becomes 1.
+R-D — Five fresh chests with one piece
+  Expect: each shows DC's shatter message, then "The runes flare, and the charm reforms."; the
+  count stays 1; no curse and no devices are added.
+R-E — Two and then three pieces
+  Do: repeat R-D with 2 pieces worn, then 3.   Expect: the count stays 1 throughout.
+R-F — Own charms
+  Do: add 2 of your own charms (total 3), open a chest.   Expect: the total is still 3.
+R-G — Try to drop or sell our charm.   Expect: refused for the granted charm.
+R-H — Save, reload, open a chest.   Expect: still warded, count unchanged.
+R-I — Remove all pieces with a Soul Key in any order
+  Expect: our charm goes only with the last piece; your own charms stay. After the last piece is
+  off, the charm count equals only your own charms. Repeat equip and remove twice to confirm
+  nothing accumulates.
+
+Warded removal lockout
+----------------------
+
+Setup: Warded inventory items spawned before 0.3.58 may lack the lockout properties. Test with a
+freshly spawned item: with the piece off, `player.removeitem <inventory ID> 1`, then
+`player.additem <inventory ID> 1`. Check the `GooBelt: LockDevice` trace shows a non-None
+monitor and keywords=3 for the belt or keywords=1 for the bra.
+
+L1 — Counting (read the `GooBelt:` lines in Papyrus.0.log)
+  Do: wear DD's Plug (Pair) (one device carrying both plug keywords), then equip the Warded belt.
+  Expect: "covers 1 blocked device(s)" and a lockout of 1 to 3.5 days (one roll times 1). Repeat with
+      separate anal and vaginal plugs: "covers 2 blocked device(s)", 2 to 7 days. Expected values
+      may be fractional. A Plug (Pair) counts as 1. All four devices (belt and bra) give 4 to 14 days.
+      The trace names each keyword, the device matched and the final count.
+L2 — Plain piece
+  Do: equip the Warded belt, bra or collar with nothing beneath.   Expect: no lockout; the
+      Locks button is present as normal.
+L2b — Start popup
+  Do: start a lockout (equip the belt or bra over a blocked device), then extend it.
+  Expect: a popup reading "The goo fiercely reacts to the devices it's meant to protect you from
+      and has blocked the locks to protect you." appears once when the lockout begins, and not
+      when an active one is extended.
+L3 — Added times
+  Do: equip the Warded belt over a plug, then the Warded bra over a nipple piercing.
+  Expect: the second equip adds to the first (see the "until" value in the trace).
+L4 — Collar
+  Do: equip the Warded collar during a lockout.   Expect: it is sealed until the same expiry.
+  Do: equip the collar alone with other devices worn.   Expect: never starts a lockout.
+L5 — Menu while sealed
+  Do: open the device menu of a sealed Warded piece.   Expect: no Locks button (no time shown;
+      that is intended), no key, lockpick or repair entries. After expiry they are back.
+L6 — Soul Key
+  Do: try to remove a sealed piece with the Soul Key.   Expect: refused (trace "refused
+      unlockRestrain"). After expiry the Soul Key is still required and works.
+L7 — Notification
+  Do: let the lockout end by sleeping or waiting, and again by saving and reloading across the
+      expiry.   Expect: exactly one "The warded device has regained its normal state and can be
+      unlocked" each time, with no trailing period and no repeat.
+L8 — Goo-Steel unaffected
+  Do: equip the Goo-Steel belt and bra over plugs and piercings.   Expect: no lockout, normal menu.
+
+Shortening a test: sleep or wait through the days, or lower the day length with the console
+command `set timescale to 1000` (restore it to 20 afterwards). Wearer-independent: an NPC wearing
+a Warded piece is sealed by the same timestamp, with no notification.
+

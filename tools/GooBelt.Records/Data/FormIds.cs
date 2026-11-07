@@ -11,8 +11,8 @@ internal static class FormIds
     public const uint Phase1Start = 0x000800;
     public const uint Phase1End = 0x00080D;
     public const uint Phase2Start = 0x00080E;
-    public const uint Phase2End = 0x00086A;
-    public const uint NextFree = 0x00086B;
+    public const uint Phase2End = 0x00086B;
+    public const uint NextFree = 0x00086C;
 
     public static readonly FormKey RemovalToken = Id(0x000800);
     public static readonly FormKey DeviceKeyword = Id(0x000801);
@@ -94,6 +94,8 @@ internal static class FormIds
     public static readonly FormKey WardedBraArmature = Id(0x000868);
     public static readonly FormKey WardedCollarTextureSet = Id(0x000869);
     public static readonly FormKey WardedCollarArmature = Id(0x00086A);
+
+    public static readonly FormKey WardedMonitor = Id(0x00086B);
 
     private static FormKey Id(uint id) => new(GameForms.GooBelt, id);
 }

@@ -88,10 +88,22 @@ These are Tim's iteration rules for this repo; follow them by default.
   Daedric outlines in `tools/daedric-glyphs.json`); it reads DD's `_go` meshes for UVs only. Runes
   must go on the outer shell islands, not the inner padding islands (see `PLAN.md`). Regenerating
   rewrites all nine DDS files, and the committed DDS files are the authoritative copies.
+- The Warded ward charm is a real Devious Curses charm (`Devious Curses.esp` `0x845`, resolved at
+  runtime, never a master) placed in the player's inventory by `GooBelt_WardedMonitor` and held by
+  its quest-object `WardCharm` alias; DC's native check removes one with no outgoing event, so the
+  monitor infers consumption from the inventory removal. Charm state is tracked explicitly
+  (`_charmGranted`, `_ignoreRemovals`), and charm references are never deleted: inferring from
+  `GetParentCell()`/`IsDeleted()` does not detect an inventoried reference. The removal lockout is a StorageUtil
+  timestamp (`GooBelt_WardedLockUntil`) read by `GooBelt_WardedMonitorScript.IsSealed`; the render
+  scripts gate on it only where `ObeysWardedLockout` is set, so the Goo-Steel items must never get
+  the property or the equip script's lockout properties.
 - **Before any public release:** DD's readme forbids bundling or posting its files or derived works
   without permission. Do not add DD files to the package. Git history before this change contains
   DD textures and meshes, so publish a clean history. Warded textures are made to fit DD's UV
   layout, so check with the DD team first.
+- A Warded item that existed in a save before a script property was added keeps a script instance
+  without it (0.3.60: old belt `monitor=None keywords=-1`, fresh one `keywords=3`). Test property
+  changes on a freshly spawned item (`removeitem`/`additem`), not on an old one.
 - `--dump` prints every section (quests/dialogue plus ARMO, ARMA, and TextureSet details);
   `--dump-area <areas>` prints a subset. Use them before creating any ad-hoc Mutagen inspector.
 - Live MO2/game instance: `/mnt/NVME2/skyrim_se_adult_new`. Use its SSEEdit at
@@ -105,10 +117,12 @@ Current state, phase checklists, and verified implementation facts: [`PLAN.md`](
 and build history: [`CHANGELOG.md`](CHANGELOG.md). Open manual/play-test work: [`TODO.md`](TODO.md)
 and [`docs/manual-ck-residue.md`](docs/manual-ck-residue.md).
 
-As of `0.3.56` (2026-11-07), the Goo-Steel belt/bra, the Phase 2 quest, Nicole's NPC code, the
+As of `0.3.62` (2026-11-07), the Goo-Steel belt/bra, the Phase 2 quest, Nicole's NPC code, the
 manual CK farmhouse source, the bra, and the console-spawned Warded Goo-Steel belt/bra/collar
-(with generated rune textures; no Goo Evolution quest yet) are implemented. The build is generated
-and compiling; the last recorded gate is verifier **PASS 910** with 16 PEX. In-game acceptance
+(with generated rune textures; no Goo Evolution quest yet) are implemented. Wearing a Warded piece
+grants a non-consuming Devious Curses ward charm (0.3.57) and equipping one over blocked devices
+starts a shared removal lockout (0.3.58). The build is generated and compiling; the last recorded
+gate is verifier **PASS 1112** with 18 PEX. In-game acceptance
 remains for Nicole's exported face/voice/routine, the bra visuals and blocking, the Warded set,
 the house map marker/fast travel, and polish. The Goo-Steel belt/bra texture sets use DD's own Lustrous Black files, so the mod needs an
 installed Devious Devices that has them.

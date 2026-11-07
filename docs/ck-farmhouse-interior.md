@@ -28,8 +28,9 @@ their IDs and the two required refs must keep theirs.
 ## 1. Use the code-owned faction
 
 The house is owned through a faction rather than directly by Nicole so the player can later be
-welcomed by membership as the relationship grows. Nicole's membership is code-owned (tracked as a
-TODO in `TODO.md`); do not add her through the CK Factions tab, which crashed during this pass.
+welcomed by membership as the relationship grows. Nicole's rank-0 membership is code-owned
+(`Records/Npcs.cs` `AddHouseFactionRank`); do not add her through the CK Factions tab, which
+crashed during this pass.
 
 The faction is code-owned at FormID `0x000854` so code gets a typed `FormKey` instead of a
 load-order-dependent lookup. The manual source already carries a stub with the same EditorID and
@@ -90,9 +91,9 @@ also sets `Can Be Owner`.
 4. Leave clear floor space in front of it and make sure the bed sits on navmesh; a bed with no
    navmesh under the pillow side is a bed Nicole will never use.
 
-Nicole's movement is driven by one code-owned package, a vanilla sandbox with a 256-unit radius
-around her editor location (see `Records/Npcs.cs`). Where you place `GooBelt_NicoleRef` is
-therefore her sandbox centre. Putting her near the bed is the cheapest way to make her use it.
+Nicole's movement is driven by four code-owned packages (forge, smelter, eat/relax and sleep; see
+`Records/Packages.cs`). The sleep package targets the interior cell, so the bed must sit on
+navmesh with clear floor space; where `GooBelt_NicoleRef` is placed only sets her spawn position.
 
 ## 5. Doors and linking
 
@@ -172,15 +173,14 @@ In game:
 ## 9. Deliberately deferred
 
 - **Sleeping in the bed.** Nicole's packages are code-owned: `Records/Npcs.cs` clears her package
-  list and adds the vanilla sandbox package (`0x0009361E`). CK cannot change that. Playtest first
-  — the sandbox may already use the bed now that her spawn is in the house. If she ignores it, the
-  fix is a code-owned Sleep package in that list, not a CK edit.
+  list and adds the four routine packages (`0x00085F`-`0x000862`, including a Sleep package
+  targeting the interior). CK cannot change that. Whether she uses the bed is an in-game check
+  listed in `TODO.md`.
 - **The welcome as the relationship grows.** The faction is code-owned at `0x000854` with a source
   stub, the same pattern as the `GooBelt_Nicole`/`GooBelt_Journal` stubs, so code can use a typed
-  `FormKey` and CK can still author ownership. Nicole's rank-0 membership is a code TODO because
-  the CK Factions tab crashed when adding her. Decide when the welcome is built, together with
-  whether "relationship" means a `REL` record and `SetRelationshipRank`, a faction rank, or quest
-  stages. All are listed in `TODO.md`.
+  `FormKey` and CK can still author ownership. Nicole's rank-0 membership is added in code
+  because the CK Factions tab crashed when adding her, and the player joins at rank 0 at stage 50.
+  A `REL` record and `SetRelationshipRank` are still not authored.
 
 ## Reference
 

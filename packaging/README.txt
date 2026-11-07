@@ -8,7 +8,7 @@ Install: add this archive/folder in MO2 and enable it after:
   Devious Devices - Integration.esm
   Devious Devices - Expansion.esm   (assets only; not a master)
   UnforgivingDevices.esp
-  Devious Curses.esp                (optional soft dependency for visibility)
+  Devious Curses.esp                (optional; visibility, and the Warded ward charm)
 
 Required Devious Devices files: the Goo-Steel textures, the Warded items' ground/inventory
 models and the worn meshes all come from an installed Devious Devices that contains
@@ -30,10 +30,14 @@ Contents:
   Scripts/GooBelt_CollarRenderScript.pex
   Scripts/GooBelt_EquipScript.pex
   Scripts/GooBelt_GuardMonitorScript.pex
+  Scripts/GooBelt_WardedMonitorScript.pex
+  Scripts/GooBelt_WardedPlayerAlias.pex
   Scripts/GooBelt_QuestController.pex
   Scripts/GooBelt_JournalScript.pex
   Scripts/GooBelt_NicoleScript.pex
   seq/GooBelt.seq
+  meshes/actors/character/facegendata/facegeom/GooBelt.esp/00000811.nif
+  textures/actors/character/facegendata/facetint/GooBelt.esp/00000811.dds
   Scripts/TIF_GooBelt_GuardComment.pex
   Scripts/TIF_GooBelt_Wylandriah.pex
   Scripts/TIF_GooBelt_Nicole.pex
@@ -72,10 +76,21 @@ Phase 2:
   behaviour as the Goo-Steel belt and bra (Soul Lock, inescapable); the collar blocks only
   collars. They are not craftable, have no dialogue, and the Warded belt does not advance the
   Goo Protection quest.
+- Ward charm: while any Warded piece is locked on the player, a Devious Curses Warding Charm
+  appears in the inventory (quest-flagged, so it cannot be dropped or sold). It is what
+  Devious Curses uses to ward chest traps; each trap is warded without a net charm loss, and
+  the charm is taken back after the last Warded piece is removed. Needs Devious Curses.esp;
+  without it nothing happens.
+- Removal lockout: equipping a Warded belt over a plug or genital piercing, or a Warded bra over a
+  nipple piercing, seals every Warded piece worn (collar included) for 1 to 3.5 game days (one roll per
+  equip) times the blocked devices beneath, up to 14 days with all four, added to any lockout already running. While sealed the Locks button is hidden, the
+  key, lockpick and repair minigames are unavailable and the Soul Key cannot remove the piece.
+  When it ends a notification says so; the Soul Key is still required to remove the piece. A
+  plain piece, or the collar alone, starts no lockout. The Goo-Steel items are unaffected.
 
 Manual residue for this build:
 - The generated `seq/GooBelt.seq` is included in this package; it is produced by
-  `tools/GooBelt.Records` and covers the init, guard monitor, quest controller, journal, and dialogue fragments
+  `tools/GooBelt.Records` and covers the init, guard monitor, Warded monitor, quest controller, journal, and dialogue fragments
   quests.
 - Exterior navmesh, Nicole's exported-face appearance and normal movement speed, and Nicole
   AI/belt/pickpocket checks are conditional: see `docs/manual-ck-residue.md`.

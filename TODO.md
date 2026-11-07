@@ -32,8 +32,27 @@ the Goo-Steel look now that it reads DD's own files. Tests G1 and W2 in `packagi
       bras and nipple piercings; collar blocks only other collars and collar harnesses.
 - [ ] **[test]** Equipping the Warded belt does not advance Goo Protection.
 - [x] **[test]** Runes are correct and legible, worn and in the inventory preview, on all three
-      items (normal-map green-channel direction is unverified: a wrong sign looks raised).
+      items (the normal-map green-channel direction is confirmed correct).
 - [ ] **[test]** Save/reload with each Warded item equipped.
+- [x] **[test]** Ward charm regenerates with no charm accumulation (0.3.57, reworked 0.3.59 after
+      the 0.3.58 accumulation bug; user play-test 2026-11-07).
+- [ ] **[test]** Ward charm, still open: own-charm count preservation (R-F) and the granted charm
+      being undroppable and unsellable (R-G); the ward test rig and W6-W9 in
+      `packaging/TESTPLAN.txt`.
+- [x] **[test]** Removal lockout (0.3.58; user play-test 2026-11-07): it blocks removal; the Locks
+      button is hidden while sealed; the Soul Key is refused while sealed; the lockout lifts and
+      the devices can then be removed; the expiry notification shows; the start popup appears;
+      counting works for 3 separate belt devices and 1 nipple piercing; time adds across belt and
+      bra (expiry 65.19 to 70.19); a collar equipped before the lockout began was tested.
+- [ ] **[test]** Removal lockout, still open (L4, L7 in `packaging/TESTPLAN.txt`): a collar added
+      mid-lockout, and the expiry notification surviving sleep and reload.
+- [ ] **[test]** Plug (Pair) counts as 1 (L1): deliberately skipped by the user, neither passed
+      nor failed.
+- [ ] **[code]** Add MCM support (the mod has no MCM today) to configure (a) the Warded lockout
+      calculation, the min and max days per device (`LockoutMinDaysPerDevice` 1.0 and
+      `LockoutMaxDaysPerDevice` 3.5 in `GooBelt_WardedMonitorScript`), and (b) how long the
+      player waits for Nicole to return in the Goo Protection quest (currently 3.0 game days,
+      `GooBelt_NicoleReturnTime` set in `Scripts/Source/GooBelt_QuestController.psc:79`).
 
 ## Goo-Steel rename
 
@@ -85,8 +104,6 @@ genital piercings remain solely the belt's responsibility.
 - [x] **[texture]** Verify DDS dimensions/formats/mips and rebuild `0.3.46` (ESP hash unchanged).
 - [ ] **[test]** In-game: belt and bra match DD's Lustrous Black items worn, in inventory, and on
       the ground.
-- [ ] **[docs]** Future edits go in the six mod-owned DDS files; documented in
-      `docs/custom-texture.md`.
 
 ### Textures (programmatic, historical 0.3.45)
 

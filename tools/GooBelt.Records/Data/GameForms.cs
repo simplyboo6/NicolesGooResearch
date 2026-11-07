@@ -26,6 +26,7 @@ internal static class GameForms
     public static readonly FormKey BlackSoulGem = Key(Skyrim, 0x0002E500);
     public static readonly FormKey DefaultRace = Key(Skyrim, 0x00000019);
     public static readonly FormKey Player = Key(Skyrim, 0x00000007);
+    public static readonly FormKey PlayerRef = Key(Skyrim, 0x00000014);
     public static readonly FormKey IsGuardFaction = Key(Skyrim, 0x00086EEE);
     // Vanilla guard dialogue conditions use the dialogue-only faction, not IsGuardFaction.
     public static readonly FormKey GuardDialogueFaction = Key(Skyrim, 0x0002BE3B);
