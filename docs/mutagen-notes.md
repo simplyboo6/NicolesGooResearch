@@ -1,0 +1,74 @@
+# Mutagen and record-tool notes
+
+Working notes for the records tool. The purpose is to stop rediscovering the same Mutagen and
+Skyrim record behaviour every session. Add a fact here only after a build, probe, or dump has
+confirmed it; label anything else "reasoned, unverified".
+
+## Environment
+
+- .NET SDK 10.0.403 at `~/.dotnet/dotnet` on this box; `dotnet` may not be on `PATH`.
+- `Mutagen.Bethesda.Skyrim` 0.54.4. It requires net9/net10; net8 is incompatible.
+- Records tool: `tools/GooBelt.Records` (`net10.0`).
+- Game source: `GOOBELT_SKYRIM_SOURCE`; fallback `tools/deps/Skyrim.esm`, then `../Skyrim.esm`.
+- Devious Devices source: `GOOBELT_DD_SOURCE`; fallback
+  `tools/deps/DeviousDevicesNG/Devious Devices - Expansion.esm`.
+
+## Common commands
+
+```sh
+# Fast check: records build + ESP regeneration + verifier
+tools/quick-check.sh
+
+# Verifier only, against the existing ESP (use when only verifier code changed)
+tools/quick-check.sh --verify-only
+
+# Full generate + Papyrus compile + verify, without staging or zipping
+NO_PACKAGE=1 tools/build-package.sh 0.3.49
+
+# Full release gate
+tools/build-package.sh 0.3.49
+
+# Focused record dump
+dotnet run --project tools/GooBelt.Records -- --dump-area npcs,packages build/GooBelt.esp
+
+# Verify an ESP without rebuilding
+dotnet run --project tools/GooBelt.Records -- --verify build/GooBelt.esp
+
+# Validate the CK manual source
+dotnet run --project tools/GooBelt.Records -- --verify-source assets/ck/GooBelt.esp
+```
+
+`--dump-area` accepts a comma-separated subset of:
+
+`quests`, `armors`, `armor-addons`, `textures`, `dialogue`, `npcs`, `factions`,
+`voice-types`, `packages`, `locations`, `cells`, `globals`, `all`.
+
+The plain `--dump` command is unchanged and prints every section.
+
+## Verified record behaviour
+
+- **ModKey/filename:** Mutagen refuses to write a plugin whose filename does not match its
+  `ModKey`. The manual source must be named exactly `GooBelt.esp`.
+- **TextureSet paths:** paths are relative to `Data\Textures`. Do not include a `textures\`
+  prefix; use backslashes and match on-disk case (Linux/Proton is case-sensitive).
+- **ARMO `WorldModel`:** this is the inventory-preview and ground model. It cannot use
+  ArmorAddon alternate textures; use a separate NIF and patch its texture paths.
+- **NIF texture paths:** the paths in the ground NIFs are length-prefixed `SizedString`
+  values, so the patch scripts only replace equal-length paths.
+- **NPC template semantics:** `NordFemalePreset09` with **Use Traits** supplies appearance and
+  race; the build owns voice, class, combat style, stats, flags, factions, spells/perks, AI,
+  packages, outfit, scripts, and quest bindings. The vanilla presets carry `MaleEvenToned`, so
+  the build overrides the selected preset's voice to `FemaleSultry`.
+- **Package data:** `Dump.cs` reads `IPackageDataBoolGetter`, `IPackageDataIntGetter`,
+  `IPackageDataFloatGetter`, `IPackageDataObjectListGetter`, `IPackageDataLocationGetter`,
+  `IPackageDataTargetGetter`, and `IPackageDataTopicGetter`. Use those interfaces when adding a
+  package field to the dump.
+- **Cell/ref inspection:** `ManualSource.AllCells(mod)` enumerates the mod's cells; the dump
+  resolves base-record EditorIDs from `Skyrim.esm` only for cell output, so use
+  `--dump-area cells` when you need refs and avoid it when you do not.
+
+## Before depending on an API claim
+
+Run the smallest probe that exercises it (a `--dump` of the relevant record, a one-file Mutagen
+snippet under `/tmp/opencode`, or a build) before changing records or the verifier. If it is not
+probed, record it here as "reasoned, unverified".

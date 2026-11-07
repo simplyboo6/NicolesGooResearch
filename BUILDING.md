@@ -34,6 +34,12 @@ tools/build-package.sh 0.3.31
 the game's `Skyrim.esm` to `tools/deps/Skyrim.esm`; the generator prefers the
 environment variable, then that copy, then `../Skyrim.esm`.
 
+For the fast inner loop while editing records or the verifier, use
+`tools/quick-check.sh` (build + regenerate + verify; no Papyrus compile or packaging).
+`tools/quick-check.sh --verify-only` checks the existing ESP when only verifier code changed.
+`NO_PACKAGE=1 tools/build-package.sh <version>` runs the full generate + Papyrus compile +
+verify gate without staging or zipping.
+
 `assets/ck/GooBelt.esp` is the CK-editable manual source, with the same ModKey
 as the output. It holds the world scene, future interior, decoration, and three
 code-visible stubs (`GooBelt_Nicole` 0x811, `GooBelt_Journal` 0x810,
@@ -61,6 +67,15 @@ while Papyrus emission timestamps and ZIP mtimes can change archive hashes.
 Useful variants:
 
 ```sh
+# Fast records loop: build + regenerate + verify (no Papyrus compile or package)
+tools/quick-check.sh
+
+# Verifier only, against the current build/GooBelt.esp
+tools/quick-check.sh --verify-only
+
+# Full generate + Papyrus compile + verify, without packaging
+NO_PACKAGE=1 tools/build-package.sh 0.1.17
+
 # Reuse already-compiled PEX files (faster; no compiler check)
 SKIP_COMPILE=1 tools/build-package.sh 0.1.17
 
@@ -75,7 +90,8 @@ DEPS_DIR=/tmp/goobelt-deps tools/bootstrap-deps.sh --check
 `build-package.sh` runs the Mutagen generator, compiles Papyrus, renders the
 versioned README/test plan from `packaging/`, stages the ESP/PEX and
 `assets/textures/`, and
-verifies the archive ESP hash and required entries.
+verifies the archive ESP hash and required entries. `NO_PACKAGE=1` stops after the verifier and
+Papyrus compile; it does not render the templates, stage the assets, or write a ZIP.
 
 Devious Curses is not needed to build this mod. Phase 2 uses it as a soft runtime
 visibility dependency through the compile-only `Scripts/Compat/DCursesLib.psc`

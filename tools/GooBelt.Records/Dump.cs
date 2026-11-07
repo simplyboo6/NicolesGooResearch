@@ -6,7 +6,104 @@ namespace GooBelt.Records;
 
 internal static class Dump
 {
-    public static void Run(string path)
+    private static readonly string[] AreaNames =
+    [
+        "quests", "armors", "armor-addons", "textures", "dialogue", "npcs", "factions",
+        "voice-types", "packages", "locations", "cells", "globals", "all",
+    ];
+
+    // The dump prints section headers verbatim; map them to the area names accepted by
+    // --dump-area so the filter does not need to know the record-printing code.
+    private static readonly IReadOnlyDictionary<string, string> SectionAreas = new Dictionary<string, string>
+    {
+        ["QUESTS"] = "quests",
+        ["ARMORS"] = "armors",
+        ["ARMOR ADDONS"] = "armor-addons",
+        ["TEXTURE SETS"] = "textures",
+        ["DIALOGUE"] = "dialogue",
+        ["DIALOG BRANCHES"] = "dialogue",
+        ["DIALOG VIEWS"] = "dialogue",
+        ["NPCS"] = "npcs",
+        ["FACTIONS"] = "factions",
+        ["VOICE TYPES"] = "voice-types",
+        ["PACKAGES"] = "packages",
+        ["LOCATIONS"] = "locations",
+        ["CELLS / REFS"] = "cells",
+        ["GLOBALS / BOOKS / RECIPES"] = "globals",
+    };
+
+    public static bool TryParseAreas(string value, out IReadOnlySet<string>? areas, out string? error)
+    {
+        var parsed = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var part in value.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+        {
+            var normalized = part.ToLowerInvariant();
+            if (normalized == "all")
+            {
+                areas = null;
+                error = null;
+                return true;
+            }
+            if (!AreaNames.Contains(normalized))
+            {
+                areas = null;
+                error = $"unknown dump area '{part}'; valid: {string.Join(", ", AreaNames)}";
+                return false;
+            }
+            parsed.Add(normalized);
+        }
+
+        if (parsed.Count == 0)
+        {
+            areas = null;
+            error = "no dump areas given";
+            return false;
+        }
+
+        areas = parsed;
+        error = null;
+        return true;
+    }
+
+    private static bool On(IReadOnlySet<string>? areas, string area) =>
+        areas is null || areas.Contains(area);
+
+    public static void Run(string path, IReadOnlySet<string>? areas)
+    {
+        if (areas is null)
+        {
+            RunAll(path, null);
+            return;
+        }
+
+        var output = Console.Out;
+        using var buffer = new StringWriter();
+        Console.SetOut(buffer);
+        try
+        {
+            RunAll(path, areas);
+        }
+        finally
+        {
+            Console.SetOut(output);
+        }
+
+        var enabled = true;
+        foreach (var line in buffer.ToString().Split('\n'))
+        {
+            var text = line.TrimEnd('\r');
+            if (SectionAreas.TryGetValue(text, out var area))
+            {
+                enabled = areas.Contains(area);
+            }
+            if (enabled)
+            {
+                output.WriteLine(text);
+            }
+        }
+    }
+
+    private static void RunAll(string path, IReadOnlySet<string>? areas)
     {
         var mod = SkyrimMod.CreateFromBinary(path, SkyrimRelease.SkyrimSE);
 
@@ -189,23 +286,26 @@ internal static class Dump
             Console.WriteLine($"  {location.EditorID}  {location.FormKey}  name={location.Name}  marker={location.WorldLocationMarkerRef.FormKeyNullable}");
         }
 
-        Console.WriteLine();
-        Console.WriteLine("CELLS / REFS");
-        var allCells = ManualSource.AllCells(mod).ToList();
-        var baseNames = ResolveBaseNames(mod, allCells);
-        var printedCells = new HashSet<FormKey>();
-        foreach (var world in mod.Worldspaces.OrderBy(world => world.EditorID, StringComparer.Ordinal))
+        if (On(areas, "cells"))
         {
-            foreach (var cell in world.SubCells.SelectMany(block => block.Items).SelectMany(subBlock => subBlock.Items))
+            Console.WriteLine();
+            Console.WriteLine("CELLS / REFS");
+            var allCells = ManualSource.AllCells(mod).ToList();
+            var baseNames = ResolveBaseNames(mod, allCells);
+            var printedCells = new HashSet<FormKey>();
+            foreach (var world in mod.Worldspaces.OrderBy(world => world.EditorID, StringComparer.Ordinal))
             {
-                printedCells.Add(cell.FormKey);
-                PrintCell($"world {world.EditorID}", cell, baseNames);
+                foreach (var cell in world.SubCells.SelectMany(block => block.Items).SelectMany(subBlock => subBlock.Items))
+                {
+                    printedCells.Add(cell.FormKey);
+                    PrintCell($"world {world.EditorID}", cell, baseNames);
+                }
             }
-        }
 
-        foreach (var cell in allCells.Where(cell => printedCells.Add(cell.FormKey)))
-        {
-            PrintCell(cell.Flags.HasFlag(Cell.Flag.IsInteriorCell) ? "interior" : "exterior", cell, baseNames);
+            foreach (var cell in allCells.Where(cell => printedCells.Add(cell.FormKey)))
+            {
+                PrintCell(cell.Flags.HasFlag(Cell.Flag.IsInteriorCell) ? "interior" : "exterior", cell, baseNames);
+            }
         }
 
         Console.WriteLine();

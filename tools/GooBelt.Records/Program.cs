@@ -134,7 +134,32 @@ if (args.Length >= 1 && args[0] == "--dump")
         return 1;
     }
 
-    Dump.Run(dumpPath);
+    Dump.Run(dumpPath, null);
+    return 0;
+}
+
+if (args.Length >= 1 && args[0] == "--dump-area")
+{
+    if (args.Length != 2 && args.Length != 3)
+    {
+        PrintUsage(Console.Error);
+        return 2;
+    }
+
+    if (!Dump.TryParseAreas(args[1], out var areas, out var areaError))
+    {
+        Console.Error.WriteLine($"error: {areaError}");
+        return 2;
+    }
+
+    var dumpPath = args.Length == 3 ? Path.GetFullPath(args[2]) : DefaultOutputPath();
+    if (!File.Exists(dumpPath))
+    {
+        Console.Error.WriteLine($"error: plugin not found: {dumpPath}");
+        return 1;
+    }
+
+    Dump.Run(dumpPath, areas);
     return 0;
 }
 
@@ -232,6 +257,9 @@ static void PrintUsage(TextWriter writer)
     writer.WriteLine("  dotnet run --project tools/GooBelt.Records [--output <path>]");
     writer.WriteLine("  dotnet run --project tools/GooBelt.Records -- --verify [<plugin>]");
     writer.WriteLine("  dotnet run --project tools/GooBelt.Records -- --dump [<plugin>]");
+    writer.WriteLine("  dotnet run --project tools/GooBelt.Records -- --dump-area <area[,area...]> [<plugin>]");
+    writer.WriteLine("    areas: quests, armors, armor-addons, textures, dialogue, npcs, factions,");
+    writer.WriteLine("           voice-types, packages, locations, cells, globals, all");
     writer.WriteLine("  dotnet run --project tools/GooBelt.Records -- --bootstrap-source [<full-plugin>] [<source>]");
     writer.WriteLine("  dotnet run --project tools/GooBelt.Records -- --add-source-stubs [<source>]");
     writer.WriteLine("  dotnet run --project tools/GooBelt.Records -- --prune-test-overrides [<source>]");

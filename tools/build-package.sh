@@ -8,6 +8,7 @@
 # Optional environment:
 #   OUTPUT=...          Output zip path (default: build/GooBelt-Phase2-Test-<version>.zip)
 #   SKIP_COMPILE=1      Reuse existing Scripts/*.pex instead of running the compiler
+#   NO_PACKAGE=1        Generate + compile + verify only; skip staging and the ZIP
 #   TEXTURE_SOURCE=...  Texture root (default: assets/textures)
 #   MESH_SOURCE=...     Mesh root (default: assets/meshes)
 #   DOTNET=...          dotnet executable (default: dotnet, then DEPS_DIR/dotnet, ~/.dotnet)
@@ -54,19 +55,21 @@ fi
     echo "Run: dotnet run --project tools/GooBelt.Records -- --bootstrap-source build/GooBelt.esp assets/ck/GooBelt.esp" >&2
     exit 1
 }
-STAGE=$(mktemp -d "$ROOT/build/package.XXXXXX")
+STAGE=""
 TMP_ZIP="${OUTPUT}.tmp.$$"
 GEN_LOG=$(mktemp)
-trap 'rm -rf "$STAGE"; rm -f "$TMP_ZIP" "$GEN_LOG"' EXIT
+trap 'if [[ -n "$STAGE" ]]; then rm -rf "$STAGE"; fi; rm -f "$TMP_ZIP" "$GEN_LOG"' EXIT
 
 fail() {
     echo "error: $*" >&2
     exit 1
 }
 
-command -v "$SEVEN_ZIP" >/dev/null 2>&1 || fail "$SEVEN_ZIP not found (install 7-Zip)"
-command -v unzip >/dev/null 2>&1 || fail "unzip not found"
 command -v sha256sum >/dev/null 2>&1 || fail "sha256sum not found"
+if [[ "${NO_PACKAGE:-0}" != "1" ]]; then
+    command -v "$SEVEN_ZIP" >/dev/null 2>&1 || fail "$SEVEN_ZIP not found (install 7-Zip)"
+    command -v unzip >/dev/null 2>&1 || fail "unzip not found"
+fi
 
 if ! command -v "$DOTNET" >/dev/null 2>&1; then
     if [[ -n "${DEPS_DIR:-}" && -x "$DEPS_DIR/dotnet/dotnet" ]]; then
@@ -78,17 +81,19 @@ if ! command -v "$DOTNET" >/dev/null 2>&1; then
     fi
 fi
 
-for file in "$TEMPLATE_DIR/README.txt" "$TEMPLATE_DIR/TESTPLAN.txt"; do
-    [[ -f "$file" ]] || fail "missing packaging template: $file"
-done
-for file in \
-    belt_latex_d.dds belt_latex_n.dds belt_latex_em.dds \
-    bra_latex_d.dds bra_latex_n.dds bra_latex_em.dds \
-    zad_chitin_e_001.dds; do
-    [[ -f "$TEXTURE_SOURCE/goobelt/latex_2/$file" ]] || fail "missing texture: $TEXTURE_SOURCE/goobelt/latex_2/$file"
-done
-[[ -f "$MESH_SOURCE/goobelt/beltPadded_go_black.nif" ]] || fail "missing mesh: $MESH_SOURCE/goobelt/beltPadded_go_black.nif"
-[[ -f "$MESH_SOURCE/goobelt/braPadded_go_black.nif" ]] || fail "missing mesh: $MESH_SOURCE/goobelt/braPadded_go_black.nif"
+if [[ "${NO_PACKAGE:-0}" != "1" ]]; then
+    for file in "$TEMPLATE_DIR/README.txt" "$TEMPLATE_DIR/TESTPLAN.txt"; do
+        [[ -f "$file" ]] || fail "missing packaging template: $file"
+    done
+    for file in \
+        belt_latex_d.dds belt_latex_n.dds belt_latex_em.dds \
+        bra_latex_d.dds bra_latex_n.dds bra_latex_em.dds \
+        zad_chitin_e_001.dds; do
+        [[ -f "$TEXTURE_SOURCE/goobelt/latex_2/$file" ]] || fail "missing texture: $TEXTURE_SOURCE/goobelt/latex_2/$file"
+    done
+    [[ -f "$MESH_SOURCE/goobelt/beltPadded_go_black.nif" ]] || fail "missing mesh: $MESH_SOURCE/goobelt/beltPadded_go_black.nif"
+    [[ -f "$MESH_SOURCE/goobelt/braPadded_go_black.nif" ]] || fail "missing mesh: $MESH_SOURCE/goobelt/braPadded_go_black.nif"
+fi
 
 cd "$ROOT"
 
@@ -120,6 +125,21 @@ for file in "${PEX_FILES[@]}"; do
     [[ -f "$ROOT/Scripts/$file" ]] || fail "missing compiled script: Scripts/$file"
 done
 
+if [[ "${NO_PACKAGE:-0}" == "1" ]]; then
+    ESP_HASH=$(sha256sum "$ROOT/build/GooBelt.esp" | awk '{print $1}')
+    echo
+    echo "=== GooBelt check manifest ==="
+    echo "Version:  $VERSION"
+    echo "Verifier: $VERIFIER_LINE"
+    echo "Source:   $GOOBELT_CK_SOURCE"
+    echo "Scripts:  ${#PEX_FILES[@]} PEX"
+    printf '          %s\n' "${PEX_FILES[@]}"
+    echo "ESP:      $ESP_HASH  build/GooBelt.esp"
+    echo "Package:  skipped (NO_PACKAGE=1)"
+    exit 0
+fi
+
+STAGE=$(mktemp -d "$ROOT/build/package.XXXXXX")
 mkdir -p "$STAGE/GooBelt/Scripts" "$STAGE/GooBelt/meshes" "$STAGE/GooBelt/textures"
 cp "$ROOT/build/GooBelt.esp" "$STAGE/GooBelt/GooBelt.esp"
 for file in "${PEX_FILES[@]}"; do

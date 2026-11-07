@@ -3,18 +3,12 @@
 Goal: an independent Skyrim SE/AE mod built on Devious Devices NG + Unforgiving Devices,
 delivering the four phases in `docs/SPEC.md`.
 
-Current status (2026-11-05): Phase 2 core quest/dialogue, the early journal shortcut, the
-stage-65 goo result, belt visuals, Nicole's NPC code pass, and the manual CK source/build-merge
-migration are implemented. Build dependencies (`PAPYRUS`, `UnforgivingDevices`,
-`DeviousDevicesNG`) are now fetched into `tools/deps` by `tools/bootstrap-deps.sh` from the
-pins and sparse patterns in `tools/deps.lock`; only `Skyrim.esm` stays external. A clean
-`tools/bootstrap-deps.sh` fetch and a full `tools/build-package.sh` run were exercised on
-2026-11-05, with `GOOBELT_SKYRIM_SOURCE` pointing at the live game's `Data/Skyrim.esm`.
-`0.3.31` builds from the tracked `assets/ck/GooBelt.esp` source with verifier **PASS 536** and
-13 PEX. The legacy full donor and
-`CkMerge` are retired. `0.3.32` added the code-owned `GooBelt_NicoleHouseFaction` stub and
-replaced the legacy-ref count with per-ref station checks. `0.3.33` added the faction's required
-`Can Be Owner` flag to both the code record and the source stub. `0.3.34` integrated the CK farmhouse conversion (exterior `Farmhouse01Snow`, `GooBeltNicoleHouseInterior`, linked doors, journal/Nicole moved inside); `0.3.39` reports **PASS 562** and 13 PEX after dropping the station/desk checks, adding the stage-50 player welcome into Nicole's household faction, removing the duplicate belt-equip return notification, switching Nicole to `FemaleSultry`, and rewording the stage-50 opening line. The `goo-steel-chastity-bra` branch renames the user-facing belt to **Goo-Steel Chastity Belt** and adds the post-quest **Goo-Steel Chastity Bra** (stage 70+, female-only, inescapable, Soul Key removal, blocks only other bras and nipple piercings). `0.3.45` now builds with verifier **PASS 688** and 15 PEX (ESP SHA-256 `84e7635c...`); the new bra assets are packaged. `0.3.46` replaces the generated Goo-Steel belt/bra maps with DD's **Lustrous Black** maps copied into the mod's own paths (verifier **PASS 688**, 15 PEX, ESP SHA-256 unchanged at `84e7635c...`). `0.3.47` moves Nicole to the vanilla `NordFemalePreset09` appearance template with **Use Traits** (no facegen, Speed Mult 100), makes the house location `GooBelt_NicoleHouseLocation` (`0x002B94`) and map marker `GooBelt_NicoleHouseMapMarker` (`0x002630`) source-owned, retires code-owned `0x000855`, removes a moved override of vanilla XMarker `0x000FB1D0`, and adds `--prune-test-overrides` and `--repair-house-marker`; verifier **PASS 688** (ESP SHA-256 `3fc93070...`). `0.3.48` adds Nicole's four-package daily routine (forge/smelter work, inside eat/relax and sleep), with no door locking and no vendor service flag; verifier **PASS 709**, IDs `0x00085F`-`0x000862` (ESP SHA-256 `cec7774e...`). `0.3.49` overrides the selected `NordFemalePreset` voice to `FemaleSultry` because the vanilla presets use `MaleEvenToned`; verifier **PASS 712** (ESP SHA-256 `9cd35c41...`). Remaining work is in-game acceptance, Nicole's preset appearance, house polish, and the bra's in-game visual/blocking tests.
+Current status: see [`CHANGELOG.md`](CHANGELOG.md) for version history. As of `0.3.49`
+(2026-11-07), Phase 2 is implemented through the farmhouse conversion; the Goo-Steel bra adds
+the post-quest device, and Nicole's preset template, daily routine, and voice are in place. The
+last recorded gate is verifier **PASS 712** with 15 PEX. Open work is in-game acceptance for
+Nicole's preset appearance/voice/routine, the bra visuals and blocking, the house map
+marker/fast travel, and polish; see `TODO.md` and `docs/manual-ck-residue.md`.
 
 ## Build and dependencies
 
@@ -24,15 +18,20 @@ replaced the legacy-ref count with per-ref station checks. `0.3.33` added the fa
   change, and `--install-dotnet` to install the SDK locally. Papyrus compiles against the
   pinned UD GitHub tree at `tools/deps/UnforgivingDevices/Scripts/Source`; no sibling
   clones are required (setting `UD_SRC_DIR` opts back into a live checkout).
+- `tools/quick-check.sh` is the fast inner loop: it builds the records tool, regenerates the
+  ESP, and runs the verifier without compiling Papyrus or packaging. `--verify-only` checks the
+  existing `build/GooBelt.esp` when only verifier code changed.
 - `tools/build-package.sh <version>` runs the Mutagen generator, compiles Papyrus, stages the
-  package, zips it, and prints one manifest (verifier, PEX list, ESP hash, ZIP hash). Build
-  once per change, at the end; do not rebuild for docs.
+  package, zips it, and prints one manifest (verifier, PEX list, ESP hash, ZIP hash). Build once
+  per batch, at the end; do not rebuild for docs. `NO_PACKAGE=1` runs generate + compile + verify
+  without staging or zipping.
 - `GOOBELT_SKYRIM_SOURCE` points at the game's `Data/Skyrim.esm` for class/combat-style
   records copied by the generator; without it the generator falls back to
   `tools/deps/Skyrim.esm`, then `../Skyrim.esm` (on this box:
   `/mnt/NVME2/SteamLibrary/steamapps/common/Skyrim Special Edition/Data/Skyrim.esm`).
 - CI is `.github/workflows/build.yml`; it runs the pinned bootstrap and uploads the package.
-- Record inspection: `dotnet run --project tools/GooBelt.Records -- --dump [plugin]`.
+- Record inspection: `dotnet run --project tools/GooBelt.Records -- --dump [plugin]`; use
+  `--dump-area <areas> [plugin]` to print only the relevant sections. See `docs/mutagen-notes.md`.
 - Existing-plugin verification: `dotnet run --project tools/GooBelt.Records -- --verify [plugin]`.
 - Manual CK workflow: edit `assets/ck/GooBelt.esp` in CK and rebuild. Source validation:
   `dotnet run --project tools/GooBelt.Records -- --verify-source assets/ck/GooBelt.esp`.

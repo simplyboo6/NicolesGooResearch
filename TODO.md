@@ -3,15 +3,9 @@
 Open work only. `docs/SPEC.md` is authoritative; `PLAN.md` and `AGENTS.md` hold current status,
 decisions, and verified implementation facts.
 
-Current state: core quest/dialogue, the early journal shortcut, the stage-65 goo result, the
-belt visuals, Nicole's NPC code pass, the manual CK source/build-merge migration, and the
-farmhouse code prerequisites and the CK farmhouse conversion are integrated. `0.3.46` builds
-with verifier **PASS 688** and 15 PEX from the tracked `assets/ck/GooBelt.esp` source. The
-snowy `Farmhouse01Snow` exterior and `GooBeltNicoleHouseInterior` interior are in place, owned by
-Nicole through the code-owned `GooBelt_NicoleHouseFaction`. The `goo-steel-chastity-bra` branch
-adds the user-facing Goo-Steel rename and the post-quest Goo-Steel Chastity Bra, including its
-mod-owned Lustrous Black texture base. Remaining work is in-game acceptance, Nicole's
-preset-template appearance and voice, and the bra's in-game visual/blocking tests. Guides:
+Current state: see `PLAN.md` for the current status and `CHANGELOG.md` for build history. Open
+work is the unchecked items below; the latest implemented batches are the Goo-Steel bra
+(0.3.45–0.3.46) and Nicole's preset template, daily routine, and voice (0.3.47–0.3.49). Guides:
 `docs/ck-farmhouse-exterior.md`, `docs/ck-farmhouse-interior.md`, and
 `docs/ck-nicole-appearance-template.md`.
 

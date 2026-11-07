@@ -1106,6 +1106,9 @@ stable EditorIDs and the `GooBelt_` prefix where possible.
 - `docs/manual-shack-placement.md` — CK placement, terrain, navmesh, house interior,
   and manual-source/build-merge workflow.
 - `PLAN.md` — implementation status, evidence, known-unknowns, and phase checklists.
+- `CHANGELOG.md` — version and build history.
+- `docs/ITERATION.md` — the batch/verification loop contract and review policy.
+- `docs/mutagen-notes.md` — verified Mutagen/record-tool facts and focused inspection commands.
 - `packaging/TESTPLAN.txt` — the player-facing test checklist (rendered into release packages).
 
 ## 10. References
