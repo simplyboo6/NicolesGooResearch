@@ -18,7 +18,8 @@ Tags:
 
 ## Warded Goo-Steel set (console-spawned; in-game acceptance)
 
-Items exist since 0.3.51 and rune textures since 0.3.52; nothing below is confirmed in game yet.
+Items exist since 0.3.51. The 0.3.52 Elder Futhark textures were reported rendering and working in
+game; the 0.3.53 Daedric textures are not yet tested. Individual items below are still unticked.
 
 - [ ] **[test]** `player.additem` each Warded item (`help "Warded Goo-Steel" 4` for the form IDs)
       and equip it.

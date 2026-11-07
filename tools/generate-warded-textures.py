@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Generate the Warded set's engraved rune textures from the Lustrous Black sources.
 
-Runes are drawn as vector strokes rather than from a font, so no font licence is involved. The
-script is deterministic: the same layout and sources give the same pixels before DDS compression.
+The engravings spell words in the game's own Daedric letters, using the outlines that
+tools/extract-skyrim-font-glyphs.py saved to tools/daedric-glyphs.json. The script is deterministic:
+the same layout and sources give the same pixels before DDS compression.
 
 Usage: tools/generate-warded-textures.py [--output-dir <dir>] [--preview-dir <dir>] [--only belt|bra|collar]
 Requires ImageMagick 7 (`magick`) for DDS reading and writing.
@@ -16,29 +17,19 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 LAYOUT = ROOT / "tools" / "warded-rune-layout.json"
+GLYPHS = ROOT / "tools" / "daedric-glyphs.json"
 OUTPUT_DIR = ROOT / "assets" / "textures" / "goobelt" / "warded1"
 
 # All layout coordinates and distances use this grid, whatever the source texture's size.
 GRID = 2048
 FAR = 1e9
 
-# Half the stroke width as a fraction of rune height, and the half width of the guide rails.
-STROKE_RATIO = 0.075
+# How deep the fire gradient runs in from a letter's edge, as a fraction of letter height, and the
+# half width of the guide rails.
+DEPTH_RATIO = 0.06
 RAIL_HALF_WIDTH = 2.5
-# How far the scorched halo extends beyond a stroke edge, in half widths.
+# How far the scorched halo extends beyond a stroke edge, in gradient depths.
 HALO = 1.9
-
-# Elder Futhark polylines. X is centred on the rune; Y runs from baseline 0 to top 1.
-RUNES = [
-    ("algiz", [[(0, 0), (0, 1)], [(0, 0.5), (-0.3, 0.9)], [(0, 0.5), (0.3, 0.9)]]),
-    ("tiwaz", [[(0, 0), (0, 1)], [(-0.28, 0.72), (0, 1), (0.28, 0.72)]]),
-    ("thurisaz", [[(-0.18, 0), (-0.18, 1)], [(-0.18, 0.74), (0.2, 0.5), (-0.18, 0.26)]]),
-    ("eihwaz", [[(0, 0), (0, 1)], [(0, 1), (0.22, 0.8)], [(0, 0), (-0.22, 0.2)]]),
-    ("othala", [[(-0.28, 0), (0.26, 0.62), (0, 1), (-0.26, 0.62), (0.28, 0)]]),
-    ("hagalaz", [[(-0.24, 0), (-0.24, 1)], [(0.24, 0), (0.24, 1)], [(-0.24, 0.68), (0.24, 0.32)]]),
-    ("sowilo", [[(0.18, 1), (-0.18, 0.62), (0.18, 0.38), (-0.18, 0)]]),
-    ("berkano", [[(-0.2, 0), (-0.2, 1)], [(-0.2, 1), (0.2, 0.75), (-0.2, 0.5), (0.2, 0.25), (-0.2, 0)]]),
-]
 
 # Fire gradient from the stroke centre to its edge.
 FIRE_STOPS = [(0.0, (255, 196, 84)), (0.5, (255, 112, 20)), (1.0, (168, 32, 0))]
@@ -92,40 +83,88 @@ def stamp_segment(field: array.array, start: tuple, end: tuple, half_width: floa
                 field[row + x] = distance
 
 
-def stamp_rune(field: array.array, index: int, base: tuple, up: tuple, height: float) -> None:
+def stamp_letter(field: array.array, glyph: dict, base: tuple, up: tuple, height: float) -> None:
+    """Store a letter's distance field: 0-1 from its core to its edge, then above 1 outside it."""
     length = math.hypot(*up)
     up_x, up_y = up[0] / length, up[1] / length
     # Rotating atlas up clockwise gives atlas right. Every rune island reads unmirrored from outside.
     right_x, right_y = -up_y, up_x
-    half_width = height * STROKE_RATIO
-    for polyline in RUNES[index % len(RUNES)][1]:
+    depth = height * DEPTH_RATIO
+    reach = depth * (HALO + 0.5)
+    edges = []
+    for contour in glyph["contours"]:
         points = [
             (
                 base[0] + height * (a * right_x + b * up_x),
                 base[1] + height * (a * right_y + b * up_y),
             )
-            for a, b in polyline
+            for a, b in contour
         ]
-        for start, end in zip(points, points[1:]):
-            stamp_segment(field, start, end, half_width)
+        edges.extend(zip(points, points[1:] + points[:1]))
+
+    xs = [point[0] for edge in edges for point in edge]
+    ys = [point[1] for edge in edges for point in edge]
+    x_low, x_high = max(int(min(xs) - reach), 0), min(int(max(xs) + reach) + 1, GRID - 1)
+    y_low, y_high = max(int(min(ys) - reach), 0), min(int(max(ys) + reach) + 1, GRID - 1)
+    columns = x_high - x_low + 1
+    inside = bytearray(columns * (y_high - y_low + 1))
+    for y in range(y_low, y_high + 1):
+        crossings = sorted(
+            start[0] + (y - start[1]) * (end[0] - start[0]) / (end[1] - start[1])
+            for start, end in edges
+            if (start[1] <= y) != (end[1] <= y)
+        )
+        # Even-odd filling keeps the counters open in letters with two contours.
+        for left, right in zip(crossings[0::2], crossings[1::2]):
+            for x in range(max(math.ceil(left), x_low), min(math.floor(right), x_high) + 1):
+                inside[(y - y_low) * columns + x - x_low] = 1
+
+    nearest = array.array("f", [FAR]) * len(inside)
+    for start, end in edges:
+        dx, dy = end[0] - start[0], end[1] - start[1]
+        length_squared = dx * dx + dy * dy
+        for y in range(max(int(min(start[1], end[1]) - reach), y_low), min(int(max(start[1], end[1]) + reach) + 1, y_high) + 1):
+            row = (y - y_low) * columns - x_low
+            for x in range(max(int(min(start[0], end[0]) - reach), x_low), min(int(max(start[0], end[0]) + reach) + 1, x_high) + 1):
+                t = 0.0
+                if length_squared:
+                    t = max(0.0, min(1.0, ((x - start[0]) * dx + (y - start[1]) * dy) / length_squared))
+                distance = math.hypot(x - start[0] - t * dx, y - start[1] - t * dy)
+                if distance < nearest[row + x]:
+                    nearest[row + x] = distance
+
+    for index, distance in enumerate(nearest):
+        if inside[index]:
+            value = max(0.0, 1.0 - distance / depth)
+        elif distance < FAR:
+            value = 1.0 + distance / depth
+        else:
+            continue
+        target = (y_low + index // columns) * GRID + x_low + index % columns
+        if value < field[target]:
+            field[target] = value
 
 
-def build_field(item: dict) -> array.array:
+def build_field(item: dict, glyphs: dict) -> array.array:
     field = array.array("f", [FAR]) * (GRID * GRID)
     for run in item["runs"]:
-        for number in range(run["count"]):
+        for number, letter in enumerate(run["text"]):
+            if letter == " ":
+                continue
             base = (run["start"][0] + run["step"][0] * number, run["start"][1] + run["step"][1] * number)
-            stamp_rune(field, run["firstRune"] + number, base, tuple(run["up"]), run["height"])
+            stamp_letter(field, glyphs[letter], base, tuple(run["up"]), run["height"])
     for start, end in item["rails"]:
         stamp_segment(field, tuple(start), tuple(end), RAIL_HALF_WIDTH)
     for ring in item["rings"]:
         centre = ring["centre"]
-        for number in range(ring["count"]):
-            angle = 2 * math.pi * number / ring["count"]
-            # Angle zero is the top of the ring and runes point outward from its centre.
+        for number, letter in enumerate(ring["text"]):
+            if letter == " ":
+                continue
+            angle = 2 * math.pi * number / len(ring["text"])
+            # Angle zero is the top of the ring and letters point outward from its centre.
             up = (math.sin(angle), -math.cos(angle))
             base = (centre[0] + up[0] * ring["baseRadius"], centre[1] + up[1] * ring["baseRadius"])
-            stamp_rune(field, ring["firstRune"] + number, base, up, ring["height"])
+            stamp_letter(field, glyphs[letter], base, up, ring["height"])
         for radius in ring["rails"]:
             segments = max(int(2 * math.pi * radius / 12), 12)
             for segment in range(segments):
@@ -181,7 +220,7 @@ def paint_diffuse(pixels: bytearray, width: int, field: array.array) -> None:
         if distance <= 1.0:
             flame = 0.82 + 0.28 * value_noise(x / 22.0, y / 22.0)
             colour = fire_colour(distance)
-            edge = 1.0 - smoothstep(0.86, 1.0, distance)
+            edge = 1.0 - smoothstep(0.75, 1.0, distance)
             # The dark cut of the engraving sits beneath the antialiased stroke edge.
             for channel in range(3):
                 value = colour[channel] * flame * edge + (1 - edge) * HALO_COLOUR[channel]
@@ -241,8 +280,8 @@ def paint_env_mask(pixels: bytearray, width: int, field: array.array) -> None:
                 pixels[offset + channel] = int(pixels[offset + channel] * keep)
 
 
-def generate(item: dict, output_dir: Path, preview_dir: Path | None) -> None:
-    field = build_field(item)
+def generate(item: dict, glyphs: dict, output_dir: Path, preview_dir: Path | None) -> None:
+    field = build_field(item, glyphs)
     sources = item["sources"]
     stem = item["output"]
 
@@ -275,9 +314,10 @@ def main() -> None:
     args = parser.parse_args()
 
     layout = json.loads(LAYOUT.read_text(encoding="utf-8"))
+    glyphs = json.loads(GLYPHS.read_text(encoding="ascii"))["glyphs"]
     for item in layout["items"]:
         if args.only is None or item["name"] == args.only:
-            generate(item, args.output_dir, args.preview_dir)
+            generate(item, glyphs, args.output_dir, args.preview_dir)
 
 
 if __name__ == "__main__":

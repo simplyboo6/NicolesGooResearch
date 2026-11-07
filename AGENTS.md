@@ -81,8 +81,8 @@ These are Tim's iteration rules for this repo; follow them by default.
   alternate textures. The belt uses `goobelt\beltPadded_go_black.nif`; its NIF texture paths
   are length-prefixed `SizedString` values, so `tools/patch-belt-ground-model.py` patches only
   equal-length paths.
-- Warded rune textures come from `tools/generate-warded-textures.py` (layout in
-  `tools/warded-rune-layout.json`); runes must go on the outer shell islands, not the inner
+- Warded rune textures come from `tools/generate-warded-textures.py` (layout and words in
+  `tools/warded-rune-layout.json`, Daedric outlines in `tools/daedric-glyphs.json`); runes must go on the outer shell islands, not the inner
   padding islands (see `PLAN.md`). Warded ground meshes come from
   `tools/patch-warded-ground-model.py`/`tools/patch-collar-ground-model.py`.
 - `--dump` prints every section (quests/dialogue plus ARMO, ARMA, and TextureSet details);

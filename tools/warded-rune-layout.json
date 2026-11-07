@@ -1,5 +1,5 @@
 {
-  "_comment": "Atlas pixel coordinates on a 2048 grid, from tools/export-uv-template.py. Only the outer shell islands carry runes; the large textured panels are the inner padding facing the body. 'up' is the on-body up direction of each rune in atlas space.",
+  "_comment": "Atlas pixel coordinates on a 2048 grid, from tools/export-uv-template.py. Only the outer shell islands carry runes; the large textured panels are the inner padding facing the body. 'up' is the on-body up direction of each letter in atlas space, 'start' is the baseline centre of the first letter, and a space in 'text' leaves a gap.",
   "items": [
     {
       "name": "belt",
@@ -10,10 +10,10 @@
         "envMask": "assets/textures/goobelt/latex_2/belt_latex_em.dds"
       },
       "runs": [
-        { "start": [83, 140], "step": [0, 130], "count": 14, "height": 62, "up": [1, 0], "firstRune": 0 },
-        { "start": [555, 570], "step": [0, 100], "count": 3, "height": 72, "up": [0, -1], "firstRune": 0 },
-        { "start": [493, 930], "step": [0, 100], "count": 3, "height": 66, "up": [0, -1], "firstRune": 3 },
-        { "start": [617, 930], "step": [0, 100], "count": 3, "height": 66, "up": [0, -1], "firstRune": 5 }
+        { "text": "CHASTE DENIED LOCKED", "start": [82, 130], "step": [0, 92], "height": 66, "up": [1, 0] },
+        { "text": "LOCKED", "start": [555, 495], "step": [0, 76], "height": 66, "up": [0, -1] },
+        { "text": "DEN", "start": [493, 960], "step": [0, 90], "height": 72, "up": [0, -1] },
+        { "text": "IED", "start": [617, 960], "step": [0, 90], "height": 72, "up": [0, -1] }
       ],
       "rails": [
         [[76, 90], [76, 1990]],
@@ -30,8 +30,8 @@
         "envMask": "assets/textures/goobelt/latex_2/bra_latex_em.dds"
       },
       "runs": [
-        { "start": [110, 846], "step": [140, 0], "count": 8, "height": 80, "up": [0, -1], "firstRune": 0 },
-        { "start": [100, 620], "step": [140, 0], "count": 7, "height": 80, "up": [0, -1], "firstRune": 2 }
+        { "text": "DENIED LOCKED", "start": [95, 846], "step": [85, 0], "height": 84, "up": [0, -1] },
+        { "text": "CHASTE LOCKED", "start": [85, 620], "step": [78, 0], "height": 84, "up": [0, -1] }
       ],
       "rails": [
         [[45, 745], [1180, 745]],
@@ -40,8 +40,8 @@
         [[40, 642], [1065, 642]]
       ],
       "rings": [
-        { "centre": [406, 1308], "baseRadius": 202, "height": 80, "count": 10, "firstRune": 0, "rails": [185, 300] },
-        { "centre": [1320, 1308], "baseRadius": 202, "height": 80, "count": 10, "firstRune": 0, "rails": [185, 300] }
+        { "text": "CHASTE DENIED ", "centre": [406, 1308], "baseRadius": 202, "height": 84, "rails": [185, 300] },
+        { "text": "CHASTE DENIED ", "centre": [1320, 1308], "baseRadius": 202, "height": 84, "rails": [185, 300] }
       ]
     },
     {
@@ -53,7 +53,7 @@
         "envMask": "assets/texture-sources/warded/cuffsPadded_ls_em.dds"
       },
       "runs": [
-        { "start": [90, 882], "step": [110, 0], "count": 10, "height": 72, "up": [0, -1], "firstRune": 0 }
+        { "text": "CHASTE LOCKED", "start": [65, 882], "step": [84, 0], "height": 76, "up": [0, -1] }
       ],
       "rails": [
         [[30, 802], [1145, 802]],

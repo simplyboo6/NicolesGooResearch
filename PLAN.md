@@ -147,6 +147,9 @@ the house map marker/fast travel, and polish; see `TODO.md` and `docs/manual-ck-
   The large textured atlas panels have normals facing the body (inner padding); the sparse black
   islands are the visible outer shell. Found with `tools/export-uv-template.py`; runes go on the
   outer shell islands only.
+- **Daedric letters:** the game's font is `Daedric` (`$DaedricFont`) in `interface/fonts_en.swf`,
+  stored uncompressed in `Skyrim - Interface.bsa`, with vector outlines in a DefineFont3 tag. The
+  same SWF also has `Dragon_script`, `Dwemer`, `Falmer` and `Mage Script`.
 - **Lustrous outer shell:** the diffuse is pure black with flat normals, so runes are drawn fresh
   rather than blended over detail. `tools/generate-warded-textures.py` rasterises them in Python
   because ImageMagick's policy here blocks `@file` draw input.
