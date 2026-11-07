@@ -104,6 +104,7 @@ internal static class EspVerifier
         }
 
         context.Check("Skyrim.esm appears exactly once", masters.Count(master => master == GameForms.Skyrim) == 1);
+        context.Check("DD Expansion is not a master (its records are build-time sources only)", !masters.Contains(GameForms.DeviousExpansion));
         context.Check("masters are in load order", masters.SequenceEqual(GameForms.Masters));
     }
 

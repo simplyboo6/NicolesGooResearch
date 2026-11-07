@@ -38,7 +38,7 @@ internal static class ContentVerifier
 
         foreach (var (suffix, name) in ExpectedVariants)
         {
-            VerifyVariant(context, suffix, name, latexArmature?.FormKey, removalToken.FormKey, deviceKeyword.FormKey, soulKey.FormKey);
+            VerifyVariant(context, suffix, name, latexArmature?.FormKey, removalToken.FormKey, deviceKeyword.FormKey, soulKey.FormKey, 0x00080C);
         }
 
         var braTextureSet = mod.TextureSets.SingleOrDefault(textureSet => textureSet.EditorID == "GooBelt_BraLatexBlackTS");
@@ -580,12 +580,41 @@ internal static class ContentVerifier
         }
     }
 
+    // DD's own Lustrous inventory ARMOs retexture their _go meshes with world-model alternate
+    // textures (MO2S/MO4S); the entries below were read from the DD records, so these are
+    // independent of the builder. Each entry is "name@index" and must be on both genders.
+    private const string DdBeltGroundModel = @"Devious\Devices\beltPadded_go.nif";
+    private static readonly string[] DdBeltWorldAlternates = ["beltPadded002_geo:1@1", "beltPadded002_geo:2@0"];
+
+    private static void VerifyWorldModel(
+        VerificationContext context,
+        string label,
+        Armor armor,
+        string path,
+        string[] alternates,
+        uint textureSetId)
+    {
+        var textureSet = new FormKey(GameForms.GooBelt, textureSetId);
+        foreach (var (gender, model) in new[] { ("male", armor.WorldModel?.Male?.Model), ("female", armor.WorldModel?.Female?.Model) })
+        {
+            context.Check($"{label} {gender} world model is DD's {path}", model?.File.GivenPath == path);
+            context.Check($"{label} {gender} world model alternate textures (name@index)",
+                model?.AlternateTextures is not null
+                && model.AlternateTextures.Select(texture => $"{texture.Name}@{texture.Index}").OrderBy(entry => entry, StringComparer.Ordinal)
+                    .SequenceEqual(alternates.OrderBy(entry => entry, StringComparer.Ordinal)));
+            context.Check($"{label} {gender} world model alternates use texture set {textureSetId:X6}",
+                model?.AlternateTextures is { Count: > 0 } && model.AlternateTextures.All(texture => texture.NewTexture.FormKey == textureSet));
+        }
+    }
+
     private static readonly DeviceExpectation GooSteelBra = new(
         "bra",
         "GooBelt_GooSteelBra",
         "Goo-Steel Chastity Bra",
         "A goo-steel chastity bra, softening the metal and making it skin tight, stopping any goo from entering under it and blocking nipple piercings.",
-        GameForms.BraModel,
+        @"Devious\Devices\braPadded_go.nif",
+        ["braPadded002@0"],
+        0x00085A,
         GameForms.ZadDeviousBra,
         (BipedObjectFlag)0x04000000,
         "GooBelt_BraRenderScript",
@@ -596,7 +625,9 @@ internal static class ContentVerifier
         "GooBelt_WardedBra",
         "Warded Goo-Steel Chastity Bra",
         "A goo-steel chastity bra engraved with fire-orange runes, its metal soft and skin tight, stopping any goo from entering under it and blocking nipple piercings.",
-        GameForms.WardedBraModel,
+        @"Devious\Devices\braPadded_go.nif",
+        ["braPadded002@0"],
+        0x000867,
         GameForms.ZadDeviousBra,
         (BipedObjectFlag)0x04000000,
         "GooBelt_BraRenderScript",
@@ -607,7 +638,9 @@ internal static class ContentVerifier
         "GooBelt_WardedCollar",
         "Warded Goo-Steel Chastity Collar",
         "A goo-steel collar engraved with fire-orange runes, its metal soft and skin tight.",
-        GameForms.CollarModel,
+        @"Devious\Devices\cuffsPaddedCollar_go.nif",
+        ["cuffsPaddedCollar002@0"],
+        0x000869,
         GameForms.ZadDeviousCollar,
         (BipedObjectFlag)0x8000,
         "GooBelt_CollarRenderScript",
@@ -647,7 +680,7 @@ internal static class ContentVerifier
 
         var gooSteelBeltArmature = mod.ArmorAddons.SingleOrDefault(addon => addon.EditorID == "GooBelt_LatexBlackAA");
         // The belt reuses the Goo-Steel belt checks; it differs only in its name and the missing GooProtectionQuest.
-        VerifyVariant(context, "WardedBelt", "Warded Goo-Steel Chastity Belt", beltArmature?.FormKey, removalToken, deviceKeyword, soulKey, hasGooProtectionQuest: false, model: GameForms.WardedBeltModel);
+        VerifyVariant(context, "WardedBelt", "Warded Goo-Steel Chastity Belt", beltArmature?.FormKey, removalToken, deviceKeyword, soulKey, 0x000865, hasGooProtectionQuest: false);
         context.Check("warded belt inventory description",
             mod.Armors.SingleOrDefault(armor => armor.EditorID == "GooBelt_WardedBelt_Inventory")?.Description?.String
             == "A goo-steel chastity belt engraved with fire-orange runes, its metal soft and skin tight, stopping any goo from entering under the belt and blocking plugs and piercings.");
@@ -834,6 +867,8 @@ internal static class ContentVerifier
         string Name,
         string Description,
         string Model,
+        string[] WorldAlternates,
+        uint TextureSetId,
         FormKey DeviousKeyword,
         BipedObjectFlag RenderedSlot,
         string RenderScript,
@@ -861,8 +896,8 @@ internal static class ContentVerifier
 
         context.Check($"{label} inventory name", inventory.Name?.String == expected.Name);
         context.Check($"{label} inventory description", inventory.Description?.String == expected.Description);
-        context.Check($"{label} inventory raw model", inventory.WorldModel?.Female?.Model?.File.GivenPath == expected.Model);
-        context.Check($"{label} rendered raw model", rendered.WorldModel?.Female?.Model?.File.GivenPath == expected.Model);
+        VerifyWorldModel(context, $"{label} inventory", inventory, expected.Model, expected.WorldAlternates, expected.TextureSetId);
+        VerifyWorldModel(context, $"{label} rendered", rendered, expected.Model, expected.WorldAlternates, expected.TextureSetId);
         context.Check($"{label} inventory value and weight", inventory.Value == 250 && inventory.Weight == 1.5f);
         context.Check($"{label} rendered value and weight", rendered.Value == 275 && rendered.Weight == 5f);
         context.Check($"{label} inventory body slot", inventory.BodyTemplate?.FirstPersonFlags == (BipedObjectFlag)0);
@@ -935,8 +970,8 @@ internal static class ContentVerifier
         FormKey removalToken,
         FormKey deviceKeyword,
         FormKey soulKey,
-        bool hasGooProtectionQuest = true,
-        string model = GameForms.BeltModel)
+        uint textureSetId,
+        bool hasGooProtectionQuest = true)
     {
         var mod = context.Mod;
         var inventory = mod.Armors.SingleOrDefault(armor => armor.EditorID == $"GooBelt_{suffix}_Inventory");
@@ -950,8 +985,8 @@ internal static class ContentVerifier
         }
 
         context.Check($"{suffix}: inventory name", inventory.Name?.String == name);
-        context.Check($"{suffix}: inventory raw belt model", inventory.WorldModel?.Female?.Model?.File.GivenPath == model);
-        context.Check($"{suffix}: rendered raw belt model", rendered.WorldModel?.Female?.Model?.File.GivenPath == model);
+        VerifyWorldModel(context, $"{suffix}: inventory", inventory, DdBeltGroundModel, DdBeltWorldAlternates, textureSetId);
+        VerifyWorldModel(context, $"{suffix}: rendered", rendered, DdBeltGroundModel, DdBeltWorldAlternates, textureSetId);
         context.Check($"{suffix}: inventory body slot", inventory.BodyTemplate?.FirstPersonFlags == (BipedObjectFlag)0);
         context.Check($"{suffix}: rendered body slot", rendered.BodyTemplate?.FirstPersonFlags == (BipedObjectFlag)0x80000);
         context.Check($"{suffix}: rendered armature", latexArmature is not null && rendered.Armature is { Count: 1 } && rendered.Armature[0].FormKey == latexArmature.Value);

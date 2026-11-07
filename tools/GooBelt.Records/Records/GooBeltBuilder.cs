@@ -42,12 +42,19 @@ internal sealed class SourceMods
         DeviousExpansionArmature = expansion.ArmorAddons.Single(addon => addon.FormKey == GameForms.BeltLatexBlackArmature);
         DeviousExpansionBraArmature = expansion.ArmorAddons.Single(addon => addon.FormKey == GameForms.BraLatexBlackArmature);
         DeviousExpansionCollarArmature = expansion.ArmorAddons.Single(addon => addon.FormKey == GameForms.CollarLatexBlackArmature);
+        DeviousExpansionBeltInventory = expansion.Armors.Single(armor => armor.FormKey == GameForms.BeltLatexBlackInventory);
+        DeviousExpansionBraInventory = expansion.Armors.Single(armor => armor.FormKey == GameForms.BraLatexBlackInventory);
+        DeviousExpansionCollarInventory = expansion.Armors.Single(armor => armor.FormKey == GameForms.CollarLatexBlackInventory);
     }
 
     public SkyrimMod Skyrim { get; }
     public ArmorAddon DeviousExpansionArmature { get; }
     public ArmorAddon DeviousExpansionBraArmature { get; }
     public ArmorAddon DeviousExpansionCollarArmature { get; }
+    // Build-time sources for the ARMO world model and its alternate textures; never linked.
+    public Armor DeviousExpansionBeltInventory { get; }
+    public Armor DeviousExpansionBraInventory { get; }
+    public Armor DeviousExpansionCollarInventory { get; }
 
     private static SkyrimMod Load(string path, string errorFormat)
     {
@@ -78,8 +85,8 @@ internal static class GooBeltBuilder
 
         var keywords = Items.BuildKeywords(context.Mod);
         var soulKey = Items.BuildSoulKey(context.Mod);
-        var belts = Items.BuildBelts(context.Mod, keywords, soulKey);
-        var bra = Items.BuildGooSteelBra(context.Mod, keywords, soulKey);
+        var belts = Items.BuildBelts(context.Mod, keywords, soulKey, context.Sources);
+        var bra = Items.BuildGooSteelBra(context.Mod, keywords, soulKey, context.Sources);
         Quests.BuildInitQuest(context.Mod, keywords.RemovalToken.FormKey);
         var globals = Quests.BuildGlobals(context.Mod);
         Items.BuildBeltRecipe(context.Mod, belts.GooResistantInventory);

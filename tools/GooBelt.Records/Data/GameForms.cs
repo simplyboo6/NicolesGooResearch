@@ -68,6 +68,11 @@ internal static class GameForms
     public static readonly FormKey BraLatexBlackArmature = Key(DeviousExpansion, 0x0012D3);
     // zadx_cuffs_Padded_Collar_ls_BlackAA: one "cuffsPaddedCollar" alternate texture at index 0.
     public static readonly FormKey CollarLatexBlackArmature = Key(DeviousExpansion, 0x001850);
+    // DD's Lustrous Black inventory ARMOs: build-time sources for the world model path and its
+    // ARMO alternate textures (MO2S/MO4S), not linked by the ESP.
+    public static readonly FormKey BeltLatexBlackInventory = Key(DeviousExpansion, 0x058630);
+    public static readonly FormKey BraLatexBlackInventory = Key(DeviousExpansion, 0x058626);
+    public static readonly FormKey CollarLatexBlackInventory = Key(DeviousExpansion, 0x001856);
 
     public static readonly FormKey ZadInventoryDevice = Key(DeviousIntegration, 0x0002B5F0);
     public static readonly FormKey ZadBlockGeneric = Key(DeviousIntegration, 0x000429FB);

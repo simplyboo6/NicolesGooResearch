@@ -18,7 +18,7 @@ internal sealed record DeviceSpec(
     string Description,
     FormKey InventoryKey,
     FormKey RenderedKey,
-    string Model,
+    FormKey TextureSetKey,
     bool HasGooProtectionQuest);
 
 /// <summary>
@@ -81,7 +81,7 @@ internal static class DeviceCatalog
         "A goo-steel chastity belt, softening the metal and making it skin tight, stopping any goo from entering under the belt, blocking plugs and piercings.",
         FormIds.GooResistantInventory,
         FormIds.GooResistantRendered,
-        GameForms.BeltModel,
+        FormIds.LatexTextureSet,
         HasGooProtectionQuest: true);
 
     public static readonly DeviceSpec GooSteelBra = new(
@@ -90,7 +90,7 @@ internal static class DeviceCatalog
         "A goo-steel chastity bra, softening the metal and making it skin tight, stopping any goo from entering under it and blocking nipple piercings.",
         FormIds.GooSteelBraInventory,
         FormIds.GooSteelBraRendered,
-        GameForms.BraModel,
+        FormIds.BraLatexTextureSet,
         HasGooProtectionQuest: false);
 
     // The Warded set is console-spawned only and deliberately does not count as the quest belt,
@@ -101,7 +101,7 @@ internal static class DeviceCatalog
         "A goo-steel chastity belt engraved with fire-orange runes, its metal soft and skin tight, stopping any goo from entering under the belt and blocking plugs and piercings.",
         FormIds.WardedBeltInventory,
         FormIds.WardedBeltRendered,
-        GameForms.WardedBeltModel,
+        FormIds.WardedBeltTextureSet,
         HasGooProtectionQuest: false);
 
     public static readonly DeviceSpec WardedBra = new(
@@ -110,7 +110,7 @@ internal static class DeviceCatalog
         "A goo-steel chastity bra engraved with fire-orange runes, its metal soft and skin tight, stopping any goo from entering under it and blocking nipple piercings.",
         FormIds.WardedBraInventory,
         FormIds.WardedBraRendered,
-        GameForms.WardedBraModel,
+        FormIds.WardedBraTextureSet,
         HasGooProtectionQuest: false);
 
     public static readonly DeviceSpec WardedCollar = new(
@@ -119,7 +119,7 @@ internal static class DeviceCatalog
         "A goo-steel collar engraved with fire-orange runes, its metal soft and skin tight.",
         FormIds.WardedCollarInventory,
         FormIds.WardedCollarRendered,
-        GameForms.CollarModel,
+        FormIds.WardedCollarTextureSet,
         HasGooProtectionQuest: false);
 }
 
@@ -161,9 +161,9 @@ internal static class Items
         return soulKey;
     }
 
-    public static BeltSet BuildBelts(SkyrimMod mod, KeywordSet keywords, Key soulKey)
+    public static BeltSet BuildBelts(SkyrimMod mod, KeywordSet keywords, Key soulKey, SourceMods sources)
     {
-        var belt = BuildDevice(mod, DeviceCatalog.GooSteelBelt, DeviceCatalog.Belt, keywords, soulKey);
+        var belt = BuildDevice(mod, DeviceCatalog.GooSteelBelt, DeviceCatalog.Belt, keywords, soulKey, sources.DeviousExpansionBeltInventory);
         return new BeltSet(belt.Inventory, belt.Rendered);
     }
 
@@ -184,9 +184,9 @@ internal static class Items
         belts.GooResistantRendered.Armature.Add(new FormLink<IArmorAddonGetter>(latexArmature.FormKey));
     }
 
-    public static BraSet BuildGooSteelBra(SkyrimMod mod, KeywordSet keywords, Key soulKey)
+    public static BraSet BuildGooSteelBra(SkyrimMod mod, KeywordSet keywords, Key soulKey, SourceMods sources)
     {
-        var bra = BuildDevice(mod, DeviceCatalog.GooSteelBra, DeviceCatalog.Bra, keywords, soulKey);
+        var bra = BuildDevice(mod, DeviceCatalog.GooSteelBra, DeviceCatalog.Bra, keywords, soulKey, sources.DeviousExpansionBraInventory);
         return new BraSet(bra.Inventory, bra.Rendered);
     }
 
@@ -208,9 +208,9 @@ internal static class Items
 
     public static void BuildWardedSet(SkyrimMod mod, KeywordSet keywords, Key soulKey, SourceMods sources)
     {
-        var belt = BuildDevice(mod, DeviceCatalog.WardedBelt, DeviceCatalog.Belt, keywords, soulKey);
-        var bra = BuildDevice(mod, DeviceCatalog.WardedBra, DeviceCatalog.Bra, keywords, soulKey);
-        var collar = BuildDevice(mod, DeviceCatalog.WardedCollar, DeviceCatalog.Collar, keywords, soulKey);
+        var belt = BuildDevice(mod, DeviceCatalog.WardedBelt, DeviceCatalog.Belt, keywords, soulKey, sources.DeviousExpansionBeltInventory);
+        var bra = BuildDevice(mod, DeviceCatalog.WardedBra, DeviceCatalog.Bra, keywords, soulKey, sources.DeviousExpansionBraInventory);
+        var collar = BuildDevice(mod, DeviceCatalog.WardedCollar, DeviceCatalog.Collar, keywords, soulKey, sources.DeviousExpansionCollarInventory);
 
         // Each Warded piece has its own texture set (even while the belt and bra still point at the
         // Goo-Steel atlases) so a later batch can repoint them without touching the ARMA links.
@@ -310,14 +310,60 @@ internal static class Items
         DeviceSpec spec,
         DeviceKind kind,
         KeywordSet keywords,
-        Key soulKey)
+        Key soulKey,
+        IArmorGetter sourceInventory)
     {
         var inventory = mod.Armors.AddNew().WithFormKey(spec.InventoryKey);
         var rendered = mod.Armors.AddNew().WithFormKey(spec.RenderedKey);
 
         BuildInventory(spec, kind, inventory, rendered, keywords.RemovalToken.FormKey, keywords.DeviceKeyword.FormKey, soulKey.FormKey);
         BuildRendered(spec, kind, inventory, rendered, keywords.RemovalToken.FormKey, keywords.DeviceKeyword.FormKey, soulKey.FormKey);
+
+        // The inventory preview and dropped item use the ARMO world model. Like DD's own Lustrous
+        // inventory items, point it at DD's mesh and retexture it with ARMO alternate textures,
+        // rather than shipping a patched NIF. Rendered armors get the same model as they share the
+        // ground model with the inventory item.
+        inventory.WorldModel = BuildWorldModel(sourceInventory, spec.TextureSetKey);
+        rendered.WorldModel = BuildWorldModel(sourceInventory, spec.TextureSetKey);
         return new DevicePair(inventory, rendered);
+    }
+
+    private static GenderedItem<ArmorModel?> BuildWorldModel(IArmorGetter source, FormKey textureSet)
+    {
+        var sourceMale = source.WorldModel?.Male?.Model;
+        var sourceFemale = source.WorldModel?.Female?.Model;
+        var male = sourceMale ?? sourceFemale;
+        var female = sourceFemale ?? sourceMale;
+        var path = (female?.File.GivenPath)
+            ?? throw new InvalidOperationException($"DD source armor {source.FormKey} has no world model path");
+
+        // A gender with no entries borrows the other's, so a dropped item is correct for both.
+        var maleEntries = sourceMale?.AlternateTextures is { Count: > 0 } ? sourceMale.AlternateTextures : sourceFemale?.AlternateTextures;
+        var femaleEntries = sourceFemale?.AlternateTextures is { Count: > 0 } ? sourceFemale.AlternateTextures : sourceMale?.AlternateTextures;
+        if (maleEntries is not { Count: > 0 } || femaleEntries is not { Count: > 0 })
+        {
+            throw new InvalidOperationException($"DD source armor {source.FormKey} has no world-model alternate textures");
+        }
+
+        return new GenderedItem<ArmorModel?>(
+            new ArmorModel { Model = CopyModel(male?.File.GivenPath ?? path, maleEntries, textureSet) },
+            new ArmorModel { Model = CopyModel(path, femaleEntries, textureSet) });
+    }
+
+    private static Model CopyModel(string path, IReadOnlyList<IAlternateTextureGetter> entries, FormKey textureSet)
+    {
+        var model = new Model { File = path, AlternateTextures = new ExtendedList<AlternateTexture>() };
+        foreach (var entry in entries)
+        {
+            model.AlternateTextures.Add(new AlternateTexture
+            {
+                Name = entry.Name,
+                Index = entry.Index,
+                NewTexture = new FormLink<ITextureSetGetter>(textureSet),
+            });
+        }
+
+        return model;
     }
 
     private static TextureSet BuildTextureSet(
@@ -382,8 +428,7 @@ internal static class Items
             spec.Description,
             value: 250,
             weight: 1.5f,
-            firstPersonFlags: (BipedObjectFlag)0,
-            model: spec.Model);
+            firstPersonFlags: (BipedObjectFlag)0);
 
         SetKeywords(
             inventory,
@@ -434,8 +479,7 @@ internal static class Items
             description: null,
             value: 275,
             weight: 5f,
-            firstPersonFlags: kind.RenderedSlot,
-            model: spec.Model);
+            firstPersonFlags: kind.RenderedSlot);
 
         SetKeywords(
             rendered,
@@ -475,8 +519,7 @@ internal static class Items
         string? description,
         uint value,
         float weight,
-        BipedObjectFlag firstPersonFlags,
-        string model)
+        BipedObjectFlag firstPersonFlags)
     {
         armor.EditorID = editorId;
         if (name is not null)
@@ -499,9 +542,6 @@ internal static class Items
         };
         armor.Race = new FormLinkNullable<IRaceGetter>(GameForms.DefaultRace);
         armor.ObjectBounds = new ObjectBounds();
-        armor.WorldModel = new GenderedItem<ArmorModel?>(
-            new ArmorModel { Model = new Model { File = model } },
-            new ArmorModel { Model = new Model { File = model } });
     }
 
     private static void SetKeywords(Armor armor, params FormKey[] keywords)

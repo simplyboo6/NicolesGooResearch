@@ -271,3 +271,9 @@ W5 — Quest independence and persistence
       save/reload with each Warded item equipped.
   Expect: the Warded belt does not advance Goo Protection; items stay equipped and locked after
       reload; no GooBelt errors in Papyrus.0.log.
+
+G1 — Ground and inventory visuals (ARMO alternate textures, 0.3.54 test)
+  Do: drop each of the five items (Goo-Steel belt and bra, Warded belt, Warded bra, Warded
+      collar) and view each in the inventory preview.
+  Expect: the dropped and previewed items match the worn textures: runes on the Warded ones,
+      Lustrous black on the Goo-Steel ones, and not DD's plain steel/leather look.

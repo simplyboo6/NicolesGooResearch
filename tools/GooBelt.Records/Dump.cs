@@ -142,6 +142,13 @@ internal static class Dump
         {
             Console.WriteLine($"  {armor.EditorID}  {armor.FormKey}  name={armor.Name}");
             Console.WriteLine($"    world: male={armor.WorldModel?.Male?.Model?.File.GivenPath ?? "none"} female={armor.WorldModel?.Female?.Model?.File.GivenPath ?? "none"}");
+            foreach (var (gender, model) in new[] { ("male", armor.WorldModel?.Male?.Model), ("female", armor.WorldModel?.Female?.Model) })
+            {
+                foreach (var alternate in model?.AlternateTextures ?? [])
+                {
+                    Console.WriteLine($"      {gender} alt: name={alternate.Name} index={alternate.Index} texture={alternate.NewTexture.FormKeyNullable?.ToString() ?? "none"}");
+                }
+            }
             Console.WriteLine($"    flags={armor.BodyTemplate?.FirstPersonFlags}");
             Console.WriteLine($"    armatures={string.Join(", ", armor.Armature.Select(link => link.FormKey))}");
             Console.WriteLine($"    scripts={string.Join(", ", armor.VirtualMachineAdapter?.Scripts.Select(script => script.Name) ?? [])}");
