@@ -110,18 +110,20 @@ internal static class EspVerifier
     private static void VerifyRecordCounts(VerificationContext context)
     {
         var mod = context.Mod;
-        context.Check("six armor records", mod.Armors.Count == 6);
-        context.Check("one armor addon record", mod.ArmorAddons.Count == 1);
-        context.Check("one texture set record", mod.TextureSets.Count == 1);
+        context.Check("eight armor records", mod.Armors.Count == 8);
+        context.Check("two armor addon records", mod.ArmorAddons.Count == 2);
+        context.Check("two texture set records", mod.TextureSets.Count == 2);
         context.Check("no DD 000D62 override", mod.TextureSets.All(textureSet => textureSet.FormKey != new FormKey(GameForms.DeviousExpansion, 0x000D62)));
         context.Check("two keyword records", mod.Keywords.Count == 2);
         context.Check("one key record", mod.Keys.Count == 1);
         context.Check("three quest records", mod.Quests.Count == 3);
-        context.Check("one constructible object record", mod.ConstructibleObjects.Count == 1);
+        context.Check("two constructible object records", mod.ConstructibleObjects.Count == 2);
         context.Check("one journal book", mod.Books.Count == 1);
-        context.Check("one NPC record", mod.Npcs.Count == 1);
-        context.Check("two Phase 2 globals", mod.Globals.Count == 2);
-        context.Check("ten dialogue topics", mod.DialogTopics.Count == 10);
+        context.Check("Nicole NPC record appears once", mod.Npcs.Count(npc => npc.EditorID == "GooBelt_Nicole") == 1);
+        context.Check("extra NPCs are appearance template overrides",
+            mod.Npcs.Where(npc => npc.EditorID != "GooBelt_Nicole").All(npc => npc.FormKey.ModKey == GameForms.Skyrim));
+        context.Check("three Phase 2 globals", mod.Globals.Count == 3);
+        context.Check("eleven dialogue topics", mod.DialogTopics.Count == 11);
         context.Check("one worldspace override", mod.Worldspaces.Count == 1);
         context.Check("Devious Curses is not a master", !mod.ModHeader.MasterReferences.Select(reference => reference.Master).Contains(GameForms.DeviousCurses));
         context.Check("header form version is 1.71", mod.ModHeader.Stats.Version == 1.71f);

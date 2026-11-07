@@ -13,8 +13,15 @@ internal static class Dialogue
     private const string NicoleEatGooScript = "TIF_GooBelt_NicoleEatGoo";
     private const string NicoleGooDoneScript = "TIF_GooBelt_NicoleGooDone";
     private const string NicoleLaterScript = "TIF_GooBelt_NicoleLater";
+    private const string NicoleBraScript = "TIF_GooBelt_NicoleBra";
 
-    public static void Build(SkyrimMod mod, Quest monitor, Quest main, Npc nicole, GlobalInt visibleDd)
+    public static void Build(
+        SkyrimMod mod,
+        Quest monitor,
+        Quest main,
+        Npc nicole,
+        GlobalInt visibleDd,
+        GlobalInt braRecipeUnlocked)
     {
         var guardBranch = BuildGuardQuestionDialogue(mod, monitor, main, visibleDd);
         var wylandriahBranch = BuildWylandriahDialogue(mod, monitor, main);
@@ -23,7 +30,8 @@ internal static class Dialogue
         var keyBranch = BuildNicoleDialogue(mod, main, nicole);
         var (beltBranch, gooDoneBranch) = BuildNicoleReturnDialogue(mod, main, nicole);
         var loreBranches = BuildNicoleLoreDialogue(mod, main, nicole);
-        CreateView(mod, main, FormIds.GooProtectionView, "GooBelt_GooProtectionView", [keyBranch, beltBranch, gooDoneBranch, .. loreBranches]);
+        var braBranch = BuildNicoleBraDialogue(mod, main, nicole, braRecipeUnlocked);
+        CreateView(mod, main, FormIds.GooProtectionView, "GooBelt_GooProtectionView", [keyBranch, beltBranch, gooDoneBranch, braBranch, .. loreBranches]);
     }
 
     private static DialogBranch BuildGuardQuestionDialogue(SkyrimMod mod, Quest monitor, Quest main, GlobalInt visibleDd)
@@ -250,6 +258,35 @@ internal static class Dialogue
         keyLore.Branch = new FormLinkNullable<IDialogBranchGetter>(keyLoreBranch.FormKey);
 
         return [checkInBranch, researchBranch, keyLoreBranch];
+    }
+
+    private static DialogBranch BuildNicoleBraDialogue(
+        SkyrimMod mod,
+        Quest main,
+        Npc nicole,
+        GlobalInt braRecipeUnlocked)
+    {
+        var topic = mod.DialogTopics.AddNew().WithFormKey(FormIds.NicoleBraTopic);
+        topic.EditorID = "GooBelt_NicoleBraTopic";
+        topic.Version2 = 3;
+        topic.Name = "Do you know how to make a chastity goo-steel chastity bra to block piercings?";
+        topic.Quest = new FormLinkNullable<IQuestGetter>(main.FormKey);
+        topic.Category = DialogTopic.CategoryEnum.Topic;
+        topic.Subtype = DialogTopic.SubtypeEnum.Custom;
+        topic.SubtypeName = "CUST";
+        var branch = AddBranch(mod, main, topic, FormIds.NicoleBraBranch, "GooBelt_NicoleBraBranch");
+        topic.Branch = new FormLinkNullable<IDialogBranchGetter>(branch.FormKey);
+
+        var info = NewInfo(mod, topic, FormIds.NicoleBraInfo, "GooBelt_NicoleBraInfo");
+        info.Conditions.Add(StageCondition(main.FormKey, CompareOperator.GreaterThanOrEqualTo, 70));
+        info.Conditions.Add(SubjectIsCondition(nicole.FormKey));
+        info.Conditions.Add(GlobalCondition(braRecipeUnlocked.FormKey, CompareOperator.EqualTo, 0));
+        info.Flags = new DialogResponseFlags { Flags = 0 };
+        AddResponses(info, "You already know, it's the same process as the chastity belt.");
+        AttachFragment(info, NicoleBraScript);
+        topic.Responses.Add(info);
+
+        return branch;
     }
 
     private static DialogTopic AddNicoleLoreTopic(

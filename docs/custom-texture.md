@@ -1,7 +1,43 @@
 # Custom belt texture — research and handoff
 
 Date: 2026-11-02. Scope: replace DD's Lustrous Black padded-belt texture with a custom
-smooth black latex texture.
+smooth black latex texture. **Superseded 2026-11-07:** the shipped belt and bra now use DD's
+own Lustrous Black art (copied into the mod's paths); see Current shipped base below.
+
+## Current shipped base (2026-11-07)
+
+The belt and bra ship DD's **Lustrous Black** maps, copied into the mod's own texture paths so
+they can be customised later without touching DD:
+
+- Belt source: `zadx_chastitybelt_ls_blackTS` (`000D62:Devious Devices - Expansion.esm`).
+- Bra source: `zadx_chastitybra_ls_blackTS` (`05862A:Devious Devices - Expansion.esm`).
+- Files copied from **Devious Devices upscaled** (the override winning in the MO2 load order):
+  2048×2048 DXT5 12-mip diffuse, 1024×1024 DXT5 11-mip normal, 1024×1024 DXT1 11-mip env mask.
+- `assets/textures/goobelt/latex_2/zad_chitin_e_001.dds` stays byte-identical to DD NG's
+  `devious\cubemaps\zad_chitin_e.dds` (256×256 cubemap), which both Lustrous TS records use.
+
+| Mod asset | Source (upscaled Lustrous Black) |
+| --- | --- |
+| `belt_latex_d.dds` | `beltPadded_ls_black_d.dds` |
+| `belt_latex_n.dds` | `beltPadded_ls_n.dds` |
+| `belt_latex_em.dds` | `beltPadded_ls_em.dds` |
+| `bra_latex_d.dds` | `braPadded_ls_black_d.dds` |
+| `bra_latex_n.dds` | `braPadded_ls_n.dds` |
+| `bra_latex_em.dds` | `braPadded_ls_em.dds` |
+
+Records, ground NIFs, and texture paths are unchanged (`GooBelt_LatexBlackTS` `00080C` /
+`GooBelt_LatexBlackAA` `00080D`; `GooBelt_BraLatexBlackTS` `00085A` /
+`GooBelt_BraLatexBlackAA` `00085B`). Only the DDS contents changed, so the ESP hash is
+unchanged. Do not repoint the records at DD's shared `Naaitsab/lustrous` paths or edit those
+files: that would retexture every DD Lustrous Black item.
+
+### Future customisation
+
+Edit the six files in `assets/textures/goobelt/latex_2/` in place (GIMP, ImageMagick, or
+texconv), keep the names and paths, and rebuild with `tools/build-package.sh <version>`. Keep
+the formats and dimensions: diffuse/normal DXT5 (the normal alpha is the gloss mask), env mask
+DXT1, with the same resolution and mip count. The TS/ARMA records and both ground NIFs pick the
+files up automatically.
 
 ## Assumption
 
@@ -182,6 +218,129 @@ Prompt for the image model:
 
 If the model cannot produce a correct normal map, give us a height/bump or grayscale
 gloss image instead; the normal map can be generated from it with GIMP/texconv.
+
+## Goo-Steel Chastity Bra (2026-11-06, historical)
+
+> The shipped bra now uses the Lustrous Black maps in **Current shipped base** above. This
+> section records the abandoned 0.3.45 generated-art path.
+
+The bra uses the **Steel Chastity Bra (Padded)** textures as the Gemini/`agy` input, matching
+how the belt was produced. Do not transform the Lustrous Black bra set.
+
+Source records/assets:
+
+- Base ingredient: `zad_braPaddedInventory` (`01775A:Devious Devices - Integration.esm`).
+- ARMA template: `zadx_chastitybra_Padded_LS_BlackAA` (`0012D3:Devious Devices - Expansion.esm`),
+  used only for its female-only model and `braPadded` index-0 alternate texture.
+- Worn model: `Devious\Devices\braPadded_1.nif`.
+- Ground model: `Devious\Devices\braPadded_go.nif`.
+- Texture source: `textures\devious\devices\braPadded_d/n/em.dds` from the Steel Chastity Bra
+  (Padded); prefer the highest-resolution installed variants.
+
+`agy` (Antigravity CLI) is the current local CLI; the old `gemini` CLI is ineligible. The
+**diffuse** is the only map that needs a Gemini/`agy` transform; the source Steel Chastity Bra
+(Padded) normal and gloss/env mask are authoritative. Asking the model for a fresh gloss map
+produced a high-gloss white mask (mean 0.574 versus the belt's 0.057) and a silver-looking bra.
+Do not ask Gemini for the gloss map.
+
+Normal maps are data textures, not beauty renders. Image models often return a black textured
+object on a purple field instead of a normal map. Use the source Steel Chastity Bra (Padded)
+normal map and do not rely on Gemini for normals; the source normal already has the correct UV
+layout and gloss alpha.
+
+Prepare reference PNGs:
+
+```bash
+mkdir -p build/texture-research/bra/source build/texture-research/bra/manual-output
+convert "…/Devious Devices upscaled/textures/devious/devices/braPadded_d.dds" build/texture-research/bra/source/braPadded_d.png
+convert "…/Devious Devices for SE-AE-VR/textures/devious/devices/braPadded_n.dds" build/texture-research/bra/source/braPadded_n.png
+convert "…/Devious Devices upscaled/textures/devious/devices/braPadded_em.dds" build/texture-research/bra/source/braPadded_em.png
+```
+
+Write the manual prompt to `build/texture-research/bra/MANUAL-PROMPT.txt`: matte near-black
+goo-steel latex, source UV/seam preservation, and an explicit instruction **not** to generate a
+gloss/environment mask. Then run:
+
+```bash
+agy --model gemini-3.8-flash-high --effort high --mode accept-edits \
+  --dangerously-skip-permissions --add-dir "$PWD" \
+  --print="Read build/texture-research/bra/MANUAL-PROMPT.txt and follow it exactly. Use the Steel Chastity Bra (Padded) reference PNGs in build/texture-research/bra/source/. Use the image generator. Save the diffuse (and optional normal) under build/texture-research/bra/manual-output/ exactly as specified. Do NOT generate or save a gloss/environment mask. Verify each output with identify and report dimensions and file paths."
+```
+
+Convert the diffuse and reuse the source normal/gloss. Note that `-alpha off` must come **before**
+`-resize`, otherwise ImageMagick premultiplies the normal RGB by the gloss alpha and darkens it:
+
+```bash
+convert build/texture-research/bra/manual-output/bra_latex_d.png \
+  -define dds:compression=dxt5 -define dds:mipmaps=12 assets/textures/goobelt/latex_2/bra_latex_d.dds
+convert build/texture-research/bra/source/braPadded_n.png -alpha off -resize 2048x2048 \
+  \( build/texture-research/bra/source/braPadded_em.png -resize 2048x2048 \) \
+  -compose CopyOpacity -composite \
+  -define dds:compression=dxt5 -define dds:mipmaps=12 assets/textures/goobelt/latex_2/bra_latex_n.dds
+convert build/texture-research/bra/source/braPadded_em.png -resize 1024x1024 \
+  -define dds:compression=dxt1 -define dds:mipmaps=11 assets/textures/goobelt/latex_2/bra_latex_em.dds
+```
+
+Copy `braPadded_go.nif` to `assets/meshes/goobelt/braPadded_go_black.nif` and patch it with
+`tools/patch-bra-ground-model.py`. The four equal-length replacements are:
+
+- `textures\devious\devices\braPadded_d.dds` → `textures\goobelt\latex_2\bra_latex_d.dds`
+- `textures\devious\devices\braPadded_n.dds` → `textures\goobelt\latex_2\bra_latex_n.dds`
+- `textures\devious\devices\braPadded_em.dds` → `textures\goobelt\latex_2\bra_latex_em.dds`
+- `textures\devious\cubemaps\zad_shinydull_e.dds` → `textures\goobelt\latex_2\zad_chitin_e_001.dds`
+
+Final records: `GooBelt_BraLatexBlackTS` (`00085A`) and `GooBelt_BraLatexBlackAA` (`00085B`).
+Do not override DD's own bra texture globally.
+
+## Programmatic steel-to-latex conversion (historical, 2026-11-06)
+
+This pipeline produced the 0.3.45 Goo-Steel bra textures. It is no longer the shipped asset
+base (see **Current shipped base** above); `tools/convert-goo-latex-textures.py` is retained as
+an optional tool for future devices. The Goo-Steel belt textures were the style reference and
+the original Steel Chastity Bra (Padded) maps were the target. Point `--target-*` at the maps of
+a different steel device to reuse it.
+
+Example (the current bra inputs are in `build/texture-research/matched-latex/source/target/`):
+
+```bash
+python3 tools/convert-goo-latex-textures.py \
+  --reference-d assets/textures/goobelt/latex_2/belt_latex_d.dds \
+  --reference-n assets/textures/goobelt/latex_2/belt_latex_n.dds \
+  --reference-em assets/textures/goobelt/latex_2/belt_latex_em.dds \
+  --target-d path/to/steel_d.dds \
+  --target-n path/to/steel_n.dds \
+  --target-em path/to/steel_em.dds \
+  --output-dir build/texture-research/device \
+  --prefix device_latex --write-dds
+```
+
+Transformations:
+
+- **Diffuse:** flat reference-interior colour plus a tiny amount of reference-interior noise
+  (default). The tool samples the belt's interior mean/noise from the reference diffuse and
+  fills the target UV islands with that material; this removes the steel texture and matches the
+  belt's smooth, nearly single-colour latex. `--diffuse-mode tone` keeps the older blur +
+  per-channel tone-map mode.
+- **Normal:** the target normal RGB is flattened to the reference belt normal's covered-region
+  mean/std-dev (the belt normal is much flatter than the steel source). The covered-region
+  alpha/gloss is flattened to the reference belt normal's nonzero median (230/255 for the
+  current belt); background alpha stays 0. `--normal-rgb keep` disables the RGB flattening.
+- **Env/gloss:** luminance mean/max map to the reference belt env, then multiplied by
+  `--env-scale`. The default `0.30` is the current bra setting: 40% darker, then a further 50%
+  darker than the matched reference. Use `--env-scale 1.0` for a closer belt match on future
+  devices, or adjust per device.
+
+The tool writes PNGs and, with `--write-dds`, DXT5/DXT5/DXT1 DDS files with the correct mip
+counts. The normal DDS is composed in two steps so ImageMagick does not premultiply and darken
+the normal RGB.
+
+The earlier Gemini/`agy` path was abandoned for the 0.3.45 generated assets: it produced a
+high-gloss white env mask and unreliable normals. The prompt notes above are retained as
+research history only. The generated steel-to-latex look was itself superseded in `0.3.46` by
+the DD Lustrous Black base.
+
+Historical generated-art build: `0.3.45` (verifier PASS 688, 15 PEX). Lustrous Black build:
+`0.3.46` (verifier PASS 688, 15 PEX; same ESP hash as `0.3.45`).
 
 ## Sources consulted
 

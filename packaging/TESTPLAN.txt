@@ -1,5 +1,5 @@
-Goo Resistant Chastity Belt — Phase 1 + Phase 2 test plan
-================================================
+Goo-Steel Chastity Belt — Phase 1 + Phase 2 test plan
+==================================================
 
 Use a save made BEFORE the belt was first equipped. 0.1.4+ adds a custom TextureSet/ArmorAddon; use a save made before the first belt equip. This build uses a non-global texture: a custom `GooBelt_LatexBlackTS` and female-only `GooBelt_LatexBlackAA` (copied from DD 058633, preserving the `beltPadded:1`/`beltPadded:2` alternate-texture entries) are attached only to the GooBelt. It does NOT override DD 000D62, so DD's Lustrous Black belt keeps its own texture. FormIDs 000803-00080A are unchanged from 0.1.14; the new TS/ARMA are 00080C/00080D. Papyrus logging is
 already enabled by the MO2 profile (`profiles/Default/skyrimcustom.ini`);
@@ -20,9 +20,11 @@ Setup
      GooBelt.esp         <-- last
 3. Launch, load the save, wait 10 seconds (the init quest registers the token).
 4. Console helpers (use the ID that `help` returns):
-     help "Goo Resistant Chastity Belt"
+     help "Goo-Steel Chastity Belt"
      help "Soul Key"
      help "Steel Chastity Belt"
+     help "Goo-Steel Chastity Bra"
+     help "Steel Chastity Bra"
      help "Concentrated Black Goo"
      help "Abadon Appetizer"
      help "Purified goo"
@@ -42,11 +44,11 @@ T2 — Crafting
 
 T3 — Equip and render / non-global texture check
   Do: equip the belt. Also equip DD's own Lustrous Black chastity belt for comparison.
-  Expect: GooBelt renders in the custom smooth black latex texture; DD's belt keeps its normal DD black texture. If GooBelt is purple, the custom TS/ARMA is wrong; if DD's belt changes to the custom texture, the global override was not removed. The belt must render on the pelvis; the naked
+  Expect: GooBelt renders in DD's Lustrous Black appearance (matching DD's own Lustrous Black belt); DD's belt keeps its own texture. If GooBelt is purple, the custom TS/ARMA is wrong; if DD's belt changes to the custom texture, the global override was not removed. The belt must render on the pelvis; the naked
       body, hands, feet and head remain visible (the belt must NOT occupy body slot 32);
       UD device menu opens; no missing-script or "RegisterForModEvent" log lines.
   Do: inspect the belt in the inventory preview and drop it on the ground, then pick it up.
-  Expect: the inventory preview and the ground model are also smooth black latex, not the
+  Expect: the inventory preview and the ground model also use the Lustrous Black maps, not the
       steel `beltPadded_go.nif` appearance. The worn, inventory, and ground appearances match.
 
 T4 — Inescapability and health display
@@ -166,6 +168,18 @@ P5b — Nicole's belt and pickpocket guard
       uses Alteration armour/utility, Conjuration summons/undead, and Restoration
       heals/wards/turn-undead, and does not default to Destruction or melee.
 
+P5c — Nicole's daily routine
+  Do: wait or advance time to 08:00 and observe Nicole. Repeat at 14:00, 20:00,
+      and 00:00.
+  Expect: 08:00-14:00 she works at the forge; 14:00-20:00 she moves to the
+      smelter; 20:00-00:00 she goes inside to eat/relax; 00:00-08:00 she sleeps
+      inside. She should use the farmhouse door rather than getting stuck
+      outside or inside.
+  Do: check the house door while Nicole is inside and again after she moves.
+  Expect: the door is not locked by her.
+  Do: save and reload while she is mid-routine.
+  Expect: the routine continues from the correct schedule block.
+
 P6 — Persistence and logs
   Do: save/reload at stages 10, 30, 40, 50, 60, 65, 70, and 100, and after a
       pickpocket attempt. Use `sqv GooProtection` and `sqv GooBelt_GuardMonitor`.
@@ -174,7 +188,47 @@ P6 — Persistence and logs
       `GooBelt:` traces only.
 
 P7 — Manual residue
-  Do: the generated `seq/GooBelt.seq` is already packaged. If Nicole has a dark
-      face, generate facegen. If the farmhouse/furniture or Nicole cannot path
-      correctly, adjust placements or check NAVCUT/navmesh.
-  Expect: guard dialogue, correct Nicole face, and valid NPC pathing.
+  Do: the generated `seq/GooBelt.seq` is already packaged. Confirm Nicole shows the
+      NordFemalePreset face with no dark/gray face. Confirm she moves at normal
+      speed (Statistics: speed mult 100); if she does not move, check the base
+      NPC's Stats > Speed Mult and that Use Stats is unticked. If the
+      farmhouse/furniture or Nicole cannot path correctly, adjust placements or
+      check NAVCUT/navmesh.
+  Expect: guard dialogue, preset face, normal movement, and valid NPC pathing.
+
+Goo-Steel Chastity Bra tests
+----------------------------
+
+B1 — Unlock dialogue and recipe
+  Do: reach stage 70+ and talk to Nicole. Ask "Do you know how to make a chastity
+      goo-steel chastity bra to block piercings?"
+  Expect: Nicole answers "You already know, it's the same process as the chastity
+      belt." The topic disappears afterwards, and the Goo-Steel Chastity Bra
+      recipe appears at a forge.
+  Do: check a forge before asking and after asking.
+  Expect: the bra recipe is absent before the dialogue and present only after it.
+
+B2 — Craft and equip
+  Do: craft the bra (1 Steel Chastity Bra (Padded) + 1 Concentrated Black Goo) and
+      equip it. Inspect the inventory, ground, and worn model.
+  Expect: exactly one Steel Chastity Bra and one Concentrated Black Goo are
+      consumed; the bra renders in DD's Lustrous Black appearance in all three
+      views.
+
+B3 — Blocking scope
+  Do: with the bra worn, try to equip a second chastity bra, nipple piercings,
+      an anal plug, a vaginal plug, and vaginal piercings.
+  Expect: the second bra and nipple piercings are blocked; anal/vaginal plugs and
+      vaginal piercings are NOT blocked by the bra alone (the belt still blocks
+      those when worn).
+
+B4 — Inescapability and Soul Key
+  Do: try struggle, cut, and lockpick; let the device sit; take hits. Then use the
+      Soul Key unlock in the UD device menu.
+  Expect: no struggle/cut/lockpick removal and no durability loss; the Soul Key
+      removes the bra and remains in inventory.
+
+B5 — Persistence
+  Do: save/reload with the bra equipped, and after unlocking the recipe.
+  Expect: the bra stays equipped and locked, the recipe remains available, and
+      Papyrus.0.log shows no GooBelt errors.

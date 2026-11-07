@@ -55,6 +55,48 @@ if (args.Length >= 1 && args[0] == "--add-source-stubs")
     }
 }
 
+if (args.Length >= 1 && args[0] == "--prune-test-overrides")
+{
+    if (args.Length > 2)
+    {
+        PrintUsage(Console.Error);
+        return 2;
+    }
+
+    var sourcePath = args.Length == 2 ? Path.GetFullPath(args[1]) : DefaultManualSourcePath();
+    try
+    {
+        ManualSource.PruneTestOverrides(sourcePath);
+        return 0;
+    }
+    catch (Exception ex) when (ex is FileNotFoundException or InvalidDataException or InvalidOperationException)
+    {
+        Console.Error.WriteLine($"error: {ex.Message}");
+        return 1;
+    }
+}
+
+if (args.Length >= 1 && args[0] == "--repair-house-marker")
+{
+    if (args.Length > 2)
+    {
+        PrintUsage(Console.Error);
+        return 2;
+    }
+
+    var sourcePath = args.Length == 2 ? Path.GetFullPath(args[1]) : DefaultManualSourcePath();
+    try
+    {
+        ManualSource.RepairHouseMarker(sourcePath);
+        return 0;
+    }
+    catch (Exception ex) when (ex is FileNotFoundException or InvalidDataException or InvalidOperationException)
+    {
+        Console.Error.WriteLine($"error: {ex.Message}");
+        return 1;
+    }
+}
+
 if (args.Length >= 1 && args[0] == "--verify-source")
 {
     if (args.Length > 2)
@@ -192,6 +234,8 @@ static void PrintUsage(TextWriter writer)
     writer.WriteLine("  dotnet run --project tools/GooBelt.Records -- --dump [<plugin>]");
     writer.WriteLine("  dotnet run --project tools/GooBelt.Records -- --bootstrap-source [<full-plugin>] [<source>]");
     writer.WriteLine("  dotnet run --project tools/GooBelt.Records -- --add-source-stubs [<source>]");
+    writer.WriteLine("  dotnet run --project tools/GooBelt.Records -- --prune-test-overrides [<source>]");
+    writer.WriteLine("  dotnet run --project tools/GooBelt.Records -- --repair-house-marker [<source>]");
     writer.WriteLine("  dotnet run --project tools/GooBelt.Records -- --verify-source [<source>]");
     writer.WriteLine("  dotnet run --project tools/GooBelt.Records -- --help");
 }

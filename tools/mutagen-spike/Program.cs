@@ -21,7 +21,7 @@ try
 
     var armor = mod.Armors.AddNew();
     armor.EditorID = "GooBeltSpikeArmor";
-    armor.Name = "Goo Resistant Chastity Belt (spike)";
+    armor.Name = "Goo-Steel Chastity Belt (spike)";
     armor.Description = "Spike record for the Mutagen round-trip check.";
     armor.ArmorRating = 12f;
     armor.Value = 500;

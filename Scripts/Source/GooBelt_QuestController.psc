@@ -1,6 +1,7 @@
 Scriptname GooBelt_QuestController extends Quest
 
 GlobalVariable Property BeltRecipeUnlocked Auto
+GlobalVariable Property BraRecipeUnlocked Auto
 Key Property SoulKey Auto
 Ingredient Property ConcentratedGoo Auto
 MiscObject Property BlackSoulGem Auto
@@ -50,7 +51,14 @@ EndFunction
 Function UnlockBeltRecipe()
     if BeltRecipeUnlocked && BeltRecipeUnlocked.GetValue() < 1
         BeltRecipeUnlocked.SetValue(1)
-        Debug.Notification("Nicole's notes have unlocked the Goo Resistant Chastity Belt recipe.")
+        Debug.Notification("Nicole's notes have unlocked the Goo-Steel Chastity Belt recipe.")
+    endif
+EndFunction
+
+Function UnlockBraRecipe()
+    if BraRecipeUnlocked && BraRecipeUnlocked.GetValue() < 1
+        BraRecipeUnlocked.SetValue(1)
+        Debug.Notification("Nicole's instructions have unlocked the Goo-Steel Chastity Bra recipe.")
     endif
 EndFunction
 
@@ -206,7 +214,7 @@ Function EquipNicoleBelt()
     endif
 
     StorageUtil.SetIntValue(nicole, "GooBelt_NicoleBeltRecovery", 0)
-    Debug.Trace("GooBelt: equipped the Goo Resistant Chastity Belt on Nicole")
+    Debug.Trace("GooBelt: equipped the Goo-Steel Chastity Belt on Nicole")
 EndFunction
 
 Function TryBuySoulKey(Actor akSpeaker)

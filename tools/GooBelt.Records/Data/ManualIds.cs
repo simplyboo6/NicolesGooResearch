@@ -16,6 +16,9 @@ internal static class ManualIds
     public const string JournalRefEditorId = "GooBelt_JournalRef";
     public const string NicoleRefEditorId = "GooBelt_NicoleRef";
     public const string HouseInteriorEditorId = "GooBeltNicoleHouseInterior";
+    public const string MapMarkerRefEditorId = "GooBelt_NicoleHouseMapMarker";
+    public const string ForgeRefEditorId = "GooBelt_Forge";
+    public const string SmelterRefEditorId = "GooBelt_Smelter";
 
     public static readonly FormKey JournalRef = Id(0x000832);
     public static readonly FormKey NicoleRef = Id(0x000833);

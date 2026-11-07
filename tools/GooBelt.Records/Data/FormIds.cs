@@ -11,8 +11,8 @@ internal static class FormIds
     public const uint Phase1Start = 0x000800;
     public const uint Phase1End = 0x00080D;
     public const uint Phase2Start = 0x00080E;
-    public const uint Phase2End = 0x000855;
-    public const uint NextFree = 0x000856;
+    public const uint Phase2End = 0x000862;
+    public const uint NextFree = 0x000863;
 
     public static readonly FormKey RemovalToken = Id(0x000800);
     public static readonly FormKey DeviceKeyword = Id(0x000801);
@@ -68,7 +68,23 @@ internal static class FormIds
     public static readonly FormKey NicoleClass = Id(0x000852);
     public static readonly FormKey NicoleCombatStyle = Id(0x000853);
     public static readonly FormKey NicoleHouseFaction = Id(0x000854);
-    public static readonly FormKey NicoleHouseLocation = Id(0x000855);
+    // 0x000855 was the former code-owned house location; the record now lives in the CK
+    // source at a manual-range FormID, so the code-owned ID stays retired.
+
+    public static readonly FormKey BraRecipeUnlocked = Id(0x000856);
+    public static readonly FormKey GooSteelBraInventory = Id(0x000857);
+    public static readonly FormKey GooSteelBraRendered = Id(0x000858);
+    public static readonly FormKey BraRecipe = Id(0x000859);
+    public static readonly FormKey BraLatexTextureSet = Id(0x00085A);
+    public static readonly FormKey BraLatexArmature = Id(0x00085B);
+    public static readonly FormKey NicoleBraTopic = Id(0x00085C);
+    public static readonly FormKey NicoleBraBranch = Id(0x00085D);
+    public static readonly FormKey NicoleBraInfo = Id(0x00085E);
+
+    public static readonly FormKey NicoleWorkForgePackage = Id(0x00085F);
+    public static readonly FormKey NicoleWorkSmelterPackage = Id(0x000860);
+    public static readonly FormKey NicoleRelaxPackage = Id(0x000861);
+    public static readonly FormKey NicoleSleepPackage = Id(0x000862);
 
     private static FormKey Id(uint id) => new(GameForms.GooBelt, id);
 }

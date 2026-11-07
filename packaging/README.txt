@@ -1,5 +1,5 @@
-Goo Resistant Chastity Belt — Phase 2 test build @VERSION@
-==========================================================
+Goo-Steel Chastity Belt — Phase 2 test build @VERSION@
+=====================================================
 
 Install: add this archive/folder in MO2 and enable it after:
   Skyrim.esm
@@ -13,20 +13,31 @@ Install: add this archive/folder in MO2 and enable it after:
 Contents:
   GooBelt.esp
   docs/manual-ck-residue.md
+  docs/manual-shack-placement.md
   Scripts/GooBelt_InitScript.pex
   Scripts/GooBelt_BeltRenderScript.pex
+  Scripts/GooBelt_BraRenderScript.pex
   Scripts/GooBelt_EquipScript.pex
   Scripts/GooBelt_GuardMonitorScript.pex
   Scripts/GooBelt_QuestController.pex
   Scripts/GooBelt_JournalScript.pex
+  Scripts/GooBelt_NicoleScript.pex
   seq/GooBelt.seq
   Scripts/TIF_GooBelt_GuardComment.pex
   Scripts/TIF_GooBelt_Wylandriah.pex
   Scripts/TIF_GooBelt_Nicole.pex
+  Scripts/TIF_GooBelt_NicoleBra.pex
+  Scripts/TIF_GooBelt_NicoleEatGoo.pex
+  Scripts/TIF_GooBelt_NicoleGooDone.pex
+  Scripts/TIF_GooBelt_NicoleLater.pex
   meshes/goobelt/beltPadded_go_black.nif
+  meshes/goobelt/braPadded_go_black.nif
   textures/goobelt/latex_2/belt_latex_d.dds
   textures/goobelt/latex_2/belt_latex_n.dds
   textures/goobelt/latex_2/belt_latex_em.dds
+  textures/goobelt/latex_2/bra_latex_d.dds
+  textures/goobelt/latex_2/bra_latex_n.dds
+  textures/goobelt/latex_2/bra_latex_em.dds
   textures/goobelt/latex_2/zad_chitin_e_001.dds
 
 Phase 2:
@@ -42,8 +53,13 @@ Phase 2:
 - Equipping the belt enables Nicole and adds the unmarked "Find a way to remove
   the belt" objective.
 - Nicole uses a custom Alteration/Conjuration/Restoration class and combat
-  style, levels with the player, and sandboxes around the farmhouse.
+  style, levels with the player, and follows a daily routine: forge 08:00-14:00,
+  smelter 14:00-20:00, eats/relaxes inside 20:00-00:00, and sleeps inside
+  00:00-08:00. She does not lock the house door.
 - Nicole sells the actual Soul Key repeatedly for 1 Black Soul Gem + 500 gold.
+- At stage 70+, Nicole can unlock the Goo-Steel Chastity Bra recipe. The bra is
+  female-only, inescapable, Soul Key-removable, and blocks only other bras and
+  nipple piercings; plugs and genital piercings remain belt-only.
 - Nicole's belt cannot be kept by pickpocketing; theft is reverted and she
   re-equips it.
 - The Phase 1 Soul Key forge recipe is removed.
@@ -52,8 +68,8 @@ Manual residue for this build:
 - The generated `seq/GooBelt.seq` is included in this package; it is produced by
   `tools/GooBelt.Records` and covers the init, guard monitor, quest controller, journal, and dialogue fragments
   quests.
-- Exterior navmesh, Nicole facegen, and Nicole AI/belt/pickpocket checks are
-  conditional: see `docs/manual-ck-residue.md`.
+- Exterior navmesh, Nicole's preset-template appearance and normal movement speed, and Nicole
+  AI/belt/pickpocket checks are conditional: see `docs/manual-ck-residue.md`.
 - Voice uses Fuz Ro D-oh or bundled silent voice files.
 
 Full test plan: TESTPLAN.txt
@@ -71,5 +87,9 @@ Quick smoke test
    the belt" with no marker; Nicole should appear.
 5. Buy a Soul Key from Nicole. Confirm 1 Black Soul Gem and 500 gold are removed
    and one Soul Key is added. Repeat the purchase.
-6. Save, reload, and confirm quest stage, Nicole, and repeat purchases persist.
-7. Check Papyrus.log for GooBelt errors.
+6. At stage 70+, ask Nicole about the goo-steel chastity bra, craft it at a forge,
+   equip it, and confirm it blocks a second bra and nipple piercings but not plugs
+   or genital piercings. Remove it with the Soul Key.
+7. Save, reload, and confirm quest stage, Nicole, the bra recipe, and repeat
+   purchases persist.
+8. Check Papyrus.log for GooBelt errors.

@@ -95,11 +95,12 @@ The prefab is only the shell; the door is a separate record and must match the f
 ## 5. Keep the crafting furniture
 
 `GooBelt_Forge`, `GooBelt_Smelter`, `GooBelt_EnchantingTable`, and `GooBelt_Desk` are CK-owned
-scene content. `GooBelt_NicoleHouseLocation` (`0x000855`) is code-owned; its map marker is
-authored in CK as described in `docs/ck-map-marker.md`. The stations can be moved freely; their
-FormIDs do not change, and no code depends on their coordinates. A forge and smelter outside
-under a lean-to and the enchanting table and desk inside is the intended layout, but none of
-these four is verifier-required.
+scene content. `GooBelt_NicoleHouseLocation` is source-owned in `assets/ck/GooBelt.esp`; both the
+exterior and interior cells link it, and the fast-travel marker is
+`GooBelt_NicoleHouseMapMarker`. See `docs/ck-map-marker.md`. The stations can be moved freely;
+their FormIDs do not change, and no code depends on their coordinates. A forge and smelter
+outside under a lean-to and the enchanting table and desk inside is the intended layout, but none
+of these four is verifier-required.
 
 ## 6. Rebuild the exterior navmesh
 

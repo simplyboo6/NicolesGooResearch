@@ -1,4 +1,4 @@
-# Goo Resistant Chastity Belt — Specification
+# Goo-Steel Chastity Belt — Specification
 
 This is the authoritative requirements document for the mod. Implementation status, evidence,
 and open task tracking live in `PLAN.md` and `TODO.md`.
@@ -10,10 +10,11 @@ sources.
 
 ## 1. Phases
 
-1. **Phase 1 — Goo Resistant Chastity Belt:** the belt, its key, its inescapability, and its goo
+1. **Phase 1 — Goo-Steel Chastity Belt:** the belt, its key, its inescapability, and its goo
    blocking.
 2. **Phase 2 — Goo Protection quest:** the guard prompt, Wylandriah, Nicole's farmhouse, the journal,
-   the gated belt recipe, and the repeatable Soul Key sale.
+   the gated belt recipe, the repeatable Soul Key sale, and the optional post-quest Goo-Steel
+   Chastity Bra.
 3. **Phase 3 — Belt evolution:** warding variants, the researcher's collar, the Lesser/Greater
    Soul Keys, and Nicole's self-experiment.
 4. **Phase 4 — Packaging and walkthrough:** FOMOD packaging, CI, and the player walkthrough.
@@ -34,11 +35,11 @@ Phase 3 is future work. Phase 4 covers packaging and the player walkthrough.
 - Existing saves with Phase 1 belts and Soul Keys must continue to work. Phase 2 disables the
   key forge recipe but does not invalidate already-owned keys.
 
-## 3. Phase 1 — Goo Resistant Chastity Belt
+## 3. Phase 1 — Goo-Steel Chastity Belt
 
 ### 3.1 Core behaviour
 
-- Adds the **Goo Resistant Chastity Belt**, a black latex/steel chastity belt.
+- Adds the **Goo-Steel Chastity Belt**, a black latex/steel chastity belt.
 - Description: a chastity belt with goo worked into the metal, softening it and making it
   skin-tight, stopping goo from entering under the belt and blocking plugs and piercings.
 - The belt cannot be escaped through struggling, cutting, or lockpicking. During Phase 1 the
@@ -103,17 +104,20 @@ remain under it; the belt's worn keywords then block new ones.
 
 ### 3.5 Visuals
 
-- Custom texture set `GooBelt_LatexBlackTS` (`00080C`).
+- Custom texture set `GooBelt_LatexBlackTS` (`00080C`), using DD's **Lustrous Black** maps
+  copied into the mod's own `goobelt/latex_2` paths (belt source TS
+  `zadx_chastitybelt_ls_blackTS`, `000D62:Devious Devices - Expansion.esm`).
 - Custom female-only ArmorAddon `GooBelt_LatexBlackAA` (`00080D`), copied from DD's
   `zadx_chastitybelt_Padded_ls_BlackAA` (`058633:Devious Devices - Expansion.esm`) with the
   source female model and alternate textures.
 - Custom ground/world model `goobelt\beltPadded_go_black.nif`, a copy of DD's
-  `beltPadded_go.nif` with the four `BSShaderTextureSet` paths remapped to the custom latex
-  assets. Both the inventory and rendered armors point at it, so the inventory preview and the
-  dropped model match the worn model.
+  `beltPadded_go.nif` with the four `BSShaderTextureSet` paths remapped to the mod-owned
+  texture assets. Both the inventory and rendered armors point at it, so the inventory preview
+  and the dropped model match the worn model.
 - TextureSet paths are relative to `Data\Textures`; do **not** prefix them with `textures\`.
-- Do not change DD's own belt textures or add a global texture override.
-- The belt must use the custom black-latex appearance consistently in the world and in the
+- Do not change DD's own belt textures or add a global texture override. The mod-owned DDS
+  files may be edited for future customisation; keep their paths, formats, sizes, and mips.
+- The belt must use the Lustrous Black appearance consistently in the world and in the
   inventory. If the inventory or world model shows a different texture, fix the relevant
   model/ArmorAddon/TextureSet rather than accepting a mismatch.
 - Fine visual polish belongs to manual CK work, not automated records.
@@ -142,7 +146,7 @@ remain under it; the belt's worn keywords then block new ones.
 | Farmhouse | Snowy `Farmhouse01Snow` exterior northwest of **Yngol Barrow**, Tamriel grid 37,10 |
 | Interior | `GooBeltNicoleHouseInterior` (**Nicole's House**), based on the Loreius Farm layout |
 | Placement | Manual source `assets/ck/GooBelt.esp`: exterior cell override, interior cell, doors, and placed refs; editable in Creation Kit |
-| Ownership | `GooBelt_NicoleHouseFaction` (code-owned `0x000854`, `Can Be Owner`) with Nicole's rank-0 membership; the player joins at rank 0 when Nicole returns at stage 50. `GooBelt_NicoleHouseLocation` (`0x000855`) points at the exterior door as the fast-travel marker |
+| Ownership | `GooBelt_NicoleHouseFaction` (code-owned `0x000854`, `Can Be Owner`) with Nicole's rank-0 membership; the player joins at rank 0 when Nicole returns at stage 50. `GooBelt_NicoleHouseLocation` is source-owned (manual FormID, currently `0x002B94`); both cells link it, and `GooBelt_NicoleHouseMapMarker` (`0x002630`) is its fast-travel marker |
 | House contents | Smelter, forge, enchanting table, desk, journal, bookshelf, dresser, bed, candles/lighting, then clutter |
 | Guard prompt | Generic guards only, never named guards |
 | Visibility | Devices visible to NPCs; clothing-hidden devices do not count |
@@ -151,10 +155,14 @@ remain under it; the belt's worn keywords then block new ones.
 | Belt recipe | Unlocked by reading Nicole's journal |
 | Nicole return | **3 game days** after the belt is equipped |
 | Goo test | Nicole offers **"Okay (eat goo)"** or **"Maybe later"**. **Okay** force-feeds one exact `UD_ConcentratedBlackGoo` (`1553DF:UnforgivingDevices.esp`) via `EquipItem`; **Maybe later** leaves the quest at stage 50 and can be retried. |
-| Nicole after test | Nicole equips the Goo Resistant Chastity Belt and wears it from then on |
+| Nicole after test | Nicole equips the Goo-Steel Chastity Belt and wears it from then on |
 | Key source | Nicole sells the actual Soul Key item for 1 Black Soul Gem + 500 gold |
 | Key recipe | Removed/disabled; the Phase 1 key recipe is unavailable |
 | Key purchase limit | Repeatable, no cap |
+| Bra unlock | Stage-70+ Nicole dialogue; not journal-gated |
+| Bra recipe | 1 Steel Chastity Bra (Padded) + 1 Concentrated Black Goo at a forge, gated by `GooBelt_BraRecipeUnlocked` |
+| Bra blocking | Other chastity bras and nipple piercings only; plugs and genital piercings remain belt-only |
+| Bra mechanics | Female-only, inescapable, reusable Soul Key |
 | Devious Curses | Soft dependency preferred; hard dependency only if the soft route cannot work |
 
 ### 4.2 Quest entry and guard prompt
@@ -233,12 +241,12 @@ at stage 10 from the guard, stage 20 from Wylandriah, or stage 30 from the journ
 | --- | --- | --- | --- | --- |
 | 10 | Guard comment | Talk to Wylandriah in Riften | Wylandriah | Main quest appears in the journal |
 | 20 | Wylandriah dialogue, from guard or direct entry | Find Nicole's farmhouse in the wilderness near Yngol Barrow | `GooBelt_JournalRef` | Nicole remains disabled; direct Wylandriah entry skips stage 10 |
-| 30 | Journal read at the farmhouse | Craft and wear the Goo Resistant Chastity Belt | None | Belt recipe unlocked; journal shortcut starts here |
+| 30 | Journal read at the farmhouse | Craft and wear the Goo-Steel Chastity Belt | None | Belt recipe unlocked; journal shortcut starts here |
 | 40 | Belt equipped after stage 30 | Return to Nicole's farmhouse in a few days | **None** | Three-game-day Nicole return timer starts |
 | 50 | Return timer expires | Talk to Nicole | Nicole | Nicole is enabled; the "put on the belt" conversation and the goo-test choices are available |
 | 60 | Player chooses "Okay (eat goo)" | Eat the Concentrated Black Goo | Nicole | Nicole force-feeds exactly one `UD_ConcentratedBlackGoo`; the quest advances automatically to stage 65 |
 | 65 | Goo test result | Talk to Nicole about the goo test | Nicole | The stage-65 result conversation plays Nicole's success lines and advances to stage 70 |
-| 70 | Stage-65 result conversation completes | Ask Nicole for a Soul Key | Nicole | Key purchase and the three top-level topics unlock; Nicole equips the belt |
+| 70 | Stage-65 result conversation completes | Ask Nicole for a Soul Key | Nicole | Key purchase, the three top-level topics, and the bra-unlock topic become available; Nicole equips the belt |
 | 100 | First successful key purchase | None | None | Quest completes; repeat purchases remain available |
 
 Rules:
@@ -320,14 +328,16 @@ Sources: [Bethesda Tutorial: Dialogue](https://ck.uesp.net/wiki/Bethesda_Tutoria
 ### 4.7 Nicole
 
 - New NPC `GooBelt_Nicole`, name **Nicole**.
-- Female, essential, unique, voice type `FemaleSultry` (`Skyrim.esm:0x00013AE0`).
-- Uses a **custom facegen**. Nicole's final NPC must not inherit Traits from an NPC template:
-  the tracked manual source stub owns race, gender, height, weight, death item, sounds, animation,
-  head parts, hair, eyes, tint layers, face morphs/parts, and skin-related appearance fields;
-  Mutagen owns voice, class, combat style, stats, level, flags, factions, spells/perks, AI data,
-  packages, outfit, scripts, and quest bindings. Generate facegen with CK Ctrl+F4 from the source
-  stub named `GooBelt.esp`; package the resulting `FaceGeom`/`FaceTint` files. The final NPC's
-  appearance fields must match the record used for the export.
+- Female Nord, essential, unique. Uses the vanilla Nord female template `NordFemalePreset09`
+  (`Skyrim.esm:0x10AB8D`) as her Template Data with **Use Traits** ticked; no facegen NIF/DDS is
+  generated or packaged, because the preset's assets ship inside `Skyrim.esm`. The vanilla Nord
+  female presets carry `MaleEvenToned` (`Skyrim.esm:0x00013AD2`), so the build adds an override of
+  the selected preset with Voice Type `FemaleSultry` (`Skyrim.esm:0x00013AE0`); the NPC record's
+  own voice field is also `FemaleSultry`, and custom dialogue stays unvoiced via Fuz Ro D-oh.
+  Code owns voice, class, combat style, stats, level, flags, factions, spells/perks, AI data,
+  packages, outfit, scripts, and quest bindings. The verifier deliberately does not pin the
+  template, so another Nord female preset can be chosen in CK; non-preset templates keep their own
+  voice.
 - Levels with the player using PC-level scaling, with sensible minimum and maximum levels for a
   researcher rather than a fixed low-level NPC.
 - Her class, combat style, perks, and spell list should focus mainly on **Alteration**,
@@ -336,7 +346,18 @@ Sources: [Bethesda Tutorial: Dialogue](https://ck.uesp.net/wiki/Bethesda_Tutoria
   tiers, and the AI uses the highest suitable spell that her magicka, skill, and combat state
   allow. There is no runtime spell removal or swapping in Phase 2.
 - Initially disabled; enabled three game days after the belt is equipped.
-- Lives and works at the farmhouse, with her journal, stations, and bed inside.
+- Lives and works at the farmhouse, with her journal, stations, and bed inside. Her 24-hour routine
+  is four code-owned packages: `GooBelt_NicoleWorkForgePackage` (08:00-14:00, vanilla
+  `AlvorWork8x12` source with the `SandboxWorking` template, target the placed `GooBelt_Forge` ref,
+  radius 600), `GooBelt_NicoleWorkSmelterPackage` (14:00-20:00, same source and template, target
+  the placed `GooBelt_Smelter` ref, radius 600), `GooBelt_NicoleRelaxPackage` (20:00-00:00,
+  vanilla `AlvorSigridDortheEat20x1` source with the `Eat` template, target the
+  `GooBeltNicoleHouseInterior` cell, radius 500, covering eating, sitting, and relaxing inside),
+  and `GooBelt_NicoleSleepPackage` (00:00-08:00, vanilla `AlvorSleepPackage` source with the
+  `Sleep` template, target the `GooBeltNicoleHouseInterior` cell, radius 500). All four clear the
+  vanilla `OffersServices` flag, so Nicole does not become a vendor. The sleep package clears its
+  door-lock data (`Warn Before Locking?` and `Lock Doors?` false) so Nicole cannot lock the player
+  out of the house.
 - The stage-50 conversation and its two goo-test choices are the only Nicole conversations
   available at that stage. The stage-70 topics unlock after the forced goo test.
 
@@ -404,12 +425,20 @@ stage 70.
 - **"The soul trapped within the key negotiates and reassures the goo, allowing the lock to open."**
 - **"Heating it seemed to reset its memory and give it a new purpose."**
 
-These are the only post-test top-level lore topics. Do not add generic versions of "Why did you
-make the belt?" or "What happened at Yngol Barrow?"
+The three topics above are the only post-test top-level lore topics. Do not add generic versions
+of "Why did you make the belt?" or "What happened at Yngol Barrow?"
+
+The separate bra-unlock topic is available at stage 70+:
+
+**"Do you know how to make a chastity goo-steel chastity bra to block piercings?"**
+
+- **"You already know, it's the same process as the chastity belt."**
+
+It disappears once `GooBelt_BraRecipeUnlocked` is set.
 
 #### Nicole's belt
 
-After the forced goo test, Nicole equips the Goo Resistant Chastity Belt and wears it
+After the forced goo test, Nicole equips the Goo-Steel Chastity Belt and wears it
 permanently. Her outfit and rendered equipment must show the belt. This is narrative payoff for
 the test and must persist across save/reload. The player must not be able to take the belt by
 pickpocketing; any theft of the inventory or rendered belt is reverted and Nicole re-equips it.
@@ -492,7 +521,7 @@ research, not because she is generous.
   - if the quest is at stage 20, advance normally to stage 30;
   - if the player already wears the GooBelt, immediately advance to stage 40 and start the
     three-game-day timer;
-  - show `Nicole's notes have unlocked the Goo Resistant Chastity Belt recipe.`
+  - show `Nicole's notes have unlocked the Goo-Steel Chastity Belt recipe.`
 - Reading at stage 30 or later must be idempotent: unlock the recipe if needed, do not reset the
   quest stage, objectives, or return timer.
 - The Phase 1 belt `ConstructibleObject` remains and gains a condition requiring
@@ -548,10 +577,10 @@ the expedition is set in 4E 199. There is a deliberate grieving gap between the 
 >
 > **18th of Hearthfire, 4E 199**
 >
-> I've done it! I've figured out how to work the goo into steel. Heating both together and pouring
-> the hot goo onto the hot metal caused the metal to have an almost rubbery texture to it while
-> still being as hard as steel. The goo also forms a skin tight layer that I think should block
-> any additional goo from entering.
+> I've done it! I've figured out how to work the goo into a goo-steel alloy. Heating both together
+> and pouring the hot goo onto the hot metal caused the metal to have an almost rubbery texture to
+> it while still being as hard as steel. The goo-steel also forms a skin tight layer that I think
+> should block any additional goo from entering.
 >
 > **19th of Hearthfire, 4E 199**
 >
@@ -584,7 +613,7 @@ stage 50 so the choice can be retried.
 
 ### 4.12 Record and script contract (Phase 2)
 
-Reserve new FormIDs from `00080E` onward; do not reuse `000803–00080D`.
+Phase 2 records run from `00080E` through `000862`; do not reuse `000803–00080D`.
 
 Fixed Phase 2 records:
 
@@ -596,6 +625,19 @@ Fixed Phase 2 records:
 | `000811` | `GooBelt_Nicole` NPC |
 | `000812` | `GooProtection` quest |
 | `000813` | `GooBelt_GuardMonitor` quest |
+| `000856` | `GooBelt_BraRecipeUnlocked` global |
+| `000857` | Goo-Steel Chastity Bra inventory |
+| `000858` | Goo-Steel Chastity Bra rendered |
+| `000859` | `GooBelt_Recipe_Bra` |
+| `00085A` | `GooBelt_BraLatexBlackTS` |
+| `00085B` | `GooBelt_BraLatexBlackAA` |
+| `00085C` | `GooBelt_NicoleBraTopic` |
+| `00085D` | `GooBelt_NicoleBraBranch` |
+| `00085E` | `GooBelt_NicoleBraInfo` |
+| `00085F` | `GooBelt_NicoleWorkForgePackage` |
+| `000860` | `GooBelt_NicoleWorkSmelterPackage` |
+| `000861` | `GooBelt_NicoleRelaxPackage` |
+| `000862` | `GooBelt_NicoleSleepPackage` |
 
 All GooBelt FormIDs are fixed in `tools/GooBelt.Records/Data/FormIds.cs`.
 `tools/GooBelt.Records/Data/FormIdManifest.cs` is the checked-in authoritative snapshot, and
@@ -612,6 +654,7 @@ identity, but FormIDs are no longer allocation-dependent. Topic EditorIDs:
 - `GooBelt_NicoleCheckInTopic` ("How are you doing? It must be lonely out here")
 - `GooBelt_NicoleResearchTopic` ("Where do you think the research could go from here?")
 - `GooBelt_NicoleKeyLoreTopic` ("Why does the key need a soul gem?")
+- `GooBelt_NicoleBraTopic` (stage 70+, "Do you know how to make a chastity goo-steel chastity bra to block piercings?")
 
 
 Scripts:
@@ -621,16 +664,18 @@ Scripts:
   guard, or stage 20 from Wylandriah.
 - `GooBelt_QuestController` (extends Quest): handles stages 10-100, the journal shortcut,
   recipe unlock, the three-game-day Nicole timer, the forced goo test, `NicoleFeedGoo()`,
-  `NicoleLater()`, `NicoleTestComplete()`, and `TryBuySoulKey()`.
+  `NicoleLater()`, `NicoleTestComplete()`, `TryBuySoulKey()`, and `UnlockBraRecipe()`.
 - `GooBelt_JournalScript` (extends ObjectReference, attached to the placed journal reference):
   `OnRead` starts/skips the quest, advances stage 20 → 30, unlocks the recipe, and shows the
   notification.
 - `GooBelt_EquipScript` (extends `UD_CustomDevice_EquipScript`): notifies the controller when
-  the player equips the belt.
+  the player equips the belt; the bra reuses it without the quest property.
+- `GooBelt_BraRenderScript` (extends `UD_CustomBra_RenderScript`): the bra's inescapability and
+  Soul Key/token removal gate.
 - Dialogue fragments: `TIF_GooBelt_GuardComment`, `TIF_GooBelt_Wylandriah`,
   `TIF_GooBelt_Nicole` (key sale), `TIF_GooBelt_NicoleEatGoo` ("Okay (eat goo)"),
-  `TIF_GooBelt_NicoleLater` ("Maybe later"), and `TIF_GooBelt_NicoleGooDone` (stage-65
-  result conversation).
+  `TIF_GooBelt_NicoleLater` ("Maybe later"), `TIF_GooBelt_NicoleGooDone` (stage-65
+  result conversation), and `TIF_GooBelt_NicoleBra` (bra recipe unlock).
 - The two stage-50 choice topics must be linked from the stage-50 response so they appear
   immediately as player options. They are not top-level topics.
 - No `GooBelt_GooConsumed` global or player-alias consumption detection is required.
@@ -678,6 +723,11 @@ Dialogue records must carry valid `SNAM` subtype names (`CUST`/`HIT_` as appropr
 - Belt recipe is unavailable before the journal is read and available afterwards.
 - The guard and Wylandriah topics are gone once the quest leaves their stage windows.
 - Clothing-hidden devices do not trigger the guard prompt.
+- Bra recipe is unavailable before the stage-70 dialogue and available afterwards.
+- The bra topic disappears after it unlocks the recipe and cannot appear before stage 70.
+- The bra blocks a second bra and nipple piercings, but not plugs or genital piercings.
+- The bra remains removable with the reused Soul Key after stage 100.
+- The bra and its recipe unlock persist across save/reload.
 
 ### 4.14 Automated verification
 
@@ -706,6 +756,12 @@ Dialogue records must carry valid `SNAM` subtype names (`CUST`/`HIT_` as appropr
   later" is a goodbye choice; no player-alias consumption detection or consumed-state global is
   present;
 - three new top-level Nicole topics and no generic lore topics;
+- the stage-70+ bra topic, its exact prompt/response, conditions, fragment, and view branch;
+- the bra inventory/rendered records, `zad_DeviousBra`, Soul Lock/token properties, custom
+  TS/ARMA, and ground NIF;
+- the bra recipe uses one Steel Chastity Bra (Padded) + one Concentrated Black Goo and is gated
+  by `GooBelt_BraRecipeUnlocked`;
+- the bra has no plug or genital-piercing keywords; the belt still has them;
 - globals, fixed texture/ArmorAddon FormIDs, and the absence of a key recipe;
 - generated SEQ entries for Start Game Enabled quests.
 
@@ -747,8 +803,93 @@ Papyrus scripts must compile, and the package build must succeed.
 - Missing ingredients remove nothing and change no stage.
 - Save/reload works at every stage.
 - Fuz Ro D-oh subtitles work if used.
-- Nicole's custom facegen renders correctly (no dark face/tint mismatch) and survives
-  save/reload.
+- Nicole's preset face renders correctly (no dark/gray face or tint mismatch), she moves at
+  normal speed, and the house map marker supports fast travel; all survive save/reload.
+
+### 4.16 Goo-Steel Chastity Bra (post-quest)
+
+The Goo-Steel Chastity Bra is an optional post-quest item. It is not required for the
+Goo Protection quest and adds no quest stage or objective.
+
+#### Unlock
+
+At `GooProtection` stage 70 or later, Nicole offers the top-level topic
+**"Do you know how to make a chastity goo-steel chastity bra to block piercings?"**
+(77 characters). Nicole replies:
+**"You already know, it's the same process as the chastity belt."** (61 characters).
+
+The topic requires Nicole as the subject and `GooBelt_BraRecipeUnlocked == 0`. It disappears
+once the recipe is unlocked. The topic is available at the same time as the key sale and the
+three stage-70 lore topics.
+
+#### Recipe
+
+The forge recipe creates one Goo-Steel Chastity Bra from:
+
+- 1 × **Steel Chastity Bra (Padded)** (`zad_braPaddedInventory`,
+  `01775A:Devious Devices - Integration.esm`);
+- 1 × **Concentrated Black Goo** (`UD_ConcentratedBlackGoo`,
+  `1553DF:UnforgivingDevices.esp`).
+
+The recipe is gated by `GooBelt_BraRecipeUnlocked == 1` and is unavailable before the dialogue.
+
+#### Mechanics and blocking scope
+
+- Female-only, matching the belt.
+- Inescapable: struggle, cutting, lockpicking, weapon hits, and ordinary device-menu removal
+  must not reduce durability or unlock it.
+- Quest-device tagged with the private removal token, exactly like the belt. The reusable
+  **Soul Key** is the authorized removal path.
+- Blocks **other chastity bras and nipple piercings only**.
+  - `zad_DeviousBra` on the rendered bra blocks equipping another bra and makes UD's
+    `EquipFilterPiercingN` refuse nipple piercings.
+  - The rendered ArmorAddon occupies slots 56 + 51 (`BODY` flags `0x04200000`) to hide nipple
+    piercings.
+- The bra must **not** carry `zad_DeviousPlugAnal`, `zad_DeviousPlugVaginal`,
+  `zad_DeviousPiercingsVaginal`, or `zad_BraNoBlockPiercings`.
+- Anal plugs, vaginal plugs, and vaginal/genital piercings remain solely the belt's
+  responsibility. The bra does not block those.
+- The bra must not block collars, gags, hand restraints, or other device categories.
+
+#### Visuals
+
+- Custom `GooBelt_BraLatexBlackTS` (`00085A`) and `GooBelt_BraLatexBlackAA` (`00085B`).
+- Female-only ARMA template copied from DD's `zadx_chastitybra_Padded_LS_BlackAA`
+  (`0012D3:Devious Devices - Expansion.esm`), preserving its female model and its single
+  `braPadded` index-0 alternate texture.
+- The texture source is DD's **Lustrous Black** bra set (`zadx_chastitybra_ls_blackTS`,
+  `05862A:Devious Devices - Expansion.esm`): `braPadded_ls_black_d.dds`,
+  `braPadded_ls_n.dds`, `braPadded_ls_em.dds`, environment `devious\cubemaps\zad_chitin_e.dds`.
+  The mod ships copies of the **Devious Devices upscaled** files under its own
+  `goobelt/latex_2` paths so they remain editable without retexturing DD.
+- Custom ground/world model `goobelt\braPadded_go_black.nif`, with the four NIF texture paths
+  remapped to the mod-owned assets.
+- Both the inventory and rendered armors use the custom ground model so inventory, ground, and
+  worn appearances match.
+- No global DD texture override; DD's own bra keeps its own texture.
+- TextureSet paths are relative to `Data\Textures`; never prefix them with `textures\`.
+
+#### Persistence and edge cases
+
+- The recipe unlock, worn bra, and Soul Key removal persist across save/reload.
+- The topic is absent before stage 70 and after the recipe is unlocked.
+- The bra remains removable with the Soul Key after the quest reaches stage 100.
+- Console `SetStage` jumps cannot make the topic appear before stage 70.
+- If the player owns a Soul Key from Phase 1, it removes the bra too.
+
+#### Manual acceptance
+
+- At stage 70+, Nicole offers the exact bra question and gives the exact response; the topic
+  disappears after unlocking the recipe.
+- The bra recipe appears at a forge only after the dialogue and consumes exactly one Steel
+  Chastity Bra (Padded) and one Concentrated Black Goo.
+- The bra equips, renders in the Lustrous Black appearance in inventory, on the ground, and
+  worn.
+- The bra blocks a second chastity bra and nipple piercings.
+- The bra does **not** block anal/vaginal plugs or genital piercings; those remain belt-only.
+- The bra cannot be struggled out of, cut, or lockpicked; the Soul Key removes it and remains
+  in inventory.
+- Save/reload preserves the bra, the lock, and the recipe unlock.
 
 ## 5. Phase 3 — Belt Evolution and the Soul Key Arc
 
@@ -756,7 +897,7 @@ Phase 3 is future work. Unresolved mechanics are called out rather than silently
 
 ### 5.1 Warding belt and evolution
 
-- The Goo Resistant Chastity Belt evolves into a **Belt of Lesser Warding**.
+- The Goo-Steel Chastity Belt evolves into a **Belt of Lesser Warding**.
 - The warding belt also works like a **Warding Charm**, blocking devices from Devious Curses
   (the original brief calls it "Devious Curses NG"; the bundled build is Devious Curses 0.9.0.1).
 - Each time the warding is applied, the player receives a notification that the belt has
@@ -768,7 +909,7 @@ Phase 3 is future work. Unresolved mechanics are called out rather than silently
 - After **10 more warding triggers**, the belt evolves into the **Belt of Warding (Greater)**;
   the player can then return to Nicole.
 - At this point the Soul Key part of the quest is pushed later in the arc.
-- The Goo Resistant Chastity Belt can now be struggled out of, but only with difficulty, and it
+- The Goo-Steel Chastity Belt can now be struggled out of, but only with difficulty, and it
   is destroyed in the process.
 
 ### 5.2 Lesser Soul Key
@@ -830,12 +971,12 @@ These are open design questions, not settled requirements:
   `tools/deps/Skyrim.esm`: the generator prefers the environment variable, then that copy, then
   `../Skyrim.esm`. The Devious Devices Expansion source follows the same order.
 - The tracked manual source is `assets/ck/GooBelt.esp`, with the same ModKey as the output. It is
-  CK-editable and contains only the manual world scene, future interior, new CK records, and the
-  three code-visible stubs (`GooBelt_Nicole` 0x811, `GooBelt_Journal` 0x810,
-  `GooBelt_NicoleHouseFaction` 0x854). `--add-source-stubs` inserts or repairs the code-owned
-  stub, including `Can Be Owner`.
-  `GOOBELT_CK_SOURCE` overrides the path. Keeping the same name also makes CK-exported facegen
-  paths (`FaceGeom/GooBelt.esp`, `FaceTint/GooBelt.esp`) match the final plugin.
+  CK-editable and contains the manual world scene, the interior, new CK records, the source-owned
+  house location and map marker, and the three code-visible stubs (`GooBelt_Nicole` 0x811,
+  `GooBelt_Journal` 0x810, `GooBelt_NicoleHouseFaction` 0x854). `--add-source-stubs` inserts or
+  repairs the code-owned stub, including `Can Be Owner`.
+  `GOOBELT_CK_SOURCE` overrides the path. No facegen is generated for Nicole: she uses the
+  `NordFemalePreset09` template, so there are no `FaceGeom`/`FaceTint` files to match.
 - The build copies every source worldspace/cell/placed ref/new record generically. It copies the
   source NPC (appearance/Traits/template) and applies code gameplay fields, skips the source
   journal and faction stubs, and injects the code-owned VMAD and quest bindings. No manual
@@ -844,8 +985,9 @@ These are open design questions, not settled requirements:
   `0x82E`-`0x833` keep their IDs for save stability.
 - `HEDR.NumRecords` is computed from the final file as records excluding TES4 plus groups, not
   copied from the source.
-- `build-package.sh` stages `assets/meshes` and `assets/textures` recursively so facegen assets
-  are packaged automatically, and derives the archive entry list from the staged tree.
+- `build-package.sh` stages `assets/meshes` and `assets/textures` recursively so the belt/bra NIF
+  and DDS assets are packaged automatically, and derives the archive entry list from the staged
+  tree. No facegen is generated for Nicole; she uses the vanilla preset.
 - Do not commit generated ESPs, PEX, zips, dependency checkouts, or compiler binaries. The
   manual CK source and its assets are the exception: they are tracked source.
 - CI builds with the same pinned dependencies: `tools/deps.lock` is the pin source and its
@@ -864,12 +1006,10 @@ Expected residue:
    interior, doors, furniture, lighting, clutter, and navmesh in the tracked manual source
    `assets/ck/GooBelt.esp`. Creation Kit is the practical generator/finaliser; xEdit fixes
    deleted navmesh, not generates it.
-2. **Nicole facegen** — required for the custom face. Author the appearance on the source NPC,
-   export both NIF/DDS files with CK Ctrl+F4, and package them. The final NPC must not inherit
-   Traits from a template.
-3. **Nicole source appearance/template** — authored on the source `GooBelt_Nicole` NPC; code
-   applies gameplay fields after the merge.
-4. **Visual polish** — lighting, clutter, occlusion, and fine placement.
+2. **Nicole source appearance/template** — authored on the source `GooBelt_Nicole` NPC as the
+   vanilla `NordFemalePreset09` template with **Use Traits** (no facegen residue); code applies
+   gameplay fields after the merge.
+3. **Visual polish** — lighting, clutter, occlusion, and fine placement.
 
 Not CK residue:
 
@@ -897,8 +1037,8 @@ Phase 1 records (fixed; do not renumber):
 | `000800` | `GooBelt_RemovalToken` |
 | `000801` | `GooBelt_DeviceKeyword` |
 | `000802` | `GooBelt_SoulKey` |
-| `000803` | Goo Resistant belt inventory |
-| `000804` | Goo Resistant belt rendered |
+| `000803` | Goo-Steel belt inventory |
+| `000804` | Goo-Steel belt rendered |
 | `000805` | Lesser Warding belt inventory |
 | `000806` | Lesser Warding belt rendered |
 | `000807` | Greater Warding belt inventory |
@@ -909,15 +1049,40 @@ Phase 1 records (fixed; do not renumber):
 | `00080C` | `GooBelt_LatexBlackTS` |
 | `00080D` | `GooBelt_LatexBlackAA` |
 
-Dialogue records `000834`–`000851`, Nicole's class/combat style `000852`/`000853`,
-`GooBelt_NicoleHouseFaction` `000854`, and `GooBelt_NicoleHouseLocation` `000855` are fixed in `Data/FormIds.cs`; `Data/FormIdManifest.cs` is
-authoritative for code-owned records.
+Dialogue records `000834`–`000851`, Nicole's class/combat style `000852`/`000853`, and
+`GooBelt_NicoleHouseFaction` `000854` are fixed in `Data/FormIds.cs`; `Data/FormIdManifest.cs` is
+authoritative for code-owned records. The house location is not code-owned:
+`GooBelt_NicoleHouseLocation` is source-authored at a manual FormID (currently `0x002B94`), with
+`GooBelt_NicoleHouseMapMarker` at `0x002630`; the old code-owned `000855` is retired.
+
+Goo-Steel Chastity Bra records (fixed; do not renumber):
+
+| FormID | Record |
+| --- | --- |
+| `000856` | `GooBelt_BraRecipeUnlocked` global |
+| `000857` | Goo-Steel Chastity Bra inventory |
+| `000858` | Goo-Steel Chastity Bra rendered |
+| `000859` | `GooBelt_Recipe_Bra` |
+| `00085A` | `GooBelt_BraLatexBlackTS` |
+| `00085B` | `GooBelt_BraLatexBlackAA` |
+| `00085C` | `GooBelt_NicoleBraTopic` |
+| `00085D` | `GooBelt_NicoleBraBranch` |
+| `00085E` | `GooBelt_NicoleBraInfo` |
+
+Nicole AI package records (fixed; do not renumber):
+
+| FormID | Record |
+| --- | --- |
+| `00085F` | `GooBelt_NicoleWorkForgePackage` |
+| `000860` | `GooBelt_NicoleWorkSmelterPackage` |
+| `000861` | `GooBelt_NicoleRelaxPackage` |
+| `000862` | `GooBelt_NicoleSleepPackage` |
 
 Placed references `00082E`–`000833` are manual-source owned but keep their existing FormIDs for
 save stability. Code-owned FormIDs stay below `0001000`;
-new records created in Creation Kit use `>= 0001000`. Phase 2 records start at `00080E` as listed
-in §4.12. Do not reuse or renumber existing records. New records should use stable EditorIDs and
-the `GooBelt_` prefix where possible.
+new records created in Creation Kit use `>= 0001000`. Phase 2 records run from `00080E` through
+`000862` as listed in §4.12. Do not reuse or renumber existing records. New records should use
+stable EditorIDs and the `GooBelt_` prefix where possible.
 
 ## 8. Verification Policy
 
@@ -932,10 +1097,13 @@ the `GooBelt_` prefix where possible.
 
 ## 9. Related Detail Documents
 
-- `docs/custom-texture.md` — texture/ArmorAddon research and the custom black-latex
-  implementation.
+- `docs/custom-texture.md` — texture/ArmorAddon research, the Lustrous Black base, and the
+  future-editing workflow.
 - `docs/manual-ck-residue.md` — definition, residue, and the CK/SSEEdit process.
-- `docs/manual-shack-placement.md` — CK placement, terrain, navmesh, house interior, facegen,
+- `docs/ck-nicole-appearance-template.md` — Nicole's vanilla preset template, Speed Mult, and
+  no-facegen workflow.
+- `docs/ck-map-marker.md` — the source-owned house location and map-marker binding.
+- `docs/manual-shack-placement.md` — CK placement, terrain, navmesh, house interior,
   and manual-source/build-merge workflow.
 - `PLAN.md` — implementation status, evidence, known-unknowns, and phase checklists.
 - `packaging/TESTPLAN.txt` — the player-facing test checklist (rendered into release packages).

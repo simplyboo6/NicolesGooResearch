@@ -44,23 +44,20 @@ Sources: [Creation Kit navmesh](https://skyrimck.uesp.net/wiki/Category:Navmesh)
 [NAVCUT](https://skyrimck.uesp.net/wiki/NAVCUT),
 [xEdit deleted-navmesh tool](https://www.nexusmods.com/skyrimspecialedition/mods/89312).
 
-### 3. Nicole facegen — required
+### 3. Nicole appearance — template-based, no facegen residue
 
-**Artifact:** `meshes/actors/character/FaceGenData/FaceGeom/GooBelt.esp/<FormID>.nif` and the
-matching `textures/actors/character/FaceGenData/FaceTint/GooBelt.esp/<FormID>.dds`.
+**Artifact:** none. Nicole uses the vanilla Nord female preset `NordFemalePreset09`
+(`Skyrim.esm:0x10AB8D`) as her Template Data with **Use Traits** ticked. The preset's own facegen
+NIF/DDS files ship inside `Skyrim.esm`'s BSA, so there is nothing to export or package.
 
-**Why:** Nicole gets a custom face. Facegen is exported from the source stub NPC, and the final
-NPC must carry the same appearance fields so the engine selects the matching head and tint. The
-current `POIMageYisra` Traits-only template must be removed for this; UESP documents Traits as
-race, gender, height, weight, voice, death item, sounds, animation, and Character Gen (head
-parts, hair, eyes, tint, morphs). CK also will not save Character Gen Morphs while **Use Traits**
-is checked.
+**Why:** The preset keeps Nicole's appearance reproducible from a vanilla asset and removes the
+custom-facegen workflow entirely. UESP documents Traits as race, gender, height, weight, voice,
+death item, sounds, animation, and Character Gen (head parts, hair, eyes, tint, morphs). CK will
+not save Character Gen Morphs while **Use Traits** is checked, which is expected.
 
-**Workflow:** Author the appearance on the source `GooBelt_Nicole` NPC in
-`assets/ck/GooBelt.esp`. The source NPC is copied into the output and code applies only gameplay
-fields, so appearance edits survive the build. Use **Use Traits** unchecked once you remove the
-template, keep **Is CharGen Face Preset** unchecked, select the NPC under
-`Actors -> Actor -> Actor -> <Race> -> <Gender>`, run Ctrl+F4, and package both exported files.
+**Workflow:** Keep the `GooBelt_Nicole` source NPC on `NordFemalePreset09` with **Use Traits**
+ticked, leave **Is CharGen Face Preset** unchecked, and leave the other `Use ...` flags off. See
+`docs/ck-nicole-appearance-template.md`.
 
 Sources: [Creation Kit Template Data](https://skyrimck.uesp.net/wiki/Template_Data).
 
@@ -94,6 +91,10 @@ at `0x000854`, with a source stub). Steps and key references are in
 - The farmhouse is a static cell override in the wilderness cell at grid 37,10 (`0000B474`).
   `assets/ck/GooBelt.esp` supplies terrain, navmesh, placements, the house interior,
   decoration, and Nicole's appearance/template.
+- The house location `GooBelt_NicoleHouseLocation` and the map marker
+  `GooBelt_NicoleHouseMapMarker` are source-authored; the location's marker is bound to
+  `GooBelt_NicoleHouseMapMarker`.
 - Static placement and navmesh still need a play-test.
-- Nicole's custom facegen and the interior still need a play-test.
+- Nicole's preset face, movement speed, fast-travel marker, daily routine and door traversal,
+  belt/pickpocket behaviour, and the interior still need a play-test.
 - Fuz Ro D-oh is present in the target load order.

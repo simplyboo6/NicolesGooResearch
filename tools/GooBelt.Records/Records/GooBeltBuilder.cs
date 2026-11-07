@@ -40,10 +40,12 @@ internal sealed class SourceMods
             "DD Expansion source not found: {0}. " +
             "Run tools/bootstrap-deps.sh to fetch the pinned DeviousDevicesNG checkout.");
         DeviousExpansionArmature = expansion.ArmorAddons.Single(addon => addon.FormKey == GameForms.BeltLatexBlackArmature);
+        DeviousExpansionBraArmature = expansion.ArmorAddons.Single(addon => addon.FormKey == GameForms.BraLatexBlackArmature);
     }
 
     public SkyrimMod Skyrim { get; }
     public ArmorAddon DeviousExpansionArmature { get; }
+    public ArmorAddon DeviousExpansionBraArmature { get; }
 
     private static SkyrimMod Load(string path, string errorFormat)
     {
@@ -75,10 +77,13 @@ internal static class GooBeltBuilder
         var keywords = Items.BuildKeywords(context.Mod);
         var soulKey = Items.BuildSoulKey(context.Mod);
         var belts = Items.BuildBelts(context.Mod, keywords, soulKey);
+        var bra = Items.BuildGooSteelBra(context.Mod, keywords, soulKey);
         Quests.BuildInitQuest(context.Mod, keywords.RemovalToken.FormKey);
         var globals = Quests.BuildGlobals(context.Mod);
         Items.BuildBeltRecipe(context.Mod, belts.GooResistantInventory);
+        Items.BuildBraRecipe(context.Mod, bra.Inventory);
         Items.BuildLatexAssets(context.Mod, context.Sources.DeviousExpansionArmature, belts);
+        Items.BuildBraLatexAssets(context.Mod, context.Sources.DeviousExpansionBraArmature, bra);
         Items.BuildJournal(context.Mod);
         Factions.BuildNicoleHouseFaction(context.Mod);
         var main = Quests.BuildMainQuest(context.Mod, belts, soulKey);
@@ -86,10 +91,9 @@ internal static class GooBeltBuilder
 
         var manual = ManualSource.Load(context.Options.CkSource);
         ManualSource.Apply(context.Mod, manual);
-        Locations.BuildNicoleHouseLocation(context.Mod);
         var nicole = context.Mod.Npcs.Single(npc => npc.FormKey == FormIds.Nicole);
         Npcs.ApplyProfile(context.Mod, context.Sources.Skyrim, nicole);
-        Dialogue.Build(context.Mod, monitor, main, nicole, globals.VisibleDd);
+        Dialogue.Build(context.Mod, monitor, main, nicole, globals.VisibleDd, globals.BraRecipeUnlocked);
 
         var refs = ManualSource.ResolveRequiredRefs(context.Mod);
         ManualSource.InjectBindings(context.Mod, main, belts);

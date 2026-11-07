@@ -9,7 +9,7 @@ internal static class ContentVerifier
 {
     private static readonly (string Suffix, string Name)[] ExpectedVariants =
     [
-        ("GooResistant", "Goo Resistant Chastity Belt"),
+        ("GooResistant", "Goo-Steel Chastity Belt"),
         ("LesserWarding", "Belt of Lesser Warding"),
         ("GreaterWarding", "Belt of Warding (Greater)"),
     ];
@@ -31,7 +31,7 @@ internal static class ContentVerifier
             return;
         }
 
-        var latexTextureSet = mod.TextureSets.SingleOrDefault();
+        var latexTextureSet = mod.TextureSets.SingleOrDefault(textureSet => textureSet.EditorID == "GooBelt_LatexBlackTS");
         VerifyLatexAssets(context, latexTextureSet);
         var latexArmature = mod.ArmorAddons.SingleOrDefault(addon => addon.EditorID == "GooBelt_LatexBlackAA");
         VerifyLatexArmature(context, latexArmature, latexTextureSet);
@@ -42,6 +42,14 @@ internal static class ContentVerifier
         {
             VerifyVariant(context, suffix, name, latexArmature?.FormKey, removalToken.FormKey, deviceKeyword.FormKey, soulKey.FormKey);
         }
+
+        var braTextureSet = mod.TextureSets.SingleOrDefault(textureSet => textureSet.EditorID == "GooBelt_BraLatexBlackTS");
+        VerifyBraLatexAssets(context, braTextureSet);
+        var braArmature = mod.ArmorAddons.SingleOrDefault(addon => addon.EditorID == "GooBelt_BraLatexBlackAA");
+        VerifyBraLatexArmature(context, braArmature, braTextureSet);
+        context.Check("serialized bra ARMA model path includes Meshes/",
+            File.ReadAllBytes(path).AsSpan().IndexOf(Encoding.UTF8.GetBytes(GameForms.LatexBraModel)) >= 0);
+        VerifyBraVariant(context, braArmature?.FormKey, removalToken.FormKey, deviceKeyword.FormKey, soulKey.FormKey);
 
         VerifyInitQuest(context, removalToken.FormKey);
 
@@ -60,20 +68,45 @@ internal static class ContentVerifier
             context.Check("belt recipe uses one Concentrated Goo", context.HasItem(beltRecipe, GameForms.ConcentratedGoo, 1));
         }
 
-        VerifyPhase2(context, beltRecipe, soulKey);
+        var braRecipe = mod.ConstructibleObjects.SingleOrDefault(recipe => recipe.EditorID == "GooBelt_Recipe_Bra");
+        context.Check("GooBelt_Recipe_Bra exists", braRecipe is not null);
+        var braInventory = mod.Armors.SingleOrDefault(armor => armor.EditorID == "GooBelt_GooSteelBra_Inventory");
+        if (braRecipe is not null && braInventory is not null)
+        {
+            context.Check("bra recipe creates the GooSteel bra", braRecipe.CreatedObject.FormKey == braInventory.FormKey);
+            context.Check("bra recipe workbench is the forge", braRecipe.WorkbenchKeyword.FormKey == GameForms.CraftingSmithingForge);
+            context.Check("bra recipe creates one item", braRecipe.CreatedObjectCount == 1);
+            context.Check("bra recipe has two ingredients", braRecipe.Items?.Count == 2);
+            context.Check("bra recipe uses one Steel Chastity Bra", context.HasItem(braRecipe, GameForms.SteelBraInventory, 1));
+            context.Check("bra recipe uses one Concentrated Goo", context.HasItem(braRecipe, GameForms.ConcentratedGoo, 1));
+        }
+
+        VerifyPhase2(context, beltRecipe, braRecipe, soulKey);
         context.Check("no Soul Key recipe", !mod.ConstructibleObjects.Any(recipe => recipe.EditorID == "GooBelt_Recipe_SoulKey"));
     }
 
-    private static void VerifyPhase2(VerificationContext context, ConstructibleObject? beltRecipe, Key soulKey)
+    private static void VerifyPhase2(
+        VerificationContext context,
+        ConstructibleObject? beltRecipe,
+        ConstructibleObject? braRecipe,
+        Key soulKey)
     {
         var mod = context.Mod;
         var visibleDd = mod.Globals.SingleOrDefault(global => global.EditorID == "GooBelt_VisibleDD");
         var recipeUnlocked = mod.Globals.SingleOrDefault(global => global.EditorID == "GooBelt_BeltRecipeUnlocked");
+        var braRecipeUnlocked = mod.Globals.SingleOrDefault(global => global.EditorID == "GooBelt_BraRecipeUnlocked");
         context.Check("visible DD global exists", visibleDd is not null);
         context.Check("belt recipe global exists", recipeUnlocked is not null);
+        context.Check("bra recipe global exists", braRecipeUnlocked is not null);
+        context.Check("bra recipe global defaults to 0", braRecipeUnlocked is IGlobalIntGetter braGlobal && braGlobal.Data == 0);
         context.Check("belt recipe has unlock condition",
             beltRecipe?.Conditions.Any(condition => condition.Data is GetGlobalValueConditionData global
                 && global.Global.Link.FormKey == recipeUnlocked?.FormKey
+                && condition.CompareOperator == CompareOperator.EqualTo
+                && ((ConditionFloat)condition).ComparisonValue == 1) == true);
+        context.Check("bra recipe has unlock condition",
+            braRecipe?.Conditions.Any(condition => condition.Data is GetGlobalValueConditionData global
+                && global.Global.Link.FormKey == braRecipeUnlocked?.FormKey
                 && condition.CompareOperator == CompareOperator.EqualTo
                 && ((ConditionFloat)condition).ComparisonValue == 1) == true);
 
@@ -102,7 +135,7 @@ internal static class ContentVerifier
         context.Check("main quest completes at 100", main?.Stages.SingleOrDefault(s => s.Index == 100)?.LogEntries.Any(entry => entry.Flags == QuestLogEntry.Flag.CompleteQuest) == true);
         foreach (var (stageIndex, expectedLog) in new (ushort Index, string Log)[]
         {
-            (30, "Craft and wear the Goo Resistant Chastity Belt."),
+            (30, "Craft and wear the Goo-Steel Chastity Belt."),
             (40, "Return to Nicole's farmhouse in a few days. She may have come back."),
             (60, "Eat the Concentrated Black Goo."),
             (65, "Talk to Nicole about the goo test."),
@@ -132,6 +165,7 @@ internal static class ContentVerifier
         context.Check("main quest GooBeltInventory link", mainScript is not null && context.ObjectProperty(mainScript, "GooBeltInventory") == gooResistantInventory?.FormKey);
         context.Check("main quest GooBeltRendered link", mainScript is not null && context.ObjectProperty(mainScript, "GooBeltRendered") == gooResistantRendered?.FormKey);
         context.Check("main quest recipe global link", mainScript is not null && context.ObjectProperty(mainScript, "BeltRecipeUnlocked") == recipeUnlocked?.FormKey);
+        context.Check("main quest bra recipe global link", mainScript is not null && context.ObjectProperty(mainScript, "BraRecipeUnlocked") == braRecipeUnlocked?.FormKey);
         var lesserWarding = mod.Armors.SingleOrDefault(armor => armor.EditorID == "GooBelt_LesserWarding_Inventory");
         var greaterWarding = mod.Armors.SingleOrDefault(armor => armor.EditorID == "GooBelt_GreaterWarding_Inventory");
         context.Check("main quest LesserWarding link", mainScript is not null && context.ObjectProperty(mainScript, "GooBeltLesserWarding") == lesserWarding?.FormKey);
@@ -169,9 +203,6 @@ internal static class ContentVerifier
         context.Check("Nicole exists", nicole is not null);
         context.Check("Nicole is essential", nicole?.Configuration.Flags.HasFlag(NpcConfiguration.Flag.Essential) == true);
         context.Check("Nicole is female", nicole?.Configuration.Flags.HasFlag(NpcConfiguration.Flag.Female) == true);
-        context.Check("Nicole uses traits-only template", nicole?.Configuration.TemplateFlags == NpcConfiguration.TemplateFlag.Traits);
-        context.Check("Nicole uses POIMageYisra template", nicole?.Template.FormKey == GameForms.NicoleTemplate);
-        context.Check("Nicole uses template flag", nicole?.Configuration.Flags.HasFlag(NpcConfiguration.Flag.UseTemplate) == true);
         var nicoleClass = mod.Classes.SingleOrDefault(record => record.EditorID == "GooBelt_NicoleClass");
         context.Check("Nicole class exists", nicoleClass is not null);
         context.Check("Nicole links custom class", nicoleClass is not null && nicole?.Class.FormKey == nicoleClass.FormKey);
@@ -198,7 +229,6 @@ internal static class ContentVerifier
         context.Check("Nicole auto-calc stats", nicole?.Configuration.Flags.HasFlag(NpcConfiguration.Flag.AutoCalcStats) == true);
         context.Check("Nicole spells match", context.SameFormKeys(nicole?.ActorEffect?.Select(link => link.FormKey) ?? [], Npcs.Spells));
         context.Check("Nicole perks match", context.SameFormKeys(nicole?.Perks?.Select(perk => perk.Perk.FormKey) ?? [], Npcs.Perks));
-        context.Check("Nicole sandbox package", nicole?.Packages.Any(link => link.FormKey == GameForms.NicoleSandboxPackage) == true);
 
         var houseFaction = mod.Factions.SingleOrDefault(faction => faction.EditorID == Factions.NicoleHouseEditorId);
         context.Check("Nicole's house faction exists", houseFaction is not null);
@@ -216,6 +246,16 @@ internal static class ContentVerifier
 
         context.Check("Nicole has explicit race", nicole?.Race.FormKey == GameForms.NicoleRace);
         context.Check("Nicole has explicit voice", nicole?.Voice.FormKey == GameForms.NicoleVoice);
+        var templateKey = nicole?.Template.FormKeyNullable;
+        var templateOverride = templateKey is { } key
+            ? mod.Npcs.SingleOrDefault(npc => npc.FormKey == key)
+            : null;
+        if (templateKey is { } presetKey && GameForms.NordFemalePresets.Contains(presetKey))
+        {
+            context.Check("Nicole appearance template is overridden", templateOverride is not null);
+            context.Check("Nicole appearance template voice is female", templateOverride?.Voice.FormKey == GameForms.NicoleVoice);
+        }
+
         context.Check("Nicole has vanilla mage robes", nicole?.DefaultOutfit.FormKey == GameForms.MageRobesOutfit);
 
         var cells = ManualSource.AllCells(mod);
@@ -226,21 +266,53 @@ internal static class ContentVerifier
 
         var houseLocation = mod.Locations.SingleOrDefault(location => location.EditorID == Locations.NicoleHouseEditorId);
         context.Check("Nicole's house location exists", houseLocation is not null);
-        context.Check("Nicole's house location FormID", houseLocation?.FormKey == FormIds.NicoleHouseLocation);
         context.Check("Nicole's house location name", houseLocation?.Name?.String == "Nicole's House");
         context.Check("Nicole's house location has a fast-travel marker",
             houseLocation?.WorldLocationMarkerRef.FormKeyNullable is not null);
+        context.Check("house exterior cell links the house location",
+            houseCell?.Location.FormKeyNullable == houseLocation?.FormKey);
 
         var interiorCell = cells.SingleOrDefault(cell => cell.EditorID == ManualIds.HouseInteriorEditorId);
         context.Check("house interior cell exists", interiorCell is not null);
         context.Check("house interior is owned by Nicole's faction",
             interiorCell?.Owner.FormKeyNullable == FormIds.NicoleHouseFaction);
         context.Check("house interior uses faction rank 0", interiorCell?.FactionRank == 0);
-        context.Check("house interior uses the code-owned house location",
-            interiorCell?.Location.FormKeyNullable == FormIds.NicoleHouseLocation);
+        context.Check("house interior uses the house location",
+            interiorCell?.Location.FormKeyNullable == houseLocation?.FormKey);
         context.Check("house interior has navmesh", interiorCell?.NavigationMeshes.Count > 0);
 
         var placed = cells.SelectMany(cell => cell.Persistent.Concat(cell.Temporary)).ToList();
+        var workForge = mod.Packages.SingleOrDefault(package => package.FormKey == FormIds.NicoleWorkForgePackage);
+        var workSmelter = mod.Packages.SingleOrDefault(package => package.FormKey == FormIds.NicoleWorkSmelterPackage);
+        var relax = mod.Packages.SingleOrDefault(package => package.FormKey == FormIds.NicoleRelaxPackage);
+        var sleep = mod.Packages.SingleOrDefault(package => package.FormKey == FormIds.NicoleSleepPackage);
+        var forgeRef = placed.SingleOrDefault(reference => reference.EditorID == ManualIds.ForgeRefEditorId);
+        var smelterRef = placed.SingleOrDefault(reference => reference.EditorID == ManualIds.SmelterRefEditorId);
+        context.Check("Nicole work forge package exists", workForge is not null);
+        context.Check("Nicole work smelter package exists", workSmelter is not null);
+        context.Check("Nicole relax package exists", relax is not null);
+        context.Check("Nicole sleep package exists", sleep is not null);
+        context.Check("Nicole work packages use SandboxWorking",
+            workForge?.PackageTemplate.FormKeyNullable == GameForms.SandboxWorkingTemplate
+            && workSmelter?.PackageTemplate.FormKeyNullable == GameForms.SandboxWorkingTemplate);
+        context.Check("Nicole relax package uses the Eat template", relax?.PackageTemplate.FormKeyNullable == GameForms.EatPackageTemplate);
+        context.Check("Nicole sleep package uses the Sleep template", sleep?.PackageTemplate.FormKeyNullable == GameForms.SleepPackageTemplate);
+        context.Check("Nicole work forge schedule", workForge is not null && (int)workForge.ScheduleHour == 8 && workForge.ScheduleDurationInMinutes == 360);
+        context.Check("Nicole work smelter schedule", workSmelter is not null && (int)workSmelter.ScheduleHour == 14 && workSmelter.ScheduleDurationInMinutes == 360);
+        context.Check("Nicole relax schedule", relax is not null && (int)relax.ScheduleHour == 20 && relax.ScheduleDurationInMinutes == 240);
+        context.Check("Nicole sleep schedule", sleep is not null && (int)sleep.ScheduleHour == 0 && sleep.ScheduleDurationInMinutes == 480);
+        context.Check("Nicole work forge package targets the forge", workForge is not null && TargetsReference(workForge, forgeRef?.FormKey));
+        context.Check("Nicole work smelter package targets the smelter", workSmelter is not null && TargetsReference(workSmelter, smelterRef?.FormKey));
+        context.Check("Nicole relax package targets the house interior", relax is not null && TargetsCell(relax, interiorCell?.FormKey));
+        context.Check("Nicole sleep package targets the house interior", sleep is not null && TargetsCell(sleep, interiorCell?.FormKey));
+        context.Check("Nicole sleep package does not lock doors",
+            sleep is not null && BoolData(sleep, 13) == false && BoolData(sleep, 15) == false);
+        context.Check("Nicole packages do not offer services",
+            new[] { workForge, workSmelter, relax, sleep }
+                .All(package => package is not null && !package.Flags.HasFlag(Package.Flag.OffersServices)));
+        context.Check("Nicole package order", nicole is not null && nicole.Packages.Select(link => link.FormKey).SequenceEqual(
+            [FormIds.NicoleWorkForgePackage, FormIds.NicoleWorkSmelterPackage, FormIds.NicoleRelaxPackage, FormIds.NicoleSleepPackage]));
+
         var journalRefs = placed.OfType<IPlacedObjectGetter>()
             .Where(reference => reference.EditorID == ManualIds.JournalRefEditorId)
             .ToList();
@@ -270,9 +342,18 @@ internal static class ContentVerifier
             .FirstOrDefault(reference => reference.TeleportDestination?.Door.FormKeyNullable == interiorDoor?.FormKey);
         context.Check("house interior door is persistent", interiorDoor is not null);
         context.Check("house exterior door is persistent", exteriorDoor is not null);
-        context.Check("house exterior door is the fast-travel marker",
-            exteriorDoor is not null
-            && exteriorDoor.FormKey == houseLocation?.WorldLocationMarkerRef.FormKeyNullable);
+        var mapMarkerRefs = placed.OfType<IPlacedObjectGetter>()
+            .Where(reference => reference.EditorID == ManualIds.MapMarkerRefEditorId)
+            .ToList();
+        var mapMarker = mapMarkerRefs.SingleOrDefault();
+        context.Check("house map marker appears once", mapMarkerRefs.Count == 1);
+        context.Check("house map marker is persistent", mapMarker is not null && IsPersistent(cells, mapMarker.FormKey));
+        context.Check("house map marker uses the vanilla MapMarker base", mapMarker?.Base.FormKey == GameForms.MapMarker);
+        context.Check("house map marker is visible and fast-travelable", mapMarker?.MapMarker is { } marker
+            && marker.Flags.HasFlag(MapMarker.Flag.Visible)
+            && marker.Flags.HasFlag(MapMarker.Flag.CanTravelTo));
+        context.Check("house map marker is the location's fast-travel marker",
+            mapMarker is not null && houseLocation?.WorldLocationMarkerRef.FormKeyNullable == mapMarker.FormKey);
         context.Check("house doors link to each other",
             exteriorDoor?.TeleportDestination?.Door.FormKeyNullable == interiorDoor?.FormKey
             && interiorDoor?.TeleportDestination?.Door.FormKeyNullable == exteriorDoor?.FormKey);
@@ -297,6 +378,23 @@ internal static class ContentVerifier
 
     private static bool IsPersistent(IReadOnlyList<ICellGetter> cells, FormKey key) =>
         cells.Any(cell => cell.Persistent.Any(reference => reference.FormKey == key));
+
+    private static bool TargetsReference(Package package, FormKey? reference) =>
+        reference is not null
+        && package.Data.TryGetValue(0, out var data)
+        && data is PackageDataLocation location
+        && location.Location.Target is LocationTarget target
+        && target.Link.FormKey == reference.Value;
+
+    private static bool TargetsCell(Package package, FormKey? cell) =>
+        cell is not null
+        && package.Data.TryGetValue(0, out var data)
+        && data is PackageDataLocation location
+        && location.Location.Target is LocationCell target
+        && target.Link.FormKey == cell.Value;
+
+    private static bool? BoolData(Package package, int index) =>
+        package.Data.TryGetValue((sbyte)index, out var data) ? (data as PackageDataBool)?.Data : null;
 
     private static void VerifyLatexAssets(VerificationContext context, TextureSet? textureSet)
     {
@@ -390,6 +488,180 @@ internal static class ContentVerifier
             context.Check("custom latex armature beltPadded:2 index", second?.Index == 0);
             context.Check("custom latex armature beltPadded:1 texture set", first?.NewTexture.FormKey == textureSet.FormKey);
             context.Check("custom latex armature beltPadded:2 texture set", second?.NewTexture.FormKey == textureSet.FormKey);
+        }
+    }
+
+    private static void VerifyBraLatexAssets(VerificationContext context, TextureSet? textureSet)
+    {
+        context.Check("bra texture set exists", textureSet is not null);
+        context.Check("bra texture set uses fixed 00085A FormID", textureSet?.FormKey == new FormKey(GameForms.GooBelt, 0x00085A));
+        if (textureSet is null)
+        {
+            return;
+        }
+
+        context.Check("bra texture set editor id", textureSet.EditorID == "GooBelt_BraLatexBlackTS");
+        context.Check("bra texture-set flags", textureSet.Flags == (TextureSet.Flag)0);
+        context.Check("bra latex diffuse path", string.Equals(textureSet.Diffuse?.GivenPath, GameForms.BraLatexDiffusePath, StringComparison.Ordinal));
+        context.Check("bra latex normal path", string.Equals(textureSet.NormalOrGloss?.GivenPath, GameForms.BraLatexNormalPath, StringComparison.Ordinal));
+        context.Check("bra latex environment mask path", string.Equals(textureSet.EnvironmentMaskOrSubsurfaceTint?.GivenPath, GameForms.BraLatexEnvironmentMaskPath, StringComparison.Ordinal));
+        context.Check("bra latex environment path", string.Equals(textureSet.Environment?.GivenPath, GameForms.LatexEnvironmentPath, StringComparison.Ordinal));
+        foreach (var (label, assetPath) in new[]
+        {
+            ("diffuse", textureSet.Diffuse?.GivenPath),
+            ("normal", textureSet.NormalOrGloss?.GivenPath),
+            ("environment mask", textureSet.EnvironmentMaskOrSubsurfaceTint?.GivenPath),
+            ("environment", textureSet.Environment?.GivenPath),
+        })
+        {
+            context.Check($"bra latex {label} is relative to Textures (no textures\\ prefix, no forward slashes)",
+                assetPath is not null
+                && !assetPath.StartsWith("textures", StringComparison.OrdinalIgnoreCase)
+                && !assetPath.Contains('/'));
+        }
+
+        var groundModel = Path.Combine(RepoRoot(), "assets", "meshes", "goobelt", "braPadded_go_black.nif");
+        context.Check("custom bra ground model exists", File.Exists(groundModel));
+        if (!File.Exists(groundModel))
+        {
+            return;
+        }
+
+        var data = File.ReadAllBytes(groundModel);
+        foreach (var assetPath in new[]
+        {
+            @"textures\goobelt\latex_2\bra_latex_d.dds",
+            @"textures\goobelt\latex_2\bra_latex_n.dds",
+            @"textures\goobelt\latex_2\bra_latex_em.dds",
+            @"textures\goobelt\latex_2\zad_chitin_e_001.dds",
+        })
+        {
+            context.Check($"custom bra ground model uses {assetPath}", data.AsSpan().IndexOf(Encoding.ASCII.GetBytes(assetPath)) >= 0);
+        }
+
+        foreach (var assetPath in new[]
+        {
+            @"textures\devious\devices\braPadded_d.dds",
+            @"textures\devious\devices\braPadded_n.dds",
+            @"textures\devious\devices\braPadded_em.dds",
+            @"textures\devious\cubemaps\zad_shinydull_e.dds",
+        })
+        {
+            context.Check($"custom bra ground model does not use {assetPath}", data.AsSpan().IndexOf(Encoding.ASCII.GetBytes(assetPath)) < 0);
+        }
+    }
+
+    private static void VerifyBraLatexArmature(VerificationContext context, ArmorAddon? armature, TextureSet? textureSet)
+    {
+        context.Check("custom bra armature exists", armature is not null);
+        if (armature is null || textureSet is null)
+        {
+            return;
+        }
+
+        context.Check("custom bra armature editor id", armature.EditorID == "GooBelt_BraLatexBlackAA");
+        context.Check("custom bra armature uses fixed 00085B FormID", armature.FormKey == new FormKey(GameForms.GooBelt, 0x00085B));
+        context.Check("custom bra armature uses DD padded bra mesh", armature.WorldModel?.Female?.File?.GivenPath == GameForms.LatexBraModel);
+        context.Check("custom bra armature is female-only", armature.WorldModel?.Male?.File is null);
+        context.Check("custom bra armature has no SkinTexture", armature.SkinTexture?.Female is null && armature.SkinTexture?.Male is null);
+        context.Check("custom bra armature race", armature.Race.FormKey == GameForms.DefaultRace);
+        context.Check("custom bra armature additional races stay within known masters",
+            armature.AdditionalRaces.All(race => GameForms.Masters.Contains(race.FormKey.ModKey)));
+        context.Check("custom bra armature keeps the source additional races", armature.AdditionalRaces.Count > 0);
+        context.Check("custom bra armature slots", armature.BodyTemplate?.FirstPersonFlags == (BipedObjectFlag)0x4200000);
+        context.Check("custom bra armature copies source Model.Data",
+            armature.WorldModel?.Female?.Data is { Length: 12 } data && data.SequenceEqual(new byte[] { 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }));
+
+        var alternateTextures = armature.WorldModel?.Female?.AlternateTextures;
+        context.Check("custom bra armature has one alternate texture", alternateTextures is { Count: 1 });
+        if (alternateTextures is { Count: 1 })
+        {
+            var texture = alternateTextures[0];
+            context.Check("custom bra armature alternate texture name", texture.Name == "braPadded");
+            context.Check("custom bra armature alternate texture index", texture.Index == 0);
+            context.Check("custom bra armature alternate texture set", texture.NewTexture.FormKey == textureSet.FormKey);
+        }
+    }
+
+    private static void VerifyBraVariant(
+        VerificationContext context,
+        FormKey? braArmature,
+        FormKey removalToken,
+        FormKey deviceKeyword,
+        FormKey soulKey)
+    {
+        var mod = context.Mod;
+        var inventory = mod.Armors.SingleOrDefault(armor => armor.EditorID == "GooBelt_GooSteelBra_Inventory");
+        var rendered = mod.Armors.SingleOrDefault(armor => armor.EditorID == "GooBelt_GooSteelBra_Rendered");
+        context.Check("bra inventory exists", inventory is not null);
+        context.Check("bra rendered exists", rendered is not null);
+        if (inventory is null || rendered is null)
+        {
+            return;
+        }
+
+        context.Check("bra inventory name", inventory.Name?.String == "Goo-Steel Chastity Bra");
+        context.Check("bra inventory raw model", inventory.WorldModel?.Female?.Model?.File.GivenPath == GameForms.BraModel);
+        context.Check("bra rendered raw model", rendered.WorldModel?.Female?.Model?.File.GivenPath == GameForms.BraModel);
+        context.Check("bra inventory body slot", inventory.BodyTemplate?.FirstPersonFlags == (BipedObjectFlag)0);
+        context.Check("bra rendered body slot", rendered.BodyTemplate?.FirstPersonFlags == (BipedObjectFlag)0x04000000);
+        context.Check("bra rendered armature", braArmature is not null && rendered.Armature is { Count: 1 } && rendered.Armature[0].FormKey == braArmature.Value);
+
+        foreach (var keyword in InventoryKeywords(removalToken, deviceKeyword))
+        {
+            context.Check($"bra inventory keyword {keyword}", context.HasKeyword(inventory, keyword));
+        }
+
+        foreach (var keyword in BraRenderedKeywords(deviceKeyword))
+        {
+            context.Check($"bra rendered keyword {keyword}", context.HasKeyword(rendered, keyword));
+        }
+
+        context.Check("bra rendered keyword count", rendered.Keywords?.Count == BraRenderedKeywords(deviceKeyword).Length);
+        context.Check("bra rendered has no plug or genital-piercing keywords",
+            !context.HasKeyword(rendered, GameForms.ZadPlugAnal)
+            && !context.HasKeyword(rendered, GameForms.ZadPlugVaginal)
+            && !context.HasKeyword(rendered, GameForms.ZadPiercingsVaginal));
+
+        var inventoryScript = context.Script(inventory, "GooBelt_EquipScript");
+        context.Check("bra inventory VMAD script", inventoryScript is not null);
+        if (inventoryScript is not null)
+        {
+            context.Check("bra deviceInventory link", context.ObjectProperty(inventoryScript, "deviceInventory") == inventory.FormKey);
+            context.Check("bra deviceRendered link", context.ObjectProperty(inventoryScript, "deviceRendered") == rendered.FormKey);
+            context.Check("bra zad_DeviousDevice link", context.ObjectProperty(inventoryScript, "zad_DeviousDevice") == GameForms.ZadDeviousBra);
+            context.Check("bra libs link", context.ObjectProperty(inventoryScript, "libs") == GameForms.DdLibsQuest);
+            context.Check("bra deviceName", context.StringProperty(inventoryScript, "deviceName") == "Goo-Steel Chastity Bra");
+            context.Check("bra deviceKey link", context.ObjectProperty(inventoryScript, "deviceKey") == soulKey);
+            context.Check("bra inventory has no GooProtectionQuest link", context.ObjectProperty(inventoryScript, "GooProtectionQuest") is null);
+            context.Check("bra NumberOfKeysNeeded", context.IntProperty(inventoryScript, "NumberOfKeysNeeded") == 1);
+            context.Check("bra DestroyOnRemove", context.BoolProperty(inventoryScript, "DestroyOnRemove") == false);
+            context.Check("bra KeyBreakChance", context.FloatProperty(inventoryScript, "KeyBreakChance") == 0f);
+            context.Check("bra LockJamChance", context.FloatProperty(inventoryScript, "LockJamChance") == 0f);
+            context.Check("bra LockAccessDifficulty", context.FloatProperty(inventoryScript, "LockAccessDifficulty") == 0f);
+            context.Check("bra LockPickEscapeChance", context.FloatProperty(inventoryScript, "LockPickEscapeChance") == 0f);
+        }
+
+        var renderedScript = context.Script(rendered, "GooBelt_BraRenderScript");
+        context.Check("bra rendered VMAD script", renderedScript is not null);
+        if (renderedScript is not null)
+        {
+            context.Check("bra rendered deviceInventory link", context.ObjectProperty(renderedScript, "deviceInventory") == inventory.FormKey);
+            context.Check("bra rendered UD_DeviceKeyword", context.ObjectProperty(renderedScript, "UD_DeviceKeyword") == GameForms.ZadDeviousBra);
+            context.Check("bra rendered RemovalToken", context.ObjectProperty(renderedScript, "RemovalToken") == removalToken);
+            context.Check("bra rendered zad_deviceKey", context.ObjectProperty(renderedScript, "zad_deviceKey") == soulKey);
+            context.Check("bra one Soul Lock", context.IntListProperty(renderedScript, "UD_LockList")?.SequenceEqual([0x7FE400]) == true);
+            context.Check("bra Soul Lock name", context.StringListProperty(renderedScript, "UD_LockNameList")?.SequenceEqual(["Soul Lock"]) == true);
+            context.Check("bra UD_Level", context.IntProperty(renderedScript, "UD_Level") == 1);
+            context.Check("bra UD_Cooldown", context.IntProperty(renderedScript, "UD_Cooldown") == 0);
+            context.Check("bra UD_CutChance", context.FloatProperty(renderedScript, "UD_CutChance") == 0f);
+            context.Check("bra UD_ResistPhysical", context.FloatProperty(renderedScript, "UD_ResistPhysical") == 0f);
+            context.Check("bra UD_ResistMagicka", context.FloatProperty(renderedScript, "UD_ResistMagicka") == 0f);
+            context.Check("bra UD_base_stat_drain", context.FloatProperty(renderedScript, "UD_base_stat_drain") == 0f);
+            context.Check("bra UD_durability_damage_base", context.FloatProperty(renderedScript, "UD_durability_damage_base") == 0f);
+            context.Check("bra UD_StruggleCritChance", context.IntProperty(renderedScript, "UD_StruggleCritChance") == 0);
+            context.Check("bra UD_StruggleCritDuration", context.FloatProperty(renderedScript, "UD_StruggleCritDuration") == 0f);
+            context.Check("bra UD_StruggleCritMul", context.FloatProperty(renderedScript, "UD_StruggleCritMul") == 0f);
         }
     }
 
@@ -528,6 +800,18 @@ internal static class ContentVerifier
         GameForms.ZadPlugAnal,
         GameForms.ZadPlugVaginal,
         GameForms.ZadPiercingsVaginal,
+        deviceKeyword,
+    ];
+
+    private static FormKey[] BraRenderedKeywords(FormKey deviceKeyword) =>
+    [
+        GameForms.ArmorClothingKeyword,
+        GameForms.VendorItemArmorKeyword,
+        GameForms.SexLabNoStrip,
+        GameForms.ZadDeviousBra,
+        GameForms.ZadLockable,
+        GameForms.ZadQuestItem,
+        GameForms.UdUnforgivingDevice,
         deviceKeyword,
     ];
 }

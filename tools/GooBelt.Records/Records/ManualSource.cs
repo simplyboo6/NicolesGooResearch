@@ -60,6 +60,13 @@ internal static class ManualSource
         npc.CombatStyle = new FormLinkNullable<ICombatStyleGetter>(GameForms.NicoleCombatStyleSource);
         source.Npcs.Add(npc);
         source.Books.Add(full.Books.Single(record => record.FormKey == FormIds.Journal).DeepCopy());
+        // The house location is authored in the source, so recovery bootstrap must carry it
+        // (the cell record's location link points at this FormKey).
+        foreach (var location in full.Locations)
+        {
+            source.Locations.Add(location.DeepCopy());
+        }
+
         Factions.BuildNicoleHouseFaction(source);
 
         source.ModHeader.FormID = 0;
@@ -161,6 +168,149 @@ internal static class ManualSource
         HeaderFix.FixRecordCount(path);
         HeaderFix.FixNextFormId(path, nextFormId);
         Validate(SkyrimMod.CreateFromBinary(path, SkyrimRelease.SkyrimSE));
+    }
+
+    /// <summary>
+    /// Removes saved interior cell overrides that are not the house interior. A CK smoke-open
+    /// test saves an override of a vanilla test cell, and the source validator rejects it. This
+    /// keeps a cleanup step from needing another trip through CK.
+    /// </summary>
+    public static void PruneTestOverrides(string path)
+    {
+        if (!File.Exists(path))
+        {
+            throw new FileNotFoundException($"Manual CK source not found: {path}", path);
+        }
+
+        var source = SkyrimMod.CreateFromBinary(path, SkyrimRelease.SkyrimSE);
+        var removed = new List<string>();
+        foreach (var block in source.Cells.ToList())
+        {
+            foreach (var subBlock in block.SubBlocks.ToList())
+            {
+                foreach (var cell in subBlock.Cells.ToList())
+                {
+                    if (!cell.Flags.HasFlag(Cell.Flag.IsInteriorCell)
+                        || cell.EditorID == ManualIds.HouseInteriorEditorId)
+                    {
+                        continue;
+                    }
+
+                    subBlock.Cells.Remove(cell);
+                    removed.Add(cell.EditorID ?? cell.FormKey.ToString());
+                }
+
+                if (subBlock.Cells.Count == 0)
+                {
+                    block.SubBlocks.Remove(subBlock);
+                }
+            }
+
+            if (block.SubBlocks.Count == 0)
+            {
+                source.Cells.Remove(block);
+            }
+        }
+
+        if (removed.Count == 0)
+        {
+            Validate(source);
+            Console.WriteLine("No unexpected interior overrides found.");
+            return;
+        }
+
+        var maxLocalId = source.EnumerateMajorRecords()
+            .Where(record => record.FormKey.ModKey == GameForms.GooBelt)
+            .Select(record => record.FormKey.ID)
+            .Aggregate(0u, Math.Max);
+        var nextFormId = Math.Max(
+            ManualIds.NewRecordStart,
+            Math.Max(((IModGetter)source).NextFormID, maxLocalId + 1u));
+        ((IMod)source).NextFormID = nextFormId;
+
+        // Validate the candidate before writing so a rejected source is never mutated on disk.
+        Validate(source);
+
+        var masters = source.ModHeader.MasterReferences.Select(reference => reference.Master).ToList();
+        Write(source, masters, path);
+        HeaderFix.FixRecordCount(path);
+        HeaderFix.FixNextFormId(path, nextFormId);
+        Validate(SkyrimMod.CreateFromBinary(path, SkyrimRelease.SkyrimSE));
+
+        foreach (var editorId in removed)
+        {
+            Console.WriteLine($"Removed source interior override: {editorId}");
+        }
+    }
+
+    /// <summary>
+    /// Binds the house location's marker reference to the source map marker and removes a moved
+    /// override of the vanilla XMarker it previously pointed at. The vanilla reference must stay
+    /// in Skyrim.esm at its original placement; the source owns only the new marker ref.
+    /// </summary>
+    public static void RepairHouseMarker(string path)
+    {
+        if (!File.Exists(path))
+        {
+            throw new FileNotFoundException($"Manual CK source not found: {path}", path);
+        }
+
+        var source = SkyrimMod.CreateFromBinary(path, SkyrimRelease.SkyrimSE);
+        var locations = source.Locations
+            .Where(location => location.EditorID == Locations.NicoleHouseEditorId)
+            .ToList();
+        if (locations.Count != 1)
+        {
+            throw new InvalidDataException(
+                $"Manual source must contain exactly one {Locations.NicoleHouseEditorId} location; found {locations.Count}.");
+        }
+
+        var mapMarkers = AllMutableCells(source)
+            .SelectMany(cell => cell.Persistent)
+            .OfType<PlacedObject>()
+            .Where(reference => reference.EditorID == ManualIds.MapMarkerRefEditorId)
+            .ToList();
+        if (mapMarkers.Count != 1)
+        {
+            throw new InvalidDataException(
+                $"Manual source must contain exactly one {ManualIds.MapMarkerRefEditorId} reference; found {mapMarkers.Count}.");
+        }
+
+        locations[0].WorldLocationMarkerRef =
+            new FormLinkNullable<IPlacedSimpleGetter>(mapMarkers[0].FormKey);
+
+        var vanillaXMarker = GameForms.Key(GameForms.Skyrim, 0x000FB1D0);
+        var removed = 0;
+        foreach (var cell in AllMutableCells(source))
+        {
+            foreach (var reference in cell.Persistent
+                .Where(reference => reference.FormKey == vanillaXMarker)
+                .ToList())
+            {
+                cell.Persistent.Remove(reference);
+                removed++;
+            }
+        }
+
+        var maxLocalId = source.EnumerateMajorRecords()
+            .Where(record => record.FormKey.ModKey == GameForms.GooBelt)
+            .Select(record => record.FormKey.ID)
+            .Aggregate(0u, Math.Max);
+        var nextFormId = Math.Max(
+            ManualIds.NewRecordStart,
+            Math.Max(((IModGetter)source).NextFormID, maxLocalId + 1u));
+        ((IMod)source).NextFormID = nextFormId;
+
+        Validate(source);
+
+        var masters = source.ModHeader.MasterReferences.Select(reference => reference.Master).ToList();
+        Write(source, masters, path);
+        HeaderFix.FixRecordCount(path);
+        HeaderFix.FixNextFormId(path, nextFormId);
+        Validate(SkyrimMod.CreateFromBinary(path, SkyrimRelease.SkyrimSE));
+
+        Console.WriteLine(
+            $"Bound {Locations.NicoleHouseEditorId} marker to {ManualIds.MapMarkerRefEditorId}; removed {removed} vanilla XMarker override(s).");
     }
 
     public static void Apply(SkyrimMod target, SkyrimMod source)
@@ -429,10 +579,8 @@ internal static class ManualSource
         }
 
         var cells = AllCells(source);
-        if (cells.All(cell => cell.FormKey != GameForms.HouseCell))
-        {
-            throw new InvalidDataException("Manual source is missing the grid 37,10 house cell.");
-        }
+        var houseCell = cells.SingleOrDefault(cell => cell.FormKey == GameForms.HouseCell)
+            ?? throw new InvalidDataException("Manual source is missing the grid 37,10 house cell.");
 
         var interiorCells = cells.Where(cell => cell.Flags.HasFlag(Cell.Flag.IsInteriorCell)).ToList();
         var unexpectedInteriors = interiorCells
@@ -458,10 +606,22 @@ internal static class ManualSource
                 $"{ManualIds.HouseInteriorEditorId} must use faction rank 0; found {houseInterior.FactionRank?.ToString() ?? "none"}.");
         }
 
-        if (houseInterior.Location.FormKeyNullable is not null)
+        // The location is authored in the source and linked from the exterior and interior
+        // cells, so both links are part of the source contract now.
+        var houseLocation = source.Locations.SingleOrDefault(location =>
+            location.EditorID == Locations.NicoleHouseEditorId)
+            ?? throw new InvalidDataException(
+                $"Manual source is missing the {Locations.NicoleHouseEditorId} location record.");
+        if (houseInterior.Location.FormKeyNullable != houseLocation.FormKey)
         {
             throw new InvalidDataException(
-                $"{ManualIds.HouseInteriorEditorId} must not inherit a location; found {houseInterior.Location.FormKeyNullable}.");
+                $"{ManualIds.HouseInteriorEditorId} must link {Locations.NicoleHouseEditorId}; found {houseInterior.Location.FormKeyNullable?.ToString() ?? "none"}.");
+        }
+
+        if (houseCell.Location.FormKeyNullable != houseLocation.FormKey)
+        {
+            throw new InvalidDataException(
+                $"The grid 37,10 house cell must link {Locations.NicoleHouseEditorId}; found {houseCell.Location.FormKeyNullable?.ToString() ?? "none"}.");
         }
 
         if (houseInterior.NavigationMeshes.Count == 0)

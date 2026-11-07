@@ -85,6 +85,7 @@ internal static class Npcs
         nicole.Configuration.StaminaOffset = 0;
         nicole.DefaultOutfit = new FormLinkNullable<IOutfitGetter>(GameForms.MageRobesOutfit);
         nicole.Voice = new FormLinkNullable<IVoiceTypeGetter>(GameForms.NicoleVoice);
+        AddAppearanceVoiceOverride(mod, skyrim, nicole);
         nicole.ObjectBounds = new ObjectBounds();
         nicole.AIData = new AIData
         {
@@ -151,7 +152,27 @@ internal static class Npcs
         AddHouseFactionRank(nicole);
 
         nicole.Packages.Clear();
-        nicole.Packages.Add(new FormLink<IPackageGetter>(GameForms.NicoleSandboxPackage));
+        foreach (var package in Packages.BuildNicolePackages(mod, skyrim))
+        {
+            nicole.Packages.Add(new FormLink<IPackageGetter>(package));
+        }
+    }
+
+    // The vanilla Nord female presets use MaleEvenToned. Overriding the selected preset's voice
+    // keeps the inherited appearance and facegen while giving Nicole a female runtime voice.
+    private static void AddAppearanceVoiceOverride(SkyrimMod mod, SkyrimMod skyrim, Npc nicole)
+    {
+        var templateKey = nicole.Template.FormKeyNullable;
+        if (templateKey is null || !GameForms.NordFemalePresets.Contains(templateKey.Value))
+        {
+            return;
+        }
+
+        var template = skyrim.Npcs.SingleOrDefault(npc => npc.FormKey == templateKey.Value)
+            ?? throw new InvalidDataException($"Appearance template {templateKey} is missing from Skyrim.esm.");
+        var voiceOverride = template.DeepCopy();
+        voiceOverride.Voice = new FormLinkNullable<IVoiceTypeGetter>(GameForms.NicoleVoice);
+        mod.Npcs.Add(voiceOverride);
     }
 
     private static void AddHouseFactionRank(Npc nicole)

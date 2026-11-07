@@ -117,6 +117,20 @@ internal static class DialogueVerifier
         context.Check("Nicole goo-done topic is on GooProtection", gooDoneTopic?.Quest.FormKey == main?.FormKey);
         context.Check("Nicole goo-done branch is on GooProtection", mod.DialogBranches.SingleOrDefault(branch => branch.FormKey == gooDoneTopic?.Branch.FormKeyNullable)?.Quest.FormKey == main?.FormKey);
 
+        var braRecipeUnlocked = mod.Globals.SingleOrDefault(global => global.EditorID == "GooBelt_BraRecipeUnlocked");
+        var braTopic = mod.DialogTopics.SingleOrDefault(topic => topic.EditorID == "GooBelt_NicoleBraTopic");
+        context.Check("Nicole bra topic exists", braTopic is not null);
+        context.Check("Nicole bra topic prompt", braTopic?.Name?.String == "Do you know how to make a chastity goo-steel chastity bra to block piercings?");
+        context.Check("Nicole bra topic subtype name", braTopic?.SubtypeName == "CUST");
+        context.Check("Nicole bra topic is on GooProtection", braTopic?.Quest.FormKey == main?.FormKey);
+        context.Check("Nicole bra branch starts at topic", mod.DialogBranches.SingleOrDefault(branch => branch.FormKey == braTopic?.Branch.FormKey)?.StartingTopic.FormKey == braTopic?.FormKey);
+        context.Check("Nicole bra topic response", context.ResponsesMatch(braTopic, "You already know, it's the same process as the chastity belt."));
+        context.Check("Nicole bra topic subject condition", braTopic?.Responses.SingleOrDefault()?.Conditions.Any(condition => condition.Data is GetIsIDConditionData id && id.Object.Link.FormKey == nicole?.FormKey) == true);
+        context.Check("Nicole bra topic stage condition", braTopic?.Responses.SingleOrDefault()?.Conditions.Any(condition => condition.Data is GetStageConditionData stage && stage.Quest.Link.FormKey == main?.FormKey && condition.CompareOperator == CompareOperator.GreaterThanOrEqualTo && ((ConditionFloat)condition).ComparisonValue == 70) == true);
+        context.Check("Nicole bra topic recipe-unlock condition", braTopic?.Responses.SingleOrDefault()?.Conditions.Any(condition => condition.Data is GetGlobalValueConditionData global && global.Global.Link.FormKey == braRecipeUnlocked?.FormKey && condition.CompareOperator == CompareOperator.EqualTo && ((ConditionFloat)condition).ComparisonValue == 0) == true);
+        context.Check("Nicole bra topic fragment", braTopic?.Responses.SingleOrDefault()?.VirtualMachineAdapter?.ScriptFragments?.OnEnd?.ScriptName == "TIF_GooBelt_NicoleBra");
+        context.Check("Nicole bra branch is on GooProtection", mod.DialogBranches.SingleOrDefault(branch => branch.FormKey == braTopic?.Branch.FormKeyNullable)?.Quest.FormKey == main?.FormKey);
+
         context.Check("retired Nicole why topic is absent", !mod.DialogTopics.Any(topic => topic.EditorID == "GooBelt_NicoleWhyTopic"));
         context.Check("retired Nicole barrow topic is absent", !mod.DialogTopics.Any(topic => topic.EditorID == "GooBelt_NicoleBarrowTopic"));
         var mainView = mod.DialogViews.SingleOrDefault(view => view.EditorID == "GooBelt_GooProtectionView");
@@ -161,17 +175,18 @@ internal static class DialogueVerifier
             }
         }
         context.Check("lore topics have distinct branches", loreBranchKeys.Count == 3 && loreBranchKeys.Distinct().Count() == 3);
-        context.Check("eight player dialogue branches", mod.DialogBranches.Count == 8 && mod.DialogBranches.All(branch => branch.Category == DialogBranch.CategoryType.Player && branch.Flags?.HasFlag(DialogBranch.Flag.TopLevel) == true));
+        context.Check("nine player dialogue branches", mod.DialogBranches.Count == 9 && mod.DialogBranches.All(branch => branch.Category == DialogBranch.CategoryType.Player && branch.Flags?.HasFlag(DialogBranch.Flag.TopLevel) == true));
         context.Check("GooProtection dialogue view", mainView is not null && mainView.Quest.FormKey == main?.FormKey);
-        context.Check("GooProtection view has six branches", mainView?.Branches.Count == 6);
+        context.Check("GooProtection view has seven branches", mainView?.Branches.Count == 7);
         FormKey?[] expectedMainBranchKeys =
         [
             nicoleTopic?.Branch.FormKeyNullable,
             nicoleBeltTopic?.Branch.FormKeyNullable,
             gooDoneTopic?.Branch.FormKeyNullable,
+            braTopic?.Branch.FormKeyNullable,
             .. loreBranchKeys.Select(key => (FormKey?)key),
         ];
-        context.Check("GooProtection view has exactly the six expected branches",
+        context.Check("GooProtection view has exactly the seven expected branches",
             mainView is not null
             && expectedMainBranchKeys.All(key => key.HasValue)
             && context.SameBranches(mainView.Branches.Select(link => link.FormKey), expectedMainBranchKeys.Select(key => key!.Value).ToArray()));

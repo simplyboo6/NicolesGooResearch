@@ -1,4 +1,4 @@
-# Goo Resistant Chastity Belt — Plan & Status
+# Goo-Steel Chastity Belt — Plan & Status
 
 Goal: an independent Skyrim SE/AE mod built on Devious Devices NG + Unforgiving Devices,
 delivering the four phases in `docs/SPEC.md`.
@@ -14,7 +14,7 @@ pins and sparse patterns in `tools/deps.lock`; only `Skyrim.esm` stays external.
 13 PEX. The legacy full donor and
 `CkMerge` are retired. `0.3.32` added the code-owned `GooBelt_NicoleHouseFaction` stub and
 replaced the legacy-ref count with per-ref station checks. `0.3.33` added the faction's required
-`Can Be Owner` flag to both the code record and the source stub. `0.3.34` integrated the CK farmhouse conversion (exterior `Farmhouse01Snow`, `GooBeltNicoleHouseInterior`, linked doors, journal/Nicole moved inside); `0.3.39` reports **PASS 562** and 13 PEX after dropping the station/desk checks, adding the stage-50 player welcome into Nicole's household faction, removing the duplicate belt-equip return notification, switching Nicole to `FemaleSultry`, and rewording the stage-50 opening line. Remaining work is the CK/xEdit smoke test, in-game acceptance, Nicole's custom facegen, and house polish.
+`Can Be Owner` flag to both the code record and the source stub. `0.3.34` integrated the CK farmhouse conversion (exterior `Farmhouse01Snow`, `GooBeltNicoleHouseInterior`, linked doors, journal/Nicole moved inside); `0.3.39` reports **PASS 562** and 13 PEX after dropping the station/desk checks, adding the stage-50 player welcome into Nicole's household faction, removing the duplicate belt-equip return notification, switching Nicole to `FemaleSultry`, and rewording the stage-50 opening line. The `goo-steel-chastity-bra` branch renames the user-facing belt to **Goo-Steel Chastity Belt** and adds the post-quest **Goo-Steel Chastity Bra** (stage 70+, female-only, inescapable, Soul Key removal, blocks only other bras and nipple piercings). `0.3.45` now builds with verifier **PASS 688** and 15 PEX (ESP SHA-256 `84e7635c...`); the new bra assets are packaged. `0.3.46` replaces the generated Goo-Steel belt/bra maps with DD's **Lustrous Black** maps copied into the mod's own paths (verifier **PASS 688**, 15 PEX, ESP SHA-256 unchanged at `84e7635c...`). `0.3.47` moves Nicole to the vanilla `NordFemalePreset09` appearance template with **Use Traits** (no facegen, Speed Mult 100), makes the house location `GooBelt_NicoleHouseLocation` (`0x002B94`) and map marker `GooBelt_NicoleHouseMapMarker` (`0x002630`) source-owned, retires code-owned `0x000855`, removes a moved override of vanilla XMarker `0x000FB1D0`, and adds `--prune-test-overrides` and `--repair-house-marker`; verifier **PASS 688** (ESP SHA-256 `3fc93070...`). `0.3.48` adds Nicole's four-package daily routine (forge/smelter work, inside eat/relax and sleep), with no door locking and no vendor service flag; verifier **PASS 709**, IDs `0x00085F`-`0x000862` (ESP SHA-256 `cec7774e...`). `0.3.49` overrides the selected `NordFemalePreset` voice to `FemaleSultry` because the vanilla presets use `MaleEvenToned`; verifier **PASS 712** (ESP SHA-256 `9cd35c41...`). Remaining work is in-game acceptance, Nicole's preset appearance, house polish, and the bra's in-game visual/blocking tests.
 
 ## Build and dependencies
 
@@ -49,12 +49,15 @@ replaced the legacy-ref count with per-ref station checks. `0.3.33` added the fa
 
 - [x] **Phase 0 — tooling spike:** Mutagen generation/read-back, Mono+Wine Papyrus compile,
   and the UD/DD/Devious Curses API surfaces were inventoried.
-- [x] **Phase 1 — Goo Resistant Chastity Belt:** three belt variants, female-only custom black
-  latex, quest-tag removal gate, Soul Key, and in-game tests are complete.
+- [x] **Phase 1 — Goo-Steel Chastity Belt:** three belt variants, female-only Lustrous Black
+  appearance, quest-tag removal gate, Soul Key, and in-game tests are complete.
 - [ ] **Phase 2 — "Goo Protection" quest:** core dialogue, stages, journal shortcut, goo test,
   key sale, belt visuals, Nicole's custom NPC code, and the farmhouse code prerequisites are
   implemented. Open: the farmhouse CK conversion and in-game acceptance.
   See `TODO.md`.
+- [ ] **Phase 2b — Goo-Steel Chastity Bra:** post-quest optional bra unlocked by Nicole at
+  stage 70+, with a mod-owned Lustrous Black texture base, a forge recipe, and Soul Key removal.
+  Open: in-game acceptance. See `TODO.md`.
 - [ ] **Phase 3 — belt evolution:** warding counter, Lesser/Greater Soul Keys, Nicole's
   self-experiment, and Devious Curses integration.
 - [ ] **Phase 4 — packaging and walkthrough:** FOMOD, release workflow, and walkthrough.
@@ -63,8 +66,16 @@ replaced the legacy-ref count with per-ref station checks. `0.3.33` added the fa
 
 - Independent mod: do not edit `UnforgivingDevices`, `DeviousDevicesNG`, or other mods.
 - The belt is female-only (user decision 2026-11-02).
-- Goo blocking covers Abadon and Purified Goo for anal/vaginal plugs and vaginal piercings;
-  nipple piercings are intentionally not blocked.
+- Belt goo blocking covers Abadon and Purified Goo for anal/vaginal plugs and vaginal piercings;
+  nipple piercings are intentionally not blocked by the belt.
+- The Goo-Steel Chastity Bra is post-quest at stage 70+, female-only, inescapable, and Soul
+  Key-removable. It blocks only other chastity bras and nipple piercings; plugs and genital
+  piercings remain solely the belt's responsibility.
+- User-facing text is renamed to Goo-Steel. Existing belt EditorIDs/FormIDs
+  (`GooBelt_GooResistant_*`) stay unchanged for save stability; new bra IDs use `GooSteel`.
+- Belt and bra textures use DD's **Lustrous Black** maps copied into the mod's own
+  `goobelt/latex_2` paths (upscaled diffuse/normal/env mask). No global DD texture override;
+  future customisation edits those mod-owned files in place.
 - Phase 2 uses a 3-game-day Nicole return, an early journal shortcut, a forced stage-50 goo
   choice, a stage-65 result conversation, and a repeatable stage-70 Soul Key sale. The Soul Key
   is reusable.
@@ -95,30 +106,31 @@ replaced the legacy-ref count with per-ref station checks. `0.3.33` added the fa
   CK crashed on that edit. `GooBelt_JournalRef` and `GooBelt_NicoleRef` move
   inside with CK's FormID-preserving `Ctrl+M`, keeping `00000832`/`00000833`. Guides:
   `docs/ck-farmhouse-exterior.md`, `docs/ck-farmhouse-interior.md`; work items in `TODO.md`.
-- Nicole gets a custom facegen. The final NPC must not inherit Traits from a template; the source
-  stub owns Traits/appearance fields and code owns gameplay fields.
+- Nicole uses the vanilla Nord female preset `NordFemalePreset09` (`Skyrim.esm:0x10AB8D`) as her
+  template with **Use Traits**; there is no custom facegen. Code owns voice, class, combat style,
+  stats, level, flags, factions, spells/perks, AI data, packages, outfit, scripts, and quest
+  bindings.
 
 ## Active known-unknowns
 
 - In-game farmhouse placement, exterior/interior navmesh/portals, and Nicole's pathing.
-- Nicole's AI spell selection, sandbox behaviour, belt rendering, and pickpocket guard need
+- Nicole's AI spell selection, in-game daily routine, belt rendering, and pickpocket guard need
   play-testing.
-- CK/xEdit must still smoke-open `assets/ck/GooBelt.esp`, add/save an interior cell/light,
-  rebuild, and confirm no missing refs, unwanted masters, renumbering, or header warnings.
-- CK must confirm it accepts a source plugin containing the target cell, three local stubs, and new
-  `>= 0x1000` records without adding unwanted masters or renumbering.
-- Spike required: confirm the source/EPS facegen path and folder behaviour with the final output
-  named `GooBelt.esp`, and that Ctrl+F4 exports from a stub NPC with no script/quest data.
-- Facegen design: UESP documents Traits as race, gender, height, weight, voice, death item,
-  sounds, animation, and Character Gen (head/hair/eyes/tint/morphs). Those semantics and the CK
-  "Use Traits blocks Character Gen Morphs saves" issue still need a CK spike.
-- In-game validation of the converted interior: door portal, lighting, Nicole's sandbox pathing,
+- In-game validation of the converted interior: door portal, lighting, Nicole's routine pathing,
   and follower traversal across the exterior/interior cells.
+- In-game Nicole routine: pathing through the farmhouse door, forge work 08:00-14:00, smelter work
+  14:00-20:00, eating/relaxing inside 20:00-00:00, sleeping inside 00:00-08:00, no door locking,
+  and continuity after save/reload.
 - Welcome mechanic: stage 50 now adds the player to `GooBelt_NicoleHouseFaction` at rank 0 (and
   reapplies it on load for existing stage-50 saves); in-game trespass and container-ownership
-  checks remain play-test items. The related `REL` record is still not authored. Nicole's sleep
-  package depends on the same code-owned package list.
-- Nicole's custom facegen remains.
+  checks remain play-test items. The related `REL` record is still not authored.
+- In-game checks: Nicole's preset face (no dark/gray face), normal movement speed, the house map
+  marker and fast travel, and navmesh/rocks.
+- In-game visual check: the belt and bra must match DD's Lustrous Black items worn, in the
+  inventory preview, and on the ground; the mod-owned DDS can be edited later if the look needs
+  tuning.
+- In-game bra checks: second-bra and nipple-piercing blocking, belt-only plug/genital-piercing
+  blocking, Soul Key removal, inescapability, and save/reload.
 - Phase 3: Devious Curses warding-charm consumption detection has no confirmed outgoing event;
   candidates are item-count monitoring, forcing the MCM chance to 100%, or accepting the
   chance-based behaviour.
@@ -142,6 +154,41 @@ replaced the legacy-ref count with per-ref station checks. `0.3.33` added the fa
   aliases by EditorID. `0.3.31` built with **PASS 536** and 13 PEX; the baseline comparison showed
   only the corrected HEDR count changed. The `0.3.34` source adds the CK farmhouse conversion, and
   `ManualSource.Apply` now copies only the `GooBeltNicoleHouseInterior` interior cell.
+- **Manual source house location/map marker (0.3.47):** `GooBelt_NicoleHouseLocation` is authored
+  in `assets/ck/GooBelt.esp` at manual FormID `0x002B94`; the source map marker
+  `GooBelt_NicoleHouseMapMarker` is `0x002630` (base vanilla MapMarker `0x00000010`, persistent,
+  `Visible` + `Can Travel To`, name "Nicole's Farmhouse"), and both the exterior grid 37,10 cell
+  and `GooBeltNicoleHouseInterior` link the location. The old code-owned location `0x000855` is
+  retired/deallocated. `--repair-house-marker` binds the location's marker and removes a moved
+  override of vanilla XMarker `0x000FB1D0`; `--prune-test-overrides` removes saved non-house
+  interior-cell overrides. The CK smoke test is complete: the source opens/saves in CK, keeps only
+  `Skyrim.esm` as a master, and the stray test-cell override was pruned.
+- **Nicole appearance template (0.3.47):** the source NPC `GooBelt_Nicole` (`0x000811`) uses the
+  vanilla `NordFemalePreset09` (`Skyrim.esm:0x10AB8D`) template with `Traits` + `UseTemplate`,
+  race Nord (`Skyrim.esm:0x00013746`), and Speed Mult 100. No facegen NIF/DDS is exported or
+  packaged; the preset's assets ship in `Skyrim.esm`. The record's own voice field is
+  `FemaleSultry` (`Skyrim.esm:0x00013AE0`). The ten vanilla `NordFemalePreset` records carry
+  `MaleEvenToned` (`Skyrim.esm:0x00013AD2`), so the build overrides the selected preset's voice to
+  `FemaleSultry`; non-preset templates keep their own voice. The verifier does not pin the
+  template.
+- **Nicole preset voice override (0.3.49):** the build writes an override of the selected
+  `NordFemalePreset` record with Voice Type `FemaleSultry` (`Skyrim.esm:0x00013AE0`); the
+  verifier checks the override exists and has the female voice.
+- **Nicole daily routine (0.3.48):** Nicole's code-owned packages, in order, are
+  `GooBelt_NicoleWorkForgePackage` (`0x00085F`; vanilla `AlvorWork8x12`
+  `Skyrim.esm:0x01CB07`, template `SandboxWorking` `Skyrim.esm:0x0604EE`, 08:00 for 360
+  minutes, target placed `GooBelt_Forge` `0x00082E`, radius 600),
+  `GooBelt_NicoleWorkSmelterPackage` (`0x000860`; same source/template, 14:00 for 360 minutes,
+  target placed `GooBelt_Smelter` `0x00082F`, radius 600), `GooBelt_NicoleRelaxPackage`
+  (`0x000861`; vanilla `AlvorSigridDortheEat20x1` `Skyrim.esm:0x01CB09`, template `Eat`
+  `Skyrim.esm:0x019714`, 20:00 for 240 minutes, target `GooBeltNicoleHouseInterior`
+  `0x001AC8`, radius 500, covering eating, sitting, and relaxing inside), and
+  `GooBelt_NicoleSleepPackage` (`0x000862`; vanilla `AlvorSleepPackage`
+  `Skyrim.esm:0x0350FB`, template `Sleep` `Skyrim.esm:0x019717`, 00:00 for 480 minutes,
+  target `GooBeltNicoleHouseInterior` `0x001AC8`, radius 500). All four clear the vanilla
+  `OffersServices` flag, so Nicole does not become a vendor; the sleep package clears its
+  door-lock data (index 13 "Warn Before Locking?" and index 15 "Lock Doors?") so she cannot lock
+  the player out.
 - **Farmhouse code prerequisites (2026-11-05):** the verifier no longer requires station refs;
   journal and Nicole plus functional structural checks (cells, navmesh, doors, ownership) are kept,
   while the forge, smelter, enchanting table, and desk are CK-owned scene content. The station
@@ -154,7 +201,7 @@ replaced the legacy-ref count with per-ref station checks. `0.3.33` added the fa
   only `Skyrim.esm`; the merged output kept the five real masters, code NPC/book won over the
   stubs, new records copied, no duplicate FormKeys appeared, `NextFormID` ended at `0x1003`, and
   HEDR counts matched records+groups (source 57, merged 129). Artifacts:
-  `build/manual-source-spike/`. CK/xEdit smoke-open remains.
+  `build/manual-source-spike/`. CK/xEdit smoke-open was completed in the 0.3.47 source pass.
 - **Mutagen filename/ModKey rule (verified in spike):** Mutagen refuses to write a plugin whose
   filename does not match its ModKey (`GooBelt.esp != GooBelt.source.esp`). The manual source must
   therefore be named exactly `GooBelt.esp` in its own directory.
@@ -183,8 +230,14 @@ replaced the legacy-ref count with per-ref station checks. `0.3.33` added the fa
   encodes difficulty 255 and accessibility 100.
 - **Records:** all GooBelt FormIDs are explicit in `Data/FormIds.cs` and checked against the
   `Data/FormIdManifest.cs` snapshot on every build. Phase 1 uses `000800`–`00080D`, Phase 2
-  `00080E`–`000854`, Nicole's class/combat style are `000852`/`000853`,
-  `GooBelt_NicoleHouseFaction` is `000854`, and the next free code-owned ID is `000855`. The
+  `00080E`–`000862`, Nicole's class/combat style are `000852`/`000853`,
+  `GooBelt_NicoleHouseFaction` is `000854`. `GooBelt_NicoleHouseLocation` is no longer
+  code-owned: `000855` is retired/deallocated, and the location is source-authored at manual
+  FormID `0x002B94` with the map marker `GooBelt_NicoleHouseMapMarker` at `0x002630`.
+  The Goo-Steel Chastity Bra reserves `000856`–`00085E`
+  (`BraRecipeUnlocked` 0x856, bra inventory/rendered 0x857/0x858, recipe 0x859, bra TS 0x85A,
+  bra ARMA 0x85B, bra topic/branch/info 0x85C–0x85E); Nicole's routine packages occupy
+  `0x00085F`–`0x000862`, and the next free ID is `000863`. The
   written output `NextFormID` follows the CK source (currently `0020CE`), so the manual range and
   all CK-created records stay reserved. No
   `NextKey`/`AssignKey` allocator remains. Masters are written in explicit load order with
@@ -192,8 +245,9 @@ replaced the legacy-ref count with per-ref station checks. `0.3.33` added the fa
   refs `0x82E`-`0x833` to manual ownership (IDs unchanged), and reserves `>= 0x1000` for new CK
   records.
 - **Nicole:** custom class `GooBelt_NicoleClass` (Alteration/Conjuration/Restoration = 3 each,
-  Destruction = 0), custom `GooBelt_NicoleCombatStyle` copied from `csHumanMagic`, traits-only
-  `POIMageYisra` template (to be removed for custom facegen), `PcLevelMult` 1.0 with min 10 /
+  Destruction = 0), custom `GooBelt_NicoleCombatStyle` copied from `csHumanMagic`, vanilla
+  `NordFemalePreset09` (`Skyrim.esm:0x10AB8D`) template with `Traits`/`UseTemplate` (no facegen;
+  race Nord `Skyrim.esm:0x00013746`; Speed Mult 100), `PcLevelMult` 1.0 with min 10 /
   max 50, +50 health / +500 magicka, `DefaultSandboxEditorLocation256`, and a static tiered
   spell/perk list. No Destruction spells or perks.
 - **House welcome:** `GooBelt_QuestController.WelcomePlayerToHouse` adds the player to
@@ -226,6 +280,98 @@ replaced the legacy-ref count with per-ref station checks. `0.3.33` added the fa
   VMAD (`UD_CustomBelt_RenderScript`) property contracts in `Records/Items.cs` unchanged unless the
   device API changes.
 
+- **Goo-Steel Chastity Bra sources (verified 2026-11-06):** recipe base
+  `zad_braPaddedInventory` is `01775A:Devious Devices - Integration.esm` (Steel Chastity Bra
+  (Padded)); device keyword `zad_DeviousBra` is `00003DFA:Devious Devices - Assets.esm`;
+  visual ARMA template `zadx_chastitybra_Padded_LS_BlackAA` is `0012D3:Devious Devices -
+  Expansion.esm` (female-only, one `braPadded` index-0 alternate texture, `BOD2` flags
+  `0x04200000` = slots 56 + 51); rendered ARMO slot is `0x04000000`.
+- **Lustrous Black texture base (verified 2026-11-07):** belt TS `zadx_chastitybelt_ls_blackTS`
+  is `000D62:Devious Devices - Expansion.esm` (diffuse/normal/env mask
+  `devious\devices\Naaitsab\lustrous\beltPadded_ls_black_d.dds`, `beltPadded_ls_n.dds`,
+  `beltPadded_ls_em.dds`; environment `devious\cubemaps\zad_chitin_e.dds`); bra TS
+  `zadx_chastitybra_ls_blackTS` is `05862A:Devious Devices - Expansion.esm` using
+  `braPadded_ls_black_d.dds`, `braPadded_ls_n.dds`, `braPadded_ls_em.dds` and the same chitin
+  environment. The mod copies the **Devious Devices upscaled** files (2048×2048 DXT5 12-mip
+  diffuse, 1024×1024 DXT5 11-mip normal, 1024×1024 DXT1 11-mip env mask) into
+  `assets/textures/goobelt/latex_2/{belt,bra}_latex_{d,n,em}.dds`; the existing
+  `zad_chitin_e_001.dds` is byte-identical to DD NG's 256×256 cubemap. Records and ground-NIF
+  paths are unchanged, so the ESP hash is unchanged.
+- **Bra blocking scope:** the bra carries `zad_DeviousBra` (blocks another bra and makes UD's
+  `EquipFilterPiercingN` refuse nipple piercings, `UD_CustomDevice_EquipScript.psc:588`) plus the
+  ARMA slots 56 + 51. It must not carry `zad_DeviousPlugAnal`, `zad_DeviousPlugVaginal`,
+  `zad_DeviousPiercingsVaginal`, or `zad_BraNoBlockPiercings`; those plug/genital-piercing
+  blocks stay on the belt only.
+- **`agy` texture CLI (research history, 2026-11-06):** the local Antigravity CLI is `agy`
+  1.4.12 at `~/.local/bin/agy`; the old `gemini` CLI fails with `IneligibleTierError`. `agy` has
+  a built-in `generate_image` tool/image-generator subagent. The final assets do **not** use
+  `agy`; they use the programmatic conversion tool below. The `agy` path produced a high-gloss
+  env mask and unreliable normals.
+
+## Goo-Steel Chastity Bra (post-quest)
+
+- **Unlock:** Nicole's top-level topic at `GetStage GooProtection >= 70`, subject Nicole,
+  `GooBelt_BraRecipeUnlocked == 0`; the topic hides once the recipe is unlocked.
+- **Prompt:** "Do you know how to make a chastity goo-steel chastity bra to block piercings?"
+  (77 characters).
+- **Response:** "You already know, it's the same process as the chastity belt." (61 characters).
+- **Recipe:** forge, 1 × Steel Chastity Bra (Padded) `01775A:Devious Devices - Integration.esm`
+  + 1 × Concentrated Black Goo `1553DF:UnforgivingDevices.esp`, gated by
+  `GooBelt_BraRecipeUnlocked == 1`.
+- **Mechanics:** female-only, inescapable, quest-device token, Soul Key removal. Blocks only
+  other chastity bras and nipple piercings. Plugs and genital piercings remain belt-only.
+- **Visuals:** mod-owned `GooBelt_BraLatexBlackTS`/`AA`,
+  `goobelt\braPadded_go_black.nif`, and `goobelt\latex_2\bra_latex_d/n/em.dds`; the DDS contents
+  are DD's Lustrous Black maps (upscaled), so ground and worn models match DD's Lustrous Black
+  appearance. No global DD texture override.
+
+### Texture base (2026-11-07)
+
+`0.3.46` replaced the generated Goo-Steel atlas with DD's **Lustrous Black** maps, copied into
+the mod's own paths so they can be edited without retexturing DD's items. The six files are the
+editable source; keep the names/paths, formats (DXT5 diffuse/normal, DXT1 env mask), sizes, and
+mip counts, then rebuild.
+
+### Historical texture conversion (programmatic, 0.3.45)
+
+The `0.3.45` bra maps were generated by `tools/convert-goo-latex-textures.py` from the
+**Steel Chastity Bra (Padded)** maps using the generated belt as the style reference. This is
+no longer the shipped asset base; the tool is retained as an optional utility. The Gemini/`agy`
+path was abandoned earlier: it produced a high-gloss white env mask and unreliable normals.
+
+```bash
+python3 tools/convert-goo-latex-textures.py \
+  --reference-d assets/textures/goobelt/latex_2/belt_latex_d.dds \
+  --reference-n assets/textures/goobelt/latex_2/belt_latex_n.dds \
+  --reference-em assets/textures/goobelt/latex_2/belt_latex_em.dds \
+  --target-d path/to/steel_d.dds \
+  --target-n path/to/steel_n.dds \
+  --target-em path/to/steel_em.dds \
+  --output-dir build/texture-research/device \
+  --prefix device_latex --write-dds
+```
+
+Transformations:
+
+- Diffuse: flat reference-interior colour plus a tiny amount of reference-interior noise,
+  filling the target UV islands with the belt's smooth material. `--diffuse-mode tone` keeps the
+  older blur + tone-map mode.
+- Normal: flatten the target normal RGB to the reference belt normal's covered-region mean/sd
+  (the belt normal is much flatter than the steel source); flatten the covered-region alpha/gloss
+  to the reference belt normal's nonzero median (230/255), background 0. `--normal-rgb keep`
+  disables the RGB flattening.
+- Env: luminance mean/max map to the reference belt env, then `--env-scale 0.30` (the bra is 40%
+  darker than the matched reference, then a further 50% darker). Use a different scale for other
+  devices.
+
+The tool writes PNGs and optional DXT5/DXT5/DXT1 DDS files. The normal DDS is composed in two
+steps so ImageMagick does not premultiply/darken the normal RGB.
+
+**Build result (2026-11-07):** `0.3.46` swapped the DDS contents to the Lustrous Black base and
+`tools/build-package.sh 0.3.46` passed **688 checks** with **15 PEX**; ESP SHA-256
+`84e7635c...` (unchanged from 0.3.45). The 0.3.45 generated-art build used the programmatic
+conversion tool with ZIP `0469e5f8...`. In-game bra texture/blocking acceptance remains.
+
 ## Reproduction checklist
 
 - `0.3.30` reorganises the records tool into `Records/`, `Data/`, `Verify/`, and
@@ -234,6 +380,9 @@ replaced the legacy-ref count with per-ref station checks. `0.3.33` added the fa
 1. Run `tools/bootstrap-deps.sh`; it fetches the pinned sources into `tools/deps`.
 2. Set `GOOBELT_SKYRIM_SOURCE` to the live game's `Data/Skyrim.esm` (path above), or copy
    that file to `tools/deps/Skyrim.esm`.
-3. Build with `tools/build-package.sh <version>` and install the resulting ZIP in MO2.
-4. Use `--dump` for record checks; the verifier's FormID audit rejects moved or duplicate IDs.
-5. Use the live MO2 logs for play-test failures.
+3. For texture changes, edit the six DDS files in `assets/textures/goobelt/latex_2/` in place
+   (keep names, formats, sizes, and mip counts) and rebuild. The generated-art `agy`/
+   `convert-goo-latex-textures.py` flows above are historical.
+4. Build with `tools/build-package.sh <version>` and install the resulting ZIP in MO2.
+5. Use `--dump` for record checks; the verifier's FormID audit rejects moved or duplicate IDs.
+6. Use the live MO2 logs for play-test failures.

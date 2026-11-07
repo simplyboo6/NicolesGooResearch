@@ -4,11 +4,12 @@ This guide adds the visible, fast-travelable map marker for Nicole's farmhouse. 
 Creation Kit (CK) side only: placing the marker, setting its name and flags, and saving the tracked
 manual source.
 
-The location record itself is code-owned (`GooBelt_NicoleHouseLocation`, `0x000855`), so do not
-create a Location record in CK. After this marker is saved, the build needs a small code binding
-step that finds `GooBelt_NicoleHouseMapMarker` by EditorID and points the location's
-`WorldLocationMarkerRef` at it. Until that binding lands, the marker exists in the plugin but the
-generated location still points at the exterior door.
+The house location record is now source-owned: `GooBelt_NicoleHouseLocation` is authored in
+`assets/ck/GooBelt.esp` at a manual FormID (currently `0x002B94`). Both the exterior cell at
+Tamriel grid 37,10 and the interior cell `GooBeltNicoleHouseInterior` link it, and the location's
+`WorldLocationMarkerRef` is already bound to the placed marker `GooBelt_NicoleHouseMapMarker`
+(`0x002630`). Do not create a second Location record; edit the existing one if a change is
+needed.
 
 ## What you are creating
 
@@ -34,8 +35,12 @@ travel.
 - Use the same CK/MO2 setup you use for the rest of the farmhouse work.
 - Only `Skyrim.esm` is needed as a master. Do not add another master for the marker.
 - Do not delete or recreate `GooBelt_JournalRef` or `GooBelt_NicoleRef`.
-- Do not create a new Location record or try to set the location's marker from CK. The generated
-  location is not present in the source plugin.
+- The source already contains `GooBelt_NicoleHouseLocation`, and both cells link it. The
+  location's `WorldLocationMarkerRef` is bound to `GooBelt_NicoleHouseMapMarker`.
+- Do not move or rename vanilla persistent references. To place a new marker, drag the base
+  object from the Object Window or use Copy/Paste (`Ctrl+C`/`Ctrl+V`) to create a new reference.
+  Do not use `Ctrl+M` on a vanilla XMarker or another vanilla persistent reference: it moves the
+  original record and can break other cells and quests.
 
 ## 1. Open the source plugin
 
@@ -153,19 +158,30 @@ dotnet run --project tools/GooBelt.Records -- --dump build/GooBelt.esp
 Look for `GooBelt_NicoleHouseMapMarker` in the grid 37,10 or persistent-cell output. It should show
 base `00000010:Skyrim.esm`, the persistent flag, and the expected position.
 
-## 8. Code binding
+## 8. Source binding and repair
 
-The CK marker is only functional once the generated location points at it. The code change should:
+The binding is authored in the source: `GooBelt_NicoleHouseLocation` already points its
+`WorldLocationMarkerRef` at `GooBelt_NicoleHouseMapMarker`, and both cells link the location.
+Nothing in the generator creates or rebinds the location.
 
-1. Find the single placed reference with EditorID `GooBelt_NicoleHouseMapMarker`.
-2. Require it to be persistent and to have `MapMarker` data.
-3. Point `GooBelt_NicoleHouseLocation.WorldLocationMarkerRef` at that reference instead of the
-   exterior door.
-4. Verify the marker's name is `Nicole's Farmhouse`, its type is `Farm`, and its flags include
-   `Visible` and `Can Travel To`.
+If the marker link regresses, run:
 
-This is deliberately a separate step from the CK edit so the scene remains visually editable
-without adding another code-owned FormID.
+```sh
+dotnet run --project tools/GooBelt.Records -- --repair-house-marker
+```
+
+That command binds the location to `GooBelt_NicoleHouseMapMarker` and removes a moved override
+of the vanilla XMarker `Skyrim.esm:0x000FB1D0` if one exists in the source.
+
+The marker record must still:
+
+1. be the single placed reference with EditorID `GooBelt_NicoleHouseMapMarker`;
+2. be persistent and carry the `MapMarker` data;
+3. have the name `Nicole's Farmhouse`, the type `Farm`, and flags that include `Visible` and
+   `Can Travel To`.
+
+The binding lives in the source so the scene stays visually editable without adding another
+code-owned FormID.
 
 ## 9. In-game checkpoint
 
@@ -177,5 +193,6 @@ without adding another code-owned FormID.
 - Walk through the door and back out to confirm the door still works normally.
 
 If the marker is present but fast travel is unavailable, check the **Can Travel To** flag and the
-code binding. If the marker is missing from the map, check **Visible**, the marker type, and
-whether the code binding was built into the output.
+source binding; run `--repair-house-marker` if the link regressed. If the marker is missing from
+the map, check **Visible**, the marker type, and whether the saved source was rebuilt into the
+output.

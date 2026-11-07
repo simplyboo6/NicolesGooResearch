@@ -136,7 +136,7 @@ internal static class Dump
         Console.WriteLine("NPCS");
         foreach (var npc in mod.Npcs.OrderBy(npc => npc.EditorID, StringComparer.Ordinal))
         {
-            Console.WriteLine($"  {npc.EditorID}  {npc.FormKey}  name={npc.Name}  voice={npc.Voice.FormKeyNullable}  race={npc.Race.FormKeyNullable}  class={npc.Class.FormKeyNullable}  combat={npc.CombatStyle.FormKeyNullable}  template={npc.Template.FormKeyNullable} templateFlags={npc.Configuration.TemplateFlags}  flags={npc.Configuration.Flags}");
+            Console.WriteLine($"  {npc.EditorID}  {npc.FormKey}  name={npc.Name}  voice={npc.Voice.FormKeyNullable}  race={npc.Race.FormKeyNullable}  class={npc.Class.FormKeyNullable}  combat={npc.CombatStyle.FormKeyNullable}  template={npc.Template.FormKeyNullable} templateFlags={npc.Configuration.TemplateFlags}  speed={npc.Configuration.SpeedMultiplier}  packages=[{string.Join(",", npc.Packages.Select(link => link.FormKey))}]  flags={npc.Configuration.Flags}");
             foreach (var faction in npc.Factions)
             {
                 Console.WriteLine($"    faction {faction.Faction.FormKey} rank={faction.Rank}");
@@ -152,6 +152,41 @@ internal static class Dump
             {
                 Console.WriteLine($"    rank {rank.Number}: {rank.Title?.Male}");
             }
+        }
+
+        Console.WriteLine();
+        Console.WriteLine("VOICE TYPES");
+        foreach (var voiceType in mod.VoiceTypes.OrderBy(voiceType => voiceType.EditorID, StringComparer.Ordinal))
+        {
+            Console.WriteLine($"  {voiceType.EditorID}  {voiceType.FormKey}");
+        }
+
+        Console.WriteLine();
+        Console.WriteLine("PACKAGES");
+        foreach (var package in mod.Packages.OrderBy(package => package.EditorID, StringComparer.Ordinal))
+        {
+            var procedures = string.Join(
+                ",",
+                package.ProcedureTree
+                    .Select(branch => branch.ProcedureType)
+                    .Where(type => !string.IsNullOrWhiteSpace(type)));
+            Console.WriteLine($"  {package.EditorID}  {package.FormKey}  type={package.Type} template={package.PackageTemplate.FormKeyNullable} ownerQuest={package.OwnerQuest.FormKeyNullable} flags={package.Flags} speed={package.PreferredSpeed} schedule={package.ScheduleHour}:{package.ScheduleMinute:D2}/{package.ScheduleDurationInMinutes}m procedures={procedures} conditions={package.Conditions.Count}");
+            foreach (var condition in package.Conditions)
+            {
+                Console.WriteLine($"    cond {Describe(condition)}");
+            }
+
+            foreach (var (index, data) in package.Data.OrderBy(entry => entry.Key))
+            {
+                Console.WriteLine($"    data[{index}] {data.GetType().Name} name={data.Name} flags={data.Flags} {DescribePackageData(data)}");
+            }
+        }
+
+        Console.WriteLine();
+        Console.WriteLine("LOCATIONS");
+        foreach (var location in mod.Locations.OrderBy(location => location.EditorID, StringComparer.Ordinal))
+        {
+            Console.WriteLine($"  {location.EditorID}  {location.FormKey}  name={location.Name}  marker={location.WorldLocationMarkerRef.FormKeyNullable}");
         }
 
         Console.WriteLine();
@@ -247,9 +282,39 @@ internal static class Dump
         return names;
     }
 
-    private static string Describe(Condition condition)
+    private static string DescribePackageData(IAPackageDataGetter data) => data switch
     {
-        var value = (condition as ConditionFloat)?.ComparisonValue;
+        IPackageDataBoolGetter boolean => $"bool={boolean.Data}",
+        IPackageDataIntGetter integer => $"int={integer.Data}",
+        IPackageDataFloatGetter number => $"float={number.Data}",
+        IPackageDataObjectListGetter list => $"objectlist={list.Data}",
+        IPackageDataLocationGetter location => $"location={DescribeLocation(location.Location)}",
+        IPackageDataTargetGetter target => $"targetType={target.Type} target={DescribePackageTarget(target.Target)}",
+        IPackageDataTopicGetter topic => $"topics={topic.Topics.Count}",
+        _ => data.GetType().Name,
+    };
+
+    private static string DescribeLocation(ILocationTargetRadiusGetter location) =>
+        $"radius={location.Radius} target={DescribeLocationTarget(location.Target)}";
+
+    private static string DescribeLocationTarget(IALocationTargetGetter target) => target switch
+    {
+        ILocationTargetGetter reference => $"ref={reference.Link.FormKeyNullable}",
+        ILocationCellGetter cell => $"cell={cell.Link.FormKeyNullable}",
+        ILocationObjectIdGetter objectId => $"object={objectId.Link.FormKeyNullable}",
+        _ => target.GetType().Name,
+    };
+
+    private static string DescribePackageTarget(IAPackageTargetGetter target) => target switch
+    {
+        IPackageTargetSpecificReferenceGetter reference => $"ref={reference.Reference.FormKeyNullable}",
+        IPackageTargetLinkedReferenceGetter linked => $"keyword={linked.Keyword.FormKeyNullable}",
+        _ => target.GetType().Name,
+    };
+
+    private static string Describe(IConditionGetter condition)
+    {
+        var value = (condition as IConditionFloatGetter)?.ComparisonValue;
         return condition.Data switch
         {
             GetStageConditionData stage => $"GetStage {stage.Quest.Link.FormKey} {condition.CompareOperator} {value}",

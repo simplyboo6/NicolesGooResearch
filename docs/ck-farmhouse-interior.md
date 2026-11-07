@@ -55,8 +55,8 @@ also sets `Can Be Owner`.
    - **Lighting Template**: the same value as the Loreius Farm interior cell (open that cell and
      read the field if you do not already know it). Without a lighting template the room is black.
    - **Image Space** and **Acoustic Space**: same values as the Loreius interior.
-   - **Location**: none. Do not inherit Loreius Farm's location; a location record ties the cell
-     to a named place and its crime/ownership context and map markers.
+   - **Location**: `GooBelt_NicoleHouseLocation` (source-owned). The interior and exterior
+     cells both link it. Do not point it at a vanilla location record.
    - **Ownership**: Owner = `GooBelt_NicoleHouseFaction`, rank 0.
    - Do not set a cell template, and do not tick **Public Area** for now (it changes trespass
      behaviour; decide that in playtest).

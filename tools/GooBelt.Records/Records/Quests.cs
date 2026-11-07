@@ -6,7 +6,7 @@ namespace GooBelt.Records;
 
 internal static class Quests
 {
-    internal sealed record Globals(GlobalInt VisibleDd, GlobalInt BeltRecipeUnlocked);
+    internal sealed record Globals(GlobalInt VisibleDd, GlobalInt BeltRecipeUnlocked, GlobalInt BraRecipeUnlocked);
 
     public static Globals BuildGlobals(SkyrimMod mod)
     {
@@ -18,7 +18,11 @@ internal static class Quests
         beltRecipeUnlocked.WithFormKey(FormIds.BeltRecipeUnlocked);
         mod.Globals.Add(beltRecipeUnlocked);
 
-        return new Globals(visibleDd, beltRecipeUnlocked);
+        var braRecipeUnlocked = new GlobalInt(mod) { EditorID = "GooBelt_BraRecipeUnlocked", Data = 0 };
+        braRecipeUnlocked.WithFormKey(FormIds.BraRecipeUnlocked);
+        mod.Globals.Add(braRecipeUnlocked);
+
+        return new Globals(visibleDd, beltRecipeUnlocked, braRecipeUnlocked);
     }
 
     public static Quest BuildInitQuest(SkyrimMod mod, FormKey removalToken)
@@ -49,6 +53,7 @@ internal static class Quests
 
         var script = BuildHelpers.Script("GooBelt_QuestController");
         script.Properties.Add(BuildHelpers.ObjectProperty("BeltRecipeUnlocked", FormIds.BeltRecipeUnlocked));
+        script.Properties.Add(BuildHelpers.ObjectProperty("BraRecipeUnlocked", FormIds.BraRecipeUnlocked));
         script.Properties.Add(BuildHelpers.ObjectProperty("SoulKey", soulKey.FormKey));
         script.Properties.Add(BuildHelpers.ObjectProperty("BlackSoulGem", GameForms.BlackSoulGem));
         script.Properties.Add(BuildHelpers.ObjectProperty("Gold", GameForms.Gold));
@@ -62,7 +67,7 @@ internal static class Quests
 
         quest.Stages.Add(Stage(10, "Wylandriah may know more about the goo."));
         quest.Stages.Add(Stage(20, "Find Nicole's farmhouse in the wilderness near Yngol Barrow."));
-        quest.Stages.Add(Stage(30, "Craft and wear the Goo Resistant Chastity Belt."));
+        quest.Stages.Add(Stage(30, "Craft and wear the Goo-Steel Chastity Belt."));
         quest.Stages.Add(Stage(40, "Return to Nicole's farmhouse in a few days. She may have come back."));
         quest.Stages.Add(Stage(50, "Nicole has returned to the farmhouse."));
         quest.Stages.Add(Stage(60, "Eat the Concentrated Black Goo."));
@@ -72,7 +77,7 @@ internal static class Quests
 
         quest.Objectives.Add(Objective(10, "Talk to Wylandriah in Riften", 1));
         quest.Objectives.Add(Objective(20, "Find Nicole's farmhouse in the wilderness near Yngol Barrow", 4));
-        quest.Objectives.Add(Objective(30, "Craft and wear the Goo Resistant Chastity Belt"));
+        quest.Objectives.Add(Objective(30, "Craft and wear the Goo-Steel Chastity Belt"));
         quest.Objectives.Add(Objective(40, "Return to Nicole's farmhouse in a few days"));
         quest.Objectives.Add(Objective(50, "Talk to Nicole", 2));
         quest.Objectives.Add(Objective(60, "Eat the Concentrated Black Goo", 2));

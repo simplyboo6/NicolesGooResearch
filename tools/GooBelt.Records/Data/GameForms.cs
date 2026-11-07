@@ -31,13 +31,36 @@ internal static class GameForms
     public static readonly FormKey GuardDialogueFaction = Key(Skyrim, 0x0002BE3B);
     public static readonly FormKey Wylandriah = Key(Skyrim, 0x00019DEF);
     public static readonly FormKey WylandriahRef = Key(Skyrim, 0x00019DF0);
-    public static readonly FormKey NicoleTemplate = Key(Skyrim, 0x000D4FF9);
     public static readonly FormKey NicoleClassSource = Key(Skyrim, 0x0001317A);
     public static readonly FormKey NicoleCombatStyleSource = Key(Skyrim, 0x0003BE1C);
-    public static readonly FormKey NicoleSandboxPackage = Key(Skyrim, 0x0009361E);
-    public static readonly FormKey NicoleRace = Key(Skyrim, 0x00013748);
+    // Concrete vanilla routines copied and retargeted by the generator. Alvor's work package
+    // uses the SandboxWorking template, which includes work furniture; the sleep and eat
+    // packages use the matching vanilla templates.
+    public static readonly FormKey NicoleWorkPackageSource = Key(Skyrim, 0x0001CB07); // AlvorWork8x12
+    public static readonly FormKey NicoleEatPackageSource = Key(Skyrim, 0x0001CB09); // AlvorSigridDortheEat20x1
+    public static readonly FormKey NicoleSleepPackageSource = Key(Skyrim, 0x000350FB); // AlvorSleepPackage
+    public static readonly FormKey SandboxWorkingTemplate = Key(Skyrim, 0x000604EE);
+    public static readonly FormKey EatPackageTemplate = Key(Skyrim, 0x00019714);
+    public static readonly FormKey SleepPackageTemplate = Key(Skyrim, 0x00019717);
+    // Vanilla Nord female presets carry MaleEvenToned (0x00013AD2) in Skyrim.esm, so the build
+    // overrides the selected preset's voice to keep Nicole's incidental lines female.
+    public static readonly FormKey[] NordFemalePresets =
+    [
+        Key(Skyrim, 0x00079F68), // NordFemalePreset01
+        Key(Skyrim, 0x00079F54), // NordFemalePreset02
+        Key(Skyrim, 0x00079F53), // NordFemalePreset03
+        Key(Skyrim, 0x00079F52), // NordFemalePreset04
+        Key(Skyrim, 0x00099D4D), // NordFemalePreset05
+        Key(Skyrim, 0x0010AB8A), // NordFemalePreset06
+        Key(Skyrim, 0x0010AB8B), // NordFemalePreset07
+        Key(Skyrim, 0x0010AB8C), // NordFemalePreset08
+        Key(Skyrim, 0x0010AB8D), // NordFemalePreset09
+        Key(Skyrim, 0x0010AB8E), // NordFemalePreset10
+    ];
+    public static readonly FormKey NicoleRace = Key(Skyrim, 0x00013746); // NordRace
     public static readonly FormKey NicoleVoice = Key(Skyrim, 0x00013AE0);
     public static readonly FormKey MageRobesOutfit = Key(Skyrim, 0x000E9AC4);
+    public static readonly FormKey MapMarker = Key(Skyrim, 0x00000010);
 
     // Empty wilderness cell immediately northwest of Yngol Barrow, grid 37,10.
     public static readonly FormKey HouseCell = Key(Skyrim, 0x0000B474);
@@ -48,18 +71,21 @@ internal static class GameForms
     public static readonly FormKey SexLabNoStrip = Key(SexLab, 0x0002F16E);
 
     public static readonly FormKey ZadDeviousBelt = Key(DeviousAssets, 0x00003330);
+    public static readonly FormKey ZadDeviousBra = Key(DeviousAssets, 0x00003DFA);
     public static readonly FormKey ZadLockable = Key(DeviousAssets, 0x00003894);
     public static readonly FormKey ZadPlugAnal = Key(DeviousAssets, 0x0001DD7D);
     public static readonly FormKey ZadPlugVaginal = Key(DeviousAssets, 0x0001DD7C);
     public static readonly FormKey ZadPiercingsVaginal = Key(DeviousAssets, 0x00023E70);
     // Source ArmorAddon for the custom texture; only read at build time, not linked by the ESP.
     public static readonly FormKey BeltLatexBlackArmature = Key(DeviousExpansion, 0x00058633);
+    public static readonly FormKey BraLatexBlackArmature = Key(DeviousExpansion, 0x0012D3);
 
     public static readonly FormKey ZadInventoryDevice = Key(DeviousIntegration, 0x0002B5F0);
     public static readonly FormKey ZadBlockGeneric = Key(DeviousIntegration, 0x000429FB);
     public static readonly FormKey ZadQuestItem = Key(DeviousIntegration, 0x0005AEA8);
     public static readonly FormKey DdLibsQuest = Key(DeviousIntegration, 0x0000F624);
     public static readonly FormKey SteelBeltInventory = Key(DeviousIntegration, 0x00009A7B);
+    public static readonly FormKey SteelBraInventory = Key(DeviousIntegration, 0x0001775A);
 
     public static readonly FormKey UdInventoryDevice = Key(UnforgivingDevices, 0x001553DD);
     public static readonly FormKey UdUnforgivingDevice = Key(UnforgivingDevices, 0x0011A352);
@@ -103,17 +129,22 @@ internal static class GameForms
     }
     // Model.File is a raw MODL path relative to Data\Meshes; do not add "Meshes\".
     public const string BeltModel = @"goobelt\beltPadded_go_black.nif";
+    public const string BraModel = @"goobelt\braPadded_go_black.nif";
     public const string SoulKeyModel = @"Clutter\Key01.nif";
     public const string JournalModel = @"Clutter\Books\JournalLowPoly01.nif";
     // ArmorAddon model paths are relative to Data\Meshes; the source ARMA raw path is
     // Devious\Devices\beltPadded_1.nif (no Meshes\ prefix).
     public const string LatexBeltModel = @"Devious\Devices\beltPadded_1.nif";
+    public const string LatexBraModel = @"Devious\Devices\braPadded_1.nif";
     // TextureSet paths are relative to Data\Textures: do NOT include a "textures\"
     // prefix, use backslashes, and match the on-disk case (Linux/Proton is case-sensitive).
     public const string LatexDiffusePath = @"goobelt\latex_2\belt_latex_d.dds";
     public const string LatexNormalPath = @"goobelt\latex_2\belt_latex_n.dds";
     public const string LatexEnvironmentPath = @"goobelt\latex_2\zad_chitin_e_001.dds";
     public const string LatexEnvironmentMaskPath = @"goobelt\latex_2\belt_latex_em.dds";
+    public const string BraLatexDiffusePath = @"goobelt\latex_2\bra_latex_d.dds";
+    public const string BraLatexNormalPath = @"goobelt\latex_2\bra_latex_n.dds";
+    public const string BraLatexEnvironmentMaskPath = @"goobelt\latex_2\bra_latex_em.dds";
 
     public static FormKey Key(ModKey mod, uint id) => new(mod, id);
 }

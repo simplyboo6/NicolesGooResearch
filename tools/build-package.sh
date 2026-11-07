@@ -81,10 +81,14 @@ fi
 for file in "$TEMPLATE_DIR/README.txt" "$TEMPLATE_DIR/TESTPLAN.txt"; do
     [[ -f "$file" ]] || fail "missing packaging template: $file"
 done
-for file in belt_latex_d.dds belt_latex_n.dds belt_latex_em.dds zad_chitin_e_001.dds; do
+for file in \
+    belt_latex_d.dds belt_latex_n.dds belt_latex_em.dds \
+    bra_latex_d.dds bra_latex_n.dds bra_latex_em.dds \
+    zad_chitin_e_001.dds; do
     [[ -f "$TEXTURE_SOURCE/goobelt/latex_2/$file" ]] || fail "missing texture: $TEXTURE_SOURCE/goobelt/latex_2/$file"
 done
 [[ -f "$MESH_SOURCE/goobelt/beltPadded_go_black.nif" ]] || fail "missing mesh: $MESH_SOURCE/goobelt/beltPadded_go_black.nif"
+[[ -f "$MESH_SOURCE/goobelt/braPadded_go_black.nif" ]] || fail "missing mesh: $MESH_SOURCE/goobelt/braPadded_go_black.nif"
 
 cd "$ROOT"
 
@@ -131,6 +135,9 @@ cp -R "$MESH_SOURCE/." "$STAGE/GooBelt/meshes/"
 cp -R "$TEXTURE_SOURCE/." "$STAGE/GooBelt/textures/"
 for path in 'textures\goobelt\latex_2\belt_latex_d.dds' 'textures\goobelt\latex_2\belt_latex_n.dds' 'textures\goobelt\latex_2\belt_latex_em.dds' 'textures\goobelt\latex_2\zad_chitin_e_001.dds'; do
     LC_ALL=C grep -a -q -F "$path" "$STAGE/GooBelt/meshes/goobelt/beltPadded_go_black.nif" || fail "ground mesh is missing $path"
+done
+for path in 'textures\goobelt\latex_2\bra_latex_d.dds' 'textures\goobelt\latex_2\bra_latex_n.dds' 'textures\goobelt\latex_2\bra_latex_em.dds' 'textures\goobelt\latex_2\zad_chitin_e_001.dds'; do
+    LC_ALL=C grep -a -q -F "$path" "$STAGE/GooBelt/meshes/goobelt/braPadded_go_black.nif" || fail "bra ground mesh is missing $path"
 done
 sed "s/@VERSION@/$VERSION/g" "$TEMPLATE_DIR/README.txt" > "$STAGE/GooBelt/README.txt"
 sed "s/@VERSION@/$VERSION/g" "$TEMPLATE_DIR/TESTPLAN.txt" > "$STAGE/GooBelt/TESTPLAN.txt"

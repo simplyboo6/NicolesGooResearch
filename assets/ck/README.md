@@ -1,18 +1,23 @@
 # CK manual source
 
 `GooBelt.esp` is the tracked, CK-editable manual source. It uses the **same ModKey as the
-generated output**, which keeps CK-exported facegen paths under `FaceGeom/GooBelt.esp` /
-`FaceTint/GooBelt.esp` matching the final plugin.
+generated output**, which keeps any future CK-exported asset paths aligned with the final plugin.
+Nicole uses the vanilla `NordFemalePreset09` template, so no facegen NIF/DDS is exported for her.
 
-It contains only:
+It contains:
 
-- the Tamriel worldspace override and the grid 37,10 exterior cell with terrain, navmesh, and
-  placed references, including the `Farmhouse01Snow` shell and exterior door;
+- the Tamriel worldspace override and the grid 37,10 exterior cell with terrain, updated navmesh,
+  and placed references, including the `Farmhouse01Snow` shell, exterior door, and moved scene
+  refs (including the rocks);
 - `GooBeltNicoleHouseInterior` with the Loreius Farm layout, interior door, furniture, lighting,
-  clutter, and navmesh;
+  clutter, and updated navmesh;
+- `GooBelt_NicoleHouseLocation` LCTN (source-owned, manual FormID) — both the exterior and interior
+  cells link it;
+- `GooBelt_NicoleHouseMapMarker`, a placed reference using the vanilla `MapMarker`
+  (`Skyrim.esm:0x00000010`) — bound as the location's `WorldLocationMarkerRef`;
 - new records created in Creation Kit;
-- `GooBelt_Nicole` NPC `0x811` (the source owns appearance/Traits/template; Mutagen applies
-  gameplay fields after the merge);
+- `GooBelt_Nicole` NPC `0x811` — uses the vanilla `NordFemalePreset09` template with **Use Traits**
+  (no facegen export); Mutagen applies gameplay fields after the merge;
 - `GooBelt_Journal` BOOK `0x810` (placeholder only; Mutagen owns the real text, model, inventory
   art, and recipe gate);
 - `GooBelt_NicoleHouseFaction` FACTION `0x854` (placeholder only; Mutagen owns the faction record
@@ -50,9 +55,14 @@ reindex.
 - Ensure the code-owned stubs exist: `--add-source-stubs`. Idempotent; it inserts a missing
   `GooBelt_NicoleHouseFaction`, ensures the stub is `Can Be Owner`, and leaves other manual edits
   untouched.
+- Prune saved test overrides: `--prune-test-overrides` removes saved non-house interior-cell
+  overrides from the manual source.
+- Repair the house marker: `--repair-house-marker` binds the location's marker ref to the source
+  map marker and removes a moved override of the vanilla XMarker `0x000FB1D0`.
 - Recreate the source from a full output: `--bootstrap-source <full-plugin> <source>`. This is
   destructive bootstrap/recovery tooling; it only copies the known scene and stubs, so do not run
   it after making manual interior or decoration edits.
 
 `0.3.31` was built from this source with verifier **PASS 536**. The headless spike artifacts are
-under `build/manual-source-spike/`. CK/xEdit smoke-open of this source is still pending.
+under `build/manual-source-spike/`. The CK smoke-open is complete; the stray test-cell override was
+pruned with `--prune-test-overrides`.
