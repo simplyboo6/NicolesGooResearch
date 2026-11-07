@@ -81,6 +81,10 @@ These are Tim's iteration rules for this repo; follow them by default.
   alternate textures. The belt uses `goobelt\beltPadded_go_black.nif`; its NIF texture paths
   are length-prefixed `SizedString` values, so `tools/patch-belt-ground-model.py` patches only
   equal-length paths.
+- Warded rune textures come from `tools/generate-warded-textures.py` (layout in
+  `tools/warded-rune-layout.json`); runes must go on the outer shell islands, not the inner
+  padding islands (see `PLAN.md`). Warded ground meshes come from
+  `tools/patch-warded-ground-model.py`/`tools/patch-collar-ground-model.py`.
 - `--dump` prints every section (quests/dialogue plus ARMO, ARMA, and TextureSet details);
   `--dump-area <areas>` prints a subset. Use them before creating any ad-hoc Mutagen inspector.
 - Live MO2/game instance: `/mnt/NVME2/skyrim_se_adult_new`. Use its SSEEdit at
@@ -94,9 +98,10 @@ Current state, phase checklists, and verified implementation facts: [`PLAN.md`](
 and build history: [`CHANGELOG.md`](CHANGELOG.md). Open manual/play-test work: [`TODO.md`](TODO.md)
 and [`docs/manual-ck-residue.md`](docs/manual-ck-residue.md).
 
-As of `0.3.50` (2026-11-07), the Goo-Steel belt/bra, the Phase 2 quest, Nicole's NPC code, the
-manual CK farmhouse source, and the bra are implemented. The build is generated and compiling;
-the last recorded gate is verifier **PASS 717** with 15 PEX. In-game acceptance remains for
-Nicole's exported face/voice/routine, the bra visuals and blocking, the house map
-marker/fast travel, and polish. The belt/bra textures are DD's Lustrous Black copied into the
+As of `0.3.52` (2026-11-07), the Goo-Steel belt/bra, the Phase 2 quest, Nicole's NPC code, the
+manual CK farmhouse source, the bra, and the console-spawned Warded Goo-Steel belt/bra/collar
+(with generated rune textures; no Goo Evolution quest yet) are implemented. The build is generated
+and compiling; the last recorded gate is verifier **PASS 900** with 16 PEX. In-game acceptance
+remains for Nicole's exported face/voice/routine, the bra visuals and blocking, the Warded set,
+the house map marker/fast travel, and polish. The belt/bra textures are DD's Lustrous Black copied into the
 mod-owned `goobelt/latex_2` paths.

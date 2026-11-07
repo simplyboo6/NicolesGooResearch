@@ -16,6 +16,20 @@ Tags:
 - **[CK]** Creation Kit or manual-source work.
 - **[test]** requires an in-game check.
 
+## Warded Goo-Steel set (console-spawned; in-game acceptance)
+
+Items exist since 0.3.51 and rune textures since 0.3.52; nothing below is confirmed in game yet.
+
+- [ ] **[test]** `player.additem` each Warded item (`help "Warded Goo-Steel" 4` for the form IDs)
+      and equip it.
+- [ ] **[test]** Each item locks, is inescapable, and is removable with the Soul Key.
+- [ ] **[test]** Blocking per item: belt blocks plugs and genital piercings; bra blocks other
+      bras and nipple piercings; collar blocks only other collars and collar harnesses.
+- [ ] **[test]** Equipping the Warded belt does not advance Goo Protection.
+- [ ] **[test]** Runes are correct and legible, worn and in the inventory preview, on all three
+      items (normal-map green-channel direction is unverified: a wrong sign looks raised).
+- [ ] **[test]** Save/reload with each Warded item equipped.
+
 ## Goo-Steel rename
 
 - [x] **[code]** Rename user-facing belt strings to Goo-Steel: item name, descriptions,

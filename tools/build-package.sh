@@ -93,6 +93,15 @@ if [[ "${NO_PACKAGE:-0}" != "1" ]]; then
     done
     [[ -f "$MESH_SOURCE/goobelt/beltPadded_go_black.nif" ]] || fail "missing mesh: $MESH_SOURCE/goobelt/beltPadded_go_black.nif"
     [[ -f "$MESH_SOURCE/goobelt/braPadded_go_black.nif" ]] || fail "missing mesh: $MESH_SOURCE/goobelt/braPadded_go_black.nif"
+    for file in \
+        belt_wards_d.dds belt_wards_n.dds belt_wards_em.dds \
+        bra_wards_d.dds bra_wards_n.dds bra_wards_em.dds \
+        collar_ward_d.dds collar_ward_n.dds collar_ward_em.dds; do
+        [[ -f "$TEXTURE_SOURCE/goobelt/warded1/$file" ]] || fail "missing texture: $TEXTURE_SOURCE/goobelt/warded1/$file"
+    done
+    for file in beltPadded_go_warded.nif braPadded_go_warded.nif collarPadded_go_warded.nif; do
+        [[ -f "$MESH_SOURCE/goobelt/$file" ]] || fail "missing mesh: $MESH_SOURCE/goobelt/$file"
+    done
 fi
 
 # Nicole has no template, so the game needs her CK-exported face files; without them she renders
@@ -166,6 +175,15 @@ done
 for path in 'textures\goobelt\latex_2\bra_latex_d.dds' 'textures\goobelt\latex_2\bra_latex_n.dds' 'textures\goobelt\latex_2\bra_latex_em.dds' 'textures\goobelt\latex_2\zad_chitin_e_001.dds'; do
     LC_ALL=C grep -a -q -F "$path" "$STAGE/GooBelt/meshes/goobelt/braPadded_go_black.nif" || fail "bra ground mesh is missing $path"
 done
+for path in 'textures\goobelt\warded1\belt_wards_d.dds' 'textures\goobelt\warded1\belt_wards_n.dds' 'textures\goobelt\warded1\belt_wards_em.dds' 'textures\goobelt\latex_2\zad_chitin_e_001.dds'; do
+    LC_ALL=C grep -a -q -F "$path" "$STAGE/GooBelt/meshes/goobelt/beltPadded_go_warded.nif" || fail "warded belt ground mesh is missing $path"
+done
+for path in 'textures\goobelt\warded1\bra_wards_d.dds' 'textures\goobelt\warded1\bra_wards_n.dds' 'textures\goobelt\warded1\bra_wards_em.dds' 'textures\goobelt\latex_2\zad_chitin_e_001.dds'; do
+    LC_ALL=C grep -a -q -F "$path" "$STAGE/GooBelt/meshes/goobelt/braPadded_go_warded.nif" || fail "warded bra ground mesh is missing $path"
+done
+for path in 'textures\goobelt\warded1\collar_ward_d.dds' 'textures\goobelt\warded1\collar_ward_n.dds' 'textures\goobelt\warded1\collar_ward_em.dds' 'textures\goobelt\latex_2\zad_chitin_e_001.dds'; do
+    LC_ALL=C grep -a -q -F "$path" "$STAGE/GooBelt/meshes/goobelt/collarPadded_go_warded.nif" || fail "collar ground mesh is missing $path"
+done
 sed "s/@VERSION@/$VERSION/g" "$TEMPLATE_DIR/README.txt" > "$STAGE/GooBelt/README.txt"
 sed "s/@VERSION@/$VERSION/g" "$TEMPLATE_DIR/TESTPLAN.txt" > "$STAGE/GooBelt/TESTPLAN.txt"
 
@@ -186,6 +204,18 @@ EXPECTED_ENTRIES=(
     "textures/goobelt/latex_2/belt_latex_n.dds"
     "textures/goobelt/latex_2/belt_latex_em.dds"
     "textures/goobelt/latex_2/zad_chitin_e_001.dds"
+    "meshes/goobelt/beltPadded_go_warded.nif"
+    "meshes/goobelt/braPadded_go_warded.nif"
+    "meshes/goobelt/collarPadded_go_warded.nif"
+    "textures/goobelt/warded1/belt_wards_d.dds"
+    "textures/goobelt/warded1/belt_wards_n.dds"
+    "textures/goobelt/warded1/belt_wards_em.dds"
+    "textures/goobelt/warded1/bra_wards_d.dds"
+    "textures/goobelt/warded1/bra_wards_n.dds"
+    "textures/goobelt/warded1/bra_wards_em.dds"
+    "textures/goobelt/warded1/collar_ward_d.dds"
+    "textures/goobelt/warded1/collar_ward_n.dds"
+    "textures/goobelt/warded1/collar_ward_em.dds"
     "$FACE_GEOM"
     "$FACE_TINT"
     "seq/GooBelt.seq"

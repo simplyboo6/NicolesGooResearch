@@ -3,12 +3,14 @@
 Goal: an independent Skyrim SE/AE mod built on Devious Devices NG + Unforgiving Devices,
 delivering the four phases in `docs/SPEC.md`.
 
-Current status: see [`CHANGELOG.md`](CHANGELOG.md) for version history. As of `0.3.50`
+Current status: see [`CHANGELOG.md`](CHANGELOG.md) for version history. As of `0.3.52`
 (2026-11-07), Phase 2 is implemented through the farmhouse conversion; the Goo-Steel bra adds
 the post-quest device, and Nicole's exported face, daily routine, and voice are in place. The
-last recorded gate is verifier **PASS 717** with 15 PEX. Open work is in-game acceptance for
-Nicole's exported face/voice/routine, the bra visuals and blocking, the house map
-marker/fast travel, and polish; see `TODO.md` and `docs/manual-ck-residue.md`.
+console-spawned Warded Goo-Steel belt/bra/collar exist with generated rune textures (Phase 3
+items only; the Goo Evolution quest is not implemented). The last recorded gate is verifier
+**PASS 900** with 16 PEX. Open work is in-game acceptance for
+Nicole's exported face/voice/routine, the bra visuals and blocking, the Warded set in game,
+the house map marker/fast travel, and polish; see `TODO.md` and `docs/manual-ck-residue.md`.
 
 ## Build and dependencies
 
@@ -57,8 +59,10 @@ marker/fast travel, and polish; see `TODO.md` and `docs/manual-ck-residue.md`.
 - [ ] **Phase 2b — Goo-Steel Chastity Bra:** post-quest optional bra unlocked by Nicole at
   stage 70+, with a mod-owned Lustrous Black texture base, a forge recipe, and Soul Key removal.
   Open: in-game acceptance. See `TODO.md`.
-- [ ] **Phase 3 — belt evolution:** warding counter, Lesser/Greater Soul Keys, Nicole's
-  self-experiment, and Devious Curses integration.
+- [ ] **Phase 3 — Warded set and Goo Evolution quest (`docs/SPEC.md` 5.1):** the console-spawned
+  Warded Goo-Steel belt/bra/collar with rune textures exist (0.3.51-0.3.52; in-game acceptance
+  open, see `TODO.md`); the Goo Evolution quest, Nicole's collar/recipe unlocks and Devious
+  Curses integration do not exist yet.
 - [ ] **Phase 4 — packaging and walkthrough:** FOMOD, release workflow, and walkthrough.
 
 ## Locked decisions
@@ -130,12 +134,24 @@ marker/fast travel, and polish; see `TODO.md` and `docs/manual-ck-residue.md`.
   tuning.
 - In-game bra checks: second-bra and nipple-piercing blocking, belt-only plug/genital-piercing
   blocking, Soul Key removal, inescapability, and save/reload.
+- Warded rune normal maps: the green-channel direction is reasoned, unverified until seen in
+  game (a wrong sign looks raised rather than cut).
 - Phase 3: Devious Curses warding-charm consumption detection has no confirmed outgoing event;
   candidates are item-count monitoring, forcing the MCM chance to 100%, or accepting the
   chance-based behaviour.
 - Phase 3: the current `unlockRestrain` gate must be extended to authorize evolution unlocks.
 
 ## Verified facts the build relies on
+
+- **Warded set textures:** the DD padded UVs have outer-shell islands and inner-padding islands.
+  The large textured atlas panels have normals facing the body (inner padding); the sparse black
+  islands are the visible outer shell. Found with `tools/export-uv-template.py`; runes go on the
+  outer shell islands only.
+- **Lustrous outer shell:** the diffuse is pure black with flat normals, so runes are drawn fresh
+  rather than blended over detail. `tools/generate-warded-textures.py` rasterises them in Python
+  because ImageMagick's policy here blocks `@file` draw input.
+- **Collar:** the worn collar slot is 45 (`0x8000`, DD's rendered Lustrous padded collar has
+  flags 32768) and the device keyword is `zad_DeviousCollar` (`0x3DF7` in the Assets ESM).
 
 - **Model paths:** ArmorAddon/ARMO `Model.File` values are raw paths relative to `Data\Meshes`;
   TextureSet paths are relative to `Data\Textures` and must not include a `textures\` prefix.

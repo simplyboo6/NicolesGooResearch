@@ -57,6 +57,7 @@ internal static class GameForms
 
     public static readonly FormKey ZadDeviousBelt = Key(DeviousAssets, 0x00003330);
     public static readonly FormKey ZadDeviousBra = Key(DeviousAssets, 0x00003DFA);
+    public static readonly FormKey ZadDeviousCollar = Key(DeviousAssets, 0x00003DF7);
     public static readonly FormKey ZadLockable = Key(DeviousAssets, 0x00003894);
     public static readonly FormKey ZadPlugAnal = Key(DeviousAssets, 0x0001DD7D);
     public static readonly FormKey ZadPlugVaginal = Key(DeviousAssets, 0x0001DD7C);
@@ -65,6 +66,8 @@ internal static class GameForms
     // Source ArmorAddon for the custom texture; only read at build time, not linked by the ESP.
     public static readonly FormKey BeltLatexBlackArmature = Key(DeviousExpansion, 0x00058633);
     public static readonly FormKey BraLatexBlackArmature = Key(DeviousExpansion, 0x0012D3);
+    // zadx_cuffs_Padded_Collar_ls_BlackAA: one "cuffsPaddedCollar" alternate texture at index 0.
+    public static readonly FormKey CollarLatexBlackArmature = Key(DeviousExpansion, 0x001850);
 
     public static readonly FormKey ZadInventoryDevice = Key(DeviousIntegration, 0x0002B5F0);
     public static readonly FormKey ZadBlockGeneric = Key(DeviousIntegration, 0x000429FB);
@@ -116,12 +119,16 @@ internal static class GameForms
     // Model.File is a raw MODL path relative to Data\Meshes; do not add "Meshes\".
     public const string BeltModel = @"goobelt\beltPadded_go_black.nif";
     public const string BraModel = @"goobelt\braPadded_go_black.nif";
+    public const string WardedBeltModel = @"goobelt\beltPadded_go_warded.nif";
+    public const string WardedBraModel = @"goobelt\braPadded_go_warded.nif";
+    public const string CollarModel = @"goobelt\collarPadded_go_warded.nif";
     public const string SoulKeyModel = @"Clutter\Key01.nif";
     public const string JournalModel = @"Clutter\Books\JournalLowPoly01.nif";
     // ArmorAddon model paths are relative to Data\Meshes; the source ARMA raw path is
     // Devious\Devices\beltPadded_1.nif (no Meshes\ prefix).
     public const string LatexBeltModel = @"Devious\Devices\beltPadded_1.nif";
     public const string LatexBraModel = @"Devious\Devices\braPadded_1.nif";
+    public const string LatexCollarModel = @"Devious\Devices\cuffsPaddedCollar_1.nif";
     // TextureSet paths are relative to Data\Textures: do NOT include a "textures\"
     // prefix, use backslashes, and match the on-disk case (Linux/Proton is case-sensitive).
     public const string LatexDiffusePath = @"goobelt\latex_2\belt_latex_d.dds";
@@ -131,6 +138,19 @@ internal static class GameForms
     public const string BraLatexDiffusePath = @"goobelt\latex_2\bra_latex_d.dds";
     public const string BraLatexNormalPath = @"goobelt\latex_2\bra_latex_n.dds";
     public const string BraLatexEnvironmentMaskPath = @"goobelt\latex_2\bra_latex_em.dds";
+    // Warded texture sets: one constant per slot so each can be repointed in one place.
+    public const string WardedBeltDiffusePath = @"goobelt\warded1\belt_wards_d.dds";
+    public const string WardedBeltNormalPath = @"goobelt\warded1\belt_wards_n.dds";
+    public const string WardedBeltEnvironmentMaskPath = @"goobelt\warded1\belt_wards_em.dds";
+    public const string WardedBeltEnvironmentPath = LatexEnvironmentPath;
+    public const string WardedBraDiffusePath = @"goobelt\warded1\bra_wards_d.dds";
+    public const string WardedBraNormalPath = @"goobelt\warded1\bra_wards_n.dds";
+    public const string WardedBraEnvironmentMaskPath = @"goobelt\warded1\bra_wards_em.dds";
+    public const string WardedBraEnvironmentPath = LatexEnvironmentPath;
+    public const string WardedCollarDiffusePath = @"goobelt\warded1\collar_ward_d.dds";
+    public const string WardedCollarNormalPath = @"goobelt\warded1\collar_ward_n.dds";
+    public const string WardedCollarEnvironmentMaskPath = @"goobelt\warded1\collar_ward_em.dds";
+    public const string WardedCollarEnvironmentPath = LatexEnvironmentPath;
 
     public static FormKey Key(ModKey mod, uint id) => new(mod, id);
 }

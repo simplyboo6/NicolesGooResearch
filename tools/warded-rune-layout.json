@@ -1,0 +1,65 @@
+{
+  "_comment": "Atlas pixel coordinates on a 2048 grid, from tools/export-uv-template.py. Only the outer shell islands carry runes; the large textured panels are the inner padding facing the body. 'up' is the on-body up direction of each rune in atlas space.",
+  "items": [
+    {
+      "name": "belt",
+      "output": "belt_wards",
+      "sources": {
+        "diffuse": "assets/textures/goobelt/latex_2/belt_latex_d.dds",
+        "normal": "assets/textures/goobelt/latex_2/belt_latex_n.dds",
+        "envMask": "assets/textures/goobelt/latex_2/belt_latex_em.dds"
+      },
+      "runs": [
+        { "start": [83, 140], "step": [0, 130], "count": 14, "height": 62, "up": [1, 0], "firstRune": 0 },
+        { "start": [555, 570], "step": [0, 100], "count": 3, "height": 72, "up": [0, -1], "firstRune": 0 },
+        { "start": [493, 930], "step": [0, 100], "count": 3, "height": 66, "up": [0, -1], "firstRune": 3 },
+        { "start": [617, 930], "step": [0, 100], "count": 3, "height": 66, "up": [0, -1], "firstRune": 5 }
+      ],
+      "rails": [
+        [[76, 90], [76, 1990]],
+        [[153, 90], [153, 1990]]
+      ],
+      "rings": []
+    },
+    {
+      "name": "bra",
+      "output": "bra_wards",
+      "sources": {
+        "diffuse": "assets/textures/goobelt/latex_2/bra_latex_d.dds",
+        "normal": "assets/textures/goobelt/latex_2/bra_latex_n.dds",
+        "envMask": "assets/textures/goobelt/latex_2/bra_latex_em.dds"
+      },
+      "runs": [
+        { "start": [110, 846], "step": [140, 0], "count": 8, "height": 80, "up": [0, -1], "firstRune": 0 },
+        { "start": [100, 620], "step": [140, 0], "count": 7, "height": 80, "up": [0, -1], "firstRune": 2 }
+      ],
+      "rails": [
+        [[45, 745], [1180, 745]],
+        [[45, 868], [1180, 868]],
+        [[40, 519], [1065, 519]],
+        [[40, 642], [1065, 642]]
+      ],
+      "rings": [
+        { "centre": [406, 1308], "baseRadius": 202, "height": 80, "count": 10, "firstRune": 0, "rails": [185, 300] },
+        { "centre": [1320, 1308], "baseRadius": 202, "height": 80, "count": 10, "firstRune": 0, "rails": [185, 300] }
+      ]
+    },
+    {
+      "name": "collar",
+      "output": "collar_ward",
+      "sources": {
+        "diffuse": "assets/texture-sources/warded/cuffsPadded_ls_black_d.dds",
+        "normal": "assets/texture-sources/warded/cuffsPadded_ls_n.dds",
+        "envMask": "assets/texture-sources/warded/cuffsPadded_ls_em.dds"
+      },
+      "runs": [
+        { "start": [90, 882], "step": [110, 0], "count": 10, "height": 72, "up": [0, -1], "firstRune": 0 }
+      ],
+      "rails": [
+        [[30, 802], [1145, 802]],
+        [[30, 890], [1145, 890]]
+      ],
+      "rings": []
+    }
+  ]
+}

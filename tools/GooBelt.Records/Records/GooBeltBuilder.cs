@@ -41,11 +41,13 @@ internal sealed class SourceMods
             "Run tools/bootstrap-deps.sh to fetch the pinned DeviousDevicesNG checkout.");
         DeviousExpansionArmature = expansion.ArmorAddons.Single(addon => addon.FormKey == GameForms.BeltLatexBlackArmature);
         DeviousExpansionBraArmature = expansion.ArmorAddons.Single(addon => addon.FormKey == GameForms.BraLatexBlackArmature);
+        DeviousExpansionCollarArmature = expansion.ArmorAddons.Single(addon => addon.FormKey == GameForms.CollarLatexBlackArmature);
     }
 
     public SkyrimMod Skyrim { get; }
     public ArmorAddon DeviousExpansionArmature { get; }
     public ArmorAddon DeviousExpansionBraArmature { get; }
+    public ArmorAddon DeviousExpansionCollarArmature { get; }
 
     private static SkyrimMod Load(string path, string errorFormat)
     {
@@ -84,6 +86,7 @@ internal static class GooBeltBuilder
         Items.BuildBraRecipe(context.Mod, bra.Inventory);
         Items.BuildLatexAssets(context.Mod, context.Sources.DeviousExpansionArmature, belts);
         Items.BuildBraLatexAssets(context.Mod, context.Sources.DeviousExpansionBraArmature, bra);
+        Items.BuildWardedSet(context.Mod, keywords, soulKey, context.Sources);
         Items.BuildJournal(context.Mod);
         Factions.BuildNicoleHouseFaction(context.Mod);
         var main = Quests.BuildMainQuest(context.Mod, belts, soulKey);

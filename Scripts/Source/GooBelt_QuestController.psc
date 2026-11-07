@@ -8,8 +8,6 @@ MiscObject Property BlackSoulGem Auto
 MiscObject Property Gold Auto
 Armor Property GooBeltInventory Auto
 Armor Property GooBeltRendered Auto
-Armor Property GooBeltLesserWarding Auto
-Armor Property GooBeltGreaterWarding Auto
 Faction Property NicoleHouseFaction Auto
 ObjectReference Property NicoleRef Auto
 
@@ -63,9 +61,7 @@ Function UnlockBraRecipe()
 EndFunction
 
 Bool Function IsWearingGooBelt(Actor akActor)
-    return akActor && ((GooBeltInventory && akActor.IsEquipped(GooBeltInventory)) \
-        || (GooBeltLesserWarding && akActor.IsEquipped(GooBeltLesserWarding)) \
-        || (GooBeltGreaterWarding && akActor.IsEquipped(GooBeltGreaterWarding)))
+    return akActor && GooBeltInventory && akActor.IsEquipped(GooBeltInventory)
 EndFunction
 
 Function NotifyBeltEquipped(Actor akActor)

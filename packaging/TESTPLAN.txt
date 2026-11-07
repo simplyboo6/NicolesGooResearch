@@ -25,6 +25,8 @@ Setup
      help "Steel Chastity Belt"
      help "Goo-Steel Chastity Bra"
      help "Steel Chastity Bra"
+     help "Warded Goo-Steel" 4     (lists the Warded belt, bra and collar; use the IDs it prints,
+                                    the load-order prefix varies)
      help "Concentrated Black Goo"
      help "Abadon Appetizer"
      help "Purified goo"
@@ -238,3 +240,34 @@ B5 — Persistence
   Do: save/reload with the bra equipped, and after unlocking the recipe.
   Expect: the bra stays equipped and locked, the recipe remains available, and
       Papyrus.0.log shows no GooBelt errors.
+
+Warded Goo-Steel set (console-spawned)
+--------------------------------------
+
+W1 — Spawn and equip
+  Do: `help "Warded Goo-Steel" 4`, then `player.additem <id> 1` for the Warded belt, bra and
+      collar and equip each.
+  Expect: each locks on and renders; the belt and bra use the pelvis and chest slots, the
+      collar the neck; no missing-script lines in Papyrus.0.log.
+
+W2 — Runes
+  Do: inspect each item worn, in the inventory preview, and on the ground.
+  Expect: fire-orange runes are correct and legible on the outer shell of all three items in all
+      three views. A rune that looks raised instead of engraved means the normal map green
+      channel is flipped (report it).
+
+W3 — Blocking scope
+  Do: with each item worn, try to equip the devices it should and should not block.
+  Expect: the belt blocks plugs and genital piercings; the bra blocks other bras and nipple
+      piercings; the collar blocks only other collars and collar harnesses, not belts, bras,
+      plugs or piercings.
+
+W4 — Inescapability and Soul Key
+  Do: try struggle, cut and lockpick on each, then unlock each with the Soul Key.
+  Expect: no struggle/cut/lockpick removal; the Soul Key removes each item.
+
+W5 — Quest independence and persistence
+  Do: equip the Warded belt on a save where Goo Protection is at stage 30 or earlier, then
+      save/reload with each Warded item equipped.
+  Expect: the Warded belt does not advance Goo Protection; items stay equipped and locked after
+      reload; no GooBelt errors in Papyrus.0.log.

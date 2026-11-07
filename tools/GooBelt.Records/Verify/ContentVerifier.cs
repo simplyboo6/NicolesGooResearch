@@ -10,8 +10,6 @@ internal static class ContentVerifier
     private static readonly (string Suffix, string Name)[] ExpectedVariants =
     [
         ("GooResistant", "Goo-Steel Chastity Belt"),
-        ("LesserWarding", "Belt of Lesser Warding"),
-        ("GreaterWarding", "Belt of Warding (Greater)"),
     ];
 
     public static void Verify(VerificationContext context, string path)
@@ -49,7 +47,10 @@ internal static class ContentVerifier
         VerifyBraLatexArmature(context, braArmature, braTextureSet);
         context.Check("serialized bra ARMA model path includes Meshes/",
             File.ReadAllBytes(path).AsSpan().IndexOf(Encoding.UTF8.GetBytes(GameForms.LatexBraModel)) >= 0);
-        VerifyBraVariant(context, braArmature?.FormKey, removalToken.FormKey, deviceKeyword.FormKey, soulKey.FormKey);
+        VerifyDevice(context, GooSteelBra, braArmature?.FormKey, removalToken.FormKey, deviceKeyword.FormKey, soulKey.FormKey);
+        VerifyWarded(context, removalToken.FormKey, deviceKeyword.FormKey, soulKey.FormKey);
+        context.Check("serialized collar ARMA model path includes Meshes/",
+            File.ReadAllBytes(path).AsSpan().IndexOf(Encoding.UTF8.GetBytes(GameForms.LatexCollarModel)) >= 0);
 
         VerifyInitQuest(context, removalToken.FormKey);
 
@@ -166,10 +167,11 @@ internal static class ContentVerifier
         context.Check("main quest GooBeltRendered link", mainScript is not null && context.ObjectProperty(mainScript, "GooBeltRendered") == gooResistantRendered?.FormKey);
         context.Check("main quest recipe global link", mainScript is not null && context.ObjectProperty(mainScript, "BeltRecipeUnlocked") == recipeUnlocked?.FormKey);
         context.Check("main quest bra recipe global link", mainScript is not null && context.ObjectProperty(mainScript, "BraRecipeUnlocked") == braRecipeUnlocked?.FormKey);
-        var lesserWarding = mod.Armors.SingleOrDefault(armor => armor.EditorID == "GooBelt_LesserWarding_Inventory");
-        var greaterWarding = mod.Armors.SingleOrDefault(armor => armor.EditorID == "GooBelt_GreaterWarding_Inventory");
-        context.Check("main quest LesserWarding link", mainScript is not null && context.ObjectProperty(mainScript, "GooBeltLesserWarding") == lesserWarding?.FormKey);
-        context.Check("main quest GreaterWarding link", mainScript is not null && context.ObjectProperty(mainScript, "GooBeltGreaterWarding") == greaterWarding?.FormKey);
+        context.Check("old warding belts are gone",
+            !mod.Armors.Any(armor => armor.EditorID is "GooBelt_LesserWarding_Inventory" or "GooBelt_LesserWarding_Rendered"
+                or "GooBelt_GreaterWarding_Inventory" or "GooBelt_GreaterWarding_Rendered"));
+        context.Check("main quest has no warding belt links",
+            mainScript is not null && mainScript.Properties.All(property => !property.Name.Contains("Warding", StringComparison.Ordinal)));
         context.Check("main quest marker alias is optional", main?.Aliases.SingleOrDefault(alias => alias.ID == 4)?.Flags?.HasFlag(QuestAlias.Flag.Optional) == true);
         context.Check("Nicole alias uses placed NPC", main?.Aliases.SingleOrDefault(alias => alias.ID == 2)?.ForcedReference.FormKeyNullable is not null);
         context.Check("Journal alias uses placed book", main?.Aliases.SingleOrDefault(alias => alias.ID == 3)?.ForcedReference.FormKeyNullable is not null);
@@ -578,85 +580,350 @@ internal static class ContentVerifier
         }
     }
 
-    private static void VerifyBraVariant(
+    private static readonly DeviceExpectation GooSteelBra = new(
+        "bra",
+        "GooBelt_GooSteelBra",
+        "Goo-Steel Chastity Bra",
+        "A goo-steel chastity bra, softening the metal and making it skin tight, stopping any goo from entering under it and blocking nipple piercings.",
+        GameForms.BraModel,
+        GameForms.ZadDeviousBra,
+        (BipedObjectFlag)0x04000000,
+        "GooBelt_BraRenderScript",
+        BraRenderedKeywords());
+
+    private static readonly DeviceExpectation WardedBra = new(
+        "warded bra",
+        "GooBelt_WardedBra",
+        "Warded Goo-Steel Chastity Bra",
+        "A goo-steel chastity bra engraved with fire-orange runes, its metal soft and skin tight, stopping any goo from entering under it and blocking nipple piercings.",
+        GameForms.WardedBraModel,
+        GameForms.ZadDeviousBra,
+        (BipedObjectFlag)0x04000000,
+        "GooBelt_BraRenderScript",
+        BraRenderedKeywords());
+
+    private static readonly DeviceExpectation WardedCollar = new(
+        "warded collar",
+        "GooBelt_WardedCollar",
+        "Warded Goo-Steel Chastity Collar",
+        "A goo-steel collar engraved with fire-orange runes, its metal soft and skin tight.",
+        GameForms.CollarModel,
+        GameForms.ZadDeviousCollar,
+        (BipedObjectFlag)0x8000,
+        "GooBelt_CollarRenderScript",
+        CollarRenderedKeywords());
+
+    private sealed record WardedArt(
+        string Label,
+        string TextureSetEditorId,
+        uint TextureSetId,
+        string ArmatureEditorId,
+        uint ArmatureId,
+        string[] TexturePaths,
+        string ArmatureModel,
+        string[] AlternateTextures);
+
+    private static void VerifyWarded(VerificationContext context, FormKey removalToken, FormKey deviceKeyword, FormKey soulKey)
+    {
+        var mod = context.Mod;
+
+        // Texture paths in the order diffuse, normal, environment mask, environment.
+        var beltArt = new WardedArt(
+            "warded belt", "GooBelt_WardedBeltTS", 0x000865, "GooBelt_WardedBeltAA", 0x000866,
+            [@"goobelt\warded1\belt_wards_d.dds", @"goobelt\warded1\belt_wards_n.dds", @"goobelt\warded1\belt_wards_em.dds", @"goobelt\latex_2\zad_chitin_e_001.dds"],
+            GameForms.LatexBeltModel, ["beltPadded:1@1", "beltPadded:2@0"]);
+        var braArt = new WardedArt(
+            "warded bra", "GooBelt_WardedBraTS", 0x000867, "GooBelt_WardedBraAA", 0x000868,
+            [@"goobelt\warded1\bra_wards_d.dds", @"goobelt\warded1\bra_wards_n.dds", @"goobelt\warded1\bra_wards_em.dds", @"goobelt\latex_2\zad_chitin_e_001.dds"],
+            GameForms.LatexBraModel, ["braPadded@0"]);
+        var collarArt = new WardedArt(
+            "warded collar", "GooBelt_WardedCollarTS", 0x000869, "GooBelt_WardedCollarAA", 0x00086A,
+            [@"goobelt\warded1\collar_ward_d.dds", @"goobelt\warded1\collar_ward_n.dds", @"goobelt\warded1\collar_ward_em.dds", @"goobelt\latex_2\zad_chitin_e_001.dds"],
+            GameForms.LatexCollarModel, ["cuffsPaddedCollar@0"]);
+
+        var beltArmature = VerifyWardedArt(context, beltArt);
+        var braArmature = VerifyWardedArt(context, braArt);
+        var collarArmature = VerifyWardedArt(context, collarArt);
+
+        var gooSteelBeltArmature = mod.ArmorAddons.SingleOrDefault(addon => addon.EditorID == "GooBelt_LatexBlackAA");
+        // The belt reuses the Goo-Steel belt checks; it differs only in its name and the missing GooProtectionQuest.
+        VerifyVariant(context, "WardedBelt", "Warded Goo-Steel Chastity Belt", beltArmature?.FormKey, removalToken, deviceKeyword, soulKey, hasGooProtectionQuest: false, model: GameForms.WardedBeltModel);
+        context.Check("warded belt inventory description",
+            mod.Armors.SingleOrDefault(armor => armor.EditorID == "GooBelt_WardedBelt_Inventory")?.Description?.String
+            == "A goo-steel chastity belt engraved with fire-orange runes, its metal soft and skin tight, stopping any goo from entering under the belt and blocking plugs and piercings.");
+        VerifyDevice(context, WardedBra, braArmature?.FormKey, removalToken, deviceKeyword, soulKey);
+        VerifyDevice(context, WardedCollar, collarArmature?.FormKey, removalToken, deviceKeyword, soulKey);
+        context.Check("warded belt has its own armature, distinct from Goo-Steel", beltArmature is not null && beltArmature.FormKey != gooSteelBeltArmature?.FormKey);
+
+        // Only the belt keeps GooProtectionQuest on the Goo-Steel inventory; every Warded inventory omits it.
+        foreach (var editorId in new[] { "GooBelt_WardedBelt_Inventory", "GooBelt_WardedBra_Inventory", "GooBelt_WardedCollar_Inventory" })
+        {
+            var script = mod.Armors.SingleOrDefault(armor => armor.EditorID == editorId)?.VirtualMachineAdapter?.Scripts
+                .SingleOrDefault(candidate => candidate.Name == "GooBelt_EquipScript");
+            context.Check($"{editorId} has no GooProtectionQuest property",
+                script is not null && script.Properties.All(property => property.Name != "GooProtectionQuest"));
+        }
+
+        var gooSteelBelt = mod.Armors.SingleOrDefault(armor => armor.EditorID == "GooBelt_GooResistant_Inventory");
+        var gooSteelScript = gooSteelBelt?.VirtualMachineAdapter?.Scripts.SingleOrDefault(candidate => candidate.Name == "GooBelt_EquipScript");
+        context.Check("Goo-Steel belt still has GooProtectionQuest",
+            gooSteelScript is not null && context.ObjectProperty(gooSteelScript, "GooProtectionQuest") == FormIds.GooProtectionQuest);
+
+        // The collar blocks nothing, so none of the belt, bra, plug or piercing keywords may leak onto it.
+        var collarRendered = mod.Armors.SingleOrDefault(armor => armor.EditorID == "GooBelt_WardedCollar_Rendered");
+        if (collarRendered is not null)
+        {
+            foreach (var (name, keyword) in new[]
+            {
+                ("ZadDeviousBelt", GameForms.ZadDeviousBelt),
+                ("ZadDeviousBra", GameForms.ZadDeviousBra),
+                ("ZadPlugAnal", GameForms.ZadPlugAnal),
+                ("ZadPlugVaginal", GameForms.ZadPlugVaginal),
+                ("ZadPiercingsVaginal", GameForms.ZadPiercingsVaginal),
+                ("ZadPiercingsNipple", GameForms.ZadPiercingsNipple),
+            })
+            {
+                context.Check($"warded collar rendered does not carry {name}", !context.HasKeyword(collarRendered, keyword));
+            }
+        }
+
+        var wardedKeys = mod.Armors
+            .Where(armor => armor.EditorID?.StartsWith("GooBelt_Warded", StringComparison.Ordinal) == true)
+            .Select(armor => armor.FormKey)
+            .ToHashSet();
+        context.Check("six Warded armors exist", wardedKeys.Count == 6);
+        context.Check("no recipe creates a Warded item",
+            mod.ConstructibleObjects.All(recipe => !wardedKeys.Contains(recipe.CreatedObject.FormKey)));
+        context.Check("no recipe uses a Warded item as an ingredient",
+            mod.ConstructibleObjects.All(recipe => recipe.Items?.All(entry => !wardedKeys.Contains(entry.Item.Item.FormKey)) != false));
+
+        var gooSteelDiffuses = new[] { GameForms.LatexDiffusePath, GameForms.BraLatexDiffusePath };
+        var wardedDiffuses = new[] { beltArt, braArt, collarArt }.Select(art => art.TexturePaths[0]).ToList();
+        context.Check("Warded diffuse paths are unique and not shared with Goo-Steel",
+            wardedDiffuses.Distinct(StringComparer.OrdinalIgnoreCase).Count() == wardedDiffuses.Count
+            && !wardedDiffuses.Intersect(gooSteelDiffuses, StringComparer.OrdinalIgnoreCase).Any());
+
+        VerifyGroundModel(context, "warded belt", "beltPadded_go_warded.nif", "belt_wards", "belt_latex", "beltPadded");
+        VerifyGroundModel(context, "warded bra", "braPadded_go_warded.nif", "bra_wards", "bra_latex", "braPadded");
+        VerifyCollarGroundModel(context);
+    }
+
+    private static void VerifyGroundModel(VerificationContext context, string label, string file, string wardedStem, string gooSteelStem, string ddStem)
+    {
+        var groundModel = Path.Combine(RepoRoot(), "assets", "meshes", "goobelt", file);
+        context.Check($"{label} ground model exists", File.Exists(groundModel));
+        if (!File.Exists(groundModel))
+        {
+            return;
+        }
+
+        var data = File.ReadAllBytes(groundModel);
+        foreach (var assetPath in new[]
+        {
+            $@"textures\goobelt\warded1\{wardedStem}_d.dds",
+            $@"textures\goobelt\warded1\{wardedStem}_n.dds",
+            $@"textures\goobelt\warded1\{wardedStem}_em.dds",
+            @"textures\goobelt\latex_2\zad_chitin_e_001.dds",
+        })
+        {
+            context.Check($"{label} ground model uses {assetPath}", data.AsSpan().IndexOf(Encoding.ASCII.GetBytes(assetPath)) >= 0);
+        }
+
+        foreach (var assetPath in new[]
+        {
+            $@"textures\goobelt\latex_2\{gooSteelStem}_d.dds",
+            $@"textures\goobelt\latex_2\{gooSteelStem}_n.dds",
+            $@"textures\goobelt\latex_2\{gooSteelStem}_em.dds",
+            $@"textures\devious\devices\{ddStem}_d.dds",
+            @"textures\devious\cubemaps\zad_shinydull_e.dds",
+        })
+        {
+            context.Check($"{label} ground model does not use {assetPath}", data.AsSpan().IndexOf(Encoding.ASCII.GetBytes(assetPath)) < 0);
+        }
+    }
+
+    // Verifies one Warded texture set and its ARMA; returns the ARMA so the caller can check the ARMO link.
+    private static ArmorAddon? VerifyWardedArt(VerificationContext context, WardedArt art)
+    {
+        var mod = context.Mod;
+        var textureSet = mod.TextureSets.SingleOrDefault(candidate => candidate.EditorID == art.TextureSetEditorId);
+        var armature = mod.ArmorAddons.SingleOrDefault(candidate => candidate.EditorID == art.ArmatureEditorId);
+        context.Check($"{art.Label} texture set exists", textureSet is not null);
+        context.Check($"{art.Label} armature exists", armature is not null);
+        if (textureSet is not null)
+        {
+            context.Check($"{art.Label} texture set uses fixed FormID", textureSet.FormKey == new FormKey(GameForms.GooBelt, art.TextureSetId));
+            context.Check($"{art.Label} texture-set flags", textureSet.Flags == (TextureSet.Flag)0);
+            var actualPaths = new[]
+            {
+                textureSet.Diffuse?.GivenPath,
+                textureSet.NormalOrGloss?.GivenPath,
+                textureSet.EnvironmentMaskOrSubsurfaceTint?.GivenPath,
+                textureSet.Environment?.GivenPath,
+            };
+            foreach (var (label, expectedPath, actualPath) in new[] { "diffuse", "normal", "environment mask", "environment" }
+                .Select((label, index) => (label, art.TexturePaths[index], actualPaths[index])))
+            {
+                context.Check($"{art.Label} {label} path", string.Equals(actualPath, expectedPath, StringComparison.Ordinal));
+                context.Check($"{art.Label} {label} is relative to Textures (no textures\\ prefix, no forward slashes)",
+                    actualPath is not null
+                    && !actualPath.StartsWith("textures", StringComparison.OrdinalIgnoreCase)
+                    && !actualPath.Contains('/'));
+            }
+        }
+
+        if (armature is not null)
+        {
+            context.Check($"{art.Label} armature uses fixed FormID", armature.FormKey == new FormKey(GameForms.GooBelt, art.ArmatureId));
+            context.Check($"{art.Label} armature uses the DD mesh", armature.WorldModel?.Female?.File?.GivenPath == art.ArmatureModel);
+            context.Check($"{art.Label} armature is female-only", armature.WorldModel?.Male?.File is null);
+            context.Check($"{art.Label} armature has no SkinTexture", armature.SkinTexture?.Female is null && armature.SkinTexture?.Male is null);
+            context.Check($"{art.Label} armature race", armature.Race.FormKey == GameForms.DefaultRace);
+            context.Check($"{art.Label} armature additional races stay within known masters",
+                armature.AdditionalRaces.All(race => GameForms.Masters.Contains(race.FormKey.ModKey)));
+            context.Check($"{art.Label} armature keeps the source additional races", armature.AdditionalRaces.Count > 0);
+            var alternates = armature.WorldModel?.Female?.AlternateTextures;
+            context.Check($"{art.Label} armature alternate textures (name@index)",
+                alternates is not null && alternates.Select(texture => $"{texture.Name}@{texture.Index}").OrderBy(name => name, StringComparer.Ordinal)
+                    .SequenceEqual(art.AlternateTextures.OrderBy(name => name, StringComparer.Ordinal)));
+            context.Check($"{art.Label} armature alternate textures all use the {art.Label} texture set",
+                textureSet is not null && alternates is not null && alternates.All(texture => texture.NewTexture.FormKey == textureSet.FormKey));
+        }
+
+        return armature;
+    }
+
+    private static void VerifyCollarGroundModel(VerificationContext context)
+    {
+        var groundModel = Path.Combine(RepoRoot(), "assets", "meshes", "goobelt", "collarPadded_go_warded.nif");
+        context.Check("warded collar ground model exists", File.Exists(groundModel));
+        if (!File.Exists(groundModel))
+        {
+            return;
+        }
+
+        var data = File.ReadAllBytes(groundModel);
+        foreach (var assetPath in new[]
+        {
+            @"textures\goobelt\warded1\collar_ward_d.dds",
+            @"textures\goobelt\warded1\collar_ward_n.dds",
+            @"textures\goobelt\warded1\collar_ward_em.dds",
+            @"textures\goobelt\latex_2\zad_chitin_e_001.dds",
+        })
+        {
+            context.Check($"warded collar ground model uses {assetPath}", data.AsSpan().IndexOf(Encoding.ASCII.GetBytes(assetPath)) >= 0);
+        }
+
+        foreach (var assetPath in new[]
+        {
+            @"textures\devious\devices\cuffsPadded_d.dds",
+            @"textures\devious\devices\cuffsPadded_n.dds",
+            @"textures\devious\devices\cuffsPadded_em.dds",
+            @"textures\devious\cubemaps\zad_shinydull_e.dds",
+        })
+        {
+            context.Check($"warded collar ground model does not use {assetPath}", data.AsSpan().IndexOf(Encoding.ASCII.GetBytes(assetPath)) < 0);
+        }
+    }
+
+    // Expectations are written out here rather than read from DeviceCatalog so the verifier
+    // checks the generated ESP against an independent statement of the intended records.
+    private sealed record DeviceExpectation(
+        string Label,
+        string EditorIdPrefix,
+        string Name,
+        string Description,
+        string Model,
+        FormKey DeviousKeyword,
+        BipedObjectFlag RenderedSlot,
+        string RenderScript,
+        FormKey[] RenderedKeywords);
+
+    // Shared by the bra and collar variants (Goo-Steel and Warded).
+    private static void VerifyDevice(
         VerificationContext context,
-        FormKey? braArmature,
+        DeviceExpectation expected,
+        FormKey? armature,
         FormKey removalToken,
         FormKey deviceKeyword,
         FormKey soulKey)
     {
         var mod = context.Mod;
-        var inventory = mod.Armors.SingleOrDefault(armor => armor.EditorID == "GooBelt_GooSteelBra_Inventory");
-        var rendered = mod.Armors.SingleOrDefault(armor => armor.EditorID == "GooBelt_GooSteelBra_Rendered");
-        context.Check("bra inventory exists", inventory is not null);
-        context.Check("bra rendered exists", rendered is not null);
+        var label = expected.Label;
+        var inventory = mod.Armors.SingleOrDefault(armor => armor.EditorID == $"{expected.EditorIdPrefix}_Inventory");
+        var rendered = mod.Armors.SingleOrDefault(armor => armor.EditorID == $"{expected.EditorIdPrefix}_Rendered");
+        context.Check($"{label} inventory exists", inventory is not null);
+        context.Check($"{label} rendered exists", rendered is not null);
         if (inventory is null || rendered is null)
         {
             return;
         }
 
-        context.Check("bra inventory name", inventory.Name?.String == "Goo-Steel Chastity Bra");
-        context.Check("bra inventory raw model", inventory.WorldModel?.Female?.Model?.File.GivenPath == GameForms.BraModel);
-        context.Check("bra rendered raw model", rendered.WorldModel?.Female?.Model?.File.GivenPath == GameForms.BraModel);
-        context.Check("bra inventory body slot", inventory.BodyTemplate?.FirstPersonFlags == (BipedObjectFlag)0);
-        context.Check("bra rendered body slot", rendered.BodyTemplate?.FirstPersonFlags == (BipedObjectFlag)0x04000000);
-        context.Check("bra rendered armature", braArmature is not null && rendered.Armature is { Count: 1 } && rendered.Armature[0].FormKey == braArmature.Value);
+        context.Check($"{label} inventory name", inventory.Name?.String == expected.Name);
+        context.Check($"{label} inventory description", inventory.Description?.String == expected.Description);
+        context.Check($"{label} inventory raw model", inventory.WorldModel?.Female?.Model?.File.GivenPath == expected.Model);
+        context.Check($"{label} rendered raw model", rendered.WorldModel?.Female?.Model?.File.GivenPath == expected.Model);
+        context.Check($"{label} inventory value and weight", inventory.Value == 250 && inventory.Weight == 1.5f);
+        context.Check($"{label} rendered value and weight", rendered.Value == 275 && rendered.Weight == 5f);
+        context.Check($"{label} inventory body slot", inventory.BodyTemplate?.FirstPersonFlags == (BipedObjectFlag)0);
+        context.Check($"{label} rendered body slot", rendered.BodyTemplate?.FirstPersonFlags == expected.RenderedSlot);
+        context.Check($"{label} rendered armature", armature is not null && rendered.Armature is { Count: 1 } && rendered.Armature[0].FormKey == armature.Value);
 
         foreach (var keyword in InventoryKeywords(removalToken, deviceKeyword))
         {
-            context.Check($"bra inventory keyword {keyword}", context.HasKeyword(inventory, keyword));
+            context.Check($"{label} inventory keyword {keyword}", context.HasKeyword(inventory, keyword));
         }
 
-        foreach (var keyword in BraRenderedKeywords(deviceKeyword))
+        foreach (var keyword in expected.RenderedKeywords.Append(deviceKeyword).ToArray())
         {
-            context.Check($"bra rendered keyword {keyword}", context.HasKeyword(rendered, keyword));
+            context.Check($"{label} rendered keyword {keyword}", context.HasKeyword(rendered, keyword));
         }
 
-        context.Check("bra rendered keyword count", rendered.Keywords?.Count == BraRenderedKeywords(deviceKeyword).Length);
-        context.Check("bra rendered has no plug or genital-piercing keywords",
+        context.Check($"{label} rendered keyword count", rendered.Keywords?.Count == expected.RenderedKeywords.Append(deviceKeyword).ToArray().Length);
+        context.Check($"{label} rendered has no plug or genital-piercing keywords",
             !context.HasKeyword(rendered, GameForms.ZadPlugAnal)
             && !context.HasKeyword(rendered, GameForms.ZadPlugVaginal)
             && !context.HasKeyword(rendered, GameForms.ZadPiercingsVaginal));
 
         var inventoryScript = context.Script(inventory, "GooBelt_EquipScript");
-        context.Check("bra inventory VMAD script", inventoryScript is not null);
+        context.Check($"{label} inventory VMAD script", inventoryScript is not null);
         if (inventoryScript is not null)
         {
-            context.Check("bra deviceInventory link", context.ObjectProperty(inventoryScript, "deviceInventory") == inventory.FormKey);
-            context.Check("bra deviceRendered link", context.ObjectProperty(inventoryScript, "deviceRendered") == rendered.FormKey);
-            context.Check("bra zad_DeviousDevice link", context.ObjectProperty(inventoryScript, "zad_DeviousDevice") == GameForms.ZadDeviousBra);
-            context.Check("bra libs link", context.ObjectProperty(inventoryScript, "libs") == GameForms.DdLibsQuest);
-            context.Check("bra deviceName", context.StringProperty(inventoryScript, "deviceName") == "Goo-Steel Chastity Bra");
-            context.Check("bra deviceKey link", context.ObjectProperty(inventoryScript, "deviceKey") == soulKey);
-            context.Check("bra inventory has no GooProtectionQuest link", context.ObjectProperty(inventoryScript, "GooProtectionQuest") is null);
-            context.Check("bra NumberOfKeysNeeded", context.IntProperty(inventoryScript, "NumberOfKeysNeeded") == 1);
-            context.Check("bra DestroyOnRemove", context.BoolProperty(inventoryScript, "DestroyOnRemove") == false);
-            context.Check("bra KeyBreakChance", context.FloatProperty(inventoryScript, "KeyBreakChance") == 0f);
-            context.Check("bra LockJamChance", context.FloatProperty(inventoryScript, "LockJamChance") == 0f);
-            context.Check("bra LockAccessDifficulty", context.FloatProperty(inventoryScript, "LockAccessDifficulty") == 0f);
-            context.Check("bra LockPickEscapeChance", context.FloatProperty(inventoryScript, "LockPickEscapeChance") == 0f);
+            context.Check($"{label} deviceInventory link", context.ObjectProperty(inventoryScript, "deviceInventory") == inventory.FormKey);
+            context.Check($"{label} deviceRendered link", context.ObjectProperty(inventoryScript, "deviceRendered") == rendered.FormKey);
+            context.Check($"{label} zad_DeviousDevice link", context.ObjectProperty(inventoryScript, "zad_DeviousDevice") == expected.DeviousKeyword);
+            context.Check($"{label} libs link", context.ObjectProperty(inventoryScript, "libs") == GameForms.DdLibsQuest);
+            context.Check($"{label} deviceName", context.StringProperty(inventoryScript, "deviceName") == expected.Name);
+            context.Check($"{label} deviceKey link", context.ObjectProperty(inventoryScript, "deviceKey") == soulKey);
+            context.Check($"{label} inventory has no GooProtectionQuest link", context.ObjectProperty(inventoryScript, "GooProtectionQuest") is null);
+            context.Check($"{label} NumberOfKeysNeeded", context.IntProperty(inventoryScript, "NumberOfKeysNeeded") == 1);
+            context.Check($"{label} DestroyOnRemove", context.BoolProperty(inventoryScript, "DestroyOnRemove") == false);
+            context.Check($"{label} KeyBreakChance", context.FloatProperty(inventoryScript, "KeyBreakChance") == 0f);
+            context.Check($"{label} LockJamChance", context.FloatProperty(inventoryScript, "LockJamChance") == 0f);
+            context.Check($"{label} LockAccessDifficulty", context.FloatProperty(inventoryScript, "LockAccessDifficulty") == 0f);
+            context.Check($"{label} LockPickEscapeChance", context.FloatProperty(inventoryScript, "LockPickEscapeChance") == 0f);
         }
 
-        var renderedScript = context.Script(rendered, "GooBelt_BraRenderScript");
-        context.Check("bra rendered VMAD script", renderedScript is not null);
+        var renderedScript = context.Script(rendered, expected.RenderScript);
+        context.Check($"{label} rendered VMAD script", renderedScript is not null);
         if (renderedScript is not null)
         {
-            context.Check("bra rendered deviceInventory link", context.ObjectProperty(renderedScript, "deviceInventory") == inventory.FormKey);
-            context.Check("bra rendered UD_DeviceKeyword", context.ObjectProperty(renderedScript, "UD_DeviceKeyword") == GameForms.ZadDeviousBra);
-            context.Check("bra rendered RemovalToken", context.ObjectProperty(renderedScript, "RemovalToken") == removalToken);
-            context.Check("bra rendered zad_deviceKey", context.ObjectProperty(renderedScript, "zad_deviceKey") == soulKey);
-            context.Check("bra one Soul Lock", context.IntListProperty(renderedScript, "UD_LockList")?.SequenceEqual([0x7FE400]) == true);
-            context.Check("bra Soul Lock name", context.StringListProperty(renderedScript, "UD_LockNameList")?.SequenceEqual(["Soul Lock"]) == true);
-            context.Check("bra UD_Level", context.IntProperty(renderedScript, "UD_Level") == 1);
-            context.Check("bra UD_Cooldown", context.IntProperty(renderedScript, "UD_Cooldown") == 0);
-            context.Check("bra UD_CutChance", context.FloatProperty(renderedScript, "UD_CutChance") == 0f);
-            context.Check("bra UD_ResistPhysical", context.FloatProperty(renderedScript, "UD_ResistPhysical") == 0f);
-            context.Check("bra UD_ResistMagicka", context.FloatProperty(renderedScript, "UD_ResistMagicka") == 0f);
-            context.Check("bra UD_base_stat_drain", context.FloatProperty(renderedScript, "UD_base_stat_drain") == 0f);
-            context.Check("bra UD_durability_damage_base", context.FloatProperty(renderedScript, "UD_durability_damage_base") == 0f);
-            context.Check("bra UD_StruggleCritChance", context.IntProperty(renderedScript, "UD_StruggleCritChance") == 0);
-            context.Check("bra UD_StruggleCritDuration", context.FloatProperty(renderedScript, "UD_StruggleCritDuration") == 0f);
-            context.Check("bra UD_StruggleCritMul", context.FloatProperty(renderedScript, "UD_StruggleCritMul") == 0f);
+            context.Check($"{label} rendered deviceInventory link", context.ObjectProperty(renderedScript, "deviceInventory") == inventory.FormKey);
+            context.Check($"{label} rendered UD_DeviceKeyword", context.ObjectProperty(renderedScript, "UD_DeviceKeyword") == expected.DeviousKeyword);
+            context.Check($"{label} rendered RemovalToken", context.ObjectProperty(renderedScript, "RemovalToken") == removalToken);
+            context.Check($"{label} rendered zad_deviceKey", context.ObjectProperty(renderedScript, "zad_deviceKey") == soulKey);
+            context.Check($"{label} one Soul Lock", context.IntListProperty(renderedScript, "UD_LockList")?.SequenceEqual([0x7FE400]) == true);
+            context.Check($"{label} Soul Lock name", context.StringListProperty(renderedScript, "UD_LockNameList")?.SequenceEqual(["Soul Lock"]) == true);
+            context.Check($"{label} UD_Level", context.IntProperty(renderedScript, "UD_Level") == 1);
+            context.Check($"{label} UD_Cooldown", context.IntProperty(renderedScript, "UD_Cooldown") == 0);
+            context.Check($"{label} UD_CutChance", context.FloatProperty(renderedScript, "UD_CutChance") == 0f);
+            context.Check($"{label} UD_ResistPhysical", context.FloatProperty(renderedScript, "UD_ResistPhysical") == 0f);
+            context.Check($"{label} UD_ResistMagicka", context.FloatProperty(renderedScript, "UD_ResistMagicka") == 0f);
+            context.Check($"{label} UD_base_stat_drain", context.FloatProperty(renderedScript, "UD_base_stat_drain") == 0f);
+            context.Check($"{label} UD_durability_damage_base", context.FloatProperty(renderedScript, "UD_durability_damage_base") == 0f);
+            context.Check($"{label} UD_StruggleCritChance", context.IntProperty(renderedScript, "UD_StruggleCritChance") == 0);
+            context.Check($"{label} UD_StruggleCritDuration", context.FloatProperty(renderedScript, "UD_StruggleCritDuration") == 0f);
+            context.Check($"{label} UD_StruggleCritMul", context.FloatProperty(renderedScript, "UD_StruggleCritMul") == 0f);
         }
     }
 
@@ -667,7 +934,9 @@ internal static class ContentVerifier
         FormKey? latexArmature,
         FormKey removalToken,
         FormKey deviceKeyword,
-        FormKey soulKey)
+        FormKey soulKey,
+        bool hasGooProtectionQuest = true,
+        string model = GameForms.BeltModel)
     {
         var mod = context.Mod;
         var inventory = mod.Armors.SingleOrDefault(armor => armor.EditorID == $"GooBelt_{suffix}_Inventory");
@@ -681,8 +950,8 @@ internal static class ContentVerifier
         }
 
         context.Check($"{suffix}: inventory name", inventory.Name?.String == name);
-        context.Check($"{suffix}: inventory raw belt model", inventory.WorldModel?.Female?.Model?.File.GivenPath == GameForms.BeltModel);
-        context.Check($"{suffix}: rendered raw belt model", rendered.WorldModel?.Female?.Model?.File.GivenPath == GameForms.BeltModel);
+        context.Check($"{suffix}: inventory raw belt model", inventory.WorldModel?.Female?.Model?.File.GivenPath == model);
+        context.Check($"{suffix}: rendered raw belt model", rendered.WorldModel?.Female?.Model?.File.GivenPath == model);
         context.Check($"{suffix}: inventory body slot", inventory.BodyTemplate?.FirstPersonFlags == (BipedObjectFlag)0);
         context.Check($"{suffix}: rendered body slot", rendered.BodyTemplate?.FirstPersonFlags == (BipedObjectFlag)0x80000);
         context.Check($"{suffix}: rendered armature", latexArmature is not null && rendered.Armature is { Count: 1 } && rendered.Armature[0].FormKey == latexArmature.Value);
@@ -710,7 +979,15 @@ internal static class ContentVerifier
             context.Check($"{suffix}: libs link", context.ObjectProperty(inventoryScript, "libs") == GameForms.DdLibsQuest);
             context.Check($"{suffix}: deviceName", context.StringProperty(inventoryScript, "deviceName") == name);
             context.Check($"{suffix}: deviceKey link", context.ObjectProperty(inventoryScript, "deviceKey") == soulKey);
-            context.Check($"{suffix}: GooProtectionQuest link", context.ObjectProperty(inventoryScript, "GooProtectionQuest") == mod.Quests.SingleOrDefault(quest => quest.EditorID == "GooProtection")?.FormKey);
+            if (hasGooProtectionQuest)
+            {
+                context.Check($"{suffix}: GooProtectionQuest link", context.ObjectProperty(inventoryScript, "GooProtectionQuest") == mod.Quests.SingleOrDefault(quest => quest.EditorID == "GooProtection")?.FormKey);
+            }
+            else
+            {
+                context.Check($"{suffix}: inventory has no GooProtectionQuest link", context.ObjectProperty(inventoryScript, "GooProtectionQuest") is null);
+            }
+
             context.Check($"{suffix}: NumberOfKeysNeeded", context.IntProperty(inventoryScript, "NumberOfKeysNeeded") == 1);
             context.Check($"{suffix}: DestroyOnRemove", context.BoolProperty(inventoryScript, "DestroyOnRemove") == false);
             context.Check($"{suffix}: KeyBreakChance", context.FloatProperty(inventoryScript, "KeyBreakChance") == 0f);
@@ -786,7 +1063,7 @@ internal static class ContentVerifier
         deviceKeyword,
     ];
 
-    private static FormKey[] RenderedKeywords(FormKey deviceKeyword) =>
+    private static FormKey[] BeltRenderedKeywords() =>
     [
         GameForms.ArmorClothingKeyword,
         GameForms.VendorItemArmorKeyword,
@@ -798,10 +1075,11 @@ internal static class ContentVerifier
         GameForms.ZadPlugAnal,
         GameForms.ZadPlugVaginal,
         GameForms.ZadPiercingsVaginal,
-        deviceKeyword,
     ];
 
-    private static FormKey[] BraRenderedKeywords(FormKey deviceKeyword) =>
+    private static FormKey[] RenderedKeywords(FormKey deviceKeyword) => [.. BeltRenderedKeywords(), deviceKeyword];
+
+    private static FormKey[] BraRenderedKeywords() =>
     [
         GameForms.ArmorClothingKeyword,
         GameForms.VendorItemArmorKeyword,
@@ -811,6 +1089,16 @@ internal static class ContentVerifier
         GameForms.ZadLockable,
         GameForms.ZadQuestItem,
         GameForms.UdUnforgivingDevice,
-        deviceKeyword,
+    ];
+
+    private static FormKey[] CollarRenderedKeywords() =>
+    [
+        GameForms.ArmorClothingKeyword,
+        GameForms.VendorItemArmorKeyword,
+        GameForms.SexLabNoStrip,
+        GameForms.ZadDeviousCollar,
+        GameForms.ZadLockable,
+        GameForms.ZadQuestItem,
+        GameForms.UdUnforgivingDevice,
     ];
 }

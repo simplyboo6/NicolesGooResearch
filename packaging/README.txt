@@ -17,6 +17,7 @@ Contents:
   Scripts/GooBelt_InitScript.pex
   Scripts/GooBelt_BeltRenderScript.pex
   Scripts/GooBelt_BraRenderScript.pex
+  Scripts/GooBelt_CollarRenderScript.pex
   Scripts/GooBelt_EquipScript.pex
   Scripts/GooBelt_GuardMonitorScript.pex
   Scripts/GooBelt_QuestController.pex
@@ -32,6 +33,9 @@ Contents:
   Scripts/TIF_GooBelt_NicoleLater.pex
   meshes/goobelt/beltPadded_go_black.nif
   meshes/goobelt/braPadded_go_black.nif
+  meshes/goobelt/beltPadded_go_warded.nif
+  meshes/goobelt/braPadded_go_warded.nif
+  meshes/goobelt/collarPadded_go_warded.nif
   textures/goobelt/latex_2/belt_latex_d.dds
   textures/goobelt/latex_2/belt_latex_n.dds
   textures/goobelt/latex_2/belt_latex_em.dds
@@ -39,6 +43,9 @@ Contents:
   textures/goobelt/latex_2/bra_latex_n.dds
   textures/goobelt/latex_2/bra_latex_em.dds
   textures/goobelt/latex_2/zad_chitin_e_001.dds
+  textures/goobelt/warded1/belt_wards_{d,n,em}.dds
+  textures/goobelt/warded1/bra_wards_{d,n,em}.dds
+  textures/goobelt/warded1/collar_ward_{d,n,em}.dds
 
 Phase 2:
 - Generic guards comment when the player is visibly wearing Devious Devices.
@@ -63,6 +70,10 @@ Phase 2:
 - Nicole's belt cannot be kept by pickpocketing; theft is reverted and she
   re-equips it.
 - The Phase 1 Soul Key forge recipe is removed.
+- Console-spawned Warded Goo-Steel Chastity Belt, Bra and Collar (fire-orange runes). Same
+  behaviour as the Goo-Steel belt and bra (Soul Lock, inescapable); the collar blocks only
+  collars. They are not craftable, have no dialogue, and the Warded belt does not advance the
+  Goo Protection quest.
 
 Manual residue for this build:
 - The generated `seq/GooBelt.seq` is included in this package; it is produced by
@@ -92,4 +103,7 @@ Quick smoke test
    or genital piercings. Remove it with the Soul Key.
 7. Save, reload, and confirm quest stage, Nicole, the bra recipe, and repeat
    purchases persist.
-8. Check Papyrus.log for GooBelt errors.
+8. Warded set: run `help "Warded Goo-Steel" 4` in the console and `player.additem <id> 1` for
+   each of the belt, bra and collar (the load-order prefix varies, so use the IDs the console
+   prints). Equip each, check the runes, and remove each with the Soul Key. See TESTPLAN.txt W1-W5.
+9. Check Papyrus.log for GooBelt errors.

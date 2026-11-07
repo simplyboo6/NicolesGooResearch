@@ -11,18 +11,18 @@ internal static class FormIds
     public const uint Phase1Start = 0x000800;
     public const uint Phase1End = 0x00080D;
     public const uint Phase2Start = 0x00080E;
-    public const uint Phase2End = 0x000862;
-    public const uint NextFree = 0x000863;
+    public const uint Phase2End = 0x00086A;
+    public const uint NextFree = 0x00086B;
 
     public static readonly FormKey RemovalToken = Id(0x000800);
     public static readonly FormKey DeviceKeyword = Id(0x000801);
     public static readonly FormKey SoulKey = Id(0x000802);
     public static readonly FormKey GooResistantInventory = Id(0x000803);
     public static readonly FormKey GooResistantRendered = Id(0x000804);
-    public static readonly FormKey LesserWardingInventory = Id(0x000805);
-    public static readonly FormKey LesserWardingRendered = Id(0x000806);
-    public static readonly FormKey GreaterWardingInventory = Id(0x000807);
-    public static readonly FormKey GreaterWardingRendered = Id(0x000808);
+    public static readonly FormKey WardedBeltInventory = Id(0x000805);
+    public static readonly FormKey WardedBeltRendered = Id(0x000806);
+    public static readonly FormKey WardedBraInventory = Id(0x000807);
+    public static readonly FormKey WardedBraRendered = Id(0x000808);
     public static readonly FormKey InitQuest = Id(0x000809);
     public static readonly FormKey BeltRecipe = Id(0x00080A);
     public static readonly FormKey LatexTextureSet = Id(0x00080C);
@@ -85,6 +85,15 @@ internal static class FormIds
     public static readonly FormKey NicoleWorkSmelterPackage = Id(0x000860);
     public static readonly FormKey NicoleRelaxPackage = Id(0x000861);
     public static readonly FormKey NicoleSleepPackage = Id(0x000862);
+
+    public static readonly FormKey WardedCollarInventory = Id(0x000863);
+    public static readonly FormKey WardedCollarRendered = Id(0x000864);
+    public static readonly FormKey WardedBeltTextureSet = Id(0x000865);
+    public static readonly FormKey WardedBeltArmature = Id(0x000866);
+    public static readonly FormKey WardedBraTextureSet = Id(0x000867);
+    public static readonly FormKey WardedBraArmature = Id(0x000868);
+    public static readonly FormKey WardedCollarTextureSet = Id(0x000869);
+    public static readonly FormKey WardedCollarArmature = Id(0x00086A);
 
     private static FormKey Id(uint id) => new(GameForms.GooBelt, id);
 }

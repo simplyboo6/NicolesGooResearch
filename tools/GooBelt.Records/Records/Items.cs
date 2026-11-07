@@ -9,36 +9,118 @@ using Noggog;
 
 namespace GooBelt.Records;
 
-internal static class BeltCatalog
-{
-    internal sealed record Variant(
-        string Suffix,
-        string Name,
-        string Description,
-        FormKey InventoryKey,
-        FormKey RenderedKey);
+/// <summary>
+/// Everything that differs between two devices of the same kind (names, FormIDs, editor IDs).
+/// </summary>
+internal sealed record DeviceSpec(
+    string EditorIdPrefix,
+    string Name,
+    string Description,
+    FormKey InventoryKey,
+    FormKey RenderedKey,
+    string Model,
+    bool HasGooProtectionQuest);
 
-    public static readonly Variant[] All =
-    [
-        new(
-            "GooResistant",
-            "Goo-Steel Chastity Belt",
-            "A goo-steel chastity belt, softening the metal and making it skin tight, stopping any goo from entering under the belt, blocking plugs and piercings.",
-            FormIds.GooResistantInventory,
-            FormIds.GooResistantRendered),
-        new(
-            "LesserWarding",
-            "Belt of Lesser Warding",
-            "A goo-steel chastity belt, softening the metal and making it skin tight. It has absorbed the power of a warding charm, blocking plugs and piercings.",
-            FormIds.LesserWardingInventory,
-            FormIds.LesserWardingRendered),
-        new(
-            "GreaterWarding",
-            "Belt of Warding (Greater)",
-            "A goo-steel chastity belt, softening the metal and making it skin tight. It has absorbed the power of a greater warding charm, blocking plugs and piercings.",
-            FormIds.GreaterWardingInventory,
-            FormIds.GreaterWardingRendered),
-    ];
+/// <summary>
+/// Everything that differs between a belt, a bra and a collar, shared by every variant of that kind.
+/// </summary>
+internal sealed record DeviceKind(
+    string RenderScript,
+    FormKey DeviousKeyword,
+    BipedObjectFlag RenderedSlot,
+    FormKey[] RenderedKeywords);
+
+internal static class DeviceCatalog
+{
+    public static readonly DeviceKind Belt = new(
+        "GooBelt_BeltRenderScript",
+        GameForms.ZadDeviousBelt,
+        // DD belts occupy slot 49 (0x80000), not the vanilla body slot 32 (0x4).
+        (BipedObjectFlag)0x80000,
+        [
+            GameForms.ZadDeviousBelt,
+            GameForms.ZadLockable,
+            GameForms.ZadQuestItem,
+            GameForms.UdUnforgivingDevice,
+            GameForms.ZadPlugAnal,
+            GameForms.ZadPlugVaginal,
+            GameForms.ZadPiercingsVaginal,
+        ]);
+
+    public static readonly DeviceKind Bra = new(
+        "GooBelt_BraRenderScript",
+        GameForms.ZadDeviousBra,
+        // DD bras occupy slot 56 (0x04000000).
+        (BipedObjectFlag)0x04000000,
+        [
+            GameForms.ZadDeviousBra,
+            // UD's Abadon outfit/goo routes only check this keyword, and UD's bra filter allows
+            // silent equips, so zad_DeviousBra alone does not stop them adding a nipple piercing.
+            GameForms.ZadPiercingsNipple,
+            GameForms.ZadLockable,
+            GameForms.ZadQuestItem,
+            GameForms.UdUnforgivingDevice,
+        ]);
+
+    // The collar blocks nothing: no belt, bra, plug or piercing keyword.
+    public static readonly DeviceKind Collar = new(
+        "GooBelt_CollarRenderScript",
+        GameForms.ZadDeviousCollar,
+        // DD collars occupy slot 45 (0x8000).
+        (BipedObjectFlag)0x8000,
+        [
+            GameForms.ZadDeviousCollar,
+            GameForms.ZadLockable,
+            GameForms.ZadQuestItem,
+            GameForms.UdUnforgivingDevice,
+        ]);
+
+    public static readonly DeviceSpec GooSteelBelt = new(
+        "GooBelt_GooResistant",
+        "Goo-Steel Chastity Belt",
+        "A goo-steel chastity belt, softening the metal and making it skin tight, stopping any goo from entering under the belt, blocking plugs and piercings.",
+        FormIds.GooResistantInventory,
+        FormIds.GooResistantRendered,
+        GameForms.BeltModel,
+        HasGooProtectionQuest: true);
+
+    public static readonly DeviceSpec GooSteelBra = new(
+        "GooBelt_GooSteelBra",
+        "Goo-Steel Chastity Bra",
+        "A goo-steel chastity bra, softening the metal and making it skin tight, stopping any goo from entering under it and blocking nipple piercings.",
+        FormIds.GooSteelBraInventory,
+        FormIds.GooSteelBraRendered,
+        GameForms.BraModel,
+        HasGooProtectionQuest: false);
+
+    // The Warded set is console-spawned only and deliberately does not count as the quest belt,
+    // so none of its inventory scripts carry GooProtectionQuest.
+    public static readonly DeviceSpec WardedBelt = new(
+        "GooBelt_WardedBelt",
+        "Warded Goo-Steel Chastity Belt",
+        "A goo-steel chastity belt engraved with fire-orange runes, its metal soft and skin tight, stopping any goo from entering under the belt and blocking plugs and piercings.",
+        FormIds.WardedBeltInventory,
+        FormIds.WardedBeltRendered,
+        GameForms.WardedBeltModel,
+        HasGooProtectionQuest: false);
+
+    public static readonly DeviceSpec WardedBra = new(
+        "GooBelt_WardedBra",
+        "Warded Goo-Steel Chastity Bra",
+        "A goo-steel chastity bra engraved with fire-orange runes, its metal soft and skin tight, stopping any goo from entering under it and blocking nipple piercings.",
+        FormIds.WardedBraInventory,
+        FormIds.WardedBraRendered,
+        GameForms.WardedBraModel,
+        HasGooProtectionQuest: false);
+
+    public static readonly DeviceSpec WardedCollar = new(
+        "GooBelt_WardedCollar",
+        "Warded Goo-Steel Chastity Collar",
+        "A goo-steel collar engraved with fire-orange runes, its metal soft and skin tight.",
+        FormIds.WardedCollarInventory,
+        FormIds.WardedCollarRendered,
+        GameForms.CollarModel,
+        HasGooProtectionQuest: false);
 }
 
 internal static class Items
@@ -48,19 +130,11 @@ internal static class Items
 
     internal sealed record KeywordSet(Keyword RemovalToken, Keyword DeviceKeyword);
 
-    internal sealed record BeltSet(
-        Armor GooResistantInventory,
-        Armor GooResistantRendered,
-        Armor LesserWardingInventory,
-        Armor LesserWardingRendered,
-        Armor GreaterWardingInventory,
-        Armor GreaterWardingRendered)
-    {
-        public IEnumerable<Armor> Rendered =>
-            [GooResistantRendered, LesserWardingRendered, GreaterWardingRendered];
-    }
+    internal sealed record BeltSet(Armor GooResistantInventory, Armor GooResistantRendered);
 
     internal sealed record BraSet(Armor Inventory, Armor Rendered);
+
+    private sealed record DevicePair(Armor Inventory, Armor Rendered);
 
     public static KeywordSet BuildKeywords(SkyrimMod mod)
     {
@@ -89,53 +163,88 @@ internal static class Items
 
     public static BeltSet BuildBelts(SkyrimMod mod, KeywordSet keywords, Key soulKey)
     {
-        var inventories = new Dictionary<string, Armor>(StringComparer.Ordinal);
-        var rendered = new Dictionary<string, Armor>(StringComparer.Ordinal);
-        foreach (var variant in BeltCatalog.All)
-        {
-            var inventory = mod.Armors.AddNew().WithFormKey(variant.InventoryKey);
-            var renderedArmor = mod.Armors.AddNew().WithFormKey(variant.RenderedKey);
-
-            BuildInventory(variant, inventory, renderedArmor, keywords.RemovalToken.FormKey, keywords.DeviceKeyword.FormKey, soulKey.FormKey);
-            BuildRendered(variant, inventory, renderedArmor, keywords.RemovalToken.FormKey, keywords.DeviceKeyword.FormKey, soulKey.FormKey);
-            inventories[variant.Suffix] = inventory;
-            rendered[variant.Suffix] = renderedArmor;
-        }
-
-        return new BeltSet(
-            inventories["GooResistant"],
-            rendered["GooResistant"],
-            inventories["LesserWarding"],
-            rendered["LesserWarding"],
-            inventories["GreaterWarding"],
-            rendered["GreaterWarding"]);
+        var belt = BuildDevice(mod, DeviceCatalog.GooSteelBelt, DeviceCatalog.Belt, keywords, soulKey);
+        return new BeltSet(belt.Inventory, belt.Rendered);
     }
 
     public static void BuildLatexAssets(SkyrimMod mod, ArmorAddon sourceArmature, BeltSet belts)
     {
-        var textureSet = BuildLatexTextureSet(mod);
-        var latexArmature = BuildLatexArmature(mod, sourceArmature, textureSet.FormKey);
-        foreach (var rendered in belts.Rendered)
-        {
-            rendered.Armature.Add(new FormLink<IArmorAddonGetter>(latexArmature.FormKey));
-        }
+        var textureSet = BuildTextureSet(
+            mod,
+            FormIds.LatexTextureSet,
+            "GooBelt_LatexBlackTS",
+            GameForms.LatexDiffusePath,
+            GameForms.LatexNormalPath,
+            GameForms.LatexEnvironmentMaskPath,
+            GameForms.LatexEnvironmentPath);
+        // Copy every source field first (Model.Data, male/female containers, priority,
+        // weight slider, etc.), then remap only the alternate textures. Manual
+        // field-by-field copies kept producing an ARMA that the game did not render.
+        var latexArmature = BuildArmature(mod, sourceArmature, FormIds.LatexArmature, "GooBelt_LatexBlackAA", textureSet.FormKey);
+        belts.GooResistantRendered.Armature.Add(new FormLink<IArmorAddonGetter>(latexArmature.FormKey));
     }
 
     public static BraSet BuildGooSteelBra(SkyrimMod mod, KeywordSet keywords, Key soulKey)
     {
-        var inventory = mod.Armors.AddNew().WithFormKey(FormIds.GooSteelBraInventory);
-        var rendered = mod.Armors.AddNew().WithFormKey(FormIds.GooSteelBraRendered);
-
-        BuildBraInventory(inventory, rendered, keywords.RemovalToken.FormKey, keywords.DeviceKeyword.FormKey, soulKey.FormKey);
-        BuildBraRendered(inventory, rendered, keywords.RemovalToken.FormKey, keywords.DeviceKeyword.FormKey, soulKey.FormKey);
-        return new BraSet(inventory, rendered);
+        var bra = BuildDevice(mod, DeviceCatalog.GooSteelBra, DeviceCatalog.Bra, keywords, soulKey);
+        return new BraSet(bra.Inventory, bra.Rendered);
     }
 
     public static void BuildBraLatexAssets(SkyrimMod mod, ArmorAddon sourceArmature, BraSet bra)
     {
-        var textureSet = BuildBraLatexTextureSet(mod);
-        var latexArmature = BuildBraLatexArmature(mod, sourceArmature, textureSet.FormKey);
+        var textureSet = BuildTextureSet(
+            mod,
+            FormIds.BraLatexTextureSet,
+            "GooBelt_BraLatexBlackTS",
+            GameForms.BraLatexDiffusePath,
+            GameForms.BraLatexNormalPath,
+            GameForms.BraLatexEnvironmentMaskPath,
+            GameForms.LatexEnvironmentPath);
+        // The source is the female-only LS black bra ARMA, used only for its model and
+        // braPadded alternate-texture slot; the texture set is the custom goo-steel atlas.
+        var latexArmature = BuildArmature(mod, sourceArmature, FormIds.BraLatexArmature, "GooBelt_BraLatexBlackAA", textureSet.FormKey);
         bra.Rendered.Armature.Add(new FormLink<IArmorAddonGetter>(latexArmature.FormKey));
+    }
+
+    public static void BuildWardedSet(SkyrimMod mod, KeywordSet keywords, Key soulKey, SourceMods sources)
+    {
+        var belt = BuildDevice(mod, DeviceCatalog.WardedBelt, DeviceCatalog.Belt, keywords, soulKey);
+        var bra = BuildDevice(mod, DeviceCatalog.WardedBra, DeviceCatalog.Bra, keywords, soulKey);
+        var collar = BuildDevice(mod, DeviceCatalog.WardedCollar, DeviceCatalog.Collar, keywords, soulKey);
+
+        // Each Warded piece has its own texture set (even while the belt and bra still point at the
+        // Goo-Steel atlases) so a later batch can repoint them without touching the ARMA links.
+        var beltTextureSet = BuildTextureSet(
+            mod,
+            FormIds.WardedBeltTextureSet,
+            "GooBelt_WardedBeltTS",
+            GameForms.WardedBeltDiffusePath,
+            GameForms.WardedBeltNormalPath,
+            GameForms.WardedBeltEnvironmentMaskPath,
+            GameForms.WardedBeltEnvironmentPath);
+        var braTextureSet = BuildTextureSet(
+            mod,
+            FormIds.WardedBraTextureSet,
+            "GooBelt_WardedBraTS",
+            GameForms.WardedBraDiffusePath,
+            GameForms.WardedBraNormalPath,
+            GameForms.WardedBraEnvironmentMaskPath,
+            GameForms.WardedBraEnvironmentPath);
+        var collarTextureSet = BuildTextureSet(
+            mod,
+            FormIds.WardedCollarTextureSet,
+            "GooBelt_WardedCollarTS",
+            GameForms.WardedCollarDiffusePath,
+            GameForms.WardedCollarNormalPath,
+            GameForms.WardedCollarEnvironmentMaskPath,
+            GameForms.WardedCollarEnvironmentPath);
+
+        var beltArmature = BuildArmature(mod, sources.DeviousExpansionArmature, FormIds.WardedBeltArmature, "GooBelt_WardedBeltAA", beltTextureSet.FormKey);
+        var braArmature = BuildArmature(mod, sources.DeviousExpansionBraArmature, FormIds.WardedBraArmature, "GooBelt_WardedBraAA", braTextureSet.FormKey);
+        var collarArmature = BuildArmature(mod, sources.DeviousExpansionCollarArmature, FormIds.WardedCollarArmature, "GooBelt_WardedCollarAA", collarTextureSet.FormKey);
+        belt.Rendered.Armature.Add(new FormLink<IArmorAddonGetter>(beltArmature.FormKey));
+        bra.Rendered.Armature.Add(new FormLink<IArmorAddonGetter>(braArmature.FormKey));
+        collar.Rendered.Armature.Add(new FormLink<IArmorAddonGetter>(collarArmature.FormKey));
     }
 
     public static void BuildBraRecipe(SkyrimMod mod, Armor createdBra)
@@ -196,70 +305,52 @@ internal static class Items
         });
     }
 
-    private static TextureSet BuildLatexTextureSet(SkyrimMod mod)
+    private static DevicePair BuildDevice(
+        SkyrimMod mod,
+        DeviceSpec spec,
+        DeviceKind kind,
+        KeywordSet keywords,
+        Key soulKey)
     {
-        var textureSet = mod.TextureSets.AddNew().WithFormKey(FormIds.LatexTextureSet);
-        textureSet.EditorID = "GooBelt_LatexBlackTS";
+        var inventory = mod.Armors.AddNew().WithFormKey(spec.InventoryKey);
+        var rendered = mod.Armors.AddNew().WithFormKey(spec.RenderedKey);
+
+        BuildInventory(spec, kind, inventory, rendered, keywords.RemovalToken.FormKey, keywords.DeviceKeyword.FormKey, soulKey.FormKey);
+        BuildRendered(spec, kind, inventory, rendered, keywords.RemovalToken.FormKey, keywords.DeviceKeyword.FormKey, soulKey.FormKey);
+        return new DevicePair(inventory, rendered);
+    }
+
+    private static TextureSet BuildTextureSet(
+        SkyrimMod mod,
+        FormKey formKey,
+        string editorId,
+        string diffusePath,
+        string normalPath,
+        string environmentMaskPath,
+        string environmentPath)
+    {
+        var textureSet = mod.TextureSets.AddNew().WithFormKey(formKey);
+        textureSet.EditorID = editorId;
         textureSet.Flags = (TextureSet.Flag)0;
-        textureSet.Diffuse = new AssetLink<SkyrimTextureAssetType>(GameForms.LatexDiffusePath);
-        textureSet.NormalOrGloss = new AssetLink<SkyrimTextureAssetType>(GameForms.LatexNormalPath);
-        textureSet.EnvironmentMaskOrSubsurfaceTint = new AssetLink<SkyrimTextureAssetType>(GameForms.LatexEnvironmentMaskPath);
-        textureSet.Environment = new AssetLink<SkyrimTextureAssetType>(GameForms.LatexEnvironmentPath);
+        textureSet.Diffuse = new AssetLink<SkyrimTextureAssetType>(diffusePath);
+        textureSet.NormalOrGloss = new AssetLink<SkyrimTextureAssetType>(normalPath);
+        textureSet.EnvironmentMaskOrSubsurfaceTint = new AssetLink<SkyrimTextureAssetType>(environmentMaskPath);
+        textureSet.Environment = new AssetLink<SkyrimTextureAssetType>(environmentPath);
         return textureSet;
     }
 
-    private static ArmorAddon BuildLatexArmature(SkyrimMod mod, ArmorAddon source, FormKey textureSet)
+    // Deep-copies the DD source ARMA (hand-built ARMAs did not render in game) and remaps only
+    // its alternate textures onto the given texture set.
+    private static ArmorAddon BuildArmature(SkyrimMod mod, ArmorAddon source, FormKey formKey, string editorId, FormKey textureSet)
     {
-        // Copy every source field first (Model.Data, male/female containers, priority,
-        // weight slider, etc.), then remap only the two alternate textures. Manual
-        // field-by-field copies kept producing an ARMA that the game did not render.
         var armature = source.DeepCopy();
-        armature.WithFormKey(FormIds.LatexArmature);
-        armature.EditorID = "GooBelt_LatexBlackAA";
+        armature.WithFormKey(formKey);
+        armature.EditorID = editorId;
 
         var sourceFemale = source.WorldModel?.Female
-            ?? throw new InvalidOperationException("DD source ARMA has no female model");
+            ?? throw new InvalidOperationException($"DD source ARMA for {editorId} has no female model");
         var female = armature.WorldModel?.Female
-            ?? throw new InvalidOperationException("Copied ARMA has no female model");
-        female.AlternateTextures = new ExtendedList<AlternateTexture>();
-        foreach (var alternate in sourceFemale.AlternateTextures ?? new ExtendedList<AlternateTexture>())
-        {
-            female.AlternateTextures.Add(new AlternateTexture
-            {
-                Name = alternate.Name,
-                Index = alternate.Index,
-                NewTexture = new FormLink<ITextureSetGetter>(textureSet),
-            });
-        }
-
-        mod.ArmorAddons.Add(armature);
-        return armature;
-    }
-
-    private static TextureSet BuildBraLatexTextureSet(SkyrimMod mod)
-    {
-        var textureSet = mod.TextureSets.AddNew().WithFormKey(FormIds.BraLatexTextureSet);
-        textureSet.EditorID = "GooBelt_BraLatexBlackTS";
-        textureSet.Flags = (TextureSet.Flag)0;
-        textureSet.Diffuse = new AssetLink<SkyrimTextureAssetType>(GameForms.BraLatexDiffusePath);
-        textureSet.NormalOrGloss = new AssetLink<SkyrimTextureAssetType>(GameForms.BraLatexNormalPath);
-        textureSet.EnvironmentMaskOrSubsurfaceTint = new AssetLink<SkyrimTextureAssetType>(GameForms.BraLatexEnvironmentMaskPath);
-        textureSet.Environment = new AssetLink<SkyrimTextureAssetType>(GameForms.LatexEnvironmentPath);
-        return textureSet;
-    }
-
-    private static ArmorAddon BuildBraLatexArmature(SkyrimMod mod, ArmorAddon source, FormKey textureSet)
-    {
-        // The source is the female-only LS black bra ARMA, used only for its model and
-        // braPadded alternate-texture slot; the texture set is the custom goo-steel atlas.
-        var armature = source.DeepCopy();
-        armature.WithFormKey(FormIds.BraLatexArmature);
-        armature.EditorID = "GooBelt_BraLatexBlackAA";
-
-        var sourceFemale = source.WorldModel?.Female
-            ?? throw new InvalidOperationException("DD source bra ARMA has no female model");
-        var female = armature.WorldModel?.Female
-            ?? throw new InvalidOperationException("Copied bra ARMA has no female model");
+            ?? throw new InvalidOperationException($"Copied ARMA {editorId} has no female model");
         female.AlternateTextures = new ExtendedList<AlternateTexture>();
         foreach (var alternate in sourceFemale.AlternateTextures ?? new ExtendedList<AlternateTexture>())
         {
@@ -276,7 +367,8 @@ internal static class Items
     }
 
     private static void BuildInventory(
-        BeltCatalog.Variant variant,
+        DeviceSpec spec,
+        DeviceKind kind,
         Armor inventory,
         Armor rendered,
         FormKey removalToken,
@@ -285,13 +377,13 @@ internal static class Items
     {
         SetArmorBase(
             inventory,
-            $"GooBelt_{variant.Suffix}_Inventory",
-            variant.Name,
-            variant.Description,
+            $"{spec.EditorIdPrefix}_Inventory",
+            spec.Name,
+            spec.Description,
             value: 250,
             weight: 1.5f,
             firstPersonFlags: (BipedObjectFlag)0,
-            model: GameForms.BeltModel);
+            model: spec.Model);
 
         SetKeywords(
             inventory,
@@ -308,9 +400,9 @@ internal static class Items
         var script = BuildHelpers.Script("GooBelt_EquipScript");
         script.Properties.Add(BuildHelpers.ObjectProperty("deviceInventory", inventory.FormKey));
         script.Properties.Add(BuildHelpers.ObjectProperty("deviceRendered", rendered.FormKey));
-        script.Properties.Add(BuildHelpers.ObjectProperty("zad_DeviousDevice", GameForms.ZadDeviousBelt));
+        script.Properties.Add(BuildHelpers.ObjectProperty("zad_DeviousDevice", kind.DeviousKeyword));
         script.Properties.Add(BuildHelpers.ObjectProperty("libs", GameForms.DdLibsQuest));
-        script.Properties.Add(BuildHelpers.StringProperty("deviceName", variant.Name));
+        script.Properties.Add(BuildHelpers.StringProperty("deviceName", spec.Name));
         script.Properties.Add(BuildHelpers.ObjectProperty("deviceKey", soulKey));
         script.Properties.Add(BuildHelpers.IntProperty("NumberOfKeysNeeded", 1));
         script.Properties.Add(BuildHelpers.BoolProperty("DestroyOnRemove", false));
@@ -318,13 +410,17 @@ internal static class Items
         script.Properties.Add(BuildHelpers.FloatProperty("LockJamChance", 0f));
         script.Properties.Add(BuildHelpers.FloatProperty("LockAccessDifficulty", 0f));
         script.Properties.Add(BuildHelpers.FloatProperty("LockPickEscapeChance", 0f));
-        script.Properties.Add(BuildHelpers.ObjectProperty("GooProtectionQuest", FormIds.GooProtectionQuest));
+        if (spec.HasGooProtectionQuest)
+        {
+            script.Properties.Add(BuildHelpers.ObjectProperty("GooProtectionQuest", FormIds.GooProtectionQuest));
+        }
 
         inventory.VirtualMachineAdapter = BuildHelpers.Adapter(script);
     }
 
     private static void BuildRendered(
-        BeltCatalog.Variant variant,
+        DeviceSpec spec,
+        DeviceKind kind,
         Armor inventory,
         Armor rendered,
         FormKey removalToken,
@@ -333,131 +429,27 @@ internal static class Items
     {
         SetArmorBase(
             rendered,
-            $"GooBelt_{variant.Suffix}_Rendered",
+            $"{spec.EditorIdPrefix}_Rendered",
             name: null,
             description: null,
             value: 275,
             weight: 5f,
-            // DD belts occupy slot 49 (0x80000), not the vanilla body slot 32 (0x4).
-            firstPersonFlags: (BipedObjectFlag)0x80000,
-            model: GameForms.BeltModel);
+            firstPersonFlags: kind.RenderedSlot,
+            model: spec.Model);
 
         SetKeywords(
             rendered,
-            GameForms.ArmorClothingKeyword,
-            GameForms.VendorItemArmorKeyword,
-            GameForms.SexLabNoStrip,
-            GameForms.ZadDeviousBelt,
-            GameForms.ZadLockable,
-            GameForms.ZadQuestItem,
-            GameForms.UdUnforgivingDevice,
-            GameForms.ZadPlugAnal,
-            GameForms.ZadPlugVaginal,
-            GameForms.ZadPiercingsVaginal,
-            deviceKeyword);
+            [
+                GameForms.ArmorClothingKeyword,
+                GameForms.VendorItemArmorKeyword,
+                GameForms.SexLabNoStrip,
+                .. kind.RenderedKeywords,
+                deviceKeyword,
+            ]);
 
-        var script = BuildHelpers.Script("GooBelt_BeltRenderScript");
+        var script = BuildHelpers.Script(kind.RenderScript);
         script.Properties.Add(BuildHelpers.ObjectProperty("deviceInventory", inventory.FormKey));
-        script.Properties.Add(BuildHelpers.ObjectProperty("UD_DeviceKeyword", GameForms.ZadDeviousBelt));
-        script.Properties.Add(BuildHelpers.ObjectProperty("RemovalToken", removalToken));
-        script.Properties.Add(BuildHelpers.ObjectProperty("zad_deviceKey", soulKey));
-        script.Properties.Add(BuildHelpers.IntListProperty("UD_LockList", SoulLock));
-        script.Properties.Add(BuildHelpers.StringListProperty("UD_LockNameList", "Soul Lock"));
-        script.Properties.Add(BuildHelpers.IntProperty("UD_Level", 1));
-        script.Properties.Add(BuildHelpers.IntProperty("UD_Cooldown", 0));
-        script.Properties.Add(BuildHelpers.FloatProperty("UD_CutChance", 0f));
-        script.Properties.Add(BuildHelpers.FloatProperty("UD_ResistPhysical", 0f));
-        script.Properties.Add(BuildHelpers.FloatProperty("UD_ResistMagicka", 0f));
-        script.Properties.Add(BuildHelpers.FloatProperty("UD_base_stat_drain", 0f));
-        script.Properties.Add(BuildHelpers.FloatProperty("UD_durability_damage_base", 0f));
-        script.Properties.Add(BuildHelpers.IntProperty("UD_StruggleCritChance", 0));
-        script.Properties.Add(BuildHelpers.FloatProperty("UD_StruggleCritDuration", 0f));
-        script.Properties.Add(BuildHelpers.FloatProperty("UD_StruggleCritMul", 0f));
-
-        rendered.VirtualMachineAdapter = BuildHelpers.Adapter(script);
-    }
-
-    private static void BuildBraInventory(
-        Armor inventory,
-        Armor rendered,
-        FormKey removalToken,
-        FormKey deviceKeyword,
-        FormKey soulKey)
-    {
-        SetArmorBase(
-            inventory,
-            "GooBelt_GooSteelBra_Inventory",
-            "Goo-Steel Chastity Bra",
-            "A goo-steel chastity bra, softening the metal and making it skin tight, stopping any goo from entering under it and blocking nipple piercings.",
-            value: 250,
-            weight: 1.5f,
-            firstPersonFlags: (BipedObjectFlag)0,
-            model: GameForms.BraModel);
-
-        SetKeywords(
-            inventory,
-            GameForms.ArmorClothingKeyword,
-            GameForms.VendorItemArmorKeyword,
-            GameForms.SexLabNoStrip,
-            GameForms.ZadInventoryDevice,
-            GameForms.UdInventoryDevice,
-            GameForms.ZadQuestItem,
-            GameForms.ZadBlockGeneric,
-            removalToken,
-            deviceKeyword);
-
-        var script = BuildHelpers.Script("GooBelt_EquipScript");
-        script.Properties.Add(BuildHelpers.ObjectProperty("deviceInventory", inventory.FormKey));
-        script.Properties.Add(BuildHelpers.ObjectProperty("deviceRendered", rendered.FormKey));
-        script.Properties.Add(BuildHelpers.ObjectProperty("zad_DeviousDevice", GameForms.ZadDeviousBra));
-        script.Properties.Add(BuildHelpers.ObjectProperty("libs", GameForms.DdLibsQuest));
-        script.Properties.Add(BuildHelpers.StringProperty("deviceName", "Goo-Steel Chastity Bra"));
-        script.Properties.Add(BuildHelpers.ObjectProperty("deviceKey", soulKey));
-        script.Properties.Add(BuildHelpers.IntProperty("NumberOfKeysNeeded", 1));
-        script.Properties.Add(BuildHelpers.BoolProperty("DestroyOnRemove", false));
-        script.Properties.Add(BuildHelpers.FloatProperty("KeyBreakChance", 0f));
-        script.Properties.Add(BuildHelpers.FloatProperty("LockJamChance", 0f));
-        script.Properties.Add(BuildHelpers.FloatProperty("LockAccessDifficulty", 0f));
-        script.Properties.Add(BuildHelpers.FloatProperty("LockPickEscapeChance", 0f));
-
-        inventory.VirtualMachineAdapter = BuildHelpers.Adapter(script);
-    }
-
-    private static void BuildBraRendered(
-        Armor inventory,
-        Armor rendered,
-        FormKey removalToken,
-        FormKey deviceKeyword,
-        FormKey soulKey)
-    {
-        SetArmorBase(
-            rendered,
-            "GooBelt_GooSteelBra_Rendered",
-            name: null,
-            description: null,
-            value: 275,
-            weight: 5f,
-            // DD bras occupy slot 56 (0x04000000).
-            firstPersonFlags: (BipedObjectFlag)0x04000000,
-            model: GameForms.BraModel);
-
-        SetKeywords(
-            rendered,
-            GameForms.ArmorClothingKeyword,
-            GameForms.VendorItemArmorKeyword,
-            GameForms.SexLabNoStrip,
-            GameForms.ZadDeviousBra,
-            // UD's Abadon outfit/goo routes only check this keyword, and UD's bra filter allows
-            // silent equips, so zad_DeviousBra alone does not stop them adding a nipple piercing.
-            GameForms.ZadPiercingsNipple,
-            GameForms.ZadLockable,
-            GameForms.ZadQuestItem,
-            GameForms.UdUnforgivingDevice,
-            deviceKeyword);
-
-        var script = BuildHelpers.Script("GooBelt_BraRenderScript");
-        script.Properties.Add(BuildHelpers.ObjectProperty("deviceInventory", inventory.FormKey));
-        script.Properties.Add(BuildHelpers.ObjectProperty("UD_DeviceKeyword", GameForms.ZadDeviousBra));
+        script.Properties.Add(BuildHelpers.ObjectProperty("UD_DeviceKeyword", kind.DeviousKeyword));
         script.Properties.Add(BuildHelpers.ObjectProperty("RemovalToken", removalToken));
         script.Properties.Add(BuildHelpers.ObjectProperty("zad_deviceKey", soulKey));
         script.Properties.Add(BuildHelpers.IntListProperty("UD_LockList", SoulLock));
