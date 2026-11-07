@@ -1,28 +1,53 @@
 #!/usr/bin/env python3
-"""Generate the Warded set's engraved rune textures from the Lustrous Black sources.
+"""Generate the Warded set's textures procedurally, with no pixels from any other mod.
 
-The engravings spell words in the game's own Daedric letters, using the outlines that
-tools/extract-skyrim-font-glyphs.py saved to tools/daedric-glyphs.json. The script is deterministic:
-the same layout and sources give the same pixels before DDS compression.
+Each island of DD's UV layout gets a flat material from tools/warded-materials.json: glossy shell,
+matte padding or brushed hardware. The engravings then spell words in the game's own Daedric
+letters, using the outlines that tools/extract-skyrim-font-glyphs.py saved to
+tools/daedric-glyphs.json. The script is deterministic: the same inputs give the same pixels before
+DDS compression, so the committed DDS files are the authoritative copies.
 
-Usage: tools/generate-warded-textures.py [--output-dir <dir>] [--preview-dir <dir>] [--only belt|bra|collar]
-Requires ImageMagick 7 (`magick`) for DDS reading and writing.
+Usage: tools/generate-warded-textures.py --dd-meshes <DD's meshes/devious/devices> [--output-dir <dir>]
+           [--preview-dir <dir>] [--only belt|bra|collar]
+Requires ImageMagick 7 (`magick`) for DDS writing. DD's meshes are read for their UV layout only.
 """
 import argparse
 import array
+import importlib.util
 import json
 import math
+import os
 import subprocess
+import sys
+import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 LAYOUT = ROOT / "tools" / "warded-rune-layout.json"
+MATERIALS = ROOT / "tools" / "warded-materials.json"
 GLYPHS = ROOT / "tools" / "daedric-glyphs.json"
 OUTPUT_DIR = ROOT / "assets" / "textures" / "goobelt" / "warded1"
+
+# Loading the hyphenated sibling tool should not leave a __pycache__ in the repo.
+sys.dont_write_bytecode = True
+_spec = importlib.util.spec_from_file_location("export_uv_template", ROOT / "tools" / "export-uv-template.py")
+uv_template = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(uv_template)
 
 # All layout coordinates and distances use this grid, whatever the source texture's size.
 GRID = 2048
 FAR = 1e9
+# Normal and environment mask resolution.
+MASK_SIZE = 1024
+
+SHELL, PADDING, HARDWARE = 0, 1, 2
+# Island diffuse levels that separate the black shell, dim padding and brighter metal parts.
+PADDING_DIFFUSE = 4
+HARDWARE_DIFFUSE = 25
+# Pixels each island bleeds outward, and the width of the rounded edge on metal parts.
+UV_MARGIN = 3
+HARDWARE_BEVEL = 7.0
+NORMAL_STRENGTH = 1.3
 
 # How deep the fire gradient runs in from a letter's edge, as a fraction of letter height, and the
 # half width of the guide rails.
@@ -34,19 +59,6 @@ HALO = 1.9
 # Fire gradient from the stroke centre to its edge.
 FIRE_STOPS = [(0.0, (255, 196, 84)), (0.5, (255, 112, 20)), (1.0, (168, 32, 0))]
 HALO_COLOUR = (64, 14, 0)
-
-
-def read_rgba(path: Path) -> tuple[int, int, bytearray]:
-    identify = subprocess.run(
-        ["magick", "identify", "-format", "%w %h\n", f"{path}[0]"], check=True, capture_output=True, text=True
-    )
-    width, height = (int(value) for value in identify.stdout.split()[:2])
-    raw = subprocess.run(
-        ["magick", f"{path}[0]", "-depth", "8", "rgba:-"], check=True, capture_output=True
-    ).stdout
-    if len(raw) != width * height * 4:
-        raise SystemExit(f"unexpected pixel data size for {path}")
-    return width, height, bytearray(raw)
 
 
 def write_dds(path: Path, width: int, height: int, pixels: bytes, compression: str) -> None:
@@ -280,44 +292,216 @@ def paint_env_mask(pixels: bytearray, width: int, field: array.array) -> None:
                 pixels[offset + channel] = int(pixels[offset + channel] * keep)
 
 
-def generate(item: dict, glyphs: dict, output_dir: Path, preview_dir: Path | None) -> None:
+class Base:
+    """Procedural surface: which material each atlas pixel uses, and how far it is from its edge."""
+
+    def __init__(self, item: dict, table: dict, meshes_dir: Path) -> None:
+        self.ids = array.array("H", [0]) * (GRID * GRID)
+        self.edge = array.array("f", [0.0]) * (GRID * GRID)
+        self.materials: list[dict] = [{"kind": SHELL, "diffuse": 0, "spec": 0, "env": 0, "alongX": True}]
+        self.keyholes = item["keyholes"]
+        for mesh in sorted(self._islands(meshes_dir / item["mesh"], table), key=lambda island: -island["area"]):
+            self._raster(mesh)
+        for number, material in enumerate(self.materials):
+            if material["kind"] == HARDWARE:
+                self._measure_edges(number, material["box"])
+
+    def _islands(self, path: Path, table: dict) -> list[dict]:
+        islands = []
+        for _name, vertices, triangles in uv_template.read_meshes(path):
+            for island in uv_template.islands_of(triangles):
+                summary = uv_template.summarize(vertices, island, "", GRID)
+                key = ",".join(str(value) for value in summary["pixels"])
+                if key not in table:
+                    raise SystemExit(f"{path}: no material for island {key}")
+                diffuse, spec, env = table[key]
+                kind = HARDWARE if diffuse >= HARDWARE_DIFFUSE else PADDING if diffuse >= PADDING_DIFFUSE else SHELL
+                islands.append(
+                    {
+                        "area": summary["uvAreaPixels"],
+                        "box": summary["pixels"],
+                        "material": {"kind": kind, "diffuse": diffuse, "spec": spec, "env": env},
+                        "corners": [
+                            [(vertices[i][1][0] * GRID, vertices[i][1][1] * GRID) for i in triangle]
+                            for triangle in island
+                        ],
+                    }
+                )
+        return islands
+
+    def _raster(self, island: dict) -> None:
+        box = island["box"]
+        material = dict(island["material"], box=box, alongX=box[2] - box[0] >= box[3] - box[1])
+        self.materials.append(material)
+        number = len(self.materials) - 1
+        for a, b, c in island["corners"]:
+            area = (b[0] - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (b[1] - a[1])
+            if area == 0:
+                continue
+            points = (a, b, c) if area > 0 else (a, c, b)
+            edges = []
+            for start, end in zip(points, points[1:] + points[:1]):
+                dx, dy = end[0] - start[0], end[1] - start[1]
+                length = math.hypot(dx, dy) or 1.0
+                edges.append((start[0], start[1], dx / length, dy / length))
+            xs, ys = (a[0], b[0], c[0]), (a[1], b[1], c[1])
+            x_low, x_high = max(int(min(xs)) - UV_MARGIN, 0), min(int(max(xs)) + UV_MARGIN + 1, GRID - 1)
+            y_low, y_high = max(int(min(ys)) - UV_MARGIN, 0), min(int(max(ys)) + UV_MARGIN + 1, GRID - 1)
+            for y in range(y_low, y_high + 1):
+                row = y * GRID
+                for x in range(x_low, x_high + 1):
+                    # The margin bleeds each island's material outward, so mips show no dark seams.
+                    if all((x - sx) * ey - (y - sy) * ex <= UV_MARGIN for sx, sy, ex, ey in edges):
+                        self.ids[row + x] = number
+
+    def _measure_edges(self, number: int, box: list[int]) -> None:
+        """Two-pass chamfer distance from each hardware pixel to the edge of its island."""
+        x_low, y_low = max(box[0] - UV_MARGIN, 0), max(box[1] - UV_MARGIN, 0)
+        x_high, y_high = min(box[2] + UV_MARGIN, GRID - 1), min(box[3] + UV_MARGIN, GRID - 1)
+        ids, edge = self.ids, self.edge
+        for y in range(y_low, y_high + 1):
+            for x in range(x_low, x_high + 1):
+                if ids[y * GRID + x] == number:
+                    left = edge[y * GRID + x - 1] if x > 0 and ids[y * GRID + x - 1] == number else 0.0
+                    up = edge[(y - 1) * GRID + x] if y > 0 and ids[(y - 1) * GRID + x] == number else 0.0
+                    edge[y * GRID + x] = min(left, up) + 1.0
+        for y in range(y_high, y_low - 1, -1):
+            for x in range(x_high, x_low - 1, -1):
+                if ids[y * GRID + x] == number:
+                    right = edge[y * GRID + x + 1] if x < GRID - 1 and ids[y * GRID + x + 1] == number else 0.0
+                    down = edge[(y + 1) * GRID + x] if y < GRID - 1 and ids[(y + 1) * GRID + x] == number else 0.0
+                    edge[y * GRID + x] = min(edge[y * GRID + x], min(right, down) + 1.0)
+
+    def in_keyhole(self, x: int, y: int) -> bool:
+        for hole in self.keyholes:
+            dx, dy = x - hole["centre"][0], y - hole["centre"][1]
+            radius = hole["radius"]
+            if dx * dx + dy * dy <= radius * radius:
+                return True
+            if abs(dx) <= 0.45 * radius * (1 + dy / (3.2 * radius)) and 0 <= dy <= 2.6 * radius:
+                return True
+        return False
+
+    def height(self, x: int, y: int) -> float:
+        """Surface height used to derive normals; the outer shell stays flat so it stays glossy."""
+        index = y * GRID + x
+        material = self.materials[self.ids[index]]
+        kind = material["kind"]
+        if kind == PADDING:
+            return 0.55 * value_noise(x / 9.0, y / 9.0) + 0.45 * value_noise(x / 3.5, y / 3.5)
+        if kind == HARDWARE:
+            if self.in_keyhole(x, y):
+                return -0.6
+            return smoothstep(0.0, HARDWARE_BEVEL, self.edge[index])
+        return 0.0
+
+    def diffuse_value(self, x: int, y: int) -> float:
+        index = y * GRID + x
+        material = self.materials[self.ids[index]]
+        kind = material["kind"]
+        if kind == SHELL:
+            return float(material["diffuse"])
+        if kind == PADDING:
+            grain = 0.6 * value_noise(x / 9.0, y / 9.0) + 0.4 * value_noise(x / 3.5, y / 3.5)
+            return material["diffuse"] * (0.65 + 0.7 * grain)
+        if self.in_keyhole(x, y):
+            return 4.0
+        # Brushing runs along the part's longer side, and worn edges catch slightly more light.
+        along, across = (x, y) if material["alongX"] else (y, x)
+        brush = 0.65 * value_noise(along / 48.0, across / 1.8) + 0.35 * value_noise(along / 7.0, across / 7.0)
+        wear = 1.0 - smoothstep(0.0, HARDWARE_BEVEL, self.edge[index])
+        return material["diffuse"] * (0.72 + 0.56 * brush + 0.45 * wear)
+
+    def diffuse(self) -> bytearray:
+        pixels = bytearray(GRID * GRID * 4)
+        for y in range(GRID):
+            row = y * GRID
+            for x in range(GRID):
+                offset = (row + x) * 4
+                if self.ids[row + x]:
+                    grey = min(255, int(self.diffuse_value(x, y)))
+                    pixels[offset] = pixels[offset + 1] = pixels[offset + 2] = grey
+                pixels[offset + 3] = 255
+        return pixels
+
+    def normal(self, width: int) -> bytearray:
+        scale = GRID // width
+        pixels = bytearray(width * width * 4)
+        strength = NORMAL_STRENGTH * scale
+        last = width - 1
+        for y in range(width):
+            for x in range(width):
+                offset = (y * width + x) * 4
+                material = self.materials[self.ids[y * scale * GRID + x * scale]]
+                nx = ny = 0.0
+                if material["kind"] != SHELL and 0 < x < last and 0 < y < last:
+                    gx, gy = x * scale, y * scale
+                    nx = -(self.height(gx + scale, gy) - self.height(gx - scale, gy)) * strength
+                    ny = (self.height(gx, gy + scale) - self.height(gx, gy - scale)) * strength
+                length = math.sqrt(nx * nx + ny * ny + 1.0)
+                pixels[offset] = int((nx / length + 1) * 127.5)
+                pixels[offset + 1] = int((ny / length + 1) * 127.5)
+                pixels[offset + 2] = int((1.0 / length + 1) * 127.5)
+                pixels[offset + 3] = int(material["spec"])
+        return pixels
+
+    def env_mask(self, width: int) -> bytearray:
+        scale = GRID // width
+        pixels = bytearray(width * width * 4)
+        for y in range(width):
+            for x in range(width):
+                offset = (y * width + x) * 4
+                value = int(self.materials[self.ids[y * scale * GRID + x * scale]]["env"])
+                pixels[offset] = pixels[offset + 1] = pixels[offset + 2] = value
+                pixels[offset + 3] = 255
+        return pixels
+
+
+def generate(item: dict, table: dict, glyphs: dict, meshes_dir: Path, output_dir: Path) -> None:
     field = build_field(item, glyphs)
-    sources = item["sources"]
+    base = Base(item, table[item["name"]], meshes_dir)
     stem = item["output"]
 
-    width, height, diffuse = read_rgba(ROOT / sources["diffuse"])
-    paint_diffuse(diffuse, width, field)
-    write_dds(output_dir / f"{stem}_d.dds", width, height, diffuse, "dxt5")
+    diffuse = base.diffuse()
+    paint_diffuse(diffuse, GRID, field)
+    # Nothing reads the diffuse alpha, so DXT1 gives the same colour precision at half the size.
+    write_dds(output_dir / f"{stem}_d.dds", GRID, GRID, diffuse, "dxt1")
 
-    width, height, normal = read_rgba(ROOT / sources["normal"])
-    paint_normal(normal, width, field)
-    write_dds(output_dir / f"{stem}_n.dds", width, height, normal, "dxt5")
+    normal = base.normal(MASK_SIZE)
+    paint_normal(normal, MASK_SIZE, field)
+    write_dds(output_dir / f"{stem}_n.dds", MASK_SIZE, MASK_SIZE, normal, "dxt5")
 
-    width, height, env_mask = read_rgba(ROOT / sources["envMask"])
-    paint_env_mask(env_mask, width, field)
-    write_dds(output_dir / f"{stem}_em.dds", width, height, env_mask, "dxt1")
-
-    if preview_dir is not None:
-        preview_dir.mkdir(parents=True, exist_ok=True)
-        subprocess.run(
-            ["magick", str(output_dir / f"{stem}_d.dds"), "-alpha", "off", str(preview_dir / f"{item['name']}_d.png")],
-            check=True,
-        )
-    print(f"{item['name']}: wrote {stem}_d.dds, {stem}_n.dds, {stem}_em.dds")
+    env_mask = base.env_mask(MASK_SIZE)
+    paint_env_mask(env_mask, MASK_SIZE, field)
+    write_dds(output_dir / f"{stem}_em.dds", MASK_SIZE, MASK_SIZE, env_mask, "dxt1")
+    print(f"{item['name']}: built {stem}_d.dds, {stem}_n.dds, {stem}_em.dds")
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--dd-meshes", required=True, type=Path, help="DD's meshes/devious/devices folder")
     parser.add_argument("--output-dir", type=Path, default=OUTPUT_DIR)
     parser.add_argument("--preview-dir", type=Path)
     parser.add_argument("--only", choices=["belt", "bra", "collar"])
     args = parser.parse_args()
 
     layout = json.loads(LAYOUT.read_text(encoding="utf-8"))
+    table = json.loads(MATERIALS.read_text(encoding="ascii"))["islands"]
     glyphs = json.loads(GLYPHS.read_text(encoding="ascii"))["glyphs"]
-    for item in layout["items"]:
-        if args.only is None or item["name"] == args.only:
-            generate(item, glyphs, args.output_dir, args.preview_dir)
+    args.output_dir.mkdir(parents=True, exist_ok=True)
+    # Build beside the output and move only after everything succeeds, so a failed run cannot
+    # leave a mix of old and new textures.
+    with tempfile.TemporaryDirectory(dir=args.output_dir.parent) as temporary:
+        staged = Path(temporary)
+        for item in layout["items"]:
+            if args.only is None or item["name"] == args.only:
+                generate(item, table, glyphs, args.dd_meshes, staged)
+        for path in sorted(staged.iterdir()):
+            os.replace(path, args.output_dir / path.name)
+            if args.preview_dir is not None and path.name.endswith("_d.dds"):
+                args.preview_dir.mkdir(parents=True, exist_ok=True)
+                preview = args.preview_dir / f"{path.name.split('_')[0]}_d.png"
+                subprocess.run(["magick", str(args.output_dir / path.name), "-alpha", "off", str(preview)], check=True)
 
 
 if __name__ == "__main__":

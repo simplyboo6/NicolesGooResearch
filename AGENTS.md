@@ -77,14 +77,21 @@ These are Tim's iteration rules for this repo; follow them by default.
   returns and re-equips either the inventory or rendered belt.
 - A linked dialogue INFO with zero NPC responses did not render in-game. Every linked choice
   needs at least one response line; the stage-50 Okay choice uses **"Down the hatch."**.
-- ARMO `WorldModel` is the inventory-preview and ground model and cannot use ArmorAddon
-  alternate textures. The belt uses `goobelt\beltPadded_go_black.nif`; its NIF texture paths
-  are length-prefixed `SizedString` values, so `tools/patch-belt-ground-model.py` patches only
-  equal-length paths.
-- Warded rune textures come from `tools/generate-warded-textures.py` (layout and words in
-  `tools/warded-rune-layout.json`, Daedric outlines in `tools/daedric-glyphs.json`); runes must go on the outer shell islands, not the inner
-  padding islands (see `PLAN.md`). Warded ground meshes come from
-  `tools/patch-warded-ground-model.py`/`tools/patch-collar-ground-model.py`.
+- ARMO `WorldModel` is the inventory-preview and ground model. ArmorAddon alternates do not
+  carry to it, but ARMO world models have their own `MO2S`/`MO4S` alternates (Mutagen
+  `ArmorModel.Model.AlternateTextures`). Each armor uses DD's `Devious\Devices\*_go.nif` with
+  entries copied from DD's inventory ARMO and pointed at our texture set (verified in game on
+  0.3.54). The mod ships no DD-copied meshes or Goo-Steel textures; the Goo-Steel texture sets
+  name DD's own Lustrous files.
+- Warded textures are entirely procedural, from `tools/generate-warded-textures.py` (layout and
+  words in `tools/warded-rune-layout.json`, island materials in `tools/warded-materials.json`,
+  Daedric outlines in `tools/daedric-glyphs.json`); it reads DD's `_go` meshes for UVs only. Runes
+  must go on the outer shell islands, not the inner padding islands (see `PLAN.md`). Regenerating
+  rewrites all nine DDS files, and the committed DDS files are the authoritative copies.
+- **Before any public release:** DD's readme forbids bundling or posting its files or derived works
+  without permission. Do not add DD files to the package. Git history before this change contains
+  DD textures and meshes, so publish a clean history. Warded textures are made to fit DD's UV
+  layout, so check with the DD team first.
 - `--dump` prints every section (quests/dialogue plus ARMO, ARMA, and TextureSet details);
   `--dump-area <areas>` prints a subset. Use them before creating any ad-hoc Mutagen inspector.
 - Live MO2/game instance: `/mnt/NVME2/skyrim_se_adult_new`. Use its SSEEdit at
@@ -98,10 +105,10 @@ Current state, phase checklists, and verified implementation facts: [`PLAN.md`](
 and build history: [`CHANGELOG.md`](CHANGELOG.md). Open manual/play-test work: [`TODO.md`](TODO.md)
 and [`docs/manual-ck-residue.md`](docs/manual-ck-residue.md).
 
-As of `0.3.52` (2026-11-07), the Goo-Steel belt/bra, the Phase 2 quest, Nicole's NPC code, the
+As of `0.3.56` (2026-11-07), the Goo-Steel belt/bra, the Phase 2 quest, Nicole's NPC code, the
 manual CK farmhouse source, the bra, and the console-spawned Warded Goo-Steel belt/bra/collar
 (with generated rune textures; no Goo Evolution quest yet) are implemented. The build is generated
-and compiling; the last recorded gate is verifier **PASS 900** with 16 PEX. In-game acceptance
+and compiling; the last recorded gate is verifier **PASS 910** with 16 PEX. In-game acceptance
 remains for Nicole's exported face/voice/routine, the bra visuals and blocking, the Warded set,
-the house map marker/fast travel, and polish. The belt/bra textures are DD's Lustrous Black copied into the
-mod-owned `goobelt/latex_2` paths.
+the house map marker/fast travel, and polish. The Goo-Steel belt/bra texture sets use DD's own Lustrous Black files, so the mod needs an
+installed Devious Devices that has them.

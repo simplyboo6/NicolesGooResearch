@@ -21,3 +21,4 @@ Release/
 *.user
 TestResults/
 *.trx
+__pycache__/

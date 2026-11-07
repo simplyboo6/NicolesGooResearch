@@ -52,6 +52,8 @@ internal static class ContentVerifier
         context.Check("serialized collar ARMA model path includes Meshes/",
             File.ReadAllBytes(path).AsSpan().IndexOf(Encoding.UTF8.GetBytes(GameForms.LatexCollarModel)) >= 0);
 
+        VerifyNoDdCopies(context, path);
+
         VerifyInitQuest(context, removalToken.FormKey);
 
         var beltRecipe = mod.ConstructibleObjects.SingleOrDefault(recipe => recipe.EditorID == "GooBelt_Recipe_Belt");
@@ -405,10 +407,10 @@ internal static class ContentVerifier
         context.Check("texture set is not the DD 000D62 override", textureSet.FormKey != new FormKey(GameForms.DeviousExpansion, 0x000D62));
         context.Check("texture set editor id", textureSet.EditorID == "GooBelt_LatexBlackTS");
         context.Check("latex texture-set flags", textureSet.Flags == (TextureSet.Flag)0);
-        context.Check("latex diffuse path", string.Equals(textureSet.Diffuse?.GivenPath, GameForms.LatexDiffusePath, StringComparison.Ordinal));
-        context.Check("latex normal path", string.Equals(textureSet.NormalOrGloss?.GivenPath, GameForms.LatexNormalPath, StringComparison.Ordinal));
-        context.Check("latex environment mask path", string.Equals(textureSet.EnvironmentMaskOrSubsurfaceTint?.GivenPath, GameForms.LatexEnvironmentMaskPath, StringComparison.Ordinal));
-        context.Check("latex environment path", string.Equals(textureSet.Environment?.GivenPath, GameForms.LatexEnvironmentPath, StringComparison.Ordinal));
+        context.Check("latex diffuse path", string.Equals(textureSet.Diffuse?.GivenPath, @"devious\devices\Naaitsab\lustrous\beltPadded_ls_black_d.dds", StringComparison.Ordinal));
+        context.Check("latex normal path", string.Equals(textureSet.NormalOrGloss?.GivenPath, @"devious\devices\Naaitsab\lustrous\beltPadded_ls_n.dds", StringComparison.Ordinal));
+        context.Check("latex environment mask path", string.Equals(textureSet.EnvironmentMaskOrSubsurfaceTint?.GivenPath, @"devious\devices\Naaitsab\lustrous\beltPadded_ls_em.dds", StringComparison.Ordinal));
+        context.Check("latex environment path", string.Equals(textureSet.Environment?.GivenPath, @"devious\cubemaps\zad_chitin_e.dds", StringComparison.Ordinal));
         foreach (var (label, assetPath) in new[]
         {
             ("diffuse", textureSet.Diffuse?.GivenPath),
@@ -421,34 +423,6 @@ internal static class ContentVerifier
                 assetPath is not null
                 && !assetPath.StartsWith("textures", StringComparison.OrdinalIgnoreCase)
                 && !assetPath.Contains('/'));
-        }
-
-        var groundModel = Path.Combine(RepoRoot(), "assets", "meshes", "goobelt", "beltPadded_go_black.nif");
-        context.Check("custom latex ground model exists", File.Exists(groundModel));
-        if (File.Exists(groundModel))
-        {
-            var data = File.ReadAllBytes(groundModel);
-            foreach (var assetPath in new[]
-            {
-                @"textures\goobelt\latex_2\belt_latex_d.dds",
-                @"textures\goobelt\latex_2\belt_latex_n.dds",
-                @"textures\goobelt\latex_2\belt_latex_em.dds",
-                @"textures\goobelt\latex_2\zad_chitin_e_001.dds",
-            })
-            {
-                context.Check($"custom latex ground model uses {assetPath}", data.AsSpan().IndexOf(Encoding.ASCII.GetBytes(assetPath)) >= 0);
-            }
-
-            foreach (var assetPath in new[]
-            {
-                @"textures\devious\devices\beltPadded_d.dds",
-                @"textures\devious\devices\beltPadded_n.dds",
-                @"textures\devious\devices\beltPadded_em.dds",
-                @"textures\devious\cubemaps\zad_shinydull_e.dds",
-            })
-            {
-                context.Check($"custom latex ground model does not use {assetPath}", data.AsSpan().IndexOf(Encoding.ASCII.GetBytes(assetPath)) < 0);
-            }
         }
     }
 
@@ -499,10 +473,10 @@ internal static class ContentVerifier
 
         context.Check("bra texture set editor id", textureSet.EditorID == "GooBelt_BraLatexBlackTS");
         context.Check("bra texture-set flags", textureSet.Flags == (TextureSet.Flag)0);
-        context.Check("bra latex diffuse path", string.Equals(textureSet.Diffuse?.GivenPath, GameForms.BraLatexDiffusePath, StringComparison.Ordinal));
-        context.Check("bra latex normal path", string.Equals(textureSet.NormalOrGloss?.GivenPath, GameForms.BraLatexNormalPath, StringComparison.Ordinal));
-        context.Check("bra latex environment mask path", string.Equals(textureSet.EnvironmentMaskOrSubsurfaceTint?.GivenPath, GameForms.BraLatexEnvironmentMaskPath, StringComparison.Ordinal));
-        context.Check("bra latex environment path", string.Equals(textureSet.Environment?.GivenPath, GameForms.LatexEnvironmentPath, StringComparison.Ordinal));
+        context.Check("bra latex diffuse path", string.Equals(textureSet.Diffuse?.GivenPath, @"devious\devices\Naaitsab\lustrous\braPadded_ls_black_d.dds", StringComparison.Ordinal));
+        context.Check("bra latex normal path", string.Equals(textureSet.NormalOrGloss?.GivenPath, @"devious\devices\Naaitsab\lustrous\braPadded_ls_n.dds", StringComparison.Ordinal));
+        context.Check("bra latex environment mask path", string.Equals(textureSet.EnvironmentMaskOrSubsurfaceTint?.GivenPath, @"devious\devices\Naaitsab\lustrous\braPadded_ls_em.dds", StringComparison.Ordinal));
+        context.Check("bra latex environment path", string.Equals(textureSet.Environment?.GivenPath, @"devious\cubemaps\zad_chitin_e.dds", StringComparison.Ordinal));
         foreach (var (label, assetPath) in new[]
         {
             ("diffuse", textureSet.Diffuse?.GivenPath),
@@ -515,36 +489,6 @@ internal static class ContentVerifier
                 assetPath is not null
                 && !assetPath.StartsWith("textures", StringComparison.OrdinalIgnoreCase)
                 && !assetPath.Contains('/'));
-        }
-
-        var groundModel = Path.Combine(RepoRoot(), "assets", "meshes", "goobelt", "braPadded_go_black.nif");
-        context.Check("custom bra ground model exists", File.Exists(groundModel));
-        if (!File.Exists(groundModel))
-        {
-            return;
-        }
-
-        var data = File.ReadAllBytes(groundModel);
-        foreach (var assetPath in new[]
-        {
-            @"textures\goobelt\latex_2\bra_latex_d.dds",
-            @"textures\goobelt\latex_2\bra_latex_n.dds",
-            @"textures\goobelt\latex_2\bra_latex_em.dds",
-            @"textures\goobelt\latex_2\zad_chitin_e_001.dds",
-        })
-        {
-            context.Check($"custom bra ground model uses {assetPath}", data.AsSpan().IndexOf(Encoding.ASCII.GetBytes(assetPath)) >= 0);
-        }
-
-        foreach (var assetPath in new[]
-        {
-            @"textures\devious\devices\braPadded_d.dds",
-            @"textures\devious\devices\braPadded_n.dds",
-            @"textures\devious\devices\braPadded_em.dds",
-            @"textures\devious\cubemaps\zad_shinydull_e.dds",
-        })
-        {
-            context.Check($"custom bra ground model does not use {assetPath}", data.AsSpan().IndexOf(Encoding.ASCII.GetBytes(assetPath)) < 0);
         }
     }
 
@@ -663,15 +607,15 @@ internal static class ContentVerifier
         // Texture paths in the order diffuse, normal, environment mask, environment.
         var beltArt = new WardedArt(
             "warded belt", "GooBelt_WardedBeltTS", 0x000865, "GooBelt_WardedBeltAA", 0x000866,
-            [@"goobelt\warded1\belt_wards_d.dds", @"goobelt\warded1\belt_wards_n.dds", @"goobelt\warded1\belt_wards_em.dds", @"goobelt\latex_2\zad_chitin_e_001.dds"],
+            [@"goobelt\warded1\belt_wards_d.dds", @"goobelt\warded1\belt_wards_n.dds", @"goobelt\warded1\belt_wards_em.dds", @"devious\cubemaps\zad_chitin_e.dds"],
             GameForms.LatexBeltModel, ["beltPadded:1@1", "beltPadded:2@0"]);
         var braArt = new WardedArt(
             "warded bra", "GooBelt_WardedBraTS", 0x000867, "GooBelt_WardedBraAA", 0x000868,
-            [@"goobelt\warded1\bra_wards_d.dds", @"goobelt\warded1\bra_wards_n.dds", @"goobelt\warded1\bra_wards_em.dds", @"goobelt\latex_2\zad_chitin_e_001.dds"],
+            [@"goobelt\warded1\bra_wards_d.dds", @"goobelt\warded1\bra_wards_n.dds", @"goobelt\warded1\bra_wards_em.dds", @"devious\cubemaps\zad_chitin_e.dds"],
             GameForms.LatexBraModel, ["braPadded@0"]);
         var collarArt = new WardedArt(
             "warded collar", "GooBelt_WardedCollarTS", 0x000869, "GooBelt_WardedCollarAA", 0x00086A,
-            [@"goobelt\warded1\collar_ward_d.dds", @"goobelt\warded1\collar_ward_n.dds", @"goobelt\warded1\collar_ward_em.dds", @"goobelt\latex_2\zad_chitin_e_001.dds"],
+            [@"goobelt\warded1\collar_ward_d.dds", @"goobelt\warded1\collar_ward_n.dds", @"goobelt\warded1\collar_ward_em.dds", @"devious\cubemaps\zad_chitin_e.dds"],
             GameForms.LatexCollarModel, ["cuffsPaddedCollar@0"]);
 
         var beltArmature = VerifyWardedArt(context, beltArt);
@@ -730,49 +674,12 @@ internal static class ContentVerifier
         context.Check("no recipe uses a Warded item as an ingredient",
             mod.ConstructibleObjects.All(recipe => recipe.Items?.All(entry => !wardedKeys.Contains(entry.Item.Item.FormKey)) != false));
 
-        var gooSteelDiffuses = new[] { GameForms.LatexDiffusePath, GameForms.BraLatexDiffusePath };
+        var gooSteelDiffuses = new[] { @"devious\devices\Naaitsab\lustrous\beltPadded_ls_black_d.dds", @"devious\devices\Naaitsab\lustrous\braPadded_ls_black_d.dds" };
         var wardedDiffuses = new[] { beltArt, braArt, collarArt }.Select(art => art.TexturePaths[0]).ToList();
         context.Check("Warded diffuse paths are unique and not shared with Goo-Steel",
             wardedDiffuses.Distinct(StringComparer.OrdinalIgnoreCase).Count() == wardedDiffuses.Count
             && !wardedDiffuses.Intersect(gooSteelDiffuses, StringComparer.OrdinalIgnoreCase).Any());
 
-        VerifyGroundModel(context, "warded belt", "beltPadded_go_warded.nif", "belt_wards", "belt_latex", "beltPadded");
-        VerifyGroundModel(context, "warded bra", "braPadded_go_warded.nif", "bra_wards", "bra_latex", "braPadded");
-        VerifyCollarGroundModel(context);
-    }
-
-    private static void VerifyGroundModel(VerificationContext context, string label, string file, string wardedStem, string gooSteelStem, string ddStem)
-    {
-        var groundModel = Path.Combine(RepoRoot(), "assets", "meshes", "goobelt", file);
-        context.Check($"{label} ground model exists", File.Exists(groundModel));
-        if (!File.Exists(groundModel))
-        {
-            return;
-        }
-
-        var data = File.ReadAllBytes(groundModel);
-        foreach (var assetPath in new[]
-        {
-            $@"textures\goobelt\warded1\{wardedStem}_d.dds",
-            $@"textures\goobelt\warded1\{wardedStem}_n.dds",
-            $@"textures\goobelt\warded1\{wardedStem}_em.dds",
-            @"textures\goobelt\latex_2\zad_chitin_e_001.dds",
-        })
-        {
-            context.Check($"{label} ground model uses {assetPath}", data.AsSpan().IndexOf(Encoding.ASCII.GetBytes(assetPath)) >= 0);
-        }
-
-        foreach (var assetPath in new[]
-        {
-            $@"textures\goobelt\latex_2\{gooSteelStem}_d.dds",
-            $@"textures\goobelt\latex_2\{gooSteelStem}_n.dds",
-            $@"textures\goobelt\latex_2\{gooSteelStem}_em.dds",
-            $@"textures\devious\devices\{ddStem}_d.dds",
-            @"textures\devious\cubemaps\zad_shinydull_e.dds",
-        })
-        {
-            context.Check($"{label} ground model does not use {assetPath}", data.AsSpan().IndexOf(Encoding.ASCII.GetBytes(assetPath)) < 0);
-        }
     }
 
     // Verifies one Warded texture set and its ARMA; returns the ARMA so the caller can check the ARMO link.
@@ -824,39 +731,6 @@ internal static class ContentVerifier
         }
 
         return armature;
-    }
-
-    private static void VerifyCollarGroundModel(VerificationContext context)
-    {
-        var groundModel = Path.Combine(RepoRoot(), "assets", "meshes", "goobelt", "collarPadded_go_warded.nif");
-        context.Check("warded collar ground model exists", File.Exists(groundModel));
-        if (!File.Exists(groundModel))
-        {
-            return;
-        }
-
-        var data = File.ReadAllBytes(groundModel);
-        foreach (var assetPath in new[]
-        {
-            @"textures\goobelt\warded1\collar_ward_d.dds",
-            @"textures\goobelt\warded1\collar_ward_n.dds",
-            @"textures\goobelt\warded1\collar_ward_em.dds",
-            @"textures\goobelt\latex_2\zad_chitin_e_001.dds",
-        })
-        {
-            context.Check($"warded collar ground model uses {assetPath}", data.AsSpan().IndexOf(Encoding.ASCII.GetBytes(assetPath)) >= 0);
-        }
-
-        foreach (var assetPath in new[]
-        {
-            @"textures\devious\devices\cuffsPadded_d.dds",
-            @"textures\devious\devices\cuffsPadded_n.dds",
-            @"textures\devious\devices\cuffsPadded_em.dds",
-            @"textures\devious\cubemaps\zad_shinydull_e.dds",
-        })
-        {
-            context.Check($"warded collar ground model does not use {assetPath}", data.AsSpan().IndexOf(Encoding.ASCII.GetBytes(assetPath)) < 0);
-        }
     }
 
     // Expectations are written out here rather than read from DeviceCatalog so the verifier
@@ -1069,6 +943,29 @@ internal static class ContentVerifier
         var script = quest.VirtualMachineAdapter?.Scripts.SingleOrDefault(candidate => candidate.Name == "GooBelt_InitScript");
         context.Check("init quest VMAD script", script is not null);
         context.Check("init quest RemovalToken", script is not null && context.ObjectProperty(script, "RemovalToken") == removalToken);
+    }
+
+    // The mod no longer ships DD-copied meshes or Goo-Steel textures: texture sets name DD's own
+    // files and ARMO world models use DD's _go meshes with alternate textures.
+    private static void VerifyNoDdCopies(VerificationContext context, string path)
+    {
+        var data = File.ReadAllBytes(path);
+        foreach (var forbidden in new[] { @"goobelt\latex_2", "_go_black.nif", "_go_warded.nif" })
+        {
+            context.Check($"ESP has no reference containing {forbidden}",
+                data.AsSpan().IndexOf(Encoding.ASCII.GetBytes(forbidden)) < 0);
+        }
+
+        var root = RepoRoot();
+        foreach (var removed in new[]
+        {
+            Path.Combine("assets", "meshes", "goobelt"),
+            Path.Combine("assets", "textures", "goobelt", "latex_2"),
+            Path.Combine("assets", "texture-sources"),
+        })
+        {
+            context.Check($"{removed} is not shipped", !Directory.Exists(Path.Combine(root, removed)));
+        }
     }
 
     private static string RepoRoot()

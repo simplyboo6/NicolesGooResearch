@@ -3,12 +3,12 @@
 Goal: an independent Skyrim SE/AE mod built on Devious Devices NG + Unforgiving Devices,
 delivering the four phases in `docs/SPEC.md`.
 
-Current status: see [`CHANGELOG.md`](CHANGELOG.md) for version history. As of `0.3.52`
+Current status: see [`CHANGELOG.md`](CHANGELOG.md) for version history. As of `0.3.56`
 (2026-11-07), Phase 2 is implemented through the farmhouse conversion; the Goo-Steel bra adds
 the post-quest device, and Nicole's exported face, daily routine, and voice are in place. The
 console-spawned Warded Goo-Steel belt/bra/collar exist with generated rune textures (Phase 3
 items only; the Goo Evolution quest is not implemented). The last recorded gate is verifier
-**PASS 900** with 16 PEX. Open work is in-game acceptance for
+**PASS 910** with 16 PEX. Open work is in-game acceptance for
 Nicole's exported face/voice/routine, the bra visuals and blocking, the Warded set in game,
 the house map marker/fast travel, and polish; see `TODO.md` and `docs/manual-ck-residue.md`.
 
@@ -76,9 +76,9 @@ the house map marker/fast travel, and polish; see `TODO.md` and `docs/manual-ck-
   piercings remain solely the belt's responsibility.
 - User-facing text is renamed to Goo-Steel. Existing belt EditorIDs/FormIDs
   (`GooBelt_GooResistant_*`) stay unchanged for save stability; new bra IDs use `GooSteel`.
-- Belt and bra textures use DD's **Lustrous Black** maps copied into the mod's own
-  `goobelt/latex_2` paths (upscaled diffuse/normal/env mask). No global DD texture override;
-  future customisation edits those mod-owned files in place.
+- Belt and bra texture sets name DD's own **Lustrous Black** files and chitin cubemap
+  (`devious\devices\Naaitsab\lustrous\...`); the mod ships no copies, so it requires an
+  installed Devious Devices that contains them. No global DD texture override.
 - Phase 2 uses a 3-game-day Nicole return, an early journal shortcut, a forced stage-50 goo
   choice, a stage-65 result conversation, and a repeatable stage-70 Soul Key sale. The Soul Key
   is reusable.
@@ -150,17 +150,28 @@ the house map marker/fast travel, and polish; see `TODO.md` and `docs/manual-ck-
 - **Daedric letters:** the game's font is `Daedric` (`$DaedricFont`) in `interface/fonts_en.swf`,
   stored uncompressed in `Skyrim - Interface.bsa`, with vector outlines in a DefineFont3 tag. The
   same SWF also has `Dragon_script`, `Dwemer`, `Falmer` and `Mage Script`.
-- **Lustrous outer shell:** the diffuse is pure black with flat normals, so runes are drawn fresh
-  rather than blended over detail. `tools/generate-warded-textures.py` rasterises them in Python
+- **Lustrous materials:** on DD's atlases the outer shell is a constant: diffuse 0, specular 255,
+  environment about 74, flat normal. Inner padding has diffuse about 16, specular 33, environment
+  about 12. Metal parts have diffuse above about 25. `tools/warded-materials.json` records one set
+  of levels per island, and the generator builds all surfaces from those, rasterising in Python
   because ImageMagick's policy here blocks `@file` draw input.
+- **UV layouts:** DD's `_go` ground meshes have the same islands as the worn belt, bra and collar
+  (same island counts; every island box in a `_go` mesh also appears in the worn mesh), so the
+  generator can read `_go` meshes for UVs. They ship in DD 5.2 but not in the DD NG mod on its own.
+- **DD permissions:** `Docs/Devious Devices/Devious Devices Readme.txt` in the DD 5.2 mod allows
+  use as a dependency and forbids bundling, posting or patching its files or derived works without
+  permission; art assets follow their creators' terms.
 - **Collar:** the worn collar slot is 45 (`0x8000`, DD's rendered Lustrous padded collar has
   flags 32768) and the device keyword is `zad_DeviousCollar` (`0x3DF7` in the Assets ESM).
 
 - **Model paths:** ArmorAddon/ARMO `Model.File` values are raw paths relative to `Data\Meshes`;
   TextureSet paths are relative to `Data\Textures` and must not include a `textures\` prefix.
-- **Belt visuals:** ARMO `WorldModel` is the inventory-preview/ground model and cannot use
-  ArmorAddon alternate textures. All six belt ARMOs use `goobelt\beltPadded_go_black.nif`, with
-  `tools/patch-belt-ground-model.py` remapping the NIF's length-prefixed texture strings.
+- **ARMO world-model visuals:** ArmorAddon alternates do not carry to the ARMO `WorldModel`
+  (inventory preview and ground model), but ARMO world models have their own `MO2S`/`MO4S`
+  alternates (Mutagen `ArmorModel.Model.AlternateTextures`), verified in vanilla, in DD's records
+  and in game on 0.3.54. All ten Goo-Steel and Warded armors use DD's `Devious\Devices\*_go.nif`
+  with entries copied from DD's inventory ARMOs (`0x058630` belt, `0x058626` bra, `0x001856`
+  collar) pointed at our texture sets. No patched NIF ships.
 - **Dialogue:** player topics require a `DialogBranch`/`DialogView`; topics carry `SNAM`;
   linked choices need at least one NPC response line to render in-game. `build/seq/GooBelt.seq`
   covers start-game-enabled quests and is regenerated automatically.
@@ -307,11 +318,8 @@ the house map marker/fast travel, and polish; see `TODO.md` and `docs/manual-ck-
   `beltPadded_ls_em.dds`; environment `devious\cubemaps\zad_chitin_e.dds`); bra TS
   `zadx_chastitybra_ls_blackTS` is `05862A:Devious Devices - Expansion.esm` using
   `braPadded_ls_black_d.dds`, `braPadded_ls_n.dds`, `braPadded_ls_em.dds` and the same chitin
-  environment. The mod copies the **Devious Devices upscaled** files (2048×2048 DXT5 12-mip
-  diffuse, 1024×1024 DXT5 11-mip normal, 1024×1024 DXT1 11-mip env mask) into
-  `assets/textures/goobelt/latex_2/{belt,bra}_latex_{d,n,em}.dds`; the existing
-  `zad_chitin_e_001.dds` is byte-identical to DD NG's 256×256 cubemap. Records and ground-NIF
-  paths are unchanged, so the ESP hash is unchanged.
+  environment. Since 0.3.55 our texture sets reference these DD paths directly; the mod no
+  longer ships copies (formerly in `assets/textures/goobelt/latex_2`).
 - **Bra blocking scope:** two layers. `zad_DeviousBra` blocks another bra and makes UD's
   `EquipFilterPiercingN` refuse menu-driven nipple piercings (`UD_CustomDevice_EquipScript.psc:588-598`),
   but that filter returns 0 (allow) for silent equips (no menu open; DD `zadEquipScript.psc:153`).
@@ -342,10 +350,9 @@ the house map marker/fast travel, and polish; see `TODO.md` and `docs/manual-ck-
   `GooBelt_BraRecipeUnlocked == 1`.
 - **Mechanics:** female-only, inescapable, quest-device token, Soul Key removal. Blocks only
   other chastity bras and nipple piercings. Plugs and genital piercings remain belt-only.
-- **Visuals:** mod-owned `GooBelt_BraLatexBlackTS`/`AA`,
-  `goobelt\braPadded_go_black.nif`, and `goobelt\latex_2\bra_latex_d/n/em.dds`; the DDS contents
-  are DD's Lustrous Black maps (upscaled), so ground and worn models match DD's Lustrous Black
-  appearance. No global DD texture override.
+- **Visuals:** mod-owned `GooBelt_BraLatexBlackTS`/`AA` naming DD's Lustrous Black bra files,
+  and DD's `braPadded_go.nif` with ARMO alternate textures for the ground model, so ground and
+  worn models match DD's Lustrous Black appearance. No global DD texture override.
 
 ### Texture base (2026-11-07)
 
@@ -358,7 +365,7 @@ mip counts, then rebuild.
 
 The `0.3.45` bra maps were generated by `tools/convert-goo-latex-textures.py` from the
 **Steel Chastity Bra (Padded)** maps using the generated belt as the style reference. This is
-no longer the shipped asset base; the tool is retained as an optional utility. The Gemini/`agy`
+no longer the shipped asset base; the tool was deleted in 0.3.55. The Gemini/`agy`
 path was abandoned earlier: it produced a high-gloss white env mask and unreliable normals.
 
 ```bash
@@ -402,9 +409,10 @@ conversion tool with ZIP `0469e5f8...`. In-game bra texture/blocking acceptance 
 1. Run `tools/bootstrap-deps.sh`; it fetches the pinned sources into `tools/deps`.
 2. Set `GOOBELT_SKYRIM_SOURCE` to the live game's `Data/Skyrim.esm` (path above), or copy
    that file to `tools/deps/Skyrim.esm`.
-3. For texture changes, edit the six DDS files in `assets/textures/goobelt/latex_2/` in place
-   (keep names, formats, sizes, and mip counts) and rebuild. The generated-art `agy`/
-   `convert-goo-latex-textures.py` flows above are historical.
+3. Goo-Steel textures come from the installed Devious Devices (no mod-owned copies since
+   0.3.55); Warded textures are generated (`tools/generate-warded-textures.py`). The
+   generated-art `agy`/`convert-goo-latex-textures.py` flows above are historical, and that tool
+   was deleted in 0.3.55 with the `latex_2` files it needed as a reference.
 4. Build with `tools/build-package.sh <version>` and install the resulting ZIP in MO2.
 5. Use `--dump` for record checks; the verifier's FormID audit rejects moved or duplicate IDs.
 6. Use the live MO2 logs for play-test failures.

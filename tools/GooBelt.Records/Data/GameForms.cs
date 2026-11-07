@@ -121,12 +121,6 @@ internal static class GameForms
                 : Path.Combine("..", "DeviousDevicesNG", "Devious Devices - Expansion.esm");
         }
     }
-    // Model.File is a raw MODL path relative to Data\Meshes; do not add "Meshes\".
-    public const string BeltModel = @"goobelt\beltPadded_go_black.nif";
-    public const string BraModel = @"goobelt\braPadded_go_black.nif";
-    public const string WardedBeltModel = @"goobelt\beltPadded_go_warded.nif";
-    public const string WardedBraModel = @"goobelt\braPadded_go_warded.nif";
-    public const string CollarModel = @"goobelt\collarPadded_go_warded.nif";
     public const string SoulKeyModel = @"Clutter\Key01.nif";
     public const string JournalModel = @"Clutter\Books\JournalLowPoly01.nif";
     // ArmorAddon model paths are relative to Data\Meshes; the source ARMA raw path is
@@ -136,26 +130,28 @@ internal static class GameForms
     public const string LatexCollarModel = @"Devious\Devices\cuffsPaddedCollar_1.nif";
     // TextureSet paths are relative to Data\Textures: do NOT include a "textures\"
     // prefix, use backslashes, and match the on-disk case (Linux/Proton is case-sensitive).
-    public const string LatexDiffusePath = @"goobelt\latex_2\belt_latex_d.dds";
-    public const string LatexNormalPath = @"goobelt\latex_2\belt_latex_n.dds";
-    public const string LatexEnvironmentPath = @"goobelt\latex_2\zad_chitin_e_001.dds";
-    public const string LatexEnvironmentMaskPath = @"goobelt\latex_2\belt_latex_em.dds";
-    public const string BraLatexDiffusePath = @"goobelt\latex_2\bra_latex_d.dds";
-    public const string BraLatexNormalPath = @"goobelt\latex_2\bra_latex_n.dds";
-    public const string BraLatexEnvironmentMaskPath = @"goobelt\latex_2\bra_latex_em.dds";
+    // DD's own Lustrous Black strings, read from its TextureSet records (belt 0x000D62, bra
+    // 0x05862A); the files come from the installed Devious Devices, not from this mod.
+    public const string GooSteelBeltDiffusePath = @"devious\devices\Naaitsab\lustrous\beltPadded_ls_black_d.dds";
+    public const string GooSteelBeltNormalPath = @"devious\devices\Naaitsab\lustrous\beltPadded_ls_n.dds";
+    public const string GooSteelBeltEnvironmentMaskPath = @"devious\devices\Naaitsab\lustrous\beltPadded_ls_em.dds";
+    public const string GooSteelBraDiffusePath = @"devious\devices\Naaitsab\lustrous\braPadded_ls_black_d.dds";
+    public const string GooSteelBraNormalPath = @"devious\devices\Naaitsab\lustrous\braPadded_ls_n.dds";
+    public const string GooSteelBraEnvironmentMaskPath = @"devious\devices\Naaitsab\lustrous\braPadded_ls_em.dds";
+    public const string DdEnvironmentPath = @"devious\cubemaps\zad_chitin_e.dds";
     // Warded texture sets: one constant per slot so each can be repointed in one place.
     public const string WardedBeltDiffusePath = @"goobelt\warded1\belt_wards_d.dds";
     public const string WardedBeltNormalPath = @"goobelt\warded1\belt_wards_n.dds";
     public const string WardedBeltEnvironmentMaskPath = @"goobelt\warded1\belt_wards_em.dds";
-    public const string WardedBeltEnvironmentPath = LatexEnvironmentPath;
+    public const string WardedBeltEnvironmentPath = DdEnvironmentPath;
     public const string WardedBraDiffusePath = @"goobelt\warded1\bra_wards_d.dds";
     public const string WardedBraNormalPath = @"goobelt\warded1\bra_wards_n.dds";
     public const string WardedBraEnvironmentMaskPath = @"goobelt\warded1\bra_wards_em.dds";
-    public const string WardedBraEnvironmentPath = LatexEnvironmentPath;
+    public const string WardedBraEnvironmentPath = DdEnvironmentPath;
     public const string WardedCollarDiffusePath = @"goobelt\warded1\collar_ward_d.dds";
     public const string WardedCollarNormalPath = @"goobelt\warded1\collar_ward_n.dds";
     public const string WardedCollarEnvironmentMaskPath = @"goobelt\warded1\collar_ward_em.dds";
-    public const string WardedCollarEnvironmentPath = LatexEnvironmentPath;
+    public const string WardedCollarEnvironmentPath = DdEnvironmentPath;
 
     public static FormKey Key(ModKey mod, uint id) => new(mod, id);
 }

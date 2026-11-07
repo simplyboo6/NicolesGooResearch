@@ -18,8 +18,12 @@ Tags:
 
 ## Warded Goo-Steel set (console-spawned; in-game acceptance)
 
-Items exist since 0.3.51. The 0.3.52 Elder Futhark textures were reported rendering and working in
-game; the 0.3.53 Daedric textures are not yet tested. Individual items below are still unticked.
+Items exist since 0.3.51. The Daedric textures and the ARMO-alternate-texture ground and
+inventory models are confirmed in game through 0.3.54 (runes correct and legible, worn and in the
+inventory preview). The other items below are unconfirmed.
+
+Test the 0.3.56 procedural textures in game: shell gloss, rune legibility, brushed metal parts and
+the Goo-Steel look now that it reads DD's own files. Tests G1 and W2 in `packaging/TESTPLAN.txt`.
 
 - [ ] **[test]** `player.additem` each Warded item (`help "Warded Goo-Steel" 4` for the form IDs)
       and equip it.
@@ -27,7 +31,7 @@ game; the 0.3.53 Daedric textures are not yet tested. Individual items below are
 - [ ] **[test]** Blocking per item: belt blocks plugs and genital piercings; bra blocks other
       bras and nipple piercings; collar blocks only other collars and collar harnesses.
 - [ ] **[test]** Equipping the Warded belt does not advance Goo Protection.
-- [ ] **[test]** Runes are correct and legible, worn and in the inventory preview, on all three
+- [x] **[test]** Runes are correct and legible, worn and in the inventory preview, on all three
       items (normal-map green-channel direction is unverified: a wrong sign looks raised).
 - [ ] **[test]** Save/reload with each Warded item equipped.
 
@@ -56,7 +60,7 @@ genital piercings remain solely the belt's responsibility.
       `SteelBraInventory` (`01775A:Devious Devices - Integration.esm`), and the Expansion bra
       ARMA source (`0012D3:Devious Devices - Expansion.esm`).
 - [x] **[code]** Build the bra inventory/rendered ARMOs with `GooBelt_EquipScript` and
-      `GooBelt_BraRenderScript`; use the custom bra TS/ARMA and `braPadded_go_black.nif`.
+      `GooBelt_BraRenderScript`; use the custom bra TS/ARMA and (since 0.3.54) DD's `braPadded_go.nif` with ARMO alternate textures.
       Inventory: clothing/vendor/SexLabNoStrip/`zad_InventoryDevice`/`UD_InventoryDevice`/
       `zad_QuestItem`/`zad_BlockGeneric`/removal token/device keyword. Rendered:
       clothing/vendor/SexLabNoStrip/`zad_DeviousBra`/`zad_Lockable`/`zad_QuestItem`/
@@ -72,7 +76,7 @@ genital piercings remain solely the belt's responsibility.
       Assert the bra blocks only bras and nipple piercings; assert no plug or genital-piercing
       keywords on the bra, and assert the belt still has them.
 
-### Textures (Lustrous Black base, 0.3.46)
+### Textures (Lustrous Black base, 0.3.46; mod-owned copies removed in 0.3.55)
 
 - [x] **[texture]** Replace the six `assets/textures/goobelt/latex_2/{belt,bra}_latex_{d,n,em}.dds`
       files with DD's Lustrous Black maps from **Devious Devices upscaled** (2048 DXT5 diffuse,
@@ -98,7 +102,8 @@ genital piercings remain solely the belt's responsibility.
       `docs/custom-texture.md` and `PLAN.md`.
 - [x] **[texture]** Copy DD's `braPadded_go.nif` to
       `assets/meshes/goobelt/braPadded_go_black.nif` and patch the four texture paths with
-      `tools/patch-bra-ground-model.py`.
+      `tools/patch-bra-ground-model.py` (historical: the NIF and tool were deleted in 0.3.55 when
+      ground models moved to ARMO alternate textures).
 - [x] **[texture]** Verify DDS dimensions/mips and NIF texture paths.
 
 ## Manual CK source and build merge

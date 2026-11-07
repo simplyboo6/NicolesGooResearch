@@ -4,6 +4,28 @@ Date: 2026-11-02. Scope: replace DD's Lustrous Black padded-belt texture with a 
 smooth black latex texture. **Superseded 2026-11-07:** the shipped belt and bra now use DD's
 own Lustrous Black art (copied into the mod's paths); see Current shipped base below.
 
+## Current shipped base (2026-11-07, revised 0.3.55)
+
+**0.3.55:** the mod no longer ships copies of DD's Lustrous Black maps, the `latex_2` folder or
+any ground NIF. `GooBelt_LatexBlackTS` (`00080C`) and `GooBelt_BraLatexBlackTS` (`00085A`) name
+DD's own files, exactly as DD's records do (belt TS `000D62`, bra TS `05862A`):
+
+- Belt: `devious\devices\Naaitsab\lustrous\beltPadded_ls_black_d.dds`, `beltPadded_ls_n.dds`,
+  `beltPadded_ls_em.dds`; environment `devious\cubemaps\zad_chitin_e.dds`.
+- Bra: `braPadded_ls_black_d.dds`, `braPadded_ls_n.dds`, `braPadded_ls_em.dds`, same environment.
+
+The mod therefore requires an installed Devious Devices that contains
+`textures\devious\devices\Naaitsab\lustrous\`. It still never replaces DD's own TextureSets, so
+DD's items are unaffected. The Warded sets use mod-owned textures under `goobelt\warded1\`.
+
+**Ground/inventory models:** the earlier statement that a patched NIF copy is required was wrong.
+ArmorAddon alternates do not carry to the ARMO `WorldModel`, but ARMO world models have their own
+`MO2S`/`MO4S` alternate textures (Mutagen `ArmorModel.Model.AlternateTextures`), as DD's own
+Lustrous inventory items use. Each ARMO points at DD's `*_go.nif` and copies the entries from DD's
+inventory record (verified in vanilla, in DD's records and in game on 0.3.54).
+
+The text below this section is history from before 0.3.55.
+
 ## Current shipped base (2026-11-07)
 
 The belt and bra ship DD's **Lustrous Black** maps, copied into the mod's own texture paths so
@@ -101,10 +123,11 @@ the diffuse.
    and `beltPadded:2` (index 0). Copy those entries and point both at the new
    TextureSet; keep the male model empty. Setting only `SkinTexture` will not work.
 4. Point the rendered belt's `Armature` at the new ArmorAddon.
-5. Generate a custom ground model `goobelt\beltPadded_go_black.nif` from DD's
+5. (Superseded: use ARMO world-model alternate textures, see above.) Generate a custom ground model `goobelt\beltPadded_go_black.nif` from DD's
    `beltPadded_go.nif` and remap its four `BSShaderTextureSet` paths to the custom
    assets. The ARMO `WorldModel` (inventory preview and dropped model) cannot use
-   ArmorAddon alternate textures, so a NIF copy is required. Both the inventory and
+   ArmorAddon alternate textures, so a NIF copy was assumed to be required (wrong; see the 0.3.55 note
+   above). Both the inventory and
    rendered armors use this ground model.
 6. Never replace DD's `000D62` TextureSet or the DD texture path in the final mod; that
    retextures every DD Lustrous Black item. Use it only as a diagnostic.

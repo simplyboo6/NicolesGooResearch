@@ -173,10 +173,10 @@ internal static class Items
             mod,
             FormIds.LatexTextureSet,
             "GooBelt_LatexBlackTS",
-            GameForms.LatexDiffusePath,
-            GameForms.LatexNormalPath,
-            GameForms.LatexEnvironmentMaskPath,
-            GameForms.LatexEnvironmentPath);
+            GameForms.GooSteelBeltDiffusePath,
+            GameForms.GooSteelBeltNormalPath,
+            GameForms.GooSteelBeltEnvironmentMaskPath,
+            GameForms.DdEnvironmentPath);
         // Copy every source field first (Model.Data, male/female containers, priority,
         // weight slider, etc.), then remap only the alternate textures. Manual
         // field-by-field copies kept producing an ARMA that the game did not render.
@@ -196,10 +196,10 @@ internal static class Items
             mod,
             FormIds.BraLatexTextureSet,
             "GooBelt_BraLatexBlackTS",
-            GameForms.BraLatexDiffusePath,
-            GameForms.BraLatexNormalPath,
-            GameForms.BraLatexEnvironmentMaskPath,
-            GameForms.LatexEnvironmentPath);
+            GameForms.GooSteelBraDiffusePath,
+            GameForms.GooSteelBraNormalPath,
+            GameForms.GooSteelBraEnvironmentMaskPath,
+            GameForms.DdEnvironmentPath);
         // The source is the female-only LS black bra ARMA, used only for its model and
         // braPadded alternate-texture slot; the texture set is the custom goo-steel atlas.
         var latexArmature = BuildArmature(mod, sourceArmature, FormIds.BraLatexArmature, "GooBelt_BraLatexBlackAA", textureSet.FormKey);

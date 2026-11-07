@@ -10,6 +10,16 @@ Install: add this archive/folder in MO2 and enable it after:
   UnforgivingDevices.esp
   Devious Curses.esp                (optional soft dependency for visibility)
 
+Required Devious Devices files: the Goo-Steel textures, the Warded items' ground/inventory
+models and the worn meshes all come from an installed Devious Devices that contains
+`textures/devious/devices/Naaitsab/lustrous/` and `meshes/devious/devices/*_go.nif` (present in
+the Devious Devices SE/AE 5.2 mod; not in the DD NG mod on its own). This package ships no
+copies of them.
+
+Upgrading from 0.3.50 or earlier: if a save holds the removed Belt of Lesser Warding or Belt of
+Warding (Greater), remove them before loading this build. FormIDs 0x805-0x808 now belong to the
+Warded belt and bra.
+
 Contents:
   GooBelt.esp
   docs/manual-ck-residue.md
@@ -31,18 +41,6 @@ Contents:
   Scripts/TIF_GooBelt_NicoleEatGoo.pex
   Scripts/TIF_GooBelt_NicoleGooDone.pex
   Scripts/TIF_GooBelt_NicoleLater.pex
-  meshes/goobelt/beltPadded_go_black.nif
-  meshes/goobelt/braPadded_go_black.nif
-  meshes/goobelt/beltPadded_go_warded.nif
-  meshes/goobelt/braPadded_go_warded.nif
-  meshes/goobelt/collarPadded_go_warded.nif
-  textures/goobelt/latex_2/belt_latex_d.dds
-  textures/goobelt/latex_2/belt_latex_n.dds
-  textures/goobelt/latex_2/belt_latex_em.dds
-  textures/goobelt/latex_2/bra_latex_d.dds
-  textures/goobelt/latex_2/bra_latex_n.dds
-  textures/goobelt/latex_2/bra_latex_em.dds
-  textures/goobelt/latex_2/zad_chitin_e_001.dds
   textures/goobelt/warded1/belt_wards_{d,n,em}.dds
   textures/goobelt/warded1/bra_wards_{d,n,em}.dds
   textures/goobelt/warded1/collar_ward_{d,n,em}.dds

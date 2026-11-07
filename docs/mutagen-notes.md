@@ -51,10 +51,11 @@ The plain `--dump` command is unchanged and prints every section.
   `ModKey`. The manual source must be named exactly `GooBelt.esp`.
 - **TextureSet paths:** paths are relative to `Data\Textures`. Do not include a `textures\`
   prefix; use backslashes and match on-disk case (Linux/Proton is case-sensitive).
-- **ARMO `WorldModel`:** this is the inventory-preview and ground model. It cannot use
-  ArmorAddon alternate textures; use a separate NIF and patch its texture paths.
-- **NIF texture paths:** the paths in the ground NIFs are length-prefixed `SizedString`
-  values, so the patch scripts only replace equal-length paths.
+- **ARMO `WorldModel`:** this is the inventory-preview and ground model. ArmorAddon alternate
+  textures do not carry to it, but an ARMO world model has its own `MO2S`/`MO4S` alternate
+  textures (Mutagen `ArmorModel.Model.AlternateTextures`). Point it at DD's `_go` mesh and copy the
+  alternate entries from DD's inventory ARMO, with `NewTexture` set to our texture set. Verified
+  in vanilla, in DD's own records, and in game on 0.3.54. No patched NIF is needed.
 - **NPC appearance:** Nicole has no template; appearance and race come from the source NPC plus
   her exported FaceGen files. The build owns voice, class, combat style, stats, flags, factions,
   spells/perks, AI, packages, outfit, scripts, and quest bindings.

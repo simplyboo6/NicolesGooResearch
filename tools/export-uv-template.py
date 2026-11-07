@@ -204,6 +204,39 @@ def draw_line(pixels: bytearray, size: int, start: tuple[float, float], end: tup
             pixels[(y * size + x) * 3 : (y * size + x) * 3 + 3] = colour
 
 
+def skin_reference(data: bytes, offset: int) -> int:
+    reader = Reader(data, offset + 4)
+    extra_count = reader.one("I")
+    reader.offset += 4 * extra_count
+    # Controller, flags, transform, collision and bounds come before the skin reference.
+    reader.offset += 4 + 4 + 12 + 36 + 4 + 4 + 16
+    return reader.one("i")
+
+
+def read_meshes(path: Path) -> list[tuple[str, list[tuple], list[tuple[int, int, int]]]]:
+    data = path.read_bytes()
+    blocks, strings = read_blocks(data)
+    meshes = []
+    for index, (block_type, offset, _size) in enumerate(blocks):
+        if block_type != TRI_SHAPE:
+            continue
+        name_index = struct.unpack_from("<i", data, offset)[0]
+        name = strings[name_index] if name_index >= 0 else f"shape{index}"
+        if skin_reference(data, offset) < 0:
+            vertices, triangles = read_unskinned(data, offset)
+        else:
+            # Each skinned shape here is followed by its own partition. A file ordered differently
+            # would pair the wrong vertex data, so refuse it instead of guessing.
+            following = next((later for later in blocks[index + 1 :] if later[0] in (SKIN_PARTITION, TRI_SHAPE)), None)
+            if following is None or following[0] != SKIN_PARTITION:
+                raise SystemExit(f"{path}: skinned shape {name} is not followed by its partition")
+            vertices, triangles = read_partition(data, following[1])
+        meshes.append((name, vertices, triangles))
+    if not meshes:
+        raise SystemExit(f"no BSTriShape blocks in {path}")
+    return meshes
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--nif", required=True, type=Path)
@@ -212,25 +245,7 @@ def main() -> None:
     parser.add_argument("--size", type=int, default=2048)
     args = parser.parse_args()
 
-    data = args.nif.read_bytes()
-    blocks, strings = read_blocks(data)
-    meshes = []
-    for index, (block_type, offset, _size) in enumerate(blocks):
-        if block_type != TRI_SHAPE:
-            continue
-        name_index = struct.unpack_from("<i", data, offset)[0]
-        name = strings[name_index] if name_index >= 0 else f"shape{index}"
-        partition = next(
-            (later for later in blocks[index + 1 :] if later[0] in (SKIN_PARTITION, TRI_SHAPE)),
-            None,
-        )
-        if partition is not None and partition[0] == SKIN_PARTITION:
-            vertices, triangles = read_partition(data, partition[1])
-        else:
-            vertices, triangles = read_unskinned(data, offset)
-        meshes.append((name, vertices, triangles))
-    if not meshes:
-        raise SystemExit(f"no BSTriShape blocks in {args.nif}")
+    meshes = read_meshes(args.nif)
 
     pixels = bytearray(args.size * args.size * 3)
     summaries = []
