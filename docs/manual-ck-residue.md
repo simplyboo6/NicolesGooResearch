@@ -44,22 +44,19 @@ Sources: [Creation Kit navmesh](https://skyrimck.uesp.net/wiki/Category:Navmesh)
 [NAVCUT](https://skyrimck.uesp.net/wiki/NAVCUT),
 [xEdit deleted-navmesh tool](https://www.nexusmods.com/skyrimspecialedition/mods/89312).
 
-### 3. Nicole appearance — template-based, no facegen residue
+### 3. Nicole appearance — exported face files
 
-**Artifact:** none. Nicole uses the vanilla Nord female preset `NordFemalePreset09`
-(`Skyrim.esm:0x10AB8D`) as her Template Data with **Use Traits** ticked. The preset's own facegen
-NIF/DDS files ship inside `Skyrim.esm`'s BSA, so there is nothing to export or package.
+**Artifact:** `assets/meshes/actors/character/facegendata/facegeom/GooBelt.esp/00000811.nif` and
+`assets/textures/actors/character/facegendata/facetint/GooBelt.esp/00000811.dds` (lowercase, no
+TGA). Nicole has no template, so the game needs these baked face files for her.
 
-**Why:** The preset keeps Nicole's appearance reproducible from a vanilla asset and removes the
-custom-facegen workflow entirely. UESP documents Traits as race, gender, height, weight, voice,
-death item, sounds, animation, and Character Gen (head parts, hair, eyes, tint, morphs). CK will
-not save Character Gen Morphs while **Use Traits** is checked, which is expected.
+**Why:** the vanilla presets have no FaceGen files in the BSAs, so a preset template cannot
+supply a baked face. The files must match her head parts, morphs, tints and weight exactly or
+the game shows a dark-face mismatch.
 
-**Workflow:** Keep the `GooBelt_Nicole` source NPC on `NordFemalePreset09` with **Use Traits**
-ticked, leave **Is CharGen Face Preset** unchecked, and leave the other `Use ...` flags off. See
+**Workflow:** after any face, head-part or weight change, save the plugin in CK, then copy the
+NIF and DDS from MO2 `overwrite/` to the paths above. See
 `docs/ck-nicole-appearance-template.md`.
-
-Sources: [Creation Kit Template Data](https://skyrimck.uesp.net/wiki/Template_Data).
 
 ### 4. Voice — not CK residue
 
@@ -95,6 +92,6 @@ at `0x000854`, with a source stub). Steps and key references are in
   `GooBelt_NicoleHouseMapMarker` are source-authored; the location's marker is bound to
   `GooBelt_NicoleHouseMapMarker`.
 - Static placement and navmesh still need a play-test.
-- Nicole's preset face, movement speed, fast-travel marker, daily routine and door traversal,
+- Nicole's exported face, movement speed, fast-travel marker, daily routine and door traversal,
   belt/pickpocket behaviour, and the interior still need a play-test.
 - Fuz Ro D-oh is present in the target load order.

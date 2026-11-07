@@ -55,10 +55,9 @@ The plain `--dump` command is unchanged and prints every section.
   ArmorAddon alternate textures; use a separate NIF and patch its texture paths.
 - **NIF texture paths:** the paths in the ground NIFs are length-prefixed `SizedString`
   values, so the patch scripts only replace equal-length paths.
-- **NPC template semantics:** `NordFemalePreset09` with **Use Traits** supplies appearance and
-  race; the build owns voice, class, combat style, stats, flags, factions, spells/perks, AI,
-  packages, outfit, scripts, and quest bindings. The vanilla presets carry `MaleEvenToned`, so
-  the build overrides the selected preset's voice to `FemaleSultry`.
+- **NPC appearance:** Nicole has no template; appearance and race come from the source NPC plus
+  her exported FaceGen files. The build owns voice, class, combat style, stats, flags, factions,
+  spells/perks, AI, packages, outfit, scripts, and quest bindings.
 - **Package data:** `Dump.cs` reads `IPackageDataBoolGetter`, `IPackageDataIntGetter`,
   `IPackageDataFloatGetter`, `IPackageDataObjectListGetter`, `IPackageDataLocationGetter`,
   `IPackageDataTargetGetter`, and `IPackageDataTopicGetter`. Use those interfaces when adding a

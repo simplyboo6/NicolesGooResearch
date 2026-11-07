@@ -95,6 +95,13 @@ if [[ "${NO_PACKAGE:-0}" != "1" ]]; then
     [[ -f "$MESH_SOURCE/goobelt/braPadded_go_black.nif" ]] || fail "missing mesh: $MESH_SOURCE/goobelt/braPadded_go_black.nif"
 fi
 
+# Nicole has no template, so the game needs her CK-exported face files; without them she renders
+# with a dark face. See docs/ck-nicole-appearance-template.md.
+FACE_GEOM="meshes/actors/character/facegendata/facegeom/GooBelt.esp/00000811.nif"
+FACE_TINT="textures/actors/character/facegendata/facetint/GooBelt.esp/00000811.dds"
+[[ -f "$MESH_SOURCE/${FACE_GEOM#meshes/}" ]] || fail "missing Nicole face mesh: $MESH_SOURCE/${FACE_GEOM#meshes/} (see docs/ck-nicole-appearance-template.md)"
+[[ -f "$TEXTURE_SOURCE/${FACE_TINT#textures/}" ]] || fail "missing Nicole face tint: $TEXTURE_SOURCE/${FACE_TINT#textures/} (see docs/ck-nicole-appearance-template.md)"
+
 cd "$ROOT"
 
 echo "Generating ESP..."
@@ -179,6 +186,8 @@ EXPECTED_ENTRIES=(
     "textures/goobelt/latex_2/belt_latex_n.dds"
     "textures/goobelt/latex_2/belt_latex_em.dds"
     "textures/goobelt/latex_2/zad_chitin_e_001.dds"
+    "$FACE_GEOM"
+    "$FACE_TINT"
     "seq/GooBelt.seq"
     "docs/manual-ck-residue.md"
     "docs/manual-shack-placement.md"

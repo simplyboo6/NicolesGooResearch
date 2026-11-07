@@ -68,7 +68,7 @@ Manual residue for this build:
 - The generated `seq/GooBelt.seq` is included in this package; it is produced by
   `tools/GooBelt.Records` and covers the init, guard monitor, quest controller, journal, and dialogue fragments
   quests.
-- Exterior navmesh, Nicole's preset-template appearance and normal movement speed, and Nicole
+- Exterior navmesh, Nicole's exported-face appearance and normal movement speed, and Nicole
   AI/belt/pickpocket checks are conditional: see `docs/manual-ck-residue.md`.
 - Voice uses Fuz Ro D-oh or bundled silent voice files.
 

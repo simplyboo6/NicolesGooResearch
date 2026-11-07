@@ -328,16 +328,12 @@ Sources: [Bethesda Tutorial: Dialogue](https://ck.uesp.net/wiki/Bethesda_Tutoria
 ### 4.7 Nicole
 
 - New NPC `GooBelt_Nicole`, name **Nicole**.
-- Female Nord, essential, unique. Uses the vanilla Nord female template `NordFemalePreset09`
-  (`Skyrim.esm:0x10AB8D`) as her Template Data with **Use Traits** ticked; no facegen NIF/DDS is
-  generated or packaged, because the preset's assets ship inside `Skyrim.esm`. The vanilla Nord
-  female presets carry `MaleEvenToned` (`Skyrim.esm:0x00013AD2`), so the build adds an override of
-  the selected preset with Voice Type `FemaleSultry` (`Skyrim.esm:0x00013AE0`); the NPC record's
-  own voice field is also `FemaleSultry`, and custom dialogue stays unvoiced via Fuz Ro D-oh.
+- Female Nord, essential, unique. Has no template: her face is exported from CK and the
+  `FaceGeom` NIF and `FaceTint` DDS are tracked in `assets/` and packaged (the verifier requires
+  no template and head parts present; the build script requires the two files). Her voice is
+  `FemaleSultry` (`Skyrim.esm:0x00013AE0`), and custom dialogue stays unvoiced via Fuz Ro D-oh.
   Code owns voice, class, combat style, stats, level, flags, factions, spells/perks, AI data,
-  packages, outfit, scripts, and quest bindings. The verifier deliberately does not pin the
-  template, so another Nord female preset can be chosen in CK; non-preset templates keep their own
-  voice.
+  packages, outfit, scripts, and quest bindings.
 - Levels with the player using PC-level scaling, with sensible minimum and maximum levels for a
   researcher rather than a fixed low-level NPC.
 - Her class, combat style, perks, and spell list should focus mainly on **Alteration**,
@@ -430,7 +426,7 @@ of "Why did you make the belt?" or "What happened at Yngol Barrow?"
 
 The separate bra-unlock topic is available at stage 70+:
 
-**"Do you know how to make a chastity goo-steel chastity bra to block piercings?"**
+**"Do you know how to make a goo-steel chastity bra to block piercings?"**
 
 - **"You already know, it's the same process as the chastity belt."**
 
@@ -654,7 +650,7 @@ identity, but FormIDs are no longer allocation-dependent. Topic EditorIDs:
 - `GooBelt_NicoleCheckInTopic` ("How are you doing? It must be lonely out here")
 - `GooBelt_NicoleResearchTopic` ("Where do you think the research could go from here?")
 - `GooBelt_NicoleKeyLoreTopic` ("Why does the key need a soul gem?")
-- `GooBelt_NicoleBraTopic` (stage 70+, "Do you know how to make a chastity goo-steel chastity bra to block piercings?")
+- `GooBelt_NicoleBraTopic` (stage 70+, "Do you know how to make a goo-steel chastity bra to block piercings?")
 
 
 Scripts:
@@ -803,7 +799,7 @@ Papyrus scripts must compile, and the package build must succeed.
 - Missing ingredients remove nothing and change no stage.
 - Save/reload works at every stage.
 - Fuz Ro D-oh subtitles work if used.
-- Nicole's preset face renders correctly (no dark/gray face or tint mismatch), she moves at
+- Nicole's exported face renders correctly (no dark/gray face or tint mismatch), she moves at
   normal speed, and the house map marker supports fast travel; all survive save/reload.
 
 ### 4.16 Goo-Steel Chastity Bra (post-quest)
@@ -814,7 +810,7 @@ Goo Protection quest and adds no quest stage or objective.
 #### Unlock
 
 At `GooProtection` stage 70 or later, Nicole offers the top-level topic
-**"Do you know how to make a chastity goo-steel chastity bra to block piercings?"**
+**"Do you know how to make a goo-steel chastity bra to block piercings?"**
 (77 characters). Nicole replies:
 **"You already know, it's the same process as the chastity belt."** (61 characters).
 
@@ -842,9 +838,15 @@ The recipe is gated by `GooBelt_BraRecipeUnlocked == 1` and is unavailable befor
   **Soul Key** is the authorized removal path.
 - Blocks **other chastity bras and nipple piercings only**.
   - `zad_DeviousBra` on the rendered bra blocks equipping another bra and makes UD's
-    `EquipFilterPiercingN` refuse nipple piercings.
+    `EquipFilterPiercingN` refuse menu-driven nipple piercings.
+  - `zad_DeviousPiercingsNipple` (`Devious Devices - Assets.esm:0x00CA39`) on the rendered bra
+    stops UD's Abadon outfit/goo routes, which only check that keyword and run silent equips
+    that the bra filter allows. DD therefore counts the bra wearer as having nipple piercings
+    for vibration effects.
   - The rendered ArmorAddon occupies slots 56 + 51 (`BODY` flags `0x04200000`) to hide nipple
     piercings.
+- The belt must **not** carry `zad_DeviousPiercingsNipple`; nipple piercings are not blocked by
+  the belt.
 - The bra must **not** carry `zad_DeviousPlugAnal`, `zad_DeviousPlugVaginal`,
   `zad_DeviousPiercingsVaginal`, or `zad_BraNoBlockPiercings`.
 - Anal plugs, vaginal plugs, and vaginal/genital piercings remain solely the belt's
@@ -975,10 +977,10 @@ These are open design questions, not settled requirements:
   house location and map marker, and the three code-visible stubs (`GooBelt_Nicole` 0x811,
   `GooBelt_Journal` 0x810, `GooBelt_NicoleHouseFaction` 0x854). `--add-source-stubs` inserts or
   repairs the code-owned stub, including `Can Be Owner`.
-  `GOOBELT_CK_SOURCE` overrides the path. No facegen is generated for Nicole: she uses the
-  `NordFemalePreset09` template, so there are no `FaceGeom`/`FaceTint` files to match.
+  `GOOBELT_CK_SOURCE` overrides the path. Nicole's `FaceGeom`/`FaceTint` files are exported from CK and
+  copied into `assets/` (see `docs/ck-nicole-appearance-template.md`); they must match the source NPC.
 - The build copies every source worldspace/cell/placed ref/new record generically. It copies the
-  source NPC (appearance/Traits/template) and applies code gameplay fields, skips the source
+  source NPC (appearance, no template) and applies code gameplay fields, skips the source
   journal and faction stubs, and injects the code-owned VMAD and quest bindings. No manual
   coordinates or per-item names live in code.
 - Code-owned FormIDs stay below `0x1000`; new source records use `>= 0x1000`; legacy placed refs
@@ -987,7 +989,7 @@ These are open design questions, not settled requirements:
   copied from the source.
 - `build-package.sh` stages `assets/meshes` and `assets/textures` recursively so the belt/bra NIF
   and DDS assets are packaged automatically, and derives the archive entry list from the staged
-  tree. No facegen is generated for Nicole; she uses the vanilla preset.
+  tree. This includes Nicole's exported face files, and the build fails if either is missing.
 - Do not commit generated ESPs, PEX, zips, dependency checkouts, or compiler binaries. The
   manual CK source and its assets are the exception: they are tracked source.
 - CI builds with the same pinned dependencies: `tools/deps.lock` is the pin source and its
@@ -1007,8 +1009,8 @@ Expected residue:
    `assets/ck/GooBelt.esp`. Creation Kit is the practical generator/finaliser; xEdit fixes
    deleted navmesh, not generates it.
 2. **Nicole source appearance/template** — authored on the source `GooBelt_Nicole` NPC as the
-   vanilla `NordFemalePreset09` template with **Use Traits** (no facegen residue); code applies
-   gameplay fields after the merge.
+   no template and an exported face (copy the `FaceGeom`/`FaceTint` files into `assets/` after any
+   face change); code applies gameplay fields after the merge.
 3. **Visual polish** — lighting, clutter, occlusion, and fine placement.
 
 Not CK residue:
@@ -1100,8 +1102,7 @@ stable EditorIDs and the `GooBelt_` prefix where possible.
 - `docs/custom-texture.md` — texture/ArmorAddon research, the Lustrous Black base, and the
   future-editing workflow.
 - `docs/manual-ck-residue.md` — definition, residue, and the CK/SSEEdit process.
-- `docs/ck-nicole-appearance-template.md` — Nicole's vanilla preset template, Speed Mult, and
-  no-facegen workflow.
+- `docs/ck-nicole-appearance-template.md` — Nicole's exported-face workflow and Speed Mult.
 - `docs/ck-map-marker.md` — the source-owned house location and map-marker binding.
 - `docs/manual-shack-placement.md` — CK placement, terrain, navmesh, house interior,
   and manual-source/build-merge workflow.

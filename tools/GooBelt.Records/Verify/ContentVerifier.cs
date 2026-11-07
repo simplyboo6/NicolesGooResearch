@@ -246,15 +246,10 @@ internal static class ContentVerifier
 
         context.Check("Nicole has explicit race", nicole?.Race.FormKey == GameForms.NicoleRace);
         context.Check("Nicole has explicit voice", nicole?.Voice.FormKey == GameForms.NicoleVoice);
-        var templateKey = nicole?.Template.FormKeyNullable;
-        var templateOverride = templateKey is { } key
-            ? mod.Npcs.SingleOrDefault(npc => npc.FormKey == key)
-            : null;
-        if (templateKey is { } presetKey && GameForms.NordFemalePresets.Contains(presetKey))
-        {
-            context.Check("Nicole appearance template is overridden", templateOverride is not null);
-            context.Check("Nicole appearance template voice is female", templateOverride?.Voice.FormKey == GameForms.NicoleVoice);
-        }
+        // Her face is exported from CK (shipped facegen), so a template would override it.
+        context.Check("Nicole has no template", nicole?.Template.FormKeyNullable is null);
+        context.Check("Nicole has no template flags", nicole?.Configuration.TemplateFlags == 0);
+        context.Check("Nicole has head parts", nicole?.HeadParts.Count > 0);
 
         context.Check("Nicole has vanilla mage robes", nicole?.DefaultOutfit.FormKey == GameForms.MageRobesOutfit);
 
@@ -702,6 +697,9 @@ internal static class ContentVerifier
             context.Check($"{suffix}: rendered keyword {keyword}", context.HasKeyword(rendered, keyword));
         }
 
+        // Nipple piercings are deliberately not blocked by the belt; only the bra carries this keyword.
+        context.Check($"{suffix}: rendered has no nipple-piercing keyword", !context.HasKeyword(rendered, GameForms.ZadPiercingsNipple));
+
         var inventoryScript = context.Script(inventory, "GooBelt_EquipScript");
         context.Check($"{suffix}: inventory VMAD script", inventoryScript is not null);
         if (inventoryScript is not null)
@@ -809,6 +807,7 @@ internal static class ContentVerifier
         GameForms.VendorItemArmorKeyword,
         GameForms.SexLabNoStrip,
         GameForms.ZadDeviousBra,
+        GameForms.ZadPiercingsNipple,
         GameForms.ZadLockable,
         GameForms.ZadQuestItem,
         GameForms.UdUnforgivingDevice,

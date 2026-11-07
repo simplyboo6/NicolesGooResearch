@@ -447,6 +447,9 @@ internal static class Items
             GameForms.VendorItemArmorKeyword,
             GameForms.SexLabNoStrip,
             GameForms.ZadDeviousBra,
+            // UD's Abadon outfit/goo routes only check this keyword, and UD's bra filter allows
+            // silent equips, so zad_DeviousBra alone does not stop them adding a nipple piercing.
+            GameForms.ZadPiercingsNipple,
             GameForms.ZadLockable,
             GameForms.ZadQuestItem,
             GameForms.UdUnforgivingDevice,

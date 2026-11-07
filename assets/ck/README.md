@@ -2,7 +2,7 @@
 
 `GooBelt.esp` is the tracked, CK-editable manual source. It uses the **same ModKey as the
 generated output**, which keeps any future CK-exported asset paths aligned with the final plugin.
-Nicole uses the vanilla `NordFemalePreset09` template, so no facegen NIF/DDS is exported for her.
+Nicole has no template; her CK-exported face files are tracked under `assets/meshes` and `assets/textures` (see `docs/ck-nicole-appearance-template.md`).
 
 It contains:
 
@@ -16,8 +16,8 @@ It contains:
 - `GooBelt_NicoleHouseMapMarker`, a placed reference using the vanilla `MapMarker`
   (`Skyrim.esm:0x00000010`) — bound as the location's `WorldLocationMarkerRef`;
 - new records created in Creation Kit;
-- `GooBelt_Nicole` NPC `0x811` — uses the vanilla `NordFemalePreset09` template with **Use Traits**
-  (no facegen export); Mutagen applies gameplay fields after the merge;
+- `GooBelt_Nicole` NPC `0x811` — has no template (her face is
+  exported from CK and copied into `assets/`); Mutagen applies gameplay fields after the merge;
 - `GooBelt_Journal` BOOK `0x810` (placeholder only; Mutagen owns the real text, model, inventory
   art, and recipe gate);
 - `GooBelt_NicoleHouseFaction` FACTION `0x854` (placeholder only; Mutagen owns the faction record

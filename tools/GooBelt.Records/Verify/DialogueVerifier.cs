@@ -120,7 +120,7 @@ internal static class DialogueVerifier
         var braRecipeUnlocked = mod.Globals.SingleOrDefault(global => global.EditorID == "GooBelt_BraRecipeUnlocked");
         var braTopic = mod.DialogTopics.SingleOrDefault(topic => topic.EditorID == "GooBelt_NicoleBraTopic");
         context.Check("Nicole bra topic exists", braTopic is not null);
-        context.Check("Nicole bra topic prompt", braTopic?.Name?.String == "Do you know how to make a chastity goo-steel chastity bra to block piercings?");
+        context.Check("Nicole bra topic prompt", braTopic?.Name?.String == "Do you know how to make a goo-steel chastity bra to block piercings?");
         context.Check("Nicole bra topic subtype name", braTopic?.SubtypeName == "CUST");
         context.Check("Nicole bra topic is on GooProtection", braTopic?.Quest.FormKey == main?.FormKey);
         context.Check("Nicole bra branch starts at topic", mod.DialogBranches.SingleOrDefault(branch => branch.FormKey == braTopic?.Branch.FormKey)?.StartingTopic.FormKey == braTopic?.FormKey);

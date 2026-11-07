@@ -5,7 +5,7 @@ decisions, and verified implementation facts.
 
 Current state: see `PLAN.md` for the current status and `CHANGELOG.md` for build history. Open
 work is the unchecked items below; the latest implemented batches are the Goo-Steel bra
-(0.3.45–0.3.46) and Nicole's preset template, daily routine, and voice (0.3.47–0.3.49). Guides:
+(0.3.45–0.3.46) and Nicole's exported face, daily routine, and voice (0.3.47–0.3.50). Guides:
 `docs/ck-farmhouse-exterior.md`, `docs/ck-farmhouse-interior.md`, and
 `docs/ck-nicole-appearance-template.md`.
 
@@ -50,7 +50,7 @@ genital piercings remain solely the belt's responsibility.
       Goo) gated by `GooBelt_BraRecipeUnlocked == 1`.
 - [x] **[code]** Add `GooBelt_QuestController.BraRecipeUnlocked` and `UnlockBraRecipe()`.
 - [x] **[code]** Add the stage-70+ Nicole topic
-      "Do you know how to make a chastity goo-steel chastity bra to block piercings?" with
+      "Do you know how to make a goo-steel chastity bra to block piercings?" with
       response "You already know, it's the same process as the chastity belt." and
       `TIF_GooBelt_NicoleBra`. Hide the topic once the recipe is unlocked.
 - [x] **[code]** Verifier: bra records, recipe, TS/ARMA/NIF, dialogue, controller property.
@@ -93,8 +93,7 @@ output). It contains the world scene plus three code-visible stubs: `GooBelt_Nic
 `GooBelt_Journal` (0x810), and `GooBelt_NicoleHouseFaction` (0x854). It also carries the
 source-owned `GooBelt_NicoleHouseLocation` LCTN, the `GooBelt_NicoleHouseMapMarker` reference
 (bound as the location's `WorldLocationMarkerRef`), the updated exterior/interior navmesh, and
-the moved scene refs, including the rocks. Nicole's current appearance is the vanilla
-`NordFemalePreset09` template with **Use Traits** ticked. The source NPC is copied into the
+the moved scene refs, including the rocks. Nicole has no template; her face is exported from CK (files in `assets/`). The source NPC is copied into the
 output for appearance/template ownership; the source journal and faction stubs are skipped and
 the Mutagen records win. `--add-source-stubs` inserts or repairs the code-owned stub, including
 `Can Be Owner`; `--prune-test-overrides` removes saved non-house interior-cell overrides from the
@@ -114,10 +113,10 @@ IDs.
 - [x] **[code]** NPC AI: Nicole has a code-owned 24-hour routine built from retargeted vanilla
       packages — forge 08:00-14:00, smelter 14:00-20:00, eat/relax inside 20:00-00:00, sleep
       inside 00:00-08:00; packages in `Records/Packages.cs`, IDs 0x00085F-0x000862.
-- [x] **[CK][code]** Appearance: Nicole uses the vanilla `NordFemalePreset09` template with
-      **Use Traits** ticked, Speed Mult `100`, and no facegen NIF/DDS exported or packaged.
+- [x] **[CK][code]** Appearance: Nicole has no template, Speed Mult `100`, and her CK-exported
+      FaceGeom NIF/DDS are tracked in `assets/` and packaged (0.3.50).
       Guide: `docs/ck-nicole-appearance-template.md`.
-- [ ] **[test]** Confirm Nicole renders the preset face in game (no dark/gray face), moves at
+- [ ] **[test]** Confirm Nicole renders her exported face in game (no dark/gray face), moves at
       normal speed, and after save/reload.
 - [ ] **[test]** Verify Nicole's routine in game: she paths through the door, uses the forge
       (08:00-14:00) and smelter (14:00-20:00), eats/relaxes inside (20:00-00:00), sleeps in the

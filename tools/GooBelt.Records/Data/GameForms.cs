@@ -42,21 +42,6 @@ internal static class GameForms
     public static readonly FormKey SandboxWorkingTemplate = Key(Skyrim, 0x000604EE);
     public static readonly FormKey EatPackageTemplate = Key(Skyrim, 0x00019714);
     public static readonly FormKey SleepPackageTemplate = Key(Skyrim, 0x00019717);
-    // Vanilla Nord female presets carry MaleEvenToned (0x00013AD2) in Skyrim.esm, so the build
-    // overrides the selected preset's voice to keep Nicole's incidental lines female.
-    public static readonly FormKey[] NordFemalePresets =
-    [
-        Key(Skyrim, 0x00079F68), // NordFemalePreset01
-        Key(Skyrim, 0x00079F54), // NordFemalePreset02
-        Key(Skyrim, 0x00079F53), // NordFemalePreset03
-        Key(Skyrim, 0x00079F52), // NordFemalePreset04
-        Key(Skyrim, 0x00099D4D), // NordFemalePreset05
-        Key(Skyrim, 0x0010AB8A), // NordFemalePreset06
-        Key(Skyrim, 0x0010AB8B), // NordFemalePreset07
-        Key(Skyrim, 0x0010AB8C), // NordFemalePreset08
-        Key(Skyrim, 0x0010AB8D), // NordFemalePreset09
-        Key(Skyrim, 0x0010AB8E), // NordFemalePreset10
-    ];
     public static readonly FormKey NicoleRace = Key(Skyrim, 0x00013746); // NordRace
     public static readonly FormKey NicoleVoice = Key(Skyrim, 0x00013AE0);
     public static readonly FormKey MageRobesOutfit = Key(Skyrim, 0x000E9AC4);
@@ -76,6 +61,7 @@ internal static class GameForms
     public static readonly FormKey ZadPlugAnal = Key(DeviousAssets, 0x0001DD7D);
     public static readonly FormKey ZadPlugVaginal = Key(DeviousAssets, 0x0001DD7C);
     public static readonly FormKey ZadPiercingsVaginal = Key(DeviousAssets, 0x00023E70);
+    public static readonly FormKey ZadPiercingsNipple = Key(DeviousAssets, 0x0000CA39);
     // Source ArmorAddon for the custom texture; only read at build time, not linked by the ESP.
     public static readonly FormKey BeltLatexBlackArmature = Key(DeviousExpansion, 0x00058633);
     public static readonly FormKey BraLatexBlackArmature = Key(DeviousExpansion, 0x0012D3);

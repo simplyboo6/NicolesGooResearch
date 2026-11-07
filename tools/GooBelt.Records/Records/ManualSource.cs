@@ -629,9 +629,12 @@ internal static class ManualSource
             throw new InvalidDataException($"{ManualIds.HouseInteriorEditorId} must have interior navmesh.");
         }
 
-        if (!source.Npcs.Any(npc => npc.FormKey == FormIds.Nicole && npc.EditorID == "GooBelt_Nicole"))
+        var nicoleStub = source.Npcs.FirstOrDefault(npc => npc.FormKey == FormIds.Nicole && npc.EditorID == "GooBelt_Nicole")
+            ?? throw new InvalidDataException("Manual source is missing the GooBelt_Nicole stub.");
+        // A template would make the engine ignore her exported face files.
+        if (!nicoleStub.Template.IsNull || nicoleStub.Configuration.TemplateFlags != 0)
         {
-            throw new InvalidDataException("Manual source is missing the GooBelt_Nicole stub.");
+            throw new InvalidDataException("GooBelt_Nicole must not use a template; her face is exported from CK.");
         }
 
         if (!source.Books.Any(book => book.FormKey == FormIds.Journal && book.EditorID == "GooBelt_Journal"))

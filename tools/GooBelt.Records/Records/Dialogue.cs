@@ -269,7 +269,7 @@ internal static class Dialogue
         var topic = mod.DialogTopics.AddNew().WithFormKey(FormIds.NicoleBraTopic);
         topic.EditorID = "GooBelt_NicoleBraTopic";
         topic.Version2 = 3;
-        topic.Name = "Do you know how to make a chastity goo-steel chastity bra to block piercings?";
+        topic.Name = "Do you know how to make a goo-steel chastity bra to block piercings?";
         topic.Quest = new FormLinkNullable<IQuestGetter>(main.FormKey);
         topic.Category = DialogTopic.CategoryEnum.Topic;
         topic.Subtype = DialogTopic.SubtypeEnum.Custom;

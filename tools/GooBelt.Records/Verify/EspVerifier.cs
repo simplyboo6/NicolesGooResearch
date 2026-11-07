@@ -120,8 +120,7 @@ internal static class EspVerifier
         context.Check("two constructible object records", mod.ConstructibleObjects.Count == 2);
         context.Check("one journal book", mod.Books.Count == 1);
         context.Check("Nicole NPC record appears once", mod.Npcs.Count(npc => npc.EditorID == "GooBelt_Nicole") == 1);
-        context.Check("extra NPCs are appearance template overrides",
-            mod.Npcs.Where(npc => npc.EditorID != "GooBelt_Nicole").All(npc => npc.FormKey.ModKey == GameForms.Skyrim));
+        context.Check("Nicole is the only NPC record, with no vanilla NPC overrides", mod.Npcs.Count == 1);
         context.Check("three Phase 2 globals", mod.Globals.Count == 3);
         context.Check("eleven dialogue topics", mod.DialogTopics.Count == 11);
         context.Check("one worldspace override", mod.Worldspaces.Count == 1);

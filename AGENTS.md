@@ -64,10 +64,12 @@ These are Tim's iteration rules for this repo; follow them by default.
   must stay persistent.
 - The house location `GooBelt_NicoleHouseLocation` and map marker `GooBelt_NicoleHouseMapMarker`
   are source-owned; both cells link the location, and the marker is its `WorldLocationMarkerRef`.
-  The old code-owned location `0x000855` is retired. Nicole's appearance is the vanilla
-  `NordFemalePreset09` template with **Use Traits** (no facegen assets). The vanilla presets carry
-  `MaleEvenToned`, so the build overrides the selected preset's voice to `FemaleSultry`; non-preset
-  templates keep their own voice.
+  The old code-owned location `0x000855` is retired. Nicole has no template: her face is
+  exported from CK and shipped as `assets/{meshes,textures}/actors/character/facegendata/...
+  /GooBelt.esp/00000811.{nif,dds}` (lowercase, no TGA; `build-package.sh` fails if missing).
+  Saving the plugin in CK writes these to MO2 `overwrite/` here; any face, head-part or weight
+  change needs them re-copied (see `docs/ck-nicole-appearance-template.md`). Her voice is
+  `FemaleSultry` on her own record.
 - Nicole's AI packages are code-owned and retargeted from vanilla Alvor packages; the sleep package
   deliberately has its door-lock flags cleared so she cannot lock the player out.
 - Skyrim's quest-object flag is applied through a reference alias, not an inventory base object.
@@ -92,9 +94,9 @@ Current state, phase checklists, and verified implementation facts: [`PLAN.md`](
 and build history: [`CHANGELOG.md`](CHANGELOG.md). Open manual/play-test work: [`TODO.md`](TODO.md)
 and [`docs/manual-ck-residue.md`](docs/manual-ck-residue.md).
 
-As of `0.3.49` (2026-11-07), the Goo-Steel belt/bra, the Phase 2 quest, Nicole's NPC code, the
+As of `0.3.50` (2026-11-07), the Goo-Steel belt/bra, the Phase 2 quest, Nicole's NPC code, the
 manual CK farmhouse source, and the bra are implemented. The build is generated and compiling;
-the last recorded gate is verifier **PASS 712** with 15 PEX. In-game acceptance remains for
-Nicole's preset appearance/voice/routine, the bra visuals and blocking, the house map
+the last recorded gate is verifier **PASS 717** with 15 PEX. In-game acceptance remains for
+Nicole's exported face/voice/routine, the bra visuals and blocking, the house map
 marker/fast travel, and polish. The belt/bra textures are DD's Lustrous Black copied into the
 mod-owned `goobelt/latex_2` paths.

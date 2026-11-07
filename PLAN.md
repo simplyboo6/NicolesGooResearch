@@ -3,11 +3,11 @@
 Goal: an independent Skyrim SE/AE mod built on Devious Devices NG + Unforgiving Devices,
 delivering the four phases in `docs/SPEC.md`.
 
-Current status: see [`CHANGELOG.md`](CHANGELOG.md) for version history. As of `0.3.49`
+Current status: see [`CHANGELOG.md`](CHANGELOG.md) for version history. As of `0.3.50`
 (2026-11-07), Phase 2 is implemented through the farmhouse conversion; the Goo-Steel bra adds
-the post-quest device, and Nicole's preset template, daily routine, and voice are in place. The
-last recorded gate is verifier **PASS 712** with 15 PEX. Open work is in-game acceptance for
-Nicole's preset appearance/voice/routine, the bra visuals and blocking, the house map
+the post-quest device, and Nicole's exported face, daily routine, and voice are in place. The
+last recorded gate is verifier **PASS 717** with 15 PEX. Open work is in-game acceptance for
+Nicole's exported face/voice/routine, the bra visuals and blocking, the house map
 marker/fast travel, and polish; see `TODO.md` and `docs/manual-ck-residue.md`.
 
 ## Build and dependencies
@@ -105,8 +105,8 @@ marker/fast travel, and polish; see `TODO.md` and `docs/manual-ck-residue.md`.
   CK crashed on that edit. `GooBelt_JournalRef` and `GooBelt_NicoleRef` move
   inside with CK's FormID-preserving `Ctrl+M`, keeping `00000832`/`00000833`. Guides:
   `docs/ck-farmhouse-exterior.md`, `docs/ck-farmhouse-interior.md`; work items in `TODO.md`.
-- Nicole uses the vanilla Nord female preset `NordFemalePreset09` (`Skyrim.esm:0x10AB8D`) as her
-  template with **Use Traits**; there is no custom facegen. Code owns voice, class, combat style,
+- Nicole has no template; her face is exported from CK and its `FaceGeom`/`FaceTint` files are
+  tracked in `assets/`. Code owns voice, class, combat style,
   stats, level, flags, factions, spells/perks, AI data, packages, outfit, scripts, and quest
   bindings.
 
@@ -123,7 +123,7 @@ marker/fast travel, and polish; see `TODO.md` and `docs/manual-ck-residue.md`.
 - Welcome mechanic: stage 50 now adds the player to `GooBelt_NicoleHouseFaction` at rank 0 (and
   reapplies it on load for existing stage-50 saves); in-game trespass and container-ownership
   checks remain play-test items. The related `REL` record is still not authored.
-- In-game checks: Nicole's preset face (no dark/gray face), normal movement speed, the house map
+- In-game checks: Nicole's exported face (no dark/gray face), normal movement speed, the house map
   marker and fast travel, and navmesh/rocks.
 - In-game visual check: the belt and bra must match DD's Lustrous Black items worn, in the
   inventory preview, and on the ground; the mod-owned DDS can be edited later if the look needs
@@ -162,17 +162,15 @@ marker/fast travel, and polish; see `TODO.md` and `docs/manual-ck-residue.md`.
   override of vanilla XMarker `0x000FB1D0`; `--prune-test-overrides` removes saved non-house
   interior-cell overrides. The CK smoke test is complete: the source opens/saves in CK, keeps only
   `Skyrim.esm` as a master, and the stray test-cell override was pruned.
-- **Nicole appearance template (0.3.47):** the source NPC `GooBelt_Nicole` (`0x000811`) uses the
-  vanilla `NordFemalePreset09` (`Skyrim.esm:0x10AB8D`) template with `Traits` + `UseTemplate`,
-  race Nord (`Skyrim.esm:0x00013746`), and Speed Mult 100. No facegen NIF/DDS is exported or
-  packaged; the preset's assets ship in `Skyrim.esm`. The record's own voice field is
-  `FemaleSultry` (`Skyrim.esm:0x00013AE0`). The ten vanilla `NordFemalePreset` records carry
-  `MaleEvenToned` (`Skyrim.esm:0x00013AD2`), so the build overrides the selected preset's voice to
-  `FemaleSultry`; non-preset templates keep their own voice. The verifier does not pin the
-  template.
-- **Nicole preset voice override (0.3.49):** the build writes an override of the selected
-  `NordFemalePreset` record with Voice Type `FemaleSultry` (`Skyrim.esm:0x00013AE0`); the
-  verifier checks the override exists and has the female voice.
+- **Nicole exported face (0.3.50):** the source NPC `GooBelt_Nicole` (`0x000811`) has no
+  template and no template flags; head parts, morphs and tints equal `NordFemalePreset09`
+  (`Skyrim.esm:0x10AB8D`), race Nord (`Skyrim.esm:0x00013746`), Speed Mult 100, voice
+  `FemaleSultry` (`Skyrim.esm:0x00013AE0`). `00000811.nif` (FaceGeom) and `00000811.dds`
+  (FaceTint) are tracked under `assets/`. The earlier 0.3.47 claim that a preset template needs
+  no facegen is **disproved**: 0 of the 200 vanilla presets have FaceGen files in the BSAs, and
+  only 1 of 1602 vanilla NPCs with Use Traits pointing directly at an NPC targets a preset. The
+  0.3.49 preset voice override is removed. "The engine builds a preset-templated head without
+  baked morphs/tint" is reasoned, unverified.
 - **Nicole daily routine (0.3.48):** Nicole's code-owned packages, in order, are
   `GooBelt_NicoleWorkForgePackage` (`0x00085F`; vanilla `AlvorWork8x12`
   `Skyrim.esm:0x01CB07`, template `SandboxWorking` `Skyrim.esm:0x0604EE`, 08:00 for 360
@@ -244,9 +242,8 @@ marker/fast travel, and polish; see `TODO.md` and `docs/manual-ck-residue.md`.
   refs `0x82E`-`0x833` to manual ownership (IDs unchanged), and reserves `>= 0x1000` for new CK
   records.
 - **Nicole:** custom class `GooBelt_NicoleClass` (Alteration/Conjuration/Restoration = 3 each,
-  Destruction = 0), custom `GooBelt_NicoleCombatStyle` copied from `csHumanMagic`, vanilla
-  `NordFemalePreset09` (`Skyrim.esm:0x10AB8D`) template with `Traits`/`UseTemplate` (no facegen;
-  race Nord `Skyrim.esm:0x00013746`; Speed Mult 100), `PcLevelMult` 1.0 with min 10 /
+  Destruction = 0), custom `GooBelt_NicoleCombatStyle` copied from `csHumanMagic`, no template and
+  an exported face (race Nord `Skyrim.esm:0x00013746`; Speed Mult 100), `PcLevelMult` 1.0 with min 10 /
   max 50, +50 health / +500 magicka, `DefaultSandboxEditorLocation256`, and a static tiered
   spell/perk list. No Destruction spells or perks.
 - **House welcome:** `GooBelt_QuestController.WelcomePlayerToHouse` adds the player to
@@ -296,11 +293,18 @@ marker/fast travel, and polish; see `TODO.md` and `docs/manual-ck-residue.md`.
   `assets/textures/goobelt/latex_2/{belt,bra}_latex_{d,n,em}.dds`; the existing
   `zad_chitin_e_001.dds` is byte-identical to DD NG's 256×256 cubemap. Records and ground-NIF
   paths are unchanged, so the ESP hash is unchanged.
-- **Bra blocking scope:** the bra carries `zad_DeviousBra` (blocks another bra and makes UD's
-  `EquipFilterPiercingN` refuse nipple piercings, `UD_CustomDevice_EquipScript.psc:588`) plus the
-  ARMA slots 56 + 51. It must not carry `zad_DeviousPlugAnal`, `zad_DeviousPlugVaginal`,
-  `zad_DeviousPiercingsVaginal`, or `zad_BraNoBlockPiercings`; those plug/genital-piercing
-  blocks stay on the belt only.
+- **Bra blocking scope:** two layers. `zad_DeviousBra` blocks another bra and makes UD's
+  `EquipFilterPiercingN` refuse menu-driven nipple piercings (`UD_CustomDevice_EquipScript.psc:588-598`),
+  but that filter returns 0 (allow) for silent equips (no menu open; DD `zadEquipScript.psc:153`).
+  UD's Abadon routes only check `WornHasKeyword(zad_DeviousPiercingsNipple)`
+  (`UD_Outfit.psc:206-219`, `UDItemManager.psc:15`), and the Papyrus log showed `UD_OutfitAbadon`
+  locking a piercing with the bra worn. So the rendered bra also carries
+  `zad_DeviousPiercingsNipple` (`Devious Devices - Assets.esm:0x00CA39`), which makes DD count the
+  wearer as having nipple piercings for vibration (DD `zadLibs.psc:1961`, `2057`). The body slot
+  stays 0x04000000 only (plus ARMA 56 + 51); a slot clash would displace worn items, not refuse
+  them. It must not carry `zad_DeviousPlugAnal`, `zad_DeviousPlugVaginal`,
+  `zad_DeviousPiercingsVaginal`, or `zad_BraNoBlockPiercings`; the belt never carries the nipple
+  keyword.
 - **`agy` texture CLI (research history, 2026-11-06):** the local Antigravity CLI is `agy`
   1.4.12 at `~/.local/bin/agy`; the old `gemini` CLI fails with `IneligibleTierError`. `agy` has
   a built-in `generate_image` tool/image-generator subagent. The final assets do **not** use
@@ -311,8 +315,8 @@ marker/fast travel, and polish; see `TODO.md` and `docs/manual-ck-residue.md`.
 
 - **Unlock:** Nicole's top-level topic at `GetStage GooProtection >= 70`, subject Nicole,
   `GooBelt_BraRecipeUnlocked == 0`; the topic hides once the recipe is unlocked.
-- **Prompt:** "Do you know how to make a chastity goo-steel chastity bra to block piercings?"
-  (77 characters).
+- **Prompt:** "Do you know how to make a goo-steel chastity bra to block piercings?"
+  (68 characters).
 - **Response:** "You already know, it's the same process as the chastity belt." (61 characters).
 - **Recipe:** forge, 1 × Steel Chastity Bra (Padded) `01775A:Devious Devices - Integration.esm`
   + 1 × Concentrated Black Goo `1553DF:UnforgivingDevices.esp`, gated by

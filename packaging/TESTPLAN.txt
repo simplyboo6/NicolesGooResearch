@@ -189,18 +189,18 @@ P6 — Persistence and logs
 
 P7 — Manual residue
   Do: the generated `seq/GooBelt.seq` is already packaged. Confirm Nicole shows the
-      NordFemalePreset face with no dark/gray face. Confirm she moves at normal
+      exported face (Nord look) with no dark/gray face. Confirm she moves at normal
       speed (Statistics: speed mult 100); if she does not move, check the base
       NPC's Stats > Speed Mult and that Use Stats is unticked. If the
       farmhouse/furniture or Nicole cannot path correctly, adjust placements or
       check NAVCUT/navmesh.
-  Expect: guard dialogue, preset face, normal movement, and valid NPC pathing.
+  Expect: guard dialogue, exported face, normal movement, and valid NPC pathing.
 
 Goo-Steel Chastity Bra tests
 ----------------------------
 
 B1 — Unlock dialogue and recipe
-  Do: reach stage 70+ and talk to Nicole. Ask "Do you know how to make a chastity
+  Do: reach stage 70+ and talk to Nicole. Ask "Do you know how to make a
       goo-steel chastity bra to block piercings?"
   Expect: Nicole answers "You already know, it's the same process as the chastity
       belt." The topic disappears afterwards, and the Goo-Steel Chastity Bra
@@ -221,6 +221,12 @@ B3 — Blocking scope
   Expect: the second bra and nipple piercings are blocked; anal/vaginal plugs and
       vaginal piercings are NOT blocked by the bra alone (the belt still blocks
       those when worn).
+  Do: with the bra worn and no belt, trigger the Abadon outfit and Abadon goo.
+  Expect: no nipple piercing is added.
+  Do: wear a nipple piercing first, then craft and equip the bra.
+  Expect: the piercing stays on and does not displace the bra.
+  Do: wear only the bra and watch Papyrus.0.log and vibration effects.
+  Expect: no spurious nipple-piercing events or vibration effects.
 
 B4 — Inescapability and Soul Key
   Do: try struggle, cut, and lockpick; let the device sit; take hits. Then use the
