@@ -9,6 +9,12 @@ A devious Skyrim SE/AE add-on for **Devious Devices NG** and **Unforgiving Devic
 
 For spoilers and additional information check [`docs/SPEC.md`](docs/SPEC.md). 
 
+
+## Acknowledgements
+* Mutagen - This provides a programmatic way to build mods. Without this the mod would not have been possible with the time I have.
+* Unforgiving Devices - A mod that brought me back to Skyrim adult mods and provides an excellent API to build upon.
+* Devious Devices and Devious Cursed Loot - The base mod and quests provided by this mod have been a massive inspiration.
+
 ## Requirements
 
 **Required**
