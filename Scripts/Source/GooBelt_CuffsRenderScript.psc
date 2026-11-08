@@ -6,7 +6,9 @@ Scriptname GooBelt_CuffsRenderScript extends UD_CustomDevice_RenderScript
 
 Keyword Property RemovalToken Auto
 
-Bool _removalAuthorized = False
+; True only while UD's own key unlock (_keyUnlockDevice) runs. Holding a Soul Key is not enough: UD's
+; modifier and debug per-device unlocks also call unlockRestrain and must not remove this device.
+Bool _keyUnlockActive = False
 
 Function InitPost()
     UD_DeviceType = "Cuffs"
@@ -103,52 +105,48 @@ Int Function LockMinigameAllowed(Float afAccesibility)
 EndFunction
 
 Function unlockRestrain(bool abForceDestroy = false, bool abWaitForRemove = True, Bool bEvolution = False)
-    Bool loc_authorized = _removalAuthorized
     Actor loc_wearer = GetWearer()
-    Int loc_keyCount = 0
-    if zad_deviceKey && loc_wearer
-        loc_keyCount = loc_wearer.GetItemCount(zad_deviceKey)
+    Bool loc_force = False
+    if loc_wearer
+        loc_force = StorageUtil.GetIntValue(loc_wearer, "UD_blockSlotUpdate") == 1
     endif
 
-    if !loc_authorized && loc_wearer
-        if loc_keyCount > 0
-            loc_authorized = True
-        elseif StorageUtil.GetIntValue(loc_wearer, "UD_blockSlotUpdate") == 1
-            loc_authorized = True
-        endif
-    endif
-
-    if !loc_authorized
-        Debug.Trace("GooBelt: blocked unauthorized cuffs unlockRestrain (keyCount=" + loc_keyCount + ")")
+    if !_keyUnlockActive && !loc_force
+        Debug.Trace("GooBelt: blocked unauthorized cuffs unlockRestrain (not a key unlock)")
         return
     endif
 
-    ; Refuse even with a Soul Key while sealed. UD's own maintenance (UD_blockSlotUpdate) and
-    ; our own scripted removal (_removalAuthorized) stay allowed.
-    if ObeysWardedLockout && !_removalAuthorized && loc_wearer \
-        && GooBelt_WardedMonitorScript.IsSealed(loc_wearer) \
-        && StorageUtil.GetIntValue(loc_wearer, "UD_blockSlotUpdate") != 1
+    ; Refuse even during a key unlock while sealed. UD's own maintenance (UD_blockSlotUpdate) stays allowed.
+    if ObeysWardedLockout && loc_wearer && !loc_force && GooBelt_WardedMonitorScript.IsSealed(loc_wearer)
         Debug.Trace("GooBelt: refused unlockRestrain while the Warded lockout is active")
         return
     endif
 
-    if !RemovalToken || !UDCDmain || !UDCDmain.UD_QuestKeywords
-        Debug.Trace("GooBelt: cannot authorize cuffs removal (token or UD registry missing)")
-        return
-    endif
-
-    if !UDCDmain.UD_QuestKeywords.HasForm(RemovalToken)
+    ; UD's "Unlock all" loops on unlockRestrain until the slot is empty, so with UD_blockSlotUpdate set this
+    ; must always reach the parent; a failed token injection is only traced.
+    Bool loc_tokenReady = RemovalToken && UDCDmain && UDCDmain.UD_QuestKeywords
+    if loc_tokenReady && !UDCDmain.UD_QuestKeywords.HasForm(RemovalToken)
         Keyword[] loc_tokens = new Keyword[1]
         loc_tokens[0] = RemovalToken
         UDCDmain.InjectQuestKeywords(loc_tokens)
         Debug.Trace("GooBelt: injected removal token on demand for cuffs")
+        loc_tokenReady = UDCDmain.UD_QuestKeywords.HasForm(RemovalToken)
     endif
 
-    if !UDCDmain.UD_QuestKeywords.HasForm(RemovalToken)
-        Debug.Trace("GooBelt: removal token still missing; aborting cuffs unlock")
-        return
+    if !loc_tokenReady
+        Debug.Trace("GooBelt: removal token missing for cuffs unlock")
+        if !loc_force
+            return
+        endif
     endif
 
-    Debug.Trace("GooBelt: authorized cuffs unlock (keyCount=" + loc_keyCount + ")")
+    Debug.Trace("GooBelt: authorized cuffs unlock")
     parent.unlockRestrain(abForceDestroy, abWaitForRemove, bEvolution)
+EndFunction
+
+; Only UD's key minigame/NPC key path reaches here. The flag covers its synchronous unlockRestrain call.
+Function _keyUnlockDevice()
+    _keyUnlockActive = True
+    parent._keyUnlockDevice()
+    _keyUnlockActive = False
 EndFunction

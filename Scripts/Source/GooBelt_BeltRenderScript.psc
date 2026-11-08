@@ -2,7 +2,9 @@ Scriptname GooBelt_BeltRenderScript extends UD_CustomBelt_RenderScript
 
 Keyword Property RemovalToken Auto
 
-Bool _removalAuthorized = False
+; True only while UD's own key unlock (_keyUnlockDevice) runs. Holding a Soul Key is not enough: UD's
+; modifier and debug per-device unlocks also call unlockRestrain and must not remove this device.
+Bool _keyUnlockActive = False
 
 Function safeCheck()
     parent.safeCheck()
@@ -119,54 +121,50 @@ EndFunction
 
 Function unlockRestrain(bool abForceDestroy = false, bool abWaitForRemove = True, Bool bEvolution = False)
     Actor loc_wearer = GetWearer()
-    Bool loc_scripted = _removalAuthorized
-    if loc_wearer && StorageUtil.GetIntValue(loc_wearer, RemovalAuthorizedKey, 0) == 1
-        loc_scripted = True
-    endif
-    Bool loc_authorized = loc_scripted
-    Int loc_keyCount = 0
-    if zad_deviceKey && loc_wearer
-        loc_keyCount = loc_wearer.GetItemCount(zad_deviceKey)
+    Bool loc_scripted = False
+    Bool loc_force = False
+    if loc_wearer
+        loc_scripted = StorageUtil.GetIntValue(loc_wearer, RemovalAuthorizedKey, 0) == 1
+        loc_force = StorageUtil.GetIntValue(loc_wearer, "UD_blockSlotUpdate") == 1
     endif
 
-    if !loc_authorized && loc_wearer
-        if loc_keyCount > 0
-            loc_authorized = True
-        elseif StorageUtil.GetIntValue(loc_wearer, "UD_blockSlotUpdate") == 1
-            loc_authorized = True
-        endif
-    endif
-
-    if !loc_authorized
-        Debug.Trace("GooBelt: blocked unauthorized unlockRestrain (keyCount=" + loc_keyCount + ")")
+    if !loc_scripted && !_keyUnlockActive && !loc_force
+        Debug.Trace("GooBelt: blocked unauthorized unlockRestrain (not a key unlock)")
         return
     endif
 
-    ; Refuse even with a Soul Key while sealed (Warded lockout or the Goo Evolution quest lock).
+    ; Refuse even during a key unlock while sealed (Warded lockout or the Goo Evolution quest lock).
     ; UD's own maintenance (UD_blockSlotUpdate) and our scripted removals stay allowed.
-    if !loc_scripted && loc_wearer && IsLockoutSealed() \
-        && StorageUtil.GetIntValue(loc_wearer, "UD_blockSlotUpdate") != 1
+    if !loc_scripted && loc_wearer && IsLockoutSealed() && !loc_force
         Debug.Trace("GooBelt: refused unlockRestrain while a lockout or the Goo Evolution quest lock is active")
         return
     endif
 
-    if !RemovalToken || !UDCDmain || !UDCDmain.UD_QuestKeywords
-        Debug.Trace("GooBelt: cannot authorize removal (token or UD registry missing)")
-        return
-    endif
-
-    if !UDCDmain.UD_QuestKeywords.HasForm(RemovalToken)
+    ; UD's "Unlock all" loops on unlockRestrain until the slot is empty, so with UD_blockSlotUpdate set this
+    ; must always reach the parent; a failed token injection is only traced.
+    Bool loc_tokenReady = RemovalToken && UDCDmain && UDCDmain.UD_QuestKeywords
+    if loc_tokenReady && !UDCDmain.UD_QuestKeywords.HasForm(RemovalToken)
         Keyword[] loc_tokens = new Keyword[1]
         loc_tokens[0] = RemovalToken
         UDCDmain.InjectQuestKeywords(loc_tokens)
         Debug.Trace("GooBelt: injected removal token on demand")
+        loc_tokenReady = UDCDmain.UD_QuestKeywords.HasForm(RemovalToken)
     endif
 
-    if !UDCDmain.UD_QuestKeywords.HasForm(RemovalToken)
-        Debug.Trace("GooBelt: removal token still missing; aborting unlock")
-        return
+    if !loc_tokenReady
+        Debug.Trace("GooBelt: removal token missing for unlock")
+        if !loc_force
+            return
+        endif
     endif
 
-    Debug.Trace("GooBelt: authorized unlock (keyCount=" + loc_keyCount + ")")
+    Debug.Trace("GooBelt: authorized unlock")
     parent.unlockRestrain(abForceDestroy, abWaitForRemove, bEvolution)
+EndFunction
+
+; Only UD's key minigame/NPC key path reaches here. The flag covers its synchronous unlockRestrain call.
+Function _keyUnlockDevice()
+    _keyUnlockActive = True
+    parent._keyUnlockDevice()
+    _keyUnlockActive = False
 EndFunction

@@ -33,6 +33,12 @@ internal static class Npcs
         GameForms.Key(GameForms.Skyrim, 0x0005DD5D), // Turn Undead
         GameForms.Key(GameForms.Skyrim, 0x0005DD5E), // Turn Greater Undead
         GameForms.Key(GameForms.Skyrim, 0x0005DD60), // Repel Undead
+        GameForms.Key(GameForms.Dawnguard, 0x00003F52), // Sun Fire (DLC1SunFire)
+        GameForms.Key(GameForms.Dawnguard, 0x000038B6), // Vampire's Bane (DLC1VampiresBane)
+        GameForms.Key(GameForms.Dragonborn, 0x0001D74B), // Poison Rune (DLC2PoisonRune)
+        GameForms.Key(GameForms.Dragonborn, 0x00017731), // Ash Shell (DLC2AshShell)
+        GameForms.Key(GameForms.Dragonborn, 0x00033C66), // Conjure Seeker (DLC2ConjureSeeker)
+        GameForms.Key(GameForms.Dragonborn, 0x0001CDF6), // Conjure Ash Spawn (DLC2ConjureAshSpawn)
     ];
 
     public static readonly FormKey[] Perks =

@@ -22,3 +22,6 @@ Release/
 TestResults/
 *.trx
 __pycache__/
+
+# Machine-local notes
+WORKSPACE.local.md

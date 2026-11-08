@@ -13,37 +13,29 @@ confirmed it; label anything else "reasoned, unverified".
 - Devious Devices source: `GOOBELT_DD_SOURCE`; fallback
   `tools/deps/DeviousDevicesNG/Devious Devices - Expansion.esm`.
 
-## Common commands
+## Records-tool commands
+
+Build, quick-check, `NO_PACKAGE` and release-gate commands are in `BUILDING.md`.
 
 ```sh
-# Fast check: records build + ESP regeneration + verifier
-tools/quick-check.sh
-
-# Verifier only, against the existing ESP (use when only verifier code changed)
-tools/quick-check.sh --verify-only
-
-# Full generate + Papyrus compile + verify, without staging or zipping
-NO_PACKAGE=1 tools/build-package.sh 0.3.49
-
-# Full release gate
-tools/build-package.sh 0.3.49
-
-# Focused record dump
+# Focused record dump (omit the area list to print every section)
 dotnet run --project tools/GooBelt.Records -- --dump-area npcs,packages build/GooBelt.esp
+dotnet run --project tools/GooBelt.Records -- --dump [plugin]
 
 # Verify an ESP without rebuilding
 dotnet run --project tools/GooBelt.Records -- --verify build/GooBelt.esp
 
-# Validate the CK manual source
+# Validate the CK manual source (other source flags: assets/ck/README.md)
 dotnet run --project tools/GooBelt.Records -- --verify-source assets/ck/GooBelt.esp
 ```
+
+Use `--dump` only when debugging or when record-level detail is asked for; do not write ad-hoc
+Mutagen projects or reload `Skyrim.esm` for routine checks.
 
 `--dump-area` accepts a comma-separated subset of:
 
 `quests`, `armors`, `armor-addons`, `textures`, `dialogue`, `npcs`, `factions`,
 `voice-types`, `packages`, `locations`, `cells`, `globals`, `all`.
-
-The plain `--dump` command is unchanged and prints every section.
 
 ## Verified record behaviour
 

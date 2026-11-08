@@ -65,7 +65,7 @@ Int Property MaxRemoveAttempts = 3 AutoReadOnly
 Float Property NotificationFirstDelaySeconds = 1.0 AutoReadOnly
 Float Property NotificationMaxWaitSeconds = 30.0 AutoReadOnly
 Float Property NotificationPollSeconds = 0.5 AutoReadOnly
-; Lets the cast play before Nicole walks up for the second conversation.
+; Lets the analysis cast play before the quest moves on.
 Float Property AnalysisDelaySeconds = 4.0 AutoReadOnly
 ; Shortest re-arm, so an update that fires a hair early does not spin.
 Float Property MinRearmHours = 0.02 AutoReadOnly
@@ -344,9 +344,12 @@ Function Complete()
     StorageUtil.UnSetFormValue(loc_player, SkipLockoutKey)
     StorageUtil.SetIntValue(loc_player, LockedKey, 0)
 
+    ; Not handed to Nicole: until her swap comes due (a game day) it would sit unequipped in her
+    ; inventory where it could be pickpocketed. GooBelt_QuestController.WearNicolePiece adds her own copy
+    ; when the set is due.
     Int loc_count = loc_player.GetItemCount(WardedBeltInventory)
-    if loc_nicole && loc_count > 0
-        loc_player.RemoveItem(WardedBeltInventory, loc_count, True, loc_nicole)
+    if loc_count > 0
+        loc_player.RemoveItem(WardedBeltInventory, loc_count, True)
     endif
 
     if WardedRecipesUnlocked && WardedRecipesUnlocked.GetValue() < 1
@@ -542,8 +545,9 @@ Function RemoveDevice(Actor akActor, Armor akInventory, Keyword akKeyword, Bool 
             loc_expectEvent = True
             loc_device.unlockRestrain(abDestroy, True, True)
         else
-            Debug.Trace("GooBelt: Goo Evolution found no UD script for " + akInventory + "; using DD unlock")
-            libs.UnlockDevice(akActor, akInventory, None, akKeyword, abDestroy)
+            ; No DD fallback: every device passed here is ours and carries zad_QuestItem, which
+            ; zadlibs_UDPatch.UnlockDevice refuses.
+            Debug.Trace("GooBelt: Goo Evolution found no UD script for " + akInventory + "; cannot remove it")
         endif
     else
         ; Not worn, but the inventory item is left over.

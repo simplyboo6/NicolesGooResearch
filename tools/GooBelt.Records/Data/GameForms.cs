@@ -6,6 +6,8 @@ internal static class GameForms
 {
     public static readonly ModKey GooBelt = ModKey.FromNameAndExtension("GooBelt.esp");
     public static readonly ModKey Skyrim = ModKey.FromNameAndExtension("Skyrim.esm");
+    public static readonly ModKey Dawnguard = ModKey.FromNameAndExtension("Dawnguard.esm");
+    public static readonly ModKey Dragonborn = ModKey.FromNameAndExtension("Dragonborn.esm");
     public static readonly ModKey SexLab = ModKey.FromNameAndExtension("SexLab.esm");
     public static readonly ModKey DeviousAssets = ModKey.FromNameAndExtension("Devious Devices - Assets.esm");
     public static readonly ModKey DeviousIntegration = ModKey.FromNameAndExtension("Devious Devices - Integration.esm");
@@ -16,6 +18,8 @@ internal static class GameForms
     public static readonly IReadOnlyList<ModKey> Masters =
     [
         Skyrim,
+        Dawnguard,
+        Dragonborn,
         SexLab,
         DeviousAssets,
         DeviousIntegration,
@@ -30,8 +34,7 @@ internal static class GameForms
     public static readonly FormKey Player = Key(Skyrim, 0x00000007);
     public static readonly FormKey GameDaysPassed = Key(Skyrim, 0x00000039);
     public static readonly FormKey PlayerRef = Key(Skyrim, 0x00000014);
-    public static readonly FormKey IsGuardFaction = Key(Skyrim, 0x00086EEE);
-    // Vanilla guard dialogue conditions use the dialogue-only faction, not IsGuardFaction.
+    // Vanilla guard dialogue conditions use this dialogue-only faction, not the guard faction.
     public static readonly FormKey GuardDialogueFaction = Key(Skyrim, 0x0002BE3B);
     public static readonly FormKey Wylandriah = Key(Skyrim, 0x00019DEF);
     public static readonly FormKey WylandriahRef = Key(Skyrim, 0x00019DF0);

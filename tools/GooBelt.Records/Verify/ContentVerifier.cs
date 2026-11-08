@@ -241,6 +241,12 @@ internal static class ContentVerifier
         context.Check("Nicole stamina offset", nicole?.Configuration.StaminaOffset == 0);
         context.Check("Nicole auto-calc stats", nicole?.Configuration.Flags.HasFlag(NpcConfiguration.Flag.AutoCalcStats) == true);
         context.Check("Nicole spells match", context.SameFormKeys(nicole?.ActorEffect?.Select(link => link.FormKey) ?? [], Npcs.Spells));
+        context.Check("Nicole has the Dawnguard spells (Sun Fire, Vampire's Bane)",
+            Npcs.Spells.Count(spell => spell.ModKey == GameForms.Dawnguard) == 2
+            && nicole?.ActorEffect?.Count(link => link.FormKey.ModKey == GameForms.Dawnguard) == 2);
+        context.Check("Nicole has the Dragonborn spells (Poison Rune, Ash Shell, Seeker, Ash Spawn)",
+            Npcs.Spells.Count(spell => spell.ModKey == GameForms.Dragonborn) == 4
+            && nicole?.ActorEffect?.Count(link => link.FormKey.ModKey == GameForms.Dragonborn) == 4);
         context.Check("Nicole perks match", context.SameFormKeys(nicole?.Perks?.Select(perk => perk.Perk.FormKey) ?? [], Npcs.Perks));
 
         var houseFaction = mod.Factions.SingleOrDefault(faction => faction.EditorID == Factions.NicoleHouseEditorId);

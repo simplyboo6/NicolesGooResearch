@@ -2,7 +2,7 @@
 
 `GooBelt.esp` is the tracked, CK-editable manual source. It uses the **same ModKey as the
 generated output**, which keeps any future CK-exported asset paths aligned with the final plugin.
-Nicole has no template; her CK-exported face files are tracked under `assets/meshes` and `assets/textures` (see `docs/ck-nicole-appearance-template.md`).
+Nicole has no template; her CK-exported face files are tracked under `assets/meshes` and `assets/textures` (see `docs/ck-nicole-face.md`).
 
 It contains:
 
@@ -50,8 +50,8 @@ reindex.
 
 ## Tooling
 
-- Rebuild: `tools/build-package.sh <version>`.
-- Validate the source: `dotnet run --project tools/GooBelt.Records -- --verify-source`.
+- Rebuild: `tools/build-package.sh <version>` (`BUILDING.md`).
+- Validate the source: `dotnet run --project tools/GooBelt.Records -- --verify-source assets/ck/GooBelt.esp`.
 - Ensure the code-owned stubs exist: `--add-source-stubs`. Idempotent; it inserts a missing
   `GooBelt_NicoleHouseFaction`, ensures the stub is `Can Be Owner`, and leaves other manual edits
   untouched.
@@ -63,6 +63,5 @@ reindex.
   destructive bootstrap/recovery tooling; it only copies the known scene and stubs, so do not run
   it after making manual interior or decoration edits.
 
-`0.3.31` was built from this source with verifier **PASS 536**. The headless spike artifacts are
-under `build/manual-source-spike/`. The CK smoke-open is complete; the stray test-cell override was
-pruned with `--prune-test-overrides`.
+CK how-to (placement, navmesh, interior, map marker, FormID-safe moves):
+`docs/ck-reference.md`. Nicole's face export: `docs/ck-nicole-face.md`.

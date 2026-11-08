@@ -164,15 +164,6 @@ Function NicoleTestComplete()
     Debug.Trace("GooBelt: goo test complete; key purchase unlocked")
 EndFunction
 
-Event OnPlayerLoadGame()
-    if GetStage() >= 50
-        WelcomePlayerToHouse()
-    endif
-    if GetStage() >= 70
-        EquipNicoleSet()
-    endif
-EndEvent
-
 Function WelcomePlayerToHouse()
     if GetStage() < 50 || !NicoleHouseFaction
         return
@@ -201,6 +192,11 @@ Bool Function IsNicoleSetPiece(Form akItem)
             || akItem == WardedCollarInventory || akItem == WardedCollarRendered \
             || akItem == WardedArmCuffsInventory || akItem == WardedArmCuffsRendered \
             || akItem == WardedLegCuffsInventory || akItem == WardedLegCuffsRendered
+    endif
+    ; Saves already inside the day between Goo Evolution and the swap hold the Warded belt in her inventory,
+    ; unequipped; it is pulled back too (the Goo-Steel belt stays on until the set is due).
+    if GooEvolution && GooEvolution.GetStage() >= 100 && akItem == WardedBeltInventory
+        return True
     endif
     return akItem == GooBeltInventory || akItem == GooBeltRendered
 EndFunction

@@ -1,12 +1,11 @@
 # Workspace notes
 
-Snapshot of the workspace-level notes for `/home/author/projects/skyrim_ae` (the parent is not
+Snapshot of the workspace-level notes for the parent folder (`..`; it is not
 a git repo). When this project moves to another PC, place a copy of this file in the new parent
 folder **as `AGENTS.md`** so sessions starting there load it.
 
-Live MO2 instance: `/mnt/NVME2/skyrim_se_adult_new`. Use its SSEEdit installation
-(`/mnt/NVME2/skyrim_se_adult_new/SSEEdit 4.1.5f/`), not `/usr/bin/xedit`; do not inspect
-`/mnt/Disky`.
+The live MO2 instance, its SSEEdit and any off-limits drives are listed in `WORKSPACE.local.md`
+if present. Use the instance's own SSEEdit, not a system xedit.
 
 ## Repositories
 
@@ -18,7 +17,7 @@ Live MO2 instance: `/mnt/NVME2/skyrim_se_adult_new`. Use its SSEEdit installatio
 | `PAPYRUS` | Papyrus compiler/assembler used by UD and this mod |
 | `IHateMyKite.github.io` | Generated NaturalDocs site (**do not hand-edit `Documentation/`**) |
 | `Mutagen-docs` | Sparse clone of Mutagen's documentation branch |
-| `GooBelt` | This independent mod; see its `AGENTS.md`, `PLAN.md`, and `TODO.md` |
+| `GooBelt` | This independent mod; see its `AGENTS.md` and `PLAN.md` |
 
 `DeviousCurses_0.9.0.1.7z` and `DeviousCurses_extracted/` also live in the parent folder.
 

@@ -26,7 +26,7 @@ tools/bootstrap-deps.sh --install-dotnet
 ```sh
 export GOOBELT_SKYRIM_SOURCE="/path/to/Skyrim Special Edition/Data/Skyrim.esm"
 tools/bootstrap-deps.sh --pin
-tools/build-package.sh 0.3.31
+tools/build-package.sh <version>   # for example 0.3.73
 ```
 
 `GOOBELT_SKYRIM_SOURCE` is required for source records copied by the generator
@@ -74,29 +74,32 @@ tools/quick-check.sh
 tools/quick-check.sh --verify-only
 
 # Full generate + Papyrus compile + verify, without packaging
-NO_PACKAGE=1 tools/build-package.sh 0.1.17
+NO_PACKAGE=1 tools/build-package.sh <version>
 
 # Reuse already-compiled PEX files (faster; no compiler check)
-SKIP_COMPILE=1 tools/build-package.sh 0.1.17
+SKIP_COMPILE=1 tools/build-package.sh <version>
 
 # Use an isolated dependency checkout
 DEPS_DIR=/tmp/goobelt-deps tools/bootstrap-deps.sh --pin
-DEPS_DIR=/tmp/goobelt-deps tools/build-package.sh 0.1.17
+DEPS_DIR=/tmp/goobelt-deps tools/build-package.sh <version>
 
 # Verify an existing dependency checkout
 DEPS_DIR=/tmp/goobelt-deps tools/bootstrap-deps.sh --check
 ```
 
 `build-package.sh` runs the Mutagen generator, compiles Papyrus, renders the
-versioned README/test plan from `packaging/`, stages the ESP/PEX and
-`assets/textures/`, and
-verifies the archive ESP hash and required entries. `NO_PACKAGE=1` stops after the verifier and
+versioned README/test plan from `packaging/`, stages the ESP, PEX, the generated SEQ, `assets/meshes/`
+(Nicole's face NIF) and `assets/textures/`, and verifies the archive ESP hash and required entries. `NO_PACKAGE=1` stops after the verifier and
 Papyrus compile; it does not render the templates, stage the assets, or write a ZIP.
 
-Devious Curses is not needed to build this mod. Phase 2 uses it as a soft runtime
-visibility dependency through the compile-only `Scripts/Compat/DCursesLib.psc`
-stub; Phase 3 will use its runtime API more heavily. Its local archive is kept in
-the parent `skyrim_ae/` folder.
+Devious Curses is not needed to build this mod. Phases 2 and 3 use it as a soft runtime
+dependency (visibility and the Warded ward charm) through the compile-only
+`Scripts/Compat/DCursesLib.psc` stub and runtime form lookups; Phase 3 already uses its runtime API.
+Its local archive is kept in the parent `skyrim_ae/` folder.
+
+`Dawnguard.esm` and `Dragonborn.esm` are masters of the generated plugin (Nicole's DLC spells), listed
+right after `Skyrim.esm` (`GameForms.Masters`, which also fixes the SEQ master index). The generator
+only writes their FormKeys and needs neither file on disk, so CI needs nothing extra.
 
 ## CI
 

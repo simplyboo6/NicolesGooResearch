@@ -3,12 +3,14 @@ Nicole's Goo Research — test build @VERSION@
 
 Install: add this archive/folder in MO2 (mod name "Nicole's Goo Research") and enable it after:
   Skyrim.esm
+  Dawnguard.esm                     (Skyrim DLC, included with SE/AE: some of Nicole's spells)
+  Dragonborn.esm                    (Skyrim DLC, included with SE/AE: some of Nicole's spells)
   SexLab.esm
   Devious Devices - Assets.esm
   Devious Devices - Integration.esm
   Devious Devices - Expansion.esm   (assets only; not a master)
   UnforgivingDevices.esp
-  Devious Curses.esp                (optional; visibility, and the Warded ward charm)
+  Devious Curses.esp                (optional; guard visibility, and the Warded ward charm)
   powerofthree's Papyrus Extender   (optional SKSE plugin; puts back plugs and piercings removed
                                      from under the Warded belt, bra or Goo Evolution belt)
 
@@ -24,8 +26,6 @@ Warded belt and bra.
 
 Contents:
   GooBelt.esp
-  docs/manual-ck-residue.md
-  docs/manual-shack-placement.md
   Scripts/GooBelt_InitScript.pex
   Scripts/GooBelt_BeltRenderScript.pex
   Scripts/GooBelt_BraRenderScript.pex
@@ -62,18 +62,24 @@ Contents:
   textures/goobelt/warded1/armcuffs_ward_{d,n,em}.dds
   textures/goobelt/warded1/legcuffs_ward_{d,n,em}.dds
 
-Phase 2:
+Phases 2 and 3 (Goo Protection and the evolution quests):
 - Generic guards comment when the player is visibly wearing Devious Devices.
-- The main "Goo Protection" quest is hidden until that comment is overheard.
+- The main "Goo Protection" quest is hidden until that comment is overheard, the player speaks
+  to Wylandriah (she starts it at stage 20 even before a guard has commented), or reads Nicole's
+  journal (reading it starts the quest and skips to stage 30).
 - Wylandriah in Riften points the player to Nicole's exterior farmhouse near
   Yngol Barrow. The house, furniture, journal, and Nicole are static references
   in the wilderness cell override and interior cell; they are not spawned at
-  runtime.
+  runtime. The farmhouse has an interior cell.
 - The house contains a smelter, forge, enchanting table, desk, and Nicole's
   journal.
 - Reading the journal unlocks the belt recipe.
-- Equipping the belt enables Nicole and adds the unmarked "Find a way to remove
-  the belt" objective.
+- Equipping the belt sets stage 40, "Return to Nicole's farmhouse in a few days" (no marker).
+  Three game days later Nicole appears (stage 50) and the player talks to her ("I, err... put on
+  the belt in your journal"). She offers the goo test: "Okay (eat goo)" force-feeds one
+  Concentrated Black Goo (stage 60, then 65) and "Maybe later" leaves it at stage 50. At stage 65 the
+  player says "The test worked, can I have the key please?" (stage 70), after which the key
+  purchase below is available.
 - Nicole uses a custom Alteration/Conjuration/Restoration class and combat
   style, levels with the player, and follows a daily routine: forge 08:00-14:00,
   smelter 14:00-20:00, eats/relaxes inside 20:00-00:00, and sleeps inside
@@ -109,7 +115,7 @@ Phase 2:
   "Something weird happened..."; she casts a harmless analysis spell, then ask "What did you find?"
   (a new objective) and she takes the Warded belt (the plugs and piercing remain on the player; remove them through
   Unforgiving Devices) and unlocks the Warded recipes
-  (the notification shows once the dialogue closes). A game day later Nicole wears
+  (the notification shows once the dialogue closes; the Warded belt is not handed to Nicole). A game day later Nicole wears
   the whole Warded set (belt, bra, collar, both cuffs) under her robes in place of her Goo-Steel
   belt. After the quest, "Where do you think the research could go from here?" is replaced by "Do
   you have any other ideas for your research?". Test helper: `set
@@ -136,11 +142,10 @@ Phase 2:
 
 Manual residue for this build:
 - The generated `seq/GooBelt.seq` is included in this package; it is produced by
-  `tools/GooBelt.Records` and covers the init, guard monitor, Warded monitor, quest controller, journal, and dialogue fragments
-  quests.
+  `tools/GooBelt.Records` and covers only the start-game-enabled quests: Init, GuardMonitor and WardedMonitor.
 - Exterior navmesh, Nicole's exported-face appearance and normal movement speed, and Nicole
-  AI/belt/pickpocket checks are conditional: see `docs/manual-ck-residue.md`.
-- Voice uses Fuz Ro D-oh or bundled silent voice files.
+  AI/belt/pickpocket checks are conditional: see `docs/manual-ck-residue.md` in the source repository (not packaged).
+- Voice uses Fuz Ro D-oh; no voice files are bundled.
 
 Full test plan: TESTPLAN.txt
 Log: .../Documents/My Games/Skyrim Special Edition/Logs/Script/Papyrus.0.log
@@ -153,8 +158,9 @@ Quick smoke test
    Yngol Barrow.
 3. Read Nicole's journal on the desk inside the house. The belt recipe should
    unlock; the Soul Key recipe must NOT appear at a forge.
-4. Craft and equip the belt. The quest should update to "Find a way to remove
-   the belt" with no marker; Nicole should appear.
+4. Craft and equip the belt. The quest should update to "Return to Nicole's farmhouse in a few
+   days" with no marker. Wait three game days: Nicole appears (stage 50). Talk to her, choose
+   "Okay (eat goo)", then "The test worked, can I have the key please?" (stage 65 to 70).
 5. Buy a Soul Key from Nicole. Confirm 1 filled Black Soul Gem and 500 gold are removed
    and one Soul Key is added. Repeat the purchase.
 6. At stage 70+, ask Nicole about the goo-steel chastity bra, craft it at a forge,

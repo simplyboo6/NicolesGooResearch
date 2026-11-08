@@ -1,7 +1,7 @@
 Nicole's Goo Research — test plan
 =================================
 
-Use a save made BEFORE the belt was first equipped. 0.1.4+ adds a custom TextureSet/ArmorAddon; use a save made before the first belt equip. This build uses a non-global texture: a custom `GooBelt_LatexBlackTS` and female-only `GooBelt_LatexBlackAA` (copied from DD 058633, preserving the `beltPadded:1`/`beltPadded:2` alternate-texture entries) are attached only to the GooBelt. It does NOT override DD 000D62, so DD's Lustrous Black belt keeps its own texture. FormIDs 000803-000804 and 00080A are unchanged from 0.1.14 (000805-000808 now belong to the Warded belt and bra); the new TS/ARMA are 00080C/00080D. Papyrus logging is
+Use a save made BEFORE the belt was first equipped. Papyrus logging is
 already enabled by the MO2 profile (`profiles/Default/skyrimcustom.ini`);
 the current log is:
   .../compatdata/489830/pfx/drive_c/users/steamuser/Documents/My Games/Skyrim Special Edition/Logs/Script/Papyrus.0.log
@@ -10,18 +10,21 @@ Setup
 -----
 0. Requires an installed Devious Devices containing textures/devious/devices/Naaitsab/lustrous/
    and meshes/devious/devices/*_go.nif (DD SE/AE 5.2; not in DD NG alone). This package ships no
-   copies of them. A save holding the removed Belt of Lesser Warding or Belt of Warding (Greater)
-   should remove them first: FormIDs 0x805-0x808 now belong to the Warded belt and bra.
+   copies of them. Also needs Skyrim's Dawnguard and Dragonborn DLC (some of Nicole's spells).
 1. Install NicolesGooResearch-@VERSION@.zip in MO2.
 2. Load order:
      Skyrim.esm
+     Dawnguard.esm
+     Dragonborn.esm
      SexLab.esm
      Devious Devices - Assets.esm
      Devious Devices - Integration.esm
-     Devious Devices - Expansion.esm
+     Devious Devices - Expansion.esm   (assets only; not a master)
      UnforgivingDevices.esp
-     Devious Curses.esp  (recommended for clothing-aware visibility)
+     Devious Curses.esp  (optional: guard visibility, the Warded ward charm)
      GooBelt.esp         <-- last
+   Optional SKSE plugin: powerofthree's Papyrus Extender (puts back plugs and piercings removed from
+   under the Warded belt or bra; needed for R1-R7).
 3. Launch, load the save, wait 10 seconds (the init quest registers the token).
 4. Console helpers (use the ID that `help` returns):
      help "Goo-Steel Chastity Belt"
@@ -29,7 +32,7 @@ Setup
      help "Steel Chastity Belt"
      help "Goo-Steel Chastity Bra"
      help "Steel Chastity Bra"
-     help "Warded Goo-Steel" 4     (lists the Warded belt, bra and collar; use the IDs it prints,
+     help "Warded Goo-Steel" 4     (lists the Warded belt, bra, collar and both cuffs; use the IDs it prints,
                                     the load-order prefix varies)
      help "Concentrated Black Goo"
      help "Abadon Appetizer"
@@ -50,7 +53,7 @@ T2 — Crafting
 
 T3 — Equip and render / non-global texture check
   Do: equip the belt. Also equip DD's own Lustrous Black chastity belt for comparison.
-  Expect: GooBelt renders in DD's Lustrous Black appearance (matching DD's own Lustrous Black belt); DD's belt keeps its own texture. If GooBelt is purple, the custom TS/ARMA is wrong; if DD's belt changes to the custom texture, the global override was not removed. The belt must render on the pelvis; the naked
+  Expect: the Goo-Steel belt renders in DD's Lustrous Black appearance (matching DD's own Lustrous Black belt); DD's belt keeps its own texture. If the belt is purple, the custom TS/ARMA is wrong; if DD's belt changes to the custom texture, the global override was not removed. The belt must render on the pelvis; the naked
       body, hands, feet and head remain visible (the belt must NOT occupy body slot 32);
       UD device menu opens; no missing-script or "RegisterForModEvent" log lines.
   Do: inspect the belt in the inventory preview and drop it on the ground, then pick it up.
@@ -69,7 +72,7 @@ T5 — Soul Key removal
       The log should show `GooBelt: authorized unlock (keyCount=...)` and a
       `GooBelt: registered removal token with UD` or `injected removal token on demand`.
       If the UI shows layered menus, note whether the belt is also worn by a follower:
-      0.1.2+ suppresses the duplicate player menu for non-player wearers. Use the player's
+      the duplicate player menu is suppressed for non-player wearers. Use the player's
       UD device menu rather than trying to remove the belt from the inventory.
 
 T5b — Inventory unequip UI (double-menu check)
@@ -115,9 +118,18 @@ T12 — Debug cleanup and logs
   Do: with the belt on, run UD MCM debug "Remove All Devices".
   Expect: belt is removed; game does not hang.
   Do: re-equip, run DD MCM Debug "Remove All Devices"/terminate.
-  Expect: belt is removed; game does not hang. (The local DDI_Quest_SigTerm handler
-      was removed; DD's debug token scan / UD's registered token handles cleanup.)
+  Expect: belt is removed; game does not hang.
   Check Papyrus.0.log for GooBelt errors.
+
+T13 — Soul Key held does not authorise other removal paths
+  Do: carry a Soul Key, wear the Goo-Steel belt (repeat with the bra, and with each Warded piece),
+      then try to remove it through a Unforgiving Devices modifier or the UD MCM debug per-device
+      "Unlock" while the key stays in the inventory.
+  Expect: the piece stays on and the log shows "blocked unauthorized ... unlockRestrain (not a key
+      unlock)". The key minigame from the device menu still removes it (log "authorized ... unlock").
+  Do: run UD's MCM debug "Unlock all" with each piece worn.
+  Expect: every piece is removed and the game does not hang (the override always reaches UD's own
+      unlock during "Unlock all"; a "removal token missing" line is only a warning).
 
 Report
 ------
@@ -150,13 +162,27 @@ P3 — Farmhouse, journal, recipe gates
       recipe, and shows the recipe notification; the Soul Key recipe remains absent.
 
 P4 — Craft, equip, and three-day return
-  Do: craft and equip the GooBelt. Check the journal. Wait or sleep three game days.
+  Do: craft and equip the Goo-Steel belt. Check the journal. Wait or sleep three game days.
   Expect: stage 40 tells you to return in a few days and has no marker; Nicole stays
       disabled until the delay expires, then enables at stage 50 and is essential
       and wearing mage robes.
 
+P4b — Goo test choices and the stage-65 talk
+  Do: with Nicole at stage 50, talk to her ("I, err... put on the belt in your journal"), let her
+      finish her six lines, then pick "Maybe later". Talk to her again.
+  Expect: "Suit yourself. I'll be here when you're ready." and the conversation closes; the stage
+      stays at 50, the choices come back and no goo is added.
+  Do: pick "Okay (eat goo)".
+  Expect: "Down the hatch."; exactly one Concentrated Black Goo is eaten without opening the inventory
+      and the goo equips its devices; the quest advances (stage 60, then 65). Only then does the topic
+      "The test worked, can I have the key please?" appear.
+  Do: pick "The test worked, can I have the key please?".
+  Expect: Nicole answers "You really are a very trusting person...", "I'm happy to hear the test was a
+      success." and "If you give me a filled black soul gem and 500 gold, I'll craft you a key."; the
+      quest reaches stage 70 and the key purchase (P5) unlocks. The stage-65 topic is gone afterwards.
+
 P5 — Confession and repeatable key sale
-  Do: talk to Nicole; select "I put on the belt." Then buy a key with
+  Do: talk to Nicole; select "I, err... put on the belt in your journal". Then buy a key with
       1 filled Black Soul Gem + 500 gold. Repeat. An EMPTY Black Soul Gem must not
       be accepted: with only an empty gem and 500 gold, expect the notification "Nicole
       needs one filled Black Soul Gem and 500 septims." and no key.
@@ -175,6 +201,15 @@ P5b — Nicole's belt and pickpocket guard
   Expect: she works around the forge/smelter area (P5c covers the routine), levels with the player,
       uses Alteration armour/utility, Conjuration summons/undead, and Restoration
       heals/wards/turn-undead, and does not default to Destruction or melee.
+
+P5d — Nicole's DLC spells
+  Do: fight alongside Nicole against undead, then against living enemies, and watch her casts
+      (Papyrus.0.log or a spell-list mod can confirm what she knows).
+  Expect: besides her vanilla spells she has Sun Fire and Vampire's Bane (Dawnguard), Poison Rune, Ash
+      Shell, Conjure Seeker and Conjure Ash Spawn (Dragonborn). Sun Fire / Vampire's Bane are cast at
+      undead, Ash Shell as a ward, and the Seeker or Ash Spawn summons appear in combat. Poison Rune is
+      a placed rune and AI use of it is unverified; report whether she ever lays one. The game must load
+      without the DLC masters complaining (both are in the load order above).
 
 P5c — Nicole's daily routine
   Do: wait or advance time to 08:00 and observe Nicole. Repeat at 14:00, 20:00,
@@ -259,7 +294,7 @@ W1 — Spawn and equip
 
 W2 — Runes
   Do: inspect each item worn, in the inventory preview, and on the ground.
-  Expect: fire-orange runes are correct and legible on the outer shell of all three items in all
+  Expect: fire-orange runes are correct and legible on the outer shell of all five items in all
       three views. A rune that looks raised instead of engraved means the normal map green
       channel is flipped (report it). The shell is as glossy as the Goo-Steel item away from the
       runes. Locks, rivets and plates read as brushed dark metal, with the keyhole in place and no
@@ -318,7 +353,7 @@ Warded ward charm (needs Devious Curses.esp)
 
 W6 — Charm is non-consuming
   Do: in Devious Curses' MCM set the chest trap chance to 100%. Note your own Warding Charm
-      count (0 is fine). Wear 1 Warded piece, then open a trapped chest (repeat with 2 and 3
+      count (0 is fine). Wear 1 Warded piece, then open a trapped chest (repeat with 2 up to 5
       pieces worn).
   Expect: a Warding Charm is in the inventory while any piece is worn, exactly one however many
       pieces are worn. The trap is warded each time (Devious Curses' shatter message, then
@@ -332,7 +367,7 @@ W7 — Charm is ours
       does not trigger the "reforms" notification.
 
 W8 — Lifetime
-  Do: wear all three pieces, remove them one at a time in a different order each run. Then
+  Do: wear all five pieces, remove them one at a time in a different order each run. Then
       remove the last one.
   Expect: the charm stays until the last piece is gone, then it is taken back silently with
       no message.
@@ -436,13 +471,13 @@ Old saves: R1-R7 must also work on a save made before 0.3.67 (the Warded monitor
 After loading it, `sqv GooBelt_WardedMonitor` should list the script GooBelt_WardedMonitorScript with
 WardedBeltRendered, WardedBraRendered, EvolvingBeltRendered, GooBeltDeviceKeyword and libs all set
 (not None), and Papyrus.0.log may show "GooBelt: healed ..." lines for any that were empty. The
-removal watcher is the existing Player alias (alias 0); there is no separate Restraints alias.
+removal watcher is the existing Player alias (alias 0).
 Every removed plug or piercing leaves a "GooBelt: ..." line saying whether it was put back and why not.
 R1 — Warded belt
   Do: wear a plug (anal or vaginal) and a vaginal piercing, equip the Warded belt, wait out the
       lockout popup, then use the Devious Curses Magic Key (or its Remove All Restraints).
-  Expect: the belt stays; each removed device is locked back on one after another with "The goo
-      under your belt draws <device> back into place."; the log has no "Aborting" for them.
+  Expect: the belt stays; each removed device is locked back on one after another, each with "The goo
+      under your belt/bra blocks removing the <device>."; the log has no "Aborting" for them.
   Also: after a genital piercing or vibrating plug is put back, its UD HUD status icon (for example
       "dd-piercing-clit") is shown, and the log has no "no UD unlock event" line for UD-managed devices.
 R2 — Warded bra
@@ -561,8 +596,8 @@ E7 — Analysis
       later the objective "Talk to Nicole" appears. Pick "What did you find?".   Expect: all six
       analysis sentences (the fourth is split across two lines), then you are free.
 E8 — Completion
-  Do: after her explanation.   Expect: the Warded belt is gone from you and now in Nicole's
-      inventory (removal is not refused by a lockout), both plugs and the piercing are still on you
+  Do: after her explanation.   Expect: the Warded belt is gone from you (it is deleted, not handed to
+      Nicole, so it cannot be pickpocketed from her; removal is not refused by a lockout), both plugs and the piercing are still on you
       and can be removed through Unforgiving Devices, no lockout or Trapped in Wards starts,
       UD's HUD icons stay correct, "Nicole's findings have unlocked the Warded Goo-Steel recipes." shows once the
       dialogue menu has closed (log: GooBelt_WardedRecipesUnlocked set to 1), the five
@@ -578,6 +613,14 @@ E9 — Nicole's set
       charm added to you.
   Do: pickpocket one of the pieces.   Expect: it is returned and re-equipped, and the trace shows
       "recovered Nicole's set piece". The old Goo-Steel belt is not recovered after the swap.
+E9b — Warded belt pickpocket window
+  Do: complete Goo Evolution (E8), then straight away look at Nicole's inventory and pickpocket her
+      (try Perfect Touch too) before the game day is up.
+  Expect: she does not hold the Warded belt (it is added to her only when the set is due), so there is
+      nothing to steal, and the Goo-Steel belt stays on. If a Warded belt is put in her inventory by
+      console before the swap and then taken from her, it is returned to her ("recovered Nicole's set piece") and the Goo-Steel belt stays equipped.
+  Do: after the swap, steal a Warded piece with Perfect Touch.   Expect: it is returned and re-equipped.
+
 E10 — Save and reload
   Do: save and reload at each stage (after the fitting, during the briefing, mid-exposure, after
       the evolution, after the analysis, after completion, and between completion and the swap).

@@ -18,6 +18,7 @@ For spoilers and additional information check [`docs/SPEC.md`](docs/SPEC.md).
 - SexLab.
 - Devious Devices NG, plus the Devious Devices SE/AE 5.2 assets.
 - Unforgiving Devices.
+- Skyrim's Dawnguard and Dragonborn DLC (included with SE/AE): some of Nicole's spells.
 
 **Optional**
 
@@ -26,13 +27,13 @@ For spoilers and additional information check [`docs/SPEC.md`](docs/SPEC.md).
 - Fuz Ro D-oh: The dialogue is unvoiced. Without this dialogue lines may skip or take a long time.
 - powerofthree's Papyrus Extender: puts back plugs and piercings removed from under the Warded belt or bra (for example by the Devious Curses Magic Key).
 
-Load the mod after `Skyrim.esm`, `SexLab.esm`, the three `Devious Devices` masters and
+Load the mod after `Skyrim.esm`, `Dawnguard.esm`, `Dragonborn.esm`, `SexLab.esm`, the three `Devious Devices` masters and
 `UnforgivingDevices.esp`.
 
 ## Docs
 
-- [`docs/SPEC.md`](docs/SPEC.md): quest stages, dialogue, FormIDs and debug commands.
-- [`packaging/TESTPLAN.txt`](packaging/TESTPLAN.txt): in-game test checklist.
+- [`docs/SPEC.md`](docs/SPEC.md): quest stages, dialogue and FormIDs.
+- [`packaging/TESTPLAN.txt`](packaging/TESTPLAN.txt): in-game test checklist, with the console and debug commands.
 - [`BUILDING.md`](BUILDING.md): building on Linux.
 - [`CHANGELOG.md`](CHANGELOG.md): build history.
 

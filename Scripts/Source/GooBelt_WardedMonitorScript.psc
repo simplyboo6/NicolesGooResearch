@@ -7,7 +7,7 @@ Armor Property WardedBraRendered Auto
 Armor Property WardedCollarRendered Auto
 Armor Property WardedArmCuffsRendered Auto
 Armor Property WardedLegCuffsRendered Auto
-; Covered devices are put back (docs/SPEC.md 5.1.2): the Goo Evolution belt is the third cover.
+; Covered devices are put back (docs/SPEC.md 5.1.4): the Goo Evolution belt is the third cover.
 zadLibs Property libs Auto
 Armor Property EvolvingBeltRendered Auto
 ; On every rendered and inventory record of ours, so our own devices are never treated as removed plugs.
@@ -412,7 +412,7 @@ Function CheckExpiry()
     endif
 EndFunction
 
-; ---- Covered devices are put back (docs/SPEC.md 5.1.2) ----
+; ---- Covered devices are put back (docs/SPEC.md 5.1.4) ----
 ; A plug or piercing under a Warded belt/bra or the Goo Evolution belt that anything but a debug path removes
 ; (e.g. the Devious Curses Magic Key) is locked back on as a fresh copy of the same inventory item. UD aborts a
 ; lock when the wearer already wears a device with the new device's keyword (UD_CustomDevice_EquipScript

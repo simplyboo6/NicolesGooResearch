@@ -78,5 +78,5 @@ that in game.
 | `Ctrl+F4` does nothing | KWin's "Switch to Desktop 4" shortcut; unbind it, with Nicole selected in the Object Window. |
 | Nicole will not move | Check that **Speed Mult** is not `0`. |
 
-For the house map-marker repair see `docs/ck-map-marker.md`; for the source layout and FormID
+For the house map-marker repair see `docs/ck-reference.md`; for the source layout and FormID
 rules see `assets/ck/README.md`.

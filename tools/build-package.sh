@@ -96,9 +96,9 @@ if [[ "${NO_PACKAGE:-0}" != "1" ]]; then
         [[ -f "$TEXTURE_SOURCE/goobelt/warded1/$file" ]] || fail "missing texture: $TEXTURE_SOURCE/goobelt/warded1/$file"
     done
     # Nicole has no template, so the game needs her CK-exported face files; without them she
-    # renders with a dark face. See docs/ck-nicole-appearance-template.md.
-    [[ -f "$MESH_SOURCE/${FACE_GEOM#meshes/}" ]] || fail "missing Nicole face mesh: $MESH_SOURCE/${FACE_GEOM#meshes/} (see docs/ck-nicole-appearance-template.md)"
-    [[ -f "$TEXTURE_SOURCE/${FACE_TINT#textures/}" ]] || fail "missing Nicole face tint: $TEXTURE_SOURCE/${FACE_TINT#textures/} (see docs/ck-nicole-appearance-template.md)"
+    # renders with a dark face. See docs/ck-nicole-face.md.
+    [[ -f "$MESH_SOURCE/${FACE_GEOM#meshes/}" ]] || fail "missing Nicole face mesh: $MESH_SOURCE/${FACE_GEOM#meshes/} (see docs/ck-nicole-face.md)"
+    [[ -f "$TEXTURE_SOURCE/${FACE_TINT#textures/}" ]] || fail "missing Nicole face tint: $TEXTURE_SOURCE/${FACE_TINT#textures/} (see docs/ck-nicole-face.md)"
 fi
 
 cd "$ROOT"
@@ -154,9 +154,6 @@ done
 [[ -f "$ROOT/build/seq/GooBelt.seq" ]] || fail "generator did not write build/seq/GooBelt.seq"
 mkdir -p "$STAGE/GooBelt/seq"
 cp "$ROOT/build/seq/GooBelt.seq" "$STAGE/GooBelt/seq/"
-mkdir -p "$STAGE/GooBelt/docs"
-cp "$ROOT/docs/manual-ck-residue.md" "$STAGE/GooBelt/docs/"
-cp "$ROOT/docs/manual-shack-placement.md" "$STAGE/GooBelt/docs/"
 cp -R "$MESH_SOURCE/." "$STAGE/GooBelt/meshes/"
 cp -R "$TEXTURE_SOURCE/." "$STAGE/GooBelt/textures/"
 sed "s/@VERSION@/$VERSION/g" "$TEMPLATE_DIR/README.txt" > "$STAGE/GooBelt/README.txt"
@@ -192,8 +189,6 @@ EXPECTED_ENTRIES=(
     "$FACE_GEOM"
     "$FACE_TINT"
     "seq/GooBelt.seq"
-    "docs/manual-ck-residue.md"
-    "docs/manual-shack-placement.md"
 )
 for file in "${PEX_FILES[@]}"; do
     EXPECTED_ENTRIES+=("Scripts/$file")
@@ -222,5 +217,5 @@ echo "Source:   $GOOBELT_CK_SOURCE"
 echo "Scripts:  ${#PEX_FILES[@]} PEX"
 echo "ESP:      $ESP_HASH  build/GooBelt.esp"
 echo "ZIP:      $ZIP_HASH  $OUTPUT"
-echo "Archive:  ESP, SEQ, README, TESTPLAN, 2 docs, assets, PEX:"
+echo "Archive:  ESP, SEQ, README, TESTPLAN, assets, PEX:"
 printf '          %s\n' "${PEX_FILES[@]}"

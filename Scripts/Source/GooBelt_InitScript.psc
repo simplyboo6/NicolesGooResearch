@@ -10,7 +10,6 @@ EndEvent
 
 Event OnUpdate()
     EnsureRegistered()
-    RegisterForSingleUpdateGameTime(0.5)
 EndEvent
 
 Function EnsureRegistered()
