@@ -1,0 +1,49 @@
+# Nicole's Goo Research
+
+A devious Skyrim SE/AE add-on for **Devious Devices NG** and **Unforgiving Devices**.
+
+## Features
+
+- **New special devices.** Designed to keep you safe when delving ruins.
+- **New quests.** Start by speaking to a guard while wearing restraints, or Wylandriah in Riften.
+
+For spoilers and additional information check [`docs/SPEC.md`](docs/SPEC.md). 
+
+## Requirements
+
+**Required**
+
+- Skyrim SE/AE with SKSE64 and Address Library.
+- PapyrusUtil.
+- SexLab.
+- Devious Devices NG, plus the Devious Devices SE/AE 5.2 assets.
+- Unforgiving Devices.
+
+**Optional**
+
+- Devious Curses: Guard visibility and the Warding Charm.
+  Without Devious Curses the warded devices don't make sense.
+- Fuz Ro D-oh: The dialogue is unvoiced. Without this dialogue lines may skip or take a long time.
+- powerofthree's Papyrus Extender: puts back plugs and piercings removed from under the Warded belt or bra (for example by the Devious Curses Magic Key).
+
+Load the mod after `Skyrim.esm`, `SexLab.esm`, the three `Devious Devices` masters and
+`UnforgivingDevices.esp`.
+
+## Docs
+
+- [`docs/SPEC.md`](docs/SPEC.md): quest stages, dialogue, FormIDs and debug commands.
+- [`packaging/TESTPLAN.txt`](packaging/TESTPLAN.txt): in-game test checklist.
+- [`BUILDING.md`](BUILDING.md): building on Linux.
+- [`CHANGELOG.md`](CHANGELOG.md): build history.
+
+## AI use
+
+The mod is **heavily AI-assisted**. However, writing and design are human.
+
+- **By hand:** the design and gameplay decisions, the writing, the Creation Kit work
+  (farmhouse, map marker, Nicole's appearance), play-testing and review.
+- **By AI:**
+  - the Mutagen record generator and all Papyrus scripts
+  - the procedural Warded textures (code, not an image model)
+  - the verifier, the build tooling and CI
+  - the docs

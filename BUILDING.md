@@ -1,4 +1,4 @@
-# Building GooBelt
+# Building Nicole's Goo Research (GooBelt.esp)
 
 The repo contains source and the required runtime assets only. The compiler and
 the two Skyrim source projects are fetched into `tools/deps/` by
@@ -54,7 +54,7 @@ stub with `--add-source-stubs`, including `Can Be Owner`. Recreate it from a ful
 `--bootstrap-source <full-plugin> <source>`; that is a destructive
 bootstrap/recovery step, not routine editing. See `assets/ck/README.md`.
 
-The package is written to `build/GooBelt-Phase2-Test-<version>.zip` and includes the generated
+The package is written to `build/NicolesGooResearch-<version>.zip` and includes the generated
 `seq/GooBelt.seq`.
 `bootstrap-deps.sh` fetches the pinned checkouts into `tools/deps/` and
 `build-package.sh` detects them automatically. `--check` validates an existing

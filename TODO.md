@@ -5,7 +5,8 @@ decisions, and verified implementation facts.
 
 Current state: see `PLAN.md` for the current status and `CHANGELOG.md` for build history. Open
 work is the unchecked items below; the latest implemented batches are the Goo-Steel bra
-(0.3.45–0.3.46) and Nicole's exported face, daily routine, and voice (0.3.47–0.3.50). Guides:
+(0.3.45–0.3.46), Nicole's exported face, daily routine, and voice (0.3.47–0.3.50), and the Warded
+cuffs, recipes, Goo Evolution and Trapped in Wards quests (0.3.63). Guides:
 `docs/ck-farmhouse-exterior.md`, `docs/ck-farmhouse-interior.md`, and
 `docs/ck-nicole-appearance-template.md`.
 
@@ -52,7 +53,51 @@ the Goo-Steel look now that it reads DD's own files. Tests G1 and W2 in `packagi
       calculation, the min and max days per device (`LockoutMinDaysPerDevice` 1.0 and
       `LockoutMaxDaysPerDevice` 3.5 in `GooBelt_WardedMonitorScript`), and (b) how long the
       player waits for Nicole to return in the Goo Protection quest (currently 3.0 game days,
-      `GooBelt_NicoleReturnTime` set in `Scripts/Source/GooBelt_QuestController.psc:79`).
+      `GooBelt_NicoleReturnTime` set in `Scripts/Source/GooBelt_QuestController.psc:79`), and (c) the
+      Goo Evolution exposure threshold (currently `250 + 25 * level`, or
+      `GooBelt_EvolutionThresholdOverride`; `GooBelt_EvolutionQuestScript`).
+
+## Warded cuffs, recipes, Goo Evolution and Trapped in Wards (0.3.63; in-game acceptance)
+
+Implemented in 0.3.63 and not yet played. Test labels are in `packaging/TESTPLAN.txt`. Its cuffs
+tests are W10-W12 (after G1; the ward charm section further down has W6-W9): "Cuffs visuals",
+"Cuffs grant the ward" and "Warded recipes".
+
+- [ ] **[test]** Warded cuffs (arms and legs): runes legible and the right way up on the body,
+      since two rune bands per cuff are rotated 180 degrees in atlas space (W10); the ward
+      is granted while either cuff is worn (W11); the cuffs are sealed by a lockout but never
+      start one (L4).
+- [ ] **[test]** Warded forge recipes: hidden until `GooBelt_WardedRecipesUnlocked` is 1, then all
+      five listed; each consumes its base item, Concentrated Black Goo and one filled Black Soul
+      Gem (an empty one is refused); the Goo-Steel recipes are unchanged (W12).
+- [ ] **[test]** Goo Evolution offer, refusal while wearing any DD device, and the fitting order
+      (E1, E2).
+- [ ] **[test]** The player starts the briefing and result talks from the "Talk to Nicole"
+      objectives (no force-greets); Nicole visibly casts the analysis spell (E3, E7).
+- [ ] **[test]** Evolution (0.3.65) swaps only the belt: the plugs and piercing stay on under the
+      Warded belt, no lockout or Trapped in Wards starts, UD's HUD icons stay correct, UD's evolve
+      explosion plays and the evolved message shows; Nicole's removal of the Warded belt is not
+      refused and leaves the plugs and piercing on the player; the recipe notification shows after
+      the dialogue closes (E6, E8).
+- [ ] **[test]** Quest lock on the evolving and Warded belts, including the refused Soul Key and
+      the scripted removal authorization (E4, E6, E8).
+- [ ] **[test]** UD calls `onSpellHitPost` for the player's belt; exposure counts hostile
+      Destruction hits and the 25/50/75% notifications fire (E5).
+- [ ] **[test]** Evolution, the `LockDevice`/`unlockRestrain` timing (15 s polls), completion
+      calling the non-running Goo Evolution quest's script from a Goo Protection fragment, and the
+      recipe unlock (E6, E8).
+- [ ] **[test]** Nicole wears all five Warded pieces a day after completion and the pickpocket
+      recovery works with the five-piece set (E9).
+- [ ] **[test]** Save and reload at each Goo Evolution stage (E10).
+- [ ] **[test]** Covered devices are put back (0.3.67): Magic Key or remove-all under the Warded belt,
+      Warded bra and special belt re-locks the plugs/piercings serially; lockout time and charm
+      unchanged; UD debug unlock exempt; nothing without PO3 (R1-R7). Unverified in game: that
+      `RemoveKeywordOnForm` makes `WornHasKeyword` false at once, that the DC Magic Key emits
+      `OnItemRemoved` on the rendered device, and that an unfiltered alias is cheap enough.
+- [ ] **[test]** Trapped in Wards: the first lockout after Goo Evolution is held across time and
+      reload, the "I, err..." release starts the countdown, and "How long..." (gated by comparing
+      `GameDaysPassed` with the `GooBelt_WardedLockUntilPlayer` global) shows "Less than a day",
+      "1 day" or "N days" (TW1-TW7).
 
 ## Goo-Steel rename
 

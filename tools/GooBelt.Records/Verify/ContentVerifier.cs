@@ -127,6 +127,9 @@ internal static class ContentVerifier
         context.Check("guard monitor libs link", monitorScript is not null && context.ObjectProperty(monitorScript, "libs") == GameForms.DdLibsQuest);
 
         context.Check("all quests use QuestFormVersion 0", mod.Quests.All(quest => quest.QuestFormVersion == 0));
+        // Mutagen only writes the QSDT log entry header when Flags is non-null, and every vanilla entry has one.
+        context.Check("every quest log entry with text has log entry flags (QSDT)", mod.Quests.All(quest =>
+            quest.Stages.All(stage => stage.LogEntries.All(entry => string.IsNullOrEmpty(entry.Entry?.String) || entry.Flags is not null))));
 
         var main = mod.Quests.SingleOrDefault(quest => quest.EditorID == "GooProtection");
         context.Check("main quest exists", main is not null);
@@ -138,11 +141,15 @@ internal static class ContentVerifier
         context.Check("main quest completes at 100", main?.Stages.SingleOrDefault(s => s.Index == 100)?.LogEntries.Any(entry => entry.Flags == QuestLogEntry.Flag.CompleteQuest) == true);
         foreach (var (stageIndex, expectedLog) in new (ushort Index, string Log)[]
         {
-            (30, "Craft and wear the Goo-Steel Chastity Belt."),
-            (40, "Return to Nicole's farmhouse in a few days. She may have come back."),
-            (60, "Eat the Concentrated Black Goo."),
-            (65, "Talk to Nicole about the goo test."),
-            (70, "Ask Nicole for a Soul Key."),
+            (10, "A guard mentioned that Wylandriah, the court wizard in Riften, researches all manner of strange things. She might know something about the goo traps in the ruins."),
+            (20, "Wylandriah told me the old Nords set goo traps in their burial sites. Her colleague Nicole planned to study the goo near Yngol Barrow and is likely still there."),
+            (30, "I found Nicole's farmhouse, but she was away. Her journal describes a chastity belt infused with the goo that stops it from getting underneath, and her notes taught me how to craft it."),
+            (40, "I'm wearing the Goo-Steel Chastity Belt and I have no key. Nicole should return to her farmhouse in a few days."),
+            (50, "Nicole has returned to her farmhouse. I should talk to her about the belt."),
+            (60, "Nicole wants to test the belt before she helps me, and made me eat Concentrated Black Goo."),
+            (65, "The belt held the goo back. I should tell Nicole the test worked."),
+            (70, "The test worked. Nicole can craft a Soul Key for a filled Black Soul Gem and 500 gold."),
+            (100, "Nicole sold me a Soul Key. The soul inside it reassures the goo in the belt, letting the lock open."),
         })
         {
             context.Check($"main quest stage {stageIndex} log", main?.Stages.SingleOrDefault(stage => stage.Index == stageIndex)?.LogEntries.SingleOrDefault()?.Entry?.String == expectedLog);
@@ -162,6 +169,8 @@ internal static class ContentVerifier
         var mainScript = main?.VirtualMachineAdapter?.Scripts.SingleOrDefault(script => script.Name == "GooBelt_QuestController");
         context.Check("main quest script exists", mainScript is not null);
         context.Check("main quest SoulKey link", mainScript is not null && context.ObjectProperty(mainScript, "SoulKey") == soulKey.FormKey);
+        context.Check("main quest BlackSoulGem is the filled Black Soul Gem (Skyrim 02E504)",
+            mainScript is not null && context.ObjectProperty(mainScript, "BlackSoulGem") == new FormKey(GameForms.Skyrim, 0x02E504));
         context.Check("main quest ConcentratedGoo link", mainScript is not null && context.ObjectProperty(mainScript, "ConcentratedGoo") == GameForms.ConcentratedGoo);
         var gooResistantInventory = mod.Armors.SingleOrDefault(armor => armor.EditorID == "GooBelt_GooResistant_Inventory");
         var gooResistantRendered = mod.Armors.SingleOrDefault(armor => armor.EditorID == "GooBelt_GooResistant_Rendered");
@@ -364,8 +373,6 @@ internal static class ContentVerifier
         var nicoleRefScript = nicoleRef?.VirtualMachineAdapter?.Scripts.SingleOrDefault(script => script.Name == "GooBelt_NicoleScript");
         context.Check("Nicole ref has script", nicoleRefScript is not null);
         context.Check("Nicole ref GooProtection property", nicoleRefScript is ScriptEntry nicoleEntry && context.ObjectProperty(nicoleEntry, "GooProtection") == main?.FormKey);
-        context.Check("Nicole ref GooBeltInventory property", nicoleRefScript is ScriptEntry inventoryEntry && context.ObjectProperty(inventoryEntry, "GooBeltInventory") == gooResistantInventory?.FormKey);
-        context.Check("Nicole ref GooBeltRendered property", nicoleRefScript is ScriptEntry renderedEntry && context.ObjectProperty(renderedEntry, "GooBeltRendered") == gooResistantRendered?.FormKey);
 
         var nicoleAlias = main?.Aliases.SingleOrDefault(alias => alias.ID == 2)?.ForcedReference.FormKeyNullable;
         var journalAlias = main?.Aliases.SingleOrDefault(alias => alias.ID == 3)?.ForcedReference.FormKeyNullable;
@@ -590,6 +597,32 @@ internal static class ContentVerifier
         "GooBelt_CollarRenderScript",
         CollarRenderedKeywords());
 
+    private static readonly DeviceExpectation WardedArmCuffs = new(
+        "warded arm cuffs",
+        "GooBelt_WardedArmCuffs",
+        "Warded Goo-Steel Cuffs (Arms)",
+        "Goo-steel cuffs engraved with fire-orange runes, their metal soft and skin tight.",
+        @"Devious\Devices\cuffsPaddedArms_go.nif",
+        ["cuffsPaddedArms002@0"],
+        0x000870,
+        GameForms.ZadDeviousArmCuffs,
+        (BipedObjectFlag)0x20000000,
+        "GooBelt_CuffsRenderScript",
+        CuffsRenderedKeywords(GameForms.ZadDeviousArmCuffs));
+
+    private static readonly DeviceExpectation WardedLegCuffs = new(
+        "warded leg cuffs",
+        "GooBelt_WardedLegCuffs",
+        "Warded Goo-Steel Cuffs (Legs)",
+        "Goo-steel cuffs engraved with fire-orange runes, their metal soft and skin tight.",
+        @"Devious\Devices\cuffsPaddedLegs_go.nif",
+        ["cuffsPaddedLegs002@0"],
+        0x000872,
+        GameForms.ZadDeviousLegCuffs,
+        (BipedObjectFlag)0x00800000,
+        "GooBelt_CuffsRenderScript",
+        CuffsRenderedKeywords(GameForms.ZadDeviousLegCuffs));
+
     private sealed record WardedArt(
         string Label,
         string TextureSetEditorId,
@@ -618,9 +651,20 @@ internal static class ContentVerifier
             [@"goobelt\warded1\collar_ward_d.dds", @"goobelt\warded1\collar_ward_n.dds", @"goobelt\warded1\collar_ward_em.dds", @"devious\cubemaps\zad_chitin_e.dds"],
             GameForms.LatexCollarModel, ["cuffsPaddedCollar@0"]);
 
+        var armCuffsArt = new WardedArt(
+            "warded arm cuffs", "GooBelt_WardedArmCuffsTS", 0x000870, "GooBelt_WardedArmCuffsAA", 0x000871,
+            [@"goobelt\warded1\armcuffs_ward_d.dds", @"goobelt\warded1\armcuffs_ward_n.dds", @"goobelt\warded1\armcuffs_ward_em.dds", @"devious\cubemaps\zad_chitin_e.dds"],
+            GameForms.LatexArmCuffsModel, ["cuffsPaddedArms@0"]);
+        var legCuffsArt = new WardedArt(
+            "warded leg cuffs", "GooBelt_WardedLegCuffsTS", 0x000872, "GooBelt_WardedLegCuffsAA", 0x000873,
+            [@"goobelt\warded1\legcuffs_ward_d.dds", @"goobelt\warded1\legcuffs_ward_n.dds", @"goobelt\warded1\legcuffs_ward_em.dds", @"devious\cubemaps\zad_chitin_e.dds"],
+            GameForms.LatexLegCuffsModel, ["cuffsPaddedLegs@0"]);
+
         var beltArmature = VerifyWardedArt(context, beltArt);
         var braArmature = VerifyWardedArt(context, braArt);
         var collarArmature = VerifyWardedArt(context, collarArt);
+        var armCuffsArmature = VerifyWardedArt(context, armCuffsArt);
+        var legCuffsArmature = VerifyWardedArt(context, legCuffsArt);
 
         var gooSteelBeltArmature = mod.ArmorAddons.SingleOrDefault(addon => addon.EditorID == "GooBelt_LatexBlackAA");
         // The belt reuses the Goo-Steel belt checks; it differs only in its name and the missing GooProtectionQuest.
@@ -630,10 +674,12 @@ internal static class ContentVerifier
             == "A goo-steel chastity belt engraved with fire-orange runes, its metal soft and skin tight, stopping any goo from entering under the belt and blocking plugs and piercings.");
         VerifyDevice(context, WardedBra, braArmature?.FormKey, removalToken, deviceKeyword, soulKey);
         VerifyDevice(context, WardedCollar, collarArmature?.FormKey, removalToken, deviceKeyword, soulKey);
+        VerifyDevice(context, WardedArmCuffs, armCuffsArmature?.FormKey, removalToken, deviceKeyword, soulKey);
+        VerifyDevice(context, WardedLegCuffs, legCuffsArmature?.FormKey, removalToken, deviceKeyword, soulKey);
         context.Check("warded belt has its own armature, distinct from Goo-Steel", beltArmature is not null && beltArmature.FormKey != gooSteelBeltArmature?.FormKey);
 
         // Only the belt keeps GooProtectionQuest on the Goo-Steel inventory; every Warded inventory omits it.
-        foreach (var editorId in new[] { "GooBelt_WardedBelt_Inventory", "GooBelt_WardedBra_Inventory", "GooBelt_WardedCollar_Inventory" })
+        foreach (var editorId in new[] { "GooBelt_WardedBelt_Inventory", "GooBelt_WardedBra_Inventory", "GooBelt_WardedCollar_Inventory", "GooBelt_WardedArmCuffs_Inventory", "GooBelt_WardedLegCuffs_Inventory" })
         {
             var script = mod.Armors.SingleOrDefault(armor => armor.EditorID == editorId)?.VirtualMachineAdapter?.Scripts
                 .SingleOrDefault(candidate => candidate.Name == "GooBelt_EquipScript");
@@ -648,10 +694,20 @@ internal static class ContentVerifier
         context.Check("Goo-Steel belt still has GooProtectionQuest",
             gooSteelScript is not null && context.ObjectProperty(gooSteelScript, "GooProtectionQuest") == FormIds.GooProtectionQuest);
 
-        // The collar blocks nothing, so none of the belt, bra, plug or piercing keywords may leak onto it.
-        var collarRendered = mod.Armors.SingleOrDefault(armor => armor.EditorID == "GooBelt_WardedCollar_Rendered");
-        if (collarRendered is not null)
+        // The collar and cuffs block nothing, so none of the belt, bra, plug or piercing keywords may leak onto them.
+        foreach (var (pieceLabel, pieceEditorId) in new[]
         {
+            ("collar", "GooBelt_WardedCollar_Rendered"),
+            ("arm cuffs", "GooBelt_WardedArmCuffs_Rendered"),
+            ("leg cuffs", "GooBelt_WardedLegCuffs_Rendered"),
+        })
+        {
+            var pieceRendered = mod.Armors.SingleOrDefault(armor => armor.EditorID == pieceEditorId);
+            if (pieceRendered is null)
+            {
+                continue;
+            }
+
             foreach (var (name, keyword) in new[]
             {
                 ("ZadDeviousBelt", GameForms.ZadDeviousBelt),
@@ -662,7 +718,7 @@ internal static class ContentVerifier
                 ("ZadPiercingsNipple", GameForms.ZadPiercingsNipple),
             })
             {
-                context.Check($"warded collar rendered does not carry {name}", !context.HasKeyword(collarRendered, keyword));
+                context.Check($"warded {pieceLabel} rendered does not carry {name}", !context.HasKeyword(pieceRendered, keyword));
             }
         }
 
@@ -670,20 +726,72 @@ internal static class ContentVerifier
             .Where(armor => armor.EditorID?.StartsWith("GooBelt_Warded", StringComparison.Ordinal) == true)
             .Select(armor => armor.FormKey)
             .ToHashSet();
-        context.Check("six Warded armors exist", wardedKeys.Count == 6);
-        context.Check("no recipe creates a Warded item",
-            mod.ConstructibleObjects.All(recipe => !wardedKeys.Contains(recipe.CreatedObject.FormKey)));
-        context.Check("no recipe uses a Warded item as an ingredient",
-            mod.ConstructibleObjects.All(recipe => recipe.Items?.All(entry => !wardedKeys.Contains(entry.Item.Item.FormKey)) != false));
+        context.Check("ten Warded armors exist", wardedKeys.Count == 10);
+        VerifyWardedRecipes(context);
 
         VerifyWardedMonitor(context);
 
         var gooSteelDiffuses = new[] { @"devious\devices\Naaitsab\lustrous\beltPadded_ls_black_d.dds", @"devious\devices\Naaitsab\lustrous\braPadded_ls_black_d.dds" };
-        var wardedDiffuses = new[] { beltArt, braArt, collarArt }.Select(art => art.TexturePaths[0]).ToList();
+        var wardedDiffuses = new[] { beltArt, braArt, collarArt, armCuffsArt, legCuffsArt }.Select(art => art.TexturePaths[0]).ToList();
         context.Check("Warded diffuse paths are unique and not shared with Goo-Steel",
             wardedDiffuses.Distinct(StringComparer.OrdinalIgnoreCase).Count() == wardedDiffuses.Count
             && !wardedDiffuses.Intersect(gooSteelDiffuses, StringComparer.OrdinalIgnoreCase).Any());
 
+    }
+
+    // Exactly five Warded recipes: each makes one Warded inventory item from its Steel (Padded)
+    // base, Concentrated Black Goo and a filled Black Soul Gem, gated by GooBelt_WardedRecipesUnlocked.
+    // Expectations are written out independently of the builder.
+    private static void VerifyWardedRecipes(VerificationContext context)
+    {
+        var mod = context.Mod;
+        var filledGem = new FormKey(GameForms.Skyrim, 0x02E504);
+        var integration = GameForms.DeviousIntegration;
+        var expected = new (string RecipeId, string CreatedId, FormKey Base)[]
+        {
+            ("GooBelt_Recipe_WardedBelt", "GooBelt_WardedBelt_Inventory", new FormKey(integration, 0x009A7B)),
+            ("GooBelt_Recipe_WardedBra", "GooBelt_WardedBra_Inventory", new FormKey(integration, 0x01775A)),
+            ("GooBelt_Recipe_WardedCollar", "GooBelt_WardedCollar_Inventory", new FormKey(integration, 0x01775C)),
+            ("GooBelt_Recipe_WardedArmCuffs", "GooBelt_WardedArmCuffs_Inventory", new FormKey(integration, 0x01775B)),
+            ("GooBelt_Recipe_WardedLegCuffs", "GooBelt_WardedLegCuffs_Inventory", new FormKey(integration, 0x01775D)),
+        };
+
+        var unlocked = mod.Globals.SingleOrDefault(global => global.EditorID == "GooBelt_WardedRecipesUnlocked");
+        context.Check("Warded recipes global exists", unlocked is not null);
+        context.Check("Warded recipes global is an int that defaults to 0", unlocked is IGlobalIntGetter { Data: 0 });
+
+        var wardedKeys = mod.Armors
+            .Where(armor => armor.EditorID?.StartsWith("GooBelt_Warded", StringComparison.Ordinal) == true)
+            .Select(armor => armor.FormKey)
+            .ToHashSet();
+        context.Check("exactly five recipes create a Warded item",
+            mod.ConstructibleObjects.Count(recipe => wardedKeys.Contains(recipe.CreatedObject.FormKey)) == 5);
+        context.Check("no recipe uses a Warded item as an ingredient",
+            mod.ConstructibleObjects.All(recipe => recipe.Items?.All(entry => !wardedKeys.Contains(entry.Item.Item.FormKey)) != false));
+
+        foreach (var (recipeId, createdId, baseItem) in expected)
+        {
+            var recipe = mod.ConstructibleObjects.SingleOrDefault(candidate => candidate.EditorID == recipeId);
+            var created = mod.Armors.SingleOrDefault(armor => armor.EditorID == createdId);
+            context.Check($"{recipeId} exists", recipe is not null);
+            if (recipe is null)
+            {
+                continue;
+            }
+
+            context.Check($"{recipeId} creates {createdId}", created is not null && recipe.CreatedObject.FormKey == created.FormKey);
+            context.Check($"{recipeId} workbench is the forge", recipe.WorkbenchKeyword.FormKey == GameForms.CraftingSmithingForge);
+            context.Check($"{recipeId} creates one item", recipe.CreatedObjectCount == 1);
+            context.Check($"{recipeId} has exactly three ingredients", recipe.Items?.Count == 3);
+            context.Check($"{recipeId} uses one Steel (Padded) base", context.HasItem(recipe, baseItem, 1));
+            context.Check($"{recipeId} uses one Concentrated Goo", context.HasItem(recipe, GameForms.ConcentratedGoo, 1));
+            context.Check($"{recipeId} uses one filled Black Soul Gem", context.HasItem(recipe, filledGem, 1));
+            context.Check($"{recipeId} has exactly one condition, GooBelt_WardedRecipesUnlocked == 1",
+                recipe.Conditions.Count == 1
+                && recipe.Conditions[0] is ConditionFloat { CompareOperator: CompareOperator.EqualTo, ComparisonValue: 1 } condition
+                && condition.Data is GetGlobalValueConditionData global
+                && global.Global.Link.FormKey == unlocked?.FormKey);
+        }
     }
 
     // The removal lockout is wired only on the Warded records; the Goo-Steel pair must have none of it.
@@ -700,6 +808,8 @@ internal static class ContentVerifier
             ("GooBelt_WardedBelt_Inventory", [GameForms.ZadPlugAnal, GameForms.ZadPlugVaginal, GameForms.ZadPiercingsVaginal]),
             ("GooBelt_WardedBra_Inventory", [GameForms.ZadPiercingsNipple]),
             ("GooBelt_WardedCollar_Inventory", null),
+            ("GooBelt_WardedArmCuffs_Inventory", null),
+            ("GooBelt_WardedLegCuffs_Inventory", null),
         };
         foreach (var (editorId, expected) in wardedInventories)
         {
@@ -713,7 +823,7 @@ internal static class ContentVerifier
 
             if (expected is null)
             {
-                // The collar obeys the lockout but can never start one.
+                // The collar and cuffs obey the lockout but can never start one.
                 context.Check($"{editorId} has no lockout keywords", Keywords(script, "WardedLockoutKeywords") is null);
                 context.Check($"{editorId} has no WardedMonitor", context.ObjectProperty(script, "WardedMonitor") is null);
                 continue;
@@ -732,9 +842,13 @@ internal static class ContentVerifier
                 script is not null && script.Properties.All(property => property.Name is not ("WardedMonitor" or "WardedLockoutKeywords")));
         }
 
-        var wardedRendered = new[] { "GooBelt_WardedBelt_Rendered", "GooBelt_WardedBra_Rendered", "GooBelt_WardedCollar_Rendered" };
+        var wardedRendered = new[]
+        {
+            "GooBelt_WardedBelt_Rendered", "GooBelt_WardedBra_Rendered", "GooBelt_WardedCollar_Rendered",
+            "GooBelt_WardedArmCuffs_Rendered", "GooBelt_WardedLegCuffs_Rendered",
+        };
         var gooSteelRendered = new[] { "GooBelt_GooResistant_Rendered", "GooBelt_GooSteelBra_Rendered" };
-        var renderScripts = new[] { "GooBelt_BeltRenderScript", "GooBelt_BraRenderScript", "GooBelt_CollarRenderScript" };
+        var renderScripts = new[] { "GooBelt_BeltRenderScript", "GooBelt_BraRenderScript", "GooBelt_CollarRenderScript", "GooBelt_CuffsRenderScript" };
         foreach (var armor in mod.Armors.Where(armor => armor.EditorID is not null && armor.EditorID.EndsWith("_Rendered", StringComparison.Ordinal)))
         {
             var script = armor.VirtualMachineAdapter?.Scripts.SingleOrDefault(candidate => renderScripts.Contains(candidate.Name));
@@ -749,8 +863,8 @@ internal static class ContentVerifier
             }
         }
 
-        context.Check("ObeysWardedLockout is true on exactly the three Warded rendered records",
-            mod.Armors.Count(armor => armor.VirtualMachineAdapter?.Scripts.Any(script => context.BoolProperty(script, "ObeysWardedLockout") == true) == true) == 3);
+        context.Check("ObeysWardedLockout is true on exactly the five Warded rendered records",
+            mod.Armors.Count(armor => armor.VirtualMachineAdapter?.Scripts.Any(script => context.BoolProperty(script, "ObeysWardedLockout") == true) == true) == 5);
     }
 
     private static void VerifyWardedMonitor(VerificationContext context)
@@ -766,7 +880,7 @@ internal static class ContentVerifier
         context.Check("warded monitor is start-game enabled", quest.Flags.HasFlag(Quest.Flag.StartGameEnabled));
         context.Check("warded monitor is hidden", quest.Type == Quest.TypeEnum.None);
         context.Check("warded monitor has no stages or objectives", quest.Stages.Count == 0 && quest.Objectives.Count == 0);
-        context.Check("warded monitor has exactly two aliases", quest.Aliases.Count == 2 && quest.NextAliasID == 2);
+        context.Check("warded monitor has exactly two aliases (ID 2 retired in 0.3.69)", quest.Aliases.Count == 2 && quest.NextAliasID == 3);
 
         var player = quest.Aliases.SingleOrDefault(alias => alias.ID == 0);
         context.Check("warded monitor alias 0 is Player forced to PlayerRef",
@@ -790,6 +904,11 @@ internal static class ContentVerifier
             context.Check("warded monitor WardedBeltRendered link", context.ObjectProperty(script, "WardedBeltRendered") == FormIds.WardedBeltRendered);
             context.Check("warded monitor WardedBraRendered link", context.ObjectProperty(script, "WardedBraRendered") == FormIds.WardedBraRendered);
             context.Check("warded monitor WardedCollarRendered link", context.ObjectProperty(script, "WardedCollarRendered") == FormIds.WardedCollarRendered);
+            context.Check("warded monitor WardedArmCuffsRendered link", context.ObjectProperty(script, "WardedArmCuffsRendered") == FormIds.WardedArmCuffsRendered);
+            context.Check("warded monitor WardedLegCuffsRendered link", context.ObjectProperty(script, "WardedLegCuffsRendered") == FormIds.WardedLegCuffsRendered);
+            context.Check("warded monitor libs link", context.ObjectProperty(script, "libs") == GameForms.DdLibsQuest);
+            context.Check("warded monitor EvolvingBeltRendered link", context.ObjectProperty(script, "EvolvingBeltRendered") == FormIds.EvolvingBeltRendered);
+            context.Check("warded monitor GooBeltDeviceKeyword link", context.ObjectProperty(script, "GooBeltDeviceKeyword") == FormIds.DeviceKeyword);
         }
 
         var aliasScript = quest.VirtualMachineAdapter?.Aliases.SingleOrDefault(candidate => candidate.Property.Alias == 0);
@@ -1139,6 +1258,17 @@ internal static class ContentVerifier
         GameForms.SexLabNoStrip,
         GameForms.ZadDeviousBra,
         GameForms.ZadPiercingsNipple,
+        GameForms.ZadLockable,
+        GameForms.ZadQuestItem,
+        GameForms.UdUnforgivingDevice,
+    ];
+
+    private static FormKey[] CuffsRenderedKeywords(FormKey deviousKeyword) =>
+    [
+        GameForms.ArmorClothingKeyword,
+        GameForms.VendorItemArmorKeyword,
+        GameForms.SexLabNoStrip,
+        deviousKeyword,
         GameForms.ZadLockable,
         GameForms.ZadQuestItem,
         GameForms.UdUnforgivingDevice,

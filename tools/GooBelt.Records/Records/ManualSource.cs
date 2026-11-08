@@ -382,7 +382,7 @@ internal static class ManualSource
         return new ManualRefs(journal.FormKey, nicole.FormKey);
     }
 
-    public static void InjectBindings(SkyrimMod mod, Quest main, Items.BeltSet belts)
+    public static void InjectBindings(SkyrimMod mod, Quest main)
     {
         var journal = FindMutable<PlacedObject>(mod, ManualIds.JournalRefEditorId);
         var journalAdapter = BuildHelpers.Adapter("GooBelt_JournalScript");
@@ -395,8 +395,6 @@ internal static class ManualSource
         nicole.VirtualMachineAdapter = nicoleAdapter;
         var nicoleScript = nicoleAdapter.Scripts.Single(script => script.Name == "GooBelt_NicoleScript");
         nicoleScript.Properties.Add(BuildHelpers.ObjectProperty("GooProtection", main.FormKey));
-        nicoleScript.Properties.Add(BuildHelpers.ObjectProperty("GooBeltInventory", belts.GooResistantInventory.FormKey));
-        nicoleScript.Properties.Add(BuildHelpers.ObjectProperty("GooBeltRendered", belts.GooResistantRendered.FormKey));
     }
 
     public static uint NextFormId(SkyrimMod source, SkyrimMod target) =>

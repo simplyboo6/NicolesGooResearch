@@ -14,11 +14,19 @@ internal static class Dialogue
     private const string NicoleGooDoneScript = "TIF_GooBelt_NicoleGooDone";
     private const string NicoleLaterScript = "TIF_GooBelt_NicoleLater";
     private const string NicoleBraScript = "TIF_GooBelt_NicoleBra";
+    private const string EvolutionStartScript = "TIF_GooBelt_EvolutionStart";
+    private const string EvolutionBriefingScript = "TIF_GooBelt_EvolutionBriefing";
+    private const string EvolutionAnalyseScript = "TIF_GooBelt_EvolutionAnalyse";
+    private const string EvolutionResultScript = "TIF_GooBelt_EvolutionResult";
+    private const string TrappedReleaseScript = "TIF_GooBelt_TrappedRelease";
+    private const string TrappedHowLongScript = "TIF_GooBelt_TrappedHowLong";
 
     public static void Build(
         SkyrimMod mod,
         Quest monitor,
         Quest main,
+        Quest evolution,
+        Quest trapped,
         Npc nicole,
         GlobalInt visibleDd,
         GlobalInt braRecipeUnlocked)
@@ -32,6 +40,12 @@ internal static class Dialogue
         var loreBranches = BuildNicoleLoreDialogue(mod, main, nicole);
         var braBranch = BuildNicoleBraDialogue(mod, main, nicole, braRecipeUnlocked);
         CreateView(mod, main, FormIds.GooProtectionView, "GooBelt_GooProtectionView", [keyBranch, beltBranch, gooDoneBranch, braBranch, .. loreBranches]);
+
+        var evolutionBranches = BuildEvolutionDialogue(mod, evolution, nicole);
+        CreateView(mod, evolution, FormIds.GooEvolutionView, "GooBelt_GooEvolutionView", [.. evolutionBranches]);
+
+        var trappedBranches = BuildTrappedDialogue(mod, trapped, nicole);
+        CreateView(mod, trapped, FormIds.TrappedInWardsView, "GooBelt_TrappedInWardsView", [.. trappedBranches]);
     }
 
     private static DialogBranch BuildGuardQuestionDialogue(SkyrimMod mod, Quest monitor, Quest main, GlobalInt visibleDd)
@@ -96,12 +110,17 @@ internal static class Dialogue
         return branch;
     }
 
+    // Skyrim lists a speaker's top-level topics by descending DIAL priority (default 50), so the quest-progress
+    // topics sit above Nicole's lore topics.
+    private const float QuestProgressTopicPriority = 70;
+
     private static DialogBranch BuildNicoleDialogue(SkyrimMod mod, Quest main, Npc nicole)
     {
         var topic = mod.DialogTopics.AddNew().WithFormKey(FormIds.NicoleKeyTopic);
         topic.EditorID = "GooBelt_NicoleKeyTopic";
         topic.Version2 = 3;
         topic.Name = "I need a Soul Key.";
+        topic.Priority = QuestProgressTopicPriority;
         topic.Quest = new FormLinkNullable<IQuestGetter>(main.FormKey);
         topic.Category = DialogTopic.CategoryEnum.Topic;
         topic.Subtype = DialogTopic.SubtypeEnum.Custom;
@@ -113,7 +132,7 @@ internal static class Dialogue
         info.Conditions.Add(StageCondition(main.FormKey, CompareOperator.GreaterThanOrEqualTo, 70));
         info.Conditions.Add(SubjectIsCondition(nicole.FormKey));
         info.Flags = new DialogResponseFlags { Flags = 0 };
-        AddResponses(info, "One Black Soul Gem and five hundred septims. The gem matters more than the coin.");
+        AddResponses(info, "One filled Black Soul Gem and five hundred septims. The gem matters more than the coin.");
         AttachFragment(info, NicoleScript);
         topic.Responses.Add(info);
 
@@ -126,6 +145,7 @@ internal static class Dialogue
         topic.EditorID = "GooBelt_NicoleBeltTopic";
         topic.Version2 = 3;
         topic.Name = "I, err... put on the belt in your journal";
+        topic.Priority = QuestProgressTopicPriority;
         topic.Quest = new FormLinkNullable<IQuestGetter>(main.FormKey);
         topic.Category = DialogTopic.CategoryEnum.Topic;
         topic.Subtype = DialogTopic.SubtypeEnum.Custom;
@@ -186,6 +206,7 @@ internal static class Dialogue
         gooDone.EditorID = "GooBelt_NicoleGooDoneTopic";
         gooDone.Version2 = 3;
         gooDone.Name = "The test worked, can I have the key please?";
+        gooDone.Priority = QuestProgressTopicPriority;
         gooDone.Quest = new FormLinkNullable<IQuestGetter>(main.FormKey);
         gooDone.Category = DialogTopic.CategoryEnum.Topic;
         gooDone.Subtype = DialogTopic.SubtypeEnum.Custom;
@@ -200,7 +221,7 @@ internal static class Dialogue
         AddResponses(gooDoneInfo,
             "You really are a very trusting person...",
             "I'm happy to hear the test was a success.",
-            "If you give me a black soul gem and 500 gold, I'll craft you a key.");
+            "If you give me a filled black soul gem and 500 gold, I'll craft you a key.");
         AttachFragment(gooDoneInfo, NicoleGooDoneScript);
         gooDone.Responses.Add(gooDoneInfo);
 
@@ -241,6 +262,7 @@ internal static class Dialogue
             "Maybe using a soul gem conduit, or forcing enough exposure.");
         var researchBranch = AddBranch(mod, main, research, FormIds.NicoleResearchBranch, "GooBelt_NicoleResearchBranch");
         research.Branch = new FormLinkNullable<IDialogBranchGetter>(researchBranch.FormKey);
+        BuildEvolutionOffer(mod, main, nicole, research, researchBranch);
 
         var keyLore = AddNicoleLoreTopic(
             mod,
@@ -257,7 +279,184 @@ internal static class Dialogue
         var keyLoreBranch = AddBranch(mod, main, keyLore, FormIds.NicoleKeyLoreBranch, "GooBelt_NicoleKeyLoreBranch");
         keyLore.Branch = new FormLinkNullable<IDialogBranchGetter>(keyLoreBranch.FormKey);
 
-        return [checkInBranch, researchBranch, keyLoreBranch];
+        var otherIdeas = AddNicoleLoreTopic(
+            mod,
+            main,
+            nicole,
+            "GooBelt_NicoleOtherIdeasTopic",
+            "GooBelt_NicoleOtherIdeasInfo",
+            FormIds.NicoleOtherIdeasTopic,
+            FormIds.NicoleOtherIdeasInfo,
+            "Do you have any other ideas for your research?",
+            "I'm working with the idea of shaping the heated goo using a soul gem without metal to make something more comfortable.");
+        // Replaces the research topic once Goo Evolution is complete.
+        otherIdeas.Responses.Single().Conditions.Add(StageCondition(FormIds.GooEvolutionQuest, CompareOperator.GreaterThanOrEqualTo, 100));
+        var otherIdeasBranch = AddBranch(mod, main, otherIdeas, FormIds.NicoleOtherIdeasBranch, "GooBelt_NicoleOtherIdeasBranch");
+        otherIdeas.Branch = new FormLinkNullable<IDialogBranchGetter>(otherIdeasBranch.FormKey);
+
+        return [checkInBranch, researchBranch, keyLoreBranch, otherIdeasBranch];
+    }
+
+    // The research topic gains an offer INFO ordered ahead of the original lines. Both are gated
+    // on the Goo Evolution quest: the offer until it starts, the original lines while it runs, and
+    // neither once it is complete (the "other ideas" topic takes over).
+    private static void BuildEvolutionOffer(SkyrimMod mod, Quest main, Npc nicole, DialogTopic research, DialogBranch researchBranch)
+    {
+        var original = research.Responses.Single();
+        original.Conditions.Add(StageCondition(FormIds.GooEvolutionQuest, CompareOperator.GreaterThan, 0));
+        original.Conditions.Add(StageCondition(FormIds.GooEvolutionQuest, CompareOperator.LessThan, 100));
+
+        var offer = NewInfo(mod, research, FormIds.EvolutionOfferInfo, "GooBelt_EvolutionOfferInfo");
+        offer.Conditions.Add(StageCondition(main.FormKey, CompareOperator.GreaterThanOrEqualTo, 70));
+        offer.Conditions.Add(SubjectIsCondition(nicole.FormKey));
+        offer.Conditions.Add(StageCondition(FormIds.GooEvolutionQuest, CompareOperator.EqualTo, 0));
+        offer.Flags = new DialogResponseFlags { Flags = 0 };
+        AddResponses(offer, [.. original.Responses.Select(response => response.Text.String ?? string.Empty), "Actually, I have an experiment I want to try if you're willing?"]);
+        research.Responses.Insert(0, offer);
+
+        var okay = NewChoiceTopic(mod, main, researchBranch, FormIds.EvolutionOkayTopic, "GooBelt_EvolutionOkayTopic", "Okay");
+        var later = NewChoiceTopic(mod, main, researchBranch, FormIds.EvolutionMaybeLaterTopic, "GooBelt_EvolutionMaybeLaterTopic", "Maybe later");
+        offer.LinkTo.Add(new FormLink<IDialogTopicGetter>(okay.FormKey));
+        offer.LinkTo.Add(new FormLink<IDialogTopicGetter>(later.FormKey));
+
+        var laterInfo = NewInfo(mod, later, FormIds.EvolutionMaybeLaterInfo, "GooBelt_EvolutionMaybeLaterInfo");
+        laterInfo.Conditions.Add(SubjectIsCondition(nicole.FormKey));
+        laterInfo.Conditions.Add(StageCondition(FormIds.GooEvolutionQuest, CompareOperator.EqualTo, 0));
+        laterInfo.Flags = new DialogResponseFlags { Flags = DialogResponses.Flag.Goodbye };
+        AddResponses(laterInfo, "Suit yourself. I'll be here when you're ready.");
+        later.Responses.Add(laterInfo);
+
+        // Ordered refusal first: the first INFO whose conditions pass is spoken. The start INFO repeats
+        // the opposite condition so it never wins on order alone.
+        var refused = NewInfo(mod, okay, FormIds.EvolutionOkayRestrainedInfo, "GooBelt_EvolutionOkayRestrainedInfo");
+        refused.Conditions.Add(SubjectIsCondition(nicole.FormKey));
+        refused.Conditions.Add(StageCondition(FormIds.GooEvolutionQuest, CompareOperator.EqualTo, 0));
+        refused.Conditions.Add(PlayerWearsKeywordCondition(GameForms.ZadLockable, CompareOperator.EqualTo, 1));
+        refused.Flags = new DialogResponseFlags { Flags = DialogResponses.Flag.Goodbye };
+        AddResponses(refused, "I can't start the test while you're wearing any restraints.");
+        okay.Responses.Add(refused);
+
+        var start = NewInfo(mod, okay, FormIds.EvolutionOkayStartInfo, "GooBelt_EvolutionOkayStartInfo");
+        start.Conditions.Add(SubjectIsCondition(nicole.FormKey));
+        start.Conditions.Add(StageCondition(FormIds.GooEvolutionQuest, CompareOperator.EqualTo, 0));
+        start.Conditions.Add(PlayerWearsKeywordCondition(GameForms.ZadLockable, CompareOperator.EqualTo, 0));
+        start.Flags = new DialogResponseFlags { Flags = DialogResponses.Flag.Goodbye };
+        AddResponses(start, "Hold still, this won't take long.");
+        AttachFragment(start, EvolutionStartScript, BuildHelpers.ObjectProperty("GooEvolution", FormIds.GooEvolutionQuest));
+        okay.Responses.Add(start);
+    }
+
+    // The player starts each of these talks from the quest objective that points at Nicole.
+    private static IReadOnlyList<DialogBranch> BuildEvolutionDialogue(SkyrimMod mod, Quest evolution, Npc nicole)
+    {
+        var briefing = AddEvolutionTopic(
+            mod, evolution, nicole, FormIds.EvolutionBriefingTopic, FormIds.EvolutionBriefingInfo, FormIds.EvolutionBriefingBranch,
+            "GooBelt_EvolutionBriefing", "What the hell did you just put on me?", stage: 20, EvolutionBriefingScript, goodbye: false,
+            "I've hypothesized that exposing the belt to devices it's meant to block could have an interesting effect.",
+            "This is a special belt that I've been running some tests on with no luck so far.",
+            "It's difficult to say for sure what could trigger it, so it needs to be exposed to various environmental factors.",
+            "Explore a bit, visit some ruins, fight some necromancers.");
+        var weird = AddEvolutionTopic(
+            mod, evolution, nicole, FormIds.EvolutionWeirdTopic, FormIds.EvolutionWeirdInfo, FormIds.EvolutionWeirdBranch,
+            "GooBelt_EvolutionWeird", "Something weird happened...", stage: 40, EvolutionAnalyseScript, goodbye: true,
+            "Let me analyze the changes.");
+        var result = AddEvolutionTopic(
+            mod, evolution, nicole, FormIds.EvolutionResultTopic, FormIds.EvolutionResultInfo, FormIds.EvolutionResultBranch,
+            "GooBelt_EvolutionResult", "What did you find?", stage: 50, EvolutionResultScript, goodbye: false,
+            "Interesting... It seems that exposing it to enough magicka caused it to evolve.",
+            "It seems like it has an enchantment attached for blocking against the cursed chests and locks.",
+            "I'll let you out now.",
+            "I think you should be able to craft it with a tweak to the Goo-Steel recipes.",
+            "Include a filled Black Soul Gem and channel your intent into the process.",
+            "This one might also be handy in a collar or bracelet form.");
+        return [briefing, weird, result];
+    }
+
+    // Trapped in Wards (docs/SPEC.md 5.1.1.1). Both topics are Nicole's, on the Trapped quest, which the Warded
+    // monitor starts at the first held lockout. The scripts reach the monitor through a property because the
+    // quest itself has no script.
+    private static IReadOnlyList<DialogBranch> BuildTrappedDialogue(SkyrimMod mod, Quest trapped, Npc nicole)
+    {
+        var release = AddEvolutionTopic(
+            mod, trapped, nicole, FormIds.TrappedReleaseTopic, FormIds.TrappedReleaseInfo, FormIds.TrappedReleaseBranch,
+            "GooBelt_TrappedRelease", "I, err... did something I shouldn't have...", stage: 10, TrappedReleaseScript, goodbye: false,
+            "The goo still retains some level of awareness after evolving, it seems.",
+            "It's likely it got agitated by the devices it's meant to protect against and blocked the locks to protect you.",
+            "I should be able to have a guess about how long before it will relax.");
+        AttachMonitorProperty(release, mod);
+
+        var howLong = AddEvolutionTopic(
+            mod, trapped, nicole, FormIds.TrappedHowLongTopic, FormIds.TrappedHowLongInfo, FormIds.TrappedHowLongBranch,
+            "GooBelt_TrappedHowLong", "How long do you think until the goo relaxes?", stage: 20, TrappedHowLongScript, goodbye: false,
+            "Probably about...");
+        var info = mod.DialogTopics.Single(topic => topic.FormKey == FormIds.TrappedHowLongTopic).Responses.Single();
+        // The topic is only offered while a lockout is running. The stage test is >= 20 so it also stays
+        // available after the quest completes; replaces the exact-stage test AddEvolutionTopic added.
+        info.Conditions.RemoveAll(condition => condition.Data is GetStageConditionData);
+        info.Conditions.Add(StageCondition(trapped.FormKey, CompareOperator.GreaterThanOrEqualTo, 20));
+        info.Conditions.Add(GameDaysBeforeGlobalCondition(FormIds.WardedLockUntilPlayer));
+        AttachMonitorProperty(howLong, mod);
+        return [release, howLong];
+    }
+
+    // Adds the Warded monitor link to the fragment script AddEvolutionTopic attached.
+    private static void AttachMonitorProperty(DialogBranch branch, SkyrimMod mod)
+    {
+        var topic = mod.DialogTopics.Single(candidate => candidate.FormKey == branch.StartingTopic.FormKey);
+        var script = topic.Responses.Single().VirtualMachineAdapter!.Scripts.Single();
+        script.Properties.Add(BuildHelpers.ObjectProperty("Monitor", FormIds.WardedMonitor));
+    }
+
+    private static DialogBranch AddEvolutionTopic(
+        SkyrimMod mod,
+        Quest evolution,
+        Npc nicole,
+        FormKey topicKey,
+        FormKey infoKey,
+        FormKey branchKey,
+        string editorIdPrefix,
+        string name,
+        ushort stage,
+        string fragmentScript,
+        bool goodbye,
+        params string[] responses)
+    {
+        var topic = mod.DialogTopics.AddNew().WithFormKey(topicKey);
+        topic.EditorID = $"{editorIdPrefix}Topic";
+        topic.Version2 = 3;
+        topic.Name = name;
+        topic.Priority = QuestProgressTopicPriority;
+        topic.Quest = new FormLinkNullable<IQuestGetter>(evolution.FormKey);
+        topic.Category = DialogTopic.CategoryEnum.Topic;
+        topic.Subtype = DialogTopic.SubtypeEnum.Custom;
+        topic.SubtypeName = "CUST";
+
+        var info = NewInfo(mod, topic, infoKey, $"{editorIdPrefix}Info");
+        info.Conditions.Add(StageCondition(evolution.FormKey, CompareOperator.EqualTo, stage));
+        info.Conditions.Add(SubjectIsCondition(nicole.FormKey));
+        info.Flags = new DialogResponseFlags { Flags = goodbye ? DialogResponses.Flag.Goodbye : 0 };
+        AddResponses(info, responses);
+        AttachFragment(info, fragmentScript);
+        topic.Responses.Add(info);
+
+        var branch = AddBranch(mod, evolution, topic, branchKey, $"{editorIdPrefix}Branch");
+        topic.Branch = new FormLinkNullable<IDialogBranchGetter>(branch.FormKey);
+        return branch;
+    }
+
+    // A reply topic reached only by linking from an INFO; it lives in the linking topic's branch.
+    private static DialogTopic NewChoiceTopic(SkyrimMod mod, Quest quest, DialogBranch branch, FormKey key, string editorId, string name)
+    {
+        var topic = mod.DialogTopics.AddNew().WithFormKey(key);
+        topic.EditorID = editorId;
+        topic.Version2 = 3;
+        topic.Name = name;
+        topic.Quest = new FormLinkNullable<IQuestGetter>(quest.FormKey);
+        topic.Category = DialogTopic.CategoryEnum.Topic;
+        topic.Subtype = DialogTopic.SubtypeEnum.Custom;
+        topic.SubtypeName = "CUST";
+        topic.Branch = new FormLinkNullable<IDialogBranchGetter>(branch.FormKey);
+        return topic;
     }
 
     private static DialogBranch BuildNicoleBraDialogue(
@@ -362,10 +561,16 @@ internal static class Dialogue
         return info;
     }
 
-    private static void AttachFragment(DialogResponses info, string scriptName)
+    private static void AttachFragment(DialogResponses info, string scriptName, params ScriptProperty[] properties)
     {
         var adapter = new DialogResponsesAdapter { Version = 5, ObjectFormat = 2 };
-        adapter.Scripts.Add(BuildHelpers.Script(scriptName));
+        var script = BuildHelpers.Script(scriptName);
+        foreach (var property in properties)
+        {
+            script.Properties.Add(property);
+        }
+
+        adapter.Scripts.Add(script);
         adapter.ScriptFragments = new ScriptFragments
         {
             FileName = scriptName,
@@ -395,10 +600,35 @@ internal static class Dialogue
         return new ConditionFloat { Data = data, CompareOperator = op, ComparisonValue = value };
     }
 
+    // GetGlobalValue(GameDaysPassed) < <global>, with the right-hand side a global rather than a literal.
+    private static ConditionGlobal GameDaysBeforeGlobalCondition(FormKey global)
+    {
+        var data = new GetGlobalValueConditionData();
+        data.Global = new FormLinkOrIndex<IGlobalGetter>(data, GameForms.GameDaysPassed);
+        return new ConditionGlobal
+        {
+            Data = data,
+            CompareOperator = CompareOperator.LessThan,
+            ComparisonValue = new FormLink<IGlobalGetter>(global),
+        };
+    }
+
     private static ConditionFloat StageCondition(FormKey quest, CompareOperator op, float value)
     {
         var data = new GetStageConditionData();
         data.Quest = new FormLinkOrIndex<IQuestGetter>(data, quest);
+        return new ConditionFloat { Data = data, CompareOperator = op, ComparisonValue = value };
+    }
+
+    // Runs on the player explicitly: in dialogue the default subject is the speaking NPC.
+    private static ConditionFloat PlayerWearsKeywordCondition(FormKey keyword, CompareOperator op, float value)
+    {
+        var data = new WornHasKeywordConditionData
+        {
+            RunOnType = Condition.RunOnType.Reference,
+            Reference = new FormLink<ISkyrimMajorRecordGetter>(GameForms.PlayerRef),
+        };
+        data.Keyword = new FormLinkOrIndex<IKeywordGetter>(data, keyword);
         return new ConditionFloat { Data = data, CompareOperator = op, ComparisonValue = value };
     }
 

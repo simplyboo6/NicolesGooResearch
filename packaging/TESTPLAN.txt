@@ -1,5 +1,5 @@
-Goo-Steel Chastity Belt — Phase 1 + Phase 2 test plan
-==================================================
+Nicole's Goo Research — test plan
+=================================
 
 Use a save made BEFORE the belt was first equipped. 0.1.4+ adds a custom TextureSet/ArmorAddon; use a save made before the first belt equip. This build uses a non-global texture: a custom `GooBelt_LatexBlackTS` and female-only `GooBelt_LatexBlackAA` (copied from DD 058633, preserving the `beltPadded:1`/`beltPadded:2` alternate-texture entries) are attached only to the GooBelt. It does NOT override DD 000D62, so DD's Lustrous Black belt keeps its own texture. FormIDs 000803-000804 and 00080A are unchanged from 0.1.14 (000805-000808 now belong to the Warded belt and bra); the new TS/ARMA are 00080C/00080D. Papyrus logging is
 already enabled by the MO2 profile (`profiles/Default/skyrimcustom.ini`);
@@ -12,7 +12,7 @@ Setup
    and meshes/devious/devices/*_go.nif (DD SE/AE 5.2; not in DD NG alone). This package ships no
    copies of them. A save holding the removed Belt of Lesser Warding or Belt of Warding (Greater)
    should remove them first: FormIDs 0x805-0x808 now belong to the Warded belt and bra.
-1. Install GooBelt-Phase2-Test-@VERSION@.zip in MO2.
+1. Install NicolesGooResearch-@VERSION@.zip in MO2.
 2. Load order:
      Skyrim.esm
      SexLab.esm
@@ -157,7 +157,9 @@ P4 — Craft, equip, and three-day return
 
 P5 — Confession and repeatable key sale
   Do: talk to Nicole; select "I put on the belt." Then buy a key with
-      1 Black Soul Gem + 500 gold. Repeat.
+      1 filled Black Soul Gem + 500 gold. Repeat. An EMPTY Black Soul Gem must not
+      be accepted: with only an empty gem and 500 gold, expect the notification "Nicole
+      needs one filled Black Soul Gem and 500 septims." and no key.
   Expect: Nicole is surprised and annoyed at the snooping; she offers the key.
       Each purchase removes exactly one gem and 500 gold and adds one Soul
       Key; no key recipe is added; first purchase completes the quest; later
@@ -245,14 +247,15 @@ B5 — Persistence
   Expect: the bra stays equipped and locked, the recipe remains available, and
       Papyrus.0.log shows no GooBelt errors.
 
-Warded Goo-Steel set (console-spawned)
---------------------------------------
+Warded Goo-Steel set (console-spawned, or crafted once the recipes are unlocked)
+----------------------------------------------------------------------------
 
 W1 — Spawn and equip
-  Do: `help "Warded Goo-Steel" 4`, then `player.additem <id> 1` for the Warded belt, bra and
-      collar and equip each.
+  Do: `help "Warded Goo-Steel" 4`, then `player.additem <id> 1` for the Warded belt, bra,
+      collar and both cuffs and equip each.
   Expect: each locks on and renders; the belt and bra use the pelvis and chest slots, the
-      collar the neck; no missing-script lines in Papyrus.0.log.
+      collar the neck, the arm cuffs the wrists and the leg cuffs the ankles; no missing-script
+      lines in Papyrus.0.log.
 
 W2 — Runes
   Do: inspect each item worn, in the inventory preview, and on the ground.
@@ -279,12 +282,36 @@ W5 — Quest independence and persistence
       reload; no GooBelt errors in Papyrus.0.log.
 
 G1 — Ground and inventory visuals (ARMO alternate textures)
-  Do: drop each of the five items (Goo-Steel belt and bra, Warded belt, Warded bra, Warded
-      collar) and view each in the inventory preview.
+  Do: drop each of the seven items (Goo-Steel belt and bra, Warded belt, Warded bra, Warded
+      collar, Warded cuffs (arms) and (legs)) and view each in the inventory preview.
   Expect: the dropped and previewed items match the worn textures: runes on the Warded ones,
       Lustrous black on the Goo-Steel ones, and not DD's plain steel/leather look. The Goo-Steel
       belt and bra look the same as before in worn, dropped and preview views: their texture sets
       now name DD's own Lustrous files and its chitin cubemap, so check the shine too.
+
+W10 — Cuffs visuals
+  Do: spawn both Warded cuffs, equip them, then view them worn (look at the wrists and ankles),
+      in the inventory preview, and dropped on the ground.
+  Expect: fire-orange runes are legible on the outer shell of both cuffs in all three views, the
+      same look as the other Warded items, with no black or wrong-coloured parts. The arm cuffs
+      and leg cuffs use their own textures (armcuffs_ward_*, legcuffs_ward_*), not the collar's.
+
+W11 — Cuffs grant the ward
+  Do: with only a Warded cuff worn (Devious Curses.esp loaded), check the inventory for the Warding
+      Charm; remove the cuff with the Soul Key.
+  Expect: the charm appears while either cuff is worn and is taken back after the last Warded piece
+      is removed. See the ward charm section below for the chest-trap steps.
+
+W12 — Warded recipes
+  Do: at a forge, look for the five Warded recipes before and after the console command
+      `set GooBelt_WardedRecipesUnlocked to 1`. Before crafting, add the ingredients for each:
+      the Steel (Padded) belt, bra, collar, cuffs (arms) or cuffs (legs), plus 1 Concentrated
+      Black Goo and 1 filled Black Soul Gem (use an empty Black Soul Gem once to confirm it is
+      refused).
+  Expect: none of the five recipes are listed while the global is 0 and all five appear when it is
+      1. Each craft consumes exactly its base item, 1 Concentrated Black Goo and 1 filled Black
+      Soul Gem, and creates one matching Warded inventory item. The Goo-Steel belt and bra recipes
+      still need only their Steel item and 1 Concentrated Black Goo.
 
 Warded ward charm (needs Devious Curses.esp)
 --------------------------------------------
@@ -371,19 +398,24 @@ L1 — Counting (read the `GooBelt:` lines in Papyrus.0.log)
       may be fractional. A Plug (Pair) counts as 1. All four devices (belt and bra) give 4 to 14 days.
       The trace names each keyword, the device matched and the final count.
 L2 — Plain piece
-  Do: equip the Warded belt, bra or collar with nothing beneath.   Expect: no lockout; the
+  Do: equip the Warded belt, bra, collar or either cuffs with nothing beneath.   Expect: no lockout; the
       Locks button is present as normal.
 L2b — Start popup
   Do: start a lockout (equip the belt or bra over a blocked device), then extend it.
   Expect: a popup reading "The goo fiercely reacts to the devices it's meant to protect you from
       and has blocked the locks to protect you." appears once when the lockout begins, and not
-      when an active one is extended.
+      when an active one is extended. When Trapped in Wards starts (TW2) it always appears, even
+      if another lockout was already running.
 L3 — Added times
   Do: equip the Warded belt over a plug, then the Warded bra over a nipple piercing.
   Expect: the second equip adds to the first (see the "until" value in the trace).
-L4 — Collar
+L4 — Collar and cuffs
   Do: equip the Warded collar during a lockout.   Expect: it is sealed until the same expiry.
   Do: equip the collar alone with other devices worn.   Expect: never starts a lockout.
+  Do: repeat both steps with the Warded cuffs (arms), then the Warded cuffs (legs).
+  Expect: each cuff is sealed until the same expiry when equipped during a lockout (no Locks
+      button, key, lockpick or repair entries; the Soul Key refuses), and never starts or extends
+      a lockout, with or without other devices worn.
 L5 — Menu while sealed
   Do: open the device menu of a sealed Warded piece.   Expect: no Locks button (no time shown;
       that is intended), no key, lockpick or repair entries. After expiry they are back.
@@ -397,7 +429,157 @@ L7 — Notification
 L8 — Goo-Steel unaffected
   Do: equip the Goo-Steel belt and bra over plugs and piercings.   Expect: no lockout, normal menu.
 
+Covered devices are put back (R1-R7; docs/SPEC.md 5.1.4). Needs powerofthree's Papyrus Extender and
+Devious Curses. Console tip for the Devious Curses Magic Key: `player.additem XX000806 1`, where XX
+is the Devious Curses.esp load-order index (confirm with `help DCurses_MagicKey`; local ID 0x806).
+Old saves: R1-R7 must also work on a save made before 0.3.67 (the Warded monitor was already running).
+After loading it, `sqv GooBelt_WardedMonitor` should list the script GooBelt_WardedMonitorScript with
+WardedBeltRendered, WardedBraRendered, EvolvingBeltRendered, GooBeltDeviceKeyword and libs all set
+(not None), and Papyrus.0.log may show "GooBelt: healed ..." lines for any that were empty. The
+removal watcher is the existing Player alias (alias 0); there is no separate Restraints alias.
+Every removed plug or piercing leaves a "GooBelt: ..." line saying whether it was put back and why not.
+R1 — Warded belt
+  Do: wear a plug (anal or vaginal) and a vaginal piercing, equip the Warded belt, wait out the
+      lockout popup, then use the Devious Curses Magic Key (or its Remove All Restraints).
+  Expect: the belt stays; each removed device is locked back on one after another with "The goo
+      under your belt draws <device> back into place."; the log has no "Aborting" for them.
+  Also: after a genital piercing or vibrating plug is put back, its UD HUD status icon (for example
+      "dd-piercing-clit") is shown, and the log has no "no UD unlock event" line for UD-managed devices.
+R2 — Warded bra
+  Do: wear nipple piercings under the Warded bra, then use the Magic Key.
+  Expect: the piercings come back with "... under your bra ...".
+R3 — Special belt
+  Do: during Goo Evolution (plugs and piercing fitted, evolving belt worn), use the Magic Key.
+  Expect: the plugs and piercing come back; the belt stays; no exposure is added and the quest
+      stage does not change.
+R4 — Lockout unchanged
+  Do: note the remaining time (Trapped popup, or "How long..." with Nicole) before and after R1.
+  Expect: identical. No new lockout popup, no ward charm change.
+R5 — Debug exempt
+  Do: use UD's debug "Unlock all", and separately the MCM single-device unlock of a covered device.
+  Expect: nothing is put back.
+R6 — Plain Goo-Steel and no cover
+  Do: remove a plug with no cover worn, and under the plain Goo-Steel belt.   Expect: not put back.
+R7 — No PO3
+  Do: disable powerofthree's Papyrus Extender and repeat R1.   Expect: nothing happens; the log has
+      one "Papyrus Extender not loaded" line and a "Papyrus Extender missing" line per removal.
+
+Trapped in Wards quest (needs Goo Evolution complete; set GooBelt_GooEvolution to stage 100 with
+`setstage` only if the full quest is not being played, and see the setup note in Warded removal lockout)
+TW1 — Lockout before Goo Evolution
+  Do: with Goo Evolution not complete, equip the belt over a plug.   Expect: today's behaviour: popup,
+      timer counts down at once, no Trapped in Wards quest, no "held" line in the log.
+TW2 — First lockout after Goo Evolution
+  Do: with Goo Evolution complete and Trapped in Wards never started, equip the belt over a plug.
+  Expect: the popup (always, even if another lockout was already running); the quest "Trapped in Wards" starts with the objective "Talk to
+      Nicole"; the trace shows "lockout on ... held N day(s)" and no "extended" line; every Warded
+      piece worn stays sealed.
+TW3 — Held across time and reload
+  Do: sleep or wait several in-game days, then save and reload.   Expect: still sealed, no "regained
+      its normal state" notification, no countdown (the player value GooBelt_WardedLockHeldDays is
+      unchanged and GooBelt_WardedLockUntil is not advanced).
+TW4 — Extra roll while held
+  Do: equip the bra over a nipple piercing while held.   Expect: no second popup; the trace shows a
+      second "held" line and the held total grows by the new roll.
+TW5 — Release
+  Do: talk to Nicole and choose "I, err... did something I shouldn't have...".   Expect: her three
+      lines; the objective changes to "Ask Nicole how long until the goo relaxes"; the trace shows
+      "extended by N day(s) (released from hold)"; the countdown now runs and the topic is gone.
+TW6 — How long
+  Do: choose "How long do you think until the goo relaxes?" while sealed.   Expect: "Probably about...",
+      then a message box reading "Less than a day" under one day left, "1 day" from 1.0 to
+      1.99 days, otherwise "N days" (2.0 to 2.99 is "2 days"). The first answer completes
+      the quest. The topic does not appear before the release, nor once the lockout has ended; it
+      appears again for a later lockout.
+TW7 — Later lockout
+  Do: after the quest is complete, trigger another lockout.   Expect: the popup, and the timer counts
+      down at once with no hold.
+Note: ~/projects/skyrim_ae/lockout-remaining.sh reads GooBelt_WardedLockUntil, so it only sees a
+lockout once it has been released from hold; a held lockout shows nothing.
+
 Shortening a test: sleep or wait through the days, or lower the day length with the console
 command `set timescale to 1000` (restore it to 20 afterwards). Wearer-independent: an NPC wearing
 a Warded piece is sealed by the same timestamp, with no notification.
 
+
+Goo Evolution quest
+-------------------
+
+Setup: needs Goo Protection at stage 70+ (talk to Nicole; the quest controller trace shows the stage)
+and Unforgiving Devices. Use freshly spawned items, not ones from before this build. Handy console
+commands: `set GooBelt_EvolutionThresholdOverride to 10` before saying "Okay" (shortens the exposure
+threshold to 10), `getstage GooBelt_GooEvolution`, `setstage GooBelt_GooEvolution <n>`. Read the
+`GooBelt:` lines in Papyrus.0.log.
+
+E1 — Offer and refusal
+  Do: with stage 70+ and Goo Evolution not started, ask Nicole "Where do you think the research could
+      go from here?".   Expect: her three original lines, then "Actually, I have an experiment I want
+      to try if you're willing?" with the replies "Okay" and "Maybe later".
+  Do: choose "Maybe later".   Expect: "Suit yourself. I'll be here when you're ready."; the dialogue
+      ends and nothing changes (the offer comes back next time).
+  Do: wear any Devious Devices item (a gag is enough) and choose "Okay".   Expect: "I can't start the
+      test while you're wearing any restraints."; nothing is removed or locked and the quest does
+      not start.
+E2 — Fitting order
+  Do: wear nothing, choose "Okay".   Expect: "Hold still, this won't take long."; then, in the
+      log, Cursed Inflatable Abadon Plug (Anal), Cursed Inflatable Abadon Plug (Vaginal), Abadon
+      Jeweled Piercings (Clitoral) and finally the Goo-Steel Chastity Belt are locked on in that order
+      (each "fitted" before the next; no "timed out"). Fitting is sequential: each device is locked
+      only after UD reports the previous one set up. The quest is added with the objective "Talk to
+      Nicole".
+E3 — Briefing
+  Do: after the fitting, walk to Nicole (the objective "Talk to Nicole" points at her) and pick
+      "What the hell did you just put on me?".   Expect: she does not walk up on her own (there are no
+      force-greets); all four briefing sentences play, then the objective becomes "Explore until
+      something interesting happens...".
+E4 — Quest lock
+  Do: during the quest, open the device menu of the special belt and try the Soul Key.
+  Expect: no Locks button, no key, lockpick or repair entries, and the Soul Key is refused (trace
+      "refused unlockRestrain ... Goo Evolution quest lock").
+E5 — Exposure notifications
+  Do: with the threshold lowered, get hit by hostile fire, frost or shock spells or enchantments (a
+      fire rune works; other schools such as illusion or conjuration do not count).
+  Expect: a trace line per counted hit ("exposure N / threshold"), and one notification each at
+      25% ("The belt feels faintly warm against your skin."), 50% ("The belt hums with a low heat,
+      and the goo shifts beneath the steel.") and 75% ("The belt throbs with heat, the goo straining
+      as if it is about to burst."). Hits before the briefing line ends (stage 20) count too.
+E6 — Evolution
+  Do: reach the threshold.   Expect: the special belt disappears (no gold or loot from it), an
+      explosion effect (Unforgiving Devices' own evolve spell) plays on you, the notification
+      "The Goo-Steel Chastity Belt has evolved into the Warded Goo-Steel Chastity Belt!" shows, and
+      the player ends up locked into a Warded Goo-Steel Chastity Belt over both plugs and the
+      piercing, which are NOT removed. No lockout popup, "lockout ... extended" never appears in
+      the log (it shows "skips lockout counting" for the Warded belt), no Trapped in Wards quest
+      starts, and the objective becomes "Return to Nicole". UD's HUD/widget icons for the plugs and
+      piercing stay on and match what is worn. The Warded belt is still sealed (E4 again).
+      After the evolution check the arousal exposure and UD's HUD are sane (the old belt's cleanup
+      must not undo the new belt's), and the log shows no "got no UD UDEvent_DeviceLocked/Unlocked
+      event" fallback traces for the UD devices.
+E7 — Analysis
+  Do: say "Something weird happened..." to Nicole.   Expect: "Let me analyze the changes." and Nicole
+      visibly casts a harmless analysis spell at you (log: "casts ... at the player"); a few seconds
+      later the objective "Talk to Nicole" appears. Pick "What did you find?".   Expect: all six
+      analysis sentences (the fourth is split across two lines), then you are free.
+E8 — Completion
+  Do: after her explanation.   Expect: the Warded belt is gone from you and now in Nicole's
+      inventory (removal is not refused by a lockout), both plugs and the piercing are still on you
+      and can be removed through Unforgiving Devices, no lockout or Trapped in Wards starts,
+      UD's HUD icons stay correct, "Nicole's findings have unlocked the Warded Goo-Steel recipes." shows once the
+      dialogue menu has closed (log: GooBelt_WardedRecipesUnlocked set to 1), the five
+      recipes appear at a forge, the quest completes with the final log entry, and "Where do you think
+      the research could go from here?" no longer appears; "Do you have any other ideas for your
+      research?" does and answers "I'm working with the idea of shaping the heated goo using a soul
+      gem without metal to make something more comfortable." The Soul Key works on Warded pieces
+      again (subject to the Warded removal lockout).
+E9 — Nicole's set
+  Do: wait a game day after completion (or `setstage` and wait), then look at Nicole.   Expect: she
+      wears the Warded belt, bra, collar and both cuffs under her robes instead of the Goo-Steel belt,
+      with no removal lockout on her (no "lockout ... extended" for Nicole in the log) and no ward
+      charm added to you.
+  Do: pickpocket one of the pieces.   Expect: it is returned and re-equipped, and the trace shows
+      "recovered Nicole's set piece". The old Goo-Steel belt is not recovered after the swap.
+E10 — Save and reload
+  Do: save and reload at each stage (after the fitting, during the briefing, mid-exposure, after
+      the evolution, after the analysis, after completion, and between completion and the swap).
+  Expect: the stage, objective, accumulated exposure, quest lock and objectives resume; the swap to
+      the Warded set still happens at the same time.

@@ -1,6 +1,6 @@
-# AGENTS.md — Goo-Steel Chastity Belt
+# AGENTS.md — Nicole's Goo Research
 
-Independent Skyrim SE/AE mod (this folder is the mod's repo; `origin` is configured) delivering the four phases of `docs/SPEC.md`: the Goo-Steel Chastity Belt, the "Goo Protection" quest, the belt-evolution/Soul Key arc, and packaging. Built on Devious Devices NG + Unforgiving Devices, with Devious Curses upon Phase 3 (the spec calls it "Devious Curses NG"; the 7z in the parent folder is Devious Curses 0.9.0.1's UD-integration build — same mod).
+Nicole's Goo Research is an independent Skyrim SE/AE mod (this folder is the mod's repo; `origin` is configured) delivering the four phases of `docs/SPEC.md`: the Goo-Steel Chastity Belt, the "Goo Protection" quest, the belt-evolution quests and the Warded set, and packaging. Built on Devious Devices NG + Unforgiving Devices, with Devious Curses upon Phase 3 (the spec calls it "Devious Curses NG"; the 7z in the parent folder is Devious Curses 0.9.0.1's UD-integration build — same mod).
 
 ## Read first
 
@@ -104,6 +104,8 @@ These are Tim's iteration rules for this repo; follow them by default.
 - A Warded item that existed in a save before a script property was added keeps a script instance
   without it (0.3.60: old belt `monitor=None keywords=-1`, fresh one `keywords=3`). Test property
   changes on a freshly spawned item (`removeitem`/`additem`), not on an old one.
+- Script-level array members added after a save was made cannot be created on that save's existing quest
+  instance (0.3.69: "Cannot create an array into a non-array variable"). Use locals or StorageUtil lists.
 - `--dump` prints every section (quests/dialogue plus ARMO, ARMA, and TextureSet details);
   `--dump-area <areas>` prints a subset. Use them before creating any ad-hoc Mutagen inspector.
 - Live MO2/game instance: `/mnt/NVME2/skyrim_se_adult_new`. Use its SSEEdit at
@@ -117,12 +119,13 @@ Current state, phase checklists, and verified implementation facts: [`PLAN.md`](
 and build history: [`CHANGELOG.md`](CHANGELOG.md). Open manual/play-test work: [`TODO.md`](TODO.md)
 and [`docs/manual-ck-residue.md`](docs/manual-ck-residue.md).
 
-As of `0.3.62` (2026-11-07), the Goo-Steel belt/bra, the Phase 2 quest, Nicole's NPC code, the
-manual CK farmhouse source, the bra, and the console-spawned Warded Goo-Steel belt/bra/collar
-(with generated rune textures; no Goo Evolution quest yet) are implemented. Wearing a Warded piece
-grants a non-consuming Devious Curses ward charm (0.3.57) and equipping one over blocked devices
-starts a shared removal lockout (0.3.58). The build is generated and compiling; the last recorded
-gate is verifier **PASS 1112** with 18 PEX. In-game acceptance
-remains for Nicole's exported face/voice/routine, the bra visuals and blocking, the Warded set,
-the house map marker/fast travel, and polish. The Goo-Steel belt/bra texture sets use DD's own Lustrous Black files, so the mod needs an
-installed Devious Devices that has them.
+As of `0.3.63` (2026-11-07), the Goo-Steel belt/bra, the Phase 2 quest, Nicole's NPC code, the
+manual CK farmhouse source, and the full Warded set (belt, bra, collar and both cuffs, with
+generated rune textures) are implemented. The Goo Evolution and Trapped in Wards quests, the five
+Warded forge recipes and Nicole's Warded set are implemented too, and none of them is play-tested
+yet. Wearing a Warded piece grants a non-consuming Devious Curses ward charm and equipping one
+over blocked devices starts a shared removal lockout. The last recorded gate is verifier **PASS
+1694** with 28 PEX (0.3.67). In-game acceptance remains for the 0.3.63 additions, Nicole's exported
+face/voice/routine, the bra visuals and blocking, the house map marker/fast travel, and polish. The
+Goo-Steel belt/bra texture sets use DD's own Lustrous Black files, so the mod needs an installed
+Devious Devices that has them.

@@ -10,6 +10,22 @@ Armor Property GooBeltInventory Auto
 Armor Property GooBeltRendered Auto
 Faction Property NicoleHouseFaction Auto
 ObjectReference Property NicoleRef Auto
+; Goo Evolution decides, a game day after it completes, that Nicole swaps her Goo-Steel belt for
+; the Warded set below.
+GooBelt_EvolutionQuestScript Property GooEvolution Auto
+Armor Property WardedBeltInventory Auto
+Armor Property WardedBeltRendered Auto
+Armor Property WardedBraInventory Auto
+Armor Property WardedBraRendered Auto
+Armor Property WardedCollarInventory Auto
+Armor Property WardedCollarRendered Auto
+Armor Property WardedArmCuffsInventory Auto
+Armor Property WardedArmCuffsRendered Auto
+Armor Property WardedLegCuffsInventory Auto
+Armor Property WardedLegCuffsRendered Auto
+
+; True while EquipNicoleSet runs, so overlapping callers do not race over the same equips.
+Bool _equippingNicoleSet = False
 
 Int Property KeyPrice = 500 AutoReadOnly
 
@@ -144,7 +160,7 @@ Function NicoleTestComplete()
     SetStage(70)
     SetObjectiveCompleted(65, True)
     SetObjectiveDisplayed(70, True)
-    EquipNicoleBelt()
+    EquipNicoleSet()
     Debug.Trace("GooBelt: goo test complete; key purchase unlocked")
 EndFunction
 
@@ -153,7 +169,7 @@ Event OnPlayerLoadGame()
         WelcomePlayerToHouse()
     endif
     if GetStage() >= 70
-        EquipNicoleBelt()
+        EquipNicoleSet()
     endif
 EndEvent
 
@@ -172,45 +188,108 @@ Function WelcomePlayerToHouse()
     Debug.Trace("GooBelt: welcomed the player into Nicole's household")
 EndFunction
 
-Function EquipNicoleBelt()
+Bool Function IsWardedSetDue()
+    return GooEvolution && GooEvolution.WardedSetDue()
+EndFunction
+
+; True for the pieces Nicole should be wearing now, so a stolen one is pulled back and the Goo-Steel
+; belt she has swapped out is not.
+Bool Function IsNicoleSetPiece(Form akItem)
+    if IsWardedSetDue()
+        return akItem == WardedBeltInventory || akItem == WardedBeltRendered \
+            || akItem == WardedBraInventory || akItem == WardedBraRendered \
+            || akItem == WardedCollarInventory || akItem == WardedCollarRendered \
+            || akItem == WardedArmCuffsInventory || akItem == WardedArmCuffsRendered \
+            || akItem == WardedLegCuffsInventory || akItem == WardedLegCuffsRendered
+    endif
+    return akItem == GooBeltInventory || akItem == GooBeltRendered
+EndFunction
+
+; Puts Nicole in whichever set she should wear: the Goo-Steel belt from stage 70, then the five
+; Warded pieces once the Goo Evolution quest says so. Safe to call repeatedly.
+Function EquipNicoleSet()
     Actor nicole = NicoleRef as Actor
     if !nicole || !GooBeltInventory
-        Debug.Trace("GooBelt: cannot equip Nicole's belt (Nicole or belt missing)")
+        Debug.Trace("GooBelt: cannot equip Nicole's set (Nicole or belt missing)")
         return
     endif
 
-    if nicole.IsEquipped(GooBeltInventory) && (!GooBeltRendered || nicole.IsEquipped(GooBeltRendered))
+    ; OnLoad, OnItemRemoved, the game-time timer and the load handler can all get here on separate
+    ; threads; a second run would race the first over the same equips.
+    if _equippingNicoleSet
+        Debug.Trace("GooBelt: Nicole's set is already being equipped; skipping")
         return
     endif
+    _equippingNicoleSet = True
 
     ; RemoveItem (and the unequip it triggers) fires OnItemRemoved on Nicole's script;
-    ; AddItem fires OnItemAdded. This guard stops the recovery handler from re-entering
-    ; while the belt is restored.
-    StorageUtil.SetIntValue(nicole, "GooBelt_NicoleBeltRecovery", 1)
+    ; AddItem fires OnItemAdded. This counter stops the recovery handler from re-entering
+    ; while the set is restored. A counter, not a flag: overlapping threads each hold one count.
+    StorageUtil.AdjustIntValue(nicole, "GooBelt_NicoleBeltRecovery", 1)
 
-    if !nicole.IsEquipped(GooBeltInventory)
-        if GooBeltRendered
-            Int renderedCount = nicole.GetItemCount(GooBeltRendered)
+    if IsWardedSetDue()
+        ; The Goo-Steel belt must be gone first: while it is on, its keywords would make the Warded
+        ; belt count it as a blocked device and start a lockout on Nicole.
+        WearNicolePiece(nicole, GooBeltInventory, GooBeltRendered, False)
+        EquipNicoleWardedSet(nicole)
+    elseif GetStage() >= 70
+        WearNicolePiece(nicole, GooBeltInventory, GooBeltRendered, True)
+    endif
+
+    StorageUtil.AdjustIntValue(nicole, "GooBelt_NicoleBeltRecovery", -1)
+    _equippingNicoleSet = False
+EndFunction
+
+Function EquipNicoleWardedSet(Actor akNicole)
+    WearNicolePiece(akNicole, WardedBeltInventory, WardedBeltRendered, True)
+    WearNicolePiece(akNicole, WardedBraInventory, WardedBraRendered, True)
+    WearNicolePiece(akNicole, WardedCollarInventory, WardedCollarRendered, True)
+    WearNicolePiece(akNicole, WardedArmCuffsInventory, WardedArmCuffsRendered, True)
+    WearNicolePiece(akNicole, WardedLegCuffsInventory, WardedLegCuffsRendered, True)
+EndFunction
+
+; Wears the inventory item and its rendered device, or (abWear False) takes both away. The pair is
+; equipped directly, not through DD's lock flow, so a stolen piece can be put back the same way.
+Function WearNicolePiece(Actor akNicole, Armor akInventory, Armor akRendered, Bool abWear)
+    if !akInventory
+        return
+    endif
+
+    if !abWear
+        if akRendered && akNicole.GetItemCount(akRendered) > 0
+            akNicole.RemoveItem(akRendered, akNicole.GetItemCount(akRendered), True)
+        endif
+        if akNicole.GetItemCount(akInventory) > 0
+            akNicole.RemoveItem(akInventory, akNicole.GetItemCount(akInventory), True)
+        endif
+        return
+    endif
+
+    if akNicole.IsEquipped(akInventory) && (!akRendered || akNicole.IsEquipped(akRendered))
+        return
+    endif
+
+    if !akNicole.IsEquipped(akInventory)
+        if akRendered
+            Int renderedCount = akNicole.GetItemCount(akRendered)
             if renderedCount > 0
-                nicole.RemoveItem(GooBeltRendered, renderedCount, true)
+                akNicole.RemoveItem(akRendered, renderedCount, true)
             endif
         endif
 
-        if nicole.GetItemCount(GooBeltInventory) < 1
-            nicole.AddItem(GooBeltInventory, 1, true)
+        if akNicole.GetItemCount(akInventory) < 1
+            akNicole.AddItem(akInventory, 1, true)
         endif
-        nicole.EquipItem(GooBeltInventory, true, true)
+        akNicole.EquipItem(akInventory, true, true)
     endif
 
-    if GooBeltRendered && !nicole.IsEquipped(GooBeltRendered)
-        if nicole.GetItemCount(GooBeltRendered) < 1
-            nicole.AddItem(GooBeltRendered, 1, true)
+    if akRendered && !akNicole.IsEquipped(akRendered)
+        if akNicole.GetItemCount(akRendered) < 1
+            akNicole.AddItem(akRendered, 1, true)
         endif
-        nicole.EquipItem(GooBeltRendered, true, true)
+        akNicole.EquipItem(akRendered, true, true)
     endif
-
-    StorageUtil.SetIntValue(nicole, "GooBelt_NicoleBeltRecovery", 0)
-    Debug.Trace("GooBelt: equipped the Goo-Steel Chastity Belt on Nicole")
+    Debug.Trace("GooBelt: equipped " + akInventory + " on Nicole")
 EndFunction
 
 Function TryBuySoulKey(Actor akSpeaker)
@@ -229,14 +308,14 @@ Function TryBuySoulKey(Actor akSpeaker)
     endif
 
     if player.GetItemCount(BlackSoulGem) < 1 || player.GetItemCount(Gold) < KeyPrice
-        Debug.Notification("Nicole needs one Black Soul Gem and 500 septims.")
+        Debug.Notification("Nicole needs one filled Black Soul Gem and 500 septims.")
         return
     endif
 
     player.RemoveItem(BlackSoulGem, 1)
     player.RemoveItem(Gold, KeyPrice)
     player.AddItem(SoulKey, 1)
-    Debug.Trace("GooBelt: sold Soul Key for one Black Soul Gem and 500 gold")
+    Debug.Trace("GooBelt: sold Soul Key for one filled Black Soul Gem and 500 gold")
     Debug.Notification("Nicole hands you a Soul Key.")
 
     if GetStage() == 70

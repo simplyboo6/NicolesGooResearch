@@ -421,7 +421,12 @@ internal static class Dump
 
     private static string Describe(IConditionGetter condition)
     {
-        var value = (condition as IConditionFloatGetter)?.ComparisonValue;
+        var value = condition switch
+        {
+            IConditionFloatGetter number => number.ComparisonValue.ToString(),
+            IConditionGlobalGetter global => $"global {global.ComparisonValue.FormKey}",
+            _ => null,
+        };
         return condition.Data switch
         {
             GetStageConditionData stage => $"GetStage {stage.Quest.Link.FormKey} {condition.CompareOperator} {value}",

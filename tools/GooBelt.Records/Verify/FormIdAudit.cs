@@ -84,6 +84,7 @@ internal static class FormIdAudit
     private static bool IsDeclaredFormId(uint id) =>
         id is >= FormIds.Phase1Start and <= FormIds.Phase1End
         || id is >= FormIds.Phase2Start and <= FormIds.Phase2End
+        || id is >= FormIds.Phase3Start and <= FormIds.Phase3End
         || id == FormIds.NicoleClass.ID
         || id == FormIds.NicoleCombatStyle.ID;
 }

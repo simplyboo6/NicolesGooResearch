@@ -50,9 +50,12 @@ internal sealed class VerificationContext(SkyrimMod mod)
     public bool HasItem(ConstructibleObject recipe, FormKey item, short count) =>
         recipe.Items?.Any(entry => entry.Item.Item.FormKey == item && entry.Item.Count == count) == true;
 
-    public bool ResponsesMatch(IDialogTopicGetter? topic, params string[] expected)
+    public bool ResponsesMatch(IDialogTopicGetter? topic, params string[] expected) =>
+        ResponsesMatch(topic?.Responses.SingleOrDefault(), expected);
+
+    public bool ResponsesMatch(IDialogResponsesGetter? info, params string[] expected)
     {
-        var responses = topic?.Responses.SingleOrDefault()?.Responses;
+        var responses = info?.Responses;
         return responses is not null
             && responses.Count == expected.Length
             && responses.Select(response => response.Text.String).SequenceEqual(expected);
@@ -87,6 +90,8 @@ internal static class EspVerifier
         VerifyRecordCounts(context);
         ContentVerifier.Verify(context, path);
         DialogueVerifier.Verify(context);
+        EvolutionVerifier.Verify(context);
+        TrappedVerifier.Verify(context);
         ScriptPropertyVerifier.Verify(context, ContentVerifier.RepoRoot());
         VerifySeq(context, path);
         context.Check(
@@ -112,19 +117,22 @@ internal static class EspVerifier
     private static void VerifyRecordCounts(VerificationContext context)
     {
         var mod = context.Mod;
-        context.Check("ten armor records", mod.Armors.Count == 10);
-        context.Check("five armor addon records", mod.ArmorAddons.Count == 5);
-        context.Check("five texture set records", mod.TextureSets.Count == 5);
+        context.Check("sixteen armor records", mod.Armors.Count == 16);
+        context.Check("seven armor addon records", mod.ArmorAddons.Count == 7);
+        context.Check("seven texture set records", mod.TextureSets.Count == 7);
         context.Check("no DD 000D62 override", mod.TextureSets.All(textureSet => textureSet.FormKey != new FormKey(GameForms.DeviousExpansion, 0x000D62)));
         context.Check("two keyword records", mod.Keywords.Count == 2);
         context.Check("one key record", mod.Keys.Count == 1);
-        context.Check("four quest records", mod.Quests.Count == 4);
-        context.Check("two constructible object records", mod.ConstructibleObjects.Count == 2);
+        context.Check("six quest records", mod.Quests.Count == 6);
+        context.Check("seven constructible object records", mod.ConstructibleObjects.Count == 7);
         context.Check("one journal book", mod.Books.Count == 1);
         context.Check("Nicole NPC record appears once", mod.Npcs.Count(npc => npc.EditorID == "GooBelt_Nicole") == 1);
         context.Check("Nicole is the only NPC record, with no vanilla NPC overrides", mod.Npcs.Count == 1);
-        context.Check("three Phase 2 globals", mod.Globals.Count == 3);
-        context.Check("eleven dialogue topics", mod.DialogTopics.Count == 11);
+        context.Check("six globals", mod.Globals.Count == 6);
+        context.Check("nineteen dialogue topics", mod.DialogTopics.Count == 19);
+        context.Check("one spell record (the analysis spell)", mod.Spells.Count == 1);
+        context.Check("one magic effect record (the analysis effect)", mod.MagicEffects.Count == 1);
+        context.Check("four package records (Nicole's routines, no force-greets)", mod.Packages.Count == 4);
         context.Check("one worldspace override", mod.Worldspaces.Count == 1);
         context.Check("Devious Curses is not a master", !mod.ModHeader.MasterReferences.Select(reference => reference.Master).Contains(GameForms.DeviousCurses));
         context.Check("header form version is 1.71", mod.ModHeader.Stats.Version == 1.71f);

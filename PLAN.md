@@ -1,17 +1,18 @@
-# Goo-Steel Chastity Belt — Plan & Status
+# Nicole's Goo Research — Plan & Status
 
 Goal: an independent Skyrim SE/AE mod built on Devious Devices NG + Unforgiving Devices,
 delivering the four phases in `docs/SPEC.md`.
 
-Current status: see [`CHANGELOG.md`](CHANGELOG.md) for version history. As of `0.3.62`
+Current status: see [`CHANGELOG.md`](CHANGELOG.md) for version history. Build 0.3.65 (unreleased build pending) makes Goo Evolution replace only the belt; plugs and piercing stay on. Build 0.3.67 puts back plugs and piercings removed from under the Warded belt/bra/special belt (needs PO3). As of `0.3.63`
 (2026-11-07), Phase 2 is implemented through the farmhouse conversion; the Goo-Steel bra adds
-the post-quest device, and Nicole's exported face, daily routine, and voice are in place. The
-console-spawned Warded Goo-Steel belt/bra/collar exist with generated rune textures (Phase 3
-items only; the Goo Evolution quest is not implemented). Wearing a Warded piece grants a
-non-consuming Devious Curses ward charm (0.3.57), and equipping one over blocked devices starts a
-shared removal lockout (0.3.58). The last recorded gate is verifier **PASS 1112** with 18 PEX (0.3.62). Open work is in-game acceptance for
-Nicole's exported face/voice/routine, the bra visuals and blocking, the Warded set in game,
-the house map marker/fast travel, and polish; see `TODO.md` and `docs/manual-ck-residue.md`.
+the post-quest device, and Nicole's exported face, daily routine, and voice are in place. The full
+Warded Goo-Steel set (belt, bra, collar and both cuffs) exists with generated rune textures, a
+non-consuming Devious Curses ward charm and a shared removal lockout, and is craftable once the
+Goo Evolution quest unlocks the five forge recipes. The Goo Evolution and Trapped in Wards quests
+are implemented. The last recorded gate is verifier **PASS 1694** with 28 PEX (0.3.67). Open work
+is in-game acceptance of everything added in 0.3.63, Nicole's exported face/voice/routine, the bra
+visuals and blocking, the Warded set, the house map marker/fast travel, and polish; see `TODO.md`
+and `docs/manual-ck-residue.md`.
 
 ## Build and dependencies
 
@@ -60,11 +61,19 @@ the house map marker/fast travel, and polish; see `TODO.md` and `docs/manual-ck-
 - [ ] **Phase 2b — Goo-Steel Chastity Bra:** post-quest optional bra unlocked by Nicole at
   stage 70+, with a texture base from DD's own Lustrous Black files, a forge recipe, and Soul Key removal.
   Open: in-game acceptance. See `TODO.md`.
-- [ ] **Phase 3 — Warded set and Goo Evolution quest (`docs/SPEC.md` 5.1):** the console-spawned
-  Warded Goo-Steel belt/bra/collar with rune textures exist (0.3.51-0.3.52; in-game acceptance
-  partly done, see `TODO.md`); the non-consuming Devious Curses ward charm (0.3.57) and the shared
-  removal lockout (0.3.58) are implemented and await in-game acceptance; the Goo Evolution quest
-  and Nicole's collar/recipe unlocks do not exist yet.
+- [ ] **Phase 3 — Warded set, Goo Evolution and Trapped in Wards (`docs/SPEC.md` 5.1):**
+  - [x] Warded Goo-Steel belt, bra and collar with rune textures (in-game acceptance partly done,
+    see `TODO.md`).
+  - [x] Non-consuming Devious Curses ward charm and the shared removal lockout (play-tested in
+    part).
+  - [x] Warded Goo-Steel Cuffs (Arms) and (Legs) with procedural rune textures.
+  - [x] Five Warded forge recipes gated by `GooBelt_WardedRecipesUnlocked`; the Soul Key costs a
+    filled Black Soul Gem.
+  - [x] Goo Evolution quest: offer, fitting, quest lock, exposure, evolution, analysis,
+    completion, recipe unlock and Nicole's Warded set.
+  - [x] Trapped in Wards quest.
+  - [ ] In-game acceptance of all of the above (`TODO.md`, `packaging/TESTPLAN.txt`).
+  - [ ] Evolution threshold (and the other tunables) in an MCM.
 - [ ] **Phase 4 — packaging and walkthrough:** FOMOD, release workflow, and walkthrough.
 
 ## Locked decisions
@@ -149,12 +158,89 @@ the house map marker/fast travel, and polish; see `TODO.md` and `docs/manual-ck-
 - Still open for the lockout: a collar added mid-lockout, and the expiry notification surviving
   sleep and reload (TESTPLAN L4, L7). Plug (Pair) counting once (L1) was deliberately skipped by
   the user: neither passed nor failed.
-- Phase 3: the current `unlockRestrain` gate must be extended to authorize evolution unlocks.
+- Goo Evolution force-greet packages (`0x880`/`0x881`) were removed in 0.3.64 (a force-greet plays
+  only the first line of a multi-line INFO); the player starts both talks from the objectives.
+  0.3.65 (unreleased build pending) changes the design: evolution removes only the evolving belt and locks the Warded belt over the plugs and piercing, which stay on (the plug/piercing removal struggled and left UD's genital-piercing HUD icon on). Unverified in game: that swap, the belt removal retry, UD's
+  evolve explosion (`UnforgivingDevices.esp` `0150E9`), Nicole's visible analysis cast and the
+  deferred recipe notification (E6-E8).
+- UD calling `onSpellHitPost` for the player's belt (the exposure source) and which hits count:
+  read from source, unverified in game (E5).
+- `LockDevice`/`unlockRestrain` timing during the fitting and removal, including the 15 second
+  polls, and a load part-way through `FitAll` (E2, E6, E10).
+- Calling the non-running Goo Evolution quest's script from a Goo Protection fragment: unverified
+  in game (E8).
+- The dialogue condition comparing `GetGlobalValue(GameDaysPassed)` against a global
+  (`GooBelt_WardedLockUntilPlayer`) for "How long...": round-trips through the ESP but is
+  unverified in game (TW6).
+- Warded cuff rune orientation: two rune bands per cuff are rotated 180 degrees in atlas space;
+  correct on the body is reasoned, unverified (cuffs W6).
+- Nicole's five-piece Warded set: equip under her robes and pickpocket recovery, unverified in
+  game (E9).
 
 ## Verified facts the build relies on
 
+- **Goo Evolution exposure source (0.3.63, read from the pinned UD sources):** a hit on the
+  player's slot goes `UD_CustomDevice_NPCSlot.OnHit` (`:1198`), whose spell and staff-enchantment
+  branches (`:1235-1262`) call `CalculateMagDamage` (`:2399`) and then `OnSpellHit` (`:1274`) for
+  each worn UD device, which calls `spellHit` and so `UD_CustomDevice_RenderScript.onSpellHitPost`
+  (`:1495-1500`). `CalculateMagDamage` returns -1 unless the spell or enchantment is hostile and
+  its costliest effect is a hostile Destruction effect, otherwise magnitude (clamped 5-100) times
+  `1 + 0.02 * skill` (`:2399-2434`), and `OnSpellHit` is only called for a positive value. So
+  only hostile Destruction hits count; the base `onSpellHitPost` only forwards to the modifier
+  manager (`:7906`). `GooBelt_BeltRenderScript.onSpellHitPost`
+  (`Scripts/Source/GooBelt_BeltRenderScript.psc:82-87`) adds the damage to the quest when the
+  wearer is the player. The threshold is `250 + 25 * level` or the override global
+  (`GooBelt_EvolutionQuestScript.psc:78-85`); exposure counts only at stages 20 and 30
+  (`:118-121`). That UD calls this for the player's belt in a live game is unverified.
+- **Warded cuffs source records (0.3.63):** device keywords are `zad_DeviousArmCuffs`
+  `0x3DF9` and `zad_DeviousLegCuffs` `0x3DF8` (`Devious Devices - Assets.esm`); the visual ARMA
+  sources are `zadx_cuffs_Padded_Arms_ls_BlackAA` `0x184D` and `..._Legs_ls_BlackAA` `0x1855`
+  (`Devious Devices - Expansion.esm`, `cuffsPaddedArms`/`cuffsPaddedLegs` index-0 alternate
+  texture), and the world-model sources are the Lustrous Black inventory ARMOs `0x1862` (arms) and
+  `0x185C` (legs); the ground models are DD's `cuffsPaddedArms_1.nif`/`cuffsPaddedLegs_1.nif`
+  (`tools/GooBelt.Records/Data/GameForms.cs:71-72,85-93,158-159`). Both cuffs run
+  `GooBelt_CuffsRenderScript` (`Scripts/Source/GooBelt_CuffsRenderScript.psc:1`), which extends
+  `UD_CustomDevice_RenderScript` directly: UD's own cuff base adds tie-up behavior this mod does
+  not want.
+- **Global-to-global dialogue condition (0.3.63):** the "How long..." INFO compares
+  `GetGlobalValue(GameDaysPassed)` (`Skyrim.esm:0x39`) with a global, which Mutagen models as
+  `ConditionGlobal` rather than `ConditionFloat`
+  (`tools/GooBelt.Records/Records/Dialogue.cs:597-608`). `TrappedVerifier` reads it back from the
+  written ESP and checks operator, `GameDaysPassed` and the `GooBelt_WardedLockUntilPlayer`
+  comparison global (`Verify/TrappedVerifier.cs:63-67`), and `--dump` prints it as
+  `global <FormKey>` (`Dump.cs:424-429`). The engine evaluating it is unverified.
+- **Scripted removal authorization (0.3.63):** `GooBelt_BeltRenderScript.unlockRestrain`
+  (`Scripts/Source/GooBelt_BeltRenderScript.psc:120-126`) accepts a removal when the wearer carries
+  the StorageUtil flag `GooBelt_RemovalAuthorized` (or the script's own `_removalAuthorized`), so
+  the quest can remove the evolving and Warded belts while `ObeysEvolutionLock` seals every
+  player-driven path (`:64-79`). The quest lock flag is the player's StorageUtil
+  `GooBelt_EvolutionLocked` (`GooBelt_EvolutionQuestScript.psc:30,56`).
 - **Warded rune normal maps (user, in game):** the user reports the runes look great, so the
   green-channel direction is accepted as correct.
+- **Script-level arrays on old instances (observed in game, 0.3.69):** `Armor[] _queuedRendered` added to
+  `GooBelt_WardedMonitorScript` in 0.3.67 logged `Cannot cast from None to Armor[]` and `Cannot create an array
+  into a non-array variable` at `OnRestraintRemoved` on a pre-existing save, then `re-lock queue full`. The root
+  cause (variable absent from the old instance) is reasoned, unverified; 0.3.70 replaces the arrays with
+  StorageUtil form lists (`StorageUtil.psc:27-77`), to be confirmed in a 0.3.70 play-test.
+- **UD HUD icon vs re-lock timing (observed 0.3.70 play-test: the icon stayed hidden; cause reasoned, consistent
+  with the log, unverified in game until 0.3.71):** UD's per-type icon slot is shared
+  (`UD_CustomVibratorBase_RenderScript.psc:81-95`); the new device shows it in InitPostPost (`:205-215`) while the
+  old device hides it in `onRemoveDevicePost` (`:1199-1205`), which `removeDevice`
+  (`UD_CustomDevice_RenderScript.psc:8040-8087`) runs after endScript, RemoveAllAbilities and
+  Procces_UpdateModifiers_Remove, and only then sends `UD_Events.SendEvent_DeviceUnlocked`
+  (`UD_Events.psc:50-61`: ModEvent `UDEvent_DeviceUnlocked`, String source, Form wearer, Form inventory, Form
+  rendered). 0.3.71 `RelockOne` waits for that event (StorageUtil list `GooBelt_RelockUnlocked`) before locking.
+- **Evolution waits on UD events (0.3.72, reasoned, unverified in game):** `UD_Events.psc:21-31` sends
+  `UDEvent_DeviceLocked` (String source, Form wearer, Form inventory, Form rendered) from
+  `UD_CustomDevice_RenderScript.psc:1040`, after abilities, timers, Ready/Update and
+  Procces_UpdateModifiers_Added (`:1008-1036`) and before InitPostPost; `UD_Events.psc:50-61` sends
+  `UDEvent_DeviceUnlocked` at the end of removeDevice (`:8087`), where belts also restore the arousal exposure rate
+  (`:8072-8075`), so a late old-belt cleanup can undo a belt locked right after. `GooBelt_EvolutionQuestScript`
+  registers both (`RegisterUDEvents`, from `StartFitting` and `OnGameLoaded`), records player-worn rendered forms in the
+  StorageUtil lists `GooBelt_EvolutionUDLocked`/`GooBelt_EvolutionUDUnlocked` (cap 16, deduped), `WaitForDevice` waits
+  for the `libs.GetRenderedDevice` form (same call as `UDCustomDeviceMain.psc:3361-3366`) in the locked list, and
+  `RemoveDevice` waits for it in the unlocked list instead of `RemoveSettleSeconds` (kept as the fallback). Lists are
+  cleared before each `LockDevice`/`unlockRestrain` and on load.
 - **Stale script instances (confirmed in game, 0.3.60):** an old Warded belt logged
   `monitor=None keywords=-1` in the `GooBelt: LockDevice` trace, while a freshly spawned one logged a
   monitor and `keywords=3`. Items that existed in a save before the properties were added keep a
@@ -303,7 +389,8 @@ the house map marker/fast travel, and polish; see `TODO.md` and `docs/manual-ck-
   (`BraRecipeUnlocked` 0x856, bra inventory/rendered 0x857/0x858, recipe 0x859, bra TS 0x85A,
   bra ARMA 0x85B, bra topic/branch/info 0x85C–0x85E); Nicole's routine packages occupy
   `0x00085F`–`0x000862`; the Warded collar, texture sets and armatures take `000863`–`00086A`, the
-  `GooBelt_WardedMonitor` quest is `00086B`, and the next free ID is `00086C`. The
+  `GooBelt_WardedMonitor` quest is `00086B`, and the cuffs, recipe unlock global, five recipes, Goo Evolution quest and Trapped in Wards quest take
+`00086C`–`00089D` (`FormIds.Phase3End`), and the next free ID is `00089E`. The
   written output `NextFormID` follows the CK source (currently `0020CE`), so the manual range and
   all CK-created records stay reserved. No
   `NextKey`/`AssignKey` allocator remains. Masters are written in explicit load order with
@@ -376,6 +463,51 @@ the house map marker/fast travel, and polish; see `TODO.md` and `docs/manual-ck-
   a built-in `generate_image` tool/image-generator subagent. The final assets do **not** use
   `agy`; they use the programmatic conversion tool below. The `agy` path produced a high-gloss
   env mask and unreliable normals.
+- **Player-filled Black Soul Gems (verified 2026-11-08, `Skyrim.esm`):** the empty Black Soul Gem SLGM
+  `0x2E500` (`SoulGemBlack`) has NAM0 (Linked To) = `0x2E504` (`SoulGemBlackFilled`, SOUL=5, SLCP=5), so
+  soul trapping into an empty black gem yields the filled base form `0x2E504`. Vanilla relies on it:
+  Rising at Dawn VC01 INFO `0x05DB9C` (`VC01FilledBlackSoulGemTopic`) is conditioned on
+  GetItemCount `0x2E504` >= 1. Our `0x2E504` checks (Soul Key sale, Warded recipes) therefore accept
+  player-filled gems.
+- **Covered devices are put back (0.3.67; unverified in game):** logic in
+  `GooBelt_WardedMonitorScript.psc:386-640` (`OnRestraintRemoved` `:451`, `RelockOne` `:535`,
+  `ResetRelockState` `:608`), fed (0.3.69) by `GooBelt_WardedPlayerAlias.OnItemRemoved`, now unfiltered (the 0.3.67 `Restraints` alias
+  was dropped: reasoned, unverified that a running quest does not gain a new alias or its script on an old
+  save; the play-test of 0.3.68 logged nothing on such a save). Read from the pinned sources:
+  - On a UD unlock the rendered device is what leaves the inventory: `UD_CustomDevice_EquipScript.psc:943`
+    (`akActor.RemoveItem(deviceRendered, ...)`), so `OnItemRemoved` receives the rendered form (0.3.69).
+  - UD aborts a lock when the wearer already wears the new device's type keyword:
+    `UD_CustomDevice_EquipScript.psc:678` (`WornHasKeyword(zad_DeviousDevice) && CheckConflict`), and
+    `CheckConflict` returns true by default (`:1022`). Our covers carry those keywords
+    (`Records/Items.cs:44-57,64-72`), so the cover keyword is stripped for the lock.
+  - `libs.LockDevice(force=true)` swaps out the worn device with the keyword
+    (`zadlibs_UDPatch.psc:113-116`), i.e. our cover, so the lock is never forced.
+  - UD's "belt prevents this plug" filter (`UD_CustomDevice_EquipScript.psc:452`) and the piercing
+    filters (`:539,579`) return 0 when silent. `LockDevicePatched` adds the actor to `zad_AlwaysSilent`
+    (`zadlibs_UDPatch.psc:110,135`), and DD's `ShouldEquipSilently` returns true for it
+    (`DeviousDevicesNG/dist/scripts/source/zadEquipScript.psc:147-150`; that file is not in the
+    pinned sparse scope, the sibling clone was read). `UD_CustomDevice_EquipScript.psc:1078` ORs more
+    silent cases. So a silent lock under our belt/bra passes the filters.
+  - PO3 `RemoveKeywordOnForm`/`AddKeywordToForm` exist (`tools/deps/PAPYRUS/SRC_PO3/PO3_SKSEFunctions.psc:152-153`,
+    `AddKeywordToForm` as used by UD at `UD_Modifier_Armor.psc:84`); UD detects the plugin with
+    `PluginInstalled("po3_PapyrusExtender.dll")` (`UnforgivingDevicesMain.psc:596`), the same native we
+    call (`zadNativeFunctions.psc:81`). `tools/compile-papyrus.sh:62` already includes `SRC_PO3`.
+  - Rendered to inventory: UD stores `UD_InventoryDevice` on the rendered form when a device is
+    equipped (`UD_CustomDevice_EquipScript.psc:324`); fallback `zadNativeFunctions.GetInventoryDevice`
+    (`zadNativeFunctions.psc:39`).
+  - Lockout, charm and quest isolation: `ExtendLockout` has one caller, `GooBelt_EquipScript.LockDevice`
+    (`GooBelt_EquipScript.psc:66`), which only runs on our own inventory records carrying `WardedMonitor`
+    (`Records/Items.cs:596-599`), never on a plug or piercing. `SetLockUntil` is reached only from
+    `ExtendLockout` and `ReleaseHeldLockout`. The re-lock does not touch `_charmGranted`/`_ignoreRemovals`
+    (only `RefreshOnce` and the charm functions do, and the alias events that call `Refresh` filter on
+    our five Warded rendered forms). `AddExposure` is called only by our belt render script
+    (`GooBelt_BeltRenderScript.psc:86`), and `NotifyBeltEquipped` only by our equip script.
+  - Unverified (reasoned): `RemoveKeywordOnForm` takes effect for `WornHasKeyword` immediately; an alias
+    with no inventory filter receives `OnItemRemoved` for every item and the Magic Key's removal raises
+    it for the rendered device; form edits made through the extender last for the session (so a
+    same-session reload needs the restore in `ResetRelockState`); papyrus threads resume after a load
+    (handled by the `_generation` counter either way). The strip is on the shared base form, so Nicole
+    wearing the same Warded record would briefly lose the keyword too.
 
 ## Goo-Steel Chastity Bra (post-quest)
 

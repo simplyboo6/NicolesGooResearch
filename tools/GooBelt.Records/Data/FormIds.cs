@@ -11,8 +11,10 @@ internal static class FormIds
     public const uint Phase1Start = 0x000800;
     public const uint Phase1End = 0x00080D;
     public const uint Phase2Start = 0x00080E;
-    public const uint Phase2End = 0x00086B;
-    public const uint NextFree = 0x00086C;
+    public const uint Phase2End = 0x000879;
+    public const uint Phase3Start = 0x00087A;
+    public const uint Phase3End = 0x00089D;
+    public const uint NextFree = 0x00089E;
 
     public static readonly FormKey RemovalToken = Id(0x000800);
     public static readonly FormKey DeviceKeyword = Id(0x000801);
@@ -96,6 +98,62 @@ internal static class FormIds
     public static readonly FormKey WardedCollarArmature = Id(0x00086A);
 
     public static readonly FormKey WardedMonitor = Id(0x00086B);
+
+    public static readonly FormKey WardedArmCuffsInventory = Id(0x00086C);
+    public static readonly FormKey WardedArmCuffsRendered = Id(0x00086D);
+    public static readonly FormKey WardedLegCuffsInventory = Id(0x00086E);
+    public static readonly FormKey WardedLegCuffsRendered = Id(0x00086F);
+    public static readonly FormKey WardedArmCuffsTextureSet = Id(0x000870);
+    public static readonly FormKey WardedArmCuffsArmature = Id(0x000871);
+    public static readonly FormKey WardedLegCuffsTextureSet = Id(0x000872);
+    public static readonly FormKey WardedLegCuffsArmature = Id(0x000873);
+
+    public static readonly FormKey WardedRecipesUnlocked = Id(0x000874);
+    public static readonly FormKey WardedBeltRecipe = Id(0x000875);
+    public static readonly FormKey WardedBraRecipe = Id(0x000876);
+    public static readonly FormKey WardedCollarRecipe = Id(0x000877);
+    public static readonly FormKey WardedArmCuffsRecipe = Id(0x000878);
+    public static readonly FormKey WardedLegCuffsRecipe = Id(0x000879);
+
+    // Goo Evolution quest (docs/SPEC.md 5.1.1).
+    public static readonly FormKey GooEvolutionQuest = Id(0x00087A);
+    public static readonly FormKey EvolutionThresholdOverride = Id(0x00087B);
+    public static readonly FormKey EvolvingBeltInventory = Id(0x00087C);
+    public static readonly FormKey EvolvingBeltRendered = Id(0x00087D);
+    public static readonly FormKey AnalysisEffect = Id(0x00087E);
+    public static readonly FormKey AnalysisSpell = Id(0x00087F);
+    // 0x000880 and 0x000881 were the Goo Evolution briefing and analysis force-greet packages, removed
+    // because a force-greet plays only the first line of a multi-line INFO; they stay retired.
+    public static readonly FormKey EvolutionOfferInfo = Id(0x000882);
+    public static readonly FormKey EvolutionOkayTopic = Id(0x000883);
+    public static readonly FormKey EvolutionOkayRestrainedInfo = Id(0x000884);
+    public static readonly FormKey EvolutionOkayStartInfo = Id(0x000885);
+    public static readonly FormKey EvolutionMaybeLaterTopic = Id(0x000886);
+    public static readonly FormKey EvolutionMaybeLaterInfo = Id(0x000887);
+    public static readonly FormKey NicoleOtherIdeasTopic = Id(0x000888);
+    public static readonly FormKey NicoleOtherIdeasInfo = Id(0x000889);
+    public static readonly FormKey NicoleOtherIdeasBranch = Id(0x00088A);
+    public static readonly FormKey EvolutionBriefingTopic = Id(0x00088B);
+    public static readonly FormKey EvolutionBriefingInfo = Id(0x00088C);
+    public static readonly FormKey EvolutionBriefingBranch = Id(0x00088D);
+    public static readonly FormKey EvolutionWeirdTopic = Id(0x00088E);
+    public static readonly FormKey EvolutionWeirdInfo = Id(0x00088F);
+    public static readonly FormKey EvolutionWeirdBranch = Id(0x000890);
+    public static readonly FormKey EvolutionResultTopic = Id(0x000891);
+    public static readonly FormKey EvolutionResultInfo = Id(0x000892);
+    public static readonly FormKey EvolutionResultBranch = Id(0x000893);
+    public static readonly FormKey GooEvolutionView = Id(0x000894);
+
+    // Trapped in Wards quest (docs/SPEC.md 5.1.1.1).
+    public static readonly FormKey TrappedInWardsQuest = Id(0x000895);
+    public static readonly FormKey WardedLockUntilPlayer = Id(0x000896);
+    public static readonly FormKey TrappedReleaseTopic = Id(0x000897);
+    public static readonly FormKey TrappedReleaseInfo = Id(0x000898);
+    public static readonly FormKey TrappedReleaseBranch = Id(0x000899);
+    public static readonly FormKey TrappedHowLongTopic = Id(0x00089A);
+    public static readonly FormKey TrappedHowLongInfo = Id(0x00089B);
+    public static readonly FormKey TrappedHowLongBranch = Id(0x00089C);
+    public static readonly FormKey TrappedInWardsView = Id(0x00089D);
 
     private static FormKey Id(uint id) => new(GameForms.GooBelt, id);
 }

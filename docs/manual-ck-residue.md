@@ -81,7 +81,7 @@ at `0x000854`, with a source stub). Steps and key references are in
 
 ## Open assumptions
 
-- The key price is **500 gold + 1 Black Soul Gem**.
+- The key price is **500 gold + 1 filled Black Soul Gem**.
 - The guard question is available until `GooProtection` reaches stage 10; the stage condition
   removes it, so it cannot replay after the quest starts.
 - The hidden monitor quest is **Type None**, so it cannot appear in the journal.

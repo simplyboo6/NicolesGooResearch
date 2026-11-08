@@ -1,4 +1,4 @@
-# Goo-Steel Chastity Belt — Specification
+# Nicole's Goo Research — Specification
 
 This is the authoritative requirements document for the mod. Implementation status, evidence,
 and open task tracking live in `PLAN.md` and `TODO.md`.
@@ -15,11 +15,11 @@ sources.
 2. **Phase 2 — Goo Protection quest:** the guard prompt, Wylandriah, Nicole's farmhouse, the journal,
    the gated belt recipe, the repeatable Soul Key sale, and the optional post-quest Goo-Steel
    Chastity Bra.
-3. **Phase 3 — Belt evolution:** the Warded Goo-Steel set and the Goo Evolution quest, the
-   Lesser/Greater Soul Keys, and Nicole's self-experiment.
+3. **Phase 3 — Belt evolution:** the Warded Goo-Steel set, the Goo Evolution quest and the
+   Trapped in Wards quest.
 4. **Phase 4 — Packaging and walkthrough:** FOMOD packaging, CI, and the player walkthrough.
 
-Phase 3: the Warded set, ward charm and removal lockout are implemented; the Goo Evolution quest and Soul Key arc remain future work. Phase 4 covers packaging and the player walkthrough.
+Phase 3: the Warded set, ward charm and removal lockout are implemented; the Goo Evolution and Trapped in Wards quests are in progress. Phase 4 covers packaging and the player walkthrough.
 
 ## 2. Dependencies and compatibility
 
@@ -156,7 +156,7 @@ remain under it; the belt's worn keywords then block new ones.
 | Nicole return | **3 game days** after the belt is equipped |
 | Goo test | Nicole offers **"Okay (eat goo)"** or **"Maybe later"**. **Okay** force-feeds one exact `UD_ConcentratedBlackGoo` (`1553DF:UnforgivingDevices.esp`) via `EquipItem`; **Maybe later** leaves the quest at stage 50 and can be retried. |
 | Nicole after test | Nicole equips the Goo-Steel Chastity Belt and wears it from then on |
-| Key source | Nicole sells the actual Soul Key item for 1 Black Soul Gem + 500 gold |
+| Key source | Nicole sells the actual Soul Key item for 1 filled Black Soul Gem + 500 gold |
 | Key recipe | Removed/disabled; the Phase 1 key recipe is unavailable |
 | Key purchase limit | Repeatable, no cap |
 | Bra unlock | Stage-70+ Nicole dialogue; not journal-gated |
@@ -395,7 +395,7 @@ responses):
 
 - **"You really are a very trusting person..."**
 - **"I'm happy to hear the test was a success."**
-- **"If you give me a black soul gem and 500 gold, I'll craft you a key."**
+- **"If you give me a filled black soul gem and 500 gold, I'll craft you a key."**
 
 Choosing it advances the quest to stage 70, equips Nicole's belt, and unlocks the key purchase
 and the three stage-70 top-level topics. The stage-65 topic is removed once the quest reaches
@@ -586,7 +586,8 @@ the expedition is set in 4E 199. There is a deliberate grieving gap between the 
 
 Nicole sells the actual `GooBelt_SoulKey` item for:
 
-- 1 × `BlackSoulGem` (`Skyrim.esm` `0002E500`);
+- 1 × `SoulGemBlackFilled` (`Skyrim.esm` `0002E504`; changed from the empty `0002E500` on
+  2026-11-07);
 - 500 × `Gold001` (`Skyrim.esm` `0000000F`).
 
 The transaction is atomic:
@@ -609,7 +610,7 @@ stage 50 so the choice can be retried.
 
 ### 4.12 Record and script contract (Phase 2)
 
-Phase 2 records run from `00080E` through `000862`; the Warded set and its monitor quest continue to `00086B` (see the last table in §7). Do not reuse `000803–00080D`.
+Phase 2 records run from `00080E` through `000862`; the Warded set and its monitor quest continue to `000879` Goo Evolution to `000894` and Trapped in Wards to `00089D` (see the last table in §7). Do not reuse `000803–00080D`.
 
 Fixed Phase 2 records:
 
@@ -709,7 +710,7 @@ Dialogue records must carry valid `SNAM` subtype names (`CUST`/`HIT_` as appropr
 - Player chooses "Maybe later", leaves, and returns to retry.
 - Player chooses "Okay (eat goo)" repeatedly through console/reload paths; exactly one goo is
   force-fed per completed choice.
-- Player has no Black Soul Gem or insufficient gold.
+- Player has no filled Black Soul Gem or insufficient gold.
 - Player buys a key repeatedly.
 - Player already owns a Soul Key from a Phase 1 save.
 - Nicole disabled/enabled across save/reload.
@@ -795,7 +796,7 @@ Papyrus scripts must compile, and the package build must succeed.
   disappears after stage 70.
 - The key purchase and all three top-level topics are available at stage 70.
 - Nicole equips the belt after the test and keeps it across save/reload.
-- The key sale removes exactly one Black Soul Gem and 500 gold, adds one key, and is repeatable.
+- The key sale removes exactly one filled Black Soul Gem and 500 gold, adds one key, and is repeatable.
 - Missing ingredients remove nothing and change no stage.
 - Save/reload works at every stage.
 - Fuz Ro D-oh subtitles work if used.
@@ -892,9 +893,9 @@ The recipe is gated by `GooBelt_BraRecipeUnlocked == 1` and is unavailable befor
   in inventory.
 - Save/reload preserves the bra, the lock, and the recipe unlock.
 
-## 5. Phase 3 — Belt Evolution and the Soul Key Arc
+## 5. Phase 3 — Belt Evolution
 
-Phase 3: the Warded set, ward charm and removal lockout are implemented; the Goo Evolution quest and Soul Key arc remain future work. Unresolved mechanics are called out rather than silently designed around.
+Phase 3: the Warded set, ward charm and removal lockout are implemented; the Goo Evolution and Trapped in Wards quests are in progress. Unresolved mechanics are called out rather than silently designed around.
 
 ### 5.1 Warded Goo-Steel set
 
@@ -905,30 +906,203 @@ The Warded set replaces the former Belt of Lesser Warding and Belt of Warding (G
 | **Warded Goo-Steel Chastity Belt** | Same as the Goo-Steel belt: anal plugs, vaginal plugs, and vaginal/genital piercings | `000805` / `000806` |
 | **Warded Goo-Steel Chastity Bra** | Same as the Goo-Steel bra: other bras and nipple piercings | `000807` / `000808` |
 | **Warded Goo-Steel Chastity Collar** | Other collars only, through `zad_DeviousCollar` | `000863` / `000864` |
+| **Warded Goo-Steel Cuffs (Arms)** | Nothing; they carry `zad_DeviousArmCuffs` (slot 59) and obey a lockout without starting one | `00086C` / `00086D` |
+| **Warded Goo-Steel Cuffs (Legs)** | Nothing; they carry `zad_DeviousLegCuffs` (slot 53) and obey a lockout without starting one | `00086E` / `00086F` |
 
-- All three use the Soul Lock, are inescapable, and use the GooBelt scripts. The collar has its
-  own render script mirroring the bra's.
+- All five use the Soul Lock, are inescapable, and use the GooBelt scripts. The collar has its
+  own render script mirroring the bra's; both cuffs share `GooBelt_CuffsRenderScript`, which
+  mirrors the collar's.
 - Each item uses its Devious Devices padded Lustrous Black mesh and texture slots.
 - Textures are procedural, with material levels matching the Lustrous Black look and no pixels from
   DD. They add fire-like orange Daedric letters engraved into the item, spelling CHASTE, DENIED and
   LOCKED. They do not glow, so the worn meshes need no change. They are generated by
   `tools/generate-warded-textures.py`.
-- The items are console-spawned for now. Equipping the Warded belt must not advance the Goo
-  Protection quest.
+- The five forge recipes exist (5.1.1) but stay hidden until `GooBelt_WardedRecipesUnlocked` is 1;
+  the Goo Evolution quest sets it, and the console command
+  `set GooBelt_WardedRecipesUnlocked to 1` unlocks them for testing. Equipping the Warded belt
+  must not advance the Goo Protection quest.
 
 ### 5.1.1 Goo Evolution quest
 
-The items above come first; this quest and the mechanics below are not yet implemented.
+Designed (2026-11-07), implemented in 0.3.63. Implementation details are in the last subsection
+below ("Implementation (0.3.63)"); the design text is unchanged except where it says so.
 
-- Nicole equips the player with plugs, piercings, and a special belt that has a can-evolve flag.
-  The belt reacts to the devices it is meant to keep out, and she tells the player to expose it
-  to different environments to stress it and see what happens.
-- The stress condition may be taking an amount of magicka damage (amount to be decided).
-- The belt evolves into the Warded Goo-Steel Chastity Belt and destroys the plugs and piercings.
-- The player returns to Nicole, who analyzes the belt and works out that subjecting it to mana,
-  with a soul gem as the source, would work. She says she has already been testing against it for
-  a while.
-- Nicole unlocks the Warded bra recipe and the Warded collar (no Goo-Steel collar exists).
+**Start.** At Goo Protection stage 70+, the existing topic "Where do you think the research could
+go from here?" gains a final line until the quest has started: "Actually, I have an experiment I
+want to try if you're willing?". The player answers "Okay" or "Maybe later". Once the quest has
+started, the topic gives its original lines only. Once the quest is complete, the topic is replaced
+by "Do you have any other ideas for your research?", and Nicole answers "I'm working with the idea of
+shaping the heated goo using a soul gem without metal to make something more comfortable."
+
+- "Maybe later": Nicole says "Suit yourself. I'll be here when you're ready." The offer stays.
+- "Okay" while the player wears any restraint (any Devious Devices device): Nicole says "I can't
+  start the test while you're wearing any restraints." Nothing is removed, the quest does not
+  start, and the offer stays.
+- "Okay" with no restraints: Nicole says "Hold still, this won't take long." and the quest starts.
+
+**Fitting.** Nicole locks these on, in this order because the belt's keywords block the others:
+
+1. Cursed Inflatable Abadon Plug (Anal), `UnforgivingDevices.esp` `0x13C471`.
+2. Cursed Inflatable Abadon Plug (Vaginal), `0x0120CA`.
+3. Abadon Jeweled Piercings (Clitoral), `0x13FFB7`.
+4. The quest's special Goo-Steel Chastity Belt.
+
+The special belt is its own record, named and drawn like the normal Goo-Steel belt; only it can
+evolve, and it does not advance Goo Protection. It cannot be removed during the quest: no Locks
+section, and the Soul Key is refused.
+
+Fitting is sequential: each device is locked only after Unforgiving Devices has finished setting up
+the previous one (`UDEvent_DeviceLocked`), with a bounded fallback to the worn check for devices UD
+does not manage. The evolution swap likewise waits for UD to finish removing the special belt
+(`UDEvent_DeviceUnlocked`) before the Warded belt is locked.
+
+**Briefing.** The objective becomes "Talk to Nicole". Ideally she opens the conversation herself;
+otherwise the player asks "What the hell did you just put on me?". She says:
+
+> I've hypothesized that exposing the belt to devices it's meant to block could have an
+> interesting effect. This is a special belt that I've been running some tests on with no luck so
+> far. It's difficult to say for sure what could trigger it, so it needs to be exposed to various
+> environmental factors. Explore a bit, visit some ruins, fight some necromancers.
+
+The objective becomes "Explore until something interesting happens...".
+
+**Exposure.** The special belt totals magic damage from UD's per-device `spellHit` callback. The
+threshold is `250 + 25 × player level`, fixed when the quest starts (about 500 at level 10, 1000
+at 30, 1500 at 50). UD's figure is an estimate from the spell's magnitude and the caster's
+Destruction skill, so it ignores the player's resistances and wards. It counts hostile Destruction
+spells and enchantments (fire, frost, shock); other schools do not count. The threshold will be
+configurable once the mod has an MCM, and a global allows lowering it for testing.
+
+Notifications at 25%, 50% and 75% of the threshold, growing in intensity (draft wording):
+
+- 25%: "The belt feels faintly warm against your skin."
+- 50%: "The belt hums with a low heat, and the goo shifts beneath the steel."
+- 75%: "The belt throbs with heat, the goo straining as if it is about to burst."
+
+**Evolution.** At the threshold the special belt is replaced by the Warded Goo-Steel Chastity Belt,
+locked over the plugs and piercing, which stay on; this does not start a removal lockout. When Nicole
+takes the belt at the end, the plugs and piercing remain on the player. The objective becomes
+"Return to Nicole".
+
+**Analysis.** The player says "Something weird happened...". Nicole replies "Let me analyze the
+changes." and casts a spell with no effect on the player. Ideally she then resumes the
+conversation herself; otherwise the player asks "What did you find?". She says:
+
+> Interesting... It seems that exposing it to enough magicka caused it to evolve. It seems like it
+> has an enchantment attached for blocking against the cursed chests and locks. I'll let you out
+> now. I think you should be able to craft it with a tweak to the Goo-Steel recipes. Include a filled
+> Black Soul Gem and channel your intent into the process. This one might also be handy in a
+> collar or bracelet form.
+
+"Bracelet" is deliberate: Nicole sees the cuffs as decorative rather than restraints.
+
+She removes the Warded belt (she keeps it; the plugs and piercing stay on the player and are removed
+through Unforgiving Devices afterwards, a deliberate complication), the Warded recipes unlock and the quest completes. A day
+later Nicole wears the full Warded set (belt, bra, collar and both cuffs) in place of her Goo-Steel
+belt, under her mage robes; the visible collar and cuffs hint at the set. Pickpocket protection
+covers every piece.
+
+**Warded recipes.** At a forge, gated by one unlock global:
+
+| Item | Ingredients |
+| --- | --- |
+| Warded Goo-Steel Chastity Belt | Steel Chastity Belt (Padded), Concentrated Black Goo, filled Black Soul Gem |
+| Warded Goo-Steel Chastity Bra | Steel Chastity Bra (Padded), Concentrated Black Goo, filled Black Soul Gem |
+| Warded Goo-Steel Chastity Collar | Steel Collar (Padded), Concentrated Black Goo, filled Black Soul Gem |
+| Warded Goo-Steel Cuffs (Arms) | Steel Cuffs (Padded) (Arms), Concentrated Black Goo, filled Black Soul Gem |
+| Warded Goo-Steel Cuffs (Legs) | Steel Cuffs (Padded) (Legs), Concentrated Black Goo, filled Black Soul Gem |
+
+The filled gem is `SoulGemBlackFilled` (`Skyrim.esm` `0002E504`). The Goo-Steel recipes are
+unchanged. The unlock global is `GooBelt_WardedRecipesUnlocked` (`000874`, default 0); the Goo Evolution
+quest sets it to 1 when it completes (`Complete`). The recipes are `000875`-`000879` (belt, bra, collar, arms, legs).
+
+**Implementation (0.3.63).** The quest is `GooBelt_GooEvolution` (`00087A`), not start-game-enabled,
+with `GooBelt_EvolutionQuestScript` and a player alias script (alias 1) so it sees game loads; alias 0
+is Nicole, the target of the "Talk to Nicole" objectives. There are no force-greet packages: the player
+starts both conversations from the quest objectives.
+
+- Stages: 10 fitting (hidden), 20 fitted (objective "Talk to Nicole"), 30 briefed (objective
+  "Explore until something interesting happens..."), 40 evolved (objective "Return to Nicole"),
+  50 analysed (objective 40 completes when Nicole casts the spell; objective 50 "Talk to Nicole"
+  asks for "What did you find?"), 100 complete. Exposure counts only at
+  stages 20 and 30.
+- The offer is a second INFO on the existing research topic, ordered first; "Okay" and "Maybe later"
+  are topics on the Goo Protection quest. The briefing, "Something weird happened..." and "What did
+  you find?" topics are on the Goo Evolution quest; the player picks each prompt (the objectives
+  point at Nicole).
+- Evolution mirrors UD's own evolution outcome (`UD_ModOutcome_Evolution`) for the belt only: the
+  evolving belt is unlocked through UD with the destroy and evolution flags, the script waits until
+  it is neither worn nor in the inventory (plus a settle delay, because DD can re-equip a device),
+  re-checks and retries the removal up to 3 times, then casts UD's EvolveExplosion
+  spell (`UD_ModEvolveHitEffect_SPELL`, `UnforgivingDevices.esp` `0150E9`) on the player and shows
+  "The Goo-Steel Chastity Belt has evolved into the Warded Goo-Steel Chastity Belt!". The player int
+  `UD_blockSlotUpdate` is set while the removal runs (as UD's "Unlock all" does) and cleared before
+  the Warded belt is locked on. The plugs and piercing are never touched. The evolving belt must be
+  verifiably gone before the Warded belt is locked and stage 40 is set; otherwise the attempt is traced,
+  the stage stays and the next hit retries. Lockout counting is skipped by a separate player form flag,
+  `GooBelt_SkipLockoutCount`, set to the Warded belt's inventory item just before the lock;
+  `GooBelt_EquipScript.LockDevice` consumes it only for that device and only when its rendered device
+  is not yet worn (it counts before equipping the rendered belt), so an evolution never starts a
+  lockout and a stray LockDevice cannot eat the flag.
+- Nicole casts the analysis spell herself (the speaker of the dialogue line), delivered directly to
+  the player (target-actor delivery, no projectile) with a copied vanilla hit visual.
+- The recipe-unlock notification waits for the Dialogue Menu to close, as a notification shown while
+  it is open is lost.
+- The evolving belt is `GooBelt_EvolvingBelt_Inventory`/`_Rendered` (`00087C`/`00087D`), sharing the
+  Goo-Steel belt's texture set and armature. `ObeysEvolutionLock` is set on it and on the Warded belt
+  rendered record only; `EvolutionQuest` on the evolving rendered record only.
+- The quest lock is the player int `GooBelt_EvolutionLocked` (set at the start of the fitting, cleared
+  when Nicole frees the player). Our own scripted removals set the player int
+  `GooBelt_RemovalAuthorized` around the unlock and clear it right after; it bypasses the quest lock
+  and the Warded seal, is used for removals only, and `LockDevice` never reads or clears it.
+  They call UD's `unlockRestrain(abForceDestroy, True, bEvolution = True)`, whose evolution flag
+  suppresses the evolving belt's own unlock modifiers.
+- The threshold override global is `GooBelt_EvolutionThresholdOverride` (`00087B`, default 0).
+- Nicole's set is chosen by `GooBelt_QuestController.EquipNicoleSet`, which swaps in the five Warded
+  pieces once `GooBelt_NicoleSetTime` (stored on Nicole, one game day after completion) has passed.
+
+### 5.1.1.1 Trapped in Wards quest
+
+Implemented (0.3.63). It applies to the player only, and only once Goo
+Evolution is complete, so Nicole is known to be reachable.
+
+- The player's first removal lockout starts the quest, with the objective "Talk to Nicole". The
+  start popup in 5.1.3 always shows when the quest starts, even if another lockout was already
+  running.
+- Until the player has talked to Nicole, the lockout does not count down: its rolled days are held
+  (and further rolls add to them), and every Warded piece stays sealed.
+- The player says "I, err... did something I shouldn't have...". Nicole replies: "The goo still
+  retains some level of awareness after evolving, it seems. It's likely it got agitated by the
+  devices it's meant to protect against and blocked the locks to protect you. I should be able to
+  have a guess about how long before it will relax." The held days start counting down from now.
+- That removes the option and unlocks "How long do you think until the goo relaxes?", shown only
+  while a lockout is active. She replies "Probably about..." and a popup shows "Less than a day"
+  under one day, "1 day" from 1.0 to 1.99 days, otherwise "N days" with N the whole days left (so 2.0 to 2.99 days is
+  "2 days"). The first time this is asked, the quest completes; the topic stays for later
+  lockouts.
+- Later lockouts count down from the start as in 5.1.3.
+
+Implementation (0.3.63): `GooBelt_TrappedInWards` (`000895`) has no script and is not
+start-game-enabled; `GooBelt_WardedMonitorScript` starts it (`ExtendLockout` -> `HoldLockout`) when
+Goo Evolution `IsCompleted()` and Trapped in Wards is at stage 0, and drives its stages and
+objectives. Held days live in the player's StorageUtil float `GooBelt_WardedLockHeldDays`;
+`GooBelt_WardedLockUntil` is untouched while held, `IsSealed` is true while held days are above 0, and
+`CheckExpiry` does nothing while held. The release function (`ReleaseHeldLockout`) sets
+`until = max(now, until) + held`, clears the held days, arms the expiry and moves to stage 20. The
+global `GooBelt_WardedLockUntilPlayer` (`000896`) mirrors the player's expiry so the how-long topic can
+test `GetGlobalValue(GameDaysPassed) < GooBelt_WardedLockUntilPlayer` (a Mutagen `ConditionGlobal`);
+the message itself reads the StorageUtil value. The how-long topic is gated on stage >= 20, so it also
+works after the quest completes (the first answer at stage 20 completes it).
+
+### 5.1.1.2 Warded cuffs
+
+Warded Goo-Steel Cuffs (Arms) and (Legs) complete the set visually. They use DD's padded cuff
+meshes (`cuffsPaddedArms_go.nif`, `cuffsPaddedLegs_go.nif`), procedural Warded textures, and the
+Soul Lock, and unlock with the other Warded recipes. They behave like the Warded collar: they grant
+the ward and are sealed by a lockout, but never start or extend one.
+
+The special belt (the Goo Evolution belt) and the Warded belt also put back plugs and piercings that
+are removed from under them by anything but a debug path; see 5.1.4.
 
 ### 5.1.2 Warding scope
 
@@ -941,6 +1115,8 @@ is locked on the player, a quest-flagged Devious Curses Warding Charm is placed 
 mod restores it so the ward is non-consuming. The charm is taken back when the last piece is gone.
 The actual scope is therefore whatever Devious Curses' activation check covers (chest traps).
 Without Devious Curses nothing happens. Players only; NPCs get no wards.
+
+The Warded belt and bra also put back a plug or piercing removed from under them (5.1.4).
 
 ### 5.1.3 Removal lockout
 
@@ -967,60 +1143,63 @@ Decisions (0.3.58):
   auto-unlock) are unavailable. The Soul Key cannot remove the piece either; UD's own maintenance
   path (`UD_blockSlotUpdate`) is still allowed.
 - Expiry does not authorize removal: the Soul Key is still needed afterwards. The player gets one
-  notification at expiry; there is no time display, because Nicole will tell the player in future.
+  notification at expiry; there is no time display, because Nicole tells the player in the Trapped
+  in Wards quest (5.1.1.1).
 - Works for any wearer, since the check is a timestamp. The Goo-Steel items are unaffected.
 
-### 5.2 Lesser Soul Key
+### 5.1.4 Covered devices are put back
 
-Nicole develops a key that can negotiate with the sentient belt: the **Soul Key (Lesser)**.
+Decision (0.3.67). The Warded belt, the Warded bra and the Goo Evolution belt (the "special belt",
+5.1.1) cover the devices they block: the belt covers anal and vaginal plugs and vaginal piercings,
+the bra covers nipple piercings. The plain Goo-Steel belt and bra are not covers for this rule.
 
-- The player brings Nicole a Black Soul Gem.
-- Nicole produces a Soul Key (Lesser).
-- The Lesser key removes the belt, but in return it locks on a random device that cannot be
-  removed until the belt is locked back on.
-- Nicole asks for more time to overcome the side effect and removes the collar.
-- The Lesser key is reusable.
+- If a covered plug or piercing is removed from the player by anything except a debug path (for
+  example the Devious Curses Magic Key, which destroys all restraints, Devious Curses' "Remove All
+  Restraints" or another mod's remove-all), the mod locks a fresh copy of the same inventory item
+  back on, one device at a time, and shows "The goo under your belt draws <device> back into place."
+  The covers are quest items, so they survive those removals themselves.
+- Exempt (nothing happens): Unforgiving Devices' debug "Unlock all" (`UD_blockSlotUpdate` set on the
+  player), the MCM's single-device debug unlock (read as the Journal Menu being open at removal
+  time; a heuristic), and our own scripted removals (`GooBelt_RemovalAuthorized`). Exemptions are
+  read when the removal happens. Players only, never Nicole.
+- powerofthree's Papyrus Extender is a soft dependency. The cover must briefly lose the blocked
+  keyword for UD to accept the lock (UD aborts a lock when the wearer already wears a device with
+  the same type keyword); the extender strips and restores it. Without the extender nothing is put
+  back (a single trace line). The keyword is restored whether or not the lock succeeds, and after a
+  game load.
+- The re-lock never starts, extends or changes the Warded removal lockout or the held lockout, never
+  changes the ward charm, and never counts toward Goo Evolution.
+- The copy is fresh: UD state on the device (inflation, modifiers and so on) starts again, and
+  Abadon modifiers may roll again. One attempt per removed device; a failed lock is not retried.
+- Each re-lock waits for Unforgiving Devices to finish removing the old device (its `UDEvent_DeviceUnlocked`
+  mod event, with a timeout) so the old device's late HUD icon hide does not overwrite the new device's icon.
 
-### 5.3 Nicole's self-experiment and the Greater Soul Key
+### 5.2 Soul Key
 
-- When the player returns to Nicole a few days later, she is naked except for a belt like the
-  player's and is trapped; she has used herself as a research subject.
-- She believes she has found a way, but it requires:
-  - a Dragon Soul;
-  - an empty Black Soul Gem;
-  - Concentrated Goo.
-- Nicole can craft the key for the player. The brief says "each will cost two of the item"; this
-  is ambiguous and must be confirmed before implementation (two of each ingredient, or two
-  Dragon Souls, etc.).
-- After Nicole crafts one greater key, **two in-game weeks** must pass before she can craft
-  another Greater Soul Key.
-- The Greater Soul Key is destroyed on use.
-- The Lesser Soul Key remains reusable.
+There is only one Soul Key: the reusable key Nicole sells (Phase 2). The former Lesser and Greater
+Soul Keys, and Nicole's self-experiment that led to the Greater key, are removed from the design
+(2026-11-07).
 
 ### 5.4 Phase 3 implementation questions
 
 These are open design questions, not settled requirements:
 
 - Resolved (0.3.57): chest and lock warding uses Devious Curses' charm check; see 5.1.2.
-- The evolution stress condition, including the magicka damage amount and how "different
-  environments" applies.
-- Whether the can-evolve belt is a new record or the Goo-Steel belt with a persisted flag.
-- What the soul gem mana step does, and what "testing against it" refers to.
-- Whether Nicole gives the collar or unlocks a recipe for it. Nicole unlocks the Warded bra recipe;
-  the player can still craft the Goo-Steel items with their existing recipes.
+- Resolved (2026-11-07), see 5.1.1 to 5.1.1.2: the threshold and counted schools; Nicole declines
+  to start while any restraint is worn; the Warded recipes; Nicole keeps her robes on; Trapped in
+  Wards holds the first lockout until the player talks to her; the cuffs act like the collar. The
+  soul gem step is the Warded recipes' filled Black Soul Gem, and Nicole hands over no collar. The
+  player can still craft the Goo-Steel items with their existing recipes.
 - Resolved (0.3.58): the lockout applies to the Warded items only, counts devices before the
   rendered device is equipped, and the Soul Key cannot bypass it; see 5.1.3. Counting
   (`GetWornDeviceFuzzyMatch`) is verified in game for three separate belt devices and a nipple
   piercing; only Plug (Pair) counting once is unverified (that test was skipped).
 - Whether the earlier idea that the Goo-Steel belt can be struggled out of, destroying it, still
-  applies, and when the Soul Key arc starts.
-- Whether the collar still has a role in the Soul Key arc; section 5.2 has Nicole removing it.
-- The exact Greater Key ingredient count and whether "two of the item" means two of each
-  ingredient.
-- How the random locked device from the Lesser Key is selected and how it is released when the
-  belt is re-locked.
+  applies.
+- Resolved (2026-11-07): the Lesser and Greater Soul Keys are removed, so their ingredient, random
+  device and collar questions no longer apply; see 5.2.
 - How Phase 3 evolution authorizes `unlockRestrain`; the Phase 1 gate blocks it unless an
-  evolution authorization path is added.
+  evolution authorization path is added. Nicole's removal of the Warded belt needs the same path.
 
 ## 6. Cross-Cutting Implementation Contract
 
@@ -1156,11 +1335,61 @@ Warded Goo-Steel set records (fixed; `000805`-`000808` are in the first table ab
 | `000869` | `GooBelt_WardedCollarTS` |
 | `00086A` | `GooBelt_WardedCollarAA` |
 | `00086B` | `GooBelt_WardedMonitor` |
+| `00086C` | Warded Goo-Steel Cuffs (Arms) inventory |
+| `00086D` | Warded Goo-Steel Cuffs (Arms) rendered |
+| `00086E` | Warded Goo-Steel Cuffs (Legs) inventory |
+| `00086F` | Warded Goo-Steel Cuffs (Legs) rendered |
+| `000870` | `GooBelt_WardedArmCuffsTS` |
+| `000871` | `GooBelt_WardedArmCuffsAA` |
+| `000872` | `GooBelt_WardedLegCuffsTS` |
+| `000873` | `GooBelt_WardedLegCuffsAA` |
+| `000874` | `GooBelt_WardedRecipesUnlocked` global |
+| `000875` | `GooBelt_Recipe_WardedBelt` |
+| `000876` | `GooBelt_Recipe_WardedBra` |
+| `000877` | `GooBelt_Recipe_WardedCollar` |
+| `000878` | `GooBelt_Recipe_WardedArmCuffs` |
+| `000879` | `GooBelt_Recipe_WardedLegCuffs` |
+| `00087A` | `GooBelt_GooEvolution` quest |
+| `00087B` | `GooBelt_EvolutionThresholdOverride` global |
+| `00087C` | `GooBelt_EvolvingBelt_Inventory` |
+| `00087D` | `GooBelt_EvolvingBelt_Rendered` |
+| `00087E` | `GooBelt_AnalysisEffect` (magic effect) |
+| `00087F` | `GooBelt_AnalysisSpell` |
+| `000880` | retired (was the briefing force-greet package) |
+| `000881` | retired (was the analysis force-greet package) |
+| `000882` | `GooBelt_EvolutionOfferInfo` (second INFO on the research topic) |
+| `000883` | `GooBelt_EvolutionOkayTopic` |
+| `000884` | `GooBelt_EvolutionOkayRestrainedInfo` |
+| `000885` | `GooBelt_EvolutionOkayStartInfo` |
+| `000886` | `GooBelt_EvolutionMaybeLaterTopic` |
+| `000887` | `GooBelt_EvolutionMaybeLaterInfo` |
+| `000888` | `GooBelt_NicoleOtherIdeasTopic` |
+| `000889` | `GooBelt_NicoleOtherIdeasInfo` |
+| `00088A` | `GooBelt_NicoleOtherIdeasBranch` |
+| `00088B` | `GooBelt_EvolutionBriefingTopic` |
+| `00088C` | `GooBelt_EvolutionBriefingInfo` |
+| `00088D` | `GooBelt_EvolutionBriefingBranch` |
+| `00088E` | `GooBelt_EvolutionWeirdTopic` ("Something weird happened...") |
+| `00088F` | `GooBelt_EvolutionWeirdInfo` |
+| `000890` | `GooBelt_EvolutionWeirdBranch` |
+| `000891` | `GooBelt_EvolutionResultTopic` ("What did you find?") |
+| `000892` | `GooBelt_EvolutionResultInfo` |
+| `000893` | `GooBelt_EvolutionResultBranch` |
+| `000894` | `GooBelt_GooEvolutionView` |
+| `000895` | `GooBelt_TrappedInWards` quest |
+| `000896` | `GooBelt_WardedLockUntilPlayer` global (float) |
+| `000897` | `GooBelt_TrappedReleaseTopic` ("I, err... did something I shouldn't have...") |
+| `000898` | `GooBelt_TrappedReleaseInfo` |
+| `000899` | `GooBelt_TrappedReleaseBranch` |
+| `00089A` | `GooBelt_TrappedHowLongTopic` ("How long do you think until the goo relaxes?") |
+| `00089B` | `GooBelt_TrappedHowLongInfo` |
+| `00089C` | `GooBelt_TrappedHowLongBranch` |
+| `00089D` | `GooBelt_TrappedInWardsView` |
 
 Placed references `00082E`–`000833` are manual-source owned but keep their existing FormIDs for
 save stability. Code-owned FormIDs stay below `0001000`;
 new records created in Creation Kit use `>= 0001000`. Phase 2 records run from `00080E` through
-`00086B` as listed in §4.12 and above. Do not reuse or renumber existing records. New records should use
+`000879` as listed in §4.12 and above; Goo Evolution continues to `000894` and Trapped in Wards to `00089D`. Do not reuse or renumber existing records. New records should use
 stable EditorIDs and the `GooBelt_` prefix where possible.
 
 ## 8. Verification Policy

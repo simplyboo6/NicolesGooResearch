@@ -60,8 +60,31 @@ EndFunction
 ; still needed afterwards.
 Bool Property ObeysWardedLockout = False Auto
 
+; Set only on the evolving belt and the Warded belt. While the Goo Evolution quest runs the
+; wearer's "GooBelt_EvolutionLocked" flag seals them exactly like a Warded lockout.
+Bool Property ObeysEvolutionLock = False Auto
+
+; Set only on the evolving belt's rendered record. The quest totals the magic damage UD reports.
+GooBelt_EvolutionQuestScript Property EvolutionQuest Auto
+
+; Our own scripted removals (Goo Evolution) set this player flag around the unlock and clear it
+; afterwards; it bypasses both seals.
+String Property RemovalAuthorizedKey = "GooBelt_RemovalAuthorized" AutoReadOnly
+
 Bool Function IsLockoutSealed()
-    return ObeysWardedLockout && GooBelt_WardedMonitorScript.IsSealed(GetWearer())
+    Actor loc_wearer = GetWearer()
+    if ObeysWardedLockout && GooBelt_WardedMonitorScript.IsSealed(loc_wearer)
+        return True
+    endif
+    return ObeysEvolutionLock && GooBelt_EvolutionQuestScript.IsLocked(loc_wearer)
+EndFunction
+
+Function onSpellHitPost(Form source, Float afDamage = -1.0)
+    parent.onSpellHitPost(source, afDamage)
+    ; UD only reports hostile Destruction spells and enchantments with afDamage > 0.
+    if EvolutionQuest && !IsUnlocked && afDamage > 0.0 && GetWearer() == Game.GetPlayer()
+        EvolutionQuest.AddExposure(afDamage)
+    endif
 EndFunction
 
 Function SealMenu()
@@ -95,8 +118,12 @@ Int Function LockMinigameAllowed(Float afAccesibility)
 EndFunction
 
 Function unlockRestrain(bool abForceDestroy = false, bool abWaitForRemove = True, Bool bEvolution = False)
-    Bool loc_authorized = _removalAuthorized
     Actor loc_wearer = GetWearer()
+    Bool loc_scripted = _removalAuthorized
+    if loc_wearer && StorageUtil.GetIntValue(loc_wearer, RemovalAuthorizedKey, 0) == 1
+        loc_scripted = True
+    endif
+    Bool loc_authorized = loc_scripted
     Int loc_keyCount = 0
     if zad_deviceKey && loc_wearer
         loc_keyCount = loc_wearer.GetItemCount(zad_deviceKey)
@@ -115,12 +142,11 @@ Function unlockRestrain(bool abForceDestroy = false, bool abWaitForRemove = True
         return
     endif
 
-    ; Refuse even with a Soul Key while sealed. UD's own maintenance (UD_blockSlotUpdate) and a
-    ; future evolution path (_removalAuthorized) stay allowed.
-    if ObeysWardedLockout && !_removalAuthorized && loc_wearer \
-        && GooBelt_WardedMonitorScript.IsSealed(loc_wearer) \
+    ; Refuse even with a Soul Key while sealed (Warded lockout or the Goo Evolution quest lock).
+    ; UD's own maintenance (UD_blockSlotUpdate) and our scripted removals stay allowed.
+    if !loc_scripted && loc_wearer && IsLockoutSealed() \
         && StorageUtil.GetIntValue(loc_wearer, "UD_blockSlotUpdate") != 1
-        Debug.Trace("GooBelt: refused unlockRestrain while the Warded lockout is active")
+        Debug.Trace("GooBelt: refused unlockRestrain while a lockout or the Goo Evolution quest lock is active")
         return
     endif
 

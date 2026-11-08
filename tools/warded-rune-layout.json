@@ -51,6 +51,40 @@
         [[30, 890], [1145, 890]]
       ],
       "rings": []
+    },
+    {
+      "name": "armcuffs",
+      "output": "armcuffs_ward",
+      "mesh": "cuffsPaddedArms_go.nif",
+      "keyholes": [],
+      "runs": [
+        { "text": "DENIED", "start": [1313, 880], "step": [110, 0], "height": 76, "up": [0, -1] },
+        { "text": "DENIED DENIED", "start": [1039, 992], "step": [-80, 0], "height": 74, "up": [0, 1] }
+      ],
+      "rails": [
+        [[1194, 800], [1982, 800]],
+        [[1194, 888], [1982, 888]],
+        [[28, 984], [1089, 984]],
+        [[28, 1073], [1089, 1073]]
+      ],
+      "rings": []
+    },
+    {
+      "name": "legcuffs",
+      "output": "legcuffs_ward",
+      "mesh": "cuffsPaddedLegs_go.nif",
+      "keyholes": [],
+      "runs": [
+        { "text": "LOCKED LOCKED LOCKED", "start": [1780, 621], "step": [-88, 0], "height": 76, "up": [0, 1] },
+        { "text": "LOCKED LOCKED", "start": [97, 504], "step": [78, 0], "height": 74, "up": [0, -1] }
+      ],
+      "rails": [
+        [[36, 613], [1851, 613]],
+        [[36, 702], [1851, 702]],
+        [[43, 423], [1087, 423]],
+        [[43, 512], [1087, 512]]
+      ],
+      "rings": []
     }
   ]
 }

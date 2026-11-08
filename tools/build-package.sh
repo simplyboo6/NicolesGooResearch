@@ -1,12 +1,12 @@
 #!/bin/bash
-# Build a complete MO2-ready GooBelt archive from the generated ESP, compiled PEX,
+# Build a complete MO2-ready Nicole's Goo Research archive from the generated ESP, compiled PEX,
 # packaging templates and loose textures.
 #
 # Usage: tools/build-package.sh <version>
 #   e.g. tools/build-package.sh 0.1.17
 #
 # Optional environment:
-#   OUTPUT=...          Output zip path (default: build/GooBelt-Phase2-Test-<version>.zip)
+#   OUTPUT=...          Output zip path (default: build/NicolesGooResearch-<version>.zip)
 #   SKIP_COMPILE=1      Reuse existing Scripts/*.pex instead of running the compiler
 #   NO_PACKAGE=1        Generate + compile + verify only; skip staging and the ZIP
 #   TEXTURE_SOURCE=...  Texture root (default: assets/textures)
@@ -27,7 +27,7 @@ if [[ ! "$VERSION" =~ ^[0-9A-Za-z._-]+$ ]]; then
     exit 2
 fi
 
-OUTPUT=$(realpath -m -- "${OUTPUT:-"$ROOT/build/GooBelt-Phase2-Test-$VERSION.zip"}")
+OUTPUT=$(realpath -m -- "${OUTPUT:-"$ROOT/build/NicolesGooResearch-$VERSION.zip"}")
 TEXTURE_SOURCE=${TEXTURE_SOURCE:-"$ROOT/assets/textures"}
 MESH_SOURCE=${MESH_SOURCE:-"$ROOT/assets/meshes"}
 FACE_GEOM="meshes/actors/character/facegendata/facegeom/GooBelt.esp/00000811.nif"
@@ -90,7 +90,9 @@ if [[ "${NO_PACKAGE:-0}" != "1" ]]; then
     for file in \
         belt_wards_d.dds belt_wards_n.dds belt_wards_em.dds \
         bra_wards_d.dds bra_wards_n.dds bra_wards_em.dds \
-        collar_ward_d.dds collar_ward_n.dds collar_ward_em.dds; do
+        collar_ward_d.dds collar_ward_n.dds collar_ward_em.dds \
+        armcuffs_ward_d.dds armcuffs_ward_n.dds armcuffs_ward_em.dds \
+        legcuffs_ward_d.dds legcuffs_ward_n.dds legcuffs_ward_em.dds; do
         [[ -f "$TEXTURE_SOURCE/goobelt/warded1/$file" ]] || fail "missing texture: $TEXTURE_SOURCE/goobelt/warded1/$file"
     done
     # Nicole has no template, so the game needs her CK-exported face files; without them she
@@ -181,6 +183,12 @@ EXPECTED_ENTRIES=(
     "textures/goobelt/warded1/collar_ward_d.dds"
     "textures/goobelt/warded1/collar_ward_n.dds"
     "textures/goobelt/warded1/collar_ward_em.dds"
+    "textures/goobelt/warded1/armcuffs_ward_d.dds"
+    "textures/goobelt/warded1/armcuffs_ward_n.dds"
+    "textures/goobelt/warded1/armcuffs_ward_em.dds"
+    "textures/goobelt/warded1/legcuffs_ward_d.dds"
+    "textures/goobelt/warded1/legcuffs_ward_n.dds"
+    "textures/goobelt/warded1/legcuffs_ward_em.dds"
     "$FACE_GEOM"
     "$FACE_TINT"
     "seq/GooBelt.seq"

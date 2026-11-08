@@ -5,6 +5,19 @@ ReferenceAlias Property WardCharmAlias Auto
 Armor Property WardedBeltRendered Auto
 Armor Property WardedBraRendered Auto
 Armor Property WardedCollarRendered Auto
+Armor Property WardedArmCuffsRendered Auto
+Armor Property WardedLegCuffsRendered Auto
+; Covered devices are put back (docs/SPEC.md 5.1.2): the Goo Evolution belt is the third cover.
+zadLibs Property libs Auto
+Armor Property EvolvingBeltRendered Auto
+; On every rendered and inventory record of ours, so our own devices are never treated as removed plugs.
+Keyword Property GooBeltDeviceKeyword Auto
+; Trapped in Wards (docs/SPEC.md 5.1.1.1): once Goo Evolution is complete, the player's first lockout is
+; held until Nicole is asked about it.
+Quest Property GooEvolution Auto
+Quest Property TrappedInWards Auto
+; Mirrors the player's LockUntilKey for dialogue conditions, which cannot read StorageUtil.
+GlobalVariable Property LockUntilPlayer Auto
 
 ; Devious Curses' native activation check looks for exactly this form, so a real charm has to be
 ; in the player's inventory. We resolve it at runtime so the plugin never depends on Devious Curses.
@@ -13,13 +26,50 @@ Int Property DcCharmFormId = 0x845 AutoReadOnly
 
 ; Game days, per wearer, after which the Warded pieces stop refusing removal minigames.
 String Property LockUntilKey = "GooBelt_WardedLockUntil" AutoReadOnly
+; Game days of lockout rolled but not yet counting down, per wearer (the player only). The literal must
+; match IsSealed, which is global.
+String Property HeldDaysKey = "GooBelt_WardedLockHeldDays" AutoReadOnly
 ; Per-device lockout roll, in game days. Only four devices can ever count (belt: anal plug, vaginal
 ; plug, vaginal piercing; bra: nipple piercing), so the longest possible lockout is 4 x 3.5 = 14
 ; days without needing a hard limit.
+String Property LockoutStartMessage = "The goo fiercely reacts to the devices it's meant to protect you from and has blocked the locks to protect you." AutoReadOnly
 Float Property LockoutMinDaysPerDevice = 1.0 AutoReadOnly
 Float Property LockoutMaxDaysPerDevice = 3.5 AutoReadOnly
 ; Shortest re-arm, so an update that fires a hair early does not spin.
 Float Property MinRearmHours = 0.02 AutoReadOnly
+
+; Real seconds. The settle lets UD finish destroying or moving the removed device; the timeout bounds the
+; wait for the re-lock to report the rendered device equipped.
+Float Property RelockSettleSeconds = 0.5 AutoReadOnly
+; Longest wait for UD to report that it finished removing the old device (UDEvent_DeviceUnlocked). Plain DD
+; devices that UD does not manage never send it, so this bounds the wait.
+Float Property RelockUnlockedTimeoutSeconds = 10.0 AutoReadOnly
+Float Property RelockTimeoutSeconds = 15.0 AutoReadOnly
+Float Property RelockPollSeconds = 0.5 AutoReadOnly
+; The most that can be covered at once: belt (2 plugs, 1 piercing) or bra (1 piercing), with headroom.
+Int Property MaxQueued = 8 AutoReadOnly
+String Property QueuedRenderedKey = "GooBelt_RelockRendered" AutoReadOnly
+String Property QueuedInventoryKey = "GooBelt_RelockInventory" AutoReadOnly
+; Rendered devices UD has finished unlocking on the player. A StorageUtil list rather than an array member,
+; for the same old-save reason as the queue.
+String Property UnlockedRenderedKey = "GooBelt_RelockUnlocked" AutoReadOnly
+; Oldest entries are dropped past this, since unlocks of devices we never re-lock also arrive.
+Int Property MaxUnlockedTracked = 16 AutoReadOnly
+String Property UnlockedEventName = "UDEvent_DeviceUnlocked" AutoReadOnly
+String Property Po3Plugin = "po3_PapyrusExtender.dll" AutoReadOnly
+; Properties added after a save was made are not filled on that save's existing script instance, so the
+; covered-device code resolves them itself (EnsureCoverForms). Must match tools/GooBelt.Records/Data/FormIds.cs.
+String Property GooBeltPlugin = "GooBelt.esp" AutoReadOnly
+Int Property WardedBeltRenderedFormId = 0x806 AutoReadOnly
+Int Property WardedBraRenderedFormId = 0x808 AutoReadOnly
+Int Property EvolvingBeltRenderedFormId = 0x87D AutoReadOnly
+Int Property DeviceKeywordFormId = 0x801 AutoReadOnly
+String Property DdPlugin = "Devious Devices - Integration.esm" AutoReadOnly
+Int Property DdLibsFormId = 0xF624 AutoReadOnly
+; UD sets this around its own debug "Unlock all"; read at removal time, not at re-lock time.
+String Property BlockSlotUpdateKey = "UD_blockSlotUpdate" AutoReadOnly
+; Set by Goo Evolution around its own scripted removals.
+String Property RemovalAuthorizedKey = "GooBelt_RemovalAuthorized" AutoReadOnly
 
 ; Persisted with the save: the player's expiry notification has not been shown yet.
 Bool _expiryPending = False
@@ -33,6 +83,16 @@ Bool _charmGranted = False
 ; so a counter is needed rather than a flag.
 Int _ignoreRemovals = 0
 Bool _loggedNoDc = False
+Bool _loggedNoPo3 = False
+
+; Re-lock queue: two StorageUtil form lists on this quest, kept at the same index. They are not script-level arrays
+; because an array member added after a save was made cannot be created on that save's existing instance
+; ("Cannot create an array into a non-array variable", seen in game on 0.3.69). _generation changes on every load,
+; so a thread that was in flight when the save was made can tell it is stale and stops.
+Bool _relocking = False
+Int _generation = 0
+; The rendered device being re-locked now, so a removal event it causes is not queued again.
+Armor _activeRendered = None
 
 MiscObject Function GetCharm()
     if Game.GetModByName(DcPlugin) == 255
@@ -52,7 +112,8 @@ MiscObject Function GetCharm()
 EndFunction
 
 Bool Function IsWardedRendered(Form akItem)
-    return akItem && (akItem == WardedBeltRendered || akItem == WardedBraRendered || akItem == WardedCollarRendered)
+    return akItem && (akItem == WardedBeltRendered || akItem == WardedBraRendered || akItem == WardedCollarRendered \
+        || akItem == WardedArmCuffsRendered || akItem == WardedLegCuffsRendered)
 EndFunction
 
 ; Rendered devices are in the inventory exactly while they are locked. The inventory item can
@@ -61,7 +122,9 @@ Bool Function IsWarded()
     Actor loc_player = Game.GetPlayer()
     return loc_player.GetItemCount(WardedBeltRendered) > 0 \
         || loc_player.GetItemCount(WardedBraRendered) > 0 \
-        || loc_player.GetItemCount(WardedCollarRendered) > 0
+        || loc_player.GetItemCount(WardedCollarRendered) > 0 \
+        || loc_player.GetItemCount(WardedArmCuffsRendered) > 0 \
+        || loc_player.GetItemCount(WardedLegCuffsRendered) > 0
 EndFunction
 
 ; Idempotent. Papyrus lets other threads run during latent calls, so a call that arrives while
@@ -180,32 +243,130 @@ EndFunction
 ; Global so the render scripts can call it without a quest reference. The literal must match
 ; LockUntilKey, which a global cannot read.
 Bool Function IsSealed(Actor akActor) Global
-    return akActor && StorageUtil.GetFloatValue(akActor, "GooBelt_WardedLockUntil", 0.0) > Utility.GetCurrentGameTime()
+    ; Held days keep everything sealed until the player has talked to Nicole.
+    return akActor && (StorageUtil.GetFloatValue(akActor, "GooBelt_WardedLockUntil", 0.0) > Utility.GetCurrentGameTime() \
+        || StorageUtil.GetFloatValue(akActor, "GooBelt_WardedLockHeldDays", 0.0) > 0.0)
+EndFunction
+
+; Stores the lockout expiry, and mirrors it for the player so dialogue conditions can read it.
+Function SetLockUntil(Actor akActor, Float afUntil)
+    StorageUtil.SetFloatValue(akActor, LockUntilKey, afUntil)
+    if akActor == Game.GetPlayer() && LockUntilPlayer
+        LockUntilPlayer.SetValue(afUntil)
+    endif
 EndFunction
 
 ; Called once per Warded equip with the number of blocked devices beneath it. The duration is
 ; rolled once for the equip and scaled by that count, and added after any lockout already running.
+; For the player, once Goo Evolution is complete, the days are held instead (see HoldLockout).
 Function ExtendLockout(Actor akActor, Int aiCount)
     Float loc_now = Utility.GetCurrentGameTime()
     Float loc_until = StorageUtil.GetFloatValue(akActor, LockUntilKey, 0.0)
+    Float loc_roll = Utility.RandomFloat(LockoutMinDaysPerDevice, LockoutMaxDaysPerDevice)
+    Bool loc_player = akActor == Game.GetPlayer()
+
+    if loc_player && ShouldHold()
+        HoldLockout(akActor, loc_roll, aiCount)
+        return
+    endif
+
     ; Read before updating: a lockout only begins when none was active.
     Bool loc_began = loc_until <= loc_now
     if loc_until < loc_now
         loc_until = loc_now
     endif
 
-    Float loc_roll = Utility.RandomFloat(LockoutMinDaysPerDevice, LockoutMaxDaysPerDevice)
     loc_until += loc_roll * aiCount
-    StorageUtil.SetFloatValue(akActor, LockUntilKey, loc_until)
+    SetLockUntil(akActor, loc_until)
     Debug.Trace("GooBelt: lockout on " + akActor + " extended by " + (loc_roll * aiCount) + " day(s) (roll " + loc_roll + " x " + aiCount + "), until " + loc_until)
 
-    if akActor == Game.GetPlayer()
+    if loc_player
         _expiryPending = True
         ArmExpiry(loc_until)
         if loc_began
             ; After the state is saved and the timer armed, so the popup cannot delay or lose them.
-            Debug.MessageBox("The goo fiercely reacts to the devices it's meant to protect you from and has blocked the locks to protect you.")
+            Debug.MessageBox(LockoutStartMessage)
         endif
+    endif
+EndFunction
+
+; True while the player's rolls are held: Trapped in Wards is waiting for Nicole (held days already
+; stored), or Goo Evolution is complete and Trapped in Wards has never started.
+Bool Function ShouldHold()
+    if StorageUtil.GetFloatValue(Game.GetPlayer(), HeldDaysKey, 0.0) > 0.0
+        return True
+    endif
+    return GooEvolution && TrappedInWards && GooEvolution.IsCompleted() && TrappedInWards.GetStage() == 0
+EndFunction
+
+; Adds the rolled days to the held total without touching the expiry or arming the timer, and starts
+; Trapped in Wards on the first one.
+Function HoldLockout(Actor akActor, Float afRoll, Int aiCount)
+    Float loc_held = StorageUtil.GetFloatValue(akActor, HeldDaysKey, 0.0)
+    ; A lockout only begins when nothing was sealing the player, running or held. Starting Trapped in
+    ; Wards always shows the popup too, even when another lockout was already running.
+    Bool loc_began = !IsSealed(akActor)
+    loc_held += afRoll * aiCount
+    StorageUtil.SetFloatValue(akActor, HeldDaysKey, loc_held)
+    Debug.Trace("GooBelt: lockout on " + akActor + " held " + (afRoll * aiCount) + " day(s) (roll " + afRoll + " x " + aiCount + "), held total " + loc_held)
+
+    if TrappedInWards.GetStage() == 0
+        TrappedInWards.Start()
+        TrappedInWards.SetStage(10)
+        TrappedInWards.SetObjectiveDisplayed(10, True)
+        loc_began = True
+    endif
+    if loc_began
+        Debug.MessageBox(LockoutStartMessage)
+    endif
+EndFunction
+
+; Nicole's reply to "I, err... did something I shouldn't have...": the held days start counting down now.
+Function ReleaseHeldLockout()
+    Actor loc_player = Game.GetPlayer()
+    Float loc_held = StorageUtil.GetFloatValue(loc_player, HeldDaysKey, 0.0)
+    if loc_held <= 0.0
+        return
+    endif
+
+    Float loc_now = Utility.GetCurrentGameTime()
+    Float loc_until = StorageUtil.GetFloatValue(loc_player, LockUntilKey, 0.0)
+    if loc_until < loc_now
+        loc_until = loc_now
+    endif
+
+    loc_until += loc_held
+    SetLockUntil(loc_player, loc_until)
+    StorageUtil.UnsetFloatValue(loc_player, HeldDaysKey)
+    Debug.Trace("GooBelt: lockout on " + loc_player + " extended by " + loc_held + " day(s) (released from hold), until " + loc_until)
+    _expiryPending = True
+    ArmExpiry(loc_until)
+
+    if TrappedInWards.GetStage() == 10
+        TrappedInWards.SetObjectiveCompleted(10, True)
+        TrappedInWards.SetStage(20)
+        TrappedInWards.SetObjectiveDisplayed(20, True)
+    endif
+EndFunction
+
+; Nicole's answer to "How long do you think until the goo relaxes?". Read from the stored expiry, which
+; is authoritative; the dialogue condition only uses its mirror.
+Function ShowRemainingTime()
+    Float loc_remaining = StorageUtil.GetFloatValue(Game.GetPlayer(), LockUntilKey, 0.0) - Utility.GetCurrentGameTime()
+    if loc_remaining < 1.0
+        Debug.MessageBox("Less than a day")
+    else
+        Int loc_days = Math.Floor(loc_remaining)
+        if loc_days == 1
+            Debug.MessageBox("1 day")
+        else
+            Debug.MessageBox(loc_days + " days")
+        endif
+    endif
+
+    if TrappedInWards.GetStage() == 20
+        TrappedInWards.SetObjectiveCompleted(20, True)
+        TrappedInWards.SetStage(100)
     endif
 EndFunction
 
@@ -231,6 +392,11 @@ Event OnUpdateGameTime()
 EndEvent
 
 Function CheckExpiry()
+    ; Held days are not counting down; ReleaseHeldLockout re-arms this.
+    if StorageUtil.GetFloatValue(Game.GetPlayer(), HeldDaysKey, 0.0) > 0.0
+        return
+    endif
+
     Float loc_until = StorageUtil.GetFloatValue(Game.GetPlayer(), LockUntilKey, 0.0)
     if loc_until > Utility.GetCurrentGameTime()
         ArmExpiry(loc_until)
@@ -244,4 +410,307 @@ Function CheckExpiry()
         ; Nothing is worn any more (e.g. UD maintenance removed it), so there is nothing to announce.
         Debug.Trace("GooBelt: lockout expired with no Warded piece worn; no notification")
     endif
+EndFunction
+
+; ---- Covered devices are put back (docs/SPEC.md 5.1.2) ----
+; A plug or piercing under a Warded belt/bra or the Goo Evolution belt that anything but a debug path removes
+; (e.g. the Devious Curses Magic Key) is locked back on as a fresh copy of the same inventory item. UD aborts a
+; lock when the wearer already wears a device with the new device's keyword (UD_CustomDevice_EquipScript
+; LockDevice, CheckConflict), and our covers carry those keywords, so the conflicting keyword is stripped from the
+; cover for the duration of the lock and always restored. This never touches the Warded lockout or the charm.
+
+; Fills any cover property that is None (a save from before 0.3.67 keeps the old property set). Idempotent and
+; cheap, so it is called from the load path and before every cover lookup.
+Function EnsureCoverForms()
+    if !WardedBeltRendered
+        WardedBeltRendered = Game.GetFormFromFile(WardedBeltRenderedFormId, GooBeltPlugin) as Armor
+        Debug.Trace("GooBelt: healed WardedBeltRendered=" + WardedBeltRendered)
+    endif
+    if !WardedBraRendered
+        WardedBraRendered = Game.GetFormFromFile(WardedBraRenderedFormId, GooBeltPlugin) as Armor
+        Debug.Trace("GooBelt: healed WardedBraRendered=" + WardedBraRendered)
+    endif
+    if !EvolvingBeltRendered
+        EvolvingBeltRendered = Game.GetFormFromFile(EvolvingBeltRenderedFormId, GooBeltPlugin) as Armor
+        Debug.Trace("GooBelt: healed EvolvingBeltRendered=" + EvolvingBeltRendered)
+    endif
+    if !GooBeltDeviceKeyword
+        GooBeltDeviceKeyword = Game.GetFormFromFile(DeviceKeywordFormId, GooBeltPlugin) as Keyword
+        Debug.Trace("GooBelt: healed GooBeltDeviceKeyword=" + GooBeltDeviceKeyword)
+    endif
+    if !libs
+        libs = Game.GetFormFromFile(DdLibsFormId, DdPlugin) as zadLibs
+        Debug.Trace("GooBelt: healed libs=" + libs)
+    endif
+EndFunction
+
+Keyword[] Function GetBlockableKeywords()
+    Keyword[] loc_keywords = new Keyword[4]
+    loc_keywords[0] = libs.zad_DeviousPlugAnal
+    loc_keywords[1] = libs.zad_DeviousPlugVaginal
+    loc_keywords[2] = libs.zad_DeviousPiercingsVaginal
+    loc_keywords[3] = libs.zad_DeviousPiercingsNipple
+    return loc_keywords
+EndFunction
+
+; The worn cover that blocks the keyword, or None. Rendered devices are in the inventory exactly while locked.
+Armor Function FindCover(Keyword akKeyword)
+    Actor loc_player = Game.GetPlayer()
+    if WardedBeltRendered && WardedBeltRendered.HasKeyword(akKeyword) && loc_player.GetItemCount(WardedBeltRendered) > 0
+        return WardedBeltRendered
+    elseif EvolvingBeltRendered && EvolvingBeltRendered.HasKeyword(akKeyword) && loc_player.GetItemCount(EvolvingBeltRendered) > 0
+        return EvolvingBeltRendered
+    elseif WardedBraRendered && WardedBraRendered.HasKeyword(akKeyword) && loc_player.GetItemCount(WardedBraRendered) > 0
+        return WardedBraRendered
+    endif
+    return None
+EndFunction
+
+; True when the removed rendered device carries a keyword that a worn cover blocks.
+Bool Function IsCovered(Armor akRendered)
+    Keyword[] loc_keywords = GetBlockableKeywords()
+    Int loc_index = 0
+    while loc_index < loc_keywords.Length
+        if akRendered.HasKeyword(loc_keywords[loc_index]) && FindCover(loc_keywords[loc_index])
+            return True
+        endif
+        loc_index += 1
+    endwhile
+    return False
+EndFunction
+
+Bool Function HasPo3()
+    if zadNativeFunctions.PluginInstalled(Po3Plugin)
+        return True
+    endif
+    if !_loggedNoPo3
+        _loggedNoPo3 = True
+        Debug.Trace("GooBelt: powerofthree's Papyrus Extender not loaded; covered devices are not put back")
+    endif
+    return False
+EndFunction
+
+; Mod event registrations are not saved, so this runs at startup and on every game load (from the alias Setup).
+Function RegisterUnlockEvent()
+    RegisterForModEvent(UnlockedEventName, "OnUDDeviceUnlocked")
+EndFunction
+
+; UD sends this at the very end of removing a device, after its onRemoveDevicePost has hidden the per-type HUD icon.
+; Re-locking before then lets that late hide overwrite the new device's icon.
+Event OnUDDeviceUnlocked(String asSource, Form akWearer, Form akInventory, Form akRendered)
+    if akWearer != Game.GetPlayer() || !akRendered
+        return
+    endif
+    if StorageUtil.FormListCount(self, UnlockedRenderedKey) >= MaxUnlockedTracked
+        StorageUtil.FormListShift(self, UnlockedRenderedKey)
+    endif
+    StorageUtil.FormListAdd(self, UnlockedRenderedKey, akRendered, False)
+EndEvent
+
+; Called by GooBelt_WardedPlayerAlias for every other item removed from the player. The exemptions are read here,
+; at removal time, because the debug paths clear their state once they finish.
+Function OnRestraintRemoved(Form akBaseItem)
+    Armor loc_rendered = akBaseItem as Armor
+    if !loc_rendered || loc_rendered == _activeRendered
+        return
+    endif
+    EnsureCoverForms()
+    if !libs
+        Debug.Trace("GooBelt: zadLibs unavailable; covered devices are not put back")
+        return
+    endif
+    if loc_rendered.HasKeyword(GooBeltDeviceKeyword) || loc_rendered.HasKeyword(libs.zad_InventoryDevice)
+        return
+    endif
+    ; Only devious device renders that a cover can block are traced from here on; everything else stays silent.
+    Bool loc_blockable = False
+    Keyword[] loc_keywords = GetBlockableKeywords()
+    Int loc_index = 0
+    while loc_index < loc_keywords.Length
+        if loc_rendered.HasKeyword(loc_keywords[loc_index])
+            loc_blockable = True
+        endif
+        loc_index += 1
+    endwhile
+    if !loc_blockable
+        return
+    endif
+    if !IsCovered(loc_rendered)
+        Debug.Trace("GooBelt: removed " + loc_rendered + " is not under a worn cover; not put back")
+        return
+    endif
+    if !HasPo3()
+        Debug.Trace("GooBelt: removed covered " + loc_rendered + " not put back: Papyrus Extender missing")
+        return
+    endif
+
+    Actor loc_player = Game.GetPlayer()
+    if StorageUtil.GetIntValue(loc_player, BlockSlotUpdateKey, 0) == 1
+        Debug.Trace("GooBelt: covered device " + loc_rendered + " removed by UD Unlock all; not put back")
+        return
+    endif
+    if StorageUtil.GetIntValue(loc_player, RemovalAuthorizedKey, 0) == 1
+        Debug.Trace("GooBelt: covered device " + loc_rendered + " removed by our own script; not put back")
+        return
+    endif
+    ; Heuristic: the MCM's single-device debug unlock runs with the Journal Menu open, and no event tells
+    ; us it was a debug removal. A Magic Key or remove-all cast from the Journal Menu would be missed.
+    if UI.IsMenuOpen("Journal Menu")
+        Debug.Trace("GooBelt: covered device " + loc_rendered + " removed with the Journal Menu open; treated as debug, not put back")
+        return
+    endif
+
+    Armor loc_inventory = StorageUtil.GetFormValue(loc_rendered, "UD_InventoryDevice") as Armor
+    if !loc_inventory
+        loc_inventory = zadNativeFunctions.GetInventoryDevice(loc_rendered)
+    endif
+    if !loc_inventory
+        Debug.Trace("GooBelt: no inventory item found for removed covered device " + loc_rendered)
+        return
+    endif
+
+    if StorageUtil.FormListFind(self, QueuedRenderedKey, loc_rendered) >= 0
+        Debug.Trace("GooBelt: covered device " + loc_rendered + " is already queued")
+        return
+    endif
+    if StorageUtil.FormListCount(self, QueuedRenderedKey) >= MaxQueued
+        Debug.Trace("GooBelt: re-lock queue full; covered device " + loc_rendered + " not put back")
+        return
+    endif
+    StorageUtil.FormListAdd(self, QueuedRenderedKey, loc_rendered, True)
+    StorageUtil.FormListAdd(self, QueuedInventoryKey, loc_inventory, True)
+    Debug.Trace("GooBelt: queued covered device " + loc_inventory + " to be put back")
+    ProcessRelocks()
+EndFunction
+
+; Serial: the Magic Key removes several devices at once, and each re-lock strips and restores cover keywords.
+Function ProcessRelocks()
+    if _relocking
+        return
+    endif
+
+    _relocking = True
+    Int loc_generation = _generation
+    while StorageUtil.FormListCount(self, QueuedRenderedKey) > 0 && loc_generation == _generation
+        ; Shift removes and returns the first entry; both lists move together.
+        Armor loc_rendered = StorageUtil.FormListShift(self, QueuedRenderedKey) as Armor
+        Armor loc_inventory = StorageUtil.FormListShift(self, QueuedInventoryKey) as Armor
+
+        _activeRendered = loc_rendered
+        RelockOne(loc_rendered, loc_inventory, loc_generation)
+        if loc_generation == _generation
+            _activeRendered = None
+        endif
+    endwhile
+    if loc_generation == _generation
+        ; Nothing is waiting any more, so leftover unlock events can only be stale.
+        StorageUtil.FormListClear(self, UnlockedRenderedKey)
+        _relocking = False
+    endif
+EndFunction
+
+; One attempt per removed device; never retried.
+Function RelockOne(Armor akRendered, Armor akInventory, Int aiGeneration)
+    Actor loc_player = Game.GetPlayer()
+    Float loc_waited = 0.0
+    while loc_player.GetItemCount(akRendered) > 0 && loc_waited < RelockTimeoutSeconds
+        Utility.Wait(RelockPollSeconds)
+        loc_waited += RelockPollSeconds
+    endwhile
+    ; The event may already have arrived (it can precede the queueing), in which case this does not wait.
+    loc_waited = 0.0
+    while StorageUtil.FormListFind(self, UnlockedRenderedKey, akRendered) < 0 && loc_waited < RelockUnlockedTimeoutSeconds && aiGeneration == _generation
+        Utility.Wait(RelockPollSeconds)
+        loc_waited += RelockPollSeconds
+    endwhile
+    if StorageUtil.FormListFind(self, UnlockedRenderedKey, akRendered) >= 0
+        StorageUtil.FormListRemove(self, UnlockedRenderedKey, akRendered, True)
+    elseif aiGeneration == _generation
+        Debug.Trace("GooBelt: no UD unlock event for " + akRendered + "; putting it back anyway")
+    endif
+    Utility.Wait(RelockSettleSeconds)
+
+    if aiGeneration != _generation
+        return
+    endif
+    ; Something already put it back (UD maintenance), or the cover was legitimately removed meanwhile.
+    if loc_player.GetItemCount(akRendered) > 0 || !IsCovered(akRendered)
+        Debug.Trace("GooBelt: covered device " + akInventory + " no longer needs putting back")
+        return
+    endif
+
+    Keyword[] loc_keywords = GetBlockableKeywords()
+    Armor[] loc_covers = new Armor[4]
+    Keyword[] loc_stripped = new Keyword[4]
+    Int loc_count = 0
+    Int loc_index = 0
+    while loc_index < loc_keywords.Length
+        Keyword loc_keyword = loc_keywords[loc_index]
+        Armor loc_cover = None
+        if akRendered.HasKeyword(loc_keyword)
+            loc_cover = FindCover(loc_keyword)
+        endif
+        if loc_cover
+            PO3_SKSEFunctions.RemoveKeywordOnForm(loc_cover, loc_keyword)
+            loc_covers[loc_count] = loc_cover
+            loc_stripped[loc_count] = loc_keyword
+            loc_count += 1
+        endif
+        loc_index += 1
+    endwhile
+
+    ; Not forced: force would swap out the worn device with the keyword, which is our cover.
+    libs.LockDevice(loc_player, akInventory)
+    loc_waited = 0.0
+    while loc_player.GetItemCount(akRendered) == 0 && loc_waited < RelockTimeoutSeconds && aiGeneration == _generation
+        Utility.Wait(RelockPollSeconds)
+        loc_waited += RelockPollSeconds
+    endwhile
+
+    ; Always, even when the lock failed.
+    loc_index = 0
+    while loc_index < loc_count
+        RestoreKeyword(loc_covers[loc_index], loc_stripped[loc_index])
+        loc_index += 1
+    endwhile
+
+    if loc_player.GetItemCount(akRendered) > 0
+        String loc_coverName = "belt"
+        if loc_covers[0] == WardedBraRendered
+            loc_coverName = "bra"
+        endif
+        Debug.Notification("The goo under your " + loc_coverName + " blocks removing the " + akInventory.GetName() + ".")
+    else
+        Debug.Trace("GooBelt: could not put back " + akInventory)
+    endif
+EndFunction
+
+Function RestoreKeyword(Armor akCover, Keyword akKeyword)
+    if akCover && akKeyword && !akCover.HasKeyword(akKeyword)
+        PO3_SKSEFunctions.AddKeywordToForm(akCover, akKeyword)
+    endif
+EndFunction
+
+; Game load: forget any in-flight re-lock (its thread sees the new generation and stops) and put back every keyword a
+; cover could have lost. Form edits made through the extender last for the session, so a save made mid-lock and
+; loaded in the same session would otherwise keep the cover stripped (reasoned, unverified).
+Function ResetRelockState()
+    EnsureCoverForms()
+    _generation += 1
+    _relocking = False
+    _activeRendered = None
+    StorageUtil.FormListClear(self, QueuedRenderedKey)
+    StorageUtil.FormListClear(self, QueuedInventoryKey)
+    StorageUtil.FormListClear(self, UnlockedRenderedKey)
+
+    if !libs || !zadNativeFunctions.PluginInstalled(Po3Plugin)
+        return
+    endif
+    RestoreKeyword(WardedBeltRendered, libs.zad_DeviousPlugAnal)
+    RestoreKeyword(WardedBeltRendered, libs.zad_DeviousPlugVaginal)
+    RestoreKeyword(WardedBeltRendered, libs.zad_DeviousPiercingsVaginal)
+    RestoreKeyword(EvolvingBeltRendered, libs.zad_DeviousPlugAnal)
+    RestoreKeyword(EvolvingBeltRendered, libs.zad_DeviousPlugVaginal)
+    RestoreKeyword(EvolvingBeltRendered, libs.zad_DeviousPiercingsVaginal)
+    RestoreKeyword(WardedBraRendered, libs.zad_DeviousPiercingsNipple)
 EndFunction

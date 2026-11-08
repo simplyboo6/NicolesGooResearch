@@ -23,9 +23,12 @@ internal static class GameForms
     ];
 
     public static readonly FormKey CraftingSmithingForge = Key(Skyrim, 0x00088105);
-    public static readonly FormKey BlackSoulGem = Key(Skyrim, 0x0002E500);
+    // SoulGemBlackFilled; the empty SoulGemBlack is 0x0002E500. SoulGem extends MiscObject, so the
+    // quest controller's MiscObject property accepts it.
+    public static readonly FormKey BlackSoulGemFilled = Key(Skyrim, 0x0002E504);
     public static readonly FormKey DefaultRace = Key(Skyrim, 0x00000019);
     public static readonly FormKey Player = Key(Skyrim, 0x00000007);
+    public static readonly FormKey GameDaysPassed = Key(Skyrim, 0x00000039);
     public static readonly FormKey PlayerRef = Key(Skyrim, 0x00000014);
     public static readonly FormKey IsGuardFaction = Key(Skyrim, 0x00086EEE);
     // Vanilla guard dialogue conditions use the dialogue-only faction, not IsGuardFaction.
@@ -40,12 +43,17 @@ internal static class GameForms
     public static readonly FormKey NicoleWorkPackageSource = Key(Skyrim, 0x0001CB07); // AlvorWork8x12
     public static readonly FormKey NicoleEatPackageSource = Key(Skyrim, 0x0001CB09); // AlvorSigridDortheEat20x1
     public static readonly FormKey NicoleSleepPackageSource = Key(Skyrim, 0x000350FB); // AlvorSleepPackage
+    // RestoreHealthFFActor: an aimed, harmless Restoration effect whose casting and hit visuals the
+    // analysis spell borrows.
+    public static readonly FormKey AnalysisVisualEffectSource = Key(Skyrim, 0x0001CEA7);
     public static readonly FormKey SandboxWorkingTemplate = Key(Skyrim, 0x000604EE);
     public static readonly FormKey EatPackageTemplate = Key(Skyrim, 0x00019714);
     public static readonly FormKey SleepPackageTemplate = Key(Skyrim, 0x00019717);
     public static readonly FormKey NicoleRace = Key(Skyrim, 0x00013746); // NordRace
     public static readonly FormKey NicoleVoice = Key(Skyrim, 0x00013AE0);
-    public static readonly FormKey MageRobesOutfit = Key(Skyrim, 0x000E9AC4);
+    // CollegeApprenticeConjurationOutfitNoHood: College of Winterhold apprentice robes (slot 32 only)
+    // and boots. The former ClothesMageRobesOutfitNoHood used a robe with a built-in hood (slots 31/32/42).
+    public static readonly FormKey MageRobesOutfit = Key(Skyrim, 0x000D3DFA);
     public static readonly FormKey MapMarker = Key(Skyrim, 0x00000010);
 
     // Empty wilderness cell immediately northwest of Yngol Barrow, grid 37,10.
@@ -59,6 +67,8 @@ internal static class GameForms
     public static readonly FormKey ZadDeviousBelt = Key(DeviousAssets, 0x00003330);
     public static readonly FormKey ZadDeviousBra = Key(DeviousAssets, 0x00003DFA);
     public static readonly FormKey ZadDeviousCollar = Key(DeviousAssets, 0x00003DF7);
+    public static readonly FormKey ZadDeviousArmCuffs = Key(DeviousAssets, 0x00003DF9);
+    public static readonly FormKey ZadDeviousLegCuffs = Key(DeviousAssets, 0x00003DF8);
     public static readonly FormKey ZadLockable = Key(DeviousAssets, 0x00003894);
     public static readonly FormKey ZadPlugAnal = Key(DeviousAssets, 0x0001DD7D);
     public static readonly FormKey ZadPlugVaginal = Key(DeviousAssets, 0x0001DD7C);
@@ -69,11 +79,17 @@ internal static class GameForms
     public static readonly FormKey BraLatexBlackArmature = Key(DeviousExpansion, 0x0012D3);
     // zadx_cuffs_Padded_Collar_ls_BlackAA: one "cuffsPaddedCollar" alternate texture at index 0.
     public static readonly FormKey CollarLatexBlackArmature = Key(DeviousExpansion, 0x001850);
+    // zadx_cuffs_Padded_Arms_ls_BlackAA / _Legs_ls_BlackAA: "cuffsPaddedArms" / "cuffsPaddedLegs"
+    // alternate texture at index 0, read from the rendered ARMOs' DD records.
+    public static readonly FormKey ArmCuffsLatexBlackArmature = Key(DeviousExpansion, 0x00184D);
+    public static readonly FormKey LegCuffsLatexBlackArmature = Key(DeviousExpansion, 0x001855);
     // DD's Lustrous Black inventory ARMOs: build-time sources for the world model path and its
     // ARMO alternate textures (MO2S/MO4S), not linked by the ESP.
     public static readonly FormKey BeltLatexBlackInventory = Key(DeviousExpansion, 0x058630);
     public static readonly FormKey BraLatexBlackInventory = Key(DeviousExpansion, 0x058626);
     public static readonly FormKey CollarLatexBlackInventory = Key(DeviousExpansion, 0x001856);
+    public static readonly FormKey ArmCuffsLatexBlackInventory = Key(DeviousExpansion, 0x001862);
+    public static readonly FormKey LegCuffsLatexBlackInventory = Key(DeviousExpansion, 0x00185C);
 
     public static readonly FormKey ZadInventoryDevice = Key(DeviousIntegration, 0x0002B5F0);
     public static readonly FormKey ZadBlockGeneric = Key(DeviousIntegration, 0x000429FB);
@@ -81,10 +97,23 @@ internal static class GameForms
     public static readonly FormKey DdLibsQuest = Key(DeviousIntegration, 0x0000F624);
     public static readonly FormKey SteelBeltInventory = Key(DeviousIntegration, 0x00009A7B);
     public static readonly FormKey SteelBraInventory = Key(DeviousIntegration, 0x0001775A);
+    public static readonly FormKey SteelArmCuffsInventory = Key(DeviousIntegration, 0x0001775B);
+    public static readonly FormKey SteelCollarInventory = Key(DeviousIntegration, 0x0001775C);
+    public static readonly FormKey SteelLegCuffsInventory = Key(DeviousIntegration, 0x0001775D);
 
     public static readonly FormKey UdInventoryDevice = Key(UnforgivingDevices, 0x001553DD);
     public static readonly FormKey UdUnforgivingDevice = Key(UnforgivingDevices, 0x0011A352);
     public static readonly FormKey ConcentratedGoo = Key(UnforgivingDevices, 0x001553DF);
+    // UDCustomDeviceMain's quest; the same form GooBelt_InitScript resolves at runtime.
+    public static readonly FormKey UdCustomDeviceQuest = Key(UnforgivingDevices, 0x0015E73C);
+    // The Goo Evolution fitting devices (inventory items), locked on in this order.
+    // UD_ModEvolveHitEffect_SPELL: the spell UnforgivingDevices.esp assigns to UD_ModOutcome_Evolution's
+    // EvolveExplosion property (VMAD of the MISC record UD_ModOutcome_Evolution, 0x014FBF), cast on the
+    // wearer when a device evolves.
+    public static readonly FormKey UdEvolveExplosionSpell = Key(UnforgivingDevices, 0x0150E9);
+    public static readonly FormKey UdCursedAnalPlugInventory = Key(UnforgivingDevices, 0x0013C471);
+    public static readonly FormKey UdCursedVaginalPlugInventory = Key(UnforgivingDevices, 0x000120CA);
+    public static readonly FormKey UdJeweledClitoralPiercingInventory = Key(UnforgivingDevices, 0x0013FFB7);
 
     // Prefer the shared build-input folder: tools/deps is where the pinned checkouts and
     // a copied Skyrim.esm live, so one copy serves every build. ../Skyrim.esm keeps the
@@ -129,6 +158,8 @@ internal static class GameForms
     public const string LatexBeltModel = @"Devious\Devices\beltPadded_1.nif";
     public const string LatexBraModel = @"Devious\Devices\braPadded_1.nif";
     public const string LatexCollarModel = @"Devious\Devices\cuffsPaddedCollar_1.nif";
+    public const string LatexArmCuffsModel = @"Devious\Devices\cuffsPaddedArms_1.nif";
+    public const string LatexLegCuffsModel = @"Devious\Devices\cuffsPaddedLegs_1.nif";
     // TextureSet paths are relative to Data\Textures: do NOT include a "textures\"
     // prefix, use backslashes, and match the on-disk case (Linux/Proton is case-sensitive).
     // DD's own Lustrous Black strings, read from its TextureSet records (belt 0x000D62, bra
@@ -153,6 +184,14 @@ internal static class GameForms
     public const string WardedCollarNormalPath = @"goobelt\warded1\collar_ward_n.dds";
     public const string WardedCollarEnvironmentMaskPath = @"goobelt\warded1\collar_ward_em.dds";
     public const string WardedCollarEnvironmentPath = DdEnvironmentPath;
+    public const string WardedArmCuffsDiffusePath = @"goobelt\warded1\armcuffs_ward_d.dds";
+    public const string WardedArmCuffsNormalPath = @"goobelt\warded1\armcuffs_ward_n.dds";
+    public const string WardedArmCuffsEnvironmentMaskPath = @"goobelt\warded1\armcuffs_ward_em.dds";
+    public const string WardedArmCuffsEnvironmentPath = DdEnvironmentPath;
+    public const string WardedLegCuffsDiffusePath = @"goobelt\warded1\legcuffs_ward_d.dds";
+    public const string WardedLegCuffsNormalPath = @"goobelt\warded1\legcuffs_ward_n.dds";
+    public const string WardedLegCuffsEnvironmentMaskPath = @"goobelt\warded1\legcuffs_ward_em.dds";
+    public const string WardedLegCuffsEnvironmentPath = DdEnvironmentPath;
 
     public static FormKey Key(ModKey mod, uint id) => new(mod, id);
 }

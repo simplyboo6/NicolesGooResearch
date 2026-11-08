@@ -6,7 +6,7 @@ namespace GooBelt.Records;
 
 internal static class Quests
 {
-    internal sealed record Globals(GlobalInt VisibleDd, GlobalInt BeltRecipeUnlocked, GlobalInt BraRecipeUnlocked);
+    internal sealed record Globals(GlobalInt VisibleDd, GlobalInt BeltRecipeUnlocked, GlobalInt BraRecipeUnlocked, GlobalInt WardedRecipesUnlocked, GlobalInt EvolutionThresholdOverride, GlobalFloat WardedLockUntilPlayer);
 
     public static Globals BuildGlobals(SkyrimMod mod)
     {
@@ -22,7 +22,23 @@ internal static class Quests
         braRecipeUnlocked.WithFormKey(FormIds.BraRecipeUnlocked);
         mod.Globals.Add(braRecipeUnlocked);
 
-        return new Globals(visibleDd, beltRecipeUnlocked, braRecipeUnlocked);
+        // Set to 1 by the Goo Evolution quest when it completes (or by console for testing).
+        var wardedRecipesUnlocked = new GlobalInt(mod) { EditorID = "GooBelt_WardedRecipesUnlocked", Data = 0 };
+        wardedRecipesUnlocked.WithFormKey(FormIds.WardedRecipesUnlocked);
+        mod.Globals.Add(wardedRecipesUnlocked);
+
+        // 0 means "use 250 + 25 x level"; any positive value replaces the exposure threshold (console testing).
+        var evolutionThresholdOverride = new GlobalInt(mod) { EditorID = "GooBelt_EvolutionThresholdOverride", Data = 0 };
+        evolutionThresholdOverride.WithFormKey(FormIds.EvolutionThresholdOverride);
+        mod.Globals.Add(evolutionThresholdOverride);
+
+        // Mirrors the player's StorageUtil lockout expiry (game days) so dialogue conditions can compare it with
+        // GameDaysPassed. Only the monitor script writes it; 0 means no lockout has ever been set.
+        var wardedLockUntilPlayer = new GlobalFloat(mod) { EditorID = "GooBelt_WardedLockUntilPlayer", Data = 0f };
+        wardedLockUntilPlayer.WithFormKey(FormIds.WardedLockUntilPlayer);
+        mod.Globals.Add(wardedLockUntilPlayer);
+
+        return new Globals(visibleDd, beltRecipeUnlocked, braRecipeUnlocked, wardedRecipesUnlocked, evolutionThresholdOverride, wardedLockUntilPlayer);
     }
 
     public static Quest BuildInitQuest(SkyrimMod mod, FormKey removalToken)
@@ -55,23 +71,35 @@ internal static class Quests
         script.Properties.Add(BuildHelpers.ObjectProperty("BeltRecipeUnlocked", FormIds.BeltRecipeUnlocked));
         script.Properties.Add(BuildHelpers.ObjectProperty("BraRecipeUnlocked", FormIds.BraRecipeUnlocked));
         script.Properties.Add(BuildHelpers.ObjectProperty("SoulKey", soulKey.FormKey));
-        script.Properties.Add(BuildHelpers.ObjectProperty("BlackSoulGem", GameForms.BlackSoulGem));
+        script.Properties.Add(BuildHelpers.ObjectProperty("BlackSoulGem", GameForms.BlackSoulGemFilled));
         script.Properties.Add(BuildHelpers.ObjectProperty("Gold", GameForms.Gold));
         script.Properties.Add(BuildHelpers.ObjectProperty("ConcentratedGoo", GameForms.ConcentratedGoo));
         script.Properties.Add(BuildHelpers.ObjectProperty("GooBeltInventory", belts.GooResistantInventory.FormKey));
         script.Properties.Add(BuildHelpers.ObjectProperty("GooBeltRendered", belts.GooResistantRendered.FormKey));
         script.Properties.Add(BuildHelpers.ObjectProperty("NicoleHouseFaction", FormIds.NicoleHouseFaction));
+        // Nicole's Warded set, worn a game day after Goo Evolution completes.
+        script.Properties.Add(BuildHelpers.ObjectProperty("GooEvolution", FormIds.GooEvolutionQuest));
+        script.Properties.Add(BuildHelpers.ObjectProperty("WardedBeltInventory", FormIds.WardedBeltInventory));
+        script.Properties.Add(BuildHelpers.ObjectProperty("WardedBeltRendered", FormIds.WardedBeltRendered));
+        script.Properties.Add(BuildHelpers.ObjectProperty("WardedBraInventory", FormIds.WardedBraInventory));
+        script.Properties.Add(BuildHelpers.ObjectProperty("WardedBraRendered", FormIds.WardedBraRendered));
+        script.Properties.Add(BuildHelpers.ObjectProperty("WardedCollarInventory", FormIds.WardedCollarInventory));
+        script.Properties.Add(BuildHelpers.ObjectProperty("WardedCollarRendered", FormIds.WardedCollarRendered));
+        script.Properties.Add(BuildHelpers.ObjectProperty("WardedArmCuffsInventory", FormIds.WardedArmCuffsInventory));
+        script.Properties.Add(BuildHelpers.ObjectProperty("WardedArmCuffsRendered", FormIds.WardedArmCuffsRendered));
+        script.Properties.Add(BuildHelpers.ObjectProperty("WardedLegCuffsInventory", FormIds.WardedLegCuffsInventory));
+        script.Properties.Add(BuildHelpers.ObjectProperty("WardedLegCuffsRendered", FormIds.WardedLegCuffsRendered));
         quest.VirtualMachineAdapter = BuildHelpers.QuestAdapter(script);
 
-        quest.Stages.Add(Stage(10, "Wylandriah may know more about the goo."));
-        quest.Stages.Add(Stage(20, "Find Nicole's farmhouse in the wilderness near Yngol Barrow."));
-        quest.Stages.Add(Stage(30, "Craft and wear the Goo-Steel Chastity Belt."));
-        quest.Stages.Add(Stage(40, "Return to Nicole's farmhouse in a few days. She may have come back."));
-        quest.Stages.Add(Stage(50, "Nicole has returned to the farmhouse."));
-        quest.Stages.Add(Stage(60, "Eat the Concentrated Black Goo."));
-        quest.Stages.Add(Stage(65, "Talk to Nicole about the goo test."));
-        quest.Stages.Add(Stage(70, "Ask Nicole for a Soul Key."));
-        quest.Stages.Add(Stage(100, "", complete: true));
+        quest.Stages.Add(Stage(10, "A guard mentioned that Wylandriah, the court wizard in Riften, researches all manner of strange things. She might know something about the goo traps in the ruins."));
+        quest.Stages.Add(Stage(20, "Wylandriah told me the old Nords set goo traps in their burial sites. Her colleague Nicole planned to study the goo near Yngol Barrow and is likely still there."));
+        quest.Stages.Add(Stage(30, "I found Nicole's farmhouse, but she was away. Her journal describes a chastity belt infused with the goo that stops it from getting underneath, and her notes taught me how to craft it."));
+        quest.Stages.Add(Stage(40, "I'm wearing the Goo-Steel Chastity Belt and I have no key. Nicole should return to her farmhouse in a few days."));
+        quest.Stages.Add(Stage(50, "Nicole has returned to her farmhouse. I should talk to her about the belt."));
+        quest.Stages.Add(Stage(60, "Nicole wants to test the belt before she helps me, and made me eat Concentrated Black Goo."));
+        quest.Stages.Add(Stage(65, "The belt held the goo back. I should tell Nicole the test worked."));
+        quest.Stages.Add(Stage(70, "The test worked. Nicole can craft a Soul Key for a filled Black Soul Gem and 500 gold."));
+        quest.Stages.Add(Stage(100, "Nicole sold me a Soul Key. The soul inside it reassures the goo in the belt, letting the lock open.", complete: true));
 
         quest.Objectives.Add(Objective(10, "Talk to Wylandriah in Riften", 1));
         quest.Objectives.Add(Objective(20, "Find Nicole's farmhouse in the wilderness near Yngol Barrow", 4));
@@ -143,6 +171,121 @@ internal static class Quests
         return quest;
     }
 
+    // Goo Evolution (docs/SPEC.md 5.1.1). Not start-game-enabled: the Okay dialogue starts it. Alias 0
+    // is Nicole; alias 1 is the player, only so the quest sees game loads.
+    public static Quest BuildEvolutionQuest(SkyrimMod mod, Globals globals)
+    {
+        var quest = mod.Quests.AddNew().WithFormKey(FormIds.GooEvolutionQuest);
+        quest.EditorID = "GooBelt_GooEvolution";
+        quest.QuestFormVersion = 0;
+        quest.Name = "Goo Evolution";
+        quest.Description = "Nicole has an experiment for the Goo-Steel belt, and wants to see what exposure to magic does to it.";
+        quest.Type = Quest.TypeEnum.SideQuest;
+        quest.Flags = 0;
+        quest.Priority = 50;
+        quest.NextAliasID = 2;
+
+        var script = BuildHelpers.Script("GooBelt_EvolutionQuestScript");
+        script.Properties.Add(BuildHelpers.ObjectProperty("libs", GameForms.DdLibsQuest));
+        script.Properties.Add(BuildHelpers.ObjectProperty("UDCDmain", GameForms.UdCustomDeviceQuest));
+        script.Properties.Add(BuildHelpers.ObjectProperty("PlugAnalInventory", GameForms.UdCursedAnalPlugInventory));
+        script.Properties.Add(BuildHelpers.ObjectProperty("PlugVaginalInventory", GameForms.UdCursedVaginalPlugInventory));
+        script.Properties.Add(BuildHelpers.ObjectProperty("PiercingInventory", GameForms.UdJeweledClitoralPiercingInventory));
+        script.Properties.Add(BuildHelpers.ObjectProperty("EvolvingBeltInventory", FormIds.EvolvingBeltInventory));
+        script.Properties.Add(BuildHelpers.ObjectProperty("WardedBeltInventory", FormIds.WardedBeltInventory));
+        script.Properties.Add(BuildHelpers.ObjectProperty("PlugAnalKeyword", GameForms.ZadPlugAnal));
+        script.Properties.Add(BuildHelpers.ObjectProperty("PlugVaginalKeyword", GameForms.ZadPlugVaginal));
+        script.Properties.Add(BuildHelpers.ObjectProperty("PiercingKeyword", GameForms.ZadPiercingsVaginal));
+        script.Properties.Add(BuildHelpers.ObjectProperty("BeltKeyword", GameForms.ZadDeviousBelt));
+        script.Properties.Add(BuildHelpers.ObjectProperty("LockableKeyword", GameForms.ZadLockable));
+        script.Properties.Add(BuildHelpers.ObjectProperty("ThresholdOverride", globals.EvolutionThresholdOverride.FormKey));
+        script.Properties.Add(BuildHelpers.ObjectProperty("WardedRecipesUnlocked", globals.WardedRecipesUnlocked.FormKey));
+        script.Properties.Add(BuildHelpers.ObjectProperty("AnalysisSpell", FormIds.AnalysisSpell));
+        script.Properties.Add(BuildHelpers.ObjectProperty("EvolveExplosion", GameForms.UdEvolveExplosionSpell));
+        script.Properties.Add(BuildHelpers.ObjectProperty("GooProtection", FormIds.GooProtectionQuest));
+        script.Properties.Add(new ScriptObjectProperty
+        {
+            Name = "NicoleAlias",
+            Object = new FormLink<ISkyrimMajorRecordGetter>(FormIds.GooEvolutionQuest),
+            Alias = 0,
+        });
+        var adapter = BuildHelpers.QuestAdapter(script);
+        adapter.Aliases.Add(new QuestFragmentAlias
+        {
+            Property = new ScriptObjectProperty
+            {
+                Name = "Player",
+                Object = new FormLink<ISkyrimMajorRecordGetter>(FormIds.GooEvolutionQuest),
+                Alias = 1,
+            },
+            Version = 5,
+            ObjectFormat = 2,
+            Scripts = { BuildHelpers.Script("GooBelt_EvolutionPlayerAlias") },
+        });
+        quest.VirtualMachineAdapter = adapter;
+
+        // Stage 10 is the hidden fitting. Stage 50 follows the analysis spell and shows the objective for the result talk.
+        quest.Stages.Add(Stage(10, ""));
+        quest.Stages.Add(Stage(20, "Nicole has an experiment in mind. She fitted me with cursed plugs, a piercing and a special Goo-Steel belt she has been testing, and wants to tell me more."));
+        quest.Stages.Add(Stage(30, "Nicole thinks exposing the belt to the devices it is meant to block could change it. I should explore ruins and fight necromancers until something interesting happens."));
+        quest.Stages.Add(Stage(40, "After absorbing enough magic, the belt changed and is now covered in fire-orange runes. I should return to Nicole."));
+        quest.Stages.Add(Stage(50, "Nicole cast a spell on the belt to analyze it. I should talk to her about what she found."));
+        quest.Stages.Add(Stage(100, "The magic I absorbed made the belt evolve, and it now wards against cursed chests and locks. Nicole kept the belt, and I can craft the Warded Goo-Steel set at a forge with a filled Black Soul Gem.", complete: true));
+
+        quest.Objectives.Add(Objective(20, "Talk to Nicole", 0));
+        quest.Objectives.Add(Objective(30, "Explore until something interesting happens..."));
+        quest.Objectives.Add(Objective(40, "Return to Nicole", 0));
+        quest.Objectives.Add(Objective(50, "Talk to Nicole", 0));
+
+        quest.Aliases.Add(new QuestAlias
+        {
+            ID = 0,
+            Name = "Nicole",
+            Type = QuestAlias.TypeEnum.Reference,
+            Flags = QuestAlias.Flag.AllowDisabled | QuestAlias.Flag.Optional,
+        });
+        quest.Aliases.Add(new QuestAlias
+        {
+            ID = 1,
+            Name = "Player",
+            Type = QuestAlias.TypeEnum.Reference,
+            ForcedReference = new FormLinkNullable<IPlacedGetter>(GameForms.PlayerRef),
+        });
+        return quest;
+    }
+
+    // Trapped in Wards (docs/SPEC.md 5.1.1.1). Not start-game-enabled and has no script: the Warded monitor
+    // starts it, drives its stages and objectives, and its dialogue only runs once it is started. Alias 0
+    // is Nicole, the target of both objectives.
+    public static Quest BuildTrappedInWardsQuest(SkyrimMod mod)
+    {
+        var quest = mod.Quests.AddNew().WithFormKey(FormIds.TrappedInWardsQuest);
+        quest.EditorID = "GooBelt_TrappedInWards";
+        quest.QuestFormVersion = 0;
+        quest.Name = "Trapped in Wards";
+        quest.Description = "The goo in my Warded set has sealed its locks, and Nicole may know why.";
+        quest.Type = Quest.TypeEnum.SideQuest;
+        quest.Flags = 0;
+        quest.Priority = 50;
+        quest.NextAliasID = 1;
+
+        quest.Stages.Add(Stage(10, "I locked a Warded piece on over devices it is meant to block, and the goo sealed the locks. Nicole might know what happened."));
+        quest.Stages.Add(Stage(20, "Nicole thinks the goo still has some awareness and sealed the locks to protect me. She can guess how long it will take to relax."));
+        quest.Stages.Add(Stage(100, "Nicole told me roughly how long the goo will stay sealed. I can ask her again whenever it happens.", complete: true));
+
+        quest.Objectives.Add(Objective(10, "Talk to Nicole", 0));
+        quest.Objectives.Add(Objective(20, "Ask Nicole how long until the goo relaxes", 0));
+
+        quest.Aliases.Add(new QuestAlias
+        {
+            ID = 0,
+            Name = "Nicole",
+            Type = QuestAlias.TypeEnum.Reference,
+            Flags = QuestAlias.Flag.AllowDisabled | QuestAlias.Flag.Optional,
+        });
+        return quest;
+    }
+
     // Grants the Warded ward charm while any Warded piece is locked on the player. Runs from the
     // start of the game so a load with a piece already worn resyncs through the alias script.
     public static Quest BuildWardedMonitor(SkyrimMod mod)
@@ -153,7 +296,7 @@ internal static class Quests
         quest.Flags = Quest.Flag.StartGameEnabled | Quest.Flag.RunOnce;
         quest.Type = Quest.TypeEnum.None;
         quest.Priority = 0;
-        quest.NextAliasID = 2;
+        quest.NextAliasID = 3;
 
         var script = BuildHelpers.Script("GooBelt_WardedMonitorScript");
         script.Properties.Add(new ScriptObjectProperty
@@ -165,6 +308,14 @@ internal static class Quests
         script.Properties.Add(BuildHelpers.ObjectProperty("WardedBeltRendered", FormIds.WardedBeltRendered));
         script.Properties.Add(BuildHelpers.ObjectProperty("WardedBraRendered", FormIds.WardedBraRendered));
         script.Properties.Add(BuildHelpers.ObjectProperty("WardedCollarRendered", FormIds.WardedCollarRendered));
+        script.Properties.Add(BuildHelpers.ObjectProperty("WardedArmCuffsRendered", FormIds.WardedArmCuffsRendered));
+        script.Properties.Add(BuildHelpers.ObjectProperty("WardedLegCuffsRendered", FormIds.WardedLegCuffsRendered));
+        script.Properties.Add(BuildHelpers.ObjectProperty("GooEvolution", FormIds.GooEvolutionQuest));
+        script.Properties.Add(BuildHelpers.ObjectProperty("TrappedInWards", FormIds.TrappedInWardsQuest));
+        script.Properties.Add(BuildHelpers.ObjectProperty("LockUntilPlayer", FormIds.WardedLockUntilPlayer));
+        script.Properties.Add(BuildHelpers.ObjectProperty("libs", GameForms.DdLibsQuest));
+        script.Properties.Add(BuildHelpers.ObjectProperty("EvolvingBeltRendered", FormIds.EvolvingBeltRendered));
+        script.Properties.Add(BuildHelpers.ObjectProperty("GooBeltDeviceKeyword", FormIds.DeviceKeyword));
         var adapter = BuildHelpers.QuestAdapter(script);
 
         var playerScript = BuildHelpers.Script("GooBelt_WardedPlayerAlias");
@@ -201,8 +352,10 @@ internal static class Quests
         return quest;
     }
 
-    public static void BindShackRefs(Quest main, FormKey journalRef, FormKey nicoleRef)
+    public static void BindShackRefs(Quest main, Quest evolution, Quest trapped, FormKey journalRef, FormKey nicoleRef)
     {
+        trapped.Aliases.Single(alias => alias.ID == 0).ForcedReference = new FormLinkNullable<IPlacedGetter>(nicoleRef);
+        evolution.Aliases.Single(alias => alias.ID == 0).ForcedReference = new FormLinkNullable<IPlacedGetter>(nicoleRef);
         var nicoleAlias = main.Aliases.Single(alias => alias.ID == 2);
         nicoleAlias.ForcedReference = new FormLinkNullable<IPlacedGetter>(nicoleRef);
         var journalAlias = main.Aliases.Single(alias => alias.ID == 3);
@@ -226,7 +379,9 @@ internal static class Quests
             stage.LogEntries.Add(new QuestLogEntry
             {
                 Entry = text,
-                Flags = complete ? QuestLogEntry.Flag.CompleteQuest : null,
+                // Always set: Mutagen only writes the QSDT log entry header when Flags is non-null, and every
+                // vanilla log entry has one.
+                Flags = complete ? QuestLogEntry.Flag.CompleteQuest : 0,
             });
         }
 

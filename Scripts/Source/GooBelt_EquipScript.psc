@@ -2,9 +2,13 @@ Scriptname GooBelt_EquipScript extends UD_CustomDevice_EquipScript
 
 GooBelt_QuestController Property GooProtectionQuest Auto
 ; Set only on Warded inventory records. The keywords are the device types whose presence under
-; the piece adds to the lockout; the collar has none and so never starts one.
+; the piece adds to the lockout; the collar and cuffs have none and so never start one.
 GooBelt_WardedMonitorScript Property WardedMonitor Auto
 Keyword[] Property WardedLockoutKeywords Auto
+
+; Player form flag set by Goo Evolution to the Warded belt's inventory item just before it locks the
+; belt over the plugs and piercing. Keyed to the device so no other LockDevice can consume it.
+String Property SkipLockoutKey = "GooBelt_SkipLockoutCount" AutoReadOnly
 
 Actor _lastUnequipActor = None
 
@@ -45,7 +49,14 @@ Event LockDevice(Actor akActor, Bool abUseMutex = True)
     ; Count before the parent equips the rendered device: the Warded belt and bra carry the very
     ; keywords being counted. A rendered device already present means the parent will abort.
     Int loc_blocked = 0
-    if WardedMonitor && WardedLockoutKeywords && akActor.GetItemCount(deviceRendered) == 0
+    ; Only this device consumes the flag, and only when the parent will really equip it (rendered device
+    ; absent). A LockDevice that aborts, or one for another device (DD re-equipping the evolving belt
+    ; during its removal), leaves it for the real lock.
+    if deviceInventory && StorageUtil.GetFormValue(akActor, SkipLockoutKey) == deviceInventory && akActor.GetItemCount(deviceRendered) == 0
+        ; Set by Goo Evolution while it locks the Warded belt over the plugs and piercing; never a lockout.
+        Debug.Trace("GooBelt: LockDevice " + deviceName + " on " + akActor + " skips lockout counting (evolution lock)")
+        StorageUtil.UnSetFormValue(akActor, SkipLockoutKey)
+    elseif WardedMonitor && WardedLockoutKeywords && akActor.GetItemCount(deviceRendered) == 0
         loc_blocked = CountBlockedDevices(akActor)
     endif
 

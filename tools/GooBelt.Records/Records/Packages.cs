@@ -93,11 +93,12 @@ internal static class Packages
         package.ScheduleDurationInMinutes = durationMinutes;
     }
 
-    private static void SetReferenceLocation(Package package, FormKey reference, uint radius) =>
+    private static void SetReferenceLocation(Package package, FormKey reference, uint radius, sbyte index = 0) =>
         SetLocation(
             package,
             new LocationTarget { Link = new FormLink<IPlacedGetter>(reference) },
-            radius);
+            radius,
+            index);
 
     private static void SetCellLocation(Package package, FormKey cell, uint radius) =>
         SetLocation(
@@ -105,12 +106,12 @@ internal static class Packages
             new LocationCell { Link = new FormLink<ICellGetter>(cell) },
             radius);
 
-    private static void SetLocation(Package package, ALocationTarget target, uint radius)
+    private static void SetLocation(Package package, ALocationTarget target, uint radius, sbyte index = 0)
     {
-        if (!package.Data.TryGetValue(0, out var data) || data is not PackageDataLocation location)
+        if (!package.Data.TryGetValue(index, out var data) || data is not PackageDataLocation location)
         {
             throw new InvalidDataException(
-                $"Package {package.EditorID} has no location data at index 0.");
+                $"Package {package.EditorID} has no location data at index {index}.");
         }
 
         location.Location.Target = target;

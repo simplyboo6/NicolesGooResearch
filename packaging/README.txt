@@ -1,7 +1,7 @@
-Goo-Steel Chastity Belt — Phase 2 test build @VERSION@
-=====================================================
+Nicole's Goo Research — test build @VERSION@
+==============================================
 
-Install: add this archive/folder in MO2 and enable it after:
+Install: add this archive/folder in MO2 (mod name "Nicole's Goo Research") and enable it after:
   Skyrim.esm
   SexLab.esm
   Devious Devices - Assets.esm
@@ -9,6 +9,8 @@ Install: add this archive/folder in MO2 and enable it after:
   Devious Devices - Expansion.esm   (assets only; not a master)
   UnforgivingDevices.esp
   Devious Curses.esp                (optional; visibility, and the Warded ward charm)
+  powerofthree's Papyrus Extender   (optional SKSE plugin; puts back plugs and piercings removed
+                                     from under the Warded belt, bra or Goo Evolution belt)
 
 Required Devious Devices files: the Goo-Steel textures, the Warded items' ground/inventory
 models and the worn meshes all come from an installed Devious Devices that contains
@@ -28,11 +30,14 @@ Contents:
   Scripts/GooBelt_BeltRenderScript.pex
   Scripts/GooBelt_BraRenderScript.pex
   Scripts/GooBelt_CollarRenderScript.pex
+  Scripts/GooBelt_CuffsRenderScript.pex
   Scripts/GooBelt_EquipScript.pex
   Scripts/GooBelt_GuardMonitorScript.pex
   Scripts/GooBelt_WardedMonitorScript.pex
   Scripts/GooBelt_WardedPlayerAlias.pex
   Scripts/GooBelt_QuestController.pex
+  Scripts/GooBelt_EvolutionQuestScript.pex
+  Scripts/GooBelt_EvolutionPlayerAlias.pex
   Scripts/GooBelt_JournalScript.pex
   Scripts/GooBelt_NicoleScript.pex
   seq/GooBelt.seq
@@ -45,9 +50,17 @@ Contents:
   Scripts/TIF_GooBelt_NicoleEatGoo.pex
   Scripts/TIF_GooBelt_NicoleGooDone.pex
   Scripts/TIF_GooBelt_NicoleLater.pex
+  Scripts/TIF_GooBelt_EvolutionStart.pex
+  Scripts/TIF_GooBelt_EvolutionBriefing.pex
+  Scripts/TIF_GooBelt_EvolutionAnalyse.pex
+  Scripts/TIF_GooBelt_EvolutionResult.pex
+  Scripts/TIF_GooBelt_TrappedRelease.pex
+  Scripts/TIF_GooBelt_TrappedHowLong.pex
   textures/goobelt/warded1/belt_wards_{d,n,em}.dds
   textures/goobelt/warded1/bra_wards_{d,n,em}.dds
   textures/goobelt/warded1/collar_ward_{d,n,em}.dds
+  textures/goobelt/warded1/armcuffs_ward_{d,n,em}.dds
+  textures/goobelt/warded1/legcuffs_ward_{d,n,em}.dds
 
 Phase 2:
 - Generic guards comment when the player is visibly wearing Devious Devices.
@@ -65,28 +78,61 @@ Phase 2:
   style, levels with the player, and follows a daily routine: forge 08:00-14:00,
   smelter 14:00-20:00, eats/relaxes inside 20:00-00:00, and sleeps inside
   00:00-08:00. She does not lock the house door.
-- Nicole sells the actual Soul Key repeatedly for 1 Black Soul Gem + 500 gold.
+- Nicole sells the actual Soul Key repeatedly for 1 filled Black Soul Gem + 500 gold.
 - At stage 70+, Nicole can unlock the Goo-Steel Chastity Bra recipe. The bra is
   female-only, inescapable, Soul Key-removable, and blocks only other bras and
   nipple piercings; plugs and genital piercings remain belt-only.
 - Nicole's belt cannot be kept by pickpocketing; theft is reverted and she
   re-equips it.
 - The Phase 1 Soul Key forge recipe is removed.
-- Console-spawned Warded Goo-Steel Chastity Belt, Bra and Collar (fire-orange runes). Same
-  behaviour as the Goo-Steel belt and bra (Soul Lock, inescapable); the collar blocks only
-  collars. They are not craftable, have no dialogue, and the Warded belt does not advance the
-  Goo Protection quest.
+- Warded Goo-Steel Chastity Belt, Bra, Collar and Cuffs (Arms) and (Legs) (fire-orange runes).
+  Same behaviour as the Goo-Steel belt and bra (Soul Lock, inescapable); the collar blocks only
+  collars and the cuffs block nothing. Five forge recipes exist (Steel Chastity Belt, Bra, Collar,
+  Cuffs (Arms) or Cuffs (Legs), each from the Steel (Padded) item + 1 Concentrated Black Goo + 1
+  filled Black Soul Gem) but stay hidden until the Goo Evolution quest unlocks them. For
+  testing, the console command `set GooBelt_WardedRecipesUnlocked to 1` unlocks them. The Warded
+  belt does not advance the Goo Protection quest.
+- Goo Evolution quest (Goo Protection stage 70+): Nicole's lore topic "Where do you think the
+  research could go from here?" ends with an offer. "Okay" is refused while the player wears any
+  Devious Devices restraint ("Maybe later" changes nothing). Otherwise Nicole locks on a Cursed
+  Inflatable Abadon Plug (Anal), a Cursed Inflatable Abadon Plug (Vaginal), Abadon Jeweled
+  Piercings (Clitoral) and a special Goo-Steel Chastity Belt, in that order, and briefs the player
+  (follow the objective to her and ask "What the hell did you just put on me?"). While the quest runs the
+  special belt and then the Warded belt cannot be removed: no Locks button, and the Soul Key is
+  refused. The special belt totals the magic damage of hostile Destruction spells and enchantments
+  (fire, frost, shock; other schools do not count) from Unforgiving Devices; notifications show at
+  25%, 50% and 75% of the threshold, 250 + 25 x player level, fixed when the quest starts. At the
+  threshold the special belt is removed (no lockout starts), Unforgiving Devices'
+  evolve explosion plays, "The Goo-Steel Chastity Belt has evolved into the Warded Goo-Steel
+  Chastity Belt!" shows and the player is locked into a Warded Goo-Steel Chastity Belt over the
+  plugs and piercing, which stay on. Tell Nicole
+  "Something weird happened..."; she casts a harmless analysis spell, then ask "What did you find?"
+  (a new objective) and she takes the Warded belt (the plugs and piercing remain on the player; remove them through
+  Unforgiving Devices) and unlocks the Warded recipes
+  (the notification shows once the dialogue closes). A game day later Nicole wears
+  the whole Warded set (belt, bra, collar, both cuffs) under her robes in place of her Goo-Steel
+  belt. After the quest, "Where do you think the research could go from here?" is replaced by "Do
+  you have any other ideas for your research?". Test helper: `set
+  GooBelt_EvolutionThresholdOverride to 10` makes the threshold 10 (0 restores the normal formula;
+  it is read when the quest starts, so set it before saying "Okay").
 - Ward charm: while any Warded piece is locked on the player, a Devious Curses Warding Charm
   appears in the inventory (quest-flagged, so it cannot be dropped or sold). It is what
   Devious Curses uses to ward chest traps; each trap is warded without a net charm loss, and
   the charm is taken back after the last Warded piece is removed. Needs Devious Curses.esp;
   without it nothing happens.
 - Removal lockout: equipping a Warded belt over a plug or genital piercing, or a Warded bra over a
-  nipple piercing, seals every Warded piece worn (collar included) for 1 to 3.5 game days (one roll per
+  nipple piercing, seals every Warded piece worn (collar and cuffs included) for 1 to 3.5 game days (one roll per
   equip) times the blocked devices beneath, up to 14 days with all four, added to any lockout already running. While sealed the Locks button is hidden, the
   key, lockpick and repair minigames are unavailable and the Soul Key cannot remove the piece.
   When it ends a notification says so; the Soul Key is still required to remove the piece. A
-  plain piece, or the collar alone, starts no lockout. The Goo-Steel items are unaffected.
+  plain piece, or the collar or cuffs alone, start no lockout. The Goo-Steel items are unaffected.
+- Trapped in Wards quest: once Goo Evolution is complete, the first lockout starts this quest
+  ("Talk to Nicole") and does not count down, and the lockout popup always shows when it starts; its days are held, further rolls add to them, and
+  every Warded piece stays sealed. Tell Nicole "I, err... did something I shouldn't have..." and
+  the held days start counting down. She can then be asked "How long do you think until the goo
+  relaxes?", which shows "Less than a day", "1 day" or "N days" while a lockout is running; the first
+  answer completes the quest. Later lockouts count down at once. Lockouts before Goo Evolution is
+  complete are unaffected.
 
 Manual residue for this build:
 - The generated `seq/GooBelt.seq` is included in this package; it is produced by
@@ -109,7 +155,7 @@ Quick smoke test
    unlock; the Soul Key recipe must NOT appear at a forge.
 4. Craft and equip the belt. The quest should update to "Find a way to remove
    the belt" with no marker; Nicole should appear.
-5. Buy a Soul Key from Nicole. Confirm 1 Black Soul Gem and 500 gold are removed
+5. Buy a Soul Key from Nicole. Confirm 1 filled Black Soul Gem and 500 gold are removed
    and one Soul Key is added. Repeat the purchase.
 6. At stage 70+, ask Nicole about the goo-steel chastity bra, craft it at a forge,
    equip it, and confirm it blocks a second bra and nipple piercings but not plugs
@@ -117,6 +163,6 @@ Quick smoke test
 7. Save, reload, and confirm quest stage, Nicole, the bra recipe, and repeat
    purchases persist.
 8. Warded set: run `help "Warded Goo-Steel" 4` in the console and `player.additem <id> 1` for
-   each of the belt, bra and collar (the load-order prefix varies, so use the IDs the console
+   each of the belt, bra, collar and both cuffs (the load-order prefix varies, so use the IDs the console
    prints). Equip each, check the runes, and remove each with the Soul Key. See TESTPLAN.txt W1-W5.
 9. Check Papyrus.log for GooBelt errors.

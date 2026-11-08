@@ -42,19 +42,27 @@ internal sealed class SourceMods
         DeviousExpansionArmature = expansion.ArmorAddons.Single(addon => addon.FormKey == GameForms.BeltLatexBlackArmature);
         DeviousExpansionBraArmature = expansion.ArmorAddons.Single(addon => addon.FormKey == GameForms.BraLatexBlackArmature);
         DeviousExpansionCollarArmature = expansion.ArmorAddons.Single(addon => addon.FormKey == GameForms.CollarLatexBlackArmature);
+        DeviousExpansionArmCuffsArmature = expansion.ArmorAddons.Single(addon => addon.FormKey == GameForms.ArmCuffsLatexBlackArmature);
+        DeviousExpansionLegCuffsArmature = expansion.ArmorAddons.Single(addon => addon.FormKey == GameForms.LegCuffsLatexBlackArmature);
         DeviousExpansionBeltInventory = expansion.Armors.Single(armor => armor.FormKey == GameForms.BeltLatexBlackInventory);
         DeviousExpansionBraInventory = expansion.Armors.Single(armor => armor.FormKey == GameForms.BraLatexBlackInventory);
         DeviousExpansionCollarInventory = expansion.Armors.Single(armor => armor.FormKey == GameForms.CollarLatexBlackInventory);
+        DeviousExpansionArmCuffsInventory = expansion.Armors.Single(armor => armor.FormKey == GameForms.ArmCuffsLatexBlackInventory);
+        DeviousExpansionLegCuffsInventory = expansion.Armors.Single(armor => armor.FormKey == GameForms.LegCuffsLatexBlackInventory);
     }
 
     public SkyrimMod Skyrim { get; }
     public ArmorAddon DeviousExpansionArmature { get; }
     public ArmorAddon DeviousExpansionBraArmature { get; }
     public ArmorAddon DeviousExpansionCollarArmature { get; }
+    public ArmorAddon DeviousExpansionArmCuffsArmature { get; }
+    public ArmorAddon DeviousExpansionLegCuffsArmature { get; }
     // Build-time sources for the ARMO world model and its alternate textures; never linked.
     public Armor DeviousExpansionBeltInventory { get; }
     public Armor DeviousExpansionBraInventory { get; }
     public Armor DeviousExpansionCollarInventory { get; }
+    public Armor DeviousExpansionArmCuffsInventory { get; }
+    public Armor DeviousExpansionLegCuffsInventory { get; }
 
     private static SkyrimMod Load(string path, string errorFormat)
     {
@@ -94,9 +102,13 @@ internal static class GooBeltBuilder
         Items.BuildLatexAssets(context.Mod, context.Sources.DeviousExpansionArmature, belts);
         Items.BuildBraLatexAssets(context.Mod, context.Sources.DeviousExpansionBraArmature, bra);
         Items.BuildWardedSet(context.Mod, keywords, soulKey, context.Sources);
+        Items.BuildWardedRecipes(context.Mod);
         Items.BuildJournal(context.Mod);
         Factions.BuildNicoleHouseFaction(context.Mod);
         var main = Quests.BuildMainQuest(context.Mod, belts, soulKey);
+        var evolution = Quests.BuildEvolutionQuest(context.Mod, globals);
+        var trapped = Quests.BuildTrappedInWardsQuest(context.Mod);
+        Evolution.BuildAnalysisSpell(context.Mod, context.Sources.Skyrim);
         var monitor = Quests.BuildGuardMonitor(context.Mod, globals, main);
         Quests.BuildWardedMonitor(context.Mod);
 
@@ -104,11 +116,11 @@ internal static class GooBeltBuilder
         ManualSource.Apply(context.Mod, manual);
         var nicole = context.Mod.Npcs.Single(npc => npc.FormKey == FormIds.Nicole);
         Npcs.ApplyProfile(context.Mod, context.Sources.Skyrim, nicole);
-        Dialogue.Build(context.Mod, monitor, main, nicole, globals.VisibleDd, globals.BraRecipeUnlocked);
+        Dialogue.Build(context.Mod, monitor, main, evolution, trapped, nicole, globals.VisibleDd, globals.BraRecipeUnlocked);
 
         var refs = ManualSource.ResolveRequiredRefs(context.Mod);
-        ManualSource.InjectBindings(context.Mod, main, belts);
-        Quests.BindShackRefs(main, refs.JournalRef, refs.NicoleRef);
+        ManualSource.InjectBindings(context.Mod, main);
+        Quests.BindShackRefs(main, evolution, trapped, refs.JournalRef, refs.NicoleRef);
 
         // TES4's record FormID is always 0.  ModHeader.FormID is not the next
         // form ID; setting it to 0x80E made CK report a header/form-count mismatch.

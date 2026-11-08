@@ -8,7 +8,7 @@ tools/daedric-glyphs.json. The script is deterministic: the same inputs give the
 DDS compression, so the committed DDS files are the authoritative copies.
 
 Usage: tools/generate-warded-textures.py --dd-meshes <DD's meshes/devious/devices> [--output-dir <dir>]
-           [--preview-dir <dir>] [--only belt|bra|collar]
+           [--preview-dir <dir>] [--only belt|bra|collar|armcuffs|legcuffs]
 Requires ImageMagick 7 (`magick`) for DDS writing. DD's meshes are read for their UV layout only.
 """
 import argparse
@@ -482,7 +482,7 @@ def main() -> None:
     parser.add_argument("--dd-meshes", required=True, type=Path, help="DD's meshes/devious/devices folder")
     parser.add_argument("--output-dir", type=Path, default=OUTPUT_DIR)
     parser.add_argument("--preview-dir", type=Path)
-    parser.add_argument("--only", choices=["belt", "bra", "collar"])
+    parser.add_argument("--only", choices=["belt", "bra", "collar", "armcuffs", "legcuffs"])
     args = parser.parse_args()
 
     layout = json.loads(LAYOUT.read_text(encoding="utf-8"))

@@ -111,7 +111,7 @@ internal static class DialogueVerifier
         context.Check("Nicole goo-done topic response lines", context.ResponsesMatch(gooDoneTopic,
             "You really are a very trusting person...",
             "I'm happy to hear the test was a success.",
-            "If you give me a black soul gem and 500 gold, I'll craft you a key."));
+            "If you give me a filled black soul gem and 500 gold, I'll craft you a key."));
         context.Check("Nicole goo-done topic stage condition", gooDoneTopic?.Responses.SingleOrDefault()?.Conditions.Any(condition => condition.Data is GetStageConditionData stage && stage.Quest.Link.FormKey == main?.FormKey && condition.CompareOperator == CompareOperator.EqualTo && ((ConditionFloat)condition).ComparisonValue == 65) == true);
         context.Check("Nicole goo-done topic fragment", gooDoneTopic?.Responses.SingleOrDefault()?.VirtualMachineAdapter?.ScriptFragments?.OnEnd?.ScriptName == "TIF_GooBelt_NicoleGooDone");
         context.Check("Nicole goo-done topic is on GooProtection", gooDoneTopic?.Quest.FormKey == main?.FormKey);
@@ -135,33 +135,38 @@ internal static class DialogueVerifier
         context.Check("retired Nicole barrow topic is absent", !mod.DialogTopics.Any(topic => topic.EditorID == "GooBelt_NicoleBarrowTopic"));
         var mainView = mod.DialogViews.SingleOrDefault(view => view.EditorID == "GooBelt_GooProtectionView");
         var loreBranchKeys = new List<FormKey>();
-        foreach (var (editorId, expectedResponses) in new (string EditorId, string[] Responses)[]
+        foreach (var (editorId, infoEditorId, expectedResponses) in new (string EditorId, string InfoEditorId, string[] Responses)[]
         {
-            ("GooBelt_NicoleCheckInTopic", [
+            ("GooBelt_NicoleCheckInTopic", "GooBelt_NicoleCheckInInfo", [
                 "I sometimes get to Windhelm, but most days are the same.",
                 "At least researching alone means I won't lose anyone else, but yes, it's lonely here.",
                 "Thank you, by the way. Your testing really made me feel safer. I'll be wearing the belt from now on.",
             ]),
-            ("GooBelt_NicoleResearchTopic", [
+            ("GooBelt_NicoleResearchTopic", "GooBelt_NicoleResearchInfo", [
                 "The goo-infused belt seems to react to plugs and piercings; it gets warmer and resonates slightly.",
                 "I'm curious to explore that and maybe strengthen it. Perhaps it could repel other devices in future.",
                 "Maybe using a soul gem conduit, or forcing enough exposure.",
             ]),
-            ("GooBelt_NicoleKeyLoreTopic", [
+            ("GooBelt_NicoleKeyLoreTopic", "GooBelt_NicoleKeyLoreInfo", [
                 "The goo has some form of basic sentience. It remembers why it was created and can react.",
                 "The soul trapped within the key negotiates and reassures the goo, allowing the lock to open.",
                 "Heating it seemed to reset its memory and give it a new purpose.",
             ]),
+            ("GooBelt_NicoleOtherIdeasTopic", "GooBelt_NicoleOtherIdeasInfo", [
+                "I'm working with the idea of shaping the heated goo using a soul gem without metal to make something more comfortable.",
+            ]),
         })
         {
             var loreTopic = mod.DialogTopics.SingleOrDefault(topic => topic.EditorID == editorId);
+            // The research topic has a second INFO (the Goo Evolution offer), so pick the lore INFO by ID.
+            var loreInfo = loreTopic?.Responses.SingleOrDefault(info => info.EditorID == infoEditorId);
             var loreBranchKey = loreTopic?.Branch.FormKeyNullable;
             var loreBranch = mod.DialogBranches.SingleOrDefault(branch => branch.FormKey == loreBranchKey);
             context.Check($"{editorId} exists", loreTopic is not null);
             context.Check($"{editorId} is on GooProtection", loreTopic?.Quest.FormKey == main?.FormKey);
-            context.Check($"{editorId} has three response lines", loreTopic?.Responses.SingleOrDefault()?.Responses.Count == 3);
-            context.Check($"{editorId} response lines", context.ResponsesMatch(loreTopic, expectedResponses));
-            context.Check($"{editorId} stage condition", loreTopic?.Responses.SingleOrDefault()?.Conditions.Any(condition => condition.Data is GetStageConditionData stage && stage.Quest.Link.FormKey == main?.FormKey && condition.CompareOperator == CompareOperator.GreaterThanOrEqualTo && ((ConditionFloat)condition).ComparisonValue == 70) == true);
+            context.Check($"{editorId} has {expectedResponses.Length} response line(s)", loreInfo?.Responses.Count == expectedResponses.Length);
+            context.Check($"{editorId} response lines", context.ResponsesMatch(loreInfo, expectedResponses));
+            context.Check($"{editorId} stage condition", loreInfo?.Conditions.Any(condition => condition.Data is GetStageConditionData stage && stage.Quest.Link.FormKey == main?.FormKey && condition.CompareOperator == CompareOperator.GreaterThanOrEqualTo && ((ConditionFloat)condition).ComparisonValue == 70) == true);
             context.Check($"{editorId} has top-level branch starting at topic",
                 loreBranch is not null
                 && loreBranch.Category == DialogBranch.CategoryType.Player
@@ -174,10 +179,10 @@ internal static class DialogueVerifier
                 loreBranchKeys.Add(loreBranchKey.Value);
             }
         }
-        context.Check("lore topics have distinct branches", loreBranchKeys.Count == 3 && loreBranchKeys.Distinct().Count() == 3);
-        context.Check("nine player dialogue branches", mod.DialogBranches.Count == 9 && mod.DialogBranches.All(branch => branch.Category == DialogBranch.CategoryType.Player && branch.Flags?.HasFlag(DialogBranch.Flag.TopLevel) == true));
+        context.Check("lore topics have distinct branches", loreBranchKeys.Count == 4 && loreBranchKeys.Distinct().Count() == 4);
+        context.Check("fifteen player dialogue branches", mod.DialogBranches.Count == 15 && mod.DialogBranches.All(branch => branch.Category == DialogBranch.CategoryType.Player && branch.Flags?.HasFlag(DialogBranch.Flag.TopLevel) == true));
         context.Check("GooProtection dialogue view", mainView is not null && mainView.Quest.FormKey == main?.FormKey);
-        context.Check("GooProtection view has seven branches", mainView?.Branches.Count == 7);
+        context.Check("GooProtection view has eight branches", mainView?.Branches.Count == 8);
         FormKey?[] expectedMainBranchKeys =
         [
             nicoleTopic?.Branch.FormKeyNullable,
@@ -186,10 +191,11 @@ internal static class DialogueVerifier
             braTopic?.Branch.FormKeyNullable,
             .. loreBranchKeys.Select(key => (FormKey?)key),
         ];
-        context.Check("GooProtection view has exactly the seven expected branches",
+        context.Check("GooProtection view has exactly the eight expected branches",
             mainView is not null
             && expectedMainBranchKeys.All(key => key.HasValue)
             && context.SameBranches(mainView.Branches.Select(link => link.FormKey), expectedMainBranchKeys.Select(key => key!.Value).ToArray()));
+        VerifyEvolutionDialogue(context, main, nicole);
         var guardBranchKey = guardQuestionBranch?.FormKey;
         var wylandriahBranchKey = wylandriahTopic?.Branch.FormKeyNullable;
         context.Check("monitor view has exactly guard and Wylandriah branches",
@@ -198,10 +204,145 @@ internal static class DialogueVerifier
             && wylandriahBranchKey is not null
             && context.SameBranches(guardView.Branches.Select(link => link.FormKey), guardBranchKey.Value, wylandriahBranchKey.Value));
         context.Check("dialogue view branch metadata", mod.DialogViews.All(view => view.ENAM?.Length == 4 && view.DNAM?.Length == 1));
+        // Skyrim lists topics by descending priority; quest-progress topics must outrank the default-priority lore topics.
+        string[] progressTopics =
+        [
+            "GooBelt_NicoleBeltTopic", "GooBelt_NicoleGooDoneTopic", "GooBelt_NicoleKeyTopic",
+            "GooBelt_EvolutionBriefingTopic", "GooBelt_EvolutionWeirdTopic", "GooBelt_EvolutionResultTopic",
+            "GooBelt_TrappedReleaseTopic", "GooBelt_TrappedHowLongTopic",
+        ];
+        string[] loreTopics =
+        [
+            "GooBelt_NicoleCheckInTopic", "GooBelt_NicoleResearchTopic", "GooBelt_NicoleKeyLoreTopic", "GooBelt_NicoleOtherIdeasTopic",
+        ];
+        context.Check("Nicole quest-progress topics have priority 70",
+            progressTopics.All(id => mod.DialogTopics.SingleOrDefault(topic => topic.EditorID == id)?.Priority == 70));
+        context.Check("Nicole lore topics and the bra topic keep the default priority 50",
+            loreTopics.Append("GooBelt_NicoleBraTopic").All(id => mod.DialogTopics.SingleOrDefault(topic => topic.EditorID == id)?.Priority == 50));
         context.Check("all player topic prompts are 80 characters or less", mod.DialogTopics.All(topic => (topic.Name?.String?.Length ?? 0) <= 80));
         context.Check("all NPC responses are 150 characters or less", mod.DialogTopics
             .SelectMany(topic => topic.Responses)
             .SelectMany(info => info.Responses)
             .All(response => (response.Text.String?.Length ?? 0) <= 150));
+    }
+
+    // Goo Evolution dialogue (docs/SPEC.md 5.1.1): the offer, its two replies, the briefing and the
+    // analysis; the player starts each talk from a quest objective.
+    private static void VerifyEvolutionDialogue(VerificationContext context, Quest? main, Npc? nicole)
+    {
+        var mod = context.Mod;
+        var evolution = mod.Quests.SingleOrDefault(quest => quest.EditorID == "GooBelt_GooEvolution");
+        var research = mod.DialogTopics.SingleOrDefault(topic => topic.EditorID == "GooBelt_NicoleResearchTopic");
+
+        bool HasStage(IDialogResponsesGetter? info, FormKey? quest, CompareOperator op, float value) =>
+            info?.Conditions.Any(condition => condition.Data is GetStageConditionData stage && stage.Quest.Link.FormKey == quest && condition.CompareOperator == op && ((ConditionFloat)condition).ComparisonValue == value) == true;
+        bool IsSpokenBy(IDialogResponsesGetter? info) =>
+            info?.Conditions.Any(condition => condition.Data is GetIsIDConditionData id && id.Object.Link.FormKey == nicole?.FormKey) == true;
+        bool IsGoodbye(IDialogResponsesGetter? info) => info?.Flags?.Flags == DialogResponses.Flag.Goodbye;
+        bool WearsRestraint(IDialogResponsesGetter? info, float expected) =>
+            info?.Conditions.Any(condition => condition.Data is WornHasKeywordConditionData worn
+                && worn.Keyword.Link.FormKey == GameForms.ZadLockable
+                && worn.RunOnType == Condition.RunOnType.Reference
+                && worn.Reference.FormKey == GameForms.PlayerRef
+                && condition.CompareOperator == CompareOperator.EqualTo
+                && ((ConditionFloat)condition).ComparisonValue == expected) == true;
+
+        var original = research?.Responses.SingleOrDefault(info => info.EditorID == "GooBelt_NicoleResearchInfo");
+        var offer = research?.Responses.SingleOrDefault(info => info.EditorID == "GooBelt_EvolutionOfferInfo");
+        context.Check("research topic has the offer and the original INFO", research?.Responses.Count == 2);
+        context.Check("the offer INFO is ordered before the original", research?.Responses.FirstOrDefault()?.FormKey == offer?.FormKey);
+        context.Check("offer INFO response lines", context.ResponsesMatch(offer,
+            "The goo-infused belt seems to react to plugs and piercings; it gets warmer and resonates slightly.",
+            "I'm curious to explore that and maybe strengthen it. Perhaps it could repel other devices in future.",
+            "Maybe using a soul gem conduit, or forcing enough exposure.",
+            "Actually, I have an experiment I want to try if you're willing?"));
+        context.Check("offer INFO needs Goo Protection stage 70 and Goo Evolution at stage 0",
+            HasStage(offer, main?.FormKey, CompareOperator.GreaterThanOrEqualTo, 70)
+            && HasStage(offer, evolution?.FormKey, CompareOperator.EqualTo, 0)
+            && IsSpokenBy(offer));
+        context.Check("original research INFO shows only while Goo Evolution is running",
+            HasStage(original, evolution?.FormKey, CompareOperator.GreaterThan, 0)
+            && HasStage(original, evolution?.FormKey, CompareOperator.LessThan, 100));
+
+        var okay = mod.DialogTopics.SingleOrDefault(topic => topic.EditorID == "GooBelt_EvolutionOkayTopic");
+        var later = mod.DialogTopics.SingleOrDefault(topic => topic.EditorID == "GooBelt_EvolutionMaybeLaterTopic");
+        context.Check("Okay topic prompt", okay?.Name?.String == "Okay");
+        context.Check("Maybe later topic prompt", later?.Name?.String == "Maybe later");
+        context.Check("offer INFO links Okay and Maybe later",
+            offer is not null && offer.LinkTo.Count == 2
+            && offer.LinkTo.Any(link => link.FormKey == okay?.FormKey)
+            && offer.LinkTo.Any(link => link.FormKey == later?.FormKey));
+        context.Check("Okay and Maybe later are on GooProtection in the research branch",
+            okay?.Quest.FormKey == main?.FormKey && later?.Quest.FormKey == main?.FormKey
+            && okay?.Branch.FormKeyNullable == research?.Branch.FormKeyNullable
+            && later?.Branch.FormKeyNullable == research?.Branch.FormKeyNullable);
+
+        var laterInfo = later?.Responses.SingleOrDefault();
+        context.Check("Maybe later response", context.ResponsesMatch(later, "Suit yourself. I'll be here when you're ready."));
+        context.Check("Maybe later is a goodbye with no fragment", IsGoodbye(laterInfo) && laterInfo?.VirtualMachineAdapter is null);
+
+        var refused = okay?.Responses.FirstOrDefault();
+        var start = okay?.Responses.Skip(1).SingleOrDefault();
+        context.Check("Okay has exactly two INFOs", okay?.Responses.Count == 2);
+        context.Check("Okay refusal comes first and is conditioned on the player wearing a restraint",
+            refused?.EditorID == "GooBelt_EvolutionOkayRestrainedInfo" && WearsRestraint(refused, 1) && IsSpokenBy(refused));
+        context.Check("Okay refusal response", context.ResponsesMatch(refused, "I can't start the test while you're wearing any restraints."));
+        context.Check("Okay refusal is a goodbye with no fragment (no state change)", IsGoodbye(refused) && refused?.VirtualMachineAdapter is null);
+        context.Check("Okay start INFO is conditioned on no restraint", start?.EditorID == "GooBelt_EvolutionOkayStartInfo" && WearsRestraint(start, 0) && IsSpokenBy(start));
+        context.Check("Okay start response", context.ResponsesMatch(start, "Hold still, this won't take long."));
+        var startScript = start?.VirtualMachineAdapter?.Scripts.SingleOrDefault();
+        context.Check("Okay start is a goodbye whose fragment starts the fitting",
+            IsGoodbye(start)
+            && start?.VirtualMachineAdapter?.ScriptFragments?.OnEnd is { ScriptName: "TIF_GooBelt_EvolutionStart", FragmentName: "Fragment_0" }
+            && startScript is not null
+            && context.ObjectProperty(startScript, "GooEvolution") == evolution?.FormKey);
+
+        var otherIdeas = mod.DialogTopics.SingleOrDefault(topic => topic.EditorID == "GooBelt_NicoleOtherIdeasTopic");
+        var otherIdeasInfo = otherIdeas?.Responses.SingleOrDefault();
+        context.Check("other-ideas topic prompt", otherIdeas?.Name?.String == "Do you have any other ideas for your research?");
+        context.Check("other-ideas topic needs Goo Protection stage 70 and a complete Goo Evolution",
+            HasStage(otherIdeasInfo, main?.FormKey, CompareOperator.GreaterThanOrEqualTo, 70)
+            && HasStage(otherIdeasInfo, evolution?.FormKey, CompareOperator.GreaterThanOrEqualTo, 100)
+            && IsSpokenBy(otherIdeasInfo));
+
+        var briefing = mod.DialogTopics.SingleOrDefault(topic => topic.EditorID == "GooBelt_EvolutionBriefingTopic");
+        var weird = mod.DialogTopics.SingleOrDefault(topic => topic.EditorID == "GooBelt_EvolutionWeirdTopic");
+        var result = mod.DialogTopics.SingleOrDefault(topic => topic.EditorID == "GooBelt_EvolutionResultTopic");
+        var evolutionView = mod.DialogViews.SingleOrDefault(view => view.EditorID == "GooBelt_GooEvolutionView");
+        FormKey?[] evolutionBranchKeys = [briefing?.Branch.FormKeyNullable, weird?.Branch.FormKeyNullable, result?.Branch.FormKeyNullable];
+        context.Check("Goo Evolution dialogue view has exactly the briefing, analysis-start and result branches",
+            evolutionView is not null && evolutionView.Quest.FormKey == evolution?.FormKey
+            && evolutionBranchKeys.All(key => key.HasValue)
+            && context.SameBranches(evolutionView.Branches.Select(link => link.FormKey), evolutionBranchKeys.Select(key => key!.Value).ToArray()));
+        foreach (var (label, topic, prompt, stage, fragment, goodbye, lines) in new (string, DialogTopic?, string, float, string, bool, string[])[]
+        {
+            ("briefing", briefing, "What the hell did you just put on me?", 20, "TIF_GooBelt_EvolutionBriefing", false, [
+                "I've hypothesized that exposing the belt to devices it's meant to block could have an interesting effect.",
+                "This is a special belt that I've been running some tests on with no luck so far.",
+                "It's difficult to say for sure what could trigger it, so it needs to be exposed to various environmental factors.",
+                "Explore a bit, visit some ruins, fight some necromancers.",
+            ]),
+            ("analysis start", weird, "Something weird happened...", 40, "TIF_GooBelt_EvolutionAnalyse", true, ["Let me analyze the changes."]),
+            ("analysis result", result, "What did you find?", 50, "TIF_GooBelt_EvolutionResult", false, [
+                "Interesting... It seems that exposing it to enough magicka caused it to evolve.",
+                "It seems like it has an enchantment attached for blocking against the cursed chests and locks.",
+                "I'll let you out now.",
+                "I think you should be able to craft it with a tweak to the Goo-Steel recipes.",
+                "Include a filled Black Soul Gem and channel your intent into the process.",
+                "This one might also be handy in a collar or bracelet form.",
+            ]),
+        })
+        {
+            var info = topic?.Responses.SingleOrDefault();
+            var branch = mod.DialogBranches.SingleOrDefault(candidate => candidate.FormKey == topic?.Branch.FormKeyNullable);
+            context.Check($"Goo Evolution {label} topic is on Goo Evolution, prompt '{prompt}'", topic?.Quest.FormKey == evolution?.FormKey && topic?.Name?.String == prompt);
+            context.Check($"Goo Evolution {label} lines", context.ResponsesMatch(info, lines));
+            context.Check($"Goo Evolution {label} stage {stage} condition", HasStage(info, evolution?.FormKey, CompareOperator.EqualTo, stage) && IsSpokenBy(info));
+            context.Check($"Goo Evolution {label} fragment {fragment}", info?.VirtualMachineAdapter?.ScriptFragments?.OnEnd is { } end && end.ScriptName == fragment && end.FragmentName == "Fragment_0");
+            context.Check($"Goo Evolution {label} goodbye flag is {goodbye}", IsGoodbye(info) == goodbye);
+            context.Check($"Goo Evolution {label} is a top-level branch on Goo Evolution",
+                branch is not null && branch.Quest.FormKey == evolution?.FormKey && branch.StartingTopic.FormKeyNullable == topic?.FormKey
+                && branch.Flags?.HasFlag(DialogBranch.Flag.TopLevel) == true && branch.Category == DialogBranch.CategoryType.Player);
+        }
     }
 }

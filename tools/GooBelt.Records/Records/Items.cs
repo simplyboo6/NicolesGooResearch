@@ -20,10 +20,14 @@ internal sealed record DeviceSpec(
     FormKey RenderedKey,
     FormKey TextureSetKey,
     bool HasGooProtectionQuest,
-    bool IsWarded = false);
+    bool IsWarded = false,
+    // The quest lock seals the rendered belt while Goo Evolution runs (evolving and Warded belts only).
+    bool ObeysEvolutionLock = false,
+    // Set only on the evolving belt's rendered record: the quest that totals its magic exposure.
+    FormKey? EvolutionQuest = null);
 
 /// <summary>
-/// Everything that differs between a belt, a bra and a collar, shared by every variant of that kind.
+/// Everything that differs between a belt, a bra, a collar and a cuff pair, shared by every variant of that kind.
 /// </summary>
 internal sealed record DeviceKind(
     string RenderScript,
@@ -83,6 +87,34 @@ internal static class DeviceCatalog
         // The collar obeys a lockout but has nothing beneath it to count, so it never starts one.
         []);
 
+    // One render script serves both cuffs. Like the collar they block nothing, so they obey a
+    // lockout but never start one; only the keyword and slot differ between arms and legs.
+    public static readonly DeviceKind ArmCuffs = new(
+        "GooBelt_CuffsRenderScript",
+        GameForms.ZadDeviousArmCuffs,
+        // DD arm cuffs occupy slot 59 (0x20000000).
+        (BipedObjectFlag)0x20000000,
+        [
+            GameForms.ZadDeviousArmCuffs,
+            GameForms.ZadLockable,
+            GameForms.ZadQuestItem,
+            GameForms.UdUnforgivingDevice,
+        ],
+        []);
+
+    public static readonly DeviceKind LegCuffs = new(
+        "GooBelt_CuffsRenderScript",
+        GameForms.ZadDeviousLegCuffs,
+        // DD leg cuffs occupy slot 53 (0x00800000).
+        (BipedObjectFlag)0x00800000,
+        [
+            GameForms.ZadDeviousLegCuffs,
+            GameForms.ZadLockable,
+            GameForms.ZadQuestItem,
+            GameForms.UdUnforgivingDevice,
+        ],
+        []);
+
     public static readonly DeviceSpec GooSteelBelt = new(
         "GooBelt_GooResistant",
         "Goo-Steel Chastity Belt",
@@ -91,6 +123,20 @@ internal static class DeviceCatalog
         FormIds.GooResistantRendered,
         FormIds.LatexTextureSet,
         HasGooProtectionQuest: true);
+
+    // The Goo Evolution quest's belt: named, described and drawn like the Goo-Steel belt (shared
+    // texture set and armature), but a separate record so only it totals magic exposure. It does not
+    // advance Goo Protection and has no recipe.
+    public static readonly DeviceSpec EvolvingBelt = new(
+        "GooBelt_EvolvingBelt",
+        "Goo-Steel Chastity Belt",
+        GooSteelBelt.Description,
+        FormIds.EvolvingBeltInventory,
+        FormIds.EvolvingBeltRendered,
+        FormIds.LatexTextureSet,
+        HasGooProtectionQuest: false,
+        ObeysEvolutionLock: true,
+        EvolutionQuest: FormIds.GooEvolutionQuest);
 
     public static readonly DeviceSpec GooSteelBra = new(
         "GooBelt_GooSteelBra",
@@ -101,8 +147,9 @@ internal static class DeviceCatalog
         FormIds.BraLatexTextureSet,
         HasGooProtectionQuest: false);
 
-    // The Warded set is console-spawned only and deliberately does not count as the quest belt,
-    // so none of its inventory scripts carry GooProtectionQuest.
+    // The Warded set is crafted through the forge recipes gated by GooBelt_WardedRecipesUnlocked,
+    // and deliberately does not count as the quest belt, so none of its inventory scripts carry
+    // GooProtectionQuest.
     public static readonly DeviceSpec WardedBelt = new(
         "GooBelt_WardedBelt",
         "Warded Goo-Steel Chastity Belt",
@@ -111,7 +158,8 @@ internal static class DeviceCatalog
         FormIds.WardedBeltRendered,
         FormIds.WardedBeltTextureSet,
         HasGooProtectionQuest: false,
-        IsWarded: true);
+        IsWarded: true,
+        ObeysEvolutionLock: true);
 
     public static readonly DeviceSpec WardedBra = new(
         "GooBelt_WardedBra",
@@ -132,6 +180,26 @@ internal static class DeviceCatalog
         FormIds.WardedCollarTextureSet,
         HasGooProtectionQuest: false,
         IsWarded: true);
+
+    public static readonly DeviceSpec WardedArmCuffs = new(
+        "GooBelt_WardedArmCuffs",
+        "Warded Goo-Steel Cuffs (Arms)",
+        "Goo-steel cuffs engraved with fire-orange runes, their metal soft and skin tight.",
+        FormIds.WardedArmCuffsInventory,
+        FormIds.WardedArmCuffsRendered,
+        FormIds.WardedArmCuffsTextureSet,
+        HasGooProtectionQuest: false,
+        IsWarded: true);
+
+    public static readonly DeviceSpec WardedLegCuffs = new(
+        "GooBelt_WardedLegCuffs",
+        "Warded Goo-Steel Cuffs (Legs)",
+        "Goo-steel cuffs engraved with fire-orange runes, their metal soft and skin tight.",
+        FormIds.WardedLegCuffsInventory,
+        FormIds.WardedLegCuffsRendered,
+        FormIds.WardedLegCuffsTextureSet,
+        HasGooProtectionQuest: false,
+        IsWarded: true);
 }
 
 internal static class Items
@@ -141,7 +209,7 @@ internal static class Items
 
     internal sealed record KeywordSet(Keyword RemovalToken, Keyword DeviceKeyword);
 
-    internal sealed record BeltSet(Armor GooResistantInventory, Armor GooResistantRendered);
+    internal sealed record BeltSet(Armor GooResistantInventory, Armor GooResistantRendered, Armor EvolvingRendered);
 
     internal sealed record BraSet(Armor Inventory, Armor Rendered);
 
@@ -175,7 +243,8 @@ internal static class Items
     public static BeltSet BuildBelts(SkyrimMod mod, KeywordSet keywords, Key soulKey, SourceMods sources)
     {
         var belt = BuildDevice(mod, DeviceCatalog.GooSteelBelt, DeviceCatalog.Belt, keywords, soulKey, sources.DeviousExpansionBeltInventory);
-        return new BeltSet(belt.Inventory, belt.Rendered);
+        var evolving = BuildDevice(mod, DeviceCatalog.EvolvingBelt, DeviceCatalog.Belt, keywords, soulKey, sources.DeviousExpansionBeltInventory);
+        return new BeltSet(belt.Inventory, belt.Rendered, evolving.Rendered);
     }
 
     public static void BuildLatexAssets(SkyrimMod mod, ArmorAddon sourceArmature, BeltSet belts)
@@ -193,6 +262,8 @@ internal static class Items
         // field-by-field copies kept producing an ARMA that the game did not render.
         var latexArmature = BuildArmature(mod, sourceArmature, FormIds.LatexArmature, "GooBelt_LatexBlackAA", textureSet.FormKey);
         belts.GooResistantRendered.Armature.Add(new FormLink<IArmorAddonGetter>(latexArmature.FormKey));
+        // The evolving belt looks identical, so it shares the Goo-Steel belt's armature.
+        belts.EvolvingRendered.Armature.Add(new FormLink<IArmorAddonGetter>(latexArmature.FormKey));
     }
 
     public static BraSet BuildGooSteelBra(SkyrimMod mod, KeywordSet keywords, Key soulKey, SourceMods sources)
@@ -222,6 +293,8 @@ internal static class Items
         var belt = BuildDevice(mod, DeviceCatalog.WardedBelt, DeviceCatalog.Belt, keywords, soulKey, sources.DeviousExpansionBeltInventory);
         var bra = BuildDevice(mod, DeviceCatalog.WardedBra, DeviceCatalog.Bra, keywords, soulKey, sources.DeviousExpansionBraInventory);
         var collar = BuildDevice(mod, DeviceCatalog.WardedCollar, DeviceCatalog.Collar, keywords, soulKey, sources.DeviousExpansionCollarInventory);
+        var armCuffs = BuildDevice(mod, DeviceCatalog.WardedArmCuffs, DeviceCatalog.ArmCuffs, keywords, soulKey, sources.DeviousExpansionArmCuffsInventory);
+        var legCuffs = BuildDevice(mod, DeviceCatalog.WardedLegCuffs, DeviceCatalog.LegCuffs, keywords, soulKey, sources.DeviousExpansionLegCuffsInventory);
 
         // Each Warded piece has its own texture set (even while the belt and bra still point at the
         // Goo-Steel atlases) so a later batch can repoint them without touching the ARMA links.
@@ -249,13 +322,62 @@ internal static class Items
             GameForms.WardedCollarNormalPath,
             GameForms.WardedCollarEnvironmentMaskPath,
             GameForms.WardedCollarEnvironmentPath);
+        var armCuffsTextureSet = BuildTextureSet(
+            mod,
+            FormIds.WardedArmCuffsTextureSet,
+            "GooBelt_WardedArmCuffsTS",
+            GameForms.WardedArmCuffsDiffusePath,
+            GameForms.WardedArmCuffsNormalPath,
+            GameForms.WardedArmCuffsEnvironmentMaskPath,
+            GameForms.WardedArmCuffsEnvironmentPath);
+        var legCuffsTextureSet = BuildTextureSet(
+            mod,
+            FormIds.WardedLegCuffsTextureSet,
+            "GooBelt_WardedLegCuffsTS",
+            GameForms.WardedLegCuffsDiffusePath,
+            GameForms.WardedLegCuffsNormalPath,
+            GameForms.WardedLegCuffsEnvironmentMaskPath,
+            GameForms.WardedLegCuffsEnvironmentPath);
 
         var beltArmature = BuildArmature(mod, sources.DeviousExpansionArmature, FormIds.WardedBeltArmature, "GooBelt_WardedBeltAA", beltTextureSet.FormKey);
         var braArmature = BuildArmature(mod, sources.DeviousExpansionBraArmature, FormIds.WardedBraArmature, "GooBelt_WardedBraAA", braTextureSet.FormKey);
         var collarArmature = BuildArmature(mod, sources.DeviousExpansionCollarArmature, FormIds.WardedCollarArmature, "GooBelt_WardedCollarAA", collarTextureSet.FormKey);
+        var armCuffsArmature = BuildArmature(mod, sources.DeviousExpansionArmCuffsArmature, FormIds.WardedArmCuffsArmature, "GooBelt_WardedArmCuffsAA", armCuffsTextureSet.FormKey);
+        var legCuffsArmature = BuildArmature(mod, sources.DeviousExpansionLegCuffsArmature, FormIds.WardedLegCuffsArmature, "GooBelt_WardedLegCuffsAA", legCuffsTextureSet.FormKey);
         belt.Rendered.Armature.Add(new FormLink<IArmorAddonGetter>(beltArmature.FormKey));
         bra.Rendered.Armature.Add(new FormLink<IArmorAddonGetter>(braArmature.FormKey));
         collar.Rendered.Armature.Add(new FormLink<IArmorAddonGetter>(collarArmature.FormKey));
+        armCuffs.Rendered.Armature.Add(new FormLink<IArmorAddonGetter>(armCuffsArmature.FormKey));
+        legCuffs.Rendered.Armature.Add(new FormLink<IArmorAddonGetter>(legCuffsArmature.FormKey));
+    }
+
+    // The five Warded recipes share one gate; the Goo Evolution quest will set the global. The
+    // gem is the filled Black Soul Gem, matching the Soul Key sale.
+    public static void BuildWardedRecipes(SkyrimMod mod)
+    {
+        var recipes = new (FormKey Recipe, string EditorId, FormKey Created, FormKey Base)[]
+        {
+            (FormIds.WardedBeltRecipe, "GooBelt_Recipe_WardedBelt", FormIds.WardedBeltInventory, GameForms.SteelBeltInventory),
+            (FormIds.WardedBraRecipe, "GooBelt_Recipe_WardedBra", FormIds.WardedBraInventory, GameForms.SteelBraInventory),
+            (FormIds.WardedCollarRecipe, "GooBelt_Recipe_WardedCollar", FormIds.WardedCollarInventory, GameForms.SteelCollarInventory),
+            (FormIds.WardedArmCuffsRecipe, "GooBelt_Recipe_WardedArmCuffs", FormIds.WardedArmCuffsInventory, GameForms.SteelArmCuffsInventory),
+            (FormIds.WardedLegCuffsRecipe, "GooBelt_Recipe_WardedLegCuffs", FormIds.WardedLegCuffsInventory, GameForms.SteelLegCuffsInventory),
+        };
+        foreach (var (key, editorId, created, baseItem) in recipes)
+        {
+            var recipe = mod.ConstructibleObjects.AddNew().WithFormKey(key);
+            recipe.EditorID = editorId;
+            recipe.WorkbenchKeyword = new FormLinkNullable<IKeywordGetter>(GameForms.CraftingSmithingForge);
+            recipe.CreatedObject = new FormLinkNullable<IConstructibleGetter>(created);
+            recipe.CreatedObjectCount = 1;
+            recipe.Items = new ExtendedList<ContainerEntry>
+            {
+                BuildHelpers.ContainerEntry(baseItem, 1),
+                BuildHelpers.ContainerEntry(GameForms.ConcentratedGoo, 1),
+                BuildHelpers.ContainerEntry(GameForms.BlackSoulGemFilled, 1),
+            };
+            AddUnlockCondition(recipe, FormIds.WardedRecipesUnlocked);
+        }
     }
 
     public static void BuildBraRecipe(SkyrimMod mod, Armor createdBra)
@@ -529,6 +651,16 @@ internal static class Items
         if (spec.IsWarded)
         {
             script.Properties.Add(BuildHelpers.BoolProperty("ObeysWardedLockout", true));
+        }
+
+        if (spec.ObeysEvolutionLock)
+        {
+            script.Properties.Add(BuildHelpers.BoolProperty("ObeysEvolutionLock", true));
+        }
+
+        if (spec.EvolutionQuest is { } evolutionQuest)
+        {
+            script.Properties.Add(BuildHelpers.ObjectProperty("EvolutionQuest", evolutionQuest));
         }
 
         rendered.VirtualMachineAdapter = BuildHelpers.Adapter(script);
