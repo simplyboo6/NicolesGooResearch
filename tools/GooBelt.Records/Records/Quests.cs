@@ -98,7 +98,7 @@ internal static class Quests
         quest.Stages.Add(Stage(50, "Nicole has returned to her farmhouse. I should talk to her about the belt."));
         quest.Stages.Add(Stage(60, "Nicole wants to test the belt before she helps me, and made me eat Concentrated Black Goo."));
         quest.Stages.Add(Stage(65, "The belt held the goo back. I should tell Nicole the test worked."));
-        quest.Stages.Add(Stage(70, "The test worked. Nicole can craft a Soul Key for a filled Black Soul Gem and 500 gold."));
+        quest.Stages.Add(Stage(70, "The test worked. Nicole can craft a Soul Key for a filled Black Soul Gem and 500 septims."));
         quest.Stages.Add(Stage(100, "Nicole sold me a Soul Key. The soul inside it reassures the goo in the belt, letting the lock open.", complete: true));
 
         quest.Objectives.Add(Objective(10, "Talk to Wylandriah in Riften", 1));

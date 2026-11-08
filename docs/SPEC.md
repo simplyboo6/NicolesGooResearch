@@ -161,7 +161,7 @@ remain under it; the belt's worn keywords then block new ones.
 | Nicole return | **3 game days** after the belt is equipped |
 | Goo test | Nicole offers **"Okay (eat goo)"** or **"Maybe later"**. **Okay** force-feeds one exact `UD_ConcentratedBlackGoo` (`1553DF:UnforgivingDevices.esp`) via `EquipItem`; **Maybe later** leaves the quest at stage 50 and can be retried. |
 | Nicole after test | Nicole equips the Goo-Steel Chastity Belt and wears it from then on |
-| Key source | Nicole sells the actual Soul Key item for 1 filled Black Soul Gem + 500 gold |
+| Key source | Nicole sells the actual Soul Key item for 1 filled Black Soul Gem + 500 septims |
 | Key recipe | Removed/disabled; the Phase 1 key recipe is unavailable |
 | Key purchase limit | Repeatable, no cap |
 | Bra unlock | Stage-70+ Nicole dialogue; not journal-gated |
@@ -180,7 +180,7 @@ There are three entry paths:
 1. **Guard entry:** a generic guard offers the player topic
    **"I hate the traps in these damned ruins."**
    The guard replies:
-   **"I hear Wylandriah in Riften does research into a lot of strange things, perhaps she can help?"**
+   **"I hear Wylandriah in Riften does research into a lot of strange things. Perhaps she can help."**
    This starts `Goo Protection` at stage 10 through `TIF_GooBelt_GuardComment`.
 2. **Wylandriah entry:** the player can speak to Wylandriah before ever talking to a guard. Her
    topic is available at stage 0 and starts `GooProtection` at stage 20, skipping stage 10. If
@@ -369,13 +369,13 @@ When the return timer expires, the controller enables Nicole, sets stage 50, and
 to `GooBelt_NicoleHouseFaction` at rank 0 so the interior is no longer trespass. The controller
 shows "Nicole has returned to the farmhouse.".
 
-Player: **"I, err... put on the belt in your journal"**
+Player: **"I, err... put on the belt in your journal."**
 
 Nicole (split into short responses, not one long speech):
 
 - **"I can't believe you put on a chastity belt without having the key..."**
 - **"Putting aside how angry I am at you for reading my journal, perhaps you hate the goo as much as me."**
-- **"Or perhaps you just have poor decision making skills."**
+- **"Or perhaps you just have poor decision-making skills."**
 - **"Luckily for you, I think I've figured out how to make the key."**
 - **"Though since you were so willing to put it on, you can help with my test first."**
 - **"Eat this concentrated black goo and I'll help you get out."**
@@ -401,7 +401,7 @@ responses):
 
 - **"You really are a very trusting person..."**
 - **"I'm happy to hear the test was a success."**
-- **"If you give me a filled black soul gem and 500 gold, I'll craft you a key."**
+- **"If you give me a filled Black Soul Gem and five hundred septims, I'll craft you a key."**
 
 Choosing it advances the quest to stage 70, equips Nicole's belt, and unlocks the key purchase
 and the three stage-70 top-level topics. The stage-65 topic is removed once the quest reaches
@@ -409,7 +409,7 @@ stage 70.
 
 #### Stage 70+ top-level topics
 
-**"How are you doing? It must be lonely out here"**
+**"How are you doing? It must be lonely out here."**
 
 - **"I sometimes get to Windhelm, but most days are the same."**
 - **"At least researching alone means I won't lose anyone else, but yes, it's lonely here."**
@@ -417,9 +417,9 @@ stage 70.
 
 **"Where do you think the research could go from here?"**
 
-- **"The goo-infused belt seems to react to plugs and piercings; it gets warmer and resonates slightly."**
-- **"I'm curious to explore that and maybe strengthen it. Perhaps it could repel other devices in future."**
-- **"Maybe using a soul gem conduit, or forcing enough exposure."**
+- **"The goo-infused belt seems to react to plugs and piercings. It gets warmer and resonates slightly."**
+- **"I'm curious to explore that and strengthen it. It could even repel other devices in the future."**
+- **"A soul gem conduit might do it, or forcing enough exposure."**
 
 **"Why does the key need a soul gem?"**
 
@@ -435,7 +435,7 @@ The separate bra-unlock topic is available at stage 70+:
 
 **"Do you know how to make a goo-steel chastity bra to block piercings?"**
 
-- **"You already know, it's the same process as the chastity belt."**
+- **"You already know. It's the same process as the chastity belt."**
 
 It disappears once `GooBelt_BraRecipeUnlocked` is set.
 
@@ -546,13 +546,13 @@ the expedition is set in 4E 199. There is a deliberate grieving gap between the 
 >
 > **18th of Last Seed, 4E 199**
 >
-> Our first delve went well and we've cleared out the Draugr for now, those bastards always come
+> Our first delve went well and we've cleared out the Draugr for now. Those bastards always come
 > back. We've located the goo traps and we now need to work on a vessel to safely transport it out
 > of the ruins.
 >
 > **19th of Last Seed, 4E 199**
 >
-> I don't even know what just happend. I've just managed to get out of the arm restraints. My
+> I don't even know what just happened. I've just managed to get out of the arm restraints. My
 > body's still wrapped in restraints and I can feel unwelcome intruders inside of me and see dried
 > blood on the catsuit locked onto me, Amelia's blood.
 >
@@ -564,7 +564,7 @@ the expedition is set in 4E 199. There is a deliberate grieving gap between the 
 >
 > **27th of Last Seed, 4E 199**
 >
-> Today I went back in to fetch Amelia's lifeless body, the beautiful person I once knew is gone
+> Today I went back in to fetch Amelia's lifeless body. The beautiful person I once knew is gone
 > from my life forever, all because of the goo. The containment vessel broke as it fell from her
 > shocked hands, splashing the dark substance all over both of our bodies, leaving us both
 > restrained and helpless as the Draugr moved towards us. We'd be too slow to escape with our legs
@@ -575,19 +575,19 @@ the expedition is set in 4E 199. There is a deliberate grieving gap between the 
 >
 > I've decided to continue with the research. I want to focus on making sure this doesn't happen
 > to anyone again. I feel like the goo is the key. I'm going to work on merging it into metal as a
-> first step to see the results. It feels right to try and merge it into a Chastity Belt first, it
-> will offer the most protection against the goos violation.
+> first step to see the results. It feels right to try and merge it into a chastity belt first, it
+> will offer the most protection against the goo's violation.
 >
 > **18th of Hearthfire, 4E 199**
 >
 > I've done it! I've figured out how to work the goo into a goo-steel alloy. Heating both together
 > and pouring the hot goo onto the hot metal caused the metal to have an almost rubbery texture to
-> it while still being as hard as steel. The goo-steel also forms a skin tight layer that I think
+> it while still being as hard as steel. The goo-steel also forms a skin-tight layer that I think
 > should block any additional goo from entering.
 >
 > **19th of Hearthfire, 4E 199**
 >
-> I'm off to gather more resources before I can test further, I should be back in a few days.
+> I'm off to gather more resources before I can test further. I should be back in a few days.
 
 ### 4.11 Key sale
 
@@ -627,12 +627,12 @@ identity, but FormIDs are no longer allocation-dependent. Topic EditorIDs:
 
 - `GooBelt_GuardQuestionTopic`
 - `GooBelt_WylandriahTopic`
-- `GooBelt_NicoleBeltTopic` (stage 50, "I, err... put on the belt in your journal")
+- `GooBelt_NicoleBeltTopic` (stage 50, "I, err... put on the belt in your journal.")
 - `GooBelt_NicoleEatGooTopic` (stage 50, "Okay (eat goo)")
 - `GooBelt_NicoleLaterTopic` (stage 50, "Maybe later")
 - `GooBelt_NicoleGooDoneTopic` (stage 65, "The test worked, can I have the key please?")
 - `GooBelt_NicoleKeyTopic` (stage 70+, key sale)
-- `GooBelt_NicoleCheckInTopic` ("How are you doing? It must be lonely out here")
+- `GooBelt_NicoleCheckInTopic` ("How are you doing? It must be lonely out here.")
 - `GooBelt_NicoleResearchTopic` ("Where do you think the research could go from here?")
 - `GooBelt_NicoleKeyLoreTopic` ("Why does the key need a soul gem?")
 - `GooBelt_NicoleBraTopic` (stage 70+, "Do you know how to make a goo-steel chastity bra to block piercings?")
@@ -725,7 +725,7 @@ Dialogue records must carry valid `SNAM` subtype names (`CUST`/`HIT_` as appropr
 - Player chooses "Maybe later", leaves, and returns to retry.
 - Player chooses "Okay (eat goo)" repeatedly through console/reload paths; exactly one goo is
   force-fed per completed choice.
-- Player has no filled Black Soul Gem or insufficient gold.
+- Player has no filled Black Soul Gem or not enough septims.
 - Player buys a key repeatedly.
 - Player already owns a Soul Key from a Phase 1 save.
 - Nicole disabled/enabled across save/reload.
@@ -799,7 +799,7 @@ Papyrus scripts must compile, and the package build must succeed.
   player.
 - Nicole uses Alteration, Conjuration and Restoration spells in combat, with no Destruction
   loadout.
-- The stage-50 "I, err... put on the belt in your journal" conversation offers
+- The stage-50 "I, err... put on the belt in your journal." conversation offers
   "Okay (eat goo)" and "Maybe later"; "Maybe later" leaves the quest at stage 50 and can be
   retried.
 - Choosing "Okay (eat goo)" force-feeds exactly one Unforgiving Devices
@@ -811,7 +811,7 @@ Papyrus scripts must compile, and the package build must succeed.
   disappears after stage 70.
 - The key purchase and all three top-level topics are available at stage 70.
 - Nicole equips the belt after the test and keeps it across save/reload.
-- The key sale removes exactly one filled Black Soul Gem and 500 gold, adds one key, and is repeatable.
+- The key sale removes exactly one filled Black Soul Gem and 500 septims, adds one key, and is repeatable.
 - Missing ingredients remove nothing and change no stage.
 - Save/reload works at every stage.
 - Fuz Ro D-oh subtitles work if used.
@@ -828,7 +828,7 @@ Goo Protection quest and adds no quest stage or objective.
 At `GooProtection` stage 70 or later, Nicole offers the top-level topic
 **"Do you know how to make a goo-steel chastity bra to block piercings?"**
 (68 characters). Nicole replies:
-**"You already know, it's the same process as the chastity belt."** (61 characters).
+**"You already know. It's the same process as the chastity belt."** (61 characters).
 
 The topic requires Nicole as the subject and `GooBelt_BraRecipeUnlocked == 0`. It disappears
 once the recipe is unlocked, which shows "Nicole's instructions have unlocked the Goo-Steel
@@ -926,6 +926,11 @@ Implemented; in-game acceptance is pending.
 - All five use the Soul Lock, are inescapable, and use the GooBelt scripts. The collar has its
   own render script mirroring the bra's; both cuffs share `GooBelt_CuffsRenderScript`, which
   mirrors the collar's.
+- Item descriptions (exact text; the verifier only checks they are non-empty):
+  - Belt: "Engraved with fire-orange runes that ward against cursed chests and locks. Goo worked into the steel makes it soft and skin-tight, stopping any goo from entering under the belt and blocking plugs and piercings."
+  - Bra: "Engraved with fire-orange runes that ward against cursed chests and locks. Goo worked into the steel makes it soft and skin-tight, stopping any goo from entering under it and blocking nipple piercings."
+  - Collar: "A goo-steel collar engraved with fire-orange runes that ward against cursed chests and locks. Its metal is soft and skin-tight."
+  - Both cuffs: "Goo-steel cuffs engraved with fire-orange runes that ward against cursed chests and locks. Their metal is soft and skin-tight."
 - Each item uses its Devious Devices padded Lustrous Black mesh and texture slots.
 - Textures are procedural, with material levels matching the Lustrous Black look and no pixels from
   DD. They add fire-like orange Daedric letters engraved into the item, spelling CHASTE, DENIED and
@@ -972,9 +977,9 @@ timeout. The evolution swap likewise waits for UD to finish removing the special
 **Briefing.** The objective becomes "Talk to Nicole". She does not greet the player: the player
 starts the conversation by asking "What the hell did you just put on me?". She says:
 
-> I've hypothesized that exposing the belt to devices it's meant to block could have an
-> interesting effect. This is a special belt that I've been running some tests on with no luck so
-> far. It's difficult to say for sure what could trigger it, so it needs to be exposed to various
+> This is a special belt that I've been running some tests on with no luck so far. I've
+> hypothesized that exposing the belt to devices it's meant to block could have an interesting
+> effect. It's difficult to say for sure what could trigger it, so it needs to be exposed to various
 > environmental factors. Explore a bit, visit some ruins, fight some necromancers.
 
 The objective becomes "Explore until something interesting happens...".
@@ -1002,11 +1007,11 @@ takes the belt at the end, the plugs and piercing remain on the player. The obje
 changes." and casts a spell with no effect on the player. She does not resume the conversation herself:
 the player asks "What did you find?". She says:
 
-> Interesting... It seems that exposing it to enough magicka caused it to evolve. It seems like it
-> has an enchantment attached for blocking against the cursed chests and locks. I'll let you out
-> now. I think you should be able to craft it with a tweak to the Goo-Steel recipes. Include a filled
-> Black Soul Gem and channel your intent into the process. This one might also be handy in a
-> collar or bracelet form.
+> Interesting... It seems that exposing it to enough magicka caused it to evolve. It has an
+> enchantment attached for blocking against the cursed chests and locks. I think you should be able
+> to craft it with a tweak to the Goo-Steel recipes. Include a filled Black Soul Gem and channel
+> your intent into the process. This one might also be handy in a collar or bracelet form. I'll let you out
+> now.
 
 "Bracelet" is deliberate: Nicole sees the cuffs as decorative rather than restraints.
 
@@ -1090,8 +1095,8 @@ Evolution is complete, so Nicole is known to be reachable.
   (and further rolls add to them), and every Warded piece stays sealed.
 - The player says "I, err... did something I shouldn't have...". Nicole replies: "The goo still
   retains some level of awareness after evolving, it seems. It's likely it got agitated by the
-  devices it's meant to protect against and blocked the locks to protect you. I should be able to
-  have a guess about how long before it will relax." The held days start counting down from now.
+  devices it's meant to protect against and blocked the locks to protect you. I can probably
+  guess how long it'll take to relax." The held days start counting down from now.
 - That removes the option and unlocks "How long do you think until the goo relaxes?", shown only
   while a lockout is active. She replies "Probably about..." and a popup shows "Less than a day"
   under one day, "1 day" from 1.0 to 1.99 days, otherwise "N days" with N the whole days left (so 2.0 to 2.99 days is
@@ -1157,7 +1162,7 @@ The Warded belt and bra also put back a plug or piercing removed from under them
   auto-unlock) are unavailable. The Soul Key cannot remove the piece either; UD's own maintenance
   path (`UD_blockSlotUpdate`) is still allowed.
 - Expiry does not authorize removal: the Soul Key is still needed afterwards. The player gets one
-  notification at expiry ("The warded device has regained its normal state and can be unlocked");
+  notification at expiry ("The Warded device has regained its normal state and can be unlocked.");
   there is no time display, because Nicole tells the player in the Trapped in Wards quest
   (5.1.1.1).
 - Works for any wearer, since the check is a timestamp. The Goo-Steel items are unaffected.

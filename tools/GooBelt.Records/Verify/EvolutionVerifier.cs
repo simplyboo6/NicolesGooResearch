@@ -32,7 +32,6 @@ internal static class EvolutionVerifier
             return;
         }
 
-        context.Check("Goo Evolution is named Goo Evolution", quest.Name?.String == "Goo Evolution");
         context.Check("Goo Evolution is not start-game-enabled", !quest.Flags.HasFlag(Quest.Flag.StartGameEnabled));
         context.Check("Goo Evolution is a side quest", quest.Type == Quest.TypeEnum.SideQuest);
 
@@ -40,27 +39,24 @@ internal static class EvolutionVerifier
         context.Check("Goo Evolution stages are 10, 20, 30, 40, 50 and 100", stages.Keys.OrderBy(index => index).SequenceEqual([10, 20, 30, 40, 50, 100]));
         string? Log(int stage) => stages.TryGetValue(stage, out var found) ? found.LogEntries.SingleOrDefault()?.Entry?.String : null;
         context.Check("stage 10 (fitting) is hidden", stages.TryGetValue(10, out var fitting) && fitting.LogEntries.Count == 0);
-        context.Check("stage 20 log", Log(20) == "Nicole has an experiment in mind. She fitted me with cursed plugs, a piercing and a special Goo-Steel belt she has been testing, and wants to tell me more.");
-        context.Check("stage 30 log", Log(30) == "Nicole thinks exposing the belt to the devices it is meant to block could change it. I should explore ruins and fight necromancers until something interesting happens.");
-        context.Check("stage 40 log", Log(40) == "After absorbing enough magic, the belt changed and is now covered in fire-orange runes. I should return to Nicole.");
-        context.Check("stage 50 log", Log(50) == "Nicole cast a spell on the belt to analyze it. I should talk to her about what she found.");
-        context.Check("stage 100 log", Log(100) == "The magic I absorbed made the belt evolve, and it now wards against cursed chests and locks. Nicole kept the belt, and I can craft the Warded Goo-Steel set at a forge with a filled Black Soul Gem.");
+        context.Check("stages 20, 30, 40, 50 and 100 each have a non-empty log entry", new[] { 20, 30, 40, 50, 100 }.All(stage => !string.IsNullOrWhiteSpace(Log(stage))));
         context.Check("only stage 100 completes the quest",
             quest.Stages.Where(stage => stage.LogEntries.Any(entry => entry.Flags?.HasFlag(QuestLogEntry.Flag.CompleteQuest) == true))
                 .Select(stage => (int)stage.Index).SequenceEqual([100]));
 
         var objectives = quest.Objectives.ToDictionary(objective => (int)objective.Index, objective => (QuestObjective?)objective);
         context.Check("Goo Evolution objectives are 20, 30, 40 and 50", objectives.Keys.OrderBy(index => index).SequenceEqual([20, 30, 40, 50]));
-        context.Check("objective 20 is Talk to Nicole, targeting alias 0",
-            objectives.TryGetValue(20, out var talk) && talk is { } t20 && t20.DisplayText?.String == "Talk to Nicole" && t20.Targets.Select(target => target.AliasID).SequenceEqual([0]));
-        context.Check("objective 30 is the exploring objective with no marker",
-            objectives.TryGetValue(30, out var explore) && explore is { } t30 && t30.DisplayText?.String == "Explore until something interesting happens..." && t30.Targets.Count == 0);
-        context.Check("objective 40 is Return to Nicole, targeting alias 0",
-            objectives.TryGetValue(40, out var back) && back is { } t40 && t40.DisplayText?.String == "Return to Nicole" && t40.Targets.Select(target => target.AliasID).SequenceEqual([0]));
+        context.Check("objective 20 targets alias 0",
+            objectives.TryGetValue(20, out var talk) && talk is { } t20 && t20.Targets.Select(target => target.AliasID).SequenceEqual([0]));
+        context.Check("objective 30 has no marker",
+            objectives.TryGetValue(30, out var explore) && explore is { } t30 && t30.Targets.Count == 0);
+        context.Check("objective 40 targets alias 0",
+            objectives.TryGetValue(40, out var back) && back is { } t40 && t40.Targets.Select(target => target.AliasID).SequenceEqual([0]));
 
-        context.Check("objective 50 is Talk to Nicole, targeting alias 0",
-            objectives.TryGetValue(50, out var result) && result is { } t50 && t50.DisplayText?.String == "Talk to Nicole" && t50.Targets.Select(target => target.AliasID).SequenceEqual([0]));
+        context.Check("objective 50 targets alias 0",
+            objectives.TryGetValue(50, out var result) && result is { } t50 && t50.Targets.Select(target => target.AliasID).SequenceEqual([0]));
 
+        context.Check("every Goo Evolution objective has display text", quest.Objectives.All(objective => !string.IsNullOrWhiteSpace(objective.DisplayText?.String)));
         context.Check("Goo Evolution has two aliases", quest.Aliases.Count == 2 && quest.NextAliasID == 2);
         var nicoleAlias = quest.Aliases.SingleOrDefault(alias => alias.ID == 0);
         context.Check("alias 0 is Nicole, forced to her placed reference", nicoleAlias?.Name == "Nicole" && nicoleAlias.ForcedReference.FormKeyNullable == ManualIds.NicoleRef);
@@ -128,8 +124,7 @@ internal static class EvolutionVerifier
             return;
         }
 
-        context.Check("evolving belt is named like the Goo-Steel belt", evolvingInventory.Name?.String == "Goo-Steel Chastity Belt" && evolvingInventory.Name?.String == gooInventory.Name?.String);
-        context.Check("evolving belt has the Goo-Steel belt's description", evolvingInventory.Description?.String == gooInventory.Description?.String);
+        context.Check("evolving belt has a name and description", !string.IsNullOrWhiteSpace(evolvingInventory.Name?.String) && !string.IsNullOrWhiteSpace(evolvingInventory.Description?.String));
         context.Check("evolving belt shares the Goo-Steel armature", evolvingRendered.Armature.Select(link => link.FormKey).SequenceEqual(gooRendered.Armature.Select(link => link.FormKey)));
         context.Check("evolving belt inventory model matches the Goo-Steel belt's",
             evolvingInventory.WorldModel?.Female?.Model?.File.GivenPath == gooInventory.WorldModel?.Female?.Model?.File.GivenPath

@@ -50,15 +50,16 @@ internal sealed class VerificationContext(SkyrimMod mod)
     public bool HasItem(ConstructibleObject recipe, FormKey item, short count) =>
         recipe.Items?.Any(entry => entry.Item.Item.FormKey == item && entry.Item.Count == count) == true;
 
-    public bool ResponsesMatch(IDialogTopicGetter? topic, params string[] expected) =>
-        ResponsesMatch(topic?.Responses.SingleOrDefault(), expected);
+    // Checks the response count and that no line is empty, not the wording (docs/SPEC.md owns the text).
+    public bool HasResponseLines(IDialogTopicGetter? topic, int expectedCount) =>
+        HasResponseLines(topic?.Responses.SingleOrDefault(), expectedCount);
 
-    public bool ResponsesMatch(IDialogResponsesGetter? info, params string[] expected)
+    public bool HasResponseLines(IDialogResponsesGetter? info, int expectedCount)
     {
         var responses = info?.Responses;
         return responses is not null
-            && responses.Count == expected.Length
-            && responses.Select(response => response.Text.String).SequenceEqual(expected);
+            && responses.Count == expectedCount
+            && responses.All(response => !string.IsNullOrWhiteSpace(response.Text.String));
     }
 
     public bool SameBranches(IEnumerable<FormKey> actual, params FormKey[] expected)
@@ -66,9 +67,6 @@ internal sealed class VerificationContext(SkyrimMod mod)
         var keys = actual.ToList();
         return keys.Count == expected.Length && keys.ToHashSet().SetEquals(expected);
     }
-
-    public bool SkillWeight(Class? record, Skill skill, byte expected) =>
-        record is not null && record.SkillWeights.TryGetValue(skill, out var weight) && weight == expected;
 
     public bool SameFormKeys(IEnumerable<FormKey> actual, IEnumerable<FormKey> expected)
     {

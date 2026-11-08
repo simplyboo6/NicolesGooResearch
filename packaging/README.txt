@@ -84,7 +84,7 @@ Phases 2 and 3 (Goo Protection and the evolution quests):
   style, levels with the player, and follows a daily routine: forge 08:00-14:00,
   smelter 14:00-20:00, eats/relaxes inside 20:00-00:00, and sleeps inside
   00:00-08:00. She does not lock the house door.
-- Nicole sells the actual Soul Key repeatedly for 1 filled Black Soul Gem + 500 gold.
+- Nicole sells the actual Soul Key repeatedly for 1 filled Black Soul Gem + 500 septims.
 - At stage 70+, Nicole can unlock the Goo-Steel Chastity Bra recipe. The bra is
   female-only, inescapable, Soul Key-removable, and blocks only other bras and
   nipple piercings; plugs and genital piercings remain belt-only.
@@ -161,7 +161,7 @@ Quick smoke test
 4. Craft and equip the belt. The quest should update to "Return to Nicole's farmhouse in a few
    days" with no marker. Wait three game days: Nicole appears (stage 50). Talk to her, choose
    "Okay (eat goo)", then "The test worked, can I have the key please?" (stage 65 to 70).
-5. Buy a Soul Key from Nicole. Confirm 1 filled Black Soul Gem and 500 gold are removed
+5. Buy a Soul Key from Nicole. Confirm 1 filled Black Soul Gem and 500 septims are removed
    and one Soul Key is added. Repeat the purchase.
 6. At stage 70+, ask Nicole about the goo-steel chastity bra, craft it at a forge,
    equip it, and confirm it blocks a second bra and nipple piercings but not plugs

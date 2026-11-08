@@ -40,6 +40,13 @@ For the fast inner loop while editing records or the verifier, use
 `NO_PACKAGE=1 tools/build-package.sh <version>` runs the full generate + Papyrus compile +
 verify gate without staging or zipping.
 
+`tools/compile-papyrus.sh` compiles and assembles one script per process, `PAPYRUS_JOBS` at a
+time (default `nproc`, minimum 1). The Papyrus step takes about 10-15 s on a 12-core machine
+(the compiler's own `-all` mode took ~400 s under Mono). Each Mono process peaks at roughly
+0.4-0.7 GB RSS, so lower `PAPYRUS_JOBS` on a small-memory machine. The first script is assembled
+serially so a cold Wine prefix (a fresh CI runner, or a new `WINEPREFIX`) is created before the
+parallel jobs start; expect that first run to take a few seconds longer.
+
 `assets/ck/GooBelt.esp` is the CK-editable manual source, with the same ModKey
 as the output. It holds the world scene, the interior, decoration, and three
 code-visible stubs (`GooBelt_Nicole` 0x811, `GooBelt_Journal` 0x810,

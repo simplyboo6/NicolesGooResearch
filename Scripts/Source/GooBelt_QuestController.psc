@@ -311,7 +311,7 @@ Function TryBuySoulKey(Actor akSpeaker)
     player.RemoveItem(BlackSoulGem, 1)
     player.RemoveItem(Gold, KeyPrice)
     player.AddItem(SoulKey, 1)
-    Debug.Trace("GooBelt: sold Soul Key for one filled Black Soul Gem and 500 gold")
+    Debug.Trace("GooBelt: sold Soul Key for one filled Black Soul Gem and 500 septims")
     Debug.Notification("Nicole hands you a Soul Key.")
 
     if GetStage() == 70

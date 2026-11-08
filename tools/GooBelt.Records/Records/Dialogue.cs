@@ -74,7 +74,7 @@ internal static class Dialogue
         info.Conditions.Add(SimpleCondition(new IsInCombatConditionData(), CompareOperator.EqualTo, 0));
         info.Flags = new DialogResponseFlags { Flags = 0 };
         AddResponses(info,
-            "I hear Wylandriah in Riften does research into a lot of strange things, perhaps she can help?");
+            "I hear Wylandriah in Riften does research into a lot of strange things. Perhaps she can help.");
         AttachFragment(info, GuardScript);
         topic.Responses.Add(info);
 
@@ -144,7 +144,7 @@ internal static class Dialogue
         var topic = mod.DialogTopics.AddNew().WithFormKey(FormIds.NicoleBeltTopic);
         topic.EditorID = "GooBelt_NicoleBeltTopic";
         topic.Version2 = 3;
-        topic.Name = "I, err... put on the belt in your journal";
+        topic.Name = "I, err... put on the belt in your journal.";
         topic.Priority = QuestProgressTopicPriority;
         topic.Quest = new FormLinkNullable<IQuestGetter>(main.FormKey);
         topic.Category = DialogTopic.CategoryEnum.Topic;
@@ -160,7 +160,7 @@ internal static class Dialogue
         AddResponses(info,
             "I can't believe you put on a chastity belt without having the key...",
             "Putting aside how angry I am at you for reading my journal, perhaps you hate the goo as much as me.",
-            "Or perhaps you just have poor decision making skills.",
+            "Or perhaps you just have poor decision-making skills.",
             "Luckily for you, I think I've figured out how to make the key.",
             "Though since you were so willing to put it on, you can help with my test first.",
             "Eat this concentrated black goo and I'll help you get out.");
@@ -221,7 +221,7 @@ internal static class Dialogue
         AddResponses(gooDoneInfo,
             "You really are a very trusting person...",
             "I'm happy to hear the test was a success.",
-            "If you give me a filled black soul gem and 500 gold, I'll craft you a key.");
+            "If you give me a filled Black Soul Gem and five hundred septims, I'll craft you a key.");
         AttachFragment(gooDoneInfo, NicoleGooDoneScript);
         gooDone.Responses.Add(gooDoneInfo);
 
@@ -241,7 +241,7 @@ internal static class Dialogue
             "GooBelt_NicoleCheckInInfo",
             FormIds.NicoleCheckInTopic,
             FormIds.NicoleCheckInInfo,
-            "How are you doing? It must be lonely out here",
+            "How are you doing? It must be lonely out here.",
             "I sometimes get to Windhelm, but most days are the same.",
             "At least researching alone means I won't lose anyone else, but yes, it's lonely here.",
             "Thank you, by the way. Your testing really made me feel safer. I'll be wearing the belt from now on.");
@@ -257,9 +257,9 @@ internal static class Dialogue
             FormIds.NicoleResearchTopic,
             FormIds.NicoleResearchInfo,
             "Where do you think the research could go from here?",
-            "The goo-infused belt seems to react to plugs and piercings; it gets warmer and resonates slightly.",
-            "I'm curious to explore that and maybe strengthen it. Perhaps it could repel other devices in future.",
-            "Maybe using a soul gem conduit, or forcing enough exposure.");
+            "The goo-infused belt seems to react to plugs and piercings. It gets warmer and resonates slightly.",
+            "I'm curious to explore that and strengthen it. It could even repel other devices in the future.",
+            "A soul gem conduit might do it, or forcing enough exposure.");
         var researchBranch = AddBranch(mod, main, research, FormIds.NicoleResearchBranch, "GooBelt_NicoleResearchBranch");
         research.Branch = new FormLinkNullable<IDialogBranchGetter>(researchBranch.FormKey);
         BuildEvolutionOffer(mod, main, nicole, research, researchBranch);
@@ -352,8 +352,8 @@ internal static class Dialogue
         var briefing = AddEvolutionTopic(
             mod, evolution, nicole, FormIds.EvolutionBriefingTopic, FormIds.EvolutionBriefingInfo, FormIds.EvolutionBriefingBranch,
             "GooBelt_EvolutionBriefing", "What the hell did you just put on me?", stage: 20, EvolutionBriefingScript, goodbye: false,
-            "I've hypothesized that exposing the belt to devices it's meant to block could have an interesting effect.",
             "This is a special belt that I've been running some tests on with no luck so far.",
+            "I've hypothesized that exposing the belt to devices it's meant to block could have an interesting effect.",
             "It's difficult to say for sure what could trigger it, so it needs to be exposed to various environmental factors.",
             "Explore a bit, visit some ruins, fight some necromancers.");
         var weird = AddEvolutionTopic(
@@ -364,11 +364,11 @@ internal static class Dialogue
             mod, evolution, nicole, FormIds.EvolutionResultTopic, FormIds.EvolutionResultInfo, FormIds.EvolutionResultBranch,
             "GooBelt_EvolutionResult", "What did you find?", stage: 50, EvolutionResultScript, goodbye: false,
             "Interesting... It seems that exposing it to enough magicka caused it to evolve.",
-            "It seems like it has an enchantment attached for blocking against the cursed chests and locks.",
-            "I'll let you out now.",
+            "It has an enchantment attached for blocking against the cursed chests and locks.",
             "I think you should be able to craft it with a tweak to the Goo-Steel recipes.",
             "Include a filled Black Soul Gem and channel your intent into the process.",
-            "This one might also be handy in a collar or bracelet form.");
+            "This one might also be handy in a collar or bracelet form.",
+            "I'll let you out now.");
         return [briefing, weird, result];
     }
 
@@ -382,7 +382,7 @@ internal static class Dialogue
             "GooBelt_TrappedRelease", "I, err... did something I shouldn't have...", stage: 10, TrappedReleaseScript, goodbye: false,
             "The goo still retains some level of awareness after evolving, it seems.",
             "It's likely it got agitated by the devices it's meant to protect against and blocked the locks to protect you.",
-            "I should be able to have a guess about how long before it will relax.");
+            "I can probably guess how long it'll take to relax.");
         AttachMonitorProperty(release, mod);
 
         var howLong = AddEvolutionTopic(
@@ -481,7 +481,7 @@ internal static class Dialogue
         info.Conditions.Add(SubjectIsCondition(nicole.FormKey));
         info.Conditions.Add(GlobalCondition(braRecipeUnlocked.FormKey, CompareOperator.EqualTo, 0));
         info.Flags = new DialogResponseFlags { Flags = 0 };
-        AddResponses(info, "You already know, it's the same process as the chastity belt.");
+        AddResponses(info, "You already know. It's the same process as the chastity belt.");
         AttachFragment(info, NicoleBraScript);
         topic.Responses.Add(info);
 

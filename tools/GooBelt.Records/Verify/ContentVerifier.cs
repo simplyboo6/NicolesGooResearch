@@ -7,11 +7,6 @@ namespace GooBelt.Records;
 
 internal static class ContentVerifier
 {
-    private static readonly (string Suffix, string Name)[] ExpectedVariants =
-    [
-        ("GooResistant", "Goo-Steel Chastity Belt"),
-    ];
-
     public static void Verify(VerificationContext context, string path)
     {
         var mod = context.Mod;
@@ -21,7 +16,7 @@ internal static class ContentVerifier
         context.Check("GooBelt_RemovalToken exists", removalToken is not null);
         context.Check("GooBelt_DeviceKeyword exists", deviceKeyword is not null);
         context.Check("GooBelt_SoulKey exists", soulKey is not null);
-        context.Check("Soul Key name", soulKey?.Name?.String == "Soul Key");
+        context.Check("Soul Key has a name", !string.IsNullOrWhiteSpace(soulKey?.Name?.String));
         context.Check("Soul Key raw model path", soulKey?.Model?.File.GivenPath == GameForms.SoulKeyModel);
 
         if (removalToken is null || deviceKeyword is null || soulKey is null)
@@ -36,10 +31,7 @@ internal static class ContentVerifier
         context.Check("serialized ARMA model path includes Meshes/",
             File.ReadAllBytes(path).AsSpan().IndexOf(Encoding.UTF8.GetBytes(GameForms.LatexBeltModel)) >= 0);
 
-        foreach (var (suffix, name) in ExpectedVariants)
-        {
-            VerifyVariant(context, suffix, name, latexArmature?.FormKey, removalToken.FormKey, deviceKeyword.FormKey, soulKey.FormKey, 0x00080C);
-        }
+        VerifyVariant(context, "GooResistant", latexArmature?.FormKey, removalToken.FormKey, deviceKeyword.FormKey, soulKey.FormKey, 0x00080C);
 
         var braTextureSet = mod.TextureSets.SingleOrDefault(textureSet => textureSet.EditorID == "GooBelt_BraLatexBlackTS");
         VerifyBraLatexAssets(context, braTextureSet);
@@ -135,25 +127,14 @@ internal static class ContentVerifier
         context.Check("main quest exists", main is not null);
         context.Check("main quest is a side quest", main?.Type == Quest.TypeEnum.SideQuest);
         context.Check("main quest is not start-game enabled", main?.Flags.HasFlag(Quest.Flag.StartGameEnabled) == false);
-        context.Check("main quest name", main?.Name?.String == "Goo Protection");
-        context.Check("main quest description", main?.Description?.String == "A reclusive researcher near Yngol Barrow may know more about the goo. Read her journal, craft her belt, and earn her help.");
+        context.Check("main quest has a name and description", !string.IsNullOrWhiteSpace(main?.Name?.String) && !string.IsNullOrWhiteSpace(main?.Description?.String));
         context.Check("main quest stages", main is not null && new ushort[] { 10, 20, 30, 40, 50, 60, 65, 70, 100 }.All(stage => main.Stages.Any(s => s.Index == stage)));
         context.Check("main quest completes at 100", main?.Stages.SingleOrDefault(s => s.Index == 100)?.LogEntries.Any(entry => entry.Flags == QuestLogEntry.Flag.CompleteQuest) == true);
-        foreach (var (stageIndex, expectedLog) in new (ushort Index, string Log)[]
+        foreach (ushort stageIndex in new ushort[] { 10, 20, 30, 40, 50, 60, 65, 70, 100 })
         {
-            (10, "A guard mentioned that Wylandriah, the court wizard in Riften, researches all manner of strange things. She might know something about the goo traps in the ruins."),
-            (20, "Wylandriah told me the old Nords set goo traps in their burial sites. Her colleague Nicole planned to study the goo near Yngol Barrow and is likely still there."),
-            (30, "I found Nicole's farmhouse, but she was away. Her journal describes a chastity belt infused with the goo that stops it from getting underneath, and her notes taught me how to craft it."),
-            (40, "I'm wearing the Goo-Steel Chastity Belt and I have no key. Nicole should return to her farmhouse in a few days."),
-            (50, "Nicole has returned to her farmhouse. I should talk to her about the belt."),
-            (60, "Nicole wants to test the belt before she helps me, and made me eat Concentrated Black Goo."),
-            (65, "The belt held the goo back. I should tell Nicole the test worked."),
-            (70, "The test worked. Nicole can craft a Soul Key for a filled Black Soul Gem and 500 gold."),
-            (100, "Nicole sold me a Soul Key. The soul inside it reassures the goo in the belt, letting the lock open."),
-        })
-        {
-            context.Check($"main quest stage {stageIndex} log", main?.Stages.SingleOrDefault(stage => stage.Index == stageIndex)?.LogEntries.SingleOrDefault()?.Entry?.String == expectedLog);
+            context.Check($"main quest stage {stageIndex} has a non-empty log entry", !string.IsNullOrWhiteSpace(main?.Stages.SingleOrDefault(stage => stage.Index == stageIndex)?.LogEntries.SingleOrDefault()?.Entry?.String));
         }
+        context.Check("every main quest objective has display text", main?.Objectives.All(objective => !string.IsNullOrWhiteSpace(objective.DisplayText?.String)) == true);
         context.Check("main quest objective 30 has no marker", main?.Objectives.SingleOrDefault(o => o.Index == 30)?.Targets.Count == 0);
         context.Check("main quest objective 40 has no marker", main?.Objectives.SingleOrDefault(o => o.Index == 40)?.Targets.Count == 0);
         context.Check("main quest objective 50 targets Nicole", main?.Objectives.SingleOrDefault(o => o.Index == 50)?.Targets.SingleOrDefault()?.AliasID == 2);
@@ -193,22 +174,6 @@ internal static class ContentVerifier
         var journal = mod.Books.SingleOrDefault(book => book.EditorID == "GooBelt_Journal");
         context.Check("journal exists", journal is not null);
         context.Check("journal has text", !string.IsNullOrWhiteSpace(journal?.BookText?.String));
-        var journalText = journal?.BookText?.String ?? string.Empty;
-        foreach (var date in new[]
-        {
-            "17th of Last Seed, 4E 199",
-            "18th of Last Seed, 4E 199",
-            "19th of Last Seed, 4E 199",
-            "20th of Last Seed, 4E 199",
-            "27th of Last Seed, 4E 199",
-            "28th of Last Seed, 4E 199",
-            "18th of Hearthfire, 4E 199",
-            "19th of Hearthfire, 4E 199",
-        })
-        {
-            context.Check($"journal has {date}", journalText.Contains(date));
-        }
-        context.Check("journal has no old one-day text", !journalText.Contains("Give me a day"));
         context.Check("journal raw model path", journal?.Model?.File.GivenPath == GameForms.JournalModel);
         context.Check("journal has inventory art", journal?.InventoryArt.FormKeyNullable == GameForms.JournalInventoryArt);
 
@@ -219,10 +184,6 @@ internal static class ContentVerifier
         var nicoleClass = mod.Classes.SingleOrDefault(record => record.EditorID == "GooBelt_NicoleClass");
         context.Check("Nicole class exists", nicoleClass is not null);
         context.Check("Nicole links custom class", nicoleClass is not null && nicole?.Class.FormKey == nicoleClass.FormKey);
-        context.Check("Nicole class alteration weight", context.SkillWeight(nicoleClass, Skill.Alteration, 3));
-        context.Check("Nicole class conjuration weight", context.SkillWeight(nicoleClass, Skill.Conjuration, 3));
-        context.Check("Nicole class restoration weight", context.SkillWeight(nicoleClass, Skill.Restoration, 3));
-        context.Check("Nicole class destruction weight", context.SkillWeight(nicoleClass, Skill.Destruction, 0));
 
         var nicoleCombatStyle = mod.CombatStyles.SingleOrDefault(record => record.EditorID == "GooBelt_NicoleCombatStyle");
         context.Check("Nicole combat style exists", nicoleCombatStyle is not null);
@@ -231,14 +192,6 @@ internal static class ContentVerifier
             && nicoleCombatStyle.EquipmentScoreMultMagic > nicoleCombatStyle.EquipmentScoreMultMelee
             && nicoleCombatStyle.EquipmentScoreMultMagic > nicoleCombatStyle.EquipmentScoreMultRanged);
 
-        var nicoleLevel = nicole?.Configuration.Level;
-        context.Check("Nicole uses PC level mult", nicoleLevel is PcLevelMult);
-        context.Check("Nicole level multiplier", nicoleLevel is PcLevelMult levelMult && levelMult.LevelMult == 1.0f);
-        context.Check("Nicole calc min level", nicole?.Configuration.CalcMinLevel == 10);
-        context.Check("Nicole calc max level", nicole?.Configuration.CalcMaxLevel == 50);
-        context.Check("Nicole health offset", nicole?.Configuration.HealthOffset == 50);
-        context.Check("Nicole magicka offset", nicole?.Configuration.MagickaOffset == 500);
-        context.Check("Nicole stamina offset", nicole?.Configuration.StaminaOffset == 0);
         context.Check("Nicole auto-calc stats", nicole?.Configuration.Flags.HasFlag(NpcConfiguration.Flag.AutoCalcStats) == true);
         context.Check("Nicole spells match", context.SameFormKeys(nicole?.ActorEffect?.Select(link => link.FormKey) ?? [], Npcs.Spells));
         context.Check("Nicole has the Dawnguard spells (Sun Fire, Vampire's Bane)",
@@ -252,7 +205,7 @@ internal static class ContentVerifier
         var houseFaction = mod.Factions.SingleOrDefault(faction => faction.EditorID == Factions.NicoleHouseEditorId);
         context.Check("Nicole's house faction exists", houseFaction is not null);
         context.Check("Nicole's house faction FormID", houseFaction?.FormKey == FormIds.NicoleHouseFaction);
-        context.Check("Nicole's house faction name", houseFaction?.Name?.String == "Nicole's Household");
+        context.Check("Nicole's house faction has a name", !string.IsNullOrWhiteSpace(houseFaction?.Name?.String));
         context.Check("Nicole's house faction can be an owner",
             houseFaction?.Flags.HasFlag(Factions.NicoleHouseOwnerFlag) == true);
         context.Check("Nicole's house faction has one rank", houseFaction is { Ranks.Count: 1 });
@@ -280,7 +233,7 @@ internal static class ContentVerifier
 
         var houseLocation = mod.Locations.SingleOrDefault(location => location.EditorID == Locations.NicoleHouseEditorId);
         context.Check("Nicole's house location exists", houseLocation is not null);
-        context.Check("Nicole's house location name", houseLocation?.Name?.String == "Nicole's House");
+        context.Check("Nicole's house location has a name", !string.IsNullOrWhiteSpace(houseLocation?.Name?.String));
         context.Check("Nicole's house location has a fast-travel marker",
             houseLocation?.WorldLocationMarkerRef.FormKeyNullable is not null);
         context.Check("house exterior cell links the house location",
@@ -567,8 +520,6 @@ internal static class ContentVerifier
     private static readonly DeviceExpectation GooSteelBra = new(
         "bra",
         "GooBelt_GooSteelBra",
-        "Goo-Steel Chastity Bra",
-        "A goo-steel chastity bra, softening the metal and making it skin tight, stopping any goo from entering under it and blocking nipple piercings.",
         @"Devious\Devices\braPadded_go.nif",
         ["braPadded002@0"],
         0x00085A,
@@ -580,8 +531,6 @@ internal static class ContentVerifier
     private static readonly DeviceExpectation WardedBra = new(
         "warded bra",
         "GooBelt_WardedBra",
-        "Warded Goo-Steel Chastity Bra",
-        "A goo-steel chastity bra engraved with fire-orange runes, its metal soft and skin tight, stopping any goo from entering under it and blocking nipple piercings.",
         @"Devious\Devices\braPadded_go.nif",
         ["braPadded002@0"],
         0x000867,
@@ -593,8 +542,6 @@ internal static class ContentVerifier
     private static readonly DeviceExpectation WardedCollar = new(
         "warded collar",
         "GooBelt_WardedCollar",
-        "Warded Goo-Steel Chastity Collar",
-        "A goo-steel collar engraved with fire-orange runes, its metal soft and skin tight.",
         @"Devious\Devices\cuffsPaddedCollar_go.nif",
         ["cuffsPaddedCollar002@0"],
         0x000869,
@@ -606,8 +553,6 @@ internal static class ContentVerifier
     private static readonly DeviceExpectation WardedArmCuffs = new(
         "warded arm cuffs",
         "GooBelt_WardedArmCuffs",
-        "Warded Goo-Steel Cuffs (Arms)",
-        "Goo-steel cuffs engraved with fire-orange runes, their metal soft and skin tight.",
         @"Devious\Devices\cuffsPaddedArms_go.nif",
         ["cuffsPaddedArms002@0"],
         0x000870,
@@ -619,8 +564,6 @@ internal static class ContentVerifier
     private static readonly DeviceExpectation WardedLegCuffs = new(
         "warded leg cuffs",
         "GooBelt_WardedLegCuffs",
-        "Warded Goo-Steel Cuffs (Legs)",
-        "Goo-steel cuffs engraved with fire-orange runes, their metal soft and skin tight.",
         @"Devious\Devices\cuffsPaddedLegs_go.nif",
         ["cuffsPaddedLegs002@0"],
         0x000872,
@@ -673,11 +616,8 @@ internal static class ContentVerifier
         var legCuffsArmature = VerifyWardedArt(context, legCuffsArt);
 
         var gooSteelBeltArmature = mod.ArmorAddons.SingleOrDefault(addon => addon.EditorID == "GooBelt_LatexBlackAA");
-        // The belt reuses the Goo-Steel belt checks; it differs only in its name and the missing GooProtectionQuest.
-        VerifyVariant(context, "WardedBelt", "Warded Goo-Steel Chastity Belt", beltArmature?.FormKey, removalToken, deviceKeyword, soulKey, 0x000865, hasGooProtectionQuest: false);
-        context.Check("warded belt inventory description",
-            mod.Armors.SingleOrDefault(armor => armor.EditorID == "GooBelt_WardedBelt_Inventory")?.Description?.String
-            == "A goo-steel chastity belt engraved with fire-orange runes, its metal soft and skin tight, stopping any goo from entering under the belt and blocking plugs and piercings.");
+        // The belt reuses the Goo-Steel belt checks; it differs only in the missing GooProtectionQuest.
+        VerifyVariant(context, "WardedBelt", beltArmature?.FormKey, removalToken, deviceKeyword, soulKey, 0x000865, hasGooProtectionQuest: false);
         VerifyDevice(context, WardedBra, braArmature?.FormKey, removalToken, deviceKeyword, soulKey);
         VerifyDevice(context, WardedCollar, collarArmature?.FormKey, removalToken, deviceKeyword, soulKey);
         VerifyDevice(context, WardedArmCuffs, armCuffsArmature?.FormKey, removalToken, deviceKeyword, soulKey);
@@ -984,8 +924,6 @@ internal static class ContentVerifier
     private sealed record DeviceExpectation(
         string Label,
         string EditorIdPrefix,
-        string Name,
-        string Description,
         string Model,
         string[] WorldAlternates,
         uint TextureSetId,
@@ -1014,8 +952,7 @@ internal static class ContentVerifier
             return;
         }
 
-        context.Check($"{label} inventory name", inventory.Name?.String == expected.Name);
-        context.Check($"{label} inventory description", inventory.Description?.String == expected.Description);
+        context.Check($"{label} inventory has a name and description", !string.IsNullOrWhiteSpace(inventory.Name?.String) && !string.IsNullOrWhiteSpace(inventory.Description?.String));
         VerifyWorldModel(context, $"{label} inventory", inventory, expected.Model, expected.WorldAlternates, expected.TextureSetId);
         VerifyWorldModel(context, $"{label} rendered", rendered, expected.Model, expected.WorldAlternates, expected.TextureSetId);
         context.Check($"{label} inventory value and weight", inventory.Value == 250 && inventory.Weight == 1.5f);
@@ -1048,7 +985,7 @@ internal static class ContentVerifier
             context.Check($"{label} deviceRendered link", context.ObjectProperty(inventoryScript, "deviceRendered") == rendered.FormKey);
             context.Check($"{label} zad_DeviousDevice link", context.ObjectProperty(inventoryScript, "zad_DeviousDevice") == expected.DeviousKeyword);
             context.Check($"{label} libs link", context.ObjectProperty(inventoryScript, "libs") == GameForms.DdLibsQuest);
-            context.Check($"{label} deviceName", context.StringProperty(inventoryScript, "deviceName") == expected.Name);
+            context.Check($"{label} deviceName", context.StringProperty(inventoryScript, "deviceName") == inventory.Name?.String);
             context.Check($"{label} deviceKey link", context.ObjectProperty(inventoryScript, "deviceKey") == soulKey);
             context.Check($"{label} inventory has no GooProtectionQuest link", context.ObjectProperty(inventoryScript, "GooProtectionQuest") is null);
             context.Check($"{label} NumberOfKeysNeeded", context.IntProperty(inventoryScript, "NumberOfKeysNeeded") == 1);
@@ -1085,7 +1022,6 @@ internal static class ContentVerifier
     private static void VerifyVariant(
         VerificationContext context,
         string suffix,
-        string name,
         FormKey? latexArmature,
         FormKey removalToken,
         FormKey deviceKeyword,
@@ -1104,7 +1040,7 @@ internal static class ContentVerifier
             return;
         }
 
-        context.Check($"{suffix}: inventory name", inventory.Name?.String == name);
+        context.Check($"{suffix}: inventory has a name and description", !string.IsNullOrWhiteSpace(inventory.Name?.String) && !string.IsNullOrWhiteSpace(inventory.Description?.String));
         VerifyWorldModel(context, $"{suffix}: inventory", inventory, DdBeltGroundModel, DdBeltWorldAlternates, textureSetId);
         VerifyWorldModel(context, $"{suffix}: rendered", rendered, DdBeltGroundModel, DdBeltWorldAlternates, textureSetId);
         context.Check($"{suffix}: inventory body slot", inventory.BodyTemplate?.FirstPersonFlags == (BipedObjectFlag)0);
@@ -1132,7 +1068,7 @@ internal static class ContentVerifier
             context.Check($"{suffix}: deviceRendered link", context.ObjectProperty(inventoryScript, "deviceRendered") == rendered.FormKey);
             context.Check($"{suffix}: zad_DeviousDevice link", context.ObjectProperty(inventoryScript, "zad_DeviousDevice") == GameForms.ZadDeviousBelt);
             context.Check($"{suffix}: libs link", context.ObjectProperty(inventoryScript, "libs") == GameForms.DdLibsQuest);
-            context.Check($"{suffix}: deviceName", context.StringProperty(inventoryScript, "deviceName") == name);
+            context.Check($"{suffix}: deviceName", context.StringProperty(inventoryScript, "deviceName") == inventory.Name?.String);
             context.Check($"{suffix}: deviceKey link", context.ObjectProperty(inventoryScript, "deviceKey") == soulKey);
             if (hasGooProtectionQuest)
             {

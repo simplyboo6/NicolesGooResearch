@@ -405,7 +405,7 @@ Function CheckExpiry()
 
     _expiryPending = False
     if IsWarded()
-        Debug.Notification("The warded device has regained its normal state and can be unlocked")
+        Debug.Notification("The Warded device has regained its normal state and can be unlocked.")
     else
         ; Nothing is worn any more (e.g. UD maintenance removed it), so there is nothing to announce.
         Debug.Trace("GooBelt: lockout expired with no Warded piece worn; no notification")

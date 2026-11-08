@@ -6,7 +6,7 @@ environment commands: `BUILDING.md`; live MO2 path and sibling-repo facts: `WORK
 
 ## Status
 
-As of 0.3.73 (last recorded gate: verifier PASS 1696, 27 PEX). The Goo-Steel
+As of 0.3.76 (last recorded gate: verifier PASS 1648, 27 PEX). The Goo-Steel
 belt and bra, the Phase 2 quest, Nicole's NPC (exported face, voice, daily routine), the CK
 farmhouse with its map marker, the full Warded set (belt, bra, collar, both cuffs, procedural rune
 textures, non-consuming ward charm, shared removal lockout, five forge recipes), the Goo Evolution
@@ -201,8 +201,16 @@ requires an in-game check.
 
 Evidence is `file:line` into `Scripts/Source` and the pinned `tools/deps` sources unless stated.
 
+- Papyrus build speed (0.3.76, 12 cores, 27 scripts): `PapyrusCompiler.exe <dir> -all` under Mono takes ~397 s;
+  one `mono PapyrusCompiler.exe <Name>.psc` per script (cwd `Scripts/Source`) takes ~2.7 s each, ~10 s with
+  12 jobs, and the `.pas` output is identical to `-all` except the `.compileTime` line (27/27 compared).
+  Parallel Wine assembly is ~1.6 s (serial ~6 s). Mono always exits non-zero (cannot launch the native
+  assembler), so failure = no `.pas`. Each mono process peaks ~0.4-0.7 GB RSS. Evidence: `tools/compile-papyrus.sh`
+  header; full `tools/build-package.sh` gate 29 s wall, cold Wine prefix run 21.6 s.
+
 ### Devices, quest and Nicole
 
+- **Verifier scope:** the verifier checks wiring and load-bearing values only; exact player-facing text lives in docs/SPEC.md and is not asserted (0.3.75).
 - **Devices:** the inventory ARMO uses `UD_CustomDevice_EquipScript`, the rendered ARMO uses
   `UD_CustomBelt_RenderScript`, and the removal token is registered in
   `UDCustomDeviceMain.UD_QuestKeywords` and injected on demand. Soul Lock value `0x7FE400` encodes

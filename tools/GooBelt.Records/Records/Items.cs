@@ -118,7 +118,7 @@ internal static class DeviceCatalog
     public static readonly DeviceSpec GooSteelBelt = new(
         "GooBelt_GooResistant",
         "Goo-Steel Chastity Belt",
-        "A goo-steel chastity belt, softening the metal and making it skin tight, stopping any goo from entering under the belt, blocking plugs and piercings.",
+        "Goo worked into the steel makes it soft and skin-tight, stopping any goo from entering under the belt and blocking plugs and piercings.",
         FormIds.GooResistantInventory,
         FormIds.GooResistantRendered,
         FormIds.LatexTextureSet,
@@ -141,7 +141,7 @@ internal static class DeviceCatalog
     public static readonly DeviceSpec GooSteelBra = new(
         "GooBelt_GooSteelBra",
         "Goo-Steel Chastity Bra",
-        "A goo-steel chastity bra, softening the metal and making it skin tight, stopping any goo from entering under it and blocking nipple piercings.",
+        "Goo worked into the steel makes it soft and skin-tight, stopping any goo from entering under it and blocking nipple piercings.",
         FormIds.GooSteelBraInventory,
         FormIds.GooSteelBraRendered,
         FormIds.BraLatexTextureSet,
@@ -153,7 +153,7 @@ internal static class DeviceCatalog
     public static readonly DeviceSpec WardedBelt = new(
         "GooBelt_WardedBelt",
         "Warded Goo-Steel Chastity Belt",
-        "A goo-steel chastity belt engraved with fire-orange runes, its metal soft and skin tight, stopping any goo from entering under the belt and blocking plugs and piercings.",
+        "Engraved with fire-orange runes that ward against cursed chests and locks. Goo worked into the steel makes it soft and skin-tight, stopping any goo from entering under the belt and blocking plugs and piercings.",
         FormIds.WardedBeltInventory,
         FormIds.WardedBeltRendered,
         FormIds.WardedBeltTextureSet,
@@ -164,7 +164,7 @@ internal static class DeviceCatalog
     public static readonly DeviceSpec WardedBra = new(
         "GooBelt_WardedBra",
         "Warded Goo-Steel Chastity Bra",
-        "A goo-steel chastity bra engraved with fire-orange runes, its metal soft and skin tight, stopping any goo from entering under it and blocking nipple piercings.",
+        "Engraved with fire-orange runes that ward against cursed chests and locks. Goo worked into the steel makes it soft and skin-tight, stopping any goo from entering under it and blocking nipple piercings.",
         FormIds.WardedBraInventory,
         FormIds.WardedBraRendered,
         FormIds.WardedBraTextureSet,
@@ -174,7 +174,7 @@ internal static class DeviceCatalog
     public static readonly DeviceSpec WardedCollar = new(
         "GooBelt_WardedCollar",
         "Warded Goo-Steel Chastity Collar",
-        "A goo-steel collar engraved with fire-orange runes, its metal soft and skin tight.",
+        "A goo-steel collar engraved with fire-orange runes that ward against cursed chests and locks. Its metal is soft and skin-tight.",
         FormIds.WardedCollarInventory,
         FormIds.WardedCollarRendered,
         FormIds.WardedCollarTextureSet,
@@ -184,7 +184,7 @@ internal static class DeviceCatalog
     public static readonly DeviceSpec WardedArmCuffs = new(
         "GooBelt_WardedArmCuffs",
         "Warded Goo-Steel Cuffs (Arms)",
-        "Goo-steel cuffs engraved with fire-orange runes, their metal soft and skin tight.",
+        "Goo-steel cuffs engraved with fire-orange runes that ward against cursed chests and locks. Their metal is soft and skin-tight.",
         FormIds.WardedArmCuffsInventory,
         FormIds.WardedArmCuffsRendered,
         FormIds.WardedArmCuffsTextureSet,
@@ -194,7 +194,7 @@ internal static class DeviceCatalog
     public static readonly DeviceSpec WardedLegCuffs = new(
         "GooBelt_WardedLegCuffs",
         "Warded Goo-Steel Cuffs (Legs)",
-        "Goo-steel cuffs engraved with fire-orange runes, their metal soft and skin tight.",
+        "Goo-steel cuffs engraved with fire-orange runes that ward against cursed chests and locks. Their metal is soft and skin-tight.",
         FormIds.WardedLegCuffsInventory,
         FormIds.WardedLegCuffsRendered,
         FormIds.WardedLegCuffsTextureSet,
@@ -712,11 +712,11 @@ internal static class Items
         "Me and Amelia have arrived at the ruins. It's perfect for our research, near Winterhold for " +
         "supplies and next to Yngol Barrow for a reliable source of goo. We'll start delving tomorrow.\n\n" +
         "18th of Last Seed, 4E 199\n\n" +
-        "Our first delve went well and we've cleared out the Draugr for now, those bastards always come " +
+        "Our first delve went well and we've cleared out the Draugr for now. Those bastards always come " +
         "back. We've located the goo traps and we now need to work on a vessel to safely transport it out " +
         "of the ruins.\n\n" +
         "19th of Last Seed, 4E 199\n\n" +
-        "I don't even know what just happend. I've just managed to get out of the arm restraints. My " +
+        "I don't even know what just happened. I've just managed to get out of the arm restraints. My " +
         "body's still wrapped in restraints and I can feel unwelcome intruders inside of me and see dried " +
         "blood on the catsuit locked onto me, Amelia's blood.\n\n" +
         "20th of Last Seed, 4E 199\n\n" +
@@ -724,7 +724,7 @@ internal static class Items
         "restraints but I'm finally free. They destroy themselves when removed. Good. I never want to see " +
         "them again.\n\n" +
         "27th of Last Seed, 4E 199\n\n" +
-        "Today I went back in to fetch Amelia's lifeless body, the beautiful person I once knew is gone " +
+        "Today I went back in to fetch Amelia's lifeless body. The beautiful person I once knew is gone " +
         "from my life forever, all because of the goo. The containment vessel broke as it fell from her " +
         "shocked hands, splashing the dark substance all over both of our bodies, leaving us both " +
         "restrained and helpless as the Draugr moved towards us. We'd be too slow to escape with our legs " +
@@ -733,13 +733,13 @@ internal static class Items
         "28th of Last Seed, 4E 199\n\n" +
         "I've decided to continue with the research. I want to focus on making sure this doesn't happen to " +
         "anyone again. I feel like the goo is the key. I'm going to work on merging it into metal as a " +
-        "first step to see the results. It feels right to try and merge it into a Chastity Belt first, it " +
-        "will offer the most protection against the goos violation.\n\n" +
+        "first step to see the results. It feels right to try and merge it into a chastity belt first, it " +
+        "will offer the most protection against the goo's violation.\n\n" +
         "18th of Hearthfire, 4E 199\n\n" +
         "I've done it! I've figured out how to work the goo into a goo-steel alloy. Heating both together " +
         "and pouring the hot goo onto the hot metal caused the metal to have an almost rubbery texture to " +
-        "it while still being as hard as steel. The goo-steel also forms a skin tight layer that I think " +
+        "it while still being as hard as steel. The goo-steel also forms a skin-tight layer that I think " +
         "should block any additional goo from entering.\n\n" +
         "19th of Hearthfire, 4E 199\n\n" +
-        "I'm off to gather more resources before I can test further, I should be back in a few days.";
+        "I'm off to gather more resources before I can test further. I should be back in a few days.";
 }

@@ -168,7 +168,7 @@ P4 — Craft, equip, and three-day return
       and wearing mage robes.
 
 P4b — Goo test choices and the stage-65 talk
-  Do: with Nicole at stage 50, talk to her ("I, err... put on the belt in your journal"), let her
+  Do: with Nicole at stage 50, talk to her ("I, err... put on the belt in your journal."), let her
       finish her six lines, then pick "Maybe later". Talk to her again.
   Expect: "Suit yourself. I'll be here when you're ready." and the conversation closes; the stage
       stays at 50, the choices come back and no goo is added.
@@ -178,16 +178,16 @@ P4b — Goo test choices and the stage-65 talk
       "The test worked, can I have the key please?" appear.
   Do: pick "The test worked, can I have the key please?".
   Expect: Nicole answers "You really are a very trusting person...", "I'm happy to hear the test was a
-      success." and "If you give me a filled black soul gem and 500 gold, I'll craft you a key."; the
+      success." and "If you give me a filled Black Soul Gem and five hundred septims, I'll craft you a key."; the
       quest reaches stage 70 and the key purchase (P5) unlocks. The stage-65 topic is gone afterwards.
 
 P5 — Confession and repeatable key sale
-  Do: talk to Nicole; select "I, err... put on the belt in your journal". Then buy a key with
-      1 filled Black Soul Gem + 500 gold. Repeat. An EMPTY Black Soul Gem must not
-      be accepted: with only an empty gem and 500 gold, expect the notification "Nicole
+  Do: talk to Nicole; select "I, err... put on the belt in your journal." Then buy a key with
+      1 filled Black Soul Gem + 500 septims. Repeat. An EMPTY Black Soul Gem must not
+      be accepted: with only an empty gem and 500 septims, expect the notification "Nicole
       needs one filled Black Soul Gem and 500 septims." and no key.
   Expect: Nicole is surprised and annoyed at the snooping; she offers the key.
-      Each purchase removes exactly one gem and 500 gold and adds one Soul
+      Each purchase removes exactly one gem and 500 septims and adds one Soul
       Key; no key recipe is added; first purchase completes the quest; later
       purchases still work.
 
@@ -245,7 +245,7 @@ Goo-Steel Chastity Bra tests
 B1 — Unlock dialogue and recipe
   Do: reach stage 70+ and talk to Nicole. Ask "Do you know how to make a
       goo-steel chastity bra to block piercings?"
-  Expect: Nicole answers "You already know, it's the same process as the chastity
+  Expect: Nicole answers "You already know. It's the same process as the chastity
       belt." The topic disappears afterwards, and the Goo-Steel Chastity Bra
       recipe appears at a forge.
   Do: check a forge before asking and after asking.
@@ -459,8 +459,8 @@ L6 — Soul Key
       unlockRestrain"). After expiry the Soul Key is still required and works.
 L7 — Notification
   Do: let the lockout end by sleeping or waiting, and again by saving and reloading across the
-      expiry.   Expect: exactly one "The warded device has regained its normal state and can be
-      unlocked" each time, with no trailing period and no repeat.
+      expiry.   Expect: exactly one "The Warded device has regained its normal state and can be
+      unlocked." each time, with no repeat.
 L8 — Goo-Steel unaffected
   Do: equip the Goo-Steel belt and bra over plugs and piercings.   Expect: no lockout, normal menu.
 
