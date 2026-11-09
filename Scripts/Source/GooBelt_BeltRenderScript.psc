@@ -128,6 +128,13 @@ Function unlockRestrain(bool abForceDestroy = false, bool abWaitForRemove = True
         loc_force = StorageUtil.GetIntValue(loc_wearer, "UD_blockSlotUpdate") == 1
     endif
 
+    ; UD can leave this script marked unlocked while the belt is still worn, after which its unlockRestrain aborts
+    ; forever and "Unlock all" loops on it. Seen after a Goo Evolution removal; the cause is not yet known.
+    if IsUnlocked && loc_wearer && deviceRendered && loc_wearer.IsEquipped(deviceRendered)
+        RecoverStaleUnlock(loc_wearer, loc_scripted || loc_force, abForceDestroy)
+        return
+    endif
+
     if !loc_scripted && !_keyUnlockActive && !loc_force
         Debug.Trace("GooBelt: blocked unauthorized unlockRestrain (not a key unlock)")
         return
@@ -167,4 +174,17 @@ Function _keyUnlockDevice()
     _keyUnlockActive = True
     parent._keyUnlockDevice()
     _keyUnlockActive = False
+EndFunction
+
+; Finishes a removal UD abandoned, with the same DD call UD's own unlock makes. UD's minigame() reaches this
+; without running _keyUnlockDevice, so holding the Soul Key is the only authorization available here.
+Function RecoverStaleUnlock(Actor akWearer, Bool abAuthorized, Bool abForceDestroy)
+    Bool loc_hasKey = zad_deviceKey && akWearer.GetItemCount(zad_deviceKey) > 0
+    if !abAuthorized && (!loc_hasKey || IsLockoutSealed())
+        Debug.Trace("GooBelt: stale unlocked belt left on (no Soul Key, or sealed)")
+        return
+    endif
+
+    Debug.Trace("GooBelt: finishing the removal of a belt UD already marked unlocked")
+    libs.RemoveQuestDevice(akWearer, deviceInventory, deviceRendered, UD_DeviceKeyword, RemovalToken, zad_DestroyOnRemove || hasModifier("DOR") || abForceDestroy)
 EndFunction

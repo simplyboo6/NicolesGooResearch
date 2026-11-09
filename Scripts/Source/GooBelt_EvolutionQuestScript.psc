@@ -43,13 +43,10 @@ String Property NicoleSetTimeKey = "GooBelt_NicoleSetTime" AutoReadOnly
 ; around its own "Unlock all" (UD_CustomDevice_NPCSlot.removeAllDevices).
 String Property BlockSlotUpdateKey = "UD_blockSlotUpdate" AutoReadOnly
 
-; Rendered devices UD has finished setting up (UDEvent_DeviceLocked) or removing (UDEvent_DeviceUnlocked) on the
-; player. StorageUtil form lists on this quest rather than array members, so an old save's script instance needs no
-; new member.
+; Rendered devices UD has finished setting up (UDEvent_DeviceLocked) on the player. StorageUtil form lists on this
+; quest rather than array members, so an old save's script instance needs no new member.
 String Property LockedDevicesKey = "GooBelt_EvolutionUDLocked" AutoReadOnly
-String Property UnlockedDevicesKey = "GooBelt_EvolutionUDUnlocked" AutoReadOnly
 String Property LockedEventName = "UDEvent_DeviceLocked" AutoReadOnly
-String Property UnlockedEventName = "UDEvent_DeviceUnlocked" AutoReadOnly
 ; Oldest entries are dropped past this, as events for devices this quest never waits on also arrive.
 Int Property MaxTrackedDevices = 16 AutoReadOnly
 
@@ -90,17 +87,11 @@ EndFunction
 ; Mod event registrations are not saved, so this runs when fitting starts and on every game load.
 Function RegisterUDEvents()
     RegisterForModEvent(LockedEventName, "OnUDDeviceLocked")
-    RegisterForModEvent(UnlockedEventName, "OnUDDeviceUnlocked")
 EndFunction
 
 ; UD sends this once a device is fully initialised, just before InitPostPost.
 Event OnUDDeviceLocked(String asSource, Form akWearer, Form akInventory, Form akRendered)
     TrackDevice(LockedDevicesKey, akWearer, akRendered)
-EndEvent
-
-; UD sends this at the very end of removing a device, after its own cleanup (belts restore the arousal exposure rate).
-Event OnUDDeviceUnlocked(String asSource, Form akWearer, Form akInventory, Form akRendered)
-    TrackDevice(UnlockedDevicesKey, akWearer, akRendered)
 EndEvent
 
 Function TrackDevice(String asKey, Form akWearer, Form akRendered)
@@ -441,7 +432,6 @@ Function OnGameLoaded()
     RegisterUDEvents()
     ; Events from before the load cannot satisfy a wait that starts after it.
     ClearTrackedDevices(LockedDevicesKey)
-    ClearTrackedDevices(UnlockedDevicesKey)
     Int loc_stage = GetStage()
     if loc_stage >= 100
         if !_completing
@@ -523,6 +513,28 @@ Bool Function IsDevicePresent(Actor akActor, Armor akInventory, Keyword akKeywor
     return akActor.WornHasKeyword(akKeyword) || (abDestroy && akActor.GetItemCount(akInventory) > 0)
 EndFunction
 
+; UD often never runs removeDevice after these scripted removals, leaving an entry marked unlocked that a later
+; re-lock sits behind (getDeviceByInventory returns the first match). Finish UD's cleanup here instead of waiting
+; for it. No-op when UD already finished.
+Function FinishUDRemoval(Actor akActor, UD_CustomDevice_RenderScript akDevice)
+    if !UDCDmain || !akDevice.IsUnlocked || akDevice._isRemoved
+        return
+    endif
+
+    ; UD's removeDevice may already be running; give it a moment before unregistering the entry.
+    Float loc_waited = 0.0
+    while akDevice._removeDeviceCalled && !akDevice._isRemoved && loc_waited < 2.0
+        Utility.Wait(0.1)
+        loc_waited += 0.1
+    endwhile
+
+    Debug.Trace("GooBelt: Goo Evolution finishing UD's cleanup of " + akDevice.deviceInventory)
+    akDevice.removeDevice(akActor)
+    if UDCDmain.isRegistered(akActor)
+        UDCDmain.getNPCSlot(akActor).unregisterDevice(akDevice)
+    endif
+EndFunction
+
 ; Unlocks a worn device through UD (so the render script runs its own removal) and waits until it is
 ; neither worn nor, when destroyed, in the inventory. The worn keyword alone is not enough: DD can
 ; re-equip the device straight after (see RemoveSettleSeconds). The evolution flag tells UD to skip
@@ -532,17 +544,13 @@ Function RemoveDevice(Actor akActor, Armor akInventory, Keyword akKeyword, Bool 
         return
     endif
 
-    ; Cleared before the removal that triggers the event.
-    ClearTrackedDevices(UnlockedDevicesKey)
-    Bool loc_expectEvent = False
+    UD_CustomDevice_RenderScript loc_device = None
     if akActor.WornHasKeyword(akKeyword)
-        UD_CustomDevice_RenderScript loc_device = None
         if UDCDmain
             loc_device = UDCDmain.getDeviceByInventory(akActor, akInventory)
         endif
 
         if loc_device
-            loc_expectEvent = True
             loc_device.unlockRestrain(abDestroy, True, True)
         else
             ; No DD fallback: every device passed here is ours and carries zad_QuestItem, which
@@ -562,15 +570,10 @@ Function RemoveDevice(Actor akActor, Armor akInventory, Keyword akKeyword, Bool 
         loc_waited += DevicePollSeconds
     endwhile
 
-    ; UD sends the unlock event after its own cleanup, which the settle only approximated. The settle stays for
-    ; devices UD does not manage, where no event comes.
-    if loc_expectEvent && WaitForUDEvent(UnlockedDevicesKey, akInventory)
-        Debug.Trace("GooBelt: Goo Evolution removed " + akInventory + " (UD finished removing it)")
-    else
-        if loc_expectEvent
-            Debug.Trace("GooBelt: Goo Evolution got no UD " + UnlockedEventName + " event for " + akInventory + "; settling instead")
-        endif
-        Utility.Wait(RemoveSettleSeconds)
+    ; DD can re-equip a device straight after a removal (see RemoveSettleSeconds).
+    Utility.Wait(RemoveSettleSeconds)
+    if loc_device && !IsDevicePresent(akActor, akInventory, akKeyword, abDestroy)
+        FinishUDRemoval(akActor, loc_device)
     endif
     if IsDevicePresent(akActor, akInventory, akKeyword, abDestroy)
         Debug.Trace("GooBelt: Goo Evolution timed out removing " + akInventory)

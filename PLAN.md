@@ -6,7 +6,7 @@ environment commands: `BUILDING.md`; live MO2 path and sibling-repo facts: `WORK
 
 ## Status
 
-As of 0.3.76 (last recorded gate: verifier PASS 1648, 27 PEX). The Goo-Steel
+As of 0.3.82 (last recorded gate: verifier PASS 1648, 27 PEX). The Goo-Steel
 belt and bra, the Phase 2 quest, Nicole's NPC (exported face, voice, daily routine), the CK
 farmhouse with its map marker, the full Warded set (belt, bra, collar, both cuffs, procedural rune
 textures, non-consuming ward charm, shared removal lockout, five forge recipes), the Goo Evolution
@@ -110,11 +110,13 @@ In-game, unless stated. Test steps are in "Open work" below and `packaging/TESTP
   icon is not hidden after the new device showed it (R1).
 - 0.3.72 UD event waits (`UDEvent_DeviceLocked`/`Unlocked`) replacing the fixed settle delay
   in the fitting and belt swap: reasoned, unverified (E2, E6).
+  Superseded by 0.3.81 for removals: Goo Evolution waits only on `UDEvent_DeviceLocked`.
 - 0.3.73 Soul Key key-only gate: the Soul Key still removes the belts and bra through UD's key
   unlock, and nothing else (Magic Key, remove-all, debug unlock) is authorized by it.
 - 0.3.73 Nicole's Warded belt pickpocket: an equipped item needs Perfect Touch to be stolen, and
   nameless rendered items are hidden from the pickpocket list (both reasoned, unverified).
 - 0.3.73 Nicole's new spells: whether she casts Poison Rune in NPC AI is unverified.
+- Goo Evolution removals: why UD's `removeDevice` does not run after these scripted removals is unknown (not dialogue, destroy or `UD_blockSlotUpdate`; all three varied and it still failed). `FinishUDRemoval` (0.3.81) finishes the cleanup and prevents the stale entry; `RecoverStaleUnlock` (0.3.79) frees a save already affected, on the belt only. "Unlock all" on a stale belt is reasoned, not re-tested.
 
 ## Open work
 
@@ -311,6 +313,7 @@ Evidence is `file:line` into `Scripts/Source` and the pinned `tools/deps` source
   `GooBelt_EvolutionUDLocked`/`GooBelt_EvolutionUDUnlocked` (cap 16, deduped), `WaitForDevice` waits
   for the `libs.GetRenderedDevice` form (as `UDCustomDeviceMain.psc:3361-3366`) in the locked list, and
   `RemoveDevice` waits in the unlocked list instead of `RemoveSettleSeconds` (kept as the fallback).
+  Superseded by 0.3.81 for removals: Goo Evolution waits only on `UDEvent_DeviceLocked`.
 - **Lockout roll (0.3.61):** one `RandomFloat(1.0, 3.5)` per equip times the device count (max four
   devices, at most 14 days); `LockoutMinDaysPerDevice`/`LockoutMaxDaysPerDevice` in
   `GooBelt_WardedMonitorScript.psc`.
@@ -376,6 +379,13 @@ Evidence is `file:line` into `Scripts/Source` and the pinned `tools/deps` source
   `GooBelt_WardedMonitorScript` in 0.3.67 logged `Cannot cast from None to Armor[]` and `Cannot create
   an array into a non-array variable` on a pre-existing save. The cause (variable absent from the old
   instance) is reasoned; 0.3.70 uses StorageUtil form lists (`StorageUtil.psc:27-77`) instead.
+- **Stale unlocked device (0.3.77-0.3.79, in-game log 2026-11-09):** UD's `minigame()` calls
+  `unlockRestrain` directly at zero durability (`UD_CustomDevice_RenderScript.psc:6141-6143`), before any
+  animation and outside `_keyUnlockDevice`. UD's `unlockRestrain` aborts when `IsUnlocked` (`:1423-1428`), so
+  `removeAllDevices` (`UD_CustomDevice_NPCSlot.psc:988-1003`) loops forever on such an entry while its items
+  are held. `GooBelt_BeltRenderScript.RecoverStaleUnlock` calls `libs.RemoveQuestDevice`; confirmed by
+  `DeviceRemovedbelt` on the affected save.
+  0.3.81 `GooBelt_EvolutionQuestScript.FinishUDRemoval` calls `removeDevice` then `UD_CustomDevice_NPCSlot.unregisterDevice`; in-game log 2026-11-09 shows `remove-after entries=0`, a re-lock with one healthy entry, and a normal Soul Key unlock. Goo Evolution no longer waits for `UDEvent_DeviceUnlocked`. The remaining swap delay in combat (about 34 s) is UD's `OnActorAction` backlog: `LockDevicePatched` waited at `zadlibs_UDPatch.psc:79` with 80 stacks queued at `UD_ModifierManager_Script.psc:238`.
 
 ### Warded set, textures and sources
 

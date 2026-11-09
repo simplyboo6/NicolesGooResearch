@@ -76,6 +76,9 @@ Phase 3 (the Warded set, ward charm, removal lockout, Goo Evolution and Trapped 
   sets the player StorageUtil flag `GooBelt_RemovalAuthorized` (the Goo Evolution belt swap and
   Nicole's removal of the Warded belt; belts only); or during UD's MCM debug **Unlock all**
   (`UD_blockSlotUpdate`), which is always allowed.
+  A belt UD has left marked unlocked while still worn is freed by the Soul Key when not sealed, and by
+  scripted removals and UD's "Unlock all"; UD skips the key minigame in that state, so holding the key
+  is the only check available.
 - The token must be injected on demand as well as at init because UD can drop the registration
   after `UpdateQuestKeywords` or a reload.
 - UD MCM debug **Remove All Devices** can remove the belt through its debug path. This is not an
@@ -971,8 +974,8 @@ section, and the Soul Key is refused.
 
 Fitting is sequential: each device is locked only after Unforgiving Devices has finished setting up
 the previous one (`UDEvent_DeviceLocked` per device), falling back to the worn check after a
-timeout. The evolution swap likewise waits for UD to finish removing the special belt
-(`UDEvent_DeviceUnlocked`) before the Warded belt is locked.
+timeout. The evolution swap does not wait for that event on removal; it finishes UD's cleanup of the special
+belt itself (see 5.1.1) before the Warded belt is locked.
 
 **Briefing.** The objective becomes "Talk to Nicole". She does not greet the player: the player
 starts the conversation by asking "What the hell did you just put on me?". She says:
@@ -1051,9 +1054,9 @@ starts both conversations from the quest objectives.
   you find?" topics are on the Goo Evolution quest; the player picks each prompt (the objectives
   point at Nicole).
 - Evolution mirrors UD's own evolution outcome (`UD_ModOutcome_Evolution`) for the belt only: the
-  evolving belt is unlocked through UD with the destroy and evolution flags, the script waits for UD's
-  `UDEvent_DeviceUnlocked` event for that belt (a settle delay is only the fallback, because DD can
-  re-equip a device), then checks it is neither worn nor in the inventory, re-checks and retries the removal up to 3 times, then casts UD's EvolveExplosion
+  evolving belt is unlocked through UD with the destroy and evolution flags, the script waits only
+  until the belt is off, settles for one second because DD can re-equip a device, then finishes UD's
+  cleanup itself (`removeDevice` and unregistering the slot entry) because UD often does not, then checks it is neither worn nor in the inventory, re-checks and retries the removal up to 3 times, then casts UD's EvolveExplosion
   spell (`UD_ModEvolveHitEffect_SPELL`, `UnforgivingDevices.esp` `0150E9`) on the player and shows
   "The Goo-Steel Chastity Belt has evolved into the Warded Goo-Steel Chastity Belt!". The player int
   `UD_blockSlotUpdate` is set while the removal runs (as UD's "Unlock all" does) and cleared before
