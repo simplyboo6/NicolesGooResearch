@@ -42,6 +42,9 @@ Spawn spells (`Dawnguard.esm` and `Dragonborn.esm` become masters); dead code wa
 
 ## Locked decisions
 
+- The Goo-Steel belt, Goo-Steel bra and evolving belt obey a Warded removal lockout (sealed, like the
+  collar and cuffs) but never start or extend one: no `WardedMonitor` or lockout keywords on their
+  inventory scripts and no charm (user decision 2026-11-10, 0.3.84). Driven by `DeviceSpec.ObeysWardedLockout`.
 - Independent mod: do not edit `UnforgivingDevices`, `DeviousDevicesNG`, or other mods.
 - The belt is female-only (user decision 2026-11-02).
 - Belt goo blocking covers Abadon and Purified Goo for anal/vaginal plugs and vaginal piercings;
@@ -282,7 +285,7 @@ Evidence is `file:line` into `Scripts/Source` and the pinned `tools/deps` source
   (`:2399-2434`), and `OnSpellHit` is only called for a positive value. So only hostile Destruction
   hits count. `GooBelt_BeltRenderScript.onSpellHitPost` (`:82-87`) adds the damage to the quest
   when the wearer is the player. The threshold is `250 + 25 * level` or the override global
-  (`GooBelt_EvolutionQuestScript.psc:78-85`); exposure counts only at stages 20 and 30 (`:118-121`).
+  (`GooBelt_EvolutionQuestScript.psc:78-85`); exposure counts only at stage 30 (0.3.83) (`:118-121`).
 - **Scripted removal authorization:** `GooBelt_BeltRenderScript.unlockRestrain` (`:120-126`) accepts a
   removal when the wearer carries the StorageUtil flag `GooBelt_RemovalAuthorized` (or the script's
   own `_removalAuthorized`), so the quest can remove the evolving and Warded belts while

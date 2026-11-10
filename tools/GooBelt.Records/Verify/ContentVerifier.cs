@@ -740,7 +740,8 @@ internal static class ContentVerifier
         }
     }
 
-    // The removal lockout is wired only on the Warded records; the Goo-Steel pair must have none of it.
+    // Only the Warded records start the removal lockout (monitor and counting keywords). The Goo-Steel belt, bra
+    // and evolving belt, like the collar and cuffs, obey it but carry none of that wiring.
     private static void VerifyLockoutWiring(VerificationContext context)
     {
         var mod = context.Mod;
@@ -779,12 +780,12 @@ internal static class ContentVerifier
             context.Check($"{editorId} lockout keywords", Keywords(script, "WardedLockoutKeywords")?.SequenceEqual(expected) == true);
         }
 
-        var gooSteelInventories = new[] { "GooBelt_GooResistant_Inventory", "GooBelt_GooSteelBra_Inventory" };
+        var gooSteelInventories = new[] { "GooBelt_GooResistant_Inventory", "GooBelt_GooSteelBra_Inventory", "GooBelt_EvolvingBelt_Inventory" };
         foreach (var editorId in gooSteelInventories)
         {
             var script = mod.Armors.SingleOrDefault(armor => armor.EditorID == editorId)?.VirtualMachineAdapter?.Scripts
                 .SingleOrDefault(candidate => candidate.Name == "GooBelt_EquipScript");
-            context.Check($"{editorId} has no lockout properties",
+            context.Check($"{editorId} has no WardedMonitor or lockout keywords",
                 script is not null && script.Properties.All(property => property.Name is not ("WardedMonitor" or "WardedLockoutKeywords")));
         }
 
@@ -793,7 +794,7 @@ internal static class ContentVerifier
             "GooBelt_WardedBelt_Rendered", "GooBelt_WardedBra_Rendered", "GooBelt_WardedCollar_Rendered",
             "GooBelt_WardedArmCuffs_Rendered", "GooBelt_WardedLegCuffs_Rendered",
         };
-        var gooSteelRendered = new[] { "GooBelt_GooResistant_Rendered", "GooBelt_GooSteelBra_Rendered" };
+        var obeyOnlyRendered = new[] { "GooBelt_GooResistant_Rendered", "GooBelt_GooSteelBra_Rendered", "GooBelt_EvolvingBelt_Rendered" };
         var renderScripts = new[] { "GooBelt_BeltRenderScript", "GooBelt_BraRenderScript", "GooBelt_CollarRenderScript", "GooBelt_CuffsRenderScript" };
         foreach (var armor in mod.Armors.Where(armor => armor.EditorID is not null && armor.EditorID.EndsWith("_Rendered", StringComparison.Ordinal)))
         {
@@ -803,14 +804,14 @@ internal static class ContentVerifier
             {
                 context.Check($"{armor.EditorID} obeys the Warded lockout", obeys == true);
             }
-            else if (gooSteelRendered.Contains(armor.EditorID))
+            else if (obeyOnlyRendered.Contains(armor.EditorID))
             {
-                context.Check($"{armor.EditorID} does not obey the Warded lockout", script is not null && obeys is null or false);
+                context.Check($"{armor.EditorID} obeys the Warded lockout", obeys == true);
             }
         }
 
-        context.Check("ObeysWardedLockout is true on exactly the five Warded rendered records",
-            mod.Armors.Count(armor => armor.VirtualMachineAdapter?.Scripts.Any(script => context.BoolProperty(script, "ObeysWardedLockout") == true) == true) == 5);
+        context.Check("ObeysWardedLockout is true on exactly the five Warded and three obey-only rendered records",
+            mod.Armors.Count(armor => armor.VirtualMachineAdapter?.Scripts.Any(script => context.BoolProperty(script, "ObeysWardedLockout") == true) == true) == 8);
     }
 
     private static void VerifyWardedMonitor(VerificationContext context)

@@ -195,7 +195,7 @@ EndFunction
 ; Called by the evolving belt for every hostile Destruction hit UD reports on the player.
 Function AddExposure(Float afDamage)
     Int loc_stage = GetStage()
-    if (loc_stage != 20 && loc_stage != 30) || _evolving || _threshold <= 0.0
+    if loc_stage != 30 || _evolving || _threshold <= 0.0
         return
     endif
 
@@ -270,7 +270,7 @@ Function Evolve()
     Debug.Notification("The Goo-Steel Chastity Belt has evolved into the Warded Goo-Steel Chastity Belt!")
 
     SetStage(40)
-    ; Exposure counts from stage 20, so the belt can evolve before the briefing completed objective 20.
+    ; Exposure only counts from stage 30; objective 20 is still completed here for saves that evolved before 0.3.83.
     SetObjectiveCompleted(20, True)
     SetObjectiveCompleted(30, True)
     SetObjectiveDisplayed(40, True)
@@ -467,7 +467,7 @@ Function OnGameLoaded()
             endif
         endif
         ; A save made mid-evolution that lost its thread; the next hit would also finish the job.
-        if !_evolving && loc_stage < 40 && _threshold > 0.0 && _exposure >= _threshold
+        if !_evolving && loc_stage == 30 && _threshold > 0.0 && _exposure >= _threshold
             _evolving = True
             Evolve()
         endif

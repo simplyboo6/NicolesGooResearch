@@ -461,8 +461,14 @@ L7 — Notification
   Do: let the lockout end by sleeping or waiting, and again by saving and reloading across the
       expiry.   Expect: exactly one "The Warded device has regained its normal state and can be
       unlocked." each time, with no repeat.
-L8 — Goo-Steel unaffected
+L8 — Goo-Steel never starts a lockout
   Do: equip the Goo-Steel belt and bra over plugs and piercings.   Expect: no lockout, normal menu.
+L9 — Goo-Steel obeys a lockout
+  Do: with a Warded lockout active, add fresh copies of the Goo-Steel belt and bra and lock them.
+  Expect: each is sealed until the same expiry (no Locks button, the Soul Key refuses), and
+      locking them never starts or extends the lockout. Same for the evolving belt.
+  Note: items already in an older save keep their old script instance and may not obey; test with
+      `player.removeitem` then `player.additem` to get fresh copies.
 
 Covered devices are put back (R1-R7; docs/SPEC.md 5.1.4). Needs powerofthree's Papyrus Extender and
 Devious Curses. Console tip for the Devious Curses Magic Key: `player.additem XX000806 1`, where XX
@@ -577,7 +583,7 @@ E5 — Exposure notifications
   Expect: a trace line per counted hit ("exposure N / threshold"), and one notification each at
       25% ("The belt feels faintly warm against your skin."), 50% ("The belt hums with a low heat,
       and the goo shifts beneath the steel.") and 75% ("The belt throbs with heat, the goo straining
-      as if it is about to burst."). Hits before the briefing line ends (stage 20) count too.
+      as if it is about to burst."). Hits before the briefing line ends (stage 20) do not count.
 E6 — Evolution
   Do: reach the threshold.   Expect: the special belt disappears (no gold or loot from it), an
       explosion effect (Unforgiving Devices' own evolve spell) plays on you, the notification

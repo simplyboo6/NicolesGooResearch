@@ -20,7 +20,11 @@ internal sealed record DeviceSpec(
     FormKey RenderedKey,
     FormKey TextureSetKey,
     bool HasGooProtectionQuest,
+    // Starts and counts toward the Warded removal lockout (monitor, lockout keywords, ward charm).
     bool IsWarded = false,
+    // Sealed while a Warded lockout is active, but never starts or extends one. True for every Warded
+    // piece and for the Goo-Steel belt, bra and evolving belt.
+    bool ObeysWardedLockout = false,
     // The quest lock seals the rendered belt while Goo Evolution runs (evolving and Warded belts only).
     bool ObeysEvolutionLock = false,
     // Set only on the evolving belt's rendered record: the quest that totals its magic exposure.
@@ -122,7 +126,8 @@ internal static class DeviceCatalog
         FormIds.GooResistantInventory,
         FormIds.GooResistantRendered,
         FormIds.LatexTextureSet,
-        HasGooProtectionQuest: true);
+        HasGooProtectionQuest: true,
+        ObeysWardedLockout: true);
 
     // The Goo Evolution quest's belt: named, described and drawn like the Goo-Steel belt (shared
     // texture set and armature), but a separate record so only it totals magic exposure. It does not
@@ -136,7 +141,8 @@ internal static class DeviceCatalog
         FormIds.LatexTextureSet,
         HasGooProtectionQuest: false,
         ObeysEvolutionLock: true,
-        EvolutionQuest: FormIds.GooEvolutionQuest);
+        EvolutionQuest: FormIds.GooEvolutionQuest,
+        ObeysWardedLockout: true);
 
     public static readonly DeviceSpec GooSteelBra = new(
         "GooBelt_GooSteelBra",
@@ -145,7 +151,8 @@ internal static class DeviceCatalog
         FormIds.GooSteelBraInventory,
         FormIds.GooSteelBraRendered,
         FormIds.BraLatexTextureSet,
-        HasGooProtectionQuest: false);
+        HasGooProtectionQuest: false,
+        ObeysWardedLockout: true);
 
     // The Warded set is crafted through the forge recipes gated by GooBelt_WardedRecipesUnlocked,
     // and deliberately does not count as the quest belt, so none of its inventory scripts carry
@@ -159,7 +166,8 @@ internal static class DeviceCatalog
         FormIds.WardedBeltTextureSet,
         HasGooProtectionQuest: false,
         IsWarded: true,
-        ObeysEvolutionLock: true);
+        ObeysEvolutionLock: true,
+        ObeysWardedLockout: true);
 
     public static readonly DeviceSpec WardedBra = new(
         "GooBelt_WardedBra",
@@ -169,7 +177,8 @@ internal static class DeviceCatalog
         FormIds.WardedBraRendered,
         FormIds.WardedBraTextureSet,
         HasGooProtectionQuest: false,
-        IsWarded: true);
+        IsWarded: true,
+        ObeysWardedLockout: true);
 
     public static readonly DeviceSpec WardedCollar = new(
         "GooBelt_WardedCollar",
@@ -179,7 +188,8 @@ internal static class DeviceCatalog
         FormIds.WardedCollarRendered,
         FormIds.WardedCollarTextureSet,
         HasGooProtectionQuest: false,
-        IsWarded: true);
+        IsWarded: true,
+        ObeysWardedLockout: true);
 
     public static readonly DeviceSpec WardedArmCuffs = new(
         "GooBelt_WardedArmCuffs",
@@ -189,7 +199,8 @@ internal static class DeviceCatalog
         FormIds.WardedArmCuffsRendered,
         FormIds.WardedArmCuffsTextureSet,
         HasGooProtectionQuest: false,
-        IsWarded: true);
+        IsWarded: true,
+        ObeysWardedLockout: true);
 
     public static readonly DeviceSpec WardedLegCuffs = new(
         "GooBelt_WardedLegCuffs",
@@ -199,7 +210,8 @@ internal static class DeviceCatalog
         FormIds.WardedLegCuffsRendered,
         FormIds.WardedLegCuffsTextureSet,
         HasGooProtectionQuest: false,
-        IsWarded: true);
+        IsWarded: true,
+        ObeysWardedLockout: true);
 }
 
 internal static class Items
@@ -648,7 +660,7 @@ internal static class Items
         script.Properties.Add(BuildHelpers.FloatProperty("UD_StruggleCritDuration", 0f));
         script.Properties.Add(BuildHelpers.FloatProperty("UD_StruggleCritMul", 0f));
 
-        if (spec.IsWarded)
+        if (spec.ObeysWardedLockout)
         {
             script.Properties.Add(BuildHelpers.BoolProperty("ObeysWardedLockout", true));
         }

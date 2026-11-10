@@ -77,8 +77,9 @@ These are the maintainer's iteration rules for this repo; follow them by default
   shell islands only. Regenerating rewrites all nine DDS files; the committed DDS files are the
   authoritative copies. Details: `PLAN.md`, `docs/custom-texture.md`.
 - The Warded ward charm is Devious Curses `0x845`, resolved at runtime and never a master. Charm
-  state is tracked explicitly and charm references are never deleted; the Goo-Steel items must
-  never get the lockout properties. Details: `PLAN.md` verified facts.
+  state is tracked explicitly and charm references are never deleted; the Goo-Steel items obey a
+  Warded lockout (sealed, like the collar and cuffs) but must never start or extend one: no
+  `WardedMonitor` or lockout-keyword properties and no charm. Details: `PLAN.md` verified facts.
 - **Before any public release:** DD's readme forbids bundling or posting its files or derived works
   without permission. Do not add DD files to the package. Git history before 0.3.55 contains DD
   textures and meshes, so publish a clean history. Warded textures are made to fit DD's UV

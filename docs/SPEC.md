@@ -1048,7 +1048,7 @@ starts both conversations from the quest objectives.
   "Explore until something interesting happens..."), 40 evolved (objective "Return to Nicole"),
   50 analysed (objective 40 completes when Nicole casts the spell; objective 50 "Talk to Nicole"
   asks for "What did you find?"), 100 complete. Exposure counts only at
-  stages 20 and 30.
+  stage 30, after Nicole's briefing.
 - The offer is a second INFO on the existing research topic, ordered first; "Okay" and "Maybe later"
   are topics on the Goo Protection quest. The briefing, "Something weird happened..." and "What did
   you find?" topics are on the Goo Evolution quest; the player picks each prompt (the objectives
@@ -1160,7 +1160,8 @@ The Warded belt and bra also put back a plug or piercing removed from under them
 - Time is added to one timer per wearer: `expiry = max(now, expiry) + days`.
 - All five Warded pieces (belt, bra, collar, arm cuffs, leg cuffs) obey the shared timer. The
   collar and cuffs count nothing and never start or extend a lockout, but one worn or equipped
-  during a lockout is sealed until the same expiry.
+  during a lockout is sealed until the same expiry. The Goo-Steel belt, the Goo-Steel bra and the
+  evolving belt (0.3.84, user decision) behave the same way: sealed, never counting, no charm.
 - While sealed the Locks button is hidden and the key, lockpick and repair minigames (including NPC
   auto-unlock) are unavailable. The Soul Key cannot remove the piece either; UD's own maintenance
   path (`UD_blockSlotUpdate`) is still allowed.
@@ -1216,7 +1217,9 @@ Resolved:
   player talks to her; the cuffs act like the collar (5.1.1 to 5.1.1.2). The soul gem step is the
   Warded recipes' filled Black Soul Gem, and Nicole hands over no collar. The player can still
   craft the Goo-Steel items with their existing recipes.
-- The lockout applies to the Warded items only, counts devices before the rendered device is
+- Only the Warded belt and bra start or extend the lockout. The Warded collar and cuffs and the
+  Goo-Steel belt, Goo-Steel bra and evolving belt obey it only (sealed, never counting). The
+  lockout counts devices before the rendered device is
   equipped, and the Soul Key cannot bypass it (5.1.3). Counting (`GetWornDeviceFuzzyMatch`) is
   verified in game for three separate belt devices and a nipple piercing; only Plug (Pair)
   counting once is unverified (that test was skipped).
