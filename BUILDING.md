@@ -47,6 +47,13 @@ time (default `nproc`, minimum 1). The Papyrus step takes about 10-15 s on a 12-
 serially so a cold Wine prefix (a fresh CI runner, or a new `WINEPREFIX`) is created before the
 parallel jobs start; expect that first run to take a few seconds longer.
 
+Compiles are incremental. `Scripts/.papyrus-build.sha256` records an input hash and a PEX hash per
+script, and a script is rebuilt only if either has changed. The input hash covers the script's
+source, every local script it transitively references (so editing a parent also rebuilds its
+children), the compiler, assembler and flags, `tools/compile-papyrus.sh` itself, and all `.psc`
+files in the include directories. `PAPYRUS_FORCE=1` recompiles everything. CI starts from a clean
+checkout, so it always does a full compile.
+
 `assets/ck/GooBelt.esp` is the CK-editable manual source, with the same ModKey
 as the output. It holds the world scene, the interior, decoration, and three
 code-visible stubs (`GooBelt_Nicole` 0x811, `GooBelt_Journal` 0x810,

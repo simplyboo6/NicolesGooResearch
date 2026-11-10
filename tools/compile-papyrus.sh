@@ -14,8 +14,13 @@
 # the .compileTime line. Each Mono process peaks at roughly 0.4-0.7 GB RSS, so on
 # a small-memory machine lower PAPYRUS_JOBS.
 #
+# Builds are incremental: a script is only recompiled when its inputs changed or
+# its PEX no longer matches the one recorded in $OUT_DIR/.papyrus-build.sha256.
+# See "Work out which scripts need building" below for what counts as an input.
+#
 # Environment knobs: SRC_DIR, OUT_DIR, PAPYRUS_DIR, UD_SRC_DIR, COMPAT_DIR,
-# WINEPREFIX (default $HOME/.wine-papyrus), PAPYRUS_JOBS (parallel jobs, min 1).
+# WINEPREFIX (default $HOME/.wine-papyrus), PAPYRUS_JOBS (parallel jobs, min 1),
+# PAPYRUS_FORCE=1 (ignore the recorded hashes and recompile every script).
 set -euo pipefail
 
 SCRIPT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)
@@ -142,11 +147,99 @@ for src in "${SOURCES[@]}"; do
     NAMES+=("$(basename "$src" .psc)")
 done
 
-echo "Compiling ${#NAMES[@]} script(s) from $SRC_DIR ($PAPYRUS_JOBS job(s))"
-printf '%s\0' "${NAMES[@]}" | xargs -0 -n1 -P "$PAPYRUS_JOBS" bash -c 'compile_one "$1"' _
+# A renamed or deleted script would otherwise leave its old PEX in OUT_DIR,
+# which a locally assembled package would ship. Only prune the canonical output
+# directory: a user-supplied OUT_DIR may contain other mods' PEX files.
+if [[ "$SRC_DIR" -ef "$ROOT/Scripts/Source" && "$OUT_DIR" -ef "$ROOT/Scripts" ]]; then
+    shopt -s nullglob
+    for pex in "$OUT_DIR"/*.pex; do
+        name=$(basename "$pex" .pex)
+        [[ -f "$SRC_DIR/$name.psc" ]] || rm -f "$pex"
+    done
+    shopt -u nullglob
+fi
+
+# Work out which scripts need building. Papyrus type-checks a script against every
+# script it references, so hashing a source file alone would miss, for example, a
+# parent's changed signature breaking its children. A script's input hash therefore
+# covers its own source, every local script it transitively references, and the
+# toolchain and include directories. References are found by matching identifiers
+# against local script names, which can only over-rebuild (a name in a comment
+# counts) and never under-rebuild. The identifiers are lower-cased because Papyrus
+# is case-insensitive.
+sha256_of() {
+    sha256sum "$1" | cut -d' ' -f1
+}
+
+BUILD_MANIFEST="$OUT_DIR/.papyrus-build.sha256"
+
+# Includes this script, so changing the compiler options below invalidates the
+# cache. SRC_DIR is skipped: local sources are tracked per script.
+TOOLCHAIN_HASH=$(
+    {
+        sha256sum "$SCRIPT_DIR/compile-papyrus.sh" "$COMPILER" "$ASSEMBLER" "$FLAGS"
+        for dir in "${INCLUDE_CANDIDATES[@]}"; do
+            [[ -d "$dir" && ! "$dir" -ef "$SRC_DIR" ]] || continue
+            find "$dir" -type f -name '*.psc' -print0 | LC_ALL=C sort -z | xargs -0 -r sha256sum
+        done
+    } | sha256sum | cut -d' ' -f1
+)
+
+LOCAL_SCRIPTS=$(printf '%s\n' "${NAMES[@]}" | tr '[:upper:]' '[:lower:]' | LC_ALL=C sort -u)
+declare -A SOURCE_HASHES=() DIRECT_REFS=() INPUT_HASHES=()
+for name in "${NAMES[@]}"; do
+    SOURCE_HASHES[${name,,}]=$(sha256_of "$SRC_DIR/$name.psc")
+    DIRECT_REFS[${name,,}]=$(
+        tr -cs 'A-Za-z0-9_' '\n' <"$SRC_DIR/$name.psc" | tr '[:upper:]' '[:lower:]' | LC_ALL=C sort -u |
+            LC_ALL=C comm -12 - <(printf '%s\n' "$LOCAL_SCRIPTS")
+    )
+done
+
+# Prints the input hash for one script: a walk of the reference graph from it.
+input_hash() {
+    local -A seen=()
+    local -a pending=("${1,,}")
+    local current ref
+    while (( ${#pending[@]} > 0 )); do
+        current=${pending[-1]}
+        unset 'pending[-1]'
+        [[ -z "${seen[$current]:-}" ]] || continue
+        seen[$current]=1
+        for ref in ${DIRECT_REFS[$current]}; do
+            pending+=("$ref")
+        done
+    done
+    {
+        echo "$TOOLCHAIN_HASH"
+        for ref in "${!seen[@]}"; do
+            echo "$ref ${SOURCE_HASHES[$ref]}"
+        done | LC_ALL=C sort
+    } | sha256sum | cut -d' ' -f1
+}
+
+# The PEX hash is part of each manifest line so that a PEX left over from an
+# interrupted copy, or replaced by hand, is rebuilt rather than trusted.
+STALE=()
+for name in "${NAMES[@]}"; do
+    INPUT_HASHES[$name]=$(input_hash "$name")
+    pex="$OUT_DIR/$name.pex"
+    if [[ "${PAPYRUS_FORCE:-}" != 1 && -f "$pex" ]] &&
+        grep -qxF -- "${INPUT_HASHES[$name]} $(sha256_of "$pex") $name" "$BUILD_MANIFEST" 2>/dev/null; then
+        continue
+    fi
+    STALE+=("$name")
+done
+
+if (( ${#STALE[@]} == 0 )); then
+    echo "All ${#NAMES[@]} script(s) up to date in $OUT_DIR"
+    exit 0
+fi
+
+echo "Compiling ${#STALE[@]} of ${#NAMES[@]} script(s) from $SRC_DIR ($PAPYRUS_JOBS job(s))"
+printf '%s\0' "${STALE[@]}" | xargs -0 -n1 -P "$PAPYRUS_JOBS" bash -c 'compile_one "$1"' _
 
 FAILED=()
-for name in "${NAMES[@]}"; do
+for name in "${STALE[@]}"; do
     [[ -f "$PAS_DIR/$name.pas" ]] || FAILED+=("$name")
 done
 
@@ -164,14 +257,14 @@ fi
 # wineserver, and concurrent first calls race on that. A serial first call is
 # simpler than "wineboot -i" or a persistent "wineserver -p", and leaves no
 # wineserver of ours to stop afterwards (so we never touch unrelated Wine).
-echo "Assembling ${#NAMES[@]} script(s)"
-assemble_one "${NAMES[0]}"
-if (( ${#NAMES[@]} > 1 )); then
-    printf '%s\0' "${NAMES[@]:1}" | xargs -0 -n1 -P "$PAPYRUS_JOBS" bash -c 'assemble_one "$1"' _
+echo "Assembling ${#STALE[@]} script(s)"
+assemble_one "${STALE[0]}"
+if (( ${#STALE[@]} > 1 )); then
+    printf '%s\0' "${STALE[@]:1}" | xargs -0 -n1 -P "$PAPYRUS_JOBS" bash -c 'assemble_one "$1"' _
 fi
 
 ASSEMBLED=0
-for name in "${NAMES[@]}"; do
+for name in "${STALE[@]}"; do
     if [[ ! -f "$PAS_DIR/$name.pex" ]] || ! grep -q "Assembly succeeded" "$PAS_DIR/$name.asm.log"; then
         cat "$PAS_DIR/$name.asm.log" >&2
         echo "error: assembly failed for $name" >&2
@@ -182,16 +275,11 @@ done
 
 cp "$PAS_DIR"/*.pex "$OUT_DIR"/
 
-# A renamed or deleted script would otherwise leave its old PEX in OUT_DIR,
-# which a locally assembled package would ship. Only prune the canonical output
-# directory: a user-supplied OUT_DIR may contain other mods' PEX files.
-if [[ "$SRC_DIR" -ef "$ROOT/Scripts/Source" && "$OUT_DIR" -ef "$ROOT/Scripts" ]]; then
-    shopt -s nullglob
-    for pex in "$OUT_DIR"/*.pex; do
-        name=$(basename "$pex" .pex)
-        [[ -f "$SRC_DIR/$name.psc" ]] || rm -f "$pex"
-    done
-    shopt -u nullglob
-fi
+# Only recorded once every PEX is in place, and replaced atomically, so a failed
+# or interrupted build can never mark a script as built.
+for name in "${NAMES[@]}"; do
+    echo "${INPUT_HASHES[$name]} $(sha256_of "$OUT_DIR/$name.pex") $name"
+done >"$BUILD_MANIFEST.tmp"
+mv "$BUILD_MANIFEST.tmp" "$BUILD_MANIFEST"
 
-echo "Compiled and assembled $ASSEMBLED script(s) into $OUT_DIR"
+echo "Compiled and assembled $ASSEMBLED script(s) into $OUT_DIR ($(( ${#NAMES[@]} - ASSEMBLED )) unchanged)"
