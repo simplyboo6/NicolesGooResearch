@@ -1211,15 +1211,15 @@ There is only one Soul Key: the reusable key Nicole sells (Phase 2).
 
 ### 5.3 Black Soul-Goo set
 
-Five female-only items built from Devious Devices NG's Black Ebonite devices. They use DD's own
-meshes and textures unchanged (female-only copies of DD's ArmorAddons that link DD's own texture
-sets; `Devious Devices - Expansion.esm` is a master; no shipped files). For now they are
+Five items built from Devious Devices NG's Black Ebonite devices, for any gender. Their rendered
+records link DD's own ArmorAddons in `Devious Devices - Expansion.esm` (a master), so meshes,
+textures and footsteps are DD's, with no copies and no shipped files (user decision 2026-11-13). For now they are
 obtained only with `player.additem`: no recipe, quest or vendor (user decision 2026-11-13).
 
 | Item | DD source (inventory, `Devious Devices - Expansion.esm`) | Blocks by keyword | Blocks by monitor | Inventory / rendered FormID |
 | --- | --- | --- | --- | --- |
 | **Black Soul-Goo Chastity Belt** | `zadNG_beltEboniteBlack_ID` `A2001E` | Same as the Goo-Steel belt: anal and vaginal plugs, vaginal piercings | none | `00089E` / `00089F` |
-| **Black Soul-Goo Catsuit** | `zadNG_CatsuitLatexBlack_ID` `A1001B` | suits, belts, bras, anal and vaginal plugs, vaginal and nipple piercings, collars, arm cuffs | heavy bondage (armbinders, yokes, elbow binders, straitjackets), harnesses, corsets | `0008A0` / `0008A1` |
+| **Black Soul-Goo Catsuit** | `zadNG_CatsuitLatexBlack_ID` `A1001B` | suits, belts, bras, harnesses, corsets, anal and vaginal plugs, vaginal and nipple piercings, collars, arm cuffs | heavy bondage (armbinders, yokes, elbow binders, straitjackets) | `0008A0` / `0008A1` |
 | **Black Soul-Goo Gloves** | `zadx_catsuit_gloves_black_Inventory` `03D2C6` | gloves | bondage mittens | `0008A2` / `0008A3` |
 | **Black Soul-Goo Ballet Boots** | `zadx_catsuit_balletboots_black_Inventory` `03D2D4` | boots, leg cuffs | hobble skirts, ankle shackles | `0008A4` / `0008A5` |
 | **Black Soul-Goo Hood** | `zadx_hood_rubber_openeyesmouth_black_Inventory` `03D859` ("Black Ebonite Mask (Open)") | hoods | gags, blindfolds | `0008A6` / `0008A7` |
@@ -1231,7 +1231,7 @@ obtained only with `player.additem`: no recipe, quest or vendor (user decision 2
   no ward charm and are not put-back covers (5.1.4) (`ObeysWardedLockout` only).
 - **Primary keyword and slots.** Each rendered device's primary (UD/DD type) keyword and worn slots
   are those of its DD source: belt `zad_DeviousBelt` slot 49; catsuit `zad_DeviousSuit` slots 32, 34
-  and 38; gloves `zad_DeviousGloves` slot 33; boots `zad_DeviousBoots` slot 37; hood `zad_DeviousHood`
+  and 38 plus slot 58 (below); gloves `zad_DeviousGloves` slot 33; boots `zad_DeviousBoots` slot 37; hood `zad_DeviousHood`
   slots 31 and 42 (the hood keeps DD's `zad_PermitOral`). No two of our devices share a primary
   keyword or a slot, except the Soul-Goo belt and the other belts (slot 49), which never coexist.
 - **Keyword blocking** works as for the belt: UD and DD refuse to lock a device whose primary
@@ -1240,20 +1240,28 @@ obtained only with `player.additem`: no recipe, quest or vendor (user decision 2
   are refused too.
 - **Catsuit as chastity belt and bra.** The rendered catsuit carries `zad_DeviousBelt` (DD's
   masturbation and sex blocks, UD's plug filter) and `zad_DeviousBra`, like UD's Punisher Suit. It
-  does not occupy slot 49 or 56, so it can be worn with any of our belts and bras. It must not carry
-  `zad_DeviousHarness` or `zad_DeviousCorset`: UD's `ActorBelted` looks up the harness slot (58)
-  whenever the harness keyword is worn (`UDCustomDeviceMain.psc:2218-2238`), which would make plugs
-  under a real belt reachable. Harnesses and corsets are blocked by the monitor instead.
-- **Plugs and piercings under the catsuit.** DD and UD find "the belt" by slot (`zadlibs_UDPatch.psc:502-529`),
-  so with the catsuit and no belt in slot 49, `ActorBelted` reports not belted and logs an error. The
-  mod therefore makes devices under the catsuit inaccessible itself (see "Covered devices" below).
+  does not occupy slot 49 or 56, so it can be worn with any of our belts and bras.
+- **Catsuit in slot 58, with a merged corset.** The catsuit also occupies slot 58, DD's shared
+  harness and corset slot (`zadLibs.psc:612-655`), and carries `zad_DeviousHarness` and
+  `zad_DeviousCorset`, so other harnesses and corsets are refused by keyword. Its rendered record
+  lists two DD ArmorAddons, the Tight catsuit (`A1001D`) and the Black Ebonite Restrictive Corset
+  (`kof_EbRestrictiveCorsetAA` `01599F`), the way UD's Punisher Suit lists its catsuit and mittens.
+  Slot 58 is what makes the harness keyword safe: UD's `ActorBelted` looks up the device in slot 58
+  whenever a harness keyword is worn (`UDCustomDeviceMain.psc:2218-2238`), and finds the catsuit,
+  so the wearer counts as belted (plugs stay unreachable) with or without one of our belts. A slot
+  cannot be shared, so the catsuit refuses to go on while another mod's device is in slot 58 ("The
+  Soul-Goo cannot close over the <device>."), the one exception to "devices already worn stay on".
+- **Plugs and piercings under the catsuit** are also made inaccessible by the mod itself (see
+  "Covered devices" below); DD's SexLab checks still look for a belt in slot 49
+  (`zadBQ00.psc:815-858`).
 - **Wearing the families together.** Our equip script overrides `CheckConflict` for our own
   devices only. A Soul-Goo, Goo-Steel or Warded device is not refused because of a keyword carried by
   another of our devices, with one exception: the Soul-Goo belt and the Goo-Steel, Warded and
   evolving belts refuse each other (one worn belt at a time). Devices from other mods are still
   refused as above. UD's equip filters (plug under a
   belt, piercing under a bra) still apply to other mods' devices.
-- **Devices already worn** when a Soul-Goo piece is put on stay on; only new ones are blocked.
+- **Devices already worn** when a Soul-Goo piece is put on stay on (except slot 58 for the catsuit,
+  above); only new ones are blocked.
   Nothing is counted and no lockout starts.
 
 #### Monitor
@@ -1517,25 +1525,15 @@ Black Soul-Goo set records (5.3; fixed once allocated):
 | `0008A6` | Black Soul-Goo Hood inventory |
 | `0008A7` | Black Soul-Goo Hood rendered |
 | `0008A8` | `GooBelt_SoulGooMonitor` quest |
-| `0008A9` | `GooBelt_SoulGooBeltAA` |
-| `0008AA` | `GooBelt_SoulGooCatsuitAA` |
-| `0008AB` | `GooBelt_SoulGooGlovesAA` |
-| `0008AC` | `GooBelt_SoulGooBootsAA` |
-| `0008AD` | `GooBelt_SoulGooHoodAA` (default races) |
-| `0008AE` | `GooBelt_SoulGooHoodArgonianAA` |
-| `0008AF` | `GooBelt_SoulGooHoodKhajiitAA` |
-| `0008B0` | `GooBelt_SoulGooHoodOrcAA` |
 
-The Soul-Goo ArmorAddons are deep copies of DD's source ARMAs with the male model removed
-(female-only); every other field, including the alternate textures pointing at DD's texture
-sets and the boots' heel footstep set, is DD's, unchanged.
+The Soul-Goo rendered records link DD's ArmorAddons directly (no copies).
 
 Placed references `00082E`–`000833` are manual-source owned but keep their existing FormIDs for
 save stability. Code-owned FormIDs stay below `0x1000`; new records created in Creation Kit use
 `>= 0x1000`. Code-owned ranges, as in `tools/GooBelt.Records/Data/FormIds.cs`: Phase 1
 `000800`-`00080D`, Phase 2 `00080E`-`000879` (including the Warded recipes), Phase 3
-`00087A`-`00089D` (Goo Evolution and Trapped in Wards), Soul-Goo set `00089E`-`0008B0`; the next
-free ID is `0008B1`. The Warded
+`00087A`-`00089D` (Goo Evolution and Trapped in Wards), Soul-Goo set `00089E`-`0008A8`; the next
+free ID is `0008A9`. The Warded
 set's records are numbered within these ranges as listed above. Do not reuse or renumber existing
 records. New records should use stable EditorIDs and the `GooBelt_` prefix where possible.
 

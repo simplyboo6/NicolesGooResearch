@@ -6,7 +6,7 @@ environment commands: `BUILDING.md`; live MO2 path and sibling-repo facts: `WORK
 
 ## Status
 
-As of 0.3.86 (last recorded gate: verifier PASS 2115, 30 PEX); the Black Soul-Goo set (`docs/SPEC.md` 5.3) is built and awaits play-testing (TESTPLAN S1-S8). The Goo-Steel
+As of 0.3.87 (last recorded gate: verifier PASS 2051, 30 PEX); the Black Soul-Goo set (`docs/SPEC.md` 5.3) is built and awaits play-testing (TESTPLAN S1-S8). The Goo-Steel
 belt and bra, the Phase 2 quest, Nicole's NPC (exported face, voice, daily routine), the CK
 farmhouse with its map marker, the full Warded set (belt, bra, collar, both cuffs, procedural rune
 textures, non-consuming ward charm, shared removal lockout, five forge recipes), the Goo Evolution
@@ -53,16 +53,18 @@ Spawn spells (`Dawnguard.esm` and `Dragonborn.esm` become masters); dead code wa
   collar and cuffs) but never start or extend one: no `WardedMonitor` or lockout keywords on their
   inventory scripts and no charm (user decision 2026-11-10, 0.3.84). Driven by `DeviceSpec.ObeysWardedLockout`.
 - Black Soul-Goo set (user decisions 2026-11-13, `docs/SPEC.md` 5.3): belt, catsuit, gloves, ballet
-  boots and hood from DD NG's Black Ebonite devices, DD look unchanged, female-only, additem only,
+  boots and hood from DD NG's Black Ebonite devices, linking DD's ArmorAddons directly (any gender), additem only,
   Goo-Steel rules (Soul Key, sealed by a lockout, never starts one, no charm). Blocking split by
   region; categories whose keyword would apply an effect (gag, blindfold, heavy bondage, mittens,
-  hobble, shackles) and harness/corset go through a monitor that never touches other mods' quest
+  hobble, shackles) go through a monitor that never touches other mods' quest
   items; devices already worn stay. All our families stack, except that the Soul-Goo belt and the
   other belts refuse each other. The put-back rule stays active under the catsuit (its keywords are
   stripped too), and covered devices get zero lock accessibility.
-- `Devious Devices - Expansion.esm` (DD NG) is a master since 0.3.86 (user decision 2026-11-13): the
-  Soul-Goo ArmorAddon copies link DD's own texture sets and heel footstep set rather than copies.
-  Unforgiving Devices masters it too.
+- `Devious Devices - Expansion.esm` (DD NG) is a master since 0.3.86 (user decision 2026-11-13); since
+  0.3.87 the Soul-Goo items link DD's ArmorAddons directly. Unforgiving Devices masters it too.
+- The Soul-Goo catsuit occupies slot 58 as well as 32/34/38, carries the harness and corset keywords,
+  renders DD's Black Ebonite Restrictive Corset with the catsuit, and refuses to go on over another
+  mod's slot-58 device (user decision 2026-11-13, 0.3.87).
 - Independent mod: do not edit `UnforgivingDevices`, `DeviousDevicesNG`, or other mods.
 - The belt is female-only (user decision 2026-11-02).
 - Belt goo blocking covers Abadon and Purified Goo for anal/vaginal plugs and vaginal piercings;
@@ -142,8 +144,9 @@ In-game, unless stated. Test steps are in "Open work" below and `packaging/TESTP
 - Black Soul-Goo set (built 0.3.85; source-read, needs in-game checks, TESTPLAN S1-S8):
   - With the catsuit and no belt in slot 49, `zadBQ00.IsBlockedAnal`/`IsBlockedVaginal`
     (`DeviousDevicesNG/dist/scripts/source/zadBQ00.psc:815-858`) call on a None slot-49 device;
-    that SexLab anal/vaginal are still blocked is reasoned, unverified. Same for UD's `ActorBelted`
-    error (`UDCustomDeviceMain.psc:2235`).
+    that SexLab anal/vaginal are still blocked is reasoned, unverified. Since 0.3.87 UD's
+    `ActorBelted` finds the catsuit in slot 58 (harness branch), so its error should be gone
+    (reasoned). The Restrictive Corset ARMA clipping with the NG Tight catsuit body is unchecked.
   - The monitor removing a device from the `UDEvent_DeviceLocked` handler while UD's `InitPostPost`
     may still run, and no stale UD slot entry afterwards (reasoned: separate lock/unlock mutexes,
     `UD_CustomDevice_NPCSlot.psc:1994-2045`).
@@ -237,7 +240,8 @@ requires an in-game check.
       the catsuit shows no Locks/struggle/cut options for the wearer alone; restored after the
       cover is removed; re-applied after a put-back re-lock; survives save/load.
 - [ ] **[test]** Put-back re-lock with the catsuit worn (Magic Key under the Warded belt + catsuit).
-- [ ] **[test]** Papyrus log for `ActorBelted` and `zadBQ00` None errors with only the catsuit worn.
+- [ ] **[test]** Papyrus log for `ActorBelted` and `zadBQ00` None errors with only the catsuit worn;
+      the catsuit refused over a harness/corset; the merged corset's look (S4b).
 
 ### Goo-Steel items
 

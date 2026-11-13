@@ -643,7 +643,8 @@ S1 — Spawn and equip
   Do: `help "Soul-Goo" 4`, then `player.additem <id> 1` for the belt, catsuit, gloves, ballet
       boots and hood and equip each.
   Expect: each locks on and looks like DD's Black Ebonite item (the hood is the open eyes and
-      mouth mask); nothing renders on a male character; no missing-script lines in Papyrus.0.log.
+      mouth mask; the catsuit shows DD's Black Ebonite Restrictive Corset over it); they also render on
+      a male character (DD's male meshes); no missing-script lines in Papyrus.0.log.
 
 S2 — Inescapable, Soul Key, lockout
   Do: try struggle/lockpick/cut on each, then the Soul Key; repeat during a Warded lockout.
@@ -659,14 +660,20 @@ S3 — Stacking
 
 S4 — Keyword blocking (other mods' devices)
   Do: with each piece worn alone, try to equip another mod's device of each covered type:
-      catsuit - belt, bra, plug, piercing, collar, arm cuffs, suit; gloves - gloves; boots - boots,
+      catsuit - belt, bra, harness, corset, plug, piercing, collar, arm cuffs, suit; gloves - gloves; boots - boots,
       leg cuffs; hood - hood. Also try masturbating (DD/SexLab) with only the catsuit worn.
   Expect: each is refused; masturbation is blocked. Report any Papyrus "ActorBelted ... doesn't
       have belt" or zadBQ00 None errors seen with only the catsuit worn.
 
+S4b — Catsuit over a harness or corset
+  Do: lock another mod's harness or corset on, then try to put on the catsuit.
+  Expect: refused with "The Soul-Goo cannot close over the <device>."; the harness/corset stays.
+      Then remove it and put the catsuit on: with only the catsuit worn, a plug under it has no
+      struggle option and the log has no "ActorBelted ... doesn't have belt" error.
+
 S5 — Monitor blocking
   Do: with the matching piece worn, lock on (console or Abadon goo/trap) a gag and a blindfold
-      (hood), an armbinder, yoke, harness and corset (catsuit), bondage mittens (gloves), and a
+      (hood), an armbinder and a yoke (catsuit), bondage mittens (gloves), and a
       hobble skirt and ankle shackles (boots). Also lock one of another mod's quest devices if you
       have one.
   Expect: each non-quest device comes off within a few seconds with "The Soul-Goo pushes the
