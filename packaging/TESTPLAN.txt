@@ -632,3 +632,61 @@ E10 — Save and reload
       the evolution, after the analysis, after completion, and between completion and the swap).
   Expect: the stage, objective, accumulated exposure, quest lock and objectives resume; the swap to
       the Warded set still happens at the same time.
+
+Black Soul-Goo set (console-spawned only; 0.3.85)
+-------------------------------------------------
+Use freshly added items (old items keep old script instances). Have the Soul Key and a
+console-spawned plug, piercing, gag, blindfold, armbinder, mittens and hobble/shackles ready
+(UD/DD items from `help "<name>" 4`).
+
+S1 — Spawn and equip
+  Do: `help "Soul-Goo" 4`, then `player.additem <id> 1` for the belt, catsuit, gloves, ballet
+      boots and hood and equip each.
+  Expect: each locks on and looks like DD's Black Ebonite item (the hood is the open eyes and
+      mouth mask); nothing renders on a male character; no missing-script lines in Papyrus.0.log.
+
+S2 — Inescapable, Soul Key, lockout
+  Do: try struggle/lockpick/cut on each, then the Soul Key; repeat during a Warded lockout.
+  Expect: only the Soul Key removes them; during a lockout they are sealed (no Locks button, Soul
+      Key refused); equipping a Soul-Goo piece never starts or extends a lockout.
+
+S3 — Stacking
+  Do: wear all five Soul-Goo pieces, then add the full Warded set except its belt; swap the
+      Soul-Goo belt for the Goo-Steel belt, then the Warded belt, with the catsuit on.
+  Expect: every combination equips, except that the Soul-Goo belt is refused while a Goo-Steel,
+      Warded or evolving belt is worn, and those are refused while the Soul-Goo belt is worn.
+      Log: "CheckConflict allows ..." / "CheckConflict refuses ...".
+
+S4 — Keyword blocking (other mods' devices)
+  Do: with each piece worn alone, try to equip another mod's device of each covered type:
+      catsuit - belt, bra, plug, piercing, collar, arm cuffs, suit; gloves - gloves; boots - boots,
+      leg cuffs; hood - hood. Also try masturbating (DD/SexLab) with only the catsuit worn.
+  Expect: each is refused; masturbation is blocked. Report any Papyrus "ActorBelted ... doesn't
+      have belt" or zadBQ00 None errors seen with only the catsuit worn.
+
+S5 — Monitor blocking
+  Do: with the matching piece worn, lock on (console or Abadon goo/trap) a gag and a blindfold
+      (hood), an armbinder, yoke, harness and corset (catsuit), bondage mittens (gloves), and a
+      hobble skirt and ankle shackles (boots). Also lock one of another mod's quest devices if you
+      have one.
+  Expect: each non-quest device comes off within a few seconds with "The Soul-Goo pushes the
+      <device> off." (a brief flash on first is expected); the quest device stays; the UD device
+      menu shows no leftover entry for removed devices; without the matching piece nothing is
+      removed.
+
+S6 — Covered devices
+  Do: lock a plug and a piercing, then put on the catsuit (no belt). Open each device's UD menu.
+      Repeat with a Warded belt plus the catsuit. Then remove the catsuit/belt with the Soul Key.
+  Expect: while covered, no Locks/struggle/cut options for the wearer alone (log "GooBelt: cover
+      suppressing ..."); after the cover comes off, the device's original options return (log
+      "cover restored"). Save/reload while covered keeps them inaccessible.
+
+S7 — Put-back with the catsuit
+  Do: wear the Warded belt and the catsuit over a plug, then use the Devious Curses Magic Key or
+      a remove-all.
+  Expect: the plug is put back ("The goo under your belt blocks removing the ..."), is covered
+      again (inaccessible), and the catsuit still blocks plugs afterwards.
+
+S8 — Persistence and logs
+  Do: save/reload with the full Soul-Goo set worn and with the monitor having removed a device.
+  Expect: everything stays locked; Papyrus.0.log shows no GooBelt errors.

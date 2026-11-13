@@ -6,7 +6,7 @@ environment commands: `BUILDING.md`; live MO2 path and sibling-repo facts: `WORK
 
 ## Status
 
-As of 0.3.82 (last recorded gate: verifier PASS 1648, 27 PEX); the Black Soul-Goo set (`docs/SPEC.md` 5.3) is specified but not built. The Goo-Steel
+As of 0.3.85 (last recorded gate: verifier PASS 2129, 30 PEX); the Black Soul-Goo set (`docs/SPEC.md` 5.3) is built and awaits play-testing (TESTPLAN S1-S8). The Goo-Steel
 belt and bra, the Phase 2 quest, Nicole's NPC (exported face, voice, daily routine), the CK
 farmhouse with its map marker, the full Warded set (belt, bra, collar, both cuffs, procedural rune
 textures, non-consuming ward charm, shared removal lockout, five forge recipes), the Goo Evolution
@@ -38,12 +38,12 @@ Spawn spells (`Dawnguard.esm` and `Dragonborn.esm` become masters); dead code wa
     completion, recipe unlock, Nicole's Warded set) and the Trapped in Wards quest.
   - [ ] In-game acceptance of all of the above ("Open work" below, `packaging/TESTPLAN.txt`).
   - [ ] Evolution threshold (and the other tunables) in an MCM.
-- [ ] **Phase 3b — Black Soul-Goo set (`docs/SPEC.md` 5.3):** spec written 2026-11-13; not built.
-  - [ ] Batch A: five items (DD Black Ebonite sources, keyword blocking), `CheckConflict` override
+- [ ] **Phase 3b — Black Soul-Goo set (`docs/SPEC.md` 5.3):** built in 0.3.85 (2026-11-13); in-game acceptance open.
+  - [x] Batch A: five items (DD Black Ebonite sources, keyword blocking), `CheckConflict` override
     across our families (Soul-Goo belt vs other belts refused), verifier assertions.
-  - [ ] Batch B: covered devices (zero lock accessibility, no struggle/cut, restore, re-apply on
+  - [x] Batch B: covered devices (zero lock accessibility, no struggle/cut, restore, re-apply on
     re-lock) and the put-back re-lock stripping the catsuit's keywords.
-  - [ ] Batch C: `GooBelt_SoulGooMonitor` (remove monitor-blocked devices, quest items exempt).
+  - [x] Batch C: `GooBelt_SoulGooMonitor` (remove monitor-blocked devices, quest items exempt).
   - [ ] In-game acceptance (Open work, "Black Soul-Goo set").
 - [ ] **Phase 4 — packaging and walkthrough:** FOMOD, release workflow, and walkthrough.
 
@@ -136,7 +136,7 @@ In-game, unless stated. Test steps are in "Open work" below and `packaging/TESTP
 - 0.3.73 Nicole's new spells: whether she casts Poison Rune in NPC AI is unverified.
 - Goo Evolution removals: why UD's `removeDevice` does not run after these scripted removals is unknown (not dialogue, destroy or `UD_blockSlotUpdate`; all three varied and it still failed). `FinishUDRemoval` (0.3.81) finishes the cleanup and prevents the stale entry; `RecoverStaleUnlock` (0.3.79) frees a save already affected, on the belt only. "Unlock all" on a stale belt is reasoned, not re-tested.
 
-- Black Soul-Goo set (not built; source-read 2026-11-13, needs in-game checks):
+- Black Soul-Goo set (built 0.3.85; source-read, needs in-game checks, TESTPLAN S1-S8):
   - With the catsuit and no belt in slot 49, `zadBQ00.IsBlockedAnal`/`IsBlockedVaginal`
     (`DeviousDevicesNG/dist/scripts/source/zadBQ00.psc:815-858`) call on a None slot-49 device;
     that SexLab anal/vaginal are still blocked is reasoned, unverified. Same for UD's `ActorBelted`
@@ -146,6 +146,10 @@ In-game, unless stated. Test steps are in "Open work" below and `packaging/TESTP
     `UD_CustomDevice_NPCSlot.psc:1994-2045`).
   - Zero lock accessibility surviving save/load (script properties on the device instance,
     reasoned) and its effect via `isEscapable()` on UD's AI and menus (unchecked).
+  - Lockout counting now scans worn slots 30-61 instead of `GetWornDeviceFuzzyMatch` (0.3.85), so
+    the earlier in-game counting confirmation no longer covers the new code (reasoned, unverified).
+  - The monitor's DD-event path (`DDI_DeviceEquipped`, then `libs.UnlockDevice`) for devices UD never
+    registers, and the heavy-bondage removal through `unlockRestrain(True)`.
   - Lock order: a plug or piercing locked from the menu after the catsuit is refused by UD's equip
     filters (wanted); a silent re-lock passes them (`UD_CustomDevice_EquipScript.psc:452-474`).
 
@@ -216,7 +220,7 @@ requires an in-game check.
       reload, the "I, err..." release starts the countdown, and "How long..." shows "Less than a
       day", "1 day" or "N days" (TW1-TW7).
 
-### Black Soul-Goo set (after batches A-C)
+### Black Soul-Goo set (0.3.85; TESTPLAN S1-S8)
 
 - [ ] **[test]** `player.additem` each Soul-Goo item; each locks, is inescapable, Soul Key-removable,
       and sealed (never started) by a Warded lockout.
