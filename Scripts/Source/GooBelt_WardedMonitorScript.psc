@@ -521,6 +521,10 @@ Function OnRestraintRemoved(Form akBaseItem)
     if !loc_rendered || loc_rendered == _activeRendered
         return
     endif
+    ; The alias is unfiltered, so most removals are not devices. Our own devices exit first, before any healing.
+    if GooBeltDeviceKeyword && loc_rendered.HasKeyword(GooBeltDeviceKeyword)
+        return
+    endif
     EnsureCoverForms()
     if !libs
         Debug.Trace("GooBelt: zadLibs unavailable; covered devices are not put back")

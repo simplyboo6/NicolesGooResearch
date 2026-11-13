@@ -140,7 +140,6 @@ internal static class DeviceCatalog
             GameForms.ZadPlugVaginal,
             GameForms.ZadPiercingsVaginal,
             GameForms.ZadPiercingsNipple,
-            GameForms.ZadDeviousCollar,
             GameForms.ZadDeviousArmCuffs,
             GameForms.ZadDeviousHarness,
             GameForms.ZadDeviousCorset,
@@ -181,11 +180,13 @@ internal static class DeviceCatalog
     public static readonly DeviceKind SoulGooHoodKind = new(
         "GooBelt_SoulGooRenderScript",
         GameForms.ZadDeviousHood,
-        // Hair and Circlet (slots 31 and 42).
+        // Hair and Circlet (slots 31 and 42); not slot 45. The collar keyword (without its slot) blocks other
+        // mods' collars while the hood is worn.
         (BipedObjectFlag)0x1002,
         [
             GameForms.ZadDeviousHood,
             GameForms.ZadPermitOral,
+            GameForms.ZadDeviousCollar,
             GameForms.ZadLockable,
             GameForms.ZadQuestItem,
             GameForms.UdUnforgivingDevice,
@@ -255,7 +256,7 @@ internal static class DeviceCatalog
 
     public static readonly DeviceSpec WardedCollar = new(
         "GooBelt_WardedCollar",
-        "Warded Goo-Steel Chastity Collar",
+        "Warded Goo-Steel Collar",
         "A goo-steel collar engraved with fire-orange runes that ward against cursed chests and locks. Its metal is soft and skin-tight.",
         FormIds.WardedCollarInventory,
         FormIds.WardedCollarRendered,
@@ -494,9 +495,9 @@ internal static class Items
         var pieces = new (DeviceSpec Spec, DeviceKind Kind, IArmorGetter Source, FormKey[] Armatures)[]
         {
             (DeviceCatalog.SoulGooBelt, DeviceCatalog.Belt, sources.SoulGooBeltInventory, [GameForms.SoulGooBeltArmature]),
-            // A merged model: the catsuit ARMA plus the Black Ebonite restrictive corset.
+            // A merged model: the catsuit ARMA plus the open black latex harness.
             (DeviceCatalog.SoulGooCatsuit, DeviceCatalog.SoulGooCatsuitKind, sources.SoulGooCatsuitInventory,
-                [GameForms.SoulGooCatsuitArmature, GameForms.SoulGooCatsuitCorsetArmature]),
+                [GameForms.SoulGooCatsuitArmature, GameForms.SoulGooCatsuitHarnessArmature]),
             (DeviceCatalog.SoulGooGloves, DeviceCatalog.SoulGooGlovesKind, sources.SoulGooGlovesInventory, [GameForms.SoulGooGlovesArmature]),
             (DeviceCatalog.SoulGooBoots, DeviceCatalog.SoulGooBootsKind, sources.SoulGooBootsInventory, [GameForms.SoulGooBootsArmature]),
             // Default races, then Argonian, Khajiit and Orc.

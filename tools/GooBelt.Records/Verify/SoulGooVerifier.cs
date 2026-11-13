@@ -49,12 +49,12 @@ internal static class SoulGooVerifier
             "Black Soul-Goo Catsuit",
             "A skin of soul-charged black goo that seals the wearer like a chastity belt and bra and keeps other restraints from closing on the body and arms.",
             GameForms.SoulGooCatsuitInventorySource,
-            [new(GameForms.DeviousExpansion, 0xA1001D), new(GameForms.DeviousExpansion, 0x01599F)],
+            [new(GameForms.DeviousExpansion, 0xA1001D), new(GameForms.DeviousExpansion, 0xA1009A)],
             GameForms.ZadDeviousSuit, (BipedObjectFlag)0x10000114, "GooBelt_SoulGooRenderScript",
             [
                 GameForms.ZadDeviousSuit, GameForms.ZadDeviousBelt, GameForms.ZadDeviousBra, GameForms.ZadPlugAnal,
                 GameForms.ZadPlugVaginal, GameForms.ZadPiercingsVaginal, GameForms.ZadPiercingsNipple,
-                GameForms.ZadDeviousCollar, GameForms.ZadDeviousArmCuffs, GameForms.ZadDeviousHarness, GameForms.ZadDeviousCorset, GameForms.ZadLockable, GameForms.ZadQuestItem,
+                GameForms.ZadDeviousArmCuffs, GameForms.ZadDeviousHarness, GameForms.ZadDeviousCorset, GameForms.ZadLockable, GameForms.ZadQuestItem,
                 GameForms.UdUnforgivingDevice,
             ]),
         new(
@@ -84,7 +84,7 @@ internal static class SoulGooVerifier
             [new(GameForms.DeviousExpansion, 0x03D854), new(GameForms.DeviousExpansion, 0x20025B), new(GameForms.DeviousExpansion, 0x200264), new(GameForms.DeviousExpansion, 0x20026C)],
             GameForms.ZadDeviousHood, (BipedObjectFlag)0x1002, "GooBelt_SoulGooRenderScript",
             [
-                GameForms.ZadDeviousHood, GameForms.ZadPermitOral, GameForms.ZadLockable, GameForms.ZadQuestItem,
+                GameForms.ZadDeviousHood, GameForms.ZadPermitOral, GameForms.ZadDeviousCollar, GameForms.ZadLockable, GameForms.ZadQuestItem,
                 GameForms.UdUnforgivingDevice,
             ]),
     ];

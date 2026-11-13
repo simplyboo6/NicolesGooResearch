@@ -73,6 +73,22 @@ Keyword Function GetOurKeyword()
     return Game.GetFormFromFile(0x000801, "GooBelt.esp") as Keyword
 EndFunction
 
+; Fills akWorn with each distinct armor the actor wears in slots 30-61 and returns how many. One scan per caller:
+; every GetWornForm and HasKeyword is a native call that costs about a frame from a script.
+Int Function CollectWornArmors(Actor akActor, Armor[] akWorn)
+    Int loc_count = 0
+    Int loc_slot = 30
+    while loc_slot <= 61
+        Armor loc_armor = akActor.GetWornForm(Armor.GetMaskForSlot(loc_slot)) as Armor
+        if loc_armor && akWorn.Find(loc_armor) < 0
+            akWorn[loc_count] = loc_armor
+            loc_count += 1
+        endif
+        loc_slot += 1
+    endwhile
+    return loc_count
+EndFunction
+
 ; Our own devices (Goo-Steel, Warded and Soul-Goo) do not refuse each other because of the keywords they
 ; carry; the Soul-Goo catsuit carries belt, bra, plug and piercing keywords for its blocking. A device that
 ; is not ours is refused as normal. Returns True when the device must be refused.
@@ -82,28 +98,25 @@ Bool Function CheckConflict(Actor akActor)
         return parent.CheckConflict(akActor)
     endif
 
-    Armor[] loc_seen = new Armor[32]
-    Int loc_seenCount = 0
-    Int loc_slot = 30
-    while loc_slot <= 61
-        Armor loc_worn = akActor.GetWornForm(Armor.GetMaskForSlot(loc_slot)) as Armor
-        if loc_worn && loc_seen.Find(loc_worn) < 0
-            loc_seen[loc_seenCount] = loc_worn
-            loc_seenCount += 1
-            if loc_worn.HasKeyword(zad_DeviousDevice)
-                if !loc_worn.HasKeyword(loc_ours)
-                    ; Another mod's device of this type: the normal refusal.
-                    return parent.CheckConflict(akActor)
-                endif
-                ; Slot 49: one of our belts is already worn, so a second belt (Soul-Goo against
-                ; Goo-Steel, Warded or evolving) is refused. The catsuit has the belt keyword but not the slot.
-                if zad_DeviousDevice == libs.zad_DeviousBelt && Math.LogicalAnd(loc_worn.GetSlotMask(), 0x80000) != 0
-                    Debug.Trace("GooBelt: CheckConflict refuses " + deviceName + ": our belt " + loc_worn + " is already worn")
-                    return True
-                endif
+    Armor[] loc_worn = new Armor[32]
+    Int loc_count = CollectWornArmors(akActor, loc_worn)
+    Bool loc_isBelt = zad_DeviousDevice == libs.zad_DeviousBelt
+    Int loc_index = 0
+    while loc_index < loc_count
+        Armor loc_armor = loc_worn[loc_index]
+        if loc_armor.HasKeyword(zad_DeviousDevice)
+            if !loc_armor.HasKeyword(loc_ours)
+                ; Another mod's device of this type: the normal refusal.
+                return parent.CheckConflict(akActor)
+            endif
+            ; Slot 49: one of our belts is already worn, so a second belt (Soul-Goo against
+            ; Goo-Steel, Warded or evolving) is refused. The catsuit has the belt keyword but not the slot.
+            if loc_isBelt && Math.LogicalAnd(loc_armor.GetSlotMask(), 0x80000) != 0
+                Debug.Trace("GooBelt: CheckConflict refuses " + deviceName + ": our belt " + loc_armor + " is already worn")
+                return True
             endif
         endif
-        loc_slot += 1
+        loc_index += 1
     endwhile
 
     Debug.Trace("GooBelt: CheckConflict allows " + deviceName + " over our own devices")
@@ -134,41 +147,29 @@ int Function OnEquippedFilter(actor akActor, bool silent=false)
 EndFunction
 
 Int Function CountBlockedDevices(Actor akActor)
-    ; Our own devices are never counted: the Soul-Goo catsuit carries plug and piercing keywords. A device
-    ; with two of the keywords (DD's Plug (Pair)) is one device, so de-duplicate by armor.
+    ; Our own devices are never counted: the Soul-Goo catsuit carries plug and piercing keywords. An armor with
+    ; two of the keywords (DD's Plug (Pair)) is one device, and the worn armors are already distinct.
     Keyword loc_ours = GetOurKeyword()
-    Armor[] loc_seen = new Armor[32]
+    Armor[] loc_worn = new Armor[32]
+    Int loc_wornCount = CollectWornArmors(akActor, loc_worn)
     Int loc_count = 0
+    String loc_counted = ""
     Int loc_index = 0
-    while loc_index < WardedLockoutKeywords.Length
-        Keyword loc_keyword = WardedLockoutKeywords[loc_index]
-        if loc_keyword && akActor.WornHasKeyword(loc_keyword)
-            Int loc_matched = 0
-            Int loc_slot = 30
-            while loc_slot <= 61
-                Armor loc_worn = akActor.GetWornForm(Armor.GetMaskForSlot(loc_slot)) as Armor
-                if loc_worn && loc_worn.HasKeyword(loc_keyword)
-                    if loc_ours && loc_worn.HasKeyword(loc_ours)
-                        Debug.Trace("GooBelt: lockout keyword " + loc_keyword + " matched " + loc_worn + " but it is ours; not counted")
-                    elseif loc_seen.Find(loc_worn) >= 0
-                        Debug.Trace("GooBelt: lockout keyword " + loc_keyword + " matched " + loc_worn + " already counted")
-                    else
-                        loc_seen[loc_count] = loc_worn
-                        loc_count += 1
-                        loc_matched += 1
-                        Debug.Trace("GooBelt: lockout keyword " + loc_keyword + " matched " + loc_worn + "; counted")
-                    endif
-                endif
-                loc_slot += 1
-            endwhile
-            if loc_matched == 0
-                Debug.Trace("GooBelt: lockout keyword " + loc_keyword + " worn on " + akActor + " only by devices already counted or ours")
-            endif
-        else
-            Debug.Trace("GooBelt: lockout keyword " + loc_keyword + " not worn on " + akActor)
+    while loc_index < loc_wornCount
+        Armor loc_armor = loc_worn[loc_index]
+        Bool loc_blocked = False
+        Int loc_keywordIndex = 0
+        while !loc_blocked && loc_keywordIndex < WardedLockoutKeywords.Length
+            Keyword loc_keyword = WardedLockoutKeywords[loc_keywordIndex]
+            loc_blocked = loc_keyword && loc_armor.HasKeyword(loc_keyword)
+            loc_keywordIndex += 1
+        endwhile
+        if loc_blocked && !(loc_ours && loc_armor.HasKeyword(loc_ours))
+            loc_count += 1
+            loc_counted += " " + loc_armor
         endif
         loc_index += 1
     endwhile
-    Debug.Trace("GooBelt: " + deviceName + " on " + akActor + " covers " + loc_count + " blocked device(s)")
+    Debug.Trace("GooBelt: " + deviceName + " on " + akActor + " covers " + loc_count + " blocked device(s):" + loc_counted)
     return loc_count
 EndFunction

@@ -55,6 +55,11 @@ Float Property BlockPollSeconds = 0.25 AutoReadOnly
 Bool _busy = False
 Bool _dirty = False
 Bool _blocking = False
+; Which covers the player wears, read once per sweep (one GetItemCount each) rather than once per keyword per device.
+Bool _hasWardedBelt = False
+Bool _hasEvolvingBelt = False
+Bool _hasWardedBra = False
+Bool _hasCatsuit = False
 ; The inventory form being removed now, so a second event for it is not queued again.
 Armor _activeBlock = None
 
@@ -117,23 +122,37 @@ Event OnUDDeviceLocked(String asSource, Form akActor, Form akInventory, Form akR
     if akActor != Game.GetPlayer()
         return
     endif
-    if akRendered && StorageUtil.FormListFind(self, SuppressedKey, akRendered) >= 0
-        ; A fresh device instance replaced the old one (for example a put-back re-lock), so the saved originals are stale.
-        Debug.Trace("GooBelt: cover forgetting stale state of re-locked " + akRendered)
-        Forget(akRendered as Armor)
-    endif
-    ; Queued before the settle wait, which belongs to the sweep; the processor does its own waiting.
-    Armor loc_inventory = akInventory as Armor
     Armor loc_rendered = akRendered as Armor
+    if !loc_rendered
+        return
+    endif
+    EnsureForms()
+    if !libs || !UDCDmain
+        return
+    endif
+
+    ; Covers are ours too, so they are told apart first: a cover being locked changes what is covered.
+    Bool loc_isCover = IsCover(loc_rendered)
+    Bool loc_ours = loc_isCover || loc_rendered.HasKeyword(GooBeltDeviceKeyword)
+    Bool loc_sweep = loc_isCover
     Bool loc_block = False
-    if loc_inventory && loc_rendered
-        EnsureForms()
-        if libs && UDCDmain && IsBlockedBySoulGoo(loc_rendered) && !IsExempt(loc_inventory, loc_rendered)
+    if !loc_ours
+        if StorageUtil.FormListFind(self, SuppressedKey, loc_rendered) >= 0
+            ; A fresh device instance replaced the old one (for example a put-back re-lock), so the saved originals are stale.
+            Debug.Trace("GooBelt: cover forgetting stale state of re-locked " + loc_rendered)
+            Forget(loc_rendered)
+        endif
+        loc_sweep = HasBlockableKeyword(loc_rendered)
+        ; Queued before the settle wait, which belongs to the sweep; the processor does its own waiting.
+        Armor loc_inventory = akInventory as Armor
+        if loc_inventory && IsBlockedBySoulGoo(loc_rendered) && !IsExempt(loc_inventory, loc_rendered)
             loc_block = EnqueueBlock(loc_inventory, loc_rendered, False)
         endif
     endif
-    Utility.Wait(LockedSettleSeconds)
-    Sweep()
+    if loc_sweep
+        Utility.Wait(LockedSettleSeconds)
+        Sweep()
+    endif
     if loc_block
         ProcessBlocks()
     endif
@@ -150,11 +169,11 @@ Event OnDDDeviceEquipped(Form akInventory, Form akKeyword, Form akActor)
         return
     endif
     EnsureForms()
-    if !libs || !UDCDmain
+    if !libs || !UDCDmain || loc_inventory.HasKeyword(GooBeltDeviceKeyword)
         return
     endif
     Armor loc_rendered = zadNativeFunctions.GetRenderDevice(loc_inventory)
-    if loc_rendered && IsBlockedBySoulGoo(loc_rendered) && !IsExempt(loc_inventory, loc_rendered)
+    if loc_rendered && !loc_rendered.HasKeyword(GooBeltDeviceKeyword) && IsBlockedBySoulGoo(loc_rendered) && !IsExempt(loc_inventory, loc_rendered)
         if EnqueueBlock(loc_inventory, loc_rendered, True)
             ProcessBlocks()
         endif
@@ -162,8 +181,21 @@ Event OnDDDeviceEquipped(Form akInventory, Form akKeyword, Form akActor)
 EndEvent
 
 Event OnUDDeviceUnlocked(String asSource, Form akActor, Form akInventory, Form akRendered)
-    if akActor == Game.GetPlayer()
+    if akActor != Game.GetPlayer()
+        return
+    endif
+    Armor loc_rendered = akRendered as Armor
+    if !loc_rendered
+        return
+    endif
+    EnsureForms()
+    if IsCover(loc_rendered)
+        ; Removing a cover restores what it covered.
         Sweep()
+    elseif StorageUtil.FormListFind(self, SuppressedKey, loc_rendered) >= 0
+        ; A covered device that is gone is forgotten, never restored.
+        Debug.Trace("GooBelt: cover forgetting removed device " + loc_rendered)
+        Forget(loc_rendered)
     endif
 EndEvent
 
@@ -176,28 +208,45 @@ Keyword[] Function GetBlockableKeywords()
     return loc_keywords
 EndFunction
 
-; True when a worn cover blocks the keyword. A fixed list per cover rather than HasKeyword, because the Warded monitor
-; strips the keyword from a cover with PO3 for the duration of a put-back re-lock.
-Bool Function CoverBlocks(Keyword akKeyword)
-    Actor loc_player = Game.GetPlayer()
-    if SoulGooCatsuitRendered && loc_player.GetItemCount(SoulGooCatsuitRendered) > 0
-        return True
-    endif
-    if akKeyword == libs.zad_DeviousPiercingsNipple
-        return WardedBraRendered && loc_player.GetItemCount(WardedBraRendered) > 0
-    endif
-    return (WardedBeltRendered && loc_player.GetItemCount(WardedBeltRendered) > 0) \
-        || (EvolvingBeltRendered && loc_player.GetItemCount(EvolvingBeltRendered) > 0)
+; True for one of the four covers. Property comparisons only, no native calls.
+Bool Function IsCover(Armor akRendered)
+    return akRendered == WardedBeltRendered || akRendered == EvolvingBeltRendered || akRendered == WardedBraRendered \
+        || akRendered == SoulGooCatsuitRendered
 EndFunction
 
-Bool Function IsCovered(Armor akRendered)
-    if !akRendered || akRendered.HasKeyword(GooBeltDeviceKeyword)
-        return False
-    endif
+Bool Function HasBlockableKeyword(Armor akRendered)
     Keyword[] loc_keywords = GetBlockableKeywords()
     Int loc_index = 0
     while loc_index < loc_keywords.Length
-        if akRendered.HasKeyword(loc_keywords[loc_index]) && CoverBlocks(loc_keywords[loc_index])
+        if akRendered.HasKeyword(loc_keywords[loc_index])
+            return True
+        endif
+        loc_index += 1
+    endwhile
+    return False
+EndFunction
+
+; True when a worn cover blocks the keyword, from the state SweepOnce read. A fixed list per cover rather than
+; HasKeyword, because the Warded monitor strips the keyword from a cover with PO3 for the duration of a put-back
+; re-lock.
+Bool Function CoverBlocks(Keyword akKeyword)
+    if _hasCatsuit
+        return True
+    endif
+    if akKeyword == libs.zad_DeviousPiercingsNipple
+        return _hasWardedBra
+    endif
+    return _hasWardedBelt || _hasEvolvingBelt
+EndFunction
+
+; Callers have already excluded our own devices.
+Bool Function IsCovered(Armor akRendered, Keyword[] akKeywords)
+    if !(_hasWardedBelt || _hasEvolvingBelt || _hasWardedBra || _hasCatsuit)
+        return False
+    endif
+    Int loc_index = 0
+    while loc_index < akKeywords.Length
+        if CoverBlocks(akKeywords[loc_index]) && akRendered.HasKeyword(akKeywords[loc_index])
             return True
         endif
         loc_index += 1
@@ -228,12 +277,17 @@ Function SweepOnce()
     endif
 
     Actor loc_player = Game.GetPlayer()
+    _hasWardedBelt = WardedBeltRendered && loc_player.GetItemCount(WardedBeltRendered) > 0
+    _hasEvolvingBelt = EvolvingBeltRendered && loc_player.GetItemCount(EvolvingBeltRendered) > 0
+    _hasWardedBra = WardedBraRendered && loc_player.GetItemCount(WardedBraRendered) > 0
+    _hasCatsuit = SoulGooCatsuitRendered && loc_player.GetItemCount(SoulGooCatsuitRendered) > 0
+    Keyword[] loc_keywords = GetBlockableKeywords()
     UD_CustomDevice_NPCSlot loc_slot = UDCDmain.getNPCSlot(loc_player)
     if loc_slot
         UD_CustomDevice_RenderScript[] loc_devices = loc_slot.UD_equipedCustomDevices
         Int loc_index = 0
         while loc_devices && loc_index < loc_devices.Length && loc_devices[loc_index]
-            SweepDevice(loc_devices[loc_index])
+            SweepDevice(loc_devices[loc_index], loc_keywords)
             loc_index += 1
         endwhile
     endif
@@ -254,12 +308,16 @@ Function SweepOnce()
     endwhile
 EndFunction
 
-Function SweepDevice(UD_CustomDevice_RenderScript akDevice)
+Function SweepDevice(UD_CustomDevice_RenderScript akDevice, Keyword[] akKeywords)
     Armor loc_rendered = akDevice.deviceRendered
     if !loc_rendered
         return
     endif
-    Bool loc_covered = IsCovered(loc_rendered)
+    ; Our own devices are never covered; skipped before any other keyword check.
+    if loc_rendered.HasKeyword(GooBeltDeviceKeyword)
+        return
+    endif
+    Bool loc_covered = IsCovered(loc_rendered, akKeywords)
     Bool loc_listed = StorageUtil.FormListFind(self, SuppressedKey, loc_rendered) >= 0
 
     if loc_covered && !loc_listed
@@ -330,7 +388,7 @@ EndFunction
 
 ; True when a worn Soul-Goo piece blocks this rendered device's category.
 Bool Function IsBlockedBySoulGoo(Armor akRendered)
-    if !akRendered || !libs
+    if !akRendered || !libs || akRendered.HasKeyword(GooBeltDeviceKeyword)
         return False
     endif
 
@@ -471,13 +529,16 @@ Function BlockOne(Armor akInventory, Armor akRendered, Bool abFromDD)
     if !loc_device
         loc_device = UDCDmain.getDeviceByInventory(loc_player, akInventory)
     endif
+    ; The pushed-off device stays in the player's inventory. Neither path asks for destruction, but UD and DD still
+    ; destroy a device whose DestroyOnRemove property or DOR modifier is set, so the count is restored below.
+    Int loc_before = loc_player.GetItemCount(akInventory)
     if loc_device
         Debug.Trace("GooBelt: Soul-Goo removing UD device " + akInventory)
-        loc_device.unlockRestrain(True)
+        loc_device.unlockRestrain(False)
     elseif abFromDD
         Keyword loc_keyword = libs.GetDeviceKeyword(akInventory)
         Debug.Trace("GooBelt: Soul-Goo removing DD device " + akInventory + " keyword " + loc_keyword)
-        libs.UnlockDevice(loc_player, akInventory, akRendered, loc_keyword, True)
+        libs.UnlockDevice(loc_player, akInventory, akRendered, loc_keyword, False)
     else
         Debug.Trace("GooBelt: blocking found no UD device for " + akInventory + " and no DD marker; not removed")
         return
@@ -489,6 +550,11 @@ Function BlockOne(Armor akInventory, Armor akRendered, Bool abFromDD)
         loc_removeWaited += BlockPollSeconds
     endwhile
     if loc_player.GetItemCount(akRendered) == 0
+        Int loc_after = loc_player.GetItemCount(akInventory)
+        if loc_after < loc_before
+            Debug.Trace("GooBelt: Soul-Goo gave back " + (loc_before - loc_after) + " destroyed " + akInventory)
+            loc_player.AddItem(akInventory, loc_before - loc_after, True)
+        endif
         Debug.Notification("The Soul-Goo pushes the " + akInventory.GetName() + " off.")
     else
         Debug.Trace("GooBelt: Soul-Goo could not remove " + akInventory)
