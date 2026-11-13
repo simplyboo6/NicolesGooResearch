@@ -529,16 +529,17 @@ Function BlockOne(Armor akInventory, Armor akRendered, Bool abFromDD)
     if !loc_device
         loc_device = UDCDmain.getDeviceByInventory(loc_player, akInventory)
     endif
-    ; The pushed-off device stays in the player's inventory. Neither path asks for destruction, but UD and DD still
-    ; destroy a device whose DestroyOnRemove property or DOR modifier is set, so the count is restored below.
-    Int loc_before = loc_player.GetItemCount(akInventory)
+    ; A pushed-off device stays in the player's inventory unless it is destroy-on-remove. UD's unlockRestrain applies
+    ; that rule itself (DestroyOnRemove property or DOR modifier). DD's libs.UnlockDevice does not: only
+    ; zadEquipScript.RemoveDevice reads the property (zadEquipScript.psc:525), so it is read here the way UD does.
     if loc_device
         Debug.Trace("GooBelt: Soul-Goo removing UD device " + akInventory)
         loc_device.unlockRestrain(False)
     elseif abFromDD
         Keyword loc_keyword = libs.GetDeviceKeyword(akInventory)
-        Debug.Trace("GooBelt: Soul-Goo removing DD device " + akInventory + " keyword " + loc_keyword)
-        libs.UnlockDevice(loc_player, akInventory, akRendered, loc_keyword, False)
+        Bool loc_destroy = zadNativeFunctions.GetPropertyBool(akInventory, "DestroyOnRemove")
+        Debug.Trace("GooBelt: Soul-Goo removing DD device " + akInventory + " keyword " + loc_keyword + " destroy=" + loc_destroy)
+        libs.UnlockDevice(loc_player, akInventory, akRendered, loc_keyword, loc_destroy)
     else
         Debug.Trace("GooBelt: blocking found no UD device for " + akInventory + " and no DD marker; not removed")
         return
@@ -550,10 +551,10 @@ Function BlockOne(Armor akInventory, Armor akRendered, Bool abFromDD)
         loc_removeWaited += BlockPollSeconds
     endwhile
     if loc_player.GetItemCount(akRendered) == 0
-        Int loc_after = loc_player.GetItemCount(akInventory)
-        if loc_after < loc_before
-            Debug.Trace("GooBelt: Soul-Goo gave back " + (loc_before - loc_after) + " destroyed " + akInventory)
-            loc_player.AddItem(akInventory, loc_before - loc_after, True)
+        if loc_player.GetItemCount(akInventory) == 0
+            Debug.Trace("GooBelt: Soul-Goo removed " + akInventory + "; it was destroyed")
+        else
+            Debug.Trace("GooBelt: Soul-Goo removed " + akInventory + "; it was kept")
         endif
         Debug.Notification("The Soul-Goo pushes the " + akInventory.GetName() + " off.")
     else
