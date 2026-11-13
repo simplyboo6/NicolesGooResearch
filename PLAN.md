@@ -6,7 +6,7 @@ environment commands: `BUILDING.md`; live MO2 path and sibling-repo facts: `WORK
 
 ## Status
 
-As of 0.3.85 (last recorded gate: verifier PASS 2129, 30 PEX); the Black Soul-Goo set (`docs/SPEC.md` 5.3) is built and awaits play-testing (TESTPLAN S1-S8). The Goo-Steel
+As of 0.3.86 (last recorded gate: verifier PASS 2115, 30 PEX); the Black Soul-Goo set (`docs/SPEC.md` 5.3) is built and awaits play-testing (TESTPLAN S1-S8). The Goo-Steel
 belt and bra, the Phase 2 quest, Nicole's NPC (exported face, voice, daily routine), the CK
 farmhouse with its map marker, the full Warded set (belt, bra, collar, both cuffs, procedural rune
 textures, non-consuming ward charm, shared removal lockout, five forge recipes), the Goo Evolution
@@ -60,6 +60,9 @@ Spawn spells (`Dawnguard.esm` and `Dragonborn.esm` become masters); dead code wa
   items; devices already worn stay. All our families stack, except that the Soul-Goo belt and the
   other belts refuse each other. The put-back rule stays active under the catsuit (its keywords are
   stripped too), and covered devices get zero lock accessibility.
+- `Devious Devices - Expansion.esm` (DD NG) is a master since 0.3.86 (user decision 2026-11-13): the
+  Soul-Goo ArmorAddon copies link DD's own texture sets and heel footstep set rather than copies.
+  Unforgiving Devices masters it too.
 - Independent mod: do not edit `UnforgivingDevices`, `DeviousDevicesNG`, or other mods.
 - The belt is female-only (user decision 2026-11-02).
 - Belt goo blocking covers Abadon and Purified Goo for anal/vaginal plugs and vaginal piercings;

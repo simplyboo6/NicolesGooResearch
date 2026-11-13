@@ -22,7 +22,10 @@ For spoilers and additional information check [`docs/SPEC.md`](docs/SPEC.md).
 - Skyrim SE/AE with SKSE64 and Address Library.
 - PapyrusUtil.
 - SexLab.
-- Devious Devices NG, plus the Devious Devices SE/AE 5.2 assets.
+- Devious Devices NG, plus the Devious Devices SE/AE 5.2 assets (the Goo-Steel and Warded items
+  use its Lustrous textures and `_go` meshes; the mod ships no Devious Devices files).
+  `Devious Devices - Expansion.esm` must be the Devious Devices NG version: the Black Soul-Goo
+  items use its Black Ebonite devices. Unforgiving Devices masters it too.
 - Unforgiving Devices.
 - Skyrim's Dawnguard and Dragonborn DLC (included with SE/AE): some of Nicole's spells.
 
@@ -33,8 +36,9 @@ For spoilers and additional information check [`docs/SPEC.md`](docs/SPEC.md).
 - Fuz Ro D-oh: The dialogue is unvoiced. Without this dialogue lines may skip or take a long time.
 - powerofthree's Papyrus Extender: puts back plugs and piercings removed from under the Warded belt or bra (for example by the Devious Curses Magic Key).
 
-Load the mod after `Skyrim.esm`, `Dawnguard.esm`, `Dragonborn.esm`, `SexLab.esm`, the three `Devious Devices` masters and
-`UnforgivingDevices.esp`.
+Load the mod after `Skyrim.esm`, `Dawnguard.esm`, `Dragonborn.esm`, `SexLab.esm`, `Devious Devices - Assets.esm`,
+`Devious Devices - Integration.esm`, `Devious Devices - Expansion.esm` and `UnforgivingDevices.esp`
+(its masters, in that order).
 
 ## Docs
 

@@ -1,18 +1,27 @@
 Nicole's Goo Research — test build @VERSION@
 ==============================================
 
-Install: add this archive/folder in MO2 (mod name "Nicole's Goo Research") and enable it after:
+Requires: SKSE64, Address Library for SKSE Plugins, PapyrusUtil, SexLab, Devious Devices NG
+(plus the Devious Devices SE/AE 5.2 assets, below) and Unforgiving Devices.
+
+Install: add this archive/folder in MO2 (mod name "Nicole's Goo Research") and enable it after
+its masters, in this order:
   Skyrim.esm
   Dawnguard.esm                     (Skyrim DLC, included with SE/AE: some of Nicole's spells)
   Dragonborn.esm                    (Skyrim DLC, included with SE/AE: some of Nicole's spells)
   SexLab.esm
   Devious Devices - Assets.esm
   Devious Devices - Integration.esm
-  Devious Devices - Expansion.esm   (assets only; not a master)
+  Devious Devices - Expansion.esm   (the Devious Devices NG version: the Black Soul-Goo items use
+                                     its Black Ebonite armour addons and texture sets; it is also a
+                                     master of Unforgiving Devices)
   UnforgivingDevices.esp
-  Devious Curses.esp                (optional; guard visibility, and the Warded ward charm)
-  powerofthree's Papyrus Extender   (optional SKSE plugin; puts back plugs and piercings removed
-                                     from under the Warded belt, bra or Goo Evolution belt)
+Optional:
+  Devious Curses.esp                (guard visibility, and the Warded ward charm)
+  powerofthree's Papyrus Extender   (SKSE plugin; puts back plugs and piercings removed from
+                                     under the Warded belt, bra or Goo Evolution belt, including
+                                     while the Soul-Goo catsuit is worn)
+  Fuz Ro D-oh                       (the dialogue is unvoiced; without it lines may skip)
 
 Required Devious Devices files: the Goo-Steel textures, the Warded items' ground/inventory
 models and the worn meshes all come from an installed Devious Devices that contains
