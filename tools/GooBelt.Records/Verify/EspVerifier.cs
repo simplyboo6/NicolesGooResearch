@@ -109,7 +109,7 @@ internal static class EspVerifier
         }
 
         context.Check("Skyrim.esm appears exactly once", masters.Count(master => master == GameForms.Skyrim) == 1);
-        context.Check("DD Expansion is not a master (its records are build-time sources only)", !masters.Contains(GameForms.DeviousExpansion));
+        context.Check("DD Expansion is a master (the Soul-Goo ARMAs link its texture and footstep sets)", masters.Contains(GameForms.DeviousExpansion));
         context.Check("masters are in load order", masters.SequenceEqual(GameForms.Masters));
     }
 
@@ -118,7 +118,7 @@ internal static class EspVerifier
         var mod = context.Mod;
         context.Check("twenty-six armor records", mod.Armors.Count == 26);
         context.Check("fifteen armor addon records", mod.ArmorAddons.Count == 15);
-        context.Check("ten texture set records", mod.TextureSets.Count == 10);
+        context.Check("seven texture set records", mod.TextureSets.Count == 7);
         context.Check("no DD 000D62 override", mod.TextureSets.All(textureSet => textureSet.FormKey != new FormKey(GameForms.DeviousExpansion, 0x000D62)));
         context.Check("two keyword records", mod.Keywords.Count == 2);
         context.Check("one key record", mod.Keys.Count == 1);

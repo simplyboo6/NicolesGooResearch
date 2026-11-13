@@ -16,8 +16,8 @@ internal static class FormIds
     public const uint Phase3End = 0x00089D;
     // Black Soul-Goo set (docs/SPEC.md 5.3).
     public const uint SoulGooStart = 0x00089E;
-    public const uint SoulGooEnd = 0x0008B3;
-    public const uint NextFree = 0x0008B4;
+    public const uint SoulGooEnd = 0x0008B0;
+    public const uint NextFree = 0x0008B1;
 
     public static readonly FormKey RemovalToken = Id(0x000800);
     public static readonly FormKey DeviceKeyword = Id(0x000801);
@@ -178,10 +178,6 @@ internal static class FormIds
     public static readonly FormKey SoulGooHoodArgonianArmature = Id(0x0008AE);
     public static readonly FormKey SoulGooHoodKhajiitArmature = Id(0x0008AF);
     public static readonly FormKey SoulGooHoodOrcArmature = Id(0x0008B0);
-    // Copies of DD Expansion texture sets, so the copied ARMAs need no Expansion master.
-    public static readonly FormKey SoulGooBeltTextureSet = Id(0x0008B1);
-    public static readonly FormKey SoulGooBeltMetalTextureSet = Id(0x0008B2);
-    public static readonly FormKey SoulGooCatsuitTextureSet = Id(0x0008B3);
 
     private static FormKey Id(uint id) => new(GameForms.GooBelt, id);
 }

@@ -149,8 +149,5 @@ internal static class FormIdManifest
         ["GooBelt_SoulGooHoodKhajiitAA"] = 0x0008AF,
         ["GooBelt_SoulGooMonitor"] = 0x0008A8,
         ["GooBelt_SoulGooHoodOrcAA"] = 0x0008B0,
-        ["GooBelt_SoulGooBeltTS"] = 0x0008B1,
-        ["GooBelt_SoulGooBeltMetalTS"] = 0x0008B2,
-        ["GooBelt_SoulGooCatsuitTS"] = 0x0008B3,
     };
 }

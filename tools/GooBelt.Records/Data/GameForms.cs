@@ -23,6 +23,9 @@ internal static class GameForms
         SexLab,
         DeviousAssets,
         DeviousIntegration,
+        // Soul-Goo ARMAs are copies of DD Expansion's and keep its texture sets and footstep set. Loads after its
+        // own masters (Assets, Integration) and before UD, which also lists it.
+        DeviousExpansion,
         UnforgivingDevices,
     ];
 
@@ -117,11 +120,6 @@ internal static class GameForms
     public static readonly FormKey SoulGooHoodArgonianArmatureSource = Key(DeviousExpansion, 0x20025B);
     public static readonly FormKey SoulGooHoodKhajiitArmatureSource = Key(DeviousExpansion, 0x200264);
     public static readonly FormKey SoulGooHoodOrcArmatureSource = Key(DeviousExpansion, 0x20026C);
-
-    // Texture sets the source ARMAs' female alternate textures use; copied into this plugin.
-    public static readonly FormKey SoulGooBeltTextureSetSource = Key(DeviousExpansion, 0xA20021); // zadNG_BeltEboniteBlack_TS
-    public static readonly FormKey SoulGooBeltMetalTextureSetSource = Key(DeviousExpansion, 0xA2005E); // zadNG_BeltEboniteBlackMetal_TS
-    public static readonly FormKey SoulGooCatsuitTextureSetSource = Key(DeviousExpansion, 0xA1001E); // zadNG_CatsuitLatexBlack_TS
 
     public static readonly FormKey ZadInventoryDevice = Key(DeviousIntegration, 0x0002B5F0);
     public static readonly FormKey ZadBlockGeneric = Key(DeviousIntegration, 0x000429FB);

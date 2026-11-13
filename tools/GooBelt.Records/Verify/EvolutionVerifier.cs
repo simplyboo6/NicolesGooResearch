@@ -18,8 +18,8 @@ internal static class EvolutionVerifier
         VerifyAnalysisSpell(context);
         VerifyNoForcegreets(context);
         VerifyNicoleSet(context);
-        context.Check("Devious Curses and the DD Expansion are still not masters",
-            !mod.ModHeader.MasterReferences.Any(reference => reference.Master == GameForms.DeviousCurses || reference.Master == GameForms.DeviousExpansion));
+        context.Check("Devious Curses is still not a master",
+            !mod.ModHeader.MasterReferences.Any(reference => reference.Master == GameForms.DeviousCurses));
     }
 
     private static void VerifyQuest(VerificationContext context)

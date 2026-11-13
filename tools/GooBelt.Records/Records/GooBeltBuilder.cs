@@ -63,12 +63,6 @@ internal sealed class SourceMods
         SoulGooCatsuitArmatures = Armatures(GameForms.SoulGooCatsuitArmatureSource);
         SoulGooGlovesArmatures = Armatures(GameForms.SoulGooGlovesArmatureSource);
         SoulGooBootsArmatures = Armatures(GameForms.SoulGooBootsArmatureSource);
-        SoulGooTextureSets = new[]
-        {
-            GameForms.SoulGooBeltTextureSetSource,
-            GameForms.SoulGooBeltMetalTextureSetSource,
-            GameForms.SoulGooCatsuitTextureSetSource,
-        }.ToDictionary(key => key, key => expansion.TextureSets.Single(textureSet => textureSet.FormKey == key));
         // Default races first, then Argonian, Khajiit and Orc.
         SoulGooHoodArmatures = Armatures(
             GameForms.SoulGooHoodArmatureSource,
@@ -95,8 +89,6 @@ internal sealed class SourceMods
     public Armor SoulGooGlovesInventory { get; }
     public Armor SoulGooBootsInventory { get; }
     public Armor SoulGooHoodInventory { get; }
-    // DD texture sets by source FormKey, copied into the plugin.
-    public IReadOnlyDictionary<FormKey, TextureSet> SoulGooTextureSets { get; }
     public ArmorAddon[] SoulGooBeltArmatures { get; }
     public ArmorAddon[] SoulGooCatsuitArmatures { get; }
     public ArmorAddon[] SoulGooGlovesArmatures { get; }

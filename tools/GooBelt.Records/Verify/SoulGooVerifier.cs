@@ -17,17 +17,6 @@ internal static class SoulGooVerifier
         GameForms.SexLabNoStrip,
     ];
 
-    // DD Expansion texture set (source) -> the copy in this plugin, with the DD record's EditorID.
-    private static readonly (FormKey Source, FormKey Copy, string EditorId)[] TextureSetExpectations =
-    [
-        (GameForms.SoulGooBeltTextureSetSource, FormIds.SoulGooBeltTextureSet, "GooBelt_SoulGooBeltTS"),
-        (GameForms.SoulGooBeltMetalTextureSetSource, FormIds.SoulGooBeltMetalTextureSet, "GooBelt_SoulGooBeltMetalTS"),
-        (GameForms.SoulGooCatsuitTextureSetSource, FormIds.SoulGooCatsuitTextureSet, "GooBelt_SoulGooCatsuitTS"),
-    ];
-
-    private static readonly Dictionary<FormKey, FormKey> TextureSetCopies =
-        TextureSetExpectations.ToDictionary(entry => entry.Source, entry => entry.Copy);
-
     private sealed record Expectation(
         string Label,
         string EditorIdPrefix,
@@ -154,38 +143,6 @@ internal static class SoulGooVerifier
             VerifyArmatures(context, label, rendered, expected, source);
         }
 
-        foreach (var (sourceKey, copyKey, editorId) in TextureSetExpectations)
-        {
-            var copy = mod.TextureSets.SingleOrDefault(textureSet => textureSet.EditorID == editorId);
-            var sourceSet = source.TextureSets.SingleOrDefault(textureSet => textureSet.FormKey == sourceKey);
-            context.Check($"{editorId} exists at {copyKey.ID:X6}", copy?.FormKey == copyKey);
-            context.Check($"DD source texture set {sourceKey} exists", sourceSet is not null);
-            if (copy is null || sourceSet is null)
-            {
-                continue;
-            }
-
-            context.Check($"{editorId} texture paths and flags equal the DD source's",
-                copy.Diffuse?.GivenPath == sourceSet.Diffuse?.GivenPath
-                && copy.NormalOrGloss?.GivenPath == sourceSet.NormalOrGloss?.GivenPath
-                && copy.GlowOrDetailMap?.GivenPath == sourceSet.GlowOrDetailMap?.GivenPath
-                && copy.Height?.GivenPath == sourceSet.Height?.GivenPath
-                && copy.Environment?.GivenPath == sourceSet.Environment?.GivenPath
-                && copy.EnvironmentMaskOrSubsurfaceTint?.GivenPath == sourceSet.EnvironmentMaskOrSubsurfaceTint?.GivenPath
-                && copy.Multilayer?.GivenPath == sourceSet.Multilayer?.GivenPath
-                && copy.BacklightMaskOrSpecular?.GivenPath == sourceSet.BacklightMaskOrSpecular?.GivenPath
-                && copy.Flags == sourceSet.Flags);
-            context.Check($"{editorId} has a diffuse path", !string.IsNullOrWhiteSpace(copy.Diffuse?.GivenPath));
-        }
-
-        var soulGooIds = new HashSet<FormKey>(
-            Expectations.SelectMany(expected => new[] { expected.InventoryId, expected.RenderedId }
-                .Concat(expected.Armatures.Select(armature => armature.Id)))
-            .Concat(TextureSetExpectations.Select(entry => entry.Copy)));
-        context.Check("no Soul-Goo record links an Expansion FormKey",
-            mod.EnumerateMajorRecords()
-                .Where(record => soulGooIds.Contains(record.FormKey))
-                .All(record => record.EnumerateFormLinks().All(link => link.FormKey.ModKey != GameForms.DeviousExpansion)));
         VerifyMonitor(context);
         context.Check("no Soul-Goo recipes", !mod.ConstructibleObjects.Any(recipe => recipe.EditorID?.Contains("SoulGoo", StringComparison.Ordinal) == true));
     }
@@ -344,12 +301,16 @@ internal static class SoulGooVerifier
             var sourceFemale = sourceArmature.WorldModel?.Female;
             context.Check($"{label} {editorId} female model path equals the DD source's",
                 sourceFemale?.File.GivenPath is { Length: > 0 } && armature.WorldModel?.Female?.File.GivenPath == sourceFemale.File.GivenPath);
-            // Name and index are the source's; the texture set is our copy of the source's.
-            context.Check($"{label} {editorId} female alternate textures are the source's, pointing at our texture set copies",
-                AlternateTextures(armature.WorldModel?.Female?.AlternateTextures).SequenceEqual(
-                    (sourceFemale?.AlternateTextures ?? []).Select(texture =>
-                        $"{texture.Name}@{texture.Index}={TextureSetCopies.GetValueOrDefault(texture.NewTexture.FormKey)}")));
-            context.Check($"{label} {editorId} footstep sound is null (Expansion is not a master)", armature.FootstepSound.IsNull);
+            context.Check($"{label} {editorId} female alternate textures equal the DD source's (name, index, texture set)",
+                AlternateTextures(armature.WorldModel?.Female?.AlternateTextures).SequenceEqual(AlternateTextures(sourceFemale?.AlternateTextures)));
+            context.Check($"{label} {editorId} footstep sound equals the DD source's",
+                armature.FootstepSound.FormKey == sourceArmature.FootstepSound.FormKey);
+            if (editorId == "GooBelt_SoulGooBootsAA")
+            {
+                context.Check($"{label} {editorId} footstep sound is DD's zadx_HeelFootstepSet 013222",
+                    armature.FootstepSound.FormKey == new FormKey(GameForms.DeviousExpansion, 0x013222));
+            }
+
             context.Check($"{label} {editorId} has no male world or first-person model",
                 armature.WorldModel?.Male is null && armature.FirstPersonModel?.Male is null);
             context.Check($"{label} {editorId} races equal the DD source's",

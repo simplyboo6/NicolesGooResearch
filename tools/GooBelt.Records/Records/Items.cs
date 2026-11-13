@@ -500,36 +500,12 @@ internal static class Items
                 [FormIds.SoulGooHoodArmature, FormIds.SoulGooHoodArgonianArmature, FormIds.SoulGooHoodKhajiitArmature, FormIds.SoulGooHoodOrcArmature],
                 ["GooBelt_SoulGooHoodAA", "GooBelt_SoulGooHoodArgonianAA", "GooBelt_SoulGooHoodKhajiitAA", "GooBelt_SoulGooHoodOrcAA"]),
         };
-        // The source ARMAs' alternate textures name DD Expansion texture sets. Expansion is not a master, so
-        // each is deep-copied into this plugin and the alternates are remapped to the copies.
-        var textureSetCopies = new (FormKey Source, FormKey Key, string EditorId)[]
-        {
-            (GameForms.SoulGooBeltTextureSetSource, FormIds.SoulGooBeltTextureSet, "GooBelt_SoulGooBeltTS"),
-            (GameForms.SoulGooBeltMetalTextureSetSource, FormIds.SoulGooBeltMetalTextureSet, "GooBelt_SoulGooBeltMetalTS"),
-            (GameForms.SoulGooCatsuitTextureSetSource, FormIds.SoulGooCatsuitTextureSet, "GooBelt_SoulGooCatsuitTS"),
-        };
-        var remap = new Dictionary<FormKey, FormKey>();
-        foreach (var (sourceKey, key, editorId) in textureSetCopies)
-        {
-            var copy = sources.SoulGooTextureSets[sourceKey].DeepCopy();
-            copy.WithFormKey(key);
-            copy.EditorID = editorId;
-            var foreign = copy.EnumerateFormLinks().Where(link => link.FormKey.ModKey == GameForms.DeviousExpansion).ToList();
-            if (foreign.Count > 0)
-            {
-                throw new InvalidOperationException($"DD texture set {sourceKey} links to Expansion records: {string.Join(", ", foreign.Select(link => link.FormKey))}");
-            }
-
-            mod.TextureSets.Add(copy);
-            remap[sourceKey] = key;
-        }
-
         foreach (var (spec, kind, source, armatureSources, armatureKeys, armatureEditorIds) in pieces)
         {
             var device = BuildDevice(mod, spec, kind, keywords, soulKey, source);
             for (var index = 0; index < armatureSources.Length; index++)
             {
-                var armature = BuildFemaleOnlyArmature(mod, armatureSources[index], armatureKeys[index], armatureEditorIds[index], remap);
+                var armature = BuildFemaleOnlyArmature(mod, armatureSources[index], armatureKeys[index], armatureEditorIds[index]);
                 device.Rendered.Armature.Add(new FormLink<IArmorAddonGetter>(armature.FormKey));
             }
         }
@@ -743,14 +719,8 @@ internal static class Items
     }
 
     // Deep-copies the DD source ARMA unchanged (races, slots, priorities, female model and its alternate
-    // textures) except that the male models are dropped (the Soul-Goo set is female-only), the alternate
-    // textures are remapped to our texture set copies and the Expansion footstep set is cleared.
-    private static ArmorAddon BuildFemaleOnlyArmature(
-        SkyrimMod mod,
-        ArmorAddon source,
-        FormKey formKey,
-        string editorId,
-        IReadOnlyDictionary<FormKey, FormKey> textureSets)
+    // textures, footstep set) except that the male models are dropped: the Soul-Goo set is female-only.
+    private static ArmorAddon BuildFemaleOnlyArmature(SkyrimMod mod, ArmorAddon source, FormKey formKey, string editorId)
     {
         var armature = source.DeepCopy();
         armature.WithFormKey(formKey);
@@ -761,20 +731,6 @@ internal static class Items
         }
 
         armature.WorldModel.Male = null;
-        foreach (var alternate in armature.WorldModel.Female.AlternateTextures ?? [])
-        {
-            var textureSet = alternate.NewTexture.FormKey;
-            if (textureSet.ModKey == GameForms.DeviousExpansion)
-            {
-                alternate.NewTexture = new FormLink<ITextureSetGetter>(
-                    textureSets.TryGetValue(textureSet, out var copy)
-                        ? copy
-                        : throw new InvalidOperationException($"ARMA {editorId} alternate texture {textureSet} has no Soul-Goo copy"));
-            }
-        }
-
-        // Expansion is not a master, so the copy uses the default footsteps.
-        armature.FootstepSound.SetToNull();
         if (armature.FirstPersonModel is not null)
         {
             armature.FirstPersonModel.Male = null;
