@@ -106,20 +106,22 @@ internal static class GameForms
     public static readonly FormKey LegCuffsLatexBlackInventory = Key(DeviousExpansion, 0x00185C);
 
     // DD's Black Ebonite / black latex devices behind the Black Soul-Goo set (docs/SPEC.md 5.3).
-    // Build-time sources only: the inventory ARMOs supply the world model, the ARMAs are deep-copied.
+    // The inventory ARMOs are build-time sources for the world model; the ARMAs are linked directly by the rendered ARMOs.
     public static readonly FormKey SoulGooBeltInventorySource = Key(DeviousExpansion, 0xA2001E); // zadNG_beltEboniteBlack_ID
     public static readonly FormKey SoulGooCatsuitInventorySource = Key(DeviousExpansion, 0xA1001B); // zadNG_CatsuitLatexBlack_ID
     public static readonly FormKey SoulGooGlovesInventorySource = Key(DeviousExpansion, 0x03D2C6); // zadx_catsuit_gloves_black_Inventory
     public static readonly FormKey SoulGooBootsInventorySource = Key(DeviousExpansion, 0x03D2D4); // zadx_catsuit_balletboots_black_Inventory
     public static readonly FormKey SoulGooHoodInventorySource = Key(DeviousExpansion, 0x03D859); // zadx_hood_rubber_openeyesmouth_black_Inventory
-    public static readonly FormKey SoulGooBeltArmatureSource = Key(DeviousExpansion, 0xA20020);
-    public static readonly FormKey SoulGooCatsuitArmatureSource = Key(DeviousExpansion, 0xA1001D);
-    public static readonly FormKey SoulGooGlovesArmatureSource = Key(DeviousExpansion, 0x03D2C2);
-    public static readonly FormKey SoulGooBootsArmatureSource = Key(DeviousExpansion, 0x03D2D3);
-    public static readonly FormKey SoulGooHoodArmatureSource = Key(DeviousExpansion, 0x03D854);
-    public static readonly FormKey SoulGooHoodArgonianArmatureSource = Key(DeviousExpansion, 0x20025B);
-    public static readonly FormKey SoulGooHoodKhajiitArmatureSource = Key(DeviousExpansion, 0x200264);
-    public static readonly FormKey SoulGooHoodOrcArmatureSource = Key(DeviousExpansion, 0x20026C);
+    public static readonly FormKey SoulGooBeltArmature = Key(DeviousExpansion, 0xA20020);
+    public static readonly FormKey SoulGooCatsuitArmature = Key(DeviousExpansion, 0xA1001D);
+    // kof_EbRestrictiveCorsetAA, the Black Ebonite Restrictive Corset: a merged model, like UD's Punisher Suit.
+    public static readonly FormKey SoulGooCatsuitCorsetArmature = Key(DeviousExpansion, 0x01599F);
+    public static readonly FormKey SoulGooGlovesArmature = Key(DeviousExpansion, 0x03D2C2);
+    public static readonly FormKey SoulGooBootsArmature = Key(DeviousExpansion, 0x03D2D3);
+    public static readonly FormKey SoulGooHoodArmature = Key(DeviousExpansion, 0x03D854);
+    public static readonly FormKey SoulGooHoodArgonianArmature = Key(DeviousExpansion, 0x20025B);
+    public static readonly FormKey SoulGooHoodKhajiitArmature = Key(DeviousExpansion, 0x200264);
+    public static readonly FormKey SoulGooHoodOrcArmature = Key(DeviousExpansion, 0x20026C);
 
     public static readonly FormKey ZadInventoryDevice = Key(DeviousIntegration, 0x0002B5F0);
     public static readonly FormKey ZadBlockGeneric = Key(DeviousIntegration, 0x000429FB);

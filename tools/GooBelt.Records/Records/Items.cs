@@ -126,12 +126,14 @@ internal static class DeviceCatalog
     public static readonly DeviceKind SoulGooCatsuitKind = new(
         "GooBelt_SoulGooRenderScript",
         GameForms.ZadDeviousSuit,
-        // Body, Forearms and Calves (slots 32, 34, 38).
-        (BipedObjectFlag)0x114,
+        // Body, Forearms and Calves (slots 32, 34, 38) plus slot 58. UD's ActorBelted looks in slot 58 whenever the
+        // harness keyword is worn (UDCustomDeviceMain.psc:2218-2238) and DD maps harness and corset to slot 58
+        // (zadLibs.psc:612-655), so with the catsuit there that lookup finds the catsuit.
+        (BipedObjectFlag)0x10000114,
         [
             GameForms.ZadDeviousSuit,
-            // Chastity belt and bra keywords without the slots, like UD's Punisher Suit. No harness or
-            // corset keyword: UD's ActorBelted would then look for a belt in slot 58.
+            // Chastity belt and bra keywords without their slots, like UD's Punisher Suit, plus the harness and
+            // corset keywords: the catsuit holds slot 58.
             GameForms.ZadDeviousBelt,
             GameForms.ZadDeviousBra,
             GameForms.ZadPlugAnal,
@@ -140,6 +142,8 @@ internal static class DeviceCatalog
             GameForms.ZadPiercingsNipple,
             GameForms.ZadDeviousCollar,
             GameForms.ZadDeviousArmCuffs,
+            GameForms.ZadDeviousHarness,
+            GameForms.ZadDeviousCorset,
             GameForms.ZadLockable,
             GameForms.ZadQuestItem,
             GameForms.UdUnforgivingDevice,
@@ -486,27 +490,25 @@ internal static class Items
 
     public static void BuildSoulGooSet(SkyrimMod mod, KeywordSet keywords, Key soulKey, SourceMods sources)
     {
-        var pieces = new (DeviceSpec Spec, DeviceKind Kind, IArmorGetter Source, ArmorAddon[] Sources, FormKey[] ArmatureKeys, string[] ArmatureEditorIds)[]
+        // The rendered ARMOs link DD Expansion's own ARMAs directly (it is a master).
+        var pieces = new (DeviceSpec Spec, DeviceKind Kind, IArmorGetter Source, FormKey[] Armatures)[]
         {
-            (DeviceCatalog.SoulGooBelt, DeviceCatalog.Belt, sources.SoulGooBeltInventory, sources.SoulGooBeltArmatures,
-                [FormIds.SoulGooBeltArmature], ["GooBelt_SoulGooBeltAA"]),
-            (DeviceCatalog.SoulGooCatsuit, DeviceCatalog.SoulGooCatsuitKind, sources.SoulGooCatsuitInventory, sources.SoulGooCatsuitArmatures,
-                [FormIds.SoulGooCatsuitArmature], ["GooBelt_SoulGooCatsuitAA"]),
-            (DeviceCatalog.SoulGooGloves, DeviceCatalog.SoulGooGlovesKind, sources.SoulGooGlovesInventory, sources.SoulGooGlovesArmatures,
-                [FormIds.SoulGooGlovesArmature], ["GooBelt_SoulGooGlovesAA"]),
-            (DeviceCatalog.SoulGooBoots, DeviceCatalog.SoulGooBootsKind, sources.SoulGooBootsInventory, sources.SoulGooBootsArmatures,
-                [FormIds.SoulGooBootsArmature], ["GooBelt_SoulGooBootsAA"]),
-            (DeviceCatalog.SoulGooHood, DeviceCatalog.SoulGooHoodKind, sources.SoulGooHoodInventory, sources.SoulGooHoodArmatures,
-                [FormIds.SoulGooHoodArmature, FormIds.SoulGooHoodArgonianArmature, FormIds.SoulGooHoodKhajiitArmature, FormIds.SoulGooHoodOrcArmature],
-                ["GooBelt_SoulGooHoodAA", "GooBelt_SoulGooHoodArgonianAA", "GooBelt_SoulGooHoodKhajiitAA", "GooBelt_SoulGooHoodOrcAA"]),
+            (DeviceCatalog.SoulGooBelt, DeviceCatalog.Belt, sources.SoulGooBeltInventory, [GameForms.SoulGooBeltArmature]),
+            // A merged model: the catsuit ARMA plus the Black Ebonite restrictive corset.
+            (DeviceCatalog.SoulGooCatsuit, DeviceCatalog.SoulGooCatsuitKind, sources.SoulGooCatsuitInventory,
+                [GameForms.SoulGooCatsuitArmature, GameForms.SoulGooCatsuitCorsetArmature]),
+            (DeviceCatalog.SoulGooGloves, DeviceCatalog.SoulGooGlovesKind, sources.SoulGooGlovesInventory, [GameForms.SoulGooGlovesArmature]),
+            (DeviceCatalog.SoulGooBoots, DeviceCatalog.SoulGooBootsKind, sources.SoulGooBootsInventory, [GameForms.SoulGooBootsArmature]),
+            // Default races, then Argonian, Khajiit and Orc.
+            (DeviceCatalog.SoulGooHood, DeviceCatalog.SoulGooHoodKind, sources.SoulGooHoodInventory,
+                [GameForms.SoulGooHoodArmature, GameForms.SoulGooHoodArgonianArmature, GameForms.SoulGooHoodKhajiitArmature, GameForms.SoulGooHoodOrcArmature]),
         };
-        foreach (var (spec, kind, source, armatureSources, armatureKeys, armatureEditorIds) in pieces)
+        foreach (var (spec, kind, source, armatures) in pieces)
         {
             var device = BuildDevice(mod, spec, kind, keywords, soulKey, source);
-            for (var index = 0; index < armatureSources.Length; index++)
+            foreach (var armature in armatures)
             {
-                var armature = BuildFemaleOnlyArmature(mod, armatureSources[index], armatureKeys[index], armatureEditorIds[index]);
-                device.Rendered.Armature.Add(new FormLink<IArmorAddonGetter>(armature.FormKey));
+                device.Rendered.Armature.Add(new FormLink<IArmorAddonGetter>(armature));
             }
         }
     }
@@ -712,28 +714,6 @@ internal static class Items
                 Index = alternate.Index,
                 NewTexture = new FormLink<ITextureSetGetter>(textureSet),
             });
-        }
-
-        mod.ArmorAddons.Add(armature);
-        return armature;
-    }
-
-    // Deep-copies the DD source ARMA unchanged (races, slots, priorities, female model and its alternate
-    // textures, footstep set) except that the male models are dropped: the Soul-Goo set is female-only.
-    private static ArmorAddon BuildFemaleOnlyArmature(SkyrimMod mod, ArmorAddon source, FormKey formKey, string editorId)
-    {
-        var armature = source.DeepCopy();
-        armature.WithFormKey(formKey);
-        armature.EditorID = editorId;
-        if (armature.WorldModel?.Female is null)
-        {
-            throw new InvalidOperationException($"DD source ARMA for {editorId} has no female model");
-        }
-
-        armature.WorldModel.Male = null;
-        if (armature.FirstPersonModel is not null)
-        {
-            armature.FirstPersonModel.Male = null;
         }
 
         mod.ArmorAddons.Add(armature);

@@ -117,7 +117,7 @@ internal static class EspVerifier
     {
         var mod = context.Mod;
         context.Check("twenty-six armor records", mod.Armors.Count == 26);
-        context.Check("fifteen armor addon records", mod.ArmorAddons.Count == 15);
+        context.Check("seven armor addon records", mod.ArmorAddons.Count == 7);
         context.Check("seven texture set records", mod.TextureSets.Count == 7);
         context.Check("no DD 000D62 override", mod.TextureSets.All(textureSet => textureSet.FormKey != new FormKey(GameForms.DeviousExpansion, 0x000D62)));
         context.Check("two keyword records", mod.Keywords.Count == 2);

@@ -25,7 +25,7 @@ internal static class SoulGooVerifier
         string Name,
         string Description,
         FormKey SourceInventory,
-        (FormKey Id, string EditorId, FormKey Source)[] Armatures,
+        FormKey[] Armatures,
         FormKey DeviousKeyword,
         BipedObjectFlag RenderedSlot,
         string RenderScript,
@@ -38,7 +38,7 @@ internal static class SoulGooVerifier
             "Black Soul-Goo Chastity Belt",
             "Black goo charged with soul energy sets into a seamless belt, stopping any goo from entering under it and blocking plugs and piercings.",
             GameForms.SoulGooBeltInventorySource,
-            [(FormIds.SoulGooBeltArmature, "GooBelt_SoulGooBeltAA", GameForms.SoulGooBeltArmatureSource)],
+            [new(GameForms.DeviousExpansion, 0xA20020)],
             GameForms.ZadDeviousBelt, (BipedObjectFlag)0x80000, "GooBelt_BeltRenderScript",
             [
                 GameForms.ZadDeviousBelt, GameForms.ZadLockable, GameForms.ZadQuestItem, GameForms.UdUnforgivingDevice,
@@ -49,12 +49,12 @@ internal static class SoulGooVerifier
             "Black Soul-Goo Catsuit",
             "A skin of soul-charged black goo that seals the wearer like a chastity belt and bra and keeps other restraints from closing on the body and arms.",
             GameForms.SoulGooCatsuitInventorySource,
-            [(FormIds.SoulGooCatsuitArmature, "GooBelt_SoulGooCatsuitAA", GameForms.SoulGooCatsuitArmatureSource)],
-            GameForms.ZadDeviousSuit, (BipedObjectFlag)0x114, "GooBelt_SoulGooRenderScript",
+            [new(GameForms.DeviousExpansion, 0xA1001D), new(GameForms.DeviousExpansion, 0x01599F)],
+            GameForms.ZadDeviousSuit, (BipedObjectFlag)0x10000114, "GooBelt_SoulGooRenderScript",
             [
                 GameForms.ZadDeviousSuit, GameForms.ZadDeviousBelt, GameForms.ZadDeviousBra, GameForms.ZadPlugAnal,
                 GameForms.ZadPlugVaginal, GameForms.ZadPiercingsVaginal, GameForms.ZadPiercingsNipple,
-                GameForms.ZadDeviousCollar, GameForms.ZadDeviousArmCuffs, GameForms.ZadLockable, GameForms.ZadQuestItem,
+                GameForms.ZadDeviousCollar, GameForms.ZadDeviousArmCuffs, GameForms.ZadDeviousHarness, GameForms.ZadDeviousCorset, GameForms.ZadLockable, GameForms.ZadQuestItem,
                 GameForms.UdUnforgivingDevice,
             ]),
         new(
@@ -62,7 +62,7 @@ internal static class SoulGooVerifier
             "Black Soul-Goo Gloves",
             "Soul-charged black goo gloves that keep other gloves and mittens off the wearer's hands.",
             GameForms.SoulGooGlovesInventorySource,
-            [(FormIds.SoulGooGlovesArmature, "GooBelt_SoulGooGlovesAA", GameForms.SoulGooGlovesArmatureSource)],
+            [new(GameForms.DeviousExpansion, 0x03D2C2)],
             GameForms.ZadDeviousGloves, (BipedObjectFlag)0x8, "GooBelt_SoulGooRenderScript",
             [GameForms.ZadDeviousGloves, GameForms.ZadLockable, GameForms.ZadQuestItem, GameForms.UdUnforgivingDevice]),
         new(
@@ -70,7 +70,7 @@ internal static class SoulGooVerifier
             "Black Soul-Goo Ballet Boots",
             "Soul-charged black goo ballet boots that keep other boots, cuffs, hobbles and shackles off the wearer's legs.",
             GameForms.SoulGooBootsInventorySource,
-            [(FormIds.SoulGooBootsArmature, "GooBelt_SoulGooBootsAA", GameForms.SoulGooBootsArmatureSource)],
+            [new(GameForms.DeviousExpansion, 0x03D2D3)],
             GameForms.ZadDeviousBoots, (BipedObjectFlag)0x80, "GooBelt_SoulGooRenderScript",
             [
                 GameForms.ZadDeviousBoots, GameForms.ZadDeviousLegCuffs, GameForms.ZadLockable, GameForms.ZadQuestItem,
@@ -81,12 +81,7 @@ internal static class SoulGooVerifier
             "Black Soul-Goo Hood",
             "A soul-charged black goo mask, open at the eyes and mouth, that keeps hoods, gags and blindfolds off.",
             GameForms.SoulGooHoodInventorySource,
-            [
-                (FormIds.SoulGooHoodArmature, "GooBelt_SoulGooHoodAA", GameForms.SoulGooHoodArmatureSource),
-                (FormIds.SoulGooHoodArgonianArmature, "GooBelt_SoulGooHoodArgonianAA", GameForms.SoulGooHoodArgonianArmatureSource),
-                (FormIds.SoulGooHoodKhajiitArmature, "GooBelt_SoulGooHoodKhajiitAA", GameForms.SoulGooHoodKhajiitArmatureSource),
-                (FormIds.SoulGooHoodOrcArmature, "GooBelt_SoulGooHoodOrcAA", GameForms.SoulGooHoodOrcArmatureSource),
-            ],
+            [new(GameForms.DeviousExpansion, 0x03D854), new(GameForms.DeviousExpansion, 0x20025B), new(GameForms.DeviousExpansion, 0x200264), new(GameForms.DeviousExpansion, 0x20026C)],
             GameForms.ZadDeviousHood, (BipedObjectFlag)0x1002, "GooBelt_SoulGooRenderScript",
             [
                 GameForms.ZadDeviousHood, GameForms.ZadPermitOral, GameForms.ZadLockable, GameForms.ZadQuestItem,
@@ -133,8 +128,8 @@ internal static class SoulGooVerifier
             VerifyKeywords(context, label, inventory, rendered, expected, removalToken, deviceKeyword);
             if (expected.Label == "soul-goo catsuit")
             {
-                context.Check($"{label} rendered lacks harness and corset keywords",
-                    rendered.Keywords?.All(keyword => keyword.FormKey != GameForms.ZadDeviousHarness && keyword.FormKey != GameForms.ZadDeviousCorset) == true);
+                context.Check($"{label} rendered has the harness and corset keywords (it holds slot 58)",
+                    context.HasKeyword(rendered, GameForms.ZadDeviousHarness) && context.HasKeyword(rendered, GameForms.ZadDeviousCorset));
             }
 
             VerifyWorldModel(context, $"{label} inventory", inventory, sourceInventory);
@@ -282,42 +277,14 @@ internal static class SoulGooVerifier
         }
     }
 
+    // The rendered ARMOs link DD Expansion's own ARMAs; no ARMA is copied into the plugin.
     private static void VerifyArmatures(VerificationContext context, string label, Armor rendered, Expectation expected, SkyrimMod source)
     {
-        var mod = context.Mod;
-        context.Check($"{label} rendered armature links (count and order)",
-            rendered.Armature.Select(link => link.FormKey).SequenceEqual(expected.Armatures.Select(armature => armature.Id)));
-        foreach (var (id, editorId, sourceId) in expected.Armatures)
+        context.Check($"{label} rendered armature links are DD's, in order",
+            rendered.Armature.Select(link => link.FormKey).SequenceEqual(expected.Armatures));
+        foreach (var armature in expected.Armatures)
         {
-            var armature = mod.ArmorAddons.SingleOrDefault(addon => addon.EditorID == editorId);
-            var sourceArmature = source.ArmorAddons.SingleOrDefault(addon => addon.FormKey == sourceId);
-            context.Check($"{label} armature {editorId} exists at {id.ID:X6}", armature?.FormKey == id);
-            context.Check($"{label} DD source armature {sourceId} exists", sourceArmature is not null);
-            if (armature is null || sourceArmature is null)
-            {
-                continue;
-            }
-
-            var sourceFemale = sourceArmature.WorldModel?.Female;
-            context.Check($"{label} {editorId} female model path equals the DD source's",
-                sourceFemale?.File.GivenPath is { Length: > 0 } && armature.WorldModel?.Female?.File.GivenPath == sourceFemale.File.GivenPath);
-            context.Check($"{label} {editorId} female alternate textures equal the DD source's (name, index, texture set)",
-                AlternateTextures(armature.WorldModel?.Female?.AlternateTextures).SequenceEqual(AlternateTextures(sourceFemale?.AlternateTextures)));
-            context.Check($"{label} {editorId} footstep sound equals the DD source's",
-                armature.FootstepSound.FormKey == sourceArmature.FootstepSound.FormKey);
-            if (editorId == "GooBelt_SoulGooBootsAA")
-            {
-                context.Check($"{label} {editorId} footstep sound is DD's zadx_HeelFootstepSet 013222",
-                    armature.FootstepSound.FormKey == new FormKey(GameForms.DeviousExpansion, 0x013222));
-            }
-
-            context.Check($"{label} {editorId} has no male world or first-person model",
-                armature.WorldModel?.Male is null && armature.FirstPersonModel?.Male is null);
-            context.Check($"{label} {editorId} races equal the DD source's",
-                armature.Race.FormKey == sourceArmature.Race.FormKey
-                && armature.AdditionalRaces.Select(race => race.FormKey).SequenceEqual(sourceArmature.AdditionalRaces.Select(race => race.FormKey)));
-            context.Check($"{label} {editorId} slots equal the DD source's",
-                armature.BodyTemplate?.FirstPersonFlags == sourceArmature.BodyTemplate?.FirstPersonFlags);
+            context.Check($"{label} DD source armature {armature} exists", source.ArmorAddons.Any(addon => addon.FormKey == armature));
         }
     }
 }

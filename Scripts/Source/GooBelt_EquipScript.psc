@@ -110,6 +110,29 @@ Bool Function CheckConflict(Actor akActor)
     return False
 EndFunction
 
+; The Soul-Goo catsuit occupies slot 58, the harness and corset slot. Another mod's device already there is not
+; ours to push off, and the catsuit's own harness and corset keywords must not be allowed to close over it. UD
+; refuses on any filter result of 1 or more and also unequips the item on 2, for silent and non-silent locks
+; alike (UD_CustomDevice_EquipScript.psc:715-725), so 2 refuses both.
+int Function OnEquippedFilter(actor akActor, bool silent=false)
+    Keyword loc_ours = GetOurKeyword()
+    if loc_ours && deviceRendered && deviceRendered.HasKeyword(loc_ours) && Math.LogicalAnd(deviceRendered.GetSlotMask(), 0x10000000) != 0
+        Armor loc_worn = akActor.GetWornForm(0x10000000) as Armor
+        if loc_worn && !loc_worn.HasKeyword(loc_ours)
+            String loc_name = loc_worn.GetName()
+            if loc_name == ""
+                loc_name = "harness"
+            endif
+            if !silent
+                libs.NotifyActor("The Soul-Goo cannot close over the " + loc_name + ".", akActor, True)
+            endif
+            Debug.Trace("GooBelt: OnEquippedFilter refuses " + deviceName + ": slot 58 holds " + loc_worn)
+            return 2
+        endif
+    endif
+    return parent.OnEquippedFilter(akActor, silent)
+EndFunction
+
 Int Function CountBlockedDevices(Actor akActor)
     ; Our own devices are never counted: the Soul-Goo catsuit carries plug and piercing keywords. A device
     ; with two of the keywords (DD's Plug (Pair)) is one device, so de-duplicate by armor.

@@ -140,14 +140,6 @@ internal static class FormIdManifest
         ["GooBelt_SoulGooBoots_Rendered"] = 0x0008A5,
         ["GooBelt_SoulGooHood_Inventory"] = 0x0008A6,
         ["GooBelt_SoulGooHood_Rendered"] = 0x0008A7,
-        ["GooBelt_SoulGooBeltAA"] = 0x0008A9,
-        ["GooBelt_SoulGooCatsuitAA"] = 0x0008AA,
-        ["GooBelt_SoulGooGlovesAA"] = 0x0008AB,
-        ["GooBelt_SoulGooBootsAA"] = 0x0008AC,
-        ["GooBelt_SoulGooHoodAA"] = 0x0008AD,
-        ["GooBelt_SoulGooHoodArgonianAA"] = 0x0008AE,
-        ["GooBelt_SoulGooHoodKhajiitAA"] = 0x0008AF,
         ["GooBelt_SoulGooMonitor"] = 0x0008A8,
-        ["GooBelt_SoulGooHoodOrcAA"] = 0x0008B0,
     };
 }

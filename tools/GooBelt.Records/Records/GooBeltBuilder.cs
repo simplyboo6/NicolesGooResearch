@@ -52,23 +52,11 @@ internal sealed class SourceMods
         DeviousExpansionLegCuffsInventory = expansion.Armors.Single(armor => armor.FormKey == GameForms.LegCuffsLatexBlackInventory);
 
         Armor Inventory(FormKey key) => expansion.Armors.Single(armor => armor.FormKey == key);
-        ArmorAddon[] Armatures(params FormKey[] keys) =>
-            [.. keys.Select(key => expansion.ArmorAddons.Single(addon => addon.FormKey == key))];
         SoulGooBeltInventory = Inventory(GameForms.SoulGooBeltInventorySource);
         SoulGooCatsuitInventory = Inventory(GameForms.SoulGooCatsuitInventorySource);
         SoulGooGlovesInventory = Inventory(GameForms.SoulGooGlovesInventorySource);
         SoulGooBootsInventory = Inventory(GameForms.SoulGooBootsInventorySource);
         SoulGooHoodInventory = Inventory(GameForms.SoulGooHoodInventorySource);
-        SoulGooBeltArmatures = Armatures(GameForms.SoulGooBeltArmatureSource);
-        SoulGooCatsuitArmatures = Armatures(GameForms.SoulGooCatsuitArmatureSource);
-        SoulGooGlovesArmatures = Armatures(GameForms.SoulGooGlovesArmatureSource);
-        SoulGooBootsArmatures = Armatures(GameForms.SoulGooBootsArmatureSource);
-        // Default races first, then Argonian, Khajiit and Orc.
-        SoulGooHoodArmatures = Armatures(
-            GameForms.SoulGooHoodArmatureSource,
-            GameForms.SoulGooHoodArgonianArmatureSource,
-            GameForms.SoulGooHoodKhajiitArmatureSource,
-            GameForms.SoulGooHoodOrcArmatureSource);
     }
 
     public SkyrimMod Skyrim { get; }
@@ -83,17 +71,12 @@ internal sealed class SourceMods
     public Armor DeviousExpansionCollarInventory { get; }
     public Armor DeviousExpansionArmCuffsInventory { get; }
     public Armor DeviousExpansionLegCuffsInventory { get; }
-    // Black Soul-Goo set (docs/SPEC.md 5.3): inventory ARMOs for the world model, ARMAs to deep-copy.
+    // Black Soul-Goo set (docs/SPEC.md 5.3): inventory ARMOs for the world model.
     public Armor SoulGooBeltInventory { get; }
     public Armor SoulGooCatsuitInventory { get; }
     public Armor SoulGooGlovesInventory { get; }
     public Armor SoulGooBootsInventory { get; }
     public Armor SoulGooHoodInventory { get; }
-    public ArmorAddon[] SoulGooBeltArmatures { get; }
-    public ArmorAddon[] SoulGooCatsuitArmatures { get; }
-    public ArmorAddon[] SoulGooGlovesArmatures { get; }
-    public ArmorAddon[] SoulGooBootsArmatures { get; }
-    public ArmorAddon[] SoulGooHoodArmatures { get; }
 
     private static SkyrimMod Load(string path, string errorFormat)
     {

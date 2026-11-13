@@ -16,8 +16,8 @@ internal static class FormIds
     public const uint Phase3End = 0x00089D;
     // Black Soul-Goo set (docs/SPEC.md 5.3).
     public const uint SoulGooStart = 0x00089E;
-    public const uint SoulGooEnd = 0x0008B0;
-    public const uint NextFree = 0x0008B1;
+    public const uint SoulGooEnd = 0x0008A8;
+    public const uint NextFree = 0x0008A9;
 
     public static readonly FormKey RemovalToken = Id(0x000800);
     public static readonly FormKey DeviceKeyword = Id(0x000801);
@@ -170,14 +170,6 @@ internal static class FormIds
     public static readonly FormKey SoulGooBootsRendered = Id(0x0008A5);
     public static readonly FormKey SoulGooHoodInventory = Id(0x0008A6);
     public static readonly FormKey SoulGooHoodRendered = Id(0x0008A7);
-    public static readonly FormKey SoulGooBeltArmature = Id(0x0008A9);
-    public static readonly FormKey SoulGooCatsuitArmature = Id(0x0008AA);
-    public static readonly FormKey SoulGooGlovesArmature = Id(0x0008AB);
-    public static readonly FormKey SoulGooBootsArmature = Id(0x0008AC);
-    public static readonly FormKey SoulGooHoodArmature = Id(0x0008AD);
-    public static readonly FormKey SoulGooHoodArgonianArmature = Id(0x0008AE);
-    public static readonly FormKey SoulGooHoodKhajiitArmature = Id(0x0008AF);
-    public static readonly FormKey SoulGooHoodOrcArmature = Id(0x0008B0);
 
     private static FormKey Id(uint id) => new(GameForms.GooBelt, id);
 }
