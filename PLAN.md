@@ -6,7 +6,7 @@ environment commands: `BUILDING.md`; live MO2 path and sibling-repo facts: `WORK
 
 ## Status
 
-As of 0.3.82 (last recorded gate: verifier PASS 1648, 27 PEX). The Goo-Steel
+As of 0.3.82 (last recorded gate: verifier PASS 1648, 27 PEX); the Black Soul-Goo set (`docs/SPEC.md` 5.3) is specified but not built. The Goo-Steel
 belt and bra, the Phase 2 quest, Nicole's NPC (exported face, voice, daily routine), the CK
 farmhouse with its map marker, the full Warded set (belt, bra, collar, both cuffs, procedural rune
 textures, non-consuming ward charm, shared removal lockout, five forge recipes), the Goo Evolution
@@ -38,6 +38,13 @@ Spawn spells (`Dawnguard.esm` and `Dragonborn.esm` become masters); dead code wa
     completion, recipe unlock, Nicole's Warded set) and the Trapped in Wards quest.
   - [ ] In-game acceptance of all of the above ("Open work" below, `packaging/TESTPLAN.txt`).
   - [ ] Evolution threshold (and the other tunables) in an MCM.
+- [ ] **Phase 3b — Black Soul-Goo set (`docs/SPEC.md` 5.3):** spec written 2026-11-13; not built.
+  - [ ] Batch A: five items (DD Black Ebonite sources, keyword blocking), `CheckConflict` override
+    across our families (Soul-Goo belt vs other belts refused), verifier assertions.
+  - [ ] Batch B: covered devices (zero lock accessibility, no struggle/cut, restore, re-apply on
+    re-lock) and the put-back re-lock stripping the catsuit's keywords.
+  - [ ] Batch C: `GooBelt_SoulGooMonitor` (remove monitor-blocked devices, quest items exempt).
+  - [ ] In-game acceptance (Open work, "Black Soul-Goo set").
 - [ ] **Phase 4 — packaging and walkthrough:** FOMOD, release workflow, and walkthrough.
 
 ## Locked decisions
@@ -45,6 +52,14 @@ Spawn spells (`Dawnguard.esm` and `Dragonborn.esm` become masters); dead code wa
 - The Goo-Steel belt, Goo-Steel bra and evolving belt obey a Warded removal lockout (sealed, like the
   collar and cuffs) but never start or extend one: no `WardedMonitor` or lockout keywords on their
   inventory scripts and no charm (user decision 2026-11-10, 0.3.84). Driven by `DeviceSpec.ObeysWardedLockout`.
+- Black Soul-Goo set (user decisions 2026-11-13, `docs/SPEC.md` 5.3): belt, catsuit, gloves, ballet
+  boots and hood from DD NG's Black Ebonite devices, DD look unchanged, female-only, additem only,
+  Goo-Steel rules (Soul Key, sealed by a lockout, never starts one, no charm). Blocking split by
+  region; categories whose keyword would apply an effect (gag, blindfold, heavy bondage, mittens,
+  hobble, shackles) and harness/corset go through a monitor that never touches other mods' quest
+  items; devices already worn stay. All our families stack, except that the Soul-Goo belt and the
+  other belts refuse each other. The put-back rule stays active under the catsuit (its keywords are
+  stripped too), and covered devices get zero lock accessibility.
 - Independent mod: do not edit `UnforgivingDevices`, `DeviousDevicesNG`, or other mods.
 - The belt is female-only (user decision 2026-11-02).
 - Belt goo blocking covers Abadon and Purified Goo for anal/vaginal plugs and vaginal piercings;
@@ -121,6 +136,19 @@ In-game, unless stated. Test steps are in "Open work" below and `packaging/TESTP
 - 0.3.73 Nicole's new spells: whether she casts Poison Rune in NPC AI is unverified.
 - Goo Evolution removals: why UD's `removeDevice` does not run after these scripted removals is unknown (not dialogue, destroy or `UD_blockSlotUpdate`; all three varied and it still failed). `FinishUDRemoval` (0.3.81) finishes the cleanup and prevents the stale entry; `RecoverStaleUnlock` (0.3.79) frees a save already affected, on the belt only. "Unlock all" on a stale belt is reasoned, not re-tested.
 
+- Black Soul-Goo set (not built; source-read 2026-11-13, needs in-game checks):
+  - With the catsuit and no belt in slot 49, `zadBQ00.IsBlockedAnal`/`IsBlockedVaginal`
+    (`DeviousDevicesNG/dist/scripts/source/zadBQ00.psc:815-858`) call on a None slot-49 device;
+    that SexLab anal/vaginal are still blocked is reasoned, unverified. Same for UD's `ActorBelted`
+    error (`UDCustomDeviceMain.psc:2235`).
+  - The monitor removing a device from the `UDEvent_DeviceLocked` handler while UD's `InitPostPost`
+    may still run, and no stale UD slot entry afterwards (reasoned: separate lock/unlock mutexes,
+    `UD_CustomDevice_NPCSlot.psc:1994-2045`).
+  - Zero lock accessibility surviving save/load (script properties on the device instance,
+    reasoned) and its effect via `isEscapable()` on UD's AI and menus (unchecked).
+  - Lock order: a plug or piercing locked from the menu after the catsuit is refused by UD's equip
+    filters (wanted); a silent re-lock passes them (`UD_CustomDevice_EquipScript.psc:452-474`).
+
 ## Open work
 
 Test labels (T, P, B, W, G, R, L, TW, E) are sections of `packaging/TESTPLAN.txt`. Tags:
@@ -187,6 +215,22 @@ requires an in-game check.
 - [ ] **[test]** Trapped in Wards: the first lockout after Goo Evolution is held across time and
       reload, the "I, err..." release starts the countdown, and "How long..." shows "Less than a
       day", "1 day" or "N days" (TW1-TW7).
+
+### Black Soul-Goo set (after batches A-C)
+
+- [ ] **[test]** `player.additem` each Soul-Goo item; each locks, is inescapable, Soul Key-removable,
+      and sealed (never started) by a Warded lockout.
+- [ ] **[test]** All Soul-Goo pieces worn together and with the full Warded set; the Goo-Steel belt
+      and bra with the catsuit; the Soul-Goo belt refused over a Goo-Steel/Warded belt and vice versa.
+- [ ] **[test]** Keyword blocking per piece (other mods' collars, cuffs, belts, bras, plugs,
+      piercings, gloves, boots, hoods refused); masturbation blocked with only the catsuit worn.
+- [ ] **[test]** Monitor: an Abadon/trap gag, blindfold, armbinder, mittens, hobble or shackles is
+      removed with the message; another mod's quest device is left on; no stale UD device-menu entry.
+- [ ] **[test]** Covered devices: a plug under the catsuit (no belt) and under a Warded belt with
+      the catsuit shows no Locks/struggle/cut options for the wearer alone; restored after the
+      cover is removed; re-applied after a put-back re-lock; survives save/load.
+- [ ] **[test]** Put-back re-lock with the catsuit worn (Magic Key under the Warded belt + catsuit).
+- [ ] **[test]** Papyrus log for `ActorBelted` and `zadBQ00` None errors with only the catsuit worn.
 
 ### Goo-Steel items
 
@@ -442,3 +486,34 @@ Evidence is `file:line` into `Scripts/Source` and the pinned `tools/deps` source
   slot stays `0x04000000` only (a slot clash would displace worn items, not refuse them). It must not
   carry `zad_DeviousPlugAnal`, `zad_DeviousPlugVaginal`, `zad_DeviousPiercingsVaginal` or
   `zad_BraNoBlockPiercings`; the belt never carries the nipple keyword.
+
+### Black Soul-Goo set sources (2026-11-13)
+
+- **DD sources and keywords** (probe of `Devious Devices NG` ESMs): rendered `zadNG_beltEboniteBlack_RD`
+  `A2001F` (`zad_DeviousBelt`, slot 49), `zadNG_CatsuitLatexBlack_RD` `A1001C` (`zad_DeviousSuit`, slots
+  32/34/38), `zadx_catsuit_gloves_black_Rendered` `03D2C7` (`zad_DeviousGloves`, 33),
+  `zadx_catsuit_balletboots_black_Rendered` `03D2D5` (`zad_DeviousBoots`, 37),
+  `zadx_hood_rubber_openeyesmouth_black_Rendered` `03D85A` (`zad_DeviousHood` + `zad_PermitOral`, 31/42).
+  The Tight catsuit and the belt exist only in DD NG's Expansion ESM (`A1xxxx`/`A2xxxx`).
+- **Punisher Suit** `UD_PunisherCatsuit_ScriptInstance` `UnforgivingDevices.esp:1342DC` carries
+  `zad_DeviousBelt`, `zad_DeviousGloves`, `zad_DeviousSuit`, `zad_DeviousBondageMittens` and occupies
+  slot 49 among others; its belt behaviour is the keyword.
+- **Type conflict:** UD refuses a lock when `WornHasKeyword(zad_DeviousDevice)` and `CheckConflict`
+  (`UD_CustomDevice_EquipScript.psc:678`, default true except heavy bondage/hobble `:988-1023`); it runs
+  for silent equips. DD-only devices: `zadEquipScript.psc:181`, no hook. `GooBelt_EquipScript` extends
+  `UD_CustomDevice_EquipScript`, so it can override `CheckConflict` for its own incoming devices.
+- **Slot-based belt lookup:** `GetWornRenderedDeviceByKeyword` returns the device in DD's fixed slot
+  (`zadlibs_UDPatch.psc:502-529`); `ActorBelted` prefers the harness slot when `zad_DeviousHarness` is
+  worn (`UDCustomDeviceMain.psc:2218-2238`), so a harness keyword on a non-slot-58 item makes plugs
+  reachable (`UD_CustomPlug_RenderScript.psc:101-112`).
+- **Per-type StorageUtil state** keys on the primary keyword (`zadEquipScript.psc:1599-1608`,
+  `zadLibs.psc:3011`); safe while no two worn devices share one.
+- **Lock accessibility:** `UD_LockList` bits 8-14 (`UD_CustomDevice_RenderScript.psc:325-349`);
+  `GetNthLockAccessibility` (`:2440`), `UpdateLockAccessibility(i, delta)` (`:2621-2633`, mutexed).
+  Zero blocks key, lockpick and repair for the wearer alone (`:4113-4146`) but not a helper or
+  telekinesis (`:3575-3594`); struggle/cut use `UD_durability_damage_base`/`UD_CutChance`
+  (`:1223-1259`). A new instance re-patches its locks (`:974-978`).
+- **Monitor signals and removal:** `UDEvent_DeviceLocked` is sent after registration (`:1038`,
+  `UD_Events.psc:21-32`); `DDI_DeviceEquipped` fires before UD's `_Init` (`zadLibs.psc:1379-1398`).
+  There is no pre-lock veto. `unlockRestrain` (`:1422-1470`) is the path that unregisters; it removes
+  quest devices listed in `UD_QuestKeywords` (`:1456-1464`), so quest items are filtered first.

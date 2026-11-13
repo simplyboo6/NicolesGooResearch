@@ -1191,6 +1191,9 @@ the bra covers nipple piercings. The plain Goo-Steel belt and bra are not covers
   the same type keyword); the extender strips and restores it. Without the extender nothing is put
   back (a single trace line). The keyword is restored whether or not the lock succeeds, and after a
   game load.
+- While the Soul-Goo catsuit is worn it carries the same blocked keywords, so the re-lock strips and
+  restores them on the catsuit too (5.3). Covered devices also have zero lock accessibility and no
+  struggle or cut while covered (5.3, "Covered devices").
 - The re-lock never starts, extends or changes the Warded removal lockout or the held lockout, never
   changes the ward charm, and never counts toward Goo Evolution.
 - The copy is fresh: UD state on the device (inflation, modifiers and so on) starts again, and
@@ -1201,6 +1204,86 @@ the bra covers nipple piercings. The plain Goo-Steel belt and bra are not covers
 ### 5.2 Soul Key
 
 There is only one Soul Key: the reusable key Nicole sells (Phase 2).
+
+### 5.3 Black Soul-Goo set
+
+Five female-only items built from Devious Devices NG's Black Ebonite devices. They use DD's own
+meshes, armatures and textures unchanged (no texture set, no shipped files). For now they are
+obtained only with `player.additem`: no recipe, quest or vendor (user decision 2026-11-13).
+
+| Item | DD source (inventory, `Devious Devices - Expansion.esm`) | Blocks by keyword | Blocks by monitor | Inventory / rendered FormID |
+| --- | --- | --- | --- | --- |
+| **Black Soul-Goo Chastity Belt** | `zadNG_beltEboniteBlack_ID` `A2001E` | Same as the Goo-Steel belt: anal and vaginal plugs, vaginal piercings | none | `00089E` / `00089F` |
+| **Black Soul-Goo Catsuit** | `zadNG_CatsuitLatexBlack_ID` `A1001B` | suits, belts, bras, anal and vaginal plugs, vaginal and nipple piercings, collars, arm cuffs | heavy bondage (armbinders, yokes, elbow binders, straitjackets), harnesses, corsets | `0008A0` / `0008A1` |
+| **Black Soul-Goo Gloves** | `zadx_catsuit_gloves_black_Inventory` `03D2C6` | gloves | bondage mittens | `0008A2` / `0008A3` |
+| **Black Soul-Goo Ballet Boots** | `zadx_catsuit_balletboots_black_Inventory` `03D2D4` | boots, leg cuffs | hobble skirts, ankle shackles | `0008A4` / `0008A5` |
+| **Black Soul-Goo Hood** | `zadx_hood_rubber_openeyesmouth_black_Inventory` `03D859` ("Black Ebonite Mask (Open)") | hoods | gags, blindfolds | `0008A6` / `0008A7` |
+
+#### Mechanics
+
+- All five are inescapable, use the Soul Lock and are removed only with the Soul Key, like the
+  Goo-Steel belt. They obey a Warded removal lockout (sealed) but never start or extend one, carry
+  no ward charm and are not put-back covers (5.1.4) (`ObeysWardedLockout` only).
+- **Primary keyword and slots.** Each rendered device's primary (UD/DD type) keyword and worn slots
+  are those of its DD source: belt `zad_DeviousBelt` slot 49; catsuit `zad_DeviousSuit` slots 32, 34
+  and 38; gloves `zad_DeviousGloves` slot 33; boots `zad_DeviousBoots` slot 37; hood `zad_DeviousHood`
+  slots 31 and 42 (the hood keeps DD's `zad_PermitOral`). No two of our devices share a primary
+  keyword or a slot, except the Soul-Goo belt and the other belts (slot 49), which never coexist.
+- **Keyword blocking** works as for the belt: UD and DD refuse to lock a device whose primary
+  keyword the wearer already wears (`UD_CustomDevice_EquipScript.psc:678`; DD `zadEquipScript.psc:181`),
+  silent equips included. So while the catsuit is worn, other mods' collars, cuffs, belts and bras
+  are refused too.
+- **Catsuit as chastity belt and bra.** The rendered catsuit carries `zad_DeviousBelt` (DD's
+  masturbation and sex blocks, UD's plug filter) and `zad_DeviousBra`, like UD's Punisher Suit. It
+  does not occupy slot 49 or 56, so it can be worn with any of our belts and bras. It must not carry
+  `zad_DeviousHarness` or `zad_DeviousCorset`: UD's `ActorBelted` looks up the harness slot (58)
+  whenever the harness keyword is worn (`UDCustomDeviceMain.psc:2218-2238`), which would make plugs
+  under a real belt reachable. Harnesses and corsets are blocked by the monitor instead.
+- **Plugs and piercings under the catsuit.** DD and UD find "the belt" by slot (`zadlibs_UDPatch.psc:502-529`),
+  so with the catsuit and no belt in slot 49, `ActorBelted` reports not belted and logs an error. The
+  mod therefore makes devices under the catsuit inaccessible itself (see "Covered devices" below).
+- **Wearing the families together.** Our equip script overrides `CheckConflict` for our own
+  devices only. A Soul-Goo, Goo-Steel or Warded device is not refused because of a keyword carried by
+  another of our devices, with one exception: the Soul-Goo belt and the Goo-Steel, Warded and
+  evolving belts refuse each other (one worn belt at a time). Devices from other mods are still
+  refused as above. UD's equip filters (plug under a
+  belt, piercing under a bra) still apply to other mods' devices.
+- **Devices already worn** when a Soul-Goo piece is put on stay on; only new ones are blocked.
+  Nothing is counted and no lockout starts.
+
+#### Monitor
+
+A monitor quest (fallback ladder step 2, `PLAN.md`) removes a device in a monitor-blocked category
+that locks onto the player while the covering Soul-Goo piece is worn:
+
+- Triggers: UD's `UDEvent_DeviceLocked` (after UD registered the device) for UD devices, DD's
+  `DDI_DeviceEquipped` for DD-only devices.
+- Leaves alone (never removes) any device whose inventory or rendered form carries
+  `zad_QuestItem` or `zad_BlockGeneric`, or a keyword in `UDCustomDeviceMain.UD_QuestKeywords`,
+  and our own devices. Players only.
+- Removal: UD devices through `UDCDmain.getDeviceByInventory(...).unlockRestrain()` (the path that
+  unregisters the device from UD's slot) after a short settle wait; DD-only devices through
+  `libs.UnlockDevice(actor, inventory, rendered, keyword)`. The removed item is destroyed, not
+  returned. A stale UD entry afterwards is cleaned with `getNPCSlot(actor).removeUnusedDevices`.
+- The player sees "The Soul-Goo pushes the <device> off." once per removal.
+- A blocked device can be visible for a moment before it comes off.
+
+#### Covered devices
+
+- A plug or piercing worn under the Soul-Goo catsuit, or under a put-back cover (5.1.4), has every
+  lock's accessibility set to 0 and its struggle and cut disabled (`UD_durability_damage_base` and
+  `UD_CutChance` 0) while covered. The original values are stored and restored when the last cover
+  over it is removed, and re-applied after a re-lock (a new device instance starts fresh).
+- This stops the wearer alone. A free-handed helper or telekinesis still reaches the locks; that is
+  UD's own rule and is accepted.
+- The put-back rule (5.1.4) also works while the catsuit is worn: the re-lock strips the blocked
+  keyword from the catsuit as well as from the cover, and restores both.
+
+#### Accepted side effects
+
+- DD's catsuit sweat event and suit struggle animations fire for the catsuit (it is a DD suit).
+- Removing the catsuit resets the wearer's arousal exposure rate while a belt is still worn (UD
+  `removeDevice` resets it for any device with belt or bra keywords). Cosmetic.
 
 ### 5.4 Phase 3 questions
 
@@ -1414,11 +1497,28 @@ Warded Goo-Steel set records (fixed; `000805`-`000808` are in the first table ab
 | `00089C` | `GooBelt_TrappedHowLongBranch` |
 | `00089D` | `GooBelt_TrappedInWardsView` |
 
+Black Soul-Goo set records (5.3; fixed once allocated):
+
+| FormID | Record |
+| --- | --- |
+| `00089E` | Black Soul-Goo Chastity Belt inventory |
+| `00089F` | Black Soul-Goo Chastity Belt rendered |
+| `0008A0` | Black Soul-Goo Catsuit inventory |
+| `0008A1` | Black Soul-Goo Catsuit rendered |
+| `0008A2` | Black Soul-Goo Gloves inventory |
+| `0008A3` | Black Soul-Goo Gloves rendered |
+| `0008A4` | Black Soul-Goo Ballet Boots inventory |
+| `0008A5` | Black Soul-Goo Ballet Boots rendered |
+| `0008A6` | Black Soul-Goo Hood inventory |
+| `0008A7` | Black Soul-Goo Hood rendered |
+| `0008A8` | `GooBelt_SoulGooMonitor` quest |
+
 Placed references `00082E`–`000833` are manual-source owned but keep their existing FormIDs for
 save stability. Code-owned FormIDs stay below `0x1000`; new records created in Creation Kit use
 `>= 0x1000`. Code-owned ranges, as in `tools/GooBelt.Records/Data/FormIds.cs`: Phase 1
 `000800`-`00080D`, Phase 2 `00080E`-`000879` (including the Warded recipes), Phase 3
-`00087A`-`00089D` (Goo Evolution and Trapped in Wards); the next free ID is `00089E`. The Warded
+`00087A`-`00089D` (Goo Evolution and Trapped in Wards), Soul-Goo set `00089E`-`0008A8`; the next
+free ID is `0008A9`. The Warded
 set's records are numbered within these ranges as listed above. Do not reuse or renumber existing
 records. New records should use stable EditorIDs and the `GooBelt_` prefix where possible.
 
