@@ -10,6 +10,8 @@ Armor Property WardedLegCuffsRendered Auto
 ; Covered devices are put back (docs/SPEC.md 5.1.4): the Goo Evolution belt is the third cover.
 zadLibs Property libs Auto
 Armor Property EvolvingBeltRendered Auto
+; Not a cover, but its plug and piercing keywords are stripped too during a put-back re-lock (docs/SPEC.md 5.3).
+Armor Property SoulGooCatsuitRendered Auto
 ; On every rendered and inventory record of ours, so our own devices are never treated as removed plugs.
 Keyword Property GooBeltDeviceKeyword Auto
 ; Trapped in Wards (docs/SPEC.md 5.1.1.1): once Goo Evolution is complete, the player's first lockout is
@@ -63,6 +65,7 @@ String Property GooBeltPlugin = "GooBelt.esp" AutoReadOnly
 Int Property WardedBeltRenderedFormId = 0x806 AutoReadOnly
 Int Property WardedBraRenderedFormId = 0x808 AutoReadOnly
 Int Property EvolvingBeltRenderedFormId = 0x87D AutoReadOnly
+Int Property SoulGooCatsuitRenderedFormId = 0x8A1 AutoReadOnly
 Int Property DeviceKeywordFormId = 0x801 AutoReadOnly
 String Property DdPlugin = "Devious Devices - Integration.esm" AutoReadOnly
 Int Property DdLibsFormId = 0xF624 AutoReadOnly
@@ -434,6 +437,10 @@ Function EnsureCoverForms()
         EvolvingBeltRendered = Game.GetFormFromFile(EvolvingBeltRenderedFormId, GooBeltPlugin) as Armor
         Debug.Trace("GooBelt: healed EvolvingBeltRendered=" + EvolvingBeltRendered)
     endif
+    if !SoulGooCatsuitRendered
+        SoulGooCatsuitRendered = Game.GetFormFromFile(SoulGooCatsuitRenderedFormId, GooBeltPlugin) as Armor
+        Debug.Trace("GooBelt: healed SoulGooCatsuitRendered=" + SoulGooCatsuitRendered)
+    endif
     if !GooBeltDeviceKeyword
         GooBeltDeviceKeyword = Game.GetFormFromFile(DeviceKeywordFormId, GooBeltPlugin) as Keyword
         Debug.Trace("GooBelt: healed GooBeltDeviceKeyword=" + GooBeltDeviceKeyword)
@@ -640,8 +647,9 @@ Function RelockOne(Armor akRendered, Armor akInventory, Int aiGeneration)
     endif
 
     Keyword[] loc_keywords = GetBlockableKeywords()
-    Armor[] loc_covers = new Armor[4]
-    Keyword[] loc_stripped = new Keyword[4]
+    ; Up to four cover entries plus four catsuit entries.
+    Armor[] loc_covers = new Armor[8]
+    Keyword[] loc_stripped = new Keyword[8]
     Int loc_count = 0
     Int loc_index = 0
     while loc_index < loc_keywords.Length
@@ -658,6 +666,22 @@ Function RelockOne(Armor akRendered, Armor akInventory, Int aiGeneration)
         endif
         loc_index += 1
     endwhile
+
+    ; The Soul-Goo catsuit carries all four keywords and is not a cover, but would also make UD refuse the lock. Its
+    ; entries come after the cover entries, so loc_covers[0] still names the cover in the message below.
+    if SoulGooCatsuitRendered && loc_player.GetItemCount(SoulGooCatsuitRendered) > 0
+        loc_index = 0
+        while loc_index < loc_keywords.Length
+            Keyword loc_catsuitKeyword = loc_keywords[loc_index]
+            if akRendered.HasKeyword(loc_catsuitKeyword) && SoulGooCatsuitRendered.HasKeyword(loc_catsuitKeyword)
+                PO3_SKSEFunctions.RemoveKeywordOnForm(SoulGooCatsuitRendered, loc_catsuitKeyword)
+                loc_covers[loc_count] = SoulGooCatsuitRendered
+                loc_stripped[loc_count] = loc_catsuitKeyword
+                loc_count += 1
+            endif
+            loc_index += 1
+        endwhile
+    endif
 
     ; Not forced: force would swap out the worn device with the keyword, which is our cover.
     libs.LockDevice(loc_player, akInventory)
@@ -713,4 +737,8 @@ Function ResetRelockState()
     RestoreKeyword(EvolvingBeltRendered, libs.zad_DeviousPlugVaginal)
     RestoreKeyword(EvolvingBeltRendered, libs.zad_DeviousPiercingsVaginal)
     RestoreKeyword(WardedBraRendered, libs.zad_DeviousPiercingsNipple)
+    RestoreKeyword(SoulGooCatsuitRendered, libs.zad_DeviousPlugAnal)
+    RestoreKeyword(SoulGooCatsuitRendered, libs.zad_DeviousPlugVaginal)
+    RestoreKeyword(SoulGooCatsuitRendered, libs.zad_DeviousPiercingsVaginal)
+    RestoreKeyword(SoulGooCatsuitRendered, libs.zad_DeviousPiercingsNipple)
 EndFunction

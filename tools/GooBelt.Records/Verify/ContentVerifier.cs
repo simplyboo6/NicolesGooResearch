@@ -856,6 +856,7 @@ internal static class ContentVerifier
             context.Check("warded monitor libs link", context.ObjectProperty(script, "libs") == GameForms.DdLibsQuest);
             context.Check("warded monitor EvolvingBeltRendered link", context.ObjectProperty(script, "EvolvingBeltRendered") == FormIds.EvolvingBeltRendered);
             context.Check("warded monitor GooBeltDeviceKeyword link", context.ObjectProperty(script, "GooBeltDeviceKeyword") == FormIds.DeviceKeyword);
+            context.Check("warded monitor SoulGooCatsuitRendered link", context.ObjectProperty(script, "SoulGooCatsuitRendered") == FormIds.SoulGooCatsuitRendered);
         }
 
         var aliasScript = quest.VirtualMachineAdapter?.Aliases.SingleOrDefault(candidate => candidate.Property.Alias == 0);

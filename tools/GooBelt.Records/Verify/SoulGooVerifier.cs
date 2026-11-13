@@ -186,9 +186,61 @@ internal static class SoulGooVerifier
             mod.EnumerateMajorRecords()
                 .Where(record => soulGooIds.Contains(record.FormKey))
                 .All(record => record.EnumerateFormLinks().All(link => link.FormKey.ModKey != GameForms.DeviousExpansion)));
+        VerifyMonitor(context);
         context.Check("no Soul-Goo recipes", !mod.ConstructibleObjects.Any(recipe => recipe.EditorID?.Contains("SoulGoo", StringComparison.Ordinal) == true));
-        context.Check("no record claims the reserved Soul-Goo monitor FormID 0008A8",
-            !mod.EnumerateMajorRecords().Any(record => record.FormKey == new FormKey(GameForms.GooBelt, 0x0008A8)));
+    }
+
+    private static void VerifyMonitor(VerificationContext context)
+    {
+        var quest = context.Mod.Quests.SingleOrDefault(candidate => candidate.EditorID == "GooBelt_SoulGooMonitor");
+        context.Check("Soul-Goo monitor quest exists at 0008A8", quest?.FormKey == new FormKey(GameForms.GooBelt, 0x0008A8));
+        if (quest is null)
+        {
+            return;
+        }
+
+        context.Check("Soul-Goo monitor is start-game enabled, run once, hidden, priority 0",
+            quest.Flags == (Quest.Flag.StartGameEnabled | Quest.Flag.RunOnce)
+            && quest.Type == Quest.TypeEnum.None
+            && quest.Priority == 0);
+        context.Check("Soul-Goo monitor has no stages or objectives", quest.Stages.Count == 0 && quest.Objectives.Count == 0);
+        context.Check("Soul-Goo monitor has one Player alias forced to PlayerRef",
+            quest.Aliases.Count == 1 && quest.NextAliasID == 1
+            && quest.Aliases[0].ID == 0 && quest.Aliases[0].Name == "Player"
+            && quest.Aliases[0].ForcedReference.FormKey == GameForms.PlayerRef);
+
+        var script = quest.VirtualMachineAdapter?.Scripts.SingleOrDefault(candidate => candidate.Name == "GooBelt_SoulGooMonitorScript");
+        context.Check("Soul-Goo monitor script exists", script is not null);
+        if (script is not null)
+        {
+            var links = new (string Name, FormKey Target)[]
+            {
+                ("libs", GameForms.DdLibsQuest),
+                ("UDCDmain", new FormKey(GameForms.UnforgivingDevices, 0x15E73C)),
+                ("GooBeltDeviceKeyword", new FormKey(GameForms.GooBelt, 0x000801)),
+                ("WardedBeltRendered", new FormKey(GameForms.GooBelt, 0x000806)),
+                ("WardedBraRendered", new FormKey(GameForms.GooBelt, 0x000808)),
+                ("EvolvingBeltRendered", new FormKey(GameForms.GooBelt, 0x00087D)),
+                ("SoulGooCatsuitRendered", new FormKey(GameForms.GooBelt, 0x0008A1)),
+                ("SoulGooGlovesRendered", new FormKey(GameForms.GooBelt, 0x0008A3)),
+                ("SoulGooBootsRendered", new FormKey(GameForms.GooBelt, 0x0008A5)),
+                ("SoulGooHoodRendered", new FormKey(GameForms.GooBelt, 0x0008A7)),
+            };
+            foreach (var (name, target) in links)
+            {
+                context.Check($"Soul-Goo monitor {name} link", context.ObjectProperty(script, name) == target);
+            }
+
+            context.Check("Soul-Goo monitor sets exactly those properties", script.Properties.Count == links.Length);
+        }
+
+        var aliasScript = quest.VirtualMachineAdapter?.Aliases.SingleOrDefault(candidate => candidate.Property.Alias == 0);
+        context.Check("Soul-Goo monitor Player alias script",
+            aliasScript is not null
+            && aliasScript.Property.Object.FormKey == quest.FormKey
+            && aliasScript.Scripts.Count == 1
+            && aliasScript.Scripts[0].Name == "GooBelt_SoulGooPlayerAlias"
+            && quest.VirtualMachineAdapter?.Aliases.Count == 1);
     }
 
     private static void VerifyKeywords(

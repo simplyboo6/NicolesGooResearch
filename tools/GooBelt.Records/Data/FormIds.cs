@@ -14,7 +14,7 @@ internal static class FormIds
     public const uint Phase2End = 0x000879;
     public const uint Phase3Start = 0x00087A;
     public const uint Phase3End = 0x00089D;
-    // Black Soul-Goo set (docs/SPEC.md 5.3). 0x0008A8 is reserved for the GooBelt_SoulGooMonitor quest.
+    // Black Soul-Goo set (docs/SPEC.md 5.3).
     public const uint SoulGooStart = 0x00089E;
     public const uint SoulGooEnd = 0x0008B3;
     public const uint NextFree = 0x0008B4;
@@ -158,7 +158,8 @@ internal static class FormIds
     public static readonly FormKey TrappedHowLongBranch = Id(0x00089C);
     public static readonly FormKey TrappedInWardsView = Id(0x00089D);
 
-    // Black Soul-Goo set (docs/SPEC.md 5.3). 0x0008A8 is reserved for the GooBelt_SoulGooMonitor quest (not yet built).
+    // Black Soul-Goo set (docs/SPEC.md 5.3).
+    public static readonly FormKey SoulGooMonitor = Id(0x0008A8);
     public static readonly FormKey SoulGooBeltInventory = Id(0x00089E);
     public static readonly FormKey SoulGooBeltRendered = Id(0x00089F);
     public static readonly FormKey SoulGooCatsuitInventory = Id(0x0008A0);

@@ -151,6 +151,7 @@ internal static class GooBeltBuilder
         Evolution.BuildAnalysisSpell(context.Mod, context.Sources.Skyrim);
         var monitor = Quests.BuildGuardMonitor(context.Mod, globals, main);
         Quests.BuildWardedMonitor(context.Mod);
+        Quests.BuildSoulGooMonitor(context.Mod);
 
         var manual = ManualSource.Load(context.Options.CkSource);
         ManualSource.Apply(context.Mod, manual);

@@ -316,6 +316,8 @@ internal static class Quests
         script.Properties.Add(BuildHelpers.ObjectProperty("libs", GameForms.DdLibsQuest));
         script.Properties.Add(BuildHelpers.ObjectProperty("EvolvingBeltRendered", FormIds.EvolvingBeltRendered));
         script.Properties.Add(BuildHelpers.ObjectProperty("GooBeltDeviceKeyword", FormIds.DeviceKeyword));
+        // Healed at runtime too (EnsureCoverForms); the property is not a cover, see docs/SPEC.md 5.3.
+        script.Properties.Add(BuildHelpers.ObjectProperty("SoulGooCatsuitRendered", FormIds.SoulGooCatsuitRendered));
         var adapter = BuildHelpers.QuestAdapter(script);
 
         var playerScript = BuildHelpers.Script("GooBelt_WardedPlayerAlias");
@@ -348,6 +350,55 @@ internal static class Quests
             Name = "WardCharm",
             Type = QuestAlias.TypeEnum.Reference,
             Flags = QuestAlias.Flag.Optional | QuestAlias.Flag.QuestObject | QuestAlias.Flag.AllowReuseInQuest,
+        });
+        return quest;
+    }
+
+    // Covered devices (docs/SPEC.md 5.3): makes plugs and piercings under a cover inaccessible. Runs from the
+    // start of the game; its player alias script re-registers the UD mod events on every load.
+    public static Quest BuildSoulGooMonitor(SkyrimMod mod)
+    {
+        var quest = mod.Quests.AddNew().WithFormKey(FormIds.SoulGooMonitor);
+        quest.EditorID = "GooBelt_SoulGooMonitor";
+        quest.QuestFormVersion = 0;
+        quest.Flags = Quest.Flag.StartGameEnabled | Quest.Flag.RunOnce;
+        quest.Type = Quest.TypeEnum.None;
+        quest.Priority = 0;
+        quest.NextAliasID = 1;
+
+        var script = BuildHelpers.Script("GooBelt_SoulGooMonitorScript");
+        script.Properties.Add(BuildHelpers.ObjectProperty("libs", GameForms.DdLibsQuest));
+        script.Properties.Add(BuildHelpers.ObjectProperty("UDCDmain", GameForms.UdCustomDeviceQuest));
+        script.Properties.Add(BuildHelpers.ObjectProperty("GooBeltDeviceKeyword", FormIds.DeviceKeyword));
+        script.Properties.Add(BuildHelpers.ObjectProperty("WardedBeltRendered", FormIds.WardedBeltRendered));
+        script.Properties.Add(BuildHelpers.ObjectProperty("WardedBraRendered", FormIds.WardedBraRendered));
+        script.Properties.Add(BuildHelpers.ObjectProperty("EvolvingBeltRendered", FormIds.EvolvingBeltRendered));
+        script.Properties.Add(BuildHelpers.ObjectProperty("SoulGooCatsuitRendered", FormIds.SoulGooCatsuitRendered));
+        script.Properties.Add(BuildHelpers.ObjectProperty("SoulGooGlovesRendered", FormIds.SoulGooGlovesRendered));
+        script.Properties.Add(BuildHelpers.ObjectProperty("SoulGooBootsRendered", FormIds.SoulGooBootsRendered));
+        script.Properties.Add(BuildHelpers.ObjectProperty("SoulGooHoodRendered", FormIds.SoulGooHoodRendered));
+        var adapter = BuildHelpers.QuestAdapter(script);
+
+        adapter.Aliases.Add(new QuestFragmentAlias
+        {
+            Property = new ScriptObjectProperty
+            {
+                Name = "Player",
+                Object = new FormLink<ISkyrimMajorRecordGetter>(FormIds.SoulGooMonitor),
+                Alias = 0,
+            },
+            Version = 5,
+            ObjectFormat = 2,
+            Scripts = { BuildHelpers.Script("GooBelt_SoulGooPlayerAlias") },
+        });
+        quest.VirtualMachineAdapter = adapter;
+
+        quest.Aliases.Add(new QuestAlias
+        {
+            ID = 0,
+            Name = "Player",
+            Type = QuestAlias.TypeEnum.Reference,
+            ForcedReference = new FormLinkNullable<IPlacedGetter>(GameForms.PlayerRef),
         });
         return quest;
     }
