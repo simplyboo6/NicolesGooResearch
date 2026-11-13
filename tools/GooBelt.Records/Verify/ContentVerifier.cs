@@ -810,8 +810,8 @@ internal static class ContentVerifier
             }
         }
 
-        context.Check("ObeysWardedLockout is true on exactly the five Warded and three obey-only rendered records",
-            mod.Armors.Count(armor => armor.VirtualMachineAdapter?.Scripts.Any(script => context.BoolProperty(script, "ObeysWardedLockout") == true) == true) == 8);
+        context.Check("ObeysWardedLockout is true on exactly the five Warded, three obey-only and five Soul-Goo rendered records",
+            mod.Armors.Count(armor => armor.VirtualMachineAdapter?.Scripts.Any(script => context.BoolProperty(script, "ObeysWardedLockout") == true) == true) == 13);
     }
 
     private static void VerifyWardedMonitor(VerificationContext context)
@@ -1165,7 +1165,7 @@ internal static class ContentVerifier
         return Directory.GetCurrentDirectory();
     }
 
-    private static FormKey[] InventoryKeywords(FormKey removalToken, FormKey deviceKeyword) =>
+    internal static FormKey[] InventoryKeywords(FormKey removalToken, FormKey deviceKeyword) =>
     [
         GameForms.ArmorClothingKeyword,
         GameForms.VendorItemArmorKeyword,
@@ -1178,7 +1178,7 @@ internal static class ContentVerifier
         deviceKeyword,
     ];
 
-    private static FormKey[] BeltRenderedKeywords() =>
+    internal static FormKey[] BeltRenderedKeywords() =>
     [
         GameForms.ArmorClothingKeyword,
         GameForms.VendorItemArmorKeyword,

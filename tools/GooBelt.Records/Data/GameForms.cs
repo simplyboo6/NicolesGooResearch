@@ -72,6 +72,14 @@ internal static class GameForms
     public static readonly FormKey ZadDeviousCollar = Key(DeviousAssets, 0x00003DF7);
     public static readonly FormKey ZadDeviousArmCuffs = Key(DeviousAssets, 0x00003DF9);
     public static readonly FormKey ZadDeviousLegCuffs = Key(DeviousAssets, 0x00003DF8);
+    public static readonly FormKey ZadDeviousSuit = Key(DeviousAssets, 0x0002AFA3);
+    public static readonly FormKey ZadDeviousGloves = Key(DeviousAssets, 0x0002AFA1);
+    public static readonly FormKey ZadDeviousBoots = Key(DeviousAssets, 0x00027F29);
+    public static readonly FormKey ZadDeviousHood = Key(DeviousAssets, 0x0002AFA2);
+    // Only the verifier reads these: the catsuit must never carry them (docs/SPEC.md 5.3).
+    public static readonly FormKey ZadDeviousHarness = Key(DeviousAssets, 0x00017C43);
+    public static readonly FormKey ZadDeviousCorset = Key(DeviousAssets, 0x00027F28);
+    public static readonly FormKey ZadPermitOral = Key(DeviousAssets, 0x0000FAC9);
     public static readonly FormKey ZadLockable = Key(DeviousAssets, 0x00003894);
     public static readonly FormKey ZadPlugAnal = Key(DeviousAssets, 0x0001DD7D);
     public static readonly FormKey ZadPlugVaginal = Key(DeviousAssets, 0x0001DD7C);
@@ -93,6 +101,27 @@ internal static class GameForms
     public static readonly FormKey CollarLatexBlackInventory = Key(DeviousExpansion, 0x001856);
     public static readonly FormKey ArmCuffsLatexBlackInventory = Key(DeviousExpansion, 0x001862);
     public static readonly FormKey LegCuffsLatexBlackInventory = Key(DeviousExpansion, 0x00185C);
+
+    // DD's Black Ebonite / black latex devices behind the Black Soul-Goo set (docs/SPEC.md 5.3).
+    // Build-time sources only: the inventory ARMOs supply the world model, the ARMAs are deep-copied.
+    public static readonly FormKey SoulGooBeltInventorySource = Key(DeviousExpansion, 0xA2001E); // zadNG_beltEboniteBlack_ID
+    public static readonly FormKey SoulGooCatsuitInventorySource = Key(DeviousExpansion, 0xA1001B); // zadNG_CatsuitLatexBlack_ID
+    public static readonly FormKey SoulGooGlovesInventorySource = Key(DeviousExpansion, 0x03D2C6); // zadx_catsuit_gloves_black_Inventory
+    public static readonly FormKey SoulGooBootsInventorySource = Key(DeviousExpansion, 0x03D2D4); // zadx_catsuit_balletboots_black_Inventory
+    public static readonly FormKey SoulGooHoodInventorySource = Key(DeviousExpansion, 0x03D859); // zadx_hood_rubber_openeyesmouth_black_Inventory
+    public static readonly FormKey SoulGooBeltArmatureSource = Key(DeviousExpansion, 0xA20020);
+    public static readonly FormKey SoulGooCatsuitArmatureSource = Key(DeviousExpansion, 0xA1001D);
+    public static readonly FormKey SoulGooGlovesArmatureSource = Key(DeviousExpansion, 0x03D2C2);
+    public static readonly FormKey SoulGooBootsArmatureSource = Key(DeviousExpansion, 0x03D2D3);
+    public static readonly FormKey SoulGooHoodArmatureSource = Key(DeviousExpansion, 0x03D854);
+    public static readonly FormKey SoulGooHoodArgonianArmatureSource = Key(DeviousExpansion, 0x20025B);
+    public static readonly FormKey SoulGooHoodKhajiitArmatureSource = Key(DeviousExpansion, 0x200264);
+    public static readonly FormKey SoulGooHoodOrcArmatureSource = Key(DeviousExpansion, 0x20026C);
+
+    // Texture sets the source ARMAs' female alternate textures use; copied into this plugin.
+    public static readonly FormKey SoulGooBeltTextureSetSource = Key(DeviousExpansion, 0xA20021); // zadNG_BeltEboniteBlack_TS
+    public static readonly FormKey SoulGooBeltMetalTextureSetSource = Key(DeviousExpansion, 0xA2005E); // zadNG_BeltEboniteBlackMetal_TS
+    public static readonly FormKey SoulGooCatsuitTextureSetSource = Key(DeviousExpansion, 0xA1001E); // zadNG_CatsuitLatexBlack_TS
 
     public static readonly FormKey ZadInventoryDevice = Key(DeviousIntegration, 0x0002B5F0);
     public static readonly FormKey ZadBlockGeneric = Key(DeviousIntegration, 0x000429FB);

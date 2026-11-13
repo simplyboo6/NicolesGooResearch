@@ -1208,7 +1208,8 @@ There is only one Soul Key: the reusable key Nicole sells (Phase 2).
 ### 5.3 Black Soul-Goo set
 
 Five female-only items built from Devious Devices NG's Black Ebonite devices. They use DD's own
-meshes, armatures and textures unchanged (no texture set, no shipped files). For now they are
+meshes and textures unchanged (copied ArmorAddons and texture sets naming DD's files; no shipped
+files). For now they are
 obtained only with `player.additem`: no recipe, quest or vendor (user decision 2026-11-13).
 
 | Item | DD source (inventory, `Devious Devices - Expansion.esm`) | Blocks by keyword | Blocks by monitor | Inventory / rendered FormID |
@@ -1512,13 +1513,29 @@ Black Soul-Goo set records (5.3; fixed once allocated):
 | `0008A6` | Black Soul-Goo Hood inventory |
 | `0008A7` | Black Soul-Goo Hood rendered |
 | `0008A8` | `GooBelt_SoulGooMonitor` quest |
+| `0008A9` | `GooBelt_SoulGooBeltAA` |
+| `0008AA` | `GooBelt_SoulGooCatsuitAA` |
+| `0008AB` | `GooBelt_SoulGooGlovesAA` |
+| `0008AC` | `GooBelt_SoulGooBootsAA` |
+| `0008AD` | `GooBelt_SoulGooHoodAA` (default races) |
+| `0008AE` | `GooBelt_SoulGooHoodArgonianAA` |
+| `0008AF` | `GooBelt_SoulGooHoodKhajiitAA` |
+| `0008B0` | `GooBelt_SoulGooHoodOrcAA` |
+| `0008B1` | `GooBelt_SoulGooBeltTS` (copy of DD `zadNG_BeltEboniteBlack_TS`) |
+| `0008B2` | `GooBelt_SoulGooBeltMetalTS` (copy of DD `zadNG_BeltEboniteBlackMetal_TS`) |
+| `0008B3` | `GooBelt_SoulGooCatsuitTS` (copy of DD `zadNG_CatsuitLatexBlack_TS`) |
+
+The Soul-Goo ArmorAddons are deep copies of DD's source ARMAs with the male model removed
+(female-only). Their alternate textures point at our copies of DD's texture sets, which name DD's own
+texture files, so `Devious Devices - Expansion.esm` stays a non-master. The boots copy drops DD's
+heel footstep set (an Expansion record) and uses the default footsteps.
 
 Placed references `00082E`–`000833` are manual-source owned but keep their existing FormIDs for
 save stability. Code-owned FormIDs stay below `0x1000`; new records created in Creation Kit use
 `>= 0x1000`. Code-owned ranges, as in `tools/GooBelt.Records/Data/FormIds.cs`: Phase 1
 `000800`-`00080D`, Phase 2 `00080E`-`000879` (including the Warded recipes), Phase 3
-`00087A`-`00089D` (Goo Evolution and Trapped in Wards), Soul-Goo set `00089E`-`0008A8`; the next
-free ID is `0008A9`. The Warded
+`00087A`-`00089D` (Goo Evolution and Trapped in Wards), Soul-Goo set `00089E`-`0008B3`; the next
+free ID is `0008B4`. The Warded
 set's records are numbered within these ranges as listed above. Do not reuse or renumber existing
 records. New records should use stable EditorIDs and the `GooBelt_` prefix where possible.
 

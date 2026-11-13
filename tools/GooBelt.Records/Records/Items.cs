@@ -18,7 +18,8 @@ internal sealed record DeviceSpec(
     string Description,
     FormKey InventoryKey,
     FormKey RenderedKey,
-    FormKey TextureSetKey,
+    // Null for the Soul-Goo set, which keeps DD's own world models and armatures untextured.
+    FormKey? TextureSetKey,
     bool HasGooProtectionQuest,
     // Starts and counts toward the Warded removal lockout (monitor, lockout keywords, ward charm).
     bool IsWarded = false,
@@ -119,6 +120,74 @@ internal static class DeviceCatalog
         ],
         []);
 
+    // The Black Soul-Goo set (docs/SPEC.md 5.3). The belt reuses Belt. The other four share one render
+    // script, which only differs from the cuffs script in the UD device type it reports. Slots are the
+    // DD source rendered records' own.
+    public static readonly DeviceKind SoulGooCatsuitKind = new(
+        "GooBelt_SoulGooRenderScript",
+        GameForms.ZadDeviousSuit,
+        // Body, Forearms and Calves (slots 32, 34, 38).
+        (BipedObjectFlag)0x114,
+        [
+            GameForms.ZadDeviousSuit,
+            // Chastity belt and bra keywords without the slots, like UD's Punisher Suit. No harness or
+            // corset keyword: UD's ActorBelted would then look for a belt in slot 58.
+            GameForms.ZadDeviousBelt,
+            GameForms.ZadDeviousBra,
+            GameForms.ZadPlugAnal,
+            GameForms.ZadPlugVaginal,
+            GameForms.ZadPiercingsVaginal,
+            GameForms.ZadPiercingsNipple,
+            GameForms.ZadDeviousCollar,
+            GameForms.ZadDeviousArmCuffs,
+            GameForms.ZadLockable,
+            GameForms.ZadQuestItem,
+            GameForms.UdUnforgivingDevice,
+        ],
+        // Our own devices are never counted, so the catsuit never starts a lockout.
+        []);
+
+    public static readonly DeviceKind SoulGooGlovesKind = new(
+        "GooBelt_SoulGooRenderScript",
+        GameForms.ZadDeviousGloves,
+        // Hands (slot 33).
+        (BipedObjectFlag)0x8,
+        [
+            GameForms.ZadDeviousGloves,
+            GameForms.ZadLockable,
+            GameForms.ZadQuestItem,
+            GameForms.UdUnforgivingDevice,
+        ],
+        []);
+
+    public static readonly DeviceKind SoulGooBootsKind = new(
+        "GooBelt_SoulGooRenderScript",
+        GameForms.ZadDeviousBoots,
+        // Feet (slot 37).
+        (BipedObjectFlag)0x80,
+        [
+            GameForms.ZadDeviousBoots,
+            GameForms.ZadDeviousLegCuffs,
+            GameForms.ZadLockable,
+            GameForms.ZadQuestItem,
+            GameForms.UdUnforgivingDevice,
+        ],
+        []);
+
+    public static readonly DeviceKind SoulGooHoodKind = new(
+        "GooBelt_SoulGooRenderScript",
+        GameForms.ZadDeviousHood,
+        // Hair and Circlet (slots 31 and 42).
+        (BipedObjectFlag)0x1002,
+        [
+            GameForms.ZadDeviousHood,
+            GameForms.ZadPermitOral,
+            GameForms.ZadLockable,
+            GameForms.ZadQuestItem,
+            GameForms.UdUnforgivingDevice,
+        ],
+        []);
+
     public static readonly DeviceSpec GooSteelBelt = new(
         "GooBelt_GooResistant",
         "Goo-Steel Chastity Belt",
@@ -211,6 +280,58 @@ internal static class DeviceCatalog
         FormIds.WardedLegCuffsTextureSet,
         HasGooProtectionQuest: false,
         IsWarded: true,
+        ObeysWardedLockout: true);
+
+    // The Black Soul-Goo set: no recipes, obtained with player.additem. They obey the Warded lockout
+    // but never start or extend one.
+    public static readonly DeviceSpec SoulGooBelt = new(
+        "GooBelt_SoulGooBelt",
+        "Black Soul-Goo Chastity Belt",
+        "Black goo charged with soul energy sets into a seamless belt, stopping any goo from entering under it and blocking plugs and piercings.",
+        FormIds.SoulGooBeltInventory,
+        FormIds.SoulGooBeltRendered,
+        null,
+        HasGooProtectionQuest: false,
+        ObeysWardedLockout: true);
+
+    public static readonly DeviceSpec SoulGooCatsuit = new(
+        "GooBelt_SoulGooCatsuit",
+        "Black Soul-Goo Catsuit",
+        "A skin of soul-charged black goo that seals the wearer like a chastity belt and bra and keeps other restraints from closing on the body and arms.",
+        FormIds.SoulGooCatsuitInventory,
+        FormIds.SoulGooCatsuitRendered,
+        null,
+        HasGooProtectionQuest: false,
+        ObeysWardedLockout: true);
+
+    public static readonly DeviceSpec SoulGooGloves = new(
+        "GooBelt_SoulGooGloves",
+        "Black Soul-Goo Gloves",
+        "Soul-charged black goo gloves that keep other gloves and mittens off the wearer's hands.",
+        FormIds.SoulGooGlovesInventory,
+        FormIds.SoulGooGlovesRendered,
+        null,
+        HasGooProtectionQuest: false,
+        ObeysWardedLockout: true);
+
+    public static readonly DeviceSpec SoulGooBoots = new(
+        "GooBelt_SoulGooBoots",
+        "Black Soul-Goo Ballet Boots",
+        "Soul-charged black goo ballet boots that keep other boots, cuffs, hobbles and shackles off the wearer's legs.",
+        FormIds.SoulGooBootsInventory,
+        FormIds.SoulGooBootsRendered,
+        null,
+        HasGooProtectionQuest: false,
+        ObeysWardedLockout: true);
+
+    public static readonly DeviceSpec SoulGooHood = new(
+        "GooBelt_SoulGooHood",
+        "Black Soul-Goo Hood",
+        "A soul-charged black goo mask, open at the eyes and mouth, that keeps hoods, gags and blindfolds off.",
+        FormIds.SoulGooHoodInventory,
+        FormIds.SoulGooHoodRendered,
+        null,
+        HasGooProtectionQuest: false,
         ObeysWardedLockout: true);
 }
 
@@ -363,6 +484,57 @@ internal static class Items
         legCuffs.Rendered.Armature.Add(new FormLink<IArmorAddonGetter>(legCuffsArmature.FormKey));
     }
 
+    public static void BuildSoulGooSet(SkyrimMod mod, KeywordSet keywords, Key soulKey, SourceMods sources)
+    {
+        var pieces = new (DeviceSpec Spec, DeviceKind Kind, IArmorGetter Source, ArmorAddon[] Sources, FormKey[] ArmatureKeys, string[] ArmatureEditorIds)[]
+        {
+            (DeviceCatalog.SoulGooBelt, DeviceCatalog.Belt, sources.SoulGooBeltInventory, sources.SoulGooBeltArmatures,
+                [FormIds.SoulGooBeltArmature], ["GooBelt_SoulGooBeltAA"]),
+            (DeviceCatalog.SoulGooCatsuit, DeviceCatalog.SoulGooCatsuitKind, sources.SoulGooCatsuitInventory, sources.SoulGooCatsuitArmatures,
+                [FormIds.SoulGooCatsuitArmature], ["GooBelt_SoulGooCatsuitAA"]),
+            (DeviceCatalog.SoulGooGloves, DeviceCatalog.SoulGooGlovesKind, sources.SoulGooGlovesInventory, sources.SoulGooGlovesArmatures,
+                [FormIds.SoulGooGlovesArmature], ["GooBelt_SoulGooGlovesAA"]),
+            (DeviceCatalog.SoulGooBoots, DeviceCatalog.SoulGooBootsKind, sources.SoulGooBootsInventory, sources.SoulGooBootsArmatures,
+                [FormIds.SoulGooBootsArmature], ["GooBelt_SoulGooBootsAA"]),
+            (DeviceCatalog.SoulGooHood, DeviceCatalog.SoulGooHoodKind, sources.SoulGooHoodInventory, sources.SoulGooHoodArmatures,
+                [FormIds.SoulGooHoodArmature, FormIds.SoulGooHoodArgonianArmature, FormIds.SoulGooHoodKhajiitArmature, FormIds.SoulGooHoodOrcArmature],
+                ["GooBelt_SoulGooHoodAA", "GooBelt_SoulGooHoodArgonianAA", "GooBelt_SoulGooHoodKhajiitAA", "GooBelt_SoulGooHoodOrcAA"]),
+        };
+        // The source ARMAs' alternate textures name DD Expansion texture sets. Expansion is not a master, so
+        // each is deep-copied into this plugin and the alternates are remapped to the copies.
+        var textureSetCopies = new (FormKey Source, FormKey Key, string EditorId)[]
+        {
+            (GameForms.SoulGooBeltTextureSetSource, FormIds.SoulGooBeltTextureSet, "GooBelt_SoulGooBeltTS"),
+            (GameForms.SoulGooBeltMetalTextureSetSource, FormIds.SoulGooBeltMetalTextureSet, "GooBelt_SoulGooBeltMetalTS"),
+            (GameForms.SoulGooCatsuitTextureSetSource, FormIds.SoulGooCatsuitTextureSet, "GooBelt_SoulGooCatsuitTS"),
+        };
+        var remap = new Dictionary<FormKey, FormKey>();
+        foreach (var (sourceKey, key, editorId) in textureSetCopies)
+        {
+            var copy = sources.SoulGooTextureSets[sourceKey].DeepCopy();
+            copy.WithFormKey(key);
+            copy.EditorID = editorId;
+            var foreign = copy.EnumerateFormLinks().Where(link => link.FormKey.ModKey == GameForms.DeviousExpansion).ToList();
+            if (foreign.Count > 0)
+            {
+                throw new InvalidOperationException($"DD texture set {sourceKey} links to Expansion records: {string.Join(", ", foreign.Select(link => link.FormKey))}");
+            }
+
+            mod.TextureSets.Add(copy);
+            remap[sourceKey] = key;
+        }
+
+        foreach (var (spec, kind, source, armatureSources, armatureKeys, armatureEditorIds) in pieces)
+        {
+            var device = BuildDevice(mod, spec, kind, keywords, soulKey, source);
+            for (var index = 0; index < armatureSources.Length; index++)
+            {
+                var armature = BuildFemaleOnlyArmature(mod, armatureSources[index], armatureKeys[index], armatureEditorIds[index], remap);
+                device.Rendered.Armature.Add(new FormLink<IArmorAddonGetter>(armature.FormKey));
+            }
+        }
+    }
+
     // The five Warded recipes share one gate; the Goo Evolution quest will set the global. The
     // gem is the filled Black Soul Gem, matching the Soul Key sale.
     public static void BuildWardedRecipes(SkyrimMod mod)
@@ -468,10 +640,23 @@ internal static class Items
         // inventory items, point it at DD's mesh and retexture it with ARMO alternate textures,
         // rather than shipping a patched NIF. Rendered armors get the same model as they share the
         // ground model with the inventory item.
-        inventory.WorldModel = BuildWorldModel(sourceInventory, spec.TextureSetKey);
-        rendered.WorldModel = BuildWorldModel(sourceInventory, spec.TextureSetKey);
+        if (spec.TextureSetKey is { } textureSet)
+        {
+            inventory.WorldModel = BuildWorldModel(sourceInventory, textureSet);
+            rendered.WorldModel = BuildWorldModel(sourceInventory, textureSet);
+        }
+        else
+        {
+            // No texture set (Soul-Goo set): DD's world model is used exactly as it is.
+            inventory.WorldModel = CopyWorldModel(sourceInventory);
+            rendered.WorldModel = CopyWorldModel(sourceInventory);
+        }
+
         return new DevicePair(inventory, rendered);
     }
+
+    private static GenderedItem<ArmorModel?> CopyWorldModel(IArmorGetter source) =>
+        new(source.WorldModel?.Male?.DeepCopy(), source.WorldModel?.Female?.DeepCopy());
 
     private static GenderedItem<ArmorModel?> BuildWorldModel(IArmorGetter source, FormKey textureSet)
     {
@@ -551,6 +736,48 @@ internal static class Items
                 Index = alternate.Index,
                 NewTexture = new FormLink<ITextureSetGetter>(textureSet),
             });
+        }
+
+        mod.ArmorAddons.Add(armature);
+        return armature;
+    }
+
+    // Deep-copies the DD source ARMA unchanged (races, slots, priorities, female model and its alternate
+    // textures) except that the male models are dropped (the Soul-Goo set is female-only), the alternate
+    // textures are remapped to our texture set copies and the Expansion footstep set is cleared.
+    private static ArmorAddon BuildFemaleOnlyArmature(
+        SkyrimMod mod,
+        ArmorAddon source,
+        FormKey formKey,
+        string editorId,
+        IReadOnlyDictionary<FormKey, FormKey> textureSets)
+    {
+        var armature = source.DeepCopy();
+        armature.WithFormKey(formKey);
+        armature.EditorID = editorId;
+        if (armature.WorldModel?.Female is null)
+        {
+            throw new InvalidOperationException($"DD source ARMA for {editorId} has no female model");
+        }
+
+        armature.WorldModel.Male = null;
+        foreach (var alternate in armature.WorldModel.Female.AlternateTextures ?? [])
+        {
+            var textureSet = alternate.NewTexture.FormKey;
+            if (textureSet.ModKey == GameForms.DeviousExpansion)
+            {
+                alternate.NewTexture = new FormLink<ITextureSetGetter>(
+                    textureSets.TryGetValue(textureSet, out var copy)
+                        ? copy
+                        : throw new InvalidOperationException($"ARMA {editorId} alternate texture {textureSet} has no Soul-Goo copy"));
+            }
+        }
+
+        // Expansion is not a master, so the copy uses the default footsteps.
+        armature.FootstepSound.SetToNull();
+        if (armature.FirstPersonModel is not null)
+        {
+            armature.FirstPersonModel.Male = null;
         }
 
         mod.ArmorAddons.Add(armature);

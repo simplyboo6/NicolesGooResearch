@@ -90,6 +90,7 @@ internal static class EspVerifier
         DialogueVerifier.Verify(context);
         EvolutionVerifier.Verify(context);
         TrappedVerifier.Verify(context);
+        SoulGooVerifier.Verify(context);
         ScriptPropertyVerifier.Verify(context, ContentVerifier.RepoRoot());
         VerifySeq(context, path);
         context.Check(
@@ -115,9 +116,9 @@ internal static class EspVerifier
     private static void VerifyRecordCounts(VerificationContext context)
     {
         var mod = context.Mod;
-        context.Check("sixteen armor records", mod.Armors.Count == 16);
-        context.Check("seven armor addon records", mod.ArmorAddons.Count == 7);
-        context.Check("seven texture set records", mod.TextureSets.Count == 7);
+        context.Check("twenty-six armor records", mod.Armors.Count == 26);
+        context.Check("fifteen armor addon records", mod.ArmorAddons.Count == 15);
+        context.Check("ten texture set records", mod.TextureSets.Count == 10);
         context.Check("no DD 000D62 override", mod.TextureSets.All(textureSet => textureSet.FormKey != new FormKey(GameForms.DeviousExpansion, 0x000D62)));
         context.Check("two keyword records", mod.Keywords.Count == 2);
         context.Check("one key record", mod.Keys.Count == 1);

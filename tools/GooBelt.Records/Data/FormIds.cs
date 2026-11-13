@@ -14,7 +14,10 @@ internal static class FormIds
     public const uint Phase2End = 0x000879;
     public const uint Phase3Start = 0x00087A;
     public const uint Phase3End = 0x00089D;
-    public const uint NextFree = 0x00089E;
+    // Black Soul-Goo set (docs/SPEC.md 5.3). 0x0008A8 is reserved for the GooBelt_SoulGooMonitor quest.
+    public const uint SoulGooStart = 0x00089E;
+    public const uint SoulGooEnd = 0x0008B3;
+    public const uint NextFree = 0x0008B4;
 
     public static readonly FormKey RemovalToken = Id(0x000800);
     public static readonly FormKey DeviceKeyword = Id(0x000801);
@@ -154,6 +157,30 @@ internal static class FormIds
     public static readonly FormKey TrappedHowLongInfo = Id(0x00089B);
     public static readonly FormKey TrappedHowLongBranch = Id(0x00089C);
     public static readonly FormKey TrappedInWardsView = Id(0x00089D);
+
+    // Black Soul-Goo set (docs/SPEC.md 5.3). 0x0008A8 is reserved for the GooBelt_SoulGooMonitor quest (not yet built).
+    public static readonly FormKey SoulGooBeltInventory = Id(0x00089E);
+    public static readonly FormKey SoulGooBeltRendered = Id(0x00089F);
+    public static readonly FormKey SoulGooCatsuitInventory = Id(0x0008A0);
+    public static readonly FormKey SoulGooCatsuitRendered = Id(0x0008A1);
+    public static readonly FormKey SoulGooGlovesInventory = Id(0x0008A2);
+    public static readonly FormKey SoulGooGlovesRendered = Id(0x0008A3);
+    public static readonly FormKey SoulGooBootsInventory = Id(0x0008A4);
+    public static readonly FormKey SoulGooBootsRendered = Id(0x0008A5);
+    public static readonly FormKey SoulGooHoodInventory = Id(0x0008A6);
+    public static readonly FormKey SoulGooHoodRendered = Id(0x0008A7);
+    public static readonly FormKey SoulGooBeltArmature = Id(0x0008A9);
+    public static readonly FormKey SoulGooCatsuitArmature = Id(0x0008AA);
+    public static readonly FormKey SoulGooGlovesArmature = Id(0x0008AB);
+    public static readonly FormKey SoulGooBootsArmature = Id(0x0008AC);
+    public static readonly FormKey SoulGooHoodArmature = Id(0x0008AD);
+    public static readonly FormKey SoulGooHoodArgonianArmature = Id(0x0008AE);
+    public static readonly FormKey SoulGooHoodKhajiitArmature = Id(0x0008AF);
+    public static readonly FormKey SoulGooHoodOrcArmature = Id(0x0008B0);
+    // Copies of DD Expansion texture sets, so the copied ARMAs need no Expansion master.
+    public static readonly FormKey SoulGooBeltTextureSet = Id(0x0008B1);
+    public static readonly FormKey SoulGooBeltMetalTextureSet = Id(0x0008B2);
+    public static readonly FormKey SoulGooCatsuitTextureSet = Id(0x0008B3);
 
     private static FormKey Id(uint id) => new(GameForms.GooBelt, id);
 }

@@ -1,4 +1,5 @@
 using Mutagen.Bethesda;
+using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Plugins.Records;
 using Mutagen.Bethesda.Skyrim;
 
@@ -49,6 +50,31 @@ internal sealed class SourceMods
         DeviousExpansionCollarInventory = expansion.Armors.Single(armor => armor.FormKey == GameForms.CollarLatexBlackInventory);
         DeviousExpansionArmCuffsInventory = expansion.Armors.Single(armor => armor.FormKey == GameForms.ArmCuffsLatexBlackInventory);
         DeviousExpansionLegCuffsInventory = expansion.Armors.Single(armor => armor.FormKey == GameForms.LegCuffsLatexBlackInventory);
+
+        Armor Inventory(FormKey key) => expansion.Armors.Single(armor => armor.FormKey == key);
+        ArmorAddon[] Armatures(params FormKey[] keys) =>
+            [.. keys.Select(key => expansion.ArmorAddons.Single(addon => addon.FormKey == key))];
+        SoulGooBeltInventory = Inventory(GameForms.SoulGooBeltInventorySource);
+        SoulGooCatsuitInventory = Inventory(GameForms.SoulGooCatsuitInventorySource);
+        SoulGooGlovesInventory = Inventory(GameForms.SoulGooGlovesInventorySource);
+        SoulGooBootsInventory = Inventory(GameForms.SoulGooBootsInventorySource);
+        SoulGooHoodInventory = Inventory(GameForms.SoulGooHoodInventorySource);
+        SoulGooBeltArmatures = Armatures(GameForms.SoulGooBeltArmatureSource);
+        SoulGooCatsuitArmatures = Armatures(GameForms.SoulGooCatsuitArmatureSource);
+        SoulGooGlovesArmatures = Armatures(GameForms.SoulGooGlovesArmatureSource);
+        SoulGooBootsArmatures = Armatures(GameForms.SoulGooBootsArmatureSource);
+        SoulGooTextureSets = new[]
+        {
+            GameForms.SoulGooBeltTextureSetSource,
+            GameForms.SoulGooBeltMetalTextureSetSource,
+            GameForms.SoulGooCatsuitTextureSetSource,
+        }.ToDictionary(key => key, key => expansion.TextureSets.Single(textureSet => textureSet.FormKey == key));
+        // Default races first, then Argonian, Khajiit and Orc.
+        SoulGooHoodArmatures = Armatures(
+            GameForms.SoulGooHoodArmatureSource,
+            GameForms.SoulGooHoodArgonianArmatureSource,
+            GameForms.SoulGooHoodKhajiitArmatureSource,
+            GameForms.SoulGooHoodOrcArmatureSource);
     }
 
     public SkyrimMod Skyrim { get; }
@@ -63,6 +89,19 @@ internal sealed class SourceMods
     public Armor DeviousExpansionCollarInventory { get; }
     public Armor DeviousExpansionArmCuffsInventory { get; }
     public Armor DeviousExpansionLegCuffsInventory { get; }
+    // Black Soul-Goo set (docs/SPEC.md 5.3): inventory ARMOs for the world model, ARMAs to deep-copy.
+    public Armor SoulGooBeltInventory { get; }
+    public Armor SoulGooCatsuitInventory { get; }
+    public Armor SoulGooGlovesInventory { get; }
+    public Armor SoulGooBootsInventory { get; }
+    public Armor SoulGooHoodInventory { get; }
+    // DD texture sets by source FormKey, copied into the plugin.
+    public IReadOnlyDictionary<FormKey, TextureSet> SoulGooTextureSets { get; }
+    public ArmorAddon[] SoulGooBeltArmatures { get; }
+    public ArmorAddon[] SoulGooCatsuitArmatures { get; }
+    public ArmorAddon[] SoulGooGlovesArmatures { get; }
+    public ArmorAddon[] SoulGooBootsArmatures { get; }
+    public ArmorAddon[] SoulGooHoodArmatures { get; }
 
     private static SkyrimMod Load(string path, string errorFormat)
     {
@@ -102,6 +141,7 @@ internal static class GooBeltBuilder
         Items.BuildLatexAssets(context.Mod, context.Sources.DeviousExpansionArmature, belts);
         Items.BuildBraLatexAssets(context.Mod, context.Sources.DeviousExpansionBraArmature, bra);
         Items.BuildWardedSet(context.Mod, keywords, soulKey, context.Sources);
+        Items.BuildSoulGooSet(context.Mod, keywords, soulKey, context.Sources);
         Items.BuildWardedRecipes(context.Mod);
         Items.BuildJournal(context.Mod);
         Factions.BuildNicoleHouseFaction(context.Mod);
