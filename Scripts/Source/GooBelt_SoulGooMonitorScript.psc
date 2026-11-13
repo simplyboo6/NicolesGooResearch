@@ -262,11 +262,18 @@ Function Sweep()
     endif
 
     _busy = True
-    while _dirty
-        _dirty = False
-        SweepOnce()
+    while True
+        while _dirty
+            _dirty = False
+            SweepOnce()
+        endwhile
+        _busy = False
+        ; A caller that arrived after the last check saw _busy and returned, so look again before leaving.
+        if !_dirty
+            return
+        endif
+        _busy = True
     endwhile
-    _busy = False
 EndFunction
 
 Function SweepOnce()
@@ -354,7 +361,10 @@ EndFunction
 Function ApplyCover(UD_CustomDevice_RenderScript akDevice, Int aiLocks)
     Int loc_lock = 0
     while loc_lock < aiLocks
-        akDevice.UpdateLockAccessibility(loc_lock, -100)
+        ; Already inaccessible locks are skipped so a sweep does not take UD's lock mutex for nothing.
+        if akDevice.GetNthLockAccessibility(loc_lock) != 0
+            akDevice.UpdateLockAccessibility(loc_lock, -100)
+        endif
         loc_lock += 1
     endwhile
     akDevice.UD_durability_damage_base = 0.0
@@ -488,15 +498,22 @@ Function ProcessBlocks()
     endif
 
     _blocking = True
-    while StorageUtil.FormListCount(self, BlockQueueKey) > 0
-        Armor loc_inventory = StorageUtil.FormListShift(self, BlockQueueKey) as Armor
-        Armor loc_rendered = StorageUtil.FormListShift(self, BlockQueueRenderedKey) as Armor
-        Bool loc_fromDD = StorageUtil.IntListShift(self, BlockQueueDDKey) == 1
-        _activeBlock = loc_inventory
-        BlockOne(loc_inventory, loc_rendered, loc_fromDD)
-        _activeBlock = None
+    while True
+        while StorageUtil.FormListCount(self, BlockQueueKey) > 0
+            Armor loc_inventory = StorageUtil.FormListShift(self, BlockQueueKey) as Armor
+            Armor loc_rendered = StorageUtil.FormListShift(self, BlockQueueRenderedKey) as Armor
+            Bool loc_fromDD = StorageUtil.IntListShift(self, BlockQueueDDKey) == 1
+            _activeBlock = loc_inventory
+            BlockOne(loc_inventory, loc_rendered, loc_fromDD)
+            _activeBlock = None
+        endwhile
+        _blocking = False
+        ; An entry queued after the last check was left to this loop, so look again before leaving.
+        if StorageUtil.FormListCount(self, BlockQueueKey) == 0
+            return
+        endif
+        _blocking = True
     endwhile
-    _blocking = False
 EndFunction
 
 Function BlockOne(Armor akInventory, Armor akRendered, Bool abFromDD)

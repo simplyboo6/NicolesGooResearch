@@ -4,8 +4,8 @@ using Mutagen.Bethesda.Skyrim;
 namespace GooBelt.Records;
 
 // Black Soul-Goo set records (docs/SPEC.md 5.3). Slots, keywords, names and FormIDs are written out here
-// independently of the builder; the world model and ARMA paths are read from the DD source the builder
-// copies from, because the set deliberately ships no art of its own.
+// independently of the builder. The world model paths are read from the DD source records the world models are
+// copied from, and the ArmorAddons are linked, not copied: the set ships no art of its own.
 internal static class SoulGooVerifier
 {
     private const int SoulLock = 0x7FE400;

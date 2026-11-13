@@ -109,7 +109,7 @@ internal static class EspVerifier
         }
 
         context.Check("Skyrim.esm appears exactly once", masters.Count(master => master == GameForms.Skyrim) == 1);
-        context.Check("DD Expansion is a master (the Soul-Goo ARMAs link its texture and footstep sets)", masters.Contains(GameForms.DeviousExpansion));
+        context.Check("DD Expansion is a master (the Soul-Goo rendered armors link its ArmorAddons)", masters.Contains(GameForms.DeviousExpansion));
         context.Check("masters are in load order", masters.SequenceEqual(GameForms.Masters));
     }
 

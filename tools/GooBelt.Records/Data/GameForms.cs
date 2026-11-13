@@ -23,8 +23,8 @@ internal static class GameForms
         SexLab,
         DeviousAssets,
         DeviousIntegration,
-        // Soul-Goo ARMAs are copies of DD Expansion's and keep its texture sets and footstep set. Loads after its
-        // own masters (Assets, Integration) and before UD, which also lists it.
+        // The Soul-Goo rendered armors link DD Expansion's ArmorAddons directly. Loads after its own masters
+        // (Assets, Integration) and before UD, which also lists it.
         DeviousExpansion,
         UnforgivingDevices,
     ];
@@ -79,7 +79,8 @@ internal static class GameForms
     public static readonly FormKey ZadDeviousGloves = Key(DeviousAssets, 0x0002AFA1);
     public static readonly FormKey ZadDeviousBoots = Key(DeviousAssets, 0x00027F29);
     public static readonly FormKey ZadDeviousHood = Key(DeviousAssets, 0x0002AFA2);
-    // Only the verifier reads these: the catsuit must never carry them (docs/SPEC.md 5.3).
+    // The Soul-Goo catsuit carries both keywords because it occupies slot 58, which UD's ActorBelted looks in
+    // whenever the harness keyword is worn (docs/SPEC.md 5.3).
     public static readonly FormKey ZadDeviousHarness = Key(DeviousAssets, 0x00017C43);
     public static readonly FormKey ZadDeviousCorset = Key(DeviousAssets, 0x00027F28);
     public static readonly FormKey ZadPermitOral = Key(DeviousAssets, 0x0000FAC9);
