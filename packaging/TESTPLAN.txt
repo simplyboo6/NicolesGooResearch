@@ -677,7 +677,8 @@ S5 — Monitor blocking
       hobble skirt and ankle shackles (boots). Also lock one of another mod's quest devices if you
       have one.
   Expect: each non-quest device comes off within a few seconds with "The Soul-Goo pushes the
-      <device> off." and stays in your inventory (also for one you locked on yourself) (a brief flash on first is expected); the quest device stays; the UD device
+      <device> off." and stays in your inventory (also for one you locked on yourself), except a
+      destroy-on-remove device such as an Abadon armbinder, which is destroyed (a brief flash on first is expected); the quest device stays; the UD device
       menu shows no leftover entry for removed devices; without the matching piece nothing is
       removed.
 

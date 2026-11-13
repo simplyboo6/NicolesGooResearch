@@ -6,7 +6,7 @@ environment commands: `BUILDING.md`; live MO2 path and sibling-repo facts: `WORK
 
 ## Status
 
-As of 0.3.88 (last recorded gate: verifier PASS 2051, 30 PEX); the Black Soul-Goo set (`docs/SPEC.md` 5.3) is built and awaits play-testing (TESTPLAN S1-S8). The Goo-Steel
+As of 0.3.89 (last recorded gate: verifier PASS 2051, 30 PEX); the Black Soul-Goo set (`docs/SPEC.md` 5.3) is built and awaits play-testing (TESTPLAN S1-S8). The Goo-Steel
 belt and bra, the Phase 2 quest, Nicole's NPC (exported face, voice, daily routine), the CK
 farmhouse with its map marker, the full Warded set (belt, bra, collar, both cuffs, procedural rune
 textures, non-consuming ward charm, shared removal lockout, five forge recipes), the Goo Evolution
@@ -60,7 +60,7 @@ Spawn spells (`Dawnguard.esm` and `Dragonborn.esm` become masters); dead code wa
   items; devices already worn stay. All our families stack, except that the Soul-Goo belt and the
   other belts refuse each other. The put-back rule stays active under the catsuit (its keywords are
   stripped too), and covered devices get zero lock accessibility. Devices the monitor pushes off
-  stay in the player's inventory (user decision 2026-11-13). The hood, not the catsuit, blocks
+  stay in the player's inventory unless they are destroy-on-remove (user decision 2026-11-13). The hood, not the catsuit, blocks
   collars (its mask has a collar-like band).
 - `Devious Devices - Expansion.esm` (DD NG) is a master since 0.3.86 (user decision 2026-11-13); since
   0.3.87 the Soul-Goo items link DD's ArmorAddons directly. Unforgiving Devices masters it too.
@@ -163,6 +163,11 @@ In-game, unless stated. Test steps are in "Open work" below and `packaging/TESTP
 
 - 0.3.88 lag fixes: that vanilla `HasKeyword`/`GetItemCount` calls cost about a frame each from
   scripts is reasoned; the equip-time improvement is unmeasured (compare log timestamps).
+
+- 0.3.89 destroy-on-remove: UD's `unlockRestrain` passes `zad_DestroyOnRemove || hasModifier("DOR") ||
+  abForceDestroy` (`UD_CustomDevice_RenderScript.psc:1461,1466`); DD's `UnlockDevice` destroys only through
+  its parameter (`zadLibs.psc:448-450`), its `DestroyOnRemove` is honoured only in `zadEquipScript.RemoveDevice`
+  (`zadEquipScript.psc:525`), so the DD-only path reads it with `GetPropertyBool` (reasoned from UD `:1116`).
 
 ## Open work
 

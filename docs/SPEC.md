@@ -1277,9 +1277,10 @@ that locks onto the player while the covering Soul-Goo piece is worn:
   and our own devices. Players only.
 - Removal: UD devices through `UDCDmain.getDeviceByInventory(...).unlockRestrain()` (the path that
   unregisters the device from UD's slot) after a short settle wait; DD-only devices through
-  `libs.UnlockDevice(actor, inventory, rendered, keyword)`. The removed item always stays in the
-  player's inventory (user decision 2026-11-13): it is unlocked without destroying it, and a device
-  that destroys itself on removal is added back. A stale UD entry afterwards is cleaned with `getNPCSlot(actor).removeUnusedDevices`.
+  `libs.UnlockDevice(actor, inventory, rendered, keyword)`. The removed item stays in the player's
+  inventory (user decision 2026-11-13) unless the device itself is destroy-on-remove (its
+  `DestroyOnRemove` property or UD's "DOR" modifier, for example Abadon devices): the monitor
+  unlocks without forcing destruction and leaves that decision to UD/DD's own unlock path. A stale UD entry afterwards is cleaned with `getNPCSlot(actor).removeUnusedDevices`.
 - The player sees "The Soul-Goo pushes the <device> off." once per removal.
 - A blocked device can be visible for a moment before it comes off.
 
