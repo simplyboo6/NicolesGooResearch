@@ -1297,6 +1297,10 @@ that locks onto the player while the covering Soul-Goo piece is worn:
 #### Accepted side effects
 
 - DD's catsuit sweat event and suit struggle animations fire for the catsuit (it is a DD suit).
+- The hood carries `zad_DeviousCollar` without occupying slot 45, so DD's collar struggle
+  animations play with the hood alone (`zadEventStruggle.psc:33,124`) and DD's slot-45 collar
+  lookups return None (null-guarded where checked, e.g. `zadEventPostureCollar.psc:8-11`;
+  other callers unverified).
 - Removing the catsuit resets the wearer's arousal exposure rate while a belt is still worn (UD
   `removeDevice` resets it for any device with belt or bra keywords). Cosmetic.
 

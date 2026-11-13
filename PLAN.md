@@ -6,7 +6,7 @@ environment commands: `BUILDING.md`; live MO2 path and sibling-repo facts: `WORK
 
 ## Status
 
-As of 0.3.90 (last recorded gate: verifier PASS 2050, 30 PEX); the Black Soul-Goo set (`docs/SPEC.md` 5.3) is built and awaits play-testing (TESTPLAN S1-S8). The Goo-Steel
+As of 0.3.91 (last recorded gate: verifier PASS 2050, 30 PEX); the Black Soul-Goo set (`docs/SPEC.md` 5.3) is built and awaits play-testing (TESTPLAN S1-S8). The Goo-Steel
 belt and bra, the Phase 2 quest, Nicole's NPC (exported face, voice, daily routine), the CK
 farmhouse with its map marker, the full Warded set (belt, bra, collar, both cuffs, procedural rune
 textures, non-consuming ward charm, shared removal lockout, five forge recipes), the Goo Evolution
@@ -149,6 +149,9 @@ In-game, unless stated. Test steps are in "Open work" below and `packaging/TESTP
     that SexLab anal/vaginal are still blocked is reasoned, unverified. Since 0.3.87 UD's
     `ActorBelted` finds the catsuit in slot 58 (harness branch), so its error should be gone
     (reasoned).
+  - The hood's collar keyword without slot 45: DD's collar struggle animation plays with the hood
+    alone (`zadEventStruggle.psc:33,124`); a DD/UD caller that dereferences the slot-45 collar
+    without a None check would error (none found; unverified).
   - The monitor removing a device from the `UDEvent_DeviceLocked` handler while UD's `InitPostPost`
     may still run, and no stale UD slot entry afterwards (reasoned: separate lock/unlock mutexes,
     `UD_CustomDevice_NPCSlot.psc:1994-2045`).
@@ -158,7 +161,7 @@ In-game, unless stated. Test steps are in "Open work" below and `packaging/TESTP
     instead of `GetWornDeviceFuzzyMatch`, so the earlier in-game counting confirmation no longer
     covers it (reasoned, unverified); devices in other slots are deliberately not counted.
   - The monitor's DD-event path (`DDI_DeviceEquipped`, then `libs.UnlockDevice`) for devices UD never
-    registers, and the heavy-bondage removal through `unlockRestrain(True)`.
+    registers, and the heavy-bondage removal through `unlockRestrain(False)`.
   - Lock order: a plug or piercing locked from the menu after the catsuit is refused by UD's equip
     filters (wanted); a silent re-lock passes them (`UD_CustomDevice_EquipScript.psc:452-474`).
 

@@ -671,6 +671,11 @@ S4b — Catsuit over a harness or corset
       Then remove it and put the catsuit on: with only the catsuit worn, a plug under it has no
       struggle option and the log has no "ActorBelted ... doesn't have belt" error.
 
+S4c — Hood as collar
+  Do: wear only the Soul-Goo hood; struggle against any device and try another mod's collar.
+  Expect: the collar is refused; a collar-style struggle animation may play (accepted); Papyrus.0.log
+      shows no None errors from DD/UD collar lookups.
+
 S5 — Monitor blocking
   Do: with the matching piece worn, lock on (console or Abadon goo/trap) a gag and a blindfold
       (hood), an armbinder and a yoke (catsuit), bondage mittens (gloves), and a
