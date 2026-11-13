@@ -129,6 +129,8 @@ internal static class DeviceCatalog
         // Body, Forearms and Calves (slots 32, 34, 38) plus slot 58. UD's ActorBelted looks in slot 58 whenever the
         // harness keyword is worn (UDCustomDeviceMain.psc:2218-2238) and DD maps harness and corset to slot 58
         // (zadLibs.psc:612-655), so with the catsuit there that lookup finds the catsuit.
+        // Slot 58 is kept for UD's ActorBelted harness lookup and the corset/harness refusal, even though no slot-58
+        // mesh renders.
         (BipedObjectFlag)0x10000114,
         [
             GameForms.ZadDeviousSuit,
@@ -495,9 +497,7 @@ internal static class Items
         var pieces = new (DeviceSpec Spec, DeviceKind Kind, IArmorGetter Source, FormKey[] Armatures)[]
         {
             (DeviceCatalog.SoulGooBelt, DeviceCatalog.Belt, sources.SoulGooBeltInventory, [GameForms.SoulGooBeltArmature]),
-            // A merged model: the catsuit ARMA plus the open black latex harness.
-            (DeviceCatalog.SoulGooCatsuit, DeviceCatalog.SoulGooCatsuitKind, sources.SoulGooCatsuitInventory,
-                [GameForms.SoulGooCatsuitArmature, GameForms.SoulGooCatsuitHarnessArmature]),
+            (DeviceCatalog.SoulGooCatsuit, DeviceCatalog.SoulGooCatsuitKind, sources.SoulGooCatsuitInventory, [GameForms.SoulGooCatsuitArmature]),
             (DeviceCatalog.SoulGooGloves, DeviceCatalog.SoulGooGlovesKind, sources.SoulGooGlovesInventory, [GameForms.SoulGooGlovesArmature]),
             (DeviceCatalog.SoulGooBoots, DeviceCatalog.SoulGooBootsKind, sources.SoulGooBootsInventory, [GameForms.SoulGooBootsArmature]),
             // Default races, then Argonian, Khajiit and Orc.

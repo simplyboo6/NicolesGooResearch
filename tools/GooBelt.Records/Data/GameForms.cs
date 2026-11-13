@@ -114,9 +114,6 @@ internal static class GameForms
     public static readonly FormKey SoulGooHoodInventorySource = Key(DeviousExpansion, 0x03D859); // zadx_hood_rubber_openeyesmouth_black_Inventory
     public static readonly FormKey SoulGooBeltArmature = Key(DeviousExpansion, 0xA20020);
     public static readonly FormKey SoulGooCatsuitArmature = Key(DeviousExpansion, 0xA1001D);
-    // zadNG_HarnessLatexBlackOpen_AA (slot 58, male mesh included): a merged model, the way UD's Punisher Suit
-    // lists the catsuit ARMA plus another.
-    public static readonly FormKey SoulGooCatsuitHarnessArmature = Key(DeviousExpansion, 0xA1009A);
     public static readonly FormKey SoulGooGlovesArmature = Key(DeviousExpansion, 0x03D2C2);
     public static readonly FormKey SoulGooBootsArmature = Key(DeviousExpansion, 0x03D2D3);
     public static readonly FormKey SoulGooHoodArmature = Key(DeviousExpansion, 0x03D854);

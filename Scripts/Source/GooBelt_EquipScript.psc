@@ -147,28 +147,53 @@ int Function OnEquippedFilter(actor akActor, bool silent=false)
 EndFunction
 
 Int Function CountBlockedDevices(Actor akActor)
-    ; Our own devices are never counted: the Soul-Goo catsuit carries plug and piercing keywords. An armor with
-    ; two of the keywords (DD's Plug (Pair)) is one device, and the worn armors are already distinct.
+    ; Cheap exit first: one WornHasKeyword per lockout keyword, and no slot scan when none is worn.
+    Bool[] loc_worn = new Bool[8]
+    Bool loc_any = False
+    Int loc_index = 0
+    while loc_index < WardedLockoutKeywords.Length && loc_index < loc_worn.Length
+        Keyword loc_keyword = WardedLockoutKeywords[loc_index]
+        loc_worn[loc_index] = loc_keyword && akActor.WornHasKeyword(loc_keyword)
+        loc_any = loc_any || loc_worn[loc_index]
+        loc_index += 1
+    endwhile
+    if !loc_any
+        Debug.Trace("GooBelt: " + deviceName + " on " + akActor + " covers 0 blocked device(s): no lockout keyword worn")
+        return 0
+    endif
+
+    ; Only DD's canonical plug and piercing slots are scanned (zadLibs.psc GetSlotMaskForDeviceType): 48 anal plug,
+    ; 57 vaginal plug, 50 vaginal piercing, 51 nipple piercing. A plug or piercing worn in any other slot is
+    ; deliberately not counted. Our own devices are never counted (the Soul-Goo catsuit carries plug and piercing
+    ; keywords), and an armor with two of the keywords (DD's Plug (Pair)) is one device.
     Keyword loc_ours = GetOurKeyword()
-    Armor[] loc_worn = new Armor[32]
-    Int loc_wornCount = CollectWornArmors(akActor, loc_worn)
+    Armor[] loc_seen = new Armor[4]
+    Int[] loc_slots = new Int[4]
+    loc_slots[0] = 48
+    loc_slots[1] = 57
+    loc_slots[2] = 50
+    loc_slots[3] = 51
+    Int loc_seenCount = 0
     Int loc_count = 0
     String loc_counted = ""
-    Int loc_index = 0
-    while loc_index < loc_wornCount
-        Armor loc_armor = loc_worn[loc_index]
-        Bool loc_blocked = False
-        Int loc_keywordIndex = 0
-        while !loc_blocked && loc_keywordIndex < WardedLockoutKeywords.Length
-            Keyword loc_keyword = WardedLockoutKeywords[loc_keywordIndex]
-            loc_blocked = loc_keyword && loc_armor.HasKeyword(loc_keyword)
-            loc_keywordIndex += 1
-        endwhile
-        if loc_blocked && !(loc_ours && loc_armor.HasKeyword(loc_ours))
-            loc_count += 1
-            loc_counted += " " + loc_armor
+    Int loc_slotIndex = 0
+    while loc_slotIndex < loc_slots.Length
+        Armor loc_armor = akActor.GetWornForm(Armor.GetMaskForSlot(loc_slots[loc_slotIndex])) as Armor
+        if loc_armor && loc_seen.Find(loc_armor) < 0
+            loc_seen[loc_seenCount] = loc_armor
+            loc_seenCount += 1
+            Bool loc_blocked = False
+            Int loc_keywordIndex = 0
+            while !loc_blocked && loc_keywordIndex < WardedLockoutKeywords.Length && loc_keywordIndex < loc_worn.Length
+                loc_blocked = loc_worn[loc_keywordIndex] && loc_armor.HasKeyword(WardedLockoutKeywords[loc_keywordIndex])
+                loc_keywordIndex += 1
+            endwhile
+            if loc_blocked && !(loc_ours && loc_armor.HasKeyword(loc_ours))
+                loc_count += 1
+                loc_counted += " " + loc_armor
+            endif
         endif
-        loc_index += 1
+        loc_slotIndex += 1
     endwhile
     Debug.Trace("GooBelt: " + deviceName + " on " + akActor + " covers " + loc_count + " blocked device(s):" + loc_counted)
     return loc_count

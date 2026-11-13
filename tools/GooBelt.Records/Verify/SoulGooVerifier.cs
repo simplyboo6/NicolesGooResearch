@@ -49,7 +49,7 @@ internal static class SoulGooVerifier
             "Black Soul-Goo Catsuit",
             "A skin of soul-charged black goo that seals the wearer like a chastity belt and bra and keeps other restraints from closing on the body and arms.",
             GameForms.SoulGooCatsuitInventorySource,
-            [new(GameForms.DeviousExpansion, 0xA1001D), new(GameForms.DeviousExpansion, 0xA1009A)],
+            [new(GameForms.DeviousExpansion, 0xA1001D)],
             GameForms.ZadDeviousSuit, (BipedObjectFlag)0x10000114, "GooBelt_SoulGooRenderScript",
             [
                 GameForms.ZadDeviousSuit, GameForms.ZadDeviousBelt, GameForms.ZadDeviousBra, GameForms.ZadPlugAnal,
