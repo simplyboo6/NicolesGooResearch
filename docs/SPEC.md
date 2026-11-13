@@ -926,7 +926,7 @@ Implemented; in-game acceptance is pending.
 | --- | --- | --- |
 | **Warded Goo-Steel Chastity Belt** | Same as the Goo-Steel belt: anal plugs, vaginal plugs, and vaginal/genital piercings | `000805` / `000806` |
 | **Warded Goo-Steel Chastity Bra** | Same as the Goo-Steel bra: other bras and nipple piercings | `000807` / `000808` |
-| **Warded Goo-Steel Chastity Collar** | Other collars only, through `zad_DeviousCollar` | `000863` / `000864` |
+| **Warded Goo-Steel Collar** | Other collars only, through `zad_DeviousCollar` | `000863` / `000864` |
 | **Warded Goo-Steel Cuffs (Arms)** | Nothing; they carry `zad_DeviousArmCuffs` (slot 59) and obey a lockout without starting one | `00086C` / `00086D` |
 | **Warded Goo-Steel Cuffs (Legs)** | Nothing; they carry `zad_DeviousLegCuffs` (slot 53) and obey a lockout without starting one | `00086E` / `00086F` |
 
@@ -1035,7 +1035,7 @@ recovery covers the Warded belt from stage 100 and every worn piece after that.
 | --- | --- |
 | Warded Goo-Steel Chastity Belt | Steel Chastity Belt (Padded), Concentrated Black Goo, filled Black Soul Gem |
 | Warded Goo-Steel Chastity Bra | Steel Chastity Bra (Padded), Concentrated Black Goo, filled Black Soul Gem |
-| Warded Goo-Steel Chastity Collar | Steel Collar (Padded), Concentrated Black Goo, filled Black Soul Gem |
+| Warded Goo-Steel Collar | Steel Collar (Padded), Concentrated Black Goo, filled Black Soul Gem |
 | Warded Goo-Steel Cuffs (Arms) | Steel Cuffs (Padded) (Arms), Concentrated Black Goo, filled Black Soul Gem |
 | Warded Goo-Steel Cuffs (Legs) | Steel Cuffs (Padded) (Legs), Concentrated Black Goo, filled Black Soul Gem |
 
@@ -1219,10 +1219,10 @@ obtained only with `player.additem`: no recipe, quest or vendor (user decision 2
 | Item | DD source (inventory, `Devious Devices - Expansion.esm`) | Blocks by keyword | Blocks by monitor | Inventory / rendered FormID |
 | --- | --- | --- | --- | --- |
 | **Black Soul-Goo Chastity Belt** | `zadNG_beltEboniteBlack_ID` `A2001E` | Same as the Goo-Steel belt: anal and vaginal plugs, vaginal piercings | none | `00089E` / `00089F` |
-| **Black Soul-Goo Catsuit** | `zadNG_CatsuitLatexBlack_ID` `A1001B` | suits, belts, bras, harnesses, corsets, anal and vaginal plugs, vaginal and nipple piercings, collars, arm cuffs | heavy bondage (armbinders, yokes, elbow binders, straitjackets) | `0008A0` / `0008A1` |
+| **Black Soul-Goo Catsuit** | `zadNG_CatsuitLatexBlack_ID` `A1001B` | suits, belts, bras, harnesses, corsets, anal and vaginal plugs, vaginal and nipple piercings, arm cuffs | heavy bondage (armbinders, yokes, elbow binders, straitjackets) | `0008A0` / `0008A1` |
 | **Black Soul-Goo Gloves** | `zadx_catsuit_gloves_black_Inventory` `03D2C6` | gloves | bondage mittens | `0008A2` / `0008A3` |
 | **Black Soul-Goo Ballet Boots** | `zadx_catsuit_balletboots_black_Inventory` `03D2D4` | boots, leg cuffs | hobble skirts, ankle shackles | `0008A4` / `0008A5` |
-| **Black Soul-Goo Hood** | `zadx_hood_rubber_openeyesmouth_black_Inventory` `03D859` ("Black Ebonite Mask (Open)") | hoods | gags, blindfolds | `0008A6` / `0008A7` |
+| **Black Soul-Goo Hood** | `zadx_hood_rubber_openeyesmouth_black_Inventory` `03D859` ("Black Ebonite Mask (Open)") | hoods, collars (its mask has a collar-like band) | gags, blindfolds | `0008A6` / `0008A7` |
 
 #### Mechanics
 
@@ -1236,16 +1236,17 @@ obtained only with `player.additem`: no recipe, quest or vendor (user decision 2
   keyword or a slot, except the Soul-Goo belt and the other belts (slot 49), which never coexist.
 - **Keyword blocking** works as for the belt: UD and DD refuse to lock a device whose primary
   keyword the wearer already wears (`UD_CustomDevice_EquipScript.psc:678`; DD `zadEquipScript.psc:181`),
-  silent equips included. So while the catsuit is worn, other mods' collars, cuffs, belts and bras
-  are refused too.
+  silent equips included. So while the catsuit is worn, other mods' cuffs, belts and bras are refused
+  too, and while the hood is worn, other mods' collars.
 - **Catsuit as chastity belt and bra.** The rendered catsuit carries `zad_DeviousBelt` (DD's
   masturbation and sex blocks, UD's plug filter) and `zad_DeviousBra`, like UD's Punisher Suit. It
   does not occupy slot 49 or 56, so it can be worn with any of our belts and bras.
-- **Catsuit in slot 58, with a merged corset.** The catsuit also occupies slot 58, DD's shared
+- **Catsuit in slot 58, with a merged harness.** The catsuit also occupies slot 58, DD's shared
   harness and corset slot (`zadLibs.psc:612-655`), and carries `zad_DeviousHarness` and
   `zad_DeviousCorset`, so other harnesses and corsets are refused by keyword. Its rendered record
-  lists two DD ArmorAddons, the Tight catsuit (`A1001D`) and the Black Ebonite Restrictive Corset
-  (`kof_EbRestrictiveCorsetAA` `01599F`), the way UD's Punisher Suit lists its catsuit and mittens.
+  lists two DD ArmorAddons, the Tight catsuit (`A1001D`) and DD NG's open Black Ebonite harness-corset
+  (`zadNG_HarnessLatexBlackOpen_AA` `A1009A`, the same latex set), the way UD's Punisher Suit lists
+  its catsuit and mittens.
   Slot 58 is what makes the harness keyword safe: UD's `ActorBelted` looks up the device in slot 58
   whenever a harness keyword is worn (`UDCustomDeviceMain.psc:2218-2238`), and finds the catsuit,
   so the wearer counts as belted (plugs stay unreachable) with or without one of our belts. A slot
@@ -1276,8 +1277,9 @@ that locks onto the player while the covering Soul-Goo piece is worn:
   and our own devices. Players only.
 - Removal: UD devices through `UDCDmain.getDeviceByInventory(...).unlockRestrain()` (the path that
   unregisters the device from UD's slot) after a short settle wait; DD-only devices through
-  `libs.UnlockDevice(actor, inventory, rendered, keyword)`. The removed item is destroyed, not
-  returned. A stale UD entry afterwards is cleaned with `getNPCSlot(actor).removeUnusedDevices`.
+  `libs.UnlockDevice(actor, inventory, rendered, keyword)`. The removed item always stays in the
+  player's inventory (user decision 2026-11-13): it is unlocked without destroying it, and a device
+  that destroys itself on removal is added back. A stale UD entry afterwards is cleaned with `getNPCSlot(actor).removeUnusedDevices`.
 - The player sees "The Soul-Goo pushes the <device> off." once per removal.
 - A blocked device can be visible for a moment before it comes off.
 
@@ -1450,8 +1452,8 @@ Warded Goo-Steel set records (fixed; `000805`-`000808` are in the first table ab
 
 | FormID | Record |
 | --- | --- |
-| `000863` | Warded Goo-Steel Chastity Collar inventory |
-| `000864` | Warded Goo-Steel Chastity Collar rendered |
+| `000863` | Warded Goo-Steel Collar inventory |
+| `000864` | Warded Goo-Steel Collar rendered |
 | `000865` | `GooBelt_WardedBeltTS` |
 | `000866` | `GooBelt_WardedBeltAA` |
 | `000867` | `GooBelt_WardedBraTS` |

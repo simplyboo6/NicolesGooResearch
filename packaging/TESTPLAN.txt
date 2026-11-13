@@ -643,7 +643,7 @@ S1 — Spawn and equip
   Do: `help "Soul-Goo" 4`, then `player.additem <id> 1` for the belt, catsuit, gloves, ballet
       boots and hood and equip each.
   Expect: each locks on and looks like DD's Black Ebonite item (the hood is the open eyes and
-      mouth mask; the catsuit shows DD's Black Ebonite Restrictive Corset over it); they also render on
+      mouth mask; the catsuit shows DD NG's open Black Ebonite harness-corset over it); they also render on
       a male character (DD's male meshes); no missing-script lines in Papyrus.0.log.
 
 S2 — Inescapable, Soul Key, lockout
@@ -660,8 +660,8 @@ S3 — Stacking
 
 S4 — Keyword blocking (other mods' devices)
   Do: with each piece worn alone, try to equip another mod's device of each covered type:
-      catsuit - belt, bra, harness, corset, plug, piercing, collar, arm cuffs, suit; gloves - gloves; boots - boots,
-      leg cuffs; hood - hood. Also try masturbating (DD/SexLab) with only the catsuit worn.
+      catsuit - belt, bra, harness, corset, plug, piercing, arm cuffs, suit; gloves - gloves; boots - boots,
+      leg cuffs; hood - hood, collar. Also try masturbating (DD/SexLab) with only the catsuit worn.
   Expect: each is refused; masturbation is blocked. Report any Papyrus "ActorBelted ... doesn't
       have belt" or zadBQ00 None errors seen with only the catsuit worn.
 
@@ -677,7 +677,7 @@ S5 — Monitor blocking
       hobble skirt and ankle shackles (boots). Also lock one of another mod's quest devices if you
       have one.
   Expect: each non-quest device comes off within a few seconds with "The Soul-Goo pushes the
-      <device> off." (a brief flash on first is expected); the quest device stays; the UD device
+      <device> off." and stays in your inventory (also for one you locked on yourself) (a brief flash on first is expected); the quest device stays; the UD device
       menu shows no leftover entry for removed devices; without the matching piece nothing is
       removed.
 
