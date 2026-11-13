@@ -1,5 +1,5 @@
 Scriptname GooBelt_SoulGooMonitorScript extends Quest
-{Covered devices (docs/SPEC.md 5.3): while a Soul-Goo piece, Warded belt/bra or the Goo Evolution belt covers a plug or piercing that is not ours, that device's locks are made inaccessible and it cannot be struggled or cut. The original values are restored when the cover is removed.}
+{Soul-Goo monitor (docs/SPEC.md 5.3). Covered devices: while a Soul-Goo piece, Warded belt/bra or the Goo Evolution belt covers a plug or piercing that is not ours, that device's locks are made inaccessible and it cannot be struggled or cut; the original values are restored when the cover is removed. Blocking: a device in a category a worn Soul-Goo piece blocks (heavy bondage, harnesses and corsets for the catsuit, mittens, hobbles and shackles, gags and blindfolds) that locks onto the player is removed again, unless it is ours or a quest device.}
 
 zadLibs Property libs Auto
 UDCustomDeviceMain Property UDCDmain Auto
@@ -39,8 +39,24 @@ String Property CutKey = "GooBelt_CoverCut" AutoReadOnly
 ; Real seconds UD gets to finish registering a freshly locked device before it is swept.
 Float Property LockedSettleSeconds = 0.5 AutoReadOnly
 
+; Soul-Goo blocking queue: three parallel StorageUtil lists on this quest (inventory form, rendered form, and 1 when
+; the entry came from DD's DDI_DeviceEquipped rather than UD's event). Stale entries after a load are dropped in Setup.
+String Property BlockQueueKey = "GooBelt_SoulGooBlockQueue" AutoReadOnly
+String Property BlockQueueRenderedKey = "GooBelt_SoulGooBlockQueueRendered" AutoReadOnly
+String Property BlockQueueDDKey = "GooBelt_SoulGooBlockQueueDD" AutoReadOnly
+Int Property MaxBlockQueued = 8 AutoReadOnly
+; Real seconds. UD's InitPostPost may still be running for a freshly locked device; a DD-only event can precede UD's
+; registration of the same device, so it waits for UD to know it.
+Float Property BlockSettleSeconds = 1.0 AutoReadOnly
+Float Property BlockUdLookupSeconds = 3.0 AutoReadOnly
+Float Property BlockRemoveTimeoutSeconds = 5.0 AutoReadOnly
+Float Property BlockPollSeconds = 0.25 AutoReadOnly
+
 Bool _busy = False
 Bool _dirty = False
+Bool _blocking = False
+; The inventory form being removed now, so a second event for it is not queued again.
+Armor _activeBlock = None
 
 Function EnsureForms()
     if !GooBeltDeviceKeyword
@@ -87,7 +103,11 @@ Function Setup()
     ; A sweep thread lost to the load would leave these set and disable the monitor.
     _busy = False
     _dirty = False
+    _blocking = False
+    _activeBlock = None
+    ClearBlockQueue()
     EnsureForms()
+    RegisterForModEvent("DDI_DeviceEquipped", "OnDDDeviceEquipped")
     RegisterForModEvent("UDEvent_DeviceLocked", "OnUDDeviceLocked")
     RegisterForModEvent("UDEvent_DeviceUnlocked", "OnUDDeviceUnlocked")
     Sweep()
@@ -102,8 +122,43 @@ Event OnUDDeviceLocked(String asSource, Form akActor, Form akInventory, Form akR
         Debug.Trace("GooBelt: cover forgetting stale state of re-locked " + akRendered)
         Forget(akRendered as Armor)
     endif
+    ; Queued before the settle wait, which belongs to the sweep; the processor does its own waiting.
+    Armor loc_inventory = akInventory as Armor
+    Armor loc_rendered = akRendered as Armor
+    Bool loc_block = False
+    if loc_inventory && loc_rendered
+        EnsureForms()
+        if libs && UDCDmain && IsBlockedBySoulGoo(loc_rendered) && !IsExempt(loc_inventory, loc_rendered)
+            loc_block = EnqueueBlock(loc_inventory, loc_rendered, False)
+        endif
+    endif
     Utility.Wait(LockedSettleSeconds)
     Sweep()
+    if loc_block
+        ProcessBlocks()
+    endif
+EndEvent
+
+; DD's own event, for devices UD does not manage. It also fires for UD devices, before UD registers them, so the
+; processor checks whether UD knows the device. Push order: inventory device, device keyword, actor (zadLibs.psc 1393-1395).
+Event OnDDDeviceEquipped(Form akInventory, Form akKeyword, Form akActor)
+    if akActor != Game.GetPlayer()
+        return
+    endif
+    Armor loc_inventory = akInventory as Armor
+    if !loc_inventory
+        return
+    endif
+    EnsureForms()
+    if !libs || !UDCDmain
+        return
+    endif
+    Armor loc_rendered = zadNativeFunctions.GetRenderDevice(loc_inventory)
+    if loc_rendered && IsBlockedBySoulGoo(loc_rendered) && !IsExempt(loc_inventory, loc_rendered)
+        if EnqueueBlock(loc_inventory, loc_rendered, True)
+            ProcessBlocks()
+        endif
+    endif
 EndEvent
 
 Event OnUDDeviceUnlocked(String asSource, Form akActor, Form akInventory, Form akRendered)
@@ -254,4 +309,194 @@ Function Forget(Armor akRendered)
     StorageUtil.UnsetFloatValue(akRendered, DurabilityKey)
     StorageUtil.UnsetFloatValue(akRendered, CutKey)
     StorageUtil.FormListRemove(self, SuppressedKey, akRendered, True)
+EndFunction
+
+; ---- Blocking (docs/SPEC.md 5.3, "Monitor") ----
+
+Bool Function WearsPiece(Armor akPiece)
+    return akPiece && Game.GetPlayer().GetItemCount(akPiece) > 0
+EndFunction
+
+Bool Function HasAny(Armor akDevice, Keyword[] akKeywords)
+    Int loc_index = 0
+    while loc_index < akKeywords.Length
+        if akKeywords[loc_index] && akDevice.HasKeyword(akKeywords[loc_index])
+            return True
+        endif
+        loc_index += 1
+    endwhile
+    return False
+EndFunction
+
+; True when a worn Soul-Goo piece blocks this rendered device's category.
+Bool Function IsBlockedBySoulGoo(Armor akRendered)
+    if !akRendered || !libs
+        return False
+    endif
+
+    if WearsPiece(SoulGooCatsuitRendered)
+        Keyword[] loc_catsuit = new Keyword[7]
+        loc_catsuit[0] = libs.zad_DeviousHeavyBondage
+        loc_catsuit[1] = libs.zad_DeviousStraitJacket
+        loc_catsuit[2] = libs.zad_DeviousYoke
+        loc_catsuit[3] = libs.zad_DeviousElbowTie
+        loc_catsuit[4] = libs.zad_DeviousPetSuit
+        loc_catsuit[5] = libs.zad_DeviousHarness
+        loc_catsuit[6] = libs.zad_DeviousCorset
+        if HasAny(akRendered, loc_catsuit)
+            return True
+        endif
+    endif
+    if WearsPiece(SoulGooGlovesRendered) && akRendered.HasKeyword(libs.zad_DeviousBondageMittens)
+        return True
+    endif
+    if WearsPiece(SoulGooBootsRendered)
+        Keyword[] loc_boots = new Keyword[3]
+        loc_boots[0] = libs.zad_DeviousHobbleSkirt
+        loc_boots[1] = libs.zad_DeviousHobbleSkirtRelaxed
+        loc_boots[2] = libs.zad_DeviousAnkleShackles
+        if HasAny(akRendered, loc_boots)
+            return True
+        endif
+    endif
+    if WearsPiece(SoulGooHoodRendered)
+        Keyword[] loc_hood = new Keyword[2]
+        loc_hood[0] = libs.zad_DeviousGag
+        loc_hood[1] = libs.zad_DeviousBlindfold
+        if HasAny(akRendered, loc_hood)
+            return True
+        endif
+    endif
+    return False
+EndFunction
+
+; Devices that must never be removed: ours, and quest devices (UD's unlockRestrain removes those through their quest
+; keywords, so a quest device must not even be queued).
+Bool Function IsExempt(Armor akInventory, Armor akRendered)
+    if !akInventory || !akRendered
+        Debug.Trace("GooBelt: blocking exempt, a form is None")
+        return True
+    endif
+    if akInventory.HasKeyword(GooBeltDeviceKeyword) || akRendered.HasKeyword(GooBeltDeviceKeyword)
+        Debug.Trace("GooBelt: blocking exempt " + akInventory + ", one of ours")
+        return True
+    endif
+    if akInventory.HasKeyword(libs.zad_QuestItem) || akRendered.HasKeyword(libs.zad_QuestItem) \
+        || akInventory.HasKeyword(libs.zad_BlockGeneric) || akRendered.HasKeyword(libs.zad_BlockGeneric)
+        Debug.Trace("GooBelt: blocking exempt " + akInventory + ", quest or generic-blocked device")
+        return True
+    endif
+    Formlist loc_questKeywords = UDCDmain.UD_QuestKeywords
+    Int loc_index = 0
+    while loc_questKeywords && loc_index < loc_questKeywords.GetSize()
+        Keyword loc_keyword = loc_questKeywords.GetAt(loc_index) as Keyword
+        if loc_keyword && (akInventory.HasKeyword(loc_keyword) || akRendered.HasKeyword(loc_keyword))
+            Debug.Trace("GooBelt: blocking exempt " + akInventory + ", UD quest keyword " + loc_keyword)
+            return True
+        endif
+        loc_index += 1
+    endwhile
+    return False
+EndFunction
+
+Function ClearBlockQueue()
+    StorageUtil.FormListClear(self, BlockQueueKey)
+    StorageUtil.FormListClear(self, BlockQueueRenderedKey)
+    StorageUtil.IntListClear(self, BlockQueueDDKey)
+EndFunction
+
+; True when the entry was queued. Never queues an inventory form that is already queued or being removed.
+Bool Function EnqueueBlock(Armor akInventory, Armor akRendered, Bool abFromDD)
+    if akInventory == _activeBlock || StorageUtil.FormListFind(self, BlockQueueKey, akInventory) >= 0
+        Debug.Trace("GooBelt: blocking already has " + akInventory + "; not queued again")
+        return False
+    endif
+    if StorageUtil.FormListCount(self, BlockQueueKey) >= MaxBlockQueued
+        Debug.Trace("GooBelt: blocking queue full; dropped " + akInventory)
+        return False
+    endif
+    ; Duplicates allowed in all three lists so they stay index-aligned.
+    StorageUtil.FormListAdd(self, BlockQueueKey, akInventory, True)
+    StorageUtil.FormListAdd(self, BlockQueueRenderedKey, akRendered, True)
+    StorageUtil.IntListAdd(self, BlockQueueDDKey, abFromDD as Int, True)
+    Debug.Trace("GooBelt: Soul-Goo blocks " + akInventory + " (from DD event " + abFromDD + "); queued")
+    return True
+EndFunction
+
+; Serial, like Sweep: concurrent callers only drain the queue that the running loop is already draining.
+Function ProcessBlocks()
+    if _blocking
+        return
+    endif
+
+    _blocking = True
+    while StorageUtil.FormListCount(self, BlockQueueKey) > 0
+        Armor loc_inventory = StorageUtil.FormListShift(self, BlockQueueKey) as Armor
+        Armor loc_rendered = StorageUtil.FormListShift(self, BlockQueueRenderedKey) as Armor
+        Bool loc_fromDD = StorageUtil.IntListShift(self, BlockQueueDDKey) == 1
+        _activeBlock = loc_inventory
+        BlockOne(loc_inventory, loc_rendered, loc_fromDD)
+        _activeBlock = None
+    endwhile
+    _blocking = False
+EndFunction
+
+Function BlockOne(Armor akInventory, Armor akRendered, Bool abFromDD)
+    Actor loc_player = Game.GetPlayer()
+    UD_CustomDevice_RenderScript loc_device = None
+    if abFromDD
+        ; UD may not know the device yet. If it does, it is removed as a UD device (UD's own event for it is
+        ; not queued again).
+        Float loc_waited = 0.0
+        loc_device = UDCDmain.getDeviceByInventory(loc_player, akInventory)
+        while !loc_device && loc_waited < BlockUdLookupSeconds
+            Utility.Wait(BlockPollSeconds)
+            loc_waited += BlockPollSeconds
+            loc_device = UDCDmain.getDeviceByInventory(loc_player, akInventory)
+        endwhile
+    endif
+    ; UD's InitPostPost may still be running.
+    Utility.Wait(BlockSettleSeconds)
+
+    if loc_player.GetItemCount(akRendered) == 0
+        Debug.Trace("GooBelt: blocking skipped " + akInventory + ", no longer worn")
+        return
+    endif
+    ; The Soul-Goo piece may have been taken off meanwhile, and the exemptions are checked again before any removal.
+    if !IsBlockedBySoulGoo(akRendered) || IsExempt(akInventory, akRendered)
+        Debug.Trace("GooBelt: blocking skipped " + akInventory + ", no longer blocked or exempt")
+        return
+    endif
+
+    if !loc_device
+        loc_device = UDCDmain.getDeviceByInventory(loc_player, akInventory)
+    endif
+    if loc_device
+        Debug.Trace("GooBelt: Soul-Goo removing UD device " + akInventory)
+        loc_device.unlockRestrain(True)
+    elseif abFromDD
+        Keyword loc_keyword = libs.GetDeviceKeyword(akInventory)
+        Debug.Trace("GooBelt: Soul-Goo removing DD device " + akInventory + " keyword " + loc_keyword)
+        libs.UnlockDevice(loc_player, akInventory, akRendered, loc_keyword, True)
+    else
+        Debug.Trace("GooBelt: blocking found no UD device for " + akInventory + " and no DD marker; not removed")
+        return
+    endif
+
+    Float loc_removeWaited = 0.0
+    while loc_player.GetItemCount(akRendered) > 0 && loc_removeWaited < BlockRemoveTimeoutSeconds
+        Utility.Wait(BlockPollSeconds)
+        loc_removeWaited += BlockPollSeconds
+    endwhile
+    if loc_player.GetItemCount(akRendered) == 0
+        Debug.Notification("The Soul-Goo pushes the " + akInventory.GetName() + " off.")
+    else
+        Debug.Trace("GooBelt: Soul-Goo could not remove " + akInventory)
+    endif
+
+    ; Safety net for stale UD slot entries left by the removal.
+    UD_CustomDevice_NPCSlot loc_slot = UDCDmain.getNPCSlot(loc_player)
+    if loc_slot
+        loc_slot.removeUnusedDevices(True)
+    endif
 EndFunction
