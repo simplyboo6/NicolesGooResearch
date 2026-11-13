@@ -1160,7 +1160,8 @@ The Warded belt and bra also put back a plug or piercing removed from under them
   meant to protect you from and has blocked the locks to protect you."; it shows once, not when an
   active lockout is extended.
 - The belt counts anal plugs, vaginal plugs and vaginal piercings; the bra counts nipple
-  piercings. A single device carrying two of those keywords (DD's Plug (Pair)) counts once.
+  piercings. Counting reads DD's plug and piercing slots (48, 57, 50, 51) and never counts our own
+  devices (the Soul-Goo catsuit carries those keywords). A single device carrying two of those keywords (DD's Plug (Pair)) counts once.
 - Time is added to one timer per wearer: `expiry = max(now, expiry) + days`.
 - All five Warded pieces (belt, bra, collar, arm cuffs, leg cuffs) obey the shared timer. The
   collar and cuffs count nothing and never start or extend a lockout, but one worn or equipped
@@ -1241,12 +1242,10 @@ obtained only with `player.additem`: no recipe, quest or vendor (user decision 2
 - **Catsuit as chastity belt and bra.** The rendered catsuit carries `zad_DeviousBelt` (DD's
   masturbation and sex blocks, UD's plug filter) and `zad_DeviousBra`, like UD's Punisher Suit. It
   does not occupy slot 49 or 56, so it can be worn with any of our belts and bras.
-- **Catsuit in slot 58, with a merged harness.** The catsuit also occupies slot 58, DD's shared
+- **Catsuit in slot 58.** The catsuit also occupies slot 58, DD's shared
   harness and corset slot (`zadLibs.psc:612-655`), and carries `zad_DeviousHarness` and
-  `zad_DeviousCorset`, so other harnesses and corsets are refused by keyword. Its rendered record
-  lists two DD ArmorAddons, the Tight catsuit (`A1001D`) and DD NG's open Black Ebonite harness-corset
-  (`zadNG_HarnessLatexBlackOpen_AA` `A1009A`, the same latex set), the way UD's Punisher Suit lists
-  its catsuit and mittens.
+  `zad_DeviousCorset`, so other harnesses and corsets are refused by keyword. It renders only the Tight catsuit
+  (`A1001D`); no harness or corset model is shown in slot 58 (user decision 2026-11-13).
   Slot 58 is what makes the harness keyword safe: UD's `ActorBelted` looks up the device in slot 58
   whenever a harness keyword is worn (`UDCustomDeviceMain.psc:2218-2238`), and finds the catsuit,
   so the wearer counts as belted (plugs stay unreachable) with or without one of our belts. A slot

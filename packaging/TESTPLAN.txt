@@ -643,7 +643,7 @@ S1 — Spawn and equip
   Do: `help "Soul-Goo" 4`, then `player.additem <id> 1` for the belt, catsuit, gloves, ballet
       boots and hood and equip each.
   Expect: each locks on and looks like DD's Black Ebonite item (the hood is the open eyes and
-      mouth mask; the catsuit shows DD NG's open Black Ebonite harness-corset over it); they also render on
+      mouth mask); they also render on
       a male character (DD's male meshes); no missing-script lines in Papyrus.0.log.
 
 S2 — Inescapable, Soul Key, lockout

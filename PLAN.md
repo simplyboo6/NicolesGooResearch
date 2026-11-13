@@ -6,7 +6,7 @@ environment commands: `BUILDING.md`; live MO2 path and sibling-repo facts: `WORK
 
 ## Status
 
-As of 0.3.89 (last recorded gate: verifier PASS 2051, 30 PEX); the Black Soul-Goo set (`docs/SPEC.md` 5.3) is built and awaits play-testing (TESTPLAN S1-S8). The Goo-Steel
+As of 0.3.90 (last recorded gate: verifier PASS 2050, 30 PEX); the Black Soul-Goo set (`docs/SPEC.md` 5.3) is built and awaits play-testing (TESTPLAN S1-S8). The Goo-Steel
 belt and bra, the Phase 2 quest, Nicole's NPC (exported face, voice, daily routine), the CK
 farmhouse with its map marker, the full Warded set (belt, bra, collar, both cuffs, procedural rune
 textures, non-consuming ward charm, shared removal lockout, five forge recipes), the Goo Evolution
@@ -65,7 +65,7 @@ Spawn spells (`Dawnguard.esm` and `Dragonborn.esm` become masters); dead code wa
 - `Devious Devices - Expansion.esm` (DD NG) is a master since 0.3.86 (user decision 2026-11-13); since
   0.3.87 the Soul-Goo items link DD's ArmorAddons directly. Unforgiving Devices masters it too.
 - The Soul-Goo catsuit occupies slot 58 as well as 32/34/38, carries the harness and corset keywords,
-  renders DD NG's open Black Ebonite harness-corset (`A1009A`) with the catsuit, and refuses to go on over another
+  renders only the Tight catsuit (no slot-58 model since 0.3.90), and refuses to go on over another
   mod's slot-58 device (user decision 2026-11-13, 0.3.87).
 - Independent mod: do not edit `UnforgivingDevices`, `DeviousDevicesNG`, or other mods.
 - The belt is female-only (user decision 2026-11-02).
@@ -148,14 +148,15 @@ In-game, unless stated. Test steps are in "Open work" below and `packaging/TESTP
     (`DeviousDevicesNG/dist/scripts/source/zadBQ00.psc:815-858`) call on a None slot-49 device;
     that SexLab anal/vaginal are still blocked is reasoned, unverified. Since 0.3.87 UD's
     `ActorBelted` finds the catsuit in slot 58 (harness branch), so its error should be gone
-    (reasoned). The merged harness-corset's look over the Tight catsuit is unchecked.
+    (reasoned).
   - The monitor removing a device from the `UDEvent_DeviceLocked` handler while UD's `InitPostPost`
     may still run, and no stale UD slot entry afterwards (reasoned: separate lock/unlock mutexes,
     `UD_CustomDevice_NPCSlot.psc:1994-2045`).
   - Zero lock accessibility surviving save/load (script properties on the device instance,
     reasoned) and its effect via `isEscapable()` on UD's AI and menus (unchecked).
-  - Lockout counting now scans worn slots 30-61 instead of `GetWornDeviceFuzzyMatch` (0.3.85), so
-    the earlier in-game counting confirmation no longer covers the new code (reasoned, unverified).
+  - Lockout counting reads only DD's plug/piercing slots 48, 57, 50, 51 (0.3.90; `zadLibs.psc:612-655`)
+    instead of `GetWornDeviceFuzzyMatch`, so the earlier in-game counting confirmation no longer
+    covers it (reasoned, unverified); devices in other slots are deliberately not counted.
   - The monitor's DD-event path (`DDI_DeviceEquipped`, then `libs.UnlockDevice`) for devices UD never
     registers, and the heavy-bondage removal through `unlockRestrain(True)`.
   - Lock order: a plug or piercing locked from the menu after the catsuit is refused by UD's equip
@@ -251,7 +252,7 @@ requires an in-game check.
       cover is removed; re-applied after a put-back re-lock; survives save/load.
 - [ ] **[test]** Put-back re-lock with the catsuit worn (Magic Key under the Warded belt + catsuit).
 - [ ] **[test]** Papyrus log for `ActorBelted` and `zadBQ00` None errors with only the catsuit worn;
-      the catsuit refused over a harness/corset; the merged harness's look (S4b).
+      the catsuit refused over a harness/corset; (S4b).
 
 ### Goo-Steel items
 
