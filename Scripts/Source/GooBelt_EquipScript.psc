@@ -10,6 +10,11 @@ Keyword[] Property WardedLockoutKeywords Auto
 ; belt over the plugs and piercing. Keyed to the device so no other LockDevice can consume it.
 String Property SkipLockoutKey = "GooBelt_SkipLockoutCount" AutoReadOnly
 
+; Set only on the bondage mode items (the panel gag and the arm restraints): they equip only while the monitor
+; authorizes it, so they cannot be worn by hand. Must match GooBelt_BondageMonitorScript.EquipAuthorizedKey.
+Bool Property RequiresBondageMode = False Auto
+String Property BondageEquipAuthorizedKey = "GooBelt_BondageEquipAuthorized" AutoReadOnly
+
 Actor _lastUnequipActor = None
 
 Event OnEquipped(Actor akActor)
@@ -128,6 +133,15 @@ EndFunction
 ; refuses on any filter result of 1 or more and also unequips the item on 2, for silent and non-silent locks
 ; alike (UD_CustomDevice_EquipScript.psc:715-725), so 2 refuses both.
 int Function OnEquippedFilter(actor akActor, bool silent=false)
+    ; 2 refuses and unequips, for silent and non-silent locks alike (see below).
+    if RequiresBondageMode && StorageUtil.GetIntValue(akActor, BondageEquipAuthorizedKey, 0) != 1
+        if !silent
+            Debug.Notification("The goo answers only to the wards.")
+        endif
+        Debug.Trace("GooBelt: OnEquippedFilter refuses " + deviceName + ": not equipped by bondage mode")
+        return 2
+    endif
+
     Keyword loc_ours = GetOurKeyword()
     if loc_ours && deviceRendered && deviceRendered.HasKeyword(loc_ours) && Math.LogicalAnd(deviceRendered.GetSlotMask(), 0x10000000) != 0
         Armor loc_worn = akActor.GetWornForm(0x10000000) as Armor

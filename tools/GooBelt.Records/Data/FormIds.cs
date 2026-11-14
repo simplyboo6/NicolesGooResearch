@@ -20,7 +20,7 @@ internal static class FormIds
     // Warded special menu (docs/SPEC.md 5.1.5): the two MESG records.
     public const uint WardedMenuStart = 0x0008A9;
     public const uint WardedMenuEnd = 0x0008AA;
-    // Bondage mode (batch A: the Soul-Goo panel gag and its monitor). The range leaves room for batch B.
+    // Bondage mode (batch A: the Soul-Goo panel gag and its monitor; batch B: the arm restraints and their menu).
     public const uint BondageStart = 0x0008AB;
     public const uint BondageEnd = 0x0008BF;
     public const uint NextFree = 0x0008C0;
@@ -185,6 +185,17 @@ internal static class FormIds
     public static readonly FormKey SoulGooGagInventory = Id(0x0008AB);
     public static readonly FormKey SoulGooGagRendered = Id(0x0008AC);
     public static readonly FormKey BondageMonitor = Id(0x0008AD);
+
+    // Bondage mode, batch B: the arm restraints, the invisible binding and the restraints' Special menu.
+    public static readonly FormKey SoulGooArmbinderInventory = Id(0x0008AE);
+    public static readonly FormKey SoulGooArmbinderRendered = Id(0x0008AF);
+    public static readonly FormKey SoulGooBoxbinderInventory = Id(0x0008B0);
+    public static readonly FormKey SoulGooBoxbinderRendered = Id(0x0008B1);
+    public static readonly FormKey SoulGooButterflyInventory = Id(0x0008B2);
+    public static readonly FormKey SoulGooButterflyRendered = Id(0x0008B3);
+    public static readonly FormKey SoulGooBindingInventory = Id(0x0008B4);
+    public static readonly FormKey SoulGooBindingRendered = Id(0x0008B5);
+    public static readonly FormKey BondageSpecialMsg = Id(0x0008B6);
 
     private static FormKey Id(uint id) => new(GameForms.GooBelt, id);
 }

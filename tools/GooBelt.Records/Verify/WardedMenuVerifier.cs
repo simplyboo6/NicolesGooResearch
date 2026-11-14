@@ -22,23 +22,36 @@ internal static class WardedMenuVerifier
         context.Check("Warded special MESG exists at 0008A9", special?.FormKey == new FormKey(GameForms.GooBelt, 0x0008A9));
         if (special is not null)
         {
-            context.Check("Warded special MESG is a message box with two buttons",
-                special.Flags.HasFlag(Message.Flag.MessageBox) && special.MenuButtons.Count == 2);
+            context.Check("Warded special MESG is a message box with five buttons",
+                special.Flags.HasFlag(Message.Flag.MessageBox) && special.MenuButtons.Count == 5);
             context.Check("Warded special MESG has text", !string.IsNullOrWhiteSpace(special.Description.String));
-            var extend = special.MenuButtons.ElementAtOrDefault(0);
-            context.Check("Warded special MESG button 0 is Extend", extend?.Text.String == "Extend the ward lockout");
-            context.Check("Extend is conditioned only on UD's switch3 quest variable",
-                extend is not null
-                && extend.Conditions.Count == 1
-                && extend.Conditions[0] is ConditionFloat condition
-                && condition.CompareOperator == CompareOperator.EqualTo
-                && condition.ComparisonValue == 1f
-                && condition.Flags == 0
-                && condition.Data is GetVMQuestVariableConditionData data
-                && data.RunOnType == Condition.RunOnType.Subject
-                && data.Quest.Link.FormKey == new FormKey(GameForms.UnforgivingDevices, 0x15E73C)
-                && data.VariableName == "::currentDeviceMenu_switch3_var");
-            var back = special.MenuButtons.ElementAtOrDefault(1);
+            // Button order is the script's Menu constants (GooBelt_DeviceRenderScript): engage, release bondage mode,
+            // release arms, extend; each shown by its own UD switch.
+            (string Text, int Switch)[] buttons =
+            [
+                ("Engage bondage mode", 1),
+                ("Release bondage mode", 2),
+                ("Release your arms for an hour", 4),
+                ("Extend the ward lockout", 3),
+            ];
+            for (var index = 0; index < buttons.Length; index++)
+            {
+                var button = special.MenuButtons.ElementAtOrDefault(index);
+                var (text, switchNumber) = buttons[index];
+                context.Check($"Warded special MESG button {index} is {text}, conditioned only on UD's switch{switchNumber} quest variable",
+                    button?.Text.String == text
+                    && button.Conditions.Count == 1
+                    && button.Conditions[0] is ConditionFloat condition
+                    && condition.CompareOperator == CompareOperator.EqualTo
+                    && condition.ComparisonValue == 1f
+                    && condition.Flags == 0
+                    && condition.Data is GetVMQuestVariableConditionData data
+                    && data.RunOnType == Condition.RunOnType.Subject
+                    && data.Quest.Link.FormKey == new FormKey(GameForms.UnforgivingDevices, 0x15E73C)
+                    && data.VariableName == $"::currentDeviceMenu_switch{switchNumber}_var");
+            }
+
+            var back = special.MenuButtons.ElementAtOrDefault(4);
             context.Check("Warded special MESG last button is (Back) with no conditions",
                 back?.Text.String == "(Back)" && back.Conditions.Count == 0);
         }
@@ -55,15 +68,16 @@ internal static class WardedMenuVerifier
                 && lockout.MenuButtons.All(button => button.Conditions.Count == 0));
         }
 
-        context.Check("two message records", mod.Messages.Count == 2);
+        context.Check("three message records", mod.Messages.Count == 3);
 
         foreach (var armor in mod.Armors)
         {
             var script = armor.VirtualMachineAdapter?.Scripts
                 .FirstOrDefault(candidate => candidate.Properties.Any(property => MenuProperties.Contains(property.Name)));
-            if (armor.EditorID == "GooBelt_SoulGooGag_Rendered")
+            if (armor.EditorID is "GooBelt_SoulGooGag_Rendered" or "GooBelt_SoulGooArmbinder_Rendered" or "GooBelt_SoulGooBoxbinder_Rendered"
+                or "GooBelt_SoulGooButterfly_Rendered" or "GooBelt_SoulGooBinding_Rendered")
             {
-                // The panel gag uses UD's own Special menu; BondageVerifier checks it.
+                // The panel gag uses UD's own Special menu and the restraints their own; BondageVerifier checks them.
                 continue;
             }
 

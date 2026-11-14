@@ -87,6 +87,16 @@ internal static class GameForms
     public static readonly FormKey ZadDeviousGag = Key(DeviousAssets, 0x00007EB8);
     public static readonly FormKey ZadDeviousGagPanel = Key(DeviousAssets, 0x0001F306);
     public static readonly FormKey ZadLockable = Key(DeviousAssets, 0x00003894);
+    // Arm restraint keywords (bondage mode): DD's heavy bondage and armbinder, Expansion's boxbinder, butterfly and
+    // hide-arms, Integration's hide-hands and no-hide, and UD's invisible heavy bondage.
+    public static readonly FormKey ZadDeviousHeavyBondage = Key(DeviousIntegration, 0x0005226C);
+    public static readonly FormKey ZadDeviousArmbinder = Key(DeviousAssets, 0x0000CA3A);
+    public static readonly FormKey ZadDeviousBoxbinder = Key(DeviousExpansion, 0xA20070);
+    public static readonly FormKey ZadDeviousButterfly = Key(DeviousExpansion, 0xA100A9);
+    public static readonly FormKey ZadHideHands = Key(DeviousIntegration, 0xA200BB);
+    public static readonly FormKey ZadHideArms = Key(DeviousExpansion, 0xA10036);
+    public static readonly FormKey ZadNoHide = Key(DeviousIntegration, 0x00043F84);
+    public static readonly FormKey UdInvisibleHeavyBondage = Key(UnforgivingDevices, 0x00156EEE);
     public static readonly FormKey ZadPlugAnal = Key(DeviousAssets, 0x0001DD7D);
     public static readonly FormKey ZadPlugVaginal = Key(DeviousAssets, 0x0001DD7C);
     public static readonly FormKey ZadPiercingsVaginal = Key(DeviousAssets, 0x00023E70);
@@ -129,6 +139,18 @@ internal static class GameForms
     public static readonly FormKey SoulGooGagInventorySource = Key(DeviousExpansion, 0x00D4F3); // zadx_GagEbonitePanelInventory
     public static readonly FormKey SoulGooGagArmature = Key(DeviousExpansion, 0x0116DE);
     public static readonly FormKey SoulGooGagEnchantment = Key(DeviousExpansion, 0x00DFD3);
+
+    // DD Expansion's black ebonite arm restraints (bondage mode). The inventory ARMOs are build-time sources for the
+    // world model; the rendered records (D4D5, A2006F, A1009E) supply the ARMAs and enchantments.
+    public static readonly FormKey SoulGooArmbinderInventorySource = Key(DeviousExpansion, 0x00D4D6); // zadx_EboniteArmbinderInventory
+    public static readonly FormKey SoulGooBoxbinderInventorySource = Key(DeviousExpansion, 0xA2006E); // zadNG_BoxbinderEboniteBlack_ID
+    public static readonly FormKey SoulGooButterflyInventorySource = Key(DeviousExpansion, 0xA1009D); // zadNG_ButterflyBlackEbonite_ID
+    public static readonly FormKey SoulGooArmbinderArmature = Key(DeviousExpansion, 0x00D4D4);
+    public static readonly FormKey SoulGooBoxbinderArmature = Key(DeviousExpansion, 0xA20071);
+    public static readonly FormKey SoulGooButterflyArmature = Key(DeviousExpansion, 0xA1009F);
+    // zad_EnchHeavyBondage (armbinder, boxbinder and UD's invisible armbinder) and the butterfly's own.
+    public static readonly FormKey HeavyBondageEnchantment = Key(DeviousIntegration, 0x00068BDB);
+    public static readonly FormKey SoulGooButterflyEnchantment = Key(DeviousExpansion, 0x04A21D);
 
     public static readonly FormKey ZadInventoryDevice = Key(DeviousIntegration, 0x0002B5F0);
     public static readonly FormKey ZadBlockGeneric = Key(DeviousIntegration, 0x000429FB);

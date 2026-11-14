@@ -3,8 +3,9 @@ using Mutagen.Bethesda.Skyrim;
 
 namespace GooBelt.Records;
 
-// Bondage mode, batch A: the Soul-Goo panel gag and its monitor. Slots, keywords and FormIDs are written out here
-// independently of the builder; the world model is read from the DD source record it is copied from.
+// Bondage mode: the Soul-Goo panel gag and its monitor (batch A), and the arm restraints, the invisible binding and the
+// restraints' menu (batch B). Slots, keywords and FormIDs are written out here independently of the builder; the world
+// models are read from the DD source records they are copied from.
 internal static class BondageVerifier
 {
     private static readonly FormKey GagInventoryId = new(GameForms.GooBelt, 0x0008AB);
@@ -18,6 +19,43 @@ internal static class BondageVerifier
     private static readonly FormKey PanelGagMenu = new(GameForms.UnforgivingDevices, 0x15289C);
     private static readonly FormKey GagSource = new(GameForms.DeviousExpansion, 0x00D4F3);
 
+    private static readonly FormKey HeavyBondageKeyword = new(GameForms.DeviousIntegration, 0x05226C);
+    private static readonly FormKey ArmbinderKeyword = new(GameForms.DeviousAssets, 0x00CA3A);
+    private static readonly FormKey BoxbinderKeyword = new(GameForms.DeviousExpansion, 0xA20070);
+    private static readonly FormKey ButterflyKeyword = new(GameForms.DeviousExpansion, 0xA100A9);
+    private static readonly FormKey HideHandsKeyword = new(GameForms.DeviousIntegration, 0xA200BB);
+    private static readonly FormKey HideArmsKeyword = new(GameForms.DeviousExpansion, 0xA10036);
+    private static readonly FormKey NoHideKeyword = new(GameForms.DeviousIntegration, 0x043F84);
+    private static readonly FormKey InventoryDeviceKeyword = new(GameForms.DeviousIntegration, 0x02B5F0);
+    private static readonly FormKey UdInvisibleHeavyBondageKeyword = new(GameForms.UnforgivingDevices, 0x156EEE);
+    private static readonly FormKey HeavyBondageEnchantment = new(GameForms.DeviousIntegration, 0x068BDB);
+    private static readonly FormKey ButterflyEnchantment = new(GameForms.DeviousExpansion, 0x04A21D);
+    private static readonly FormKey RestraintMenuId = new(GameForms.GooBelt, 0x0008B6);
+
+    // One entry per arm restraint: editor ID prefix, inventory and rendered IDs, DD source inventory (null for the binding),
+    // ARMA (null for the binding), enchantment, extra keywords beyond heavy bondage and armbinder, and the device type.
+    private sealed record Restraint(
+        string Prefix,
+        uint InventoryId,
+        uint RenderedId,
+        FormKey? Source,
+        FormKey? Armature,
+        FormKey Enchantment,
+        FormKey[] ExtraKeywords,
+        string Type);
+
+    private static readonly Restraint[] Restraints =
+    [
+        new("GooBelt_SoulGooArmbinder", 0x8AE, 0x8AF, new(GameForms.DeviousExpansion, 0x00D4D6), new(GameForms.DeviousExpansion, 0x00D4D4),
+            HeavyBondageEnchantment, [HideHandsKeyword], "Armbinder"),
+        new("GooBelt_SoulGooBoxbinder", 0x8B0, 0x8B1, new(GameForms.DeviousExpansion, 0xA2006E), new(GameForms.DeviousExpansion, 0xA20071),
+            HeavyBondageEnchantment, [BoxbinderKeyword, HideHandsKeyword], "Boxbinder"),
+        new("GooBelt_SoulGooButterfly", 0x8B2, 0x8B3, new(GameForms.DeviousExpansion, 0xA1009D), new(GameForms.DeviousExpansion, 0xA1009F),
+            ButterflyEnchantment, [ButterflyKeyword, HideArmsKeyword], "Butterfly binder"),
+        new("GooBelt_SoulGooBinding", 0x8B4, 0x8B5, null, null,
+            HeavyBondageEnchantment, [UdInvisibleHeavyBondageKeyword, InventoryDeviceKeyword, NoHideKeyword], "Binding"),
+    ];
+
     public static void Verify(VerificationContext context)
     {
         var mod = context.Mod;
@@ -30,11 +68,18 @@ internal static class BondageVerifier
             VerifyArmors(context, inventory, rendered);
         }
 
-        // Key unlocking is disabled on the gag alone.
-        context.Check("KeyUnlockable is set (false) only on the gag rendered record",
-            mod.Armors.Where(armor => armor.VirtualMachineAdapter?.Scripts.Any(script => script.Properties.Any(property => property.Name == "KeyUnlockable")) == true)
-                .Select(armor => armor.EditorID)
-                .SequenceEqual(["GooBelt_SoulGooGag_Rendered"]));
+        // Key unlocking is disabled on the gag, the three restraints and the binding, and nowhere else.
+        context.Check("KeyUnlockable is set (false) only on the gag, the three restraints and the binding rendered records",
+            mod.Armors.Where(armor => armor.VirtualMachineAdapter?.Scripts.Any(script => context.BoolProperty(script, "KeyUnlockable") == false) == true)
+                .Select(armor => armor.EditorID ?? "")
+                .Order()
+                .SequenceEqual(new[]
+                {
+                    "GooBelt_SoulGooGag_Rendered", "GooBelt_SoulGooArmbinder_Rendered", "GooBelt_SoulGooBoxbinder_Rendered",
+                    "GooBelt_SoulGooButterfly_Rendered", "GooBelt_SoulGooBinding_Rendered",
+                }.Order()));
+        context.Check("KeyUnlockable is declared on exactly those five records",
+            mod.Armors.Count(armor => armor.VirtualMachineAdapter?.Scripts.Any(script => script.Properties.Any(property => property.Name == "KeyUnlockable")) == true) == 5);
         context.Check("gag is in no recipe of ours",
             !mod.ConstructibleObjects.Any(recipe => recipe.CreatedObject.FormKeyNullable == GagInventoryId
                 || recipe.Items?.Any(entry => entry.Item.Item.FormKey == GagInventoryId) == true));
@@ -42,6 +87,151 @@ internal static class BondageVerifier
             !mod.LeveledItems.Any(list => list.Entries?.Any(entry => entry.Data?.Reference.FormKey == GagInventoryId || entry.Data?.Reference.FormKey == GagRenderedId) == true));
 
         VerifyMonitor(context);
+        VerifyRestraints(context);
+        VerifyBondageFlags(context);
+    }
+
+    // The bondage-only equip flag is set on the gag and the four restraints' inventories and nowhere else; TiesArms on the Warded
+    // arm cuffs alone.
+    private static void VerifyBondageFlags(VerificationContext context)
+    {
+        var mod = context.Mod;
+        string[] expected =
+        [
+            "GooBelt_SoulGooGag_Inventory", "GooBelt_SoulGooArmbinder_Inventory", "GooBelt_SoulGooBoxbinder_Inventory",
+            "GooBelt_SoulGooButterfly_Inventory", "GooBelt_SoulGooBinding_Inventory",
+        ];
+        var flagged = mod.Armors
+            .Where(armor => armor.VirtualMachineAdapter?.Scripts.Any(script => script.Properties.Any(property => property.Name == "RequiresBondageMode")) == true)
+            .ToList();
+        context.Check("RequiresBondageMode is set only on the five bondage mode inventories, all true",
+            flagged.Select(armor => armor.EditorID ?? "").Order().SequenceEqual(expected.Order())
+            && flagged.All(armor => armor.VirtualMachineAdapter!.Scripts.All(script => context.BoolProperty(script, "RequiresBondageMode") != false)));
+
+        var ties = mod.Armors
+            .Where(armor => armor.VirtualMachineAdapter?.Scripts.Any(script => script.Properties.Any(property => property.Name == "TiesArms")) == true)
+            .ToList();
+        context.Check("TiesArms is set (true) only on the Warded arm cuffs rendered record",
+            ties.Count == 1
+            && ties[0].EditorID == "GooBelt_WardedArmCuffs_Rendered"
+            && context.BoolProperty(context.Script(ties[0], "GooBelt_CuffsRenderScript")!, "TiesArms") == true);
+    }
+
+    private static void VerifyRestraints(VerificationContext context)
+    {
+        var mod = context.Mod;
+        var sourcePath = Path.GetFullPath(GameForms.DeviousExpansionSource);
+        var expansion = File.Exists(sourcePath) ? SkyrimMod.CreateFromBinary(sourcePath, SkyrimRelease.SkyrimSE) : null;
+
+        foreach (var restraint in Restraints)
+        {
+            var name = restraint.Prefix;
+            var inventory = mod.Armors.SingleOrDefault(armor => armor.EditorID == $"{name}_Inventory");
+            var rendered = mod.Armors.SingleOrDefault(armor => armor.EditorID == $"{name}_Rendered");
+            context.Check($"{name} inventory exists at {restraint.InventoryId:X6}", inventory?.FormKey == new FormKey(GameForms.GooBelt, restraint.InventoryId));
+            context.Check($"{name} rendered exists at {restraint.RenderedId:X6}", rendered?.FormKey == new FormKey(GameForms.GooBelt, restraint.RenderedId));
+            if (inventory is null || rendered is null)
+            {
+                continue;
+            }
+
+            var nameless = restraint.Source is null;
+            if (nameless)
+            {
+                context.Check($"{name} inventory and rendered are nameless",
+                    string.IsNullOrEmpty(inventory.Name?.String) && string.IsNullOrEmpty(rendered.Name?.String));
+                context.Check($"{name} has no ARMA and no world model",
+                    rendered.Armature.Count == 0 && inventory.WorldModel is null && rendered.WorldModel is null);
+            }
+            else
+            {
+                context.Check($"{name} inventory has a name and the rendered record none",
+                    !string.IsNullOrWhiteSpace(inventory.Name?.String) && string.IsNullOrEmpty(rendered.Name?.String));
+                context.Check($"{name} rendered armature is exactly DD's {restraint.Armature!.Value.ID:X6}",
+                    rendered.Armature.Select(link => link.FormKey).SequenceEqual([restraint.Armature.Value]));
+                var source = expansion?.Armors.SingleOrDefault(armor => armor.FormKey == restraint.Source!.Value);
+                context.Check($"DD source {restraint.Source!.Value} exists", source is not null);
+                if (source is not null)
+                {
+                    foreach (var (label, armor) in new[] { ("inventory", inventory), ("rendered", rendered) })
+                    {
+                        context.Check($"{name} {label} world model path equals the DD source's",
+                            source.WorldModel?.Female?.Model?.File.GivenPath is { Length: > 0 } path
+                            && armor.WorldModel?.Female?.Model?.File.GivenPath == path);
+                    }
+                }
+            }
+
+            context.Check($"{name} rendered enchantment is {restraint.Enchantment.ID:X6}", rendered.ObjectEffect.FormKeyNullable == restraint.Enchantment);
+            context.Check($"{name} rendered slot mask is 0x10000 (slot 46)", rendered.BodyTemplate?.FirstPersonFlags == (BipedObjectFlag)0x10000);
+            FormKey[] keywords =
+            [
+                HeavyBondageKeyword, ArmbinderKeyword, LockableKeyword, GameForms.ZadQuestItem, GameForms.UdUnforgivingDevice, FormIds.DeviceKeyword,
+                .. restraint.ExtraKeywords,
+            ];
+            context.Check($"{name} rendered keywords include heavy bondage, armbinder, lockable, quest item, UD device, ours and its own",
+                keywords.All(keyword => context.HasKeyword(rendered, keyword)));
+            if (nameless)
+            {
+                context.Check($"{name} rendered has UD's invisible armbinder keywords: heavy bondage, armbinder, UD invisible, inventory device, no-hide",
+                    new[] { HeavyBondageKeyword, ArmbinderKeyword, UdInvisibleHeavyBondageKeyword, InventoryDeviceKeyword, NoHideKeyword }
+                        .All(keyword => context.HasKeyword(rendered, keyword)));
+            }
+
+            var renderedScript = context.Script(rendered, "GooBelt_BondageRenderScript");
+            context.Check($"{name} rendered VMAD script GooBelt_BondageRenderScript", renderedScript is not null);
+            if (renderedScript is not null)
+            {
+                context.Check($"{name} UD_SpecialMenuInteraction is GooBelt_BondageSpecialMsg", context.ObjectProperty(renderedScript, "UD_SpecialMenuInteraction") == RestraintMenuId);
+                context.Check($"{name} UD_SpecialMenuInteractionWH is GooBelt_BondageSpecialMsg", context.ObjectProperty(renderedScript, "UD_SpecialMenuInteractionWH") == RestraintMenuId);
+                context.Check($"{name} ObeysWardedLockout", context.BoolProperty(renderedScript, "ObeysWardedLockout") == true);
+                context.Check($"{name} KeyUnlockable is false", context.BoolProperty(renderedScript, "KeyUnlockable") == false);
+                context.Check($"{name} RemovalToken", context.ObjectProperty(renderedScript, "RemovalToken") == FormIds.RemovalToken);
+                context.Check($"{name} UD_DeviceKeyword is the heavy bondage keyword", context.ObjectProperty(renderedScript, "UD_DeviceKeyword") == HeavyBondageKeyword);
+                context.Check($"{name} BondageType is {restraint.Type}", context.StringProperty(renderedScript, "BondageType") == restraint.Type);
+                context.Check($"{name} DisplayName is set only on the binding",
+                    nameless ? context.StringProperty(renderedScript, "DisplayName") == "Soul-Goo Binding" : context.StringProperty(renderedScript, "DisplayName") is null);
+            }
+
+            var inventoryScript = context.Script(inventory, "GooBelt_EquipScript");
+            context.Check($"{name} inventory VMAD script", inventoryScript is not null);
+            if (inventoryScript is not null)
+            {
+                context.Check($"{name} inventory DestroyOnRemove is true", context.BoolProperty(inventoryScript, "DestroyOnRemove") == true);
+                context.Check($"{name} inventory RequiresBondageMode is true", context.BoolProperty(inventoryScript, "RequiresBondageMode") == true);
+                context.Check($"{name} inventory deviceRendered link", context.ObjectProperty(inventoryScript, "deviceRendered") == rendered.FormKey);
+                context.Check($"{name} inventory zad_DeviousDevice is the heavy bondage keyword", context.ObjectProperty(inventoryScript, "zad_DeviousDevice") == HeavyBondageKeyword);
+            }
+
+            context.Check($"{name} is in no recipe of ours",
+                !mod.ConstructibleObjects.Any(recipe => recipe.CreatedObject.FormKeyNullable == inventory.FormKey
+                    || recipe.Items?.Any(entry => entry.Item.Item.FormKey == inventory.FormKey) == true));
+            context.Check($"{name} is in no leveled list of ours",
+                !mod.LeveledItems.Any(list => list.Entries?.Any(entry => entry.Data?.Reference.FormKey == inventory.FormKey || entry.Data?.Reference.FormKey == rendered.FormKey) == true));
+        }
+
+        var menu = mod.Messages.SingleOrDefault(message => message.EditorID == "GooBelt_BondageSpecialMsg");
+        context.Check("bondage special MESG exists at 0008B6", menu?.FormKey == RestraintMenuId);
+        if (menu is not null)
+        {
+            context.Check("bondage special MESG is a message box with text and two buttons",
+                menu.Flags.HasFlag(Message.Flag.MessageBox) && !string.IsNullOrWhiteSpace(menu.Description.String) && menu.MenuButtons.Count == 2);
+            var release = menu.MenuButtons.ElementAtOrDefault(0);
+            context.Check("bondage special MESG button 0 is the release, conditioned only on UD's switch1",
+                release is not null && release.Text.String == "Release your arms for an hour"
+                && release.Conditions.Count == 1
+                && release.Conditions[0] is ConditionFloat condition
+                && condition.CompareOperator == CompareOperator.EqualTo
+                && condition.ComparisonValue == 1f
+                && condition.Flags == 0
+                && condition.Data is GetVMQuestVariableConditionData data
+                && data.RunOnType == Condition.RunOnType.Subject
+                && data.Quest.Link.FormKey == new FormKey(GameForms.UnforgivingDevices, 0x15E73C)
+                && data.VariableName == "::currentDeviceMenu_switch1_var");
+            var back = menu.MenuButtons.ElementAtOrDefault(1);
+            context.Check("bondage special MESG last button is (Back) with no conditions",
+                back is not null && back.Text.String == "(Back)" && back.Conditions.Count == 0);
+        }
     }
 
     private static void VerifyArmors(VerificationContext context, Armor inventory, Armor rendered)
@@ -92,6 +282,7 @@ internal static class BondageVerifier
         if (inventoryScript is not null)
         {
             context.Check("gag inventory DestroyOnRemove is true", context.BoolProperty(inventoryScript, "DestroyOnRemove") == true);
+            context.Check("gag inventory RequiresBondageMode is true", context.BoolProperty(inventoryScript, "RequiresBondageMode") == true);
             context.Check("gag inventory deviceRendered link", context.ObjectProperty(inventoryScript, "deviceRendered") == GagRenderedId);
             context.Check("gag inventory zad_DeviousDevice is the gag keyword", context.ObjectProperty(inventoryScript, "zad_DeviousDevice") == GagKeyword);
         }

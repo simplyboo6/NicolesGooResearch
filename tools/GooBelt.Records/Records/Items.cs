@@ -38,7 +38,17 @@ internal sealed record DeviceSpec(
     // UD's Special menu for the rendered device (both the wearer's and the helper's), when it has one of its own.
     FormKey? SpecialMenu = null,
     // Enchantment copied onto the rendered armor from the DD source.
-    FormKey? Enchantment = null);
+    FormKey? Enchantment = null,
+    // Set on the bondage mode items (the gag and the arm restraints): the inventory script refuses every equip
+    // that bondage mode does not authorize.
+    bool RequiresBondageMode = false,
+    // Set on the arm restraints: the device type the render script reports (Armbinder, Boxbinder, Butterfly, Binding).
+    string? BondageType = null,
+    // The invisible binding has no name on either record, so it stays out of the inventory list; the render script
+    // reports this name to UD's menus instead.
+    bool Nameless = false,
+    // Set only on the Warded arm cuffs: the piece whose Special menu offers to release the arms while the cuffs tie them.
+    bool TiesArms = false);
 
 /// <summary>
 /// Everything that differs between a belt, a bra, a collar and a cuff pair, shared by every variant of that kind.
@@ -218,6 +228,69 @@ internal static class DeviceCatalog
         ],
         []);
 
+    // The bondage mode arm restraints. Heavy bondage is the device keyword (DD's own armbinders use it on their inventory
+    // scripts); the keyword lists are the DD rendered records' own, plus our lock and quest keywords like the gag.
+    public static readonly DeviceKind SoulGooArmbinderKind = new(
+        "GooBelt_BondageRenderScript",
+        GameForms.ZadDeviousHeavyBondage,
+        (BipedObjectFlag)0x10000,
+        [
+            GameForms.ZadLockable,
+            GameForms.ZadDeviousArmbinder,
+            GameForms.ZadDeviousHeavyBondage,
+            GameForms.ZadHideHands,
+            GameForms.ZadQuestItem,
+            GameForms.UdUnforgivingDevice,
+        ],
+        []);
+
+    public static readonly DeviceKind SoulGooBoxbinderKind = new(
+        "GooBelt_BondageRenderScript",
+        GameForms.ZadDeviousHeavyBondage,
+        (BipedObjectFlag)0x10000,
+        [
+            GameForms.ZadLockable,
+            GameForms.ZadDeviousArmbinder,
+            GameForms.ZadDeviousHeavyBondage,
+            GameForms.ZadDeviousBoxbinder,
+            GameForms.ZadHideHands,
+            GameForms.ZadQuestItem,
+            GameForms.UdUnforgivingDevice,
+        ],
+        []);
+
+    public static readonly DeviceKind SoulGooButterflyKind = new(
+        "GooBelt_BondageRenderScript",
+        GameForms.ZadDeviousHeavyBondage,
+        (BipedObjectFlag)0x10000,
+        [
+            GameForms.ZadLockable,
+            GameForms.ZadDeviousArmbinder,
+            GameForms.ZadDeviousHeavyBondage,
+            GameForms.ZadHideArms,
+            GameForms.ZadDeviousButterfly,
+            GameForms.ZadQuestItem,
+            GameForms.UdUnforgivingDevice,
+        ],
+        []);
+
+    // UD's invisible armbinder (UD_InvisibleArmbinder 156EEB) has these keywords, no model and no name.
+    public static readonly DeviceKind SoulGooBindingKind = new(
+        "GooBelt_BondageRenderScript",
+        GameForms.ZadDeviousHeavyBondage,
+        (BipedObjectFlag)0x10000,
+        [
+            GameForms.ZadDeviousHeavyBondage,
+            GameForms.ZadDeviousArmbinder,
+            GameForms.UdInvisibleHeavyBondage,
+            GameForms.ZadInventoryDevice,
+            GameForms.ZadNoHide,
+            GameForms.ZadLockable,
+            GameForms.ZadQuestItem,
+            GameForms.UdUnforgivingDevice,
+        ],
+        []);
+
     public static readonly DeviceSpec GooSteelBelt = new(
         "GooBelt_GooResistant",
         "Goo-Steel Chastity Belt",
@@ -299,7 +372,8 @@ internal static class DeviceCatalog
         FormIds.WardedArmCuffsTextureSet,
         HasGooProtectionQuest: false,
         IsWarded: true,
-        ObeysWardedLockout: true);
+        ObeysWardedLockout: true,
+        TiesArms: true);
 
     public static readonly DeviceSpec WardedLegCuffs = new(
         "GooBelt_WardedLegCuffs",
@@ -364,8 +438,8 @@ internal static class DeviceCatalog
         HasGooProtectionQuest: false,
         ObeysWardedLockout: true);
 
-    // Obtained with player.additem until bondage mode exists; never sold or crafted. Like the rest of the set it
-    // obeys the Warded lockout without starting one, but its plug may still be removed during one.
+    // Worn only through bondage mode; never sold or crafted. Like the rest of the set it obeys the Warded lockout
+    // without starting one, but its plug may still be removed during one.
     public static readonly DeviceSpec SoulGooGag = new(
         "GooBelt_SoulGooGag",
         "Black Soul-Goo Panel Gag",
@@ -378,7 +452,77 @@ internal static class DeviceCatalog
         DestroyOnRemove: true,
         KeyUnlockable: false,
         SpecialMenu: GameForms.UdPanelGagSpecialMsg,
-        Enchantment: GameForms.SoulGooGagEnchantment);
+        Enchantment: GameForms.SoulGooGagEnchantment,
+        RequiresBondageMode: true);
+
+    // The arm restraints of bondage mode: worn only through it, destroyed on removal, no key route, and released only
+    // from their own Special menu for an hour (GooBelt_BondageSpecialMsg). Never sold or crafted.
+    public static readonly DeviceSpec SoulGooArmbinder = new(
+        "GooBelt_SoulGooArmbinder",
+        "Black Soul-Goo Armbinder",
+        "A soul-charged black goo armbinder that holds the wearer's arms behind their back while bondage mode is engaged. It cannot be taken off, only released for an hour.",
+        FormIds.SoulGooArmbinderInventory,
+        FormIds.SoulGooArmbinderRendered,
+        null,
+        HasGooProtectionQuest: false,
+        ObeysWardedLockout: true,
+        DestroyOnRemove: true,
+        KeyUnlockable: false,
+        SpecialMenu: FormIds.BondageSpecialMsg,
+        Enchantment: GameForms.HeavyBondageEnchantment,
+        RequiresBondageMode: true,
+        BondageType: "Armbinder");
+
+    public static readonly DeviceSpec SoulGooBoxbinder = new(
+        "GooBelt_SoulGooBoxbinder",
+        "Black Soul-Goo Boxbinder",
+        "A soul-charged black goo boxbinder that seals the wearer's arms while bondage mode is engaged. It cannot be taken off, only released for an hour.",
+        FormIds.SoulGooBoxbinderInventory,
+        FormIds.SoulGooBoxbinderRendered,
+        null,
+        HasGooProtectionQuest: false,
+        ObeysWardedLockout: true,
+        DestroyOnRemove: true,
+        KeyUnlockable: false,
+        SpecialMenu: FormIds.BondageSpecialMsg,
+        Enchantment: GameForms.HeavyBondageEnchantment,
+        RequiresBondageMode: true,
+        BondageType: "Boxbinder");
+
+    public static readonly DeviceSpec SoulGooButterfly = new(
+        "GooBelt_SoulGooButterfly",
+        "Black Soul-Goo Butterfly Binder",
+        "A soul-charged black goo butterfly binder that pins the wearer's arms out of reach while bondage mode is engaged. It cannot be taken off, only released for an hour.",
+        FormIds.SoulGooButterflyInventory,
+        FormIds.SoulGooButterflyRendered,
+        null,
+        HasGooProtectionQuest: false,
+        ObeysWardedLockout: true,
+        DestroyOnRemove: true,
+        KeyUnlockable: false,
+        SpecialMenu: FormIds.BondageSpecialMsg,
+        Enchantment: GameForms.SoulGooButterflyEnchantment,
+        RequiresBondageMode: true,
+        BondageType: "Butterfly binder");
+
+    // The goo tie-up used while the Warded arm cuffs are worn: an invisible binding, like UD's cuffs tie-up. Both records
+    // are nameless so it never shows in the inventory; the name here is only the DD script's deviceName.
+    public static readonly DeviceSpec SoulGooBinding = new(
+        "GooBelt_SoulGooBinding",
+        "Soul-Goo Binding",
+        "",
+        FormIds.SoulGooBindingInventory,
+        FormIds.SoulGooBindingRendered,
+        null,
+        HasGooProtectionQuest: false,
+        ObeysWardedLockout: true,
+        DestroyOnRemove: true,
+        KeyUnlockable: false,
+        SpecialMenu: FormIds.BondageSpecialMsg,
+        Enchantment: GameForms.HeavyBondageEnchantment,
+        RequiresBondageMode: true,
+        BondageType: "Binding",
+        Nameless: true);
 }
 
 internal static class Items
@@ -561,6 +705,26 @@ internal static class Items
         device.Rendered.Armature.Add(new FormLink<IArmorAddonGetter>(GameForms.SoulGooGagArmature));
     }
 
+    // The arm restraints of bondage mode. Like the gag they link DD Expansion's own ARMAs; the binding has none.
+    public static void BuildSoulGooRestraints(SkyrimMod mod, KeywordSet keywords, Key soulKey, SourceMods sources)
+    {
+        var restraints = new (DeviceSpec Spec, DeviceKind Kind, IArmorGetter? Source, FormKey? Armature)[]
+        {
+            (DeviceCatalog.SoulGooArmbinder, DeviceCatalog.SoulGooArmbinderKind, sources.SoulGooArmbinderInventory, GameForms.SoulGooArmbinderArmature),
+            (DeviceCatalog.SoulGooBoxbinder, DeviceCatalog.SoulGooBoxbinderKind, sources.SoulGooBoxbinderInventory, GameForms.SoulGooBoxbinderArmature),
+            (DeviceCatalog.SoulGooButterfly, DeviceCatalog.SoulGooButterflyKind, sources.SoulGooButterflyInventory, GameForms.SoulGooButterflyArmature),
+            (DeviceCatalog.SoulGooBinding, DeviceCatalog.SoulGooBindingKind, null, null),
+        };
+        foreach (var (spec, kind, source, armature) in restraints)
+        {
+            var device = BuildDevice(mod, spec, kind, keywords, soulKey, source);
+            if (armature is { } link)
+            {
+                device.Rendered.Armature.Add(new FormLink<IArmorAddonGetter>(link));
+            }
+        }
+    }
+
     // The five Warded recipes share one gate; the Goo Evolution quest will set the global. The
     // gem is the filled Black Soul Gem, matching the Soul Key sale.
     public static void BuildWardedRecipes(SkyrimMod mod)
@@ -654,7 +818,7 @@ internal static class Items
         DeviceKind kind,
         KeywordSet keywords,
         Key soulKey,
-        IArmorGetter sourceInventory)
+        IArmorGetter? sourceInventory)
     {
         var inventory = mod.Armors.AddNew().WithFormKey(spec.InventoryKey);
         var rendered = mod.Armors.AddNew().WithFormKey(spec.RenderedKey);
@@ -670,7 +834,11 @@ internal static class Items
         // inventory items, point it at DD's mesh and retexture it with ARMO alternate textures,
         // rather than shipping a patched NIF. Rendered armors get the same model as they share the
         // ground model with the inventory item.
-        if (spec.TextureSetKey is { } textureSet)
+        if (sourceInventory is null)
+        {
+            // The invisible binding: no model at all.
+        }
+        else if (spec.TextureSetKey is { } textureSet)
         {
             inventory.WorldModel = BuildWorldModel(sourceInventory, textureSet);
             rendered.WorldModel = BuildWorldModel(sourceInventory, textureSet);
@@ -784,8 +952,8 @@ internal static class Items
         SetArmorBase(
             inventory,
             $"{spec.EditorIdPrefix}_Inventory",
-            spec.Name,
-            spec.Description,
+            spec.Nameless ? null : spec.Name,
+            spec.Nameless ? null : spec.Description,
             value: 250,
             weight: 1.5f,
             firstPersonFlags: (BipedObjectFlag)0);
@@ -811,6 +979,11 @@ internal static class Items
         script.Properties.Add(BuildHelpers.ObjectProperty("deviceKey", soulKey));
         script.Properties.Add(BuildHelpers.IntProperty("NumberOfKeysNeeded", 1));
         script.Properties.Add(BuildHelpers.BoolProperty("DestroyOnRemove", spec.DestroyOnRemove));
+        if (spec.RequiresBondageMode)
+        {
+            script.Properties.Add(BuildHelpers.BoolProperty("RequiresBondageMode", true));
+        }
+
         script.Properties.Add(BuildHelpers.FloatProperty("KeyBreakChance", 0f));
         script.Properties.Add(BuildHelpers.FloatProperty("LockJamChance", 0f));
         script.Properties.Add(BuildHelpers.FloatProperty("LockAccessDifficulty", 0f));
@@ -898,6 +1071,20 @@ internal static class Items
         if (!spec.KeyUnlockable)
         {
             script.Properties.Add(BuildHelpers.BoolProperty("KeyUnlockable", false));
+        }
+
+        if (spec.BondageType is { } bondageType)
+        {
+            script.Properties.Add(BuildHelpers.StringProperty("BondageType", bondageType));
+            if (spec.Nameless)
+            {
+                script.Properties.Add(BuildHelpers.StringProperty("DisplayName", spec.Name));
+            }
+        }
+
+        if (spec.TiesArms)
+        {
+            script.Properties.Add(BuildHelpers.BoolProperty("TiesArms", true));
         }
 
         if (spec.ObeysEvolutionLock)

@@ -146,5 +146,14 @@ internal static class FormIdManifest
         ["GooBelt_SoulGooGag_Inventory"] = 0x0008AB,
         ["GooBelt_SoulGooGag_Rendered"] = 0x0008AC,
         ["GooBelt_BondageMonitor"] = 0x0008AD,
+        ["GooBelt_SoulGooArmbinder_Inventory"] = 0x0008AE,
+        ["GooBelt_SoulGooArmbinder_Rendered"] = 0x0008AF,
+        ["GooBelt_SoulGooBoxbinder_Inventory"] = 0x0008B0,
+        ["GooBelt_SoulGooBoxbinder_Rendered"] = 0x0008B1,
+        ["GooBelt_SoulGooButterfly_Inventory"] = 0x0008B2,
+        ["GooBelt_SoulGooButterfly_Rendered"] = 0x0008B3,
+        ["GooBelt_SoulGooBinding_Inventory"] = 0x0008B4,
+        ["GooBelt_SoulGooBinding_Rendered"] = 0x0008B5,
+        ["GooBelt_BondageSpecialMsg"] = 0x0008B6,
     };
 }

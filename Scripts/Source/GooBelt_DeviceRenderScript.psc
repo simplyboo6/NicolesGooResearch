@@ -25,11 +25,18 @@ Bool Property ObeysWardedLockout = False Auto
 ; carry no monitor property.
 Bool Property HasWardedMenu = False Auto
 Message Property WardedLockoutMsg Auto
+; Set only on the Warded arm cuffs: while bondage mode ties the arms with the invisible binding (the cuffs' tie-up) their
+; menu offers to release the arms.
+Bool Property TiesArms = False Auto
 
 ; Button indices of the Special menu (GooBelt_WardedSpecialMsg) and of the duration picker. Message.Show returns
-; the absolute index, hidden buttons included, so these follow the MESG button order. Extend is shown by
-; UDCDmain.currentDeviceMenu_switch3 (see AddWardedMenu), which its MESG condition reads.
-Int Property MenuExtend = 0 AutoReadOnly
+; the absolute index, hidden buttons included, so these follow the MESG button order. Each button is shown by the
+; UDCDmain.currentDeviceMenu_switchN its MESG condition reads (see AddWardedMenu): engage 1, release bondage mode 2,
+; release arms 4, extend 3.
+Int Property MenuEngage = 0 AutoReadOnly
+Int Property MenuReleaseBondage = 1 AutoReadOnly
+Int Property MenuReleaseArms = 2 AutoReadOnly
+Int Property MenuExtend = 3 AutoReadOnly
 Int Property PickUpToDay = 0 AutoReadOnly
 Int Property PickOneToThreeDays = 1 AutoReadOnly
 Int Property PickThreeToSevenDays = 2 AutoReadOnly
@@ -130,11 +137,36 @@ Function SealMenu()
     UDCDmain.currentDeviceMenu_allowlockrepair = False
 EndFunction
 
+; Whether this piece's menu offers to release the arms. The property is not filled on a cuffs item that existed before
+; it was added, so the Warded arm cuffs are also recognised by their record.
+Bool Function OffersArmRelease()
+    return TiesArms || (deviceRendered && deviceRendered == GooBelt_Utils.GooBeltArmor(GooBelt_Utils.WardedArmCuffsRenderedId()))
+EndFunction
+
 ; UD resets the switches before the menu init hooks run, so they are set here. Only the player's own devices
-; offer it, and not while Nicole holds the rolls.
+; offer them. Bondage mode is engaged when it is off; when it is on it can be released outside a lockout, and the
+; cuffs can release the arms they tie. Extend is hidden while Nicole holds the rolls.
 Function AddWardedMenu()
-    if !HasWardedMenu || GetWearer() != Game.GetPlayer()
+    Actor loc_player = Game.GetPlayer()
+    if !HasWardedMenu || GetWearer() != loc_player
         return
+    endif
+
+    if !GooBelt_Utils.IsBondageActive(loc_player)
+        UDCDmain.currentDeviceMenu_switch1 = True
+        UDCDmain.currentDeviceMenu_allowSpecialMenu = True
+    else
+        if !GooBelt_WardedMonitorScript.IsSealed(loc_player)
+            UDCDmain.currentDeviceMenu_switch2 = True
+            UDCDmain.currentDeviceMenu_allowSpecialMenu = True
+        endif
+        if OffersArmRelease()
+            if GooBelt_Utils.WornArmRestraintKind(loc_player) == GooBelt_Utils.BondageBindingKind()
+                UDCDmain.currentDeviceMenu_switch4 = True
+                UDCDmain.currentDeviceMenu_allowSpecialMenu = True
+            endif
+            ShowArmsReturnNotice()
+        endif
     endif
 
     GooBelt_WardedMonitorScript loc_monitor = GooBelt_Utils.WardedMonitor()
@@ -142,6 +174,46 @@ Function AddWardedMenu()
         UDCDmain.currentDeviceMenu_switch3 = True
         UDCDmain.currentDeviceMenu_allowSpecialMenu = True
     endif
+EndFunction
+
+; Arms the wearer released by hand are bound again by the goo; the menu says when.
+Function ShowArmsReturnNotice()
+    GooBelt_BondageMonitorScript loc_bondage = GooBelt_Utils.BondageMonitor()
+    if !loc_bondage
+        return
+    endif
+    Float loc_remaining = loc_bondage.ArmsReturnAt() - Utility.GetCurrentGameTime()
+    if loc_remaining > 0.0
+        Int loc_minutes = Math.Ceiling(loc_remaining * 24.0 * 60.0)
+        Debug.Notification("The goo will bind your arms again in about " + loc_minutes + " minutes.")
+    endif
+EndFunction
+
+; Runs one of the Special menu's bondage buttons or the lockout extension. True closes the device menu. Both menu
+; paths (the wearer's and a helper's) come here: a helper may do exactly what the wearer may.
+Bool Function ProcessWardedChoice(Int aiChoice)
+    GooBelt_BondageMonitorScript loc_bondage = GooBelt_Utils.BondageMonitor()
+    Actor loc_player = Game.GetPlayer()
+    if aiChoice == MenuExtend
+        return ExtendWardedLockout()
+    endif
+    if !loc_bondage || GetWearer() != loc_player
+        return False
+    endif
+
+    if aiChoice == MenuEngage
+        loc_bondage.EngageBondage(loc_player)
+    elseif aiChoice == MenuReleaseBondage
+        ; Refused while sealed, whatever the menu showed.
+        loc_bondage.ReleaseBondage(loc_player, False)
+    elseif aiChoice == MenuReleaseArms
+        if GooBelt_Utils.WornArmRestraintKind(loc_player) == GooBelt_Utils.BondageBindingKind()
+            loc_bondage.ReleaseArmsManually()
+        endif
+    else
+        return False
+    endif
+    return True
 EndFunction
 
 ; Shows the duration picker and extends the lockout. True closes the device menu, which Back must not do.
@@ -194,16 +266,16 @@ Function onDeviceMenuInitPostWH(bool[] aControl)
 EndFunction
 
 Bool Function proccesSpecialMenu(Int msgChoice)
-    if HasWardedMenu && msgChoice == MenuExtend
-        return ExtendWardedLockout()
+    if HasWardedMenu && msgChoice >= MenuEngage && msgChoice <= MenuExtend
+        return ProcessWardedChoice(msgChoice)
     endif
     return parent.proccesSpecialMenu(msgChoice)
 EndFunction
 
-; A companion helping the wearer may extend the lockout too.
+; A companion helping the wearer may use the same buttons under the same rules.
 Bool Function proccesSpecialMenuWH(Actor akSource, Int msgChoice)
-    if HasWardedMenu && msgChoice == MenuExtend
-        return ExtendWardedLockout()
+    if HasWardedMenu && msgChoice >= MenuEngage && msgChoice <= MenuExtend
+        return ProcessWardedChoice(msgChoice)
     endif
     return parent.proccesSpecialMenuWH(akSource, msgChoice)
 EndFunction

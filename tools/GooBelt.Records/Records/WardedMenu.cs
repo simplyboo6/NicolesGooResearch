@@ -7,8 +7,14 @@ namespace GooBelt.Records;
 internal static class WardedMenu
 {
     // UD hides a conditional button while the matching UDCustomDeviceMain.currentDeviceMenu_switchN flag is false.
-    // Switch 3 is ours for Extend; the scripts set it in onDeviceMenuInitPost.
+    // Switches 1 to 4 are ours: Engage, Release bondage mode, Extend and Release arms; the scripts set them in
+    // onDeviceMenuInitPost.
+    public const int EngageSwitch = 1;
+    public const int ReleaseBondageSwitch = 2;
     public const int ExtendSwitch = 3;
+    public const int ReleaseArmsSwitch = 4;
+    // The arm restraints' own menu uses switch 1 for its single button.
+    public const int RestraintReleaseSwitch = 1;
 
     public static string SwitchVariable(int number) => $"::currentDeviceMenu_switch{number}_var";
 
@@ -19,9 +25,21 @@ internal static class WardedMenu
         special.EditorID = "GooBelt_WardedSpecialMsg";
         special.Description = "The runes stir, waiting for a command.";
         special.Flags = Message.Flag.MessageBox;
-        // Batch B inserts the bondage buttons before Extend; the script resolves buttons by constants.
+        // The scripts resolve buttons by index (GooBelt_DeviceRenderScript's Menu constants): keep this order.
+        special.MenuButtons.Add(Button("Engage bondage mode", EngageSwitch));
+        special.MenuButtons.Add(Button("Release bondage mode", ReleaseBondageSwitch));
+        special.MenuButtons.Add(Button("Release your arms for an hour", ReleaseArmsSwitch));
         special.MenuButtons.Add(Button("Extend the ward lockout", ExtendSwitch));
         special.MenuButtons.Add(Button("(Back)", null));
+
+        // The arm restraints' own Special menu (GooBelt_BondageRenderScript).
+        var restraint = new Message(FormIds.BondageSpecialMsg, mod.SkyrimRelease);
+        mod.Messages.Add(restraint);
+        restraint.EditorID = "GooBelt_BondageSpecialMsg";
+        restraint.Description = "The goo holds fast, waiting for a command.";
+        restraint.Flags = Message.Flag.MessageBox;
+        restraint.MenuButtons.Add(Button("Release your arms for an hour", RestraintReleaseSwitch));
+        restraint.MenuButtons.Add(Button("(Back)", null));
 
         var lockout = new Message(FormIds.WardedLockoutMsg, mod.SkyrimRelease);
         mod.Messages.Add(lockout);

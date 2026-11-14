@@ -58,6 +58,9 @@ internal sealed class SourceMods
         SoulGooBootsInventory = Inventory(GameForms.SoulGooBootsInventorySource);
         SoulGooHoodInventory = Inventory(GameForms.SoulGooHoodInventorySource);
         SoulGooGagInventory = Inventory(GameForms.SoulGooGagInventorySource);
+        SoulGooArmbinderInventory = Inventory(GameForms.SoulGooArmbinderInventorySource);
+        SoulGooBoxbinderInventory = Inventory(GameForms.SoulGooBoxbinderInventorySource);
+        SoulGooButterflyInventory = Inventory(GameForms.SoulGooButterflyInventorySource);
     }
 
     public SkyrimMod Skyrim { get; }
@@ -80,6 +83,10 @@ internal sealed class SourceMods
     public Armor SoulGooHoodInventory { get; }
     // Bondage mode: the panel gag's world model source.
     public Armor SoulGooGagInventory { get; }
+    // Bondage mode: the arm restraints' world model sources.
+    public Armor SoulGooArmbinderInventory { get; }
+    public Armor SoulGooBoxbinderInventory { get; }
+    public Armor SoulGooButterflyInventory { get; }
 
     private static SkyrimMod Load(string path, string errorFormat)
     {
@@ -121,6 +128,7 @@ internal static class GooBeltBuilder
         Items.BuildWardedSet(context.Mod, keywords, soulKey, context.Sources);
         Items.BuildSoulGooSet(context.Mod, keywords, soulKey, context.Sources);
         Items.BuildSoulGooGag(context.Mod, keywords, soulKey, context.Sources);
+        Items.BuildSoulGooRestraints(context.Mod, keywords, soulKey, context.Sources);
         Items.BuildWardedRecipes(context.Mod);
         Items.BuildJournal(context.Mod);
         Factions.BuildNicoleHouseFaction(context.Mod);

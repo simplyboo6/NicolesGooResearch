@@ -25,6 +25,69 @@ Bool Function GagPlugged(Actor akActor) Global
     return loc_main && akActor.GetFactionRank(loc_main.zadGagPanelFaction) != 0
 EndFunction
 
+; True while the player's bondage mode is on. The literal must match GooBelt_BondageMonitorScript.ActiveKey.
+Bool Function IsBondageActive(Actor akActor) Global
+    return akActor && StorageUtil.GetIntValue(akActor, "GooBelt_BondageActive", 0) == 1
+EndFunction
+
+; The arm restraints of bondage mode by kind: 0 armbinder, 1 boxbinder, 2 butterfly, 3 the invisible binding.
+Int Function BondageRestraintCount() Global
+    return 4
+EndFunction
+
+Int Function BondageBindingKind() Global
+    return 3
+EndFunction
+
+Armor Function BondageRestraintRendered(Int aiKind) Global
+    if aiKind == 0
+        return GooBeltArmor(0x8AF)
+    elseif aiKind == 1
+        return GooBeltArmor(0x8B1)
+    elseif aiKind == 2
+        return GooBeltArmor(0x8B3)
+    elseif aiKind == 3
+        return GooBeltArmor(0x8B5)
+    endif
+    return None
+EndFunction
+
+Armor Function BondageRestraintInventory(Int aiKind) Global
+    if aiKind == 0
+        return GooBeltArmor(0x8AE)
+    elseif aiKind == 1
+        return GooBeltArmor(0x8B0)
+    elseif aiKind == 2
+        return GooBeltArmor(0x8B2)
+    elseif aiKind == 3
+        return GooBeltArmor(0x8B4)
+    endif
+    return None
+EndFunction
+
+; The kind of the arm restraint the actor wears, or -1 when none.
+Int Function WornArmRestraintKind(Actor akActor) Global
+    Int loc_kind = 0
+    while loc_kind < BondageRestraintCount()
+        Armor loc_rendered = BondageRestraintRendered(loc_kind)
+        if loc_rendered && akActor.GetItemCount(loc_rendered) > 0
+            return loc_kind
+        endif
+        loc_kind += 1
+    endwhile
+    return -1
+EndFunction
+
+; The Warded arm cuffs' rendered record (GooBelt_WardedArmCuffs_Rendered).
+Int Function WardedArmCuffsRenderedId() Global
+    return 0x86D
+EndFunction
+
+Bool Function WearsWardedArmCuffs(Actor akActor) Global
+    Armor loc_cuffs = GooBeltArmor(WardedArmCuffsRenderedId())
+    return loc_cuffs && akActor.GetItemCount(loc_cuffs) > 0
+EndFunction
+
 ; On every rendered and inventory record of ours, so our own devices can be told apart from other mods'.
 Keyword Function DeviceKeyword() Global
     return Game.GetFormFromFile(0x801, "GooBelt.esp") as Keyword
