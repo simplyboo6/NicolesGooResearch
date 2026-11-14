@@ -75,8 +75,8 @@ internal static class WardedMenuVerifier
         {
             var script = armor.VirtualMachineAdapter?.Scripts
                 .FirstOrDefault(candidate => candidate.Properties.Any(property => MenuProperties.Contains(property.Name)));
-            if (armor.EditorID is "GooBelt_SoulGooGag_Rendered" or "GooBelt_SoulGooArmbinder_Rendered" or "GooBelt_SoulGooBoxbinder_Rendered"
-                or "GooBelt_SoulGooButterfly_Rendered" or "GooBelt_SoulGooBinding_Rendered")
+            if (armor.EditorID is "GooBelt_SoulGooGag_Rendered" or "GooBelt_SoulGooBinding_Rendered"
+                || (armor.EditorID is { } editorId && System.Text.RegularExpressions.Regex.IsMatch(editorId, "^GooBelt_SoulGoo(Red|White)?(Armbinder|Boxbinder|Butterfly)_Rendered$")))
             {
                 // The panel gag uses UD's own Special menu and the restraints their own; BondageVerifier checks them.
                 continue;

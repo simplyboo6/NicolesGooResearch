@@ -51,7 +51,8 @@ internal sealed class SourceMods
         DeviousExpansionArmCuffsInventory = expansion.Armors.Single(armor => armor.FormKey == GameForms.ArmCuffsLatexBlackInventory);
         DeviousExpansionLegCuffsInventory = expansion.Armors.Single(armor => armor.FormKey == GameForms.LegCuffsLatexBlackInventory);
 
-        Armor Inventory(FormKey key) => expansion.Armors.Single(armor => armor.FormKey == key);
+        _expansion = expansion;
+        Armor Inventory(FormKey key) => ExpansionArmor(key);
         SoulGooBeltInventory = Inventory(GameForms.SoulGooBeltInventorySource);
         SoulGooCatsuitInventory = Inventory(GameForms.SoulGooCatsuitInventorySource);
         SoulGooGlovesInventory = Inventory(GameForms.SoulGooGlovesInventorySource);
@@ -63,7 +64,12 @@ internal sealed class SourceMods
         SoulGooButterflyInventory = Inventory(GameForms.SoulGooButterflyInventorySource);
     }
 
+    private readonly SkyrimMod _expansion;
+
     public SkyrimMod Skyrim { get; }
+
+    // An inventory ARMO of DD Expansion, read at build time for its world model; never linked.
+    public Armor ExpansionArmor(FormKey key) => _expansion.Armors.Single(armor => armor.FormKey == key);
     public ArmorAddon DeviousExpansionArmature { get; }
     public ArmorAddon DeviousExpansionBraArmature { get; }
     public ArmorAddon DeviousExpansionCollarArmature { get; }
@@ -127,8 +133,10 @@ internal static class GooBeltBuilder
         Items.BuildBraLatexAssets(context.Mod, context.Sources.DeviousExpansionBraArmature, bra);
         Items.BuildWardedSet(context.Mod, keywords, soulKey, context.Sources);
         Items.BuildSoulGooSet(context.Mod, keywords, soulKey, context.Sources);
+        Items.BuildArmouredSoulGoo(context.Mod, keywords, soulKey, context.Sources);
         Items.BuildSoulGooGag(context.Mod, keywords, soulKey, context.Sources);
         Items.BuildSoulGooRestraints(context.Mod, keywords, soulKey, context.Sources);
+        Items.BuildBondageColours(context.Mod, keywords, soulKey, context.Sources);
         Items.BuildWardedRecipes(context.Mod);
         Items.BuildJournal(context.Mod);
         Factions.BuildNicoleHouseFaction(context.Mod);

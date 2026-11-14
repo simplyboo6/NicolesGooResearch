@@ -118,7 +118,8 @@ internal static class EspVerifier
     private static void VerifyRecordCounts(VerificationContext context)
     {
         var mod = context.Mod;
-        context.Check("thirty-six armor records", mod.Armors.Count == 36);
+        context.Check("ninety-six armor records", mod.Armors.Count == 96);
+        context.Check("eight form lists (four rendered-piece lists, two catsuit colour lists, the restraint list, the armoured catsuit inventories)", mod.FormLists.Count == 8);
         context.Check("seven armor addon records", mod.ArmorAddons.Count == 7);
         context.Check("seven texture set records", mod.TextureSets.Count == 7);
         context.Check("no DD 000D62 override", mod.TextureSets.All(textureSet => textureSet.FormKey != new FormKey(GameForms.DeviousExpansion, 0x000D62)));

@@ -31,6 +31,9 @@ internal static class BondageVerifier
     private static readonly FormKey HeavyBondageEnchantment = new(GameForms.DeviousIntegration, 0x068BDB);
     private static readonly FormKey ButterflyEnchantment = new(GameForms.DeviousExpansion, 0x04A21D);
     private static readonly FormKey RestraintMenuId = new(GameForms.GooBelt, 0x0008B6);
+    private static readonly FormKey RedCatsuitsId = new(GameForms.GooBelt, 0x000900);
+    private static readonly FormKey WhiteCatsuitsId = new(GameForms.GooBelt, 0x000901);
+    private static readonly FormKey RestraintListId = new(GameForms.GooBelt, 0x000902);
 
     // One entry per arm restraint: editor ID prefix, inventory and rendered IDs, DD source inventory (null for the binding),
     // ARMA (null for the binding), enchantment, extra keywords beyond heavy bondage and armbinder, and the device type.
@@ -54,7 +57,23 @@ internal static class BondageVerifier
             ButterflyEnchantment, [ButterflyKeyword, HideArmsKeyword], "Butterfly binder"),
         new("GooBelt_SoulGooBinding", 0x8B4, 0x8B5, null, null,
             HeavyBondageEnchantment, [UdInvisibleHeavyBondageKeyword, NoHideKeyword], "Binding"),
+        // The Red and White restraints (0.3.104): written out per colour, with DD's own red and white source and armature.
+        new("GooBelt_SoulGooRedArmbinder", 0x8F4, 0x8F5, new(GameForms.DeviousExpansion, 0x0110F2), new(GameForms.DeviousExpansion, 0x0110EE),
+            HeavyBondageEnchantment, [HideHandsKeyword], "Armbinder"),
+        new("GooBelt_SoulGooRedBoxbinder", 0x8F6, 0x8F7, new(GameForms.DeviousExpansion, 0xA20074), new(GameForms.DeviousExpansion, 0xA20072),
+            HeavyBondageEnchantment, [BoxbinderKeyword, HideHandsKeyword], "Boxbinder"),
+        new("GooBelt_SoulGooRedButterfly", 0x8F8, 0x8F9, new(GameForms.DeviousExpansion, 0xA100A5), new(GameForms.DeviousExpansion, 0xA100A3),
+            ButterflyEnchantment, [ButterflyKeyword, HideArmsKeyword], "Butterfly binder"),
+        new("GooBelt_SoulGooWhiteArmbinder", 0x8FA, 0x8FB, new(GameForms.DeviousExpansion, 0x00F016), new(GameForms.DeviousExpansion, 0x00F014),
+            HeavyBondageEnchantment, [HideHandsKeyword], "Armbinder"),
+        new("GooBelt_SoulGooWhiteBoxbinder", 0x8FC, 0x8FD, new(GameForms.DeviousExpansion, 0xA20076), new(GameForms.DeviousExpansion, 0xA20073),
+            HeavyBondageEnchantment, [BoxbinderKeyword, HideHandsKeyword], "Boxbinder"),
+        new("GooBelt_SoulGooWhiteButterfly", 0x8FE, 0x8FF, new(GameForms.DeviousExpansion, 0xA100A7), new(GameForms.DeviousExpansion, 0xA100A4),
+            ButterflyEnchantment, [ButterflyKeyword, HideArmsKeyword], "Butterfly binder"),
     ];
+
+    // The restraint records of all colours: the Black three, the Red and White three each, and the invisible binding.
+    private static readonly string[] RestraintPrefixes = [.. Restraints.Select(restraint => restraint.Prefix)];
 
     public static void Verify(VerificationContext context)
     {
@@ -69,18 +88,14 @@ internal static class BondageVerifier
             VerifyArmors(context, inventory, rendered);
         }
 
-        // Key unlocking is disabled on the gag, the three restraints and the binding, and nowhere else.
-        context.Check("KeyUnlockable is set (false) only on the gag, the three restraints and the binding rendered records",
+        // Key unlocking is disabled on the gag, the nine coloured restraints and the binding, and nowhere else.
+        context.Check("KeyUnlockable is set (false) only on the gag, the nine coloured restraints and the binding rendered records",
             mod.Armors.Where(armor => armor.VirtualMachineAdapter?.Scripts.Any(script => context.BoolProperty(script, "KeyUnlockable") == false) == true)
                 .Select(armor => armor.EditorID ?? "")
                 .Order()
-                .SequenceEqual(new[]
-                {
-                    "GooBelt_SoulGooGag_Rendered", "GooBelt_SoulGooArmbinder_Rendered", "GooBelt_SoulGooBoxbinder_Rendered",
-                    "GooBelt_SoulGooButterfly_Rendered", "GooBelt_SoulGooBinding_Rendered",
-                }.Order()));
-        context.Check("KeyUnlockable is declared on exactly those five records",
-            mod.Armors.Count(armor => armor.VirtualMachineAdapter?.Scripts.Any(script => script.Properties.Any(property => property.Name == "KeyUnlockable")) == true) == 5);
+                .SequenceEqual(new[] { "GooBelt_SoulGooGag_Rendered" }.Concat(RestraintPrefixes.Select(prefix => $"{prefix}_Rendered")).Order()));
+        context.Check("KeyUnlockable is declared on exactly those eleven records",
+            mod.Armors.Count(armor => armor.VirtualMachineAdapter?.Scripts.Any(script => script.Properties.Any(property => property.Name == "KeyUnlockable")) == true) == 11);
         context.Check("gag is in no recipe of ours",
             !mod.ConstructibleObjects.Any(recipe => recipe.CreatedObject.FormKeyNullable == GagInventoryId
                 || recipe.Items?.Any(entry => entry.Item.Item.FormKey == GagInventoryId) == true));
@@ -90,23 +105,20 @@ internal static class BondageVerifier
         VerifyMonitor(context);
         VerifyCombatAbility(context);
         VerifyRestraints(context);
+        VerifyColourLists(context);
         VerifyBondageFlags(context);
     }
 
-    // The bondage-only equip flag is set on the gag and the four restraints' inventories and nowhere else; TiesArms on the Warded
+    // The bondage-only equip flag is set on the gag and the ten restraints' inventories and nowhere else; TiesArms on the Warded
     // arm cuffs alone.
     private static void VerifyBondageFlags(VerificationContext context)
     {
         var mod = context.Mod;
-        string[] expected =
-        [
-            "GooBelt_SoulGooGag_Inventory", "GooBelt_SoulGooArmbinder_Inventory", "GooBelt_SoulGooBoxbinder_Inventory",
-            "GooBelt_SoulGooButterfly_Inventory", "GooBelt_SoulGooBinding_Inventory",
-        ];
+        string[] expected = ["GooBelt_SoulGooGag_Inventory", .. RestraintPrefixes.Select(prefix => $"{prefix}_Inventory")];
         var flagged = mod.Armors
             .Where(armor => armor.VirtualMachineAdapter?.Scripts.Any(script => script.Properties.Any(property => property.Name == "RequiresBondageMode")) == true)
             .ToList();
-        context.Check("RequiresBondageMode is set only on the five bondage mode inventories, all true",
+        context.Check("RequiresBondageMode is set only on the gag, the nine coloured restraints and the binding inventories, all true",
             flagged.Select(armor => armor.EditorID ?? "").Order().SequenceEqual(expected.Order())
             && flagged.All(armor => armor.VirtualMachineAdapter!.Scripts.All(script => context.BoolProperty(script, "RequiresBondageMode") != false)));
 
@@ -117,6 +129,47 @@ internal static class BondageVerifier
             ties.Count == 1
             && ties[0].EditorID == "GooBelt_WardedArmCuffs_Rendered"
             && context.BoolProperty(context.Script(ties[0], "GooBelt_CuffsRenderScript")!, "TiesArms") == true);
+    }
+
+    // The colour of bondage mode comes from the worn catsuit: the Red and White lists hold the Heavy then Light catsuit of
+    // that colour (Black is the default, so it has no list), and the restraint list holds every arm restraint of every
+    // colour and the binding, inventory then rendered, Black then Red then White.
+    private static void VerifyColourLists(VerificationContext context)
+    {
+        var mod = context.Mod;
+        // Rendered catsuits of the armoured sets: class (Heavy 0, Light 1), colour (Black 0, Red 1, White 2), piece 0.
+        FormKey Catsuit(int armourClass, int colour) => new(GameForms.GooBelt, (uint)(0x8C0 + 2 * ((armourClass * 3 + colour) * 4) + 1));
+        var catsuitLists = new (string EditorId, FormKey Id, FormKey[] Members)[]
+        {
+            ("GooBelt_SoulGooRedCatsuitsRendered", RedCatsuitsId, [Catsuit(0, 1), Catsuit(1, 1)]),
+            ("GooBelt_SoulGooWhiteCatsuitsRendered", WhiteCatsuitsId, [Catsuit(0, 2), Catsuit(1, 2)]),
+        };
+        foreach (var (editorId, id, members) in catsuitLists)
+        {
+            var list = mod.FormLists.SingleOrDefault(candidate => candidate.EditorID == editorId);
+            context.Check($"{editorId} exists at {id.ID:X6} and holds the Heavy then Light catsuit of its colour",
+                list?.FormKey == id && list.Items?.Select(item => item.FormKey).SequenceEqual(members) == true);
+        }
+
+        var restraints = new List<FormKey>();
+        foreach (var colourPrefix in new[] { "", "Red", "White" })
+        {
+            foreach (var kind in new[] { "Armbinder", "Boxbinder", "Butterfly" })
+            {
+                var prefix = $"GooBelt_SoulGoo{colourPrefix}{kind}";
+                restraints.Add(mod.Armors.Single(armor => armor.EditorID == $"{prefix}_Inventory").FormKey);
+                restraints.Add(mod.Armors.Single(armor => armor.EditorID == $"{prefix}_Rendered").FormKey);
+            }
+        }
+
+        restraints.Add(mod.Armors.Single(armor => armor.EditorID == "GooBelt_SoulGooBinding_Inventory").FormKey);
+        restraints.Add(mod.Armors.Single(armor => armor.EditorID == "GooBelt_SoulGooBinding_Rendered").FormKey);
+        var restraintList = mod.FormLists.SingleOrDefault(candidate => candidate.EditorID == "GooBelt_BondageRestraints");
+        context.Check("GooBelt_BondageRestraints exists at 000902 and holds the 20 arm restraint records (Black, Red, White, then the binding)",
+            restraintList?.FormKey == RestraintListId && restraints.Count == 20
+            && restraintList.Items?.Select(item => item.FormKey).SequenceEqual(restraints) == true);
+        context.Check("the panel gag has no Red or White version (DD has no armature for them)",
+            mod.Armors.Count(armor => armor.EditorID?.Contains("Gag", StringComparison.Ordinal) == true) == 2);
     }
 
     private static void VerifyRestraints(VerificationContext context)
@@ -352,7 +405,10 @@ internal static class BondageVerifier
         {
             context.Check("bondage monitor GagRendered link", context.ObjectProperty(script, "GagRendered") == GagRenderedId);
             context.Check("bondage monitor GagInventory link", context.ObjectProperty(script, "GagInventory") == GagInventoryId);
-            context.Check("bondage monitor sets exactly those properties", script.Properties.Count == 2);
+            context.Check("bondage monitor RedCatsuitList link", context.ObjectProperty(script, "RedCatsuitList") == RedCatsuitsId);
+            context.Check("bondage monitor WhiteCatsuitList link", context.ObjectProperty(script, "WhiteCatsuitList") == WhiteCatsuitsId);
+            context.Check("bondage monitor RestraintList link", context.ObjectProperty(script, "RestraintList") == RestraintListId);
+            context.Check("bondage monitor sets exactly those properties", script.Properties.Count == 5);
         }
 
         var aliasScript = quest.VirtualMachineAdapter?.Aliases.SingleOrDefault(candidate => candidate.Property.Alias == 0);

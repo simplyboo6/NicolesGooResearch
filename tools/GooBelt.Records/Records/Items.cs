@@ -39,6 +39,15 @@ internal sealed record DeviceSpec(
     FormKey? SpecialMenu = null,
     // Enchantment copied onto the rendered armor from the DD source.
     FormKey? Enchantment = null,
+    // Set only on the armoured Soul-Goo pieces: the Skyrim slot keyword (ArmorCuirass, ArmorGauntlets, ArmorBoots or
+    // ArmorHelmet) that makes the inventory record enchantable by the player. Null keeps MagicDisallowEnchanting.
+    FormKey? EnchantSlotKeyword = null,
+    // Set only on the armoured catsuits: a keyword the inventory item's equip script removes from the base form around
+    // every equip (ArmorCuirass: Devious Interests unequips a body item that carries it) and restores shortly after.
+    FormKey? HideOnEquipKeyword = null,
+    // Set only on the armoured Soul-Goo pieces: the armour class and stats of the inventory record, which DD keeps
+    // equipped while the device is locked. Null keeps the clothing type, rating 0 and the default weights.
+    ArmourStats? Armour = null,
     // Set on the bondage mode items (the gag and the arm restraints): the inventory script refuses every equip
     // that bondage mode does not authorize.
     bool RequiresBondageMode = false,
@@ -49,6 +58,12 @@ internal sealed record DeviceSpec(
     bool Nameless = false,
     // Set only on the Warded arm cuffs: the piece whose Special menu offers to release the arms while the cuffs tie them.
     bool TiesArms = false);
+
+/// <summary>
+/// Armour class and stats of an armoured Soul-Goo inventory record. The weight is the vanilla class weight; the rendered
+/// record then weighs nothing, so the worn total is that weight (DD puts both records in the inventory).
+/// </summary>
+internal sealed record ArmourStats(ArmorType Type, FormKey ClassKeyword, FormKey MaterialKeyword, float Rating, float Weight);
 
 /// <summary>
 /// Everything that differs between a belt, a bra, a collar and a cuff pair, shared by every variant of that kind.
@@ -527,7 +542,7 @@ internal static class DeviceCatalog
         Nameless: true);
 }
 
-internal static class Items
+internal static partial class Items
 {
     // Difficulty 255 disables lockpicking; accessibility 100 lets the wearer use the Soul Key.
     private const int SoulLock = 0x7FE400;
@@ -955,22 +970,36 @@ internal static class Items
             inventory,
             $"{spec.EditorIdPrefix}_Inventory",
             spec.Nameless ? null : spec.Name,
-            spec.Nameless ? null : spec.Description,
+            // The armoured pieces have no description: a DESC may replace the enchantment text on the item card (reasoned,
+            // unverified).
+            spec.Nameless || string.IsNullOrEmpty(spec.Description) ? null : spec.Description,
             value: 250,
-            weight: 1.5f,
-            firstPersonFlags: (BipedObjectFlag)0);
+            weight: spec.Armour?.Weight ?? 1.5f,
+            firstPersonFlags: (BipedObjectFlag)0,
+            armorType: spec.Armour?.Type ?? ArmorType.Clothing,
+            // Shown on the item card only: the game ignores the rating of a slotless record (verified in game on 0.3.105), so it
+            // never double-counts with the rendered record, which carries the counted rating.
+            armorRating: spec.Armour?.Rating ?? 0f);
 
+        // DD equips the inventory item as well as the rendered one while the device is locked (zadEquipScript.psc
+        // 232-235), so an enchantment on the inventory item applies while worn. The enchanter only offers enchantments
+        // whose worn-restriction keyword list matches the item, hence the slot keyword in place of the disallow keyword.
+        FormKey[] enchantKeywords = spec.EnchantSlotKeyword is { } slotKeyword
+            ? (spec.Armour is { } armour ? [slotKeyword, armour.ClassKeyword] : [slotKeyword])
+            : [GameForms.MagicDisallowEnchanting];
         SetKeywords(
             inventory,
-            GameForms.ArmorClothingKeyword,
-            GameForms.VendorItemArmorKeyword,
-            GameForms.SexLabNoStrip,
-            GameForms.ZadInventoryDevice,
-            GameForms.UdInventoryDevice,
-            GameForms.ZadQuestItem,
-            GameForms.ZadBlockGeneric,
-            removalToken,
-            deviceKeyword);
+            [
+                .. enchantKeywords,
+                GameForms.VendorNoSale,
+                GameForms.SexLabNoStrip,
+                GameForms.ZadInventoryDevice,
+                GameForms.UdInventoryDevice,
+                GameForms.ZadQuestItem,
+                GameForms.ZadBlockGeneric,
+                removalToken,
+                deviceKeyword,
+            ]);
 
         var script = BuildHelpers.Script("GooBelt_EquipScript");
         script.Properties.Add(BuildHelpers.ObjectProperty("deviceInventory", inventory.FormKey));
@@ -979,6 +1008,11 @@ internal static class Items
         script.Properties.Add(BuildHelpers.ObjectProperty("libs", GameForms.DdLibsQuest));
         script.Properties.Add(BuildHelpers.StringProperty("deviceName", spec.Name));
         script.Properties.Add(BuildHelpers.ObjectProperty("deviceKey", soulKey));
+        if (spec.HideOnEquipKeyword is { } hideOnEquip)
+        {
+            script.Properties.Add(BuildHelpers.ObjectProperty("HideOnEquipKeyword", hideOnEquip));
+        }
+
         script.Properties.Add(BuildHelpers.IntProperty("NumberOfKeysNeeded", 1));
         script.Properties.Add(BuildHelpers.BoolProperty("DestroyOnRemove", spec.DestroyOnRemove));
         if (spec.RequiresBondageMode)
@@ -1013,21 +1047,34 @@ internal static class Items
         FormKey deviceKeyword,
         FormKey soulKey)
     {
+        // The armoured pieces carry their armour stats here: the game ignores the rating of the slotless inventory record
+        // (verified in game on 0.3.105), and only slotted worn armour counts. The class and slot keywords let perks that test
+        // item keywords or worn keywords (Juggernaut, Agile Defender, Matching Set, Well Fitted, Custom Fit) see the piece. It
+        // keeps MagicDisallowEnchanting, so the enchanter lists only the inventory record, and weighs nothing (the inventory
+        // record carries the vanilla weight).
         SetArmorBase(
             rendered,
             $"{spec.EditorIdPrefix}_Rendered",
             name: null,
             description: null,
             value: 275,
-            weight: 5f,
-            firstPersonFlags: kind.RenderedSlot);
+            weight: spec.Armour is null ? 5f : 0f,
+            firstPersonFlags: kind.RenderedSlot,
+            armorType: spec.Armour?.Type ?? ArmorType.Clothing,
+            armorRating: spec.Armour?.Rating ?? 0f);
 
+        FormKey[] armourKeywords = spec.Armour is { } armour && spec.EnchantSlotKeyword is { } slotKeyword
+            // The vanilla Matching Set perks count a material keyword on worn apparel, and the rendered record is the counted
+            // armour. The inventory record has none, so the material cannot be double-counted or affect enchanting.
+            ? [armour.ClassKeyword, armour.MaterialKeyword, slotKeyword]
+            : [];
         SetKeywords(
             rendered,
             [
-                GameForms.ArmorClothingKeyword,
-                GameForms.VendorItemArmorKeyword,
+                GameForms.MagicDisallowEnchanting,
+                GameForms.VendorNoSale,
                 GameForms.SexLabNoStrip,
+                .. armourKeywords,
                 .. kind.RenderedKeywords,
                 deviceKeyword,
             ]);
@@ -1109,7 +1156,9 @@ internal static class Items
         string? description,
         uint value,
         float weight,
-        BipedObjectFlag firstPersonFlags)
+        BipedObjectFlag firstPersonFlags,
+        ArmorType armorType = ArmorType.Clothing,
+        float armorRating = 0f)
     {
         armor.EditorID = editorId;
         if (name is not null)
@@ -1122,12 +1171,12 @@ internal static class Items
             armor.Description = description;
         }
 
-        armor.ArmorRating = 0f;
+        armor.ArmorRating = armorRating;
         armor.Value = value;
         armor.Weight = weight;
         armor.BodyTemplate = new BodyTemplate
         {
-            ArmorType = ArmorType.Clothing,
+            ArmorType = armorType,
             FirstPersonFlags = firstPersonFlags,
         };
         armor.Race = new FormLinkNullable<IRaceGetter>(GameForms.DefaultRace);

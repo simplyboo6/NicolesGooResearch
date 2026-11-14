@@ -8,13 +8,14 @@ Armor Property WardedCollarRendered Auto
 Armor Property WardedArmCuffsRendered Auto
 Armor Property WardedLegCuffsRendered Auto
 ; Covered devices are put back (docs/SPEC.md 5.1.4): the Goo Evolution belt, the Goo-Steel belt and bra, the Soul-Goo
-; belt and the Soul-Goo catsuit are covers too.
+; belt and the Soul-Goo catsuits are covers too.
 zadLibs Property libs Auto
 Armor Property EvolvingBeltRendered Auto
 Armor Property GooSteelBeltRendered Auto
 Armor Property GooSteelBraRendered Auto
 Armor Property SoulGooBeltRendered Auto
-Armor Property SoulGooCatsuitRendered Auto
+; Every rendered Soul-Goo catsuit: the Black one first, then the armoured Heavy and Light ones.
+FormList Property SoulGooCatsuitList Auto
 ; On every rendered and inventory record of ours, so our own devices are never treated as removed plugs.
 Keyword Property GooBeltDeviceKeyword Auto
 ; Trapped in Wards (docs/SPEC.md 5.1.1.1): once Goo Evolution is complete, the player's first lockout is
@@ -523,9 +524,9 @@ Function EnsureCoverForms()
         EvolvingBeltRendered = GooBelt_Utils.GooBeltArmor(GooBelt_Utils.EvolvingBeltRenderedId())
         Debug.Trace("GooBelt: healed EvolvingBeltRendered=" + EvolvingBeltRendered)
     endif
-    if !SoulGooCatsuitRendered
-        SoulGooCatsuitRendered = GooBelt_Utils.GooBeltArmor(GooBelt_Utils.SoulGooCatsuitRenderedId())
-        Debug.Trace("GooBelt: healed SoulGooCatsuitRendered=" + SoulGooCatsuitRendered)
+    if !SoulGooCatsuitList
+        SoulGooCatsuitList = GooBelt_Utils.GooBeltFormList(GooBelt_Utils.SoulGooCatsuitListId())
+        Debug.Trace("GooBelt: healed SoulGooCatsuitList=" + SoulGooCatsuitList)
     endif
     if !GooSteelBeltRendered
         GooSteelBeltRendered = GooBelt_Utils.GooBeltArmor(GooBelt_Utils.GooSteelBeltRenderedId())
@@ -549,8 +550,8 @@ Function EnsureCoverForms()
     endif
 EndFunction
 
-; The i-th put-back cover (WardedBelt, EvolvingBelt, GooSteelBelt, SoulGooBelt, WardedBra, GooSteelBra, SoulGooCatsuit),
-; or None past the end.
+; The i-th put-back cover (WardedBelt, EvolvingBelt, GooSteelBelt, SoulGooBelt, WardedBra, GooSteelBra, then every Soul-Goo
+; catsuit in the list), or None past the end.
 Armor Function CoverAt(Int aiIndex)
     if aiIndex == 0
         return WardedBeltRendered
@@ -564,14 +565,17 @@ Armor Function CoverAt(Int aiIndex)
         return WardedBraRendered
     elseif aiIndex == 5
         return GooSteelBraRendered
-    elseif aiIndex == 6
-        return SoulGooCatsuitRendered
+    elseif aiIndex >= 6 && SoulGooCatsuitList
+        return SoulGooCatsuitList.GetAt(aiIndex - 6) as Armor
     endif
     return None
 EndFunction
 
 Int Function CoverCount()
-    return 7
+    if !SoulGooCatsuitList
+        return 6
+    endif
+    return 6 + SoulGooCatsuitList.GetSize()
 EndFunction
 
 ; True when the cover is worn (rendered devices are in the inventory exactly while locked) and carries the keyword.
@@ -770,9 +774,9 @@ Function RelockOne(Armor akRendered, Armor akInventory, Int aiGeneration)
     endif
 
     Keyword[] loc_keywords = GooBelt_Utils.BlockableKeywords(libs)
-    ; Every worn cover that carries a keyword the device has loses it, or UD refuses the lock. Seven covers at four
-    ; keywords each is at most 28 pairs in theory, but a device carries one or two blockable keywords and few covers are
-    ; worn together, so 16 is ample.
+    ; Every worn cover that carries a keyword the device has loses it, or UD refuses the lock. Fourteen covers (seven
+    ; catsuits) at four keywords each is at most 56 pairs in theory, but a device carries one or two blockable keywords and
+    ; the player wears one catsuit and few other covers together, so 16 is ample.
     Armor[] loc_covers = new Armor[16]
     Keyword[] loc_stripped = new Keyword[16]
     Int loc_count = 0
@@ -814,7 +818,7 @@ Function RelockOne(Armor akRendered, Armor akInventory, Int aiGeneration)
         String loc_coverName = "belt"
         if loc_covers[0] == WardedBraRendered || loc_covers[0] == GooSteelBraRendered
             loc_coverName = "bra"
-        elseif loc_covers[0] == SoulGooCatsuitRendered
+        elseif SoulGooCatsuitList && SoulGooCatsuitList.HasForm(loc_covers[0])
             loc_coverName = "catsuit"
         endif
         Debug.Notification("The goo under your " + loc_coverName + " blocks removing the " + akInventory.GetName() + ".")
@@ -858,8 +862,13 @@ Function ResetRelockState()
     RestoreKeyword(SoulGooBeltRendered, libs.zad_DeviousPiercingsVaginal)
     RestoreKeyword(WardedBraRendered, libs.zad_DeviousPiercingsNipple)
     RestoreKeyword(GooSteelBraRendered, libs.zad_DeviousPiercingsNipple)
-    RestoreKeyword(SoulGooCatsuitRendered, libs.zad_DeviousPlugAnal)
-    RestoreKeyword(SoulGooCatsuitRendered, libs.zad_DeviousPlugVaginal)
-    RestoreKeyword(SoulGooCatsuitRendered, libs.zad_DeviousPiercingsVaginal)
-    RestoreKeyword(SoulGooCatsuitRendered, libs.zad_DeviousPiercingsNipple)
+    Int loc_catsuit = 0
+    while SoulGooCatsuitList && loc_catsuit < SoulGooCatsuitList.GetSize()
+        Armor loc_catsuitRendered = SoulGooCatsuitList.GetAt(loc_catsuit) as Armor
+        RestoreKeyword(loc_catsuitRendered, libs.zad_DeviousPlugAnal)
+        RestoreKeyword(loc_catsuitRendered, libs.zad_DeviousPlugVaginal)
+        RestoreKeyword(loc_catsuitRendered, libs.zad_DeviousPiercingsVaginal)
+        RestoreKeyword(loc_catsuitRendered, libs.zad_DeviousPiercingsNipple)
+        loc_catsuit += 1
+    endwhile
 EndFunction

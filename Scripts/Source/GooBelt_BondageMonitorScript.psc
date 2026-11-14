@@ -1,8 +1,15 @@
 Scriptname GooBelt_BondageMonitorScript extends Quest
 {Bondage mode monitor: owns the Soul-Goo panel gag's plug and the arm restraints for the player. Bondage mode is engaged from a Warded piece's Special menu and keeps the gag and an arm restraint on the player: the Warded arm cuffs' tie-up (an invisible binding) when the cuffs are worn, otherwise a random Soul-Goo armbinder, boxbinder or butterfly. The goo frees the arms and pulls the plug when combat starts and puts both back once combat has ended; arms or a plug the wearer released by hand come back an hour later, but only once combat has also ended. Event-driven, with no polling loop: while bondage mode is on or the gag is worn, a hidden ability reports combat starting and ending, inventory and UD events report device changes, and two timers (game time for the hour, real time for the after-combat delay and for backoff retries) wake the one Reconcile pass that does every lock and removal.}
 
+; The panel gag exists in black only: DD's red and white panel gags have no armature to render.
 Armor Property GagRendered Auto
 Armor Property GagInventory Auto
+; The arm restraints take the colour of the worn Soul-Goo catsuit (black unless one of these lists has a worn piece), picked
+; when bondage mode locks them; a restraint already on keeps its colour until it is next bound (reconcile does not swap it).
+FormList Property RedCatsuitList Auto
+FormList Property WhiteCatsuitList Auto
+; Every arm restraint of every colour, inventory and rendered, and the invisible binding.
+FormList Property RestraintList Auto
 
 ; Real seconds after a change event or a menu action before the reconcile runs, so menus never wait on a lock or removal.
 Float Property SoonSeconds = 0.1 AutoReadOnly
@@ -116,14 +123,6 @@ UDCustomDeviceMain _udMain = None
 GooBelt_WardedMonitorScript _wardedMonitor = None
 GooBelt_SoulGooMonitorScript _soulGooMonitor = None
 Spell _combatAbility = None
-Armor _armbinderInv = None
-Armor _armbinderRen = None
-Armor _boxbinderInv = None
-Armor _boxbinderRen = None
-Armor _butterflyInv = None
-Armor _butterflyRen = None
-Armor _bindingInv = None
-Armor _bindingRen = None
 
 Function EnsureForms()
     if !_libs
@@ -141,56 +140,35 @@ Function EnsureForms()
     if !_combatAbility
         _combatAbility = GooBelt_Utils.BondageCombatAbility()
     endif
-    if !_armbinderRen
-        _armbinderInv = GooBelt_Utils.BondageRestraintInventory(0)
-        _armbinderRen = GooBelt_Utils.BondageRestraintRendered(0)
-        _boxbinderInv = GooBelt_Utils.BondageRestraintInventory(1)
-        _boxbinderRen = GooBelt_Utils.BondageRestraintRendered(1)
-        _butterflyInv = GooBelt_Utils.BondageRestraintInventory(2)
-        _butterflyRen = GooBelt_Utils.BondageRestraintRendered(2)
-        _bindingInv = GooBelt_Utils.BondageRestraintInventory(3)
-        _bindingRen = GooBelt_Utils.BondageRestraintRendered(3)
+    if !RedCatsuitList
+        RedCatsuitList = GooBelt_Utils.GooBeltFormList(GooBelt_Utils.BondageCatsuitRedListId())
+        Debug.Trace("GooBelt: healed RedCatsuitList=" + RedCatsuitList)
+    endif
+    if !WhiteCatsuitList
+        WhiteCatsuitList = GooBelt_Utils.GooBeltFormList(GooBelt_Utils.BondageCatsuitWhiteListId())
+        Debug.Trace("GooBelt: healed WhiteCatsuitList=" + WhiteCatsuitList)
+    endif
+    if !RestraintList
+        RestraintList = GooBelt_Utils.GooBeltFormList(GooBelt_Utils.BondageRestraintListId())
+        Debug.Trace("GooBelt: healed RestraintList=" + RestraintList)
     endif
 EndFunction
 
-; The restraint kinds as in GooBelt_Utils.BondageRestraintRendered, from the cached forms.
-Armor Function RestraintRendered(Int aiKind)
-    if aiKind == 0
-        return _armbinderRen
-    elseif aiKind == 1
-        return _boxbinderRen
-    elseif aiKind == 2
-        return _butterflyRen
-    elseif aiKind == 3
-        return _bindingRen
+; The colour bondage mode locks its devices in: that of the worn Soul-Goo catsuit (the original Black one and the Heavy and
+; Light Black ones are black), black with no catsuit. 0 black, 1 red, 2 white, as in GooBelt_Utils.BondageRestraintRendered.
+Int Function CatsuitColour(Actor akPlayer)
+    if GooBelt_Utils.WearsAnyOf(akPlayer, RedCatsuitList)
+        return 1
     endif
-    return None
+    if GooBelt_Utils.WearsAnyOf(akPlayer, WhiteCatsuitList)
+        return 2
+    endif
+    return 0
 EndFunction
 
-Armor Function RestraintInventory(Int aiKind)
-    if aiKind == 0
-        return _armbinderInv
-    elseif aiKind == 1
-        return _boxbinderInv
-    elseif aiKind == 2
-        return _butterflyInv
-    elseif aiKind == 3
-        return _bindingInv
-    endif
-    return None
-EndFunction
-
-; The kind of the arm restraint the player wears, or -1 when none.
+; The kind of the arm restraint the player wears in any colour, or -1 when none.
 Int Function WornArmKind(Actor akPlayer)
-    Int loc_kind = 0
-    while loc_kind < GooBelt_Utils.BondageRestraintCount()
-        Armor loc_rendered = RestraintRendered(loc_kind)
-        if loc_rendered && akPlayer.GetItemCount(loc_rendered) > 0
-            return loc_kind
-        endif
-        loc_kind += 1
-    endwhile
-    return -1
+    return GooBelt_Utils.WornArmRestraintKind(akPlayer)
 EndFunction
 
 Bool Function WearsCuffs(Actor akPlayer)
@@ -336,8 +314,8 @@ Function SetCombat(Bool abInCombat)
     endif
 EndFunction
 
-; True for the forms whose appearing or vanishing on the player can change what the monitor must do. Identity comparisons
-; against cached forms only.
+; True for the forms whose appearing or vanishing on the player can change what the monitor must do: the gag and every
+; colour of arm restraint. Identity and list membership tests only, no lookups by FormID.
 Bool Function IsRelevantForm(Form akItem)
     if !akItem
         return False
@@ -345,10 +323,7 @@ Bool Function IsRelevantForm(Form akItem)
     if akItem == GagRendered || akItem == GagInventory
         return True
     endif
-    if akItem == _armbinderRen || akItem == _armbinderInv || akItem == _boxbinderRen || akItem == _boxbinderInv
-        return True
-    endif
-    if akItem == _butterflyRen || akItem == _butterflyInv || akItem == _bindingRen || akItem == _bindingInv
+    if RestraintList && RestraintList.HasForm(akItem)
         return True
     endif
     return _wardedMonitor && _wardedMonitor.IsWardedRendered(akItem)
@@ -824,7 +799,9 @@ Bool Function BindArms(Actor akPlayer, zadLibs akLibs, Bool abCuffs)
     if !abCuffs
         loc_kind = Utility.RandomInt(0, GooBelt_Utils.BondageBindingKind() - 1)
     endif
-    return FitDevice(akPlayer, akLibs, RestraintInventory(loc_kind), RestraintRendered(loc_kind))
+    ; The invisible binding has no colour; the other restraints take the catsuit's.
+    Int loc_colour = CatsuitColour(akPlayer)
+    return FitDevice(akPlayer, akLibs, GooBelt_Utils.BondageRestraintInventory(loc_kind, loc_colour), GooBelt_Utils.BondageRestraintRendered(loc_kind, loc_colour))
 EndFunction
 
 ; Takes bondage mode away for good: both devices go and the state is forgotten. When RemoveDevice gave up on one of them
@@ -863,10 +840,19 @@ EndFunction
 Function RemoveArmRestraints(Actor akPlayer, zadLibs akLibs)
     Int loc_kind = 0
     while loc_kind < GooBelt_Utils.BondageRestraintCount()
-        Armor loc_rendered = RestraintRendered(loc_kind)
-        if loc_rendered && akPlayer.GetItemCount(loc_rendered) > 0
-            RemoveDevice(akPlayer, akLibs, RestraintInventory(loc_kind), loc_rendered)
-        endif
+        Int loc_colour = 0
+        while loc_colour < GooBelt_Utils.BondageColourCount()
+            Armor loc_rendered = GooBelt_Utils.BondageRestraintRendered(loc_kind, loc_colour)
+            if loc_rendered && akPlayer.GetItemCount(loc_rendered) > 0
+                RemoveDevice(akPlayer, akLibs, GooBelt_Utils.BondageRestraintInventory(loc_kind, loc_colour), loc_rendered)
+            endif
+            ; The binding has one colour only.
+            if loc_kind == GooBelt_Utils.BondageBindingKind()
+                loc_colour = GooBelt_Utils.BondageColourCount()
+            else
+                loc_colour += 1
+            endif
+        endwhile
         loc_kind += 1
     endwhile
     if akLibs && !akPlayer.WornHasKeyword(akLibs.zad_DeviousHeavyBondage)

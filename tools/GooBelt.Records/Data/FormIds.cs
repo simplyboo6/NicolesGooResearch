@@ -23,7 +23,13 @@ internal static class FormIds
     // Bondage mode (batch A: the Soul-Goo panel gag and its monitor; batch B: the arm restraints and their menu).
     public const uint BondageStart = 0x0008AB;
     public const uint BondageEnd = 0x0008BF;
-    public const uint NextFree = 0x0008C0;
+    // Armoured Soul-Goo sets (docs/SPEC.md 5.3, Armoured sets): 48 armours, then the four rendered-piece form lists.
+    public const uint ArmouredStart = 0x0008C0;
+    public const uint ArmouredEnd = 0x0008F3;
+    // Bondage mode colours (docs/SPEC.md 5.3.2, Colours): the Red and White arm restraints, then three form lists.
+    public const uint BondageColourStart = 0x0008F4;
+    public const uint BondageColourEnd = 0x000903;
+    public const uint NextFree = 0x000904;
 
     public static readonly FormKey RemovalToken = Id(0x000800);
     public static readonly FormKey DeviceKeyword = Id(0x000801);
@@ -200,6 +206,46 @@ internal static class FormIds
     // Bondage mode: the hidden combat ability (an IsInCombat-conditioned constant effect) and its script effect.
     public static readonly FormKey BondageCombatAbility = Id(0x0008B7);
     public static readonly FormKey BondageCombatEffect = Id(0x0008B8);
+
+    // Armoured Soul-Goo sets (docs/SPEC.md 5.3, Armoured sets): per piece an inventory armour then its rendered armour, in the order
+    // class (Heavy, Light), colour (Black, Red, White), piece (Catsuit, Gloves, Boots, Hood), from 0x0008C0.
+    public static FormKey ArmouredInventory(ArmourClass armourClass, ArmourColour colour, ArmourPiece piece) =>
+        Id(ArmouredStart + 2u * ArmouredIndex(armourClass, colour, piece));
+
+    public static FormKey ArmouredRendered(ArmourClass armourClass, ArmourColour colour, ArmourPiece piece) =>
+        Id(ArmouredStart + 2u * ArmouredIndex(armourClass, colour, piece) + 1u);
+
+    private static uint ArmouredIndex(ArmourClass armourClass, ArmourColour colour, ArmourPiece piece) =>
+        (uint)(((int)armourClass * 3 + (int)colour) * 4 + (int)piece);
+
+    // Each holds the Black Soul-Goo rendered piece of its type first, then the six armoured ones.
+    public static readonly FormKey SoulGooCatsuitsRenderedList = Id(0x0008F0);
+    public static readonly FormKey SoulGooGlovesRenderedList = Id(0x0008F1);
+    public static readonly FormKey SoulGooBootsRenderedList = Id(0x0008F2);
+    public static readonly FormKey SoulGooHoodsRenderedList = Id(0x0008F3);
+
+    // Bondage mode colours (docs/SPEC.md 5.3.2, Colours): per restraint an inventory armour then its rendered armour, in the
+    // order colour (Red, White), kind (Armbinder, Boxbinder, Butterfly), from 0x0008F4 (12 armours to 0x0008FF).
+    public static FormKey BondageColourInventory(ArmourColour colour, BondageKind kind) =>
+        Id(BondageColourStart + 2u * BondageColourIndex(colour, kind));
+
+    public static FormKey BondageColourRendered(ArmourColour colour, BondageKind kind) =>
+        Id(BondageColourStart + 2u * BondageColourIndex(colour, kind) + 1u);
+
+    private static uint BondageColourIndex(ArmourColour colour, BondageKind kind) =>
+        colour == ArmourColour.Black
+            ? throw new ArgumentOutOfRangeException(nameof(colour), "Black restraints are the original records")
+            : (uint)(((int)colour - 1) * 3 + (int)kind);
+
+    // The Heavy and Light catsuits of one colour (bondage mode takes its colour from the worn catsuit), and every
+    // arm restraint of every colour (Black, Red, White; inventory and rendered) with the invisible binding.
+    public static readonly FormKey SoulGooRedCatsuitsRenderedList = Id(0x000900);
+    public static readonly FormKey SoulGooWhiteCatsuitsRenderedList = Id(0x000901);
+    public static readonly FormKey BondageRestraintsList = Id(0x000902);
+
+    // Devious Interests compatibility: the six armoured catsuit inventory records then the six rendered ones (Heavy then Light,
+    // Black, Red, White each), whose ArmorCuirass keyword the equip script hides around equips.
+    public static readonly FormKey SoulGooArmouredCatsuitsList = Id(0x000903);
 
     private static FormKey Id(uint id) => new(GameForms.GooBelt, id);
 }

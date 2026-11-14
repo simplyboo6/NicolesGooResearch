@@ -66,8 +66,20 @@ internal static class GameForms
     public static readonly FormKey HouseCell = Key(Skyrim, 0x0000B474);
     public static readonly FormKey JournalInventoryArt = Key(Skyrim, 0x000B7E3D);
     public static readonly FormKey Gold = Key(Skyrim, 0x0000000F);
-    public static readonly FormKey ArmorClothingKeyword = Key(Skyrim, 0x000C27BD);
-    public static readonly FormKey VendorItemArmorKeyword = Key(Skyrim, 0x000FF9FB);
+    public static readonly FormKey MagicDisallowEnchanting = Key(Skyrim, 0x000C27BD);
+    public static readonly FormKey VendorNoSale = Key(Skyrim, 0x000FF9FB);
+    // Armour-class and armour-slot keywords of the armoured Soul-Goo sets: they make the inventory record count as heavy
+    // or light armour for perks and as an enchantable cuirass, gauntlets, boots or helmet.
+    public static readonly FormKey ArmorHeavy = Key(Skyrim, 0x0006BBD2);
+    public static readonly FormKey ArmorLight = Key(Skyrim, 0x0006BBD3);
+    // Armour material keywords the vanilla Matching Set perks count on worn apparel (Daedric for heavy, Dragonscale for light);
+    // only the rendered armoured records carry them.
+    public static readonly FormKey ArmorMaterialDaedric = Key(Skyrim, 0x0006BBD4);
+    public static readonly FormKey ArmorMaterialDragonscale = Key(Skyrim, 0x0006BBD6);
+    public static readonly FormKey ArmorCuirass = Key(Skyrim, 0x0006C0EC);
+    public static readonly FormKey ArmorGauntlets = Key(Skyrim, 0x0006C0EF);
+    public static readonly FormKey ArmorBoots = Key(Skyrim, 0x0006C0ED);
+    public static readonly FormKey ArmorHelmet = Key(Skyrim, 0x0006C0EE);
     public static readonly FormKey SexLabNoStrip = Key(SexLab, 0x0002F16E);
 
     public static readonly FormKey ZadDeviousBelt = Key(DeviousAssets, 0x00003330);

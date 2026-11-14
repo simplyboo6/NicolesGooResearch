@@ -8,10 +8,20 @@ Keyword Property GooBeltDeviceKeyword Auto
 Armor Property WardedBeltRendered Auto
 Armor Property WardedBraRendered Auto
 Armor Property EvolvingBeltRendered Auto
-Armor Property SoulGooCatsuitRendered Auto
-Armor Property SoulGooGlovesRendered Auto
-Armor Property SoulGooBootsRendered Auto
-Armor Property SoulGooHoodRendered Auto
+; Every rendered Soul-Goo piece of a type: the Black piece and the armoured Heavy/Light ones. A piece of the list is
+; "worn" while the player holds it (rendered devices are in the inventory exactly while locked).
+FormList Property SoulGooCatsuitList Auto
+FormList Property SoulGooGlovesList Auto
+FormList Property SoulGooBootsList Auto
+FormList Property SoulGooHoodList Auto
+; DEVIOUS INTERESTS COMPATIBILITY: the six armoured catsuit inventory records then the six rendered ones, whose ArmorCuirass keyword GooBelt_EquipScript
+; removes around every equip while Devious Interests is installed (its naked-time handler, din_PlayerScript.psc:65-73,
+; unequips body clothing and armour 0.5 s after an equip, and DD re-equips our quest item, which loops).
+FormList Property ArmouredCatsuitList Auto
+String Property DeviousInterestsPlugin = "DeviousInterests.esp" AutoReadOnly
+String Property Po3Plugin = "po3_PapyrusExtender.dll" AutoReadOnly
+; Real seconds after the last equip before ArmorCuirass is put back (Devious Interests checks it 0.5 s after an equip).
+Float Property KeywordRestoreSeconds = 5.0 AutoReadOnly
 
 ; State is StorageUtil only (no script-level arrays: they cannot be created on an old save's instance).
 ; The suppressed rendered devices, as a form list on this quest. Per rendered device R, on R itself:
@@ -39,6 +49,9 @@ Float Property BlockPollSeconds = 0.25 AutoReadOnly
 Bool _busy = False
 Bool _dirty = False
 Bool _blocking = False
+; Devious Interests compatibility: whether DeviousInterests.esp is loaded, looked up once per game load (Setup).
+Bool _diChecked = False
+Bool _diInstalled = False
 ; Which covers the player wears, read once per sweep (one GetItemCount each) rather than once per keyword per device.
 Bool _hasWardedBelt = False
 Bool _hasEvolvingBelt = False
@@ -66,18 +79,22 @@ Function EnsureForms()
         EvolvingBeltRendered = GooBelt_Utils.GooBeltArmor(GooBelt_Utils.EvolvingBeltRenderedId())
         Debug.Trace("GooBelt: healed EvolvingBeltRendered=" + EvolvingBeltRendered)
     endif
-    if !SoulGooCatsuitRendered
-        SoulGooCatsuitRendered = GooBelt_Utils.GooBeltArmor(GooBelt_Utils.SoulGooCatsuitRenderedId())
-        Debug.Trace("GooBelt: healed SoulGooCatsuitRendered=" + SoulGooCatsuitRendered)
+    if !SoulGooCatsuitList
+        SoulGooCatsuitList = GooBelt_Utils.GooBeltFormList(GooBelt_Utils.SoulGooCatsuitListId())
+        Debug.Trace("GooBelt: healed SoulGooCatsuitList=" + SoulGooCatsuitList)
     endif
-    if !SoulGooGlovesRendered
-        SoulGooGlovesRendered = GooBelt_Utils.GooBeltArmor(GooBelt_Utils.SoulGooGlovesRenderedId())
+    if !SoulGooGlovesList
+        SoulGooGlovesList = GooBelt_Utils.GooBeltFormList(GooBelt_Utils.SoulGooGlovesListId())
     endif
-    if !SoulGooBootsRendered
-        SoulGooBootsRendered = GooBelt_Utils.GooBeltArmor(GooBelt_Utils.SoulGooBootsRenderedId())
+    if !SoulGooBootsList
+        SoulGooBootsList = GooBelt_Utils.GooBeltFormList(GooBelt_Utils.SoulGooBootsListId())
     endif
-    if !SoulGooHoodRendered
-        SoulGooHoodRendered = GooBelt_Utils.GooBeltArmor(GooBelt_Utils.SoulGooHoodRenderedId())
+    if !SoulGooHoodList
+        SoulGooHoodList = GooBelt_Utils.GooBeltFormList(GooBelt_Utils.SoulGooHoodListId())
+    endif
+    if !ArmouredCatsuitList
+        ArmouredCatsuitList = GooBelt_Utils.GooBeltFormList(GooBelt_Utils.SoulGooArmouredCatsuitListId())
+        Debug.Trace("GooBelt: healed ArmouredCatsuitList=" + ArmouredCatsuitList)
     endif
     if !libs
         libs = GooBelt_Utils.DdLibs()
@@ -98,10 +115,56 @@ Function Setup()
     _activeBlock = None
     ClearBlockQueue()
     EnsureForms()
+    ; Devious Interests compatibility: PO3 form edits last for the session, so a reload in the same session could keep
+    ; ArmorCuirass hidden. A no-op when it is present, so it runs without Devious Interests too.
+    _diChecked = False
+    RestoreCuirassKeyword()
     RegisterForModEvent("DDI_DeviceEquipped", "OnDDDeviceEquipped")
     RegisterForModEvent("UDEvent_DeviceLocked", "OnUDDeviceLocked")
     RegisterForModEvent("UDEvent_DeviceUnlocked", "OnUDDeviceUnlocked")
     Sweep()
+EndFunction
+
+; Devious Interests compatibility: True when DeviousInterests.esp is loaded. Looked up once per game load; without it
+; GooBelt_EquipScript never hides ArmorCuirass.
+Bool Function DeviousInterestsInstalled()
+    if !_diChecked
+        _diInstalled = Game.GetModByName(DeviousInterestsPlugin) != 255
+        _diChecked = True
+        if !_diInstalled
+            Debug.Trace("GooBelt: Devious Interests not detected; ArmorCuirass stays on the armoured catsuits")
+        endif
+    endif
+    return _diInstalled
+EndFunction
+
+; Devious Interests compatibility: called by GooBelt_EquipScript after it hides ArmorCuirass; a later call moves the restore back, so the keyword returns only
+; KeywordRestoreSeconds after the last equip.
+Function ScheduleKeywordRestore()
+    RegisterForSingleUpdate(KeywordRestoreSeconds)
+EndFunction
+
+Event OnUpdate()
+    RestoreCuirassKeyword()
+EndEvent
+
+; Devious Interests compatibility: puts ArmorCuirass back on every armoured catsuit record (inventory and rendered) that lost it.
+; Idempotent, and a no-op when nothing was hidden.
+Function RestoreCuirassKeyword()
+    EnsureForms()
+    Keyword loc_keyword = GooBelt_Utils.ArmorCuirassKeyword()
+    if !loc_keyword || !ArmouredCatsuitList || !zadNativeFunctions.PluginInstalled(Po3Plugin)
+        return
+    endif
+    Int loc_index = ArmouredCatsuitList.GetSize()
+    while loc_index > 0
+        loc_index -= 1
+        Form loc_catsuit = ArmouredCatsuitList.GetAt(loc_index)
+        if loc_catsuit && !loc_catsuit.HasKeyword(loc_keyword)
+            PO3_SKSEFunctions.AddKeywordToForm(loc_catsuit, loc_keyword)
+            Debug.Trace("GooBelt: restored " + loc_keyword + " on " + loc_catsuit)
+        endif
+    endwhile
 EndFunction
 
 Event OnUDDeviceLocked(String asSource, Form akActor, Form akInventory, Form akRendered)
@@ -185,10 +248,10 @@ Event OnUDDeviceUnlocked(String asSource, Form akActor, Form akInventory, Form a
     endif
 EndEvent
 
-; True for one of the four covers. Property comparisons only, no native calls.
+; True for one of the covers: the Warded belt and bra, the Goo Evolution belt or any Soul-Goo catsuit.
 Bool Function IsCover(Armor akRendered)
     return akRendered == WardedBeltRendered || akRendered == EvolvingBeltRendered || akRendered == WardedBraRendered \
-        || akRendered == SoulGooCatsuitRendered
+        || (SoulGooCatsuitList && SoulGooCatsuitList.HasForm(akRendered))
 EndFunction
 
 ; True when a worn cover blocks the keyword, from the state SweepOnce read. A fixed list per cover rather than
@@ -252,7 +315,7 @@ Function SweepOnce()
     _hasWardedBelt = WardedBeltRendered && loc_player.GetItemCount(WardedBeltRendered) > 0
     _hasEvolvingBelt = EvolvingBeltRendered && loc_player.GetItemCount(EvolvingBeltRendered) > 0
     _hasWardedBra = WardedBraRendered && loc_player.GetItemCount(WardedBraRendered) > 0
-    _hasCatsuit = SoulGooCatsuitRendered && loc_player.GetItemCount(SoulGooCatsuitRendered) > 0
+    _hasCatsuit = WearsAny(SoulGooCatsuitList)
     Keyword[] loc_keywords = GooBelt_Utils.BlockableKeywords(libs)
     UD_CustomDevice_NPCSlot loc_slot = UDCDmain.getNPCSlot(loc_player)
     if loc_slot
@@ -346,8 +409,21 @@ EndFunction
 
 ; ---- Blocking (docs/SPEC.md 5.3, "Monitor") ----
 
-Bool Function WearsPiece(Armor akPiece)
-    return akPiece && Game.GetPlayer().GetItemCount(akPiece) > 0
+; True when the player wears any rendered piece of the list. A loop over the entries, not GetItemCount on the list itself.
+Bool Function WearsAny(FormList akPieces)
+    if !akPieces
+        return False
+    endif
+    Actor loc_player = Game.GetPlayer()
+    Int loc_index = akPieces.GetSize()
+    while loc_index > 0
+        loc_index -= 1
+        Form loc_piece = akPieces.GetAt(loc_index)
+        if loc_piece && loc_player.GetItemCount(loc_piece) > 0
+            return True
+        endif
+    endwhile
+    return False
 EndFunction
 
 ; True when a worn Soul-Goo piece blocks this rendered device's category.
@@ -356,7 +432,7 @@ Bool Function IsBlockedBySoulGoo(Armor akRendered)
         return False
     endif
 
-    if WearsPiece(SoulGooCatsuitRendered)
+    if WearsAny(SoulGooCatsuitList)
         ; Harnesses and corsets are not listed: the catsuit carries the harness keyword, so UD refuses a harness as a
         ; worn device of the same type and a corset through its harness check (and GooBelt_EquipScript.OnEquippedFilter guards slot 58 the other way round).
         Keyword[] loc_catsuit = new Keyword[5]
@@ -369,10 +445,10 @@ Bool Function IsBlockedBySoulGoo(Armor akRendered)
             return True
         endif
     endif
-    if WearsPiece(SoulGooGlovesRendered) && akRendered.HasKeyword(libs.zad_DeviousBondageMittens)
+    if WearsAny(SoulGooGlovesList) && akRendered.HasKeyword(libs.zad_DeviousBondageMittens)
         return True
     endif
-    if WearsPiece(SoulGooBootsRendered)
+    if WearsAny(SoulGooBootsList)
         Keyword[] loc_boots = new Keyword[3]
         loc_boots[0] = libs.zad_DeviousHobbleSkirt
         loc_boots[1] = libs.zad_DeviousHobbleSkirtRelaxed
@@ -381,7 +457,7 @@ Bool Function IsBlockedBySoulGoo(Armor akRendered)
             return True
         endif
     endif
-    if WearsPiece(SoulGooHoodRendered)
+    if WearsAny(SoulGooHoodList)
         Keyword[] loc_hood = new Keyword[2]
         loc_hood[0] = libs.zad_DeviousGag
         loc_hood[1] = libs.zad_DeviousBlindfold

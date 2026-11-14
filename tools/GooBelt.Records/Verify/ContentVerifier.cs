@@ -810,8 +810,8 @@ internal static class ContentVerifier
             }
         }
 
-        context.Check("ObeysWardedLockout is true on exactly the five Warded, three obey-only, five Soul-Goo, Soul-Goo gag, three restraint and binding rendered records",
-            mod.Armors.Count(armor => armor.VirtualMachineAdapter?.Scripts.Any(script => context.BoolProperty(script, "ObeysWardedLockout") == true) == true) == 18);
+        context.Check("ObeysWardedLockout is true on exactly the five Warded, three obey-only, five Black Soul-Goo, 24 armoured Soul-Goo, Soul-Goo gag, nine coloured restraint and binding rendered records",
+            mod.Armors.Count(armor => armor.VirtualMachineAdapter?.Scripts.Any(script => context.BoolProperty(script, "ObeysWardedLockout") == true) == true) == 48);
     }
 
     private static void VerifyWardedMonitor(VerificationContext context)
@@ -859,7 +859,7 @@ internal static class ContentVerifier
             context.Check("warded monitor GooSteelBeltRendered link", context.ObjectProperty(script, "GooSteelBeltRendered") == FormIds.GooResistantRendered);
             context.Check("warded monitor GooSteelBraRendered link", context.ObjectProperty(script, "GooSteelBraRendered") == FormIds.GooSteelBraRendered);
             context.Check("warded monitor SoulGooBeltRendered link", context.ObjectProperty(script, "SoulGooBeltRendered") == FormIds.SoulGooBeltRendered);
-            context.Check("warded monitor SoulGooCatsuitRendered link", context.ObjectProperty(script, "SoulGooCatsuitRendered") == FormIds.SoulGooCatsuitRendered);
+            context.Check("warded monitor SoulGooCatsuitList link", context.ObjectProperty(script, "SoulGooCatsuitList") == FormIds.SoulGooCatsuitsRenderedList);
         }
 
         var aliasScript = quest.VirtualMachineAdapter?.Aliases.SingleOrDefault(candidate => candidate.Property.Alias == 0);
@@ -1169,10 +1169,12 @@ internal static class ContentVerifier
         return Directory.GetCurrentDirectory();
     }
 
-    internal static FormKey[] InventoryKeywords(FormKey removalToken, FormKey deviceKeyword) =>
+    // enchantKeywords is set only for the enchantable Soul-Goo inventory items (slot keyword, plus the class keyword on
+    // armoured pieces), which carry it instead of MagicDisallowEnchanting.
+    internal static FormKey[] InventoryKeywords(FormKey removalToken, FormKey deviceKeyword, FormKey[]? enchantKeywords = null) =>
     [
-        GameForms.ArmorClothingKeyword,
-        GameForms.VendorItemArmorKeyword,
+        .. enchantKeywords is { Length: > 0 } ? enchantKeywords : [GameForms.MagicDisallowEnchanting],
+        GameForms.VendorNoSale,
         GameForms.SexLabNoStrip,
         GameForms.ZadInventoryDevice,
         GameForms.UdInventoryDevice,
@@ -1184,8 +1186,8 @@ internal static class ContentVerifier
 
     internal static FormKey[] BeltRenderedKeywords() =>
     [
-        GameForms.ArmorClothingKeyword,
-        GameForms.VendorItemArmorKeyword,
+        GameForms.MagicDisallowEnchanting,
+        GameForms.VendorNoSale,
         GameForms.SexLabNoStrip,
         GameForms.ZadDeviousBelt,
         GameForms.ZadLockable,
@@ -1200,8 +1202,8 @@ internal static class ContentVerifier
 
     private static FormKey[] BraRenderedKeywords() =>
     [
-        GameForms.ArmorClothingKeyword,
-        GameForms.VendorItemArmorKeyword,
+        GameForms.MagicDisallowEnchanting,
+        GameForms.VendorNoSale,
         GameForms.SexLabNoStrip,
         GameForms.ZadDeviousBra,
         GameForms.ZadPiercingsNipple,
@@ -1212,8 +1214,8 @@ internal static class ContentVerifier
 
     private static FormKey[] CuffsRenderedKeywords(FormKey deviousKeyword) =>
     [
-        GameForms.ArmorClothingKeyword,
-        GameForms.VendorItemArmorKeyword,
+        GameForms.MagicDisallowEnchanting,
+        GameForms.VendorNoSale,
         GameForms.SexLabNoStrip,
         deviousKeyword,
         GameForms.ZadLockable,
@@ -1223,8 +1225,8 @@ internal static class ContentVerifier
 
     private static FormKey[] CollarRenderedKeywords() =>
     [
-        GameForms.ArmorClothingKeyword,
-        GameForms.VendorItemArmorKeyword,
+        GameForms.MagicDisallowEnchanting,
+        GameForms.VendorNoSale,
         GameForms.SexLabNoStrip,
         GameForms.ZadDeviousCollar,
         GameForms.ZadLockable,

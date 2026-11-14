@@ -15,9 +15,45 @@ String Property SkipLockoutKey = "GooBelt_SkipLockoutCount" AutoReadOnly
 Bool Property RequiresBondageMode = False Auto
 String Property BondageEquipAuthorizedKey = "GooBelt_BondageEquipAuthorized" AutoReadOnly
 
+; DEVIOUS INTERESTS COMPATIBILITY. Set only on the armoured Soul-Goo catsuit inventory records, to ArmorCuirass (the inventory
+; record and its rendered record both carry that keyword). Devious
+; Interests' naked-time handler (din_PlayerScript.psc:65-73, OnObjectEquipped) waits 0.5 s after an equip and unequips the
+; item if its base form carries ArmorCuirass, and DD re-equips a quest item, so that loops. When Devious Interests is
+; installed the keyword is therefore removed from the base form before every equip and restored by the Soul-Goo monitor
+; 5 s after the last one; without it nothing is removed.
+Keyword Property HideOnEquipKeyword Auto
+String Property Po3Plugin = "po3_PapyrusExtender.dll" AutoReadOnly
+
 Actor _lastUnequipActor = None
 
+; DEVIOUS INTERESTS COMPATIBILITY (see HideOnEquipKeyword). Only with Devious Interests installed: removes
+; HideOnEquipKeyword from the inventory record (PO3 form edits last for the session) and (re)starts the monitor's restore
+; timer, so it is restored only 5 s after the last of several overlapping equips. Called first in every event that equips
+; or lets DD re-equip this device, before any wait: Devious Interests checks 0.5 s after the equip.
+Function HideKeywordForEquip()
+    if !HideOnEquipKeyword || !deviceInventory
+        return
+    endif
+    GooBelt_SoulGooMonitorScript loc_monitor = GooBelt_Utils.SoulGooMonitor()
+    if !loc_monitor || !loc_monitor.DeviousInterestsInstalled() || !zadNativeFunctions.PluginInstalled(Po3Plugin)
+        return
+    endif
+    if deviceInventory.HasKeyword(HideOnEquipKeyword)
+        PO3_SKSEFunctions.RemoveKeywordOnForm(deviceInventory, HideOnEquipKeyword)
+        Debug.Trace("GooBelt: hid " + HideOnEquipKeyword + " on " + deviceInventory + " for the equip")
+    endif
+    ; The rendered record carries the keyword too (it holds the counted armour rating), and DD equips it as well, so Devious
+    ; Interests' handler sees it on that equip.
+    if deviceRendered && deviceRendered.HasKeyword(HideOnEquipKeyword)
+        PO3_SKSEFunctions.RemoveKeywordOnForm(deviceRendered, HideOnEquipKeyword)
+        Debug.Trace("GooBelt: hid " + HideOnEquipKeyword + " on " + deviceRendered + " for the equip")
+    endif
+    ; Also when it was already hidden: a later equip must push the restore back.
+    loc_monitor.ScheduleKeywordRestore()
+EndFunction
+
 Event OnEquipped(Actor akActor)
+    HideKeywordForEquip()
     parent.OnEquipped(akActor)
     if GooProtectionQuest
         GooProtectionQuest.NotifyBeltEquipped(akActor)
@@ -25,6 +61,8 @@ Event OnEquipped(Actor akActor)
 EndEvent
 
 Event OnUnequipped(Actor akActor)
+    ; The parent's quest-item handling re-equips the device from here.
+    HideKeywordForEquip()
     _lastUnequipActor = akActor
     parent.OnUnequipped(akActor)
     _lastUnequipActor = None
@@ -49,6 +87,8 @@ Event LockDevice(Actor akActor, Bool abUseMutex = True)
     if WardedLockoutKeywords
         loc_keywordCount = WardedLockoutKeywords.Length
     endif
+    ; The parent's LockDevice equips the inventory and rendered devices.
+    HideKeywordForEquip()
     Debug.Trace("GooBelt: LockDevice " + deviceName + " on " + akActor + " monitor=" + WardedMonitor + " keywords=" + loc_keywordCount + " rendered=" + akActor.GetItemCount(deviceRendered))
 
     ; Count before the parent equips the rendered device: the Warded belt and bra carry the very

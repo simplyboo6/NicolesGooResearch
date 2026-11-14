@@ -48,43 +48,97 @@ Int Function BondageBindingKind() Global
     return 3
 EndFunction
 
-Armor Function BondageRestraintRendered(Int aiKind) Global
-    if aiKind == 0
-        return GooBeltArmor(0x8AF)
-    elseif aiKind == 1
-        return GooBeltArmor(0x8B1)
-    elseif aiKind == 2
-        return GooBeltArmor(0x8B3)
-    elseif aiKind == 3
-        return GooBeltArmor(0x8B5)
-    endif
-    return None
+; The colours of the arm restraints, taken from the worn Soul-Goo catsuit: 0 black (also with no catsuit), 1 red, 2 white.
+; The binding has no colour and the panel gag exists in black only.
+Int Function BondageColourCount() Global
+    return 3
 EndFunction
 
-Armor Function BondageRestraintInventory(Int aiKind) Global
-    if aiKind == 0
-        return GooBeltArmor(0x8AE)
-    elseif aiKind == 1
-        return GooBeltArmor(0x8B0)
-    elseif aiKind == 2
-        return GooBeltArmor(0x8B2)
-    elseif aiKind == 3
-        return GooBeltArmor(0x8B4)
+; The restraint's FormID: black is the original record, red and white follow from 0x8F4 in the order red armbinder,
+; boxbinder, butterfly, white armbinder, boxbinder, butterfly (inventory, then rendered). Add 1 for the rendered record.
+Int Function BondageRestraintId(Int aiKind, Int aiColour, Bool abRendered) Global
+    Int loc_rendered = 0
+    if abRendered
+        loc_rendered = 1
     endif
-    return None
+    if aiKind < 0 || aiKind > BondageBindingKind()
+        return 0
+    endif
+    if aiKind == BondageBindingKind()
+        return 0x8B4 + loc_rendered
+    endif
+    if aiColour == 0
+        ; Armbinder 0x8AE, boxbinder 0x8B0, butterfly 0x8B2.
+        return 0x8AE + aiKind * 2 + loc_rendered
+    endif
+    return 0x8F4 + (aiColour - 1) * 6 + aiKind * 2 + loc_rendered
 EndFunction
 
-; The kind of the arm restraint the actor wears, or -1 when none.
+Armor Function BondageRestraintRendered(Int aiKind, Int aiColour = 0) Global
+    Int loc_id = BondageRestraintId(aiKind, aiColour, True)
+    if loc_id == 0
+        return None
+    endif
+    return GooBeltArmor(loc_id)
+EndFunction
+
+Armor Function BondageRestraintInventory(Int aiKind, Int aiColour = 0) Global
+    Int loc_id = BondageRestraintId(aiKind, aiColour, False)
+    if loc_id == 0
+        return None
+    endif
+    return GooBeltArmor(loc_id)
+EndFunction
+
+; The kind of the arm restraint the actor wears in any colour, or -1 when none.
 Int Function WornArmRestraintKind(Actor akActor) Global
     Int loc_kind = 0
     while loc_kind < BondageRestraintCount()
-        Armor loc_rendered = BondageRestraintRendered(loc_kind)
-        if loc_rendered && akActor.GetItemCount(loc_rendered) > 0
-            return loc_kind
-        endif
+        Int loc_colour = 0
+        while loc_colour < BondageColourCount()
+            Armor loc_rendered = BondageRestraintRendered(loc_kind, loc_colour)
+            if loc_rendered && akActor.GetItemCount(loc_rendered) > 0
+                return loc_kind
+            endif
+            ; The binding has one colour only.
+            if loc_kind == BondageBindingKind()
+                loc_colour = BondageColourCount()
+            else
+                loc_colour += 1
+            endif
+        endwhile
         loc_kind += 1
     endwhile
     return -1
+EndFunction
+
+; True when the actor holds any form of the list (rendered devices are in the inventory exactly while locked). A loop over
+; the entries, not GetItemCount on the list itself.
+Bool Function WearsAnyOf(Actor akActor, FormList akForms) Global
+    if !akForms
+        return False
+    endif
+    Int loc_index = akForms.GetSize()
+    while loc_index > 0
+        loc_index -= 1
+        Form loc_form = akForms.GetAt(loc_index)
+        if loc_form && akActor.GetItemCount(loc_form) > 0
+            return True
+        endif
+    endwhile
+    return False
+EndFunction
+
+Int Function BondageCatsuitRedListId() Global
+    return 0x900
+EndFunction
+
+Int Function BondageCatsuitWhiteListId() Global
+    return 0x901
+EndFunction
+
+Int Function BondageRestraintListId() Global
+    return 0x902
 EndFunction
 
 ; The inventory form of the heavy bondage the actor wears, or None. UD's own record first (a stale entry is ignored), then
@@ -147,20 +201,35 @@ Int Function SoulGooBeltRenderedId() Global
     return 0x89F
 EndFunction
 
-Int Function SoulGooCatsuitRenderedId() Global
-    return 0x8A1
+; The form lists of every rendered Soul-Goo piece of a type: the Black piece first, then the armoured ones.
+FormList Function GooBeltFormList(Int aiFormId) Global
+    return Game.GetFormFromFile(aiFormId, "GooBelt.esp") as FormList
 EndFunction
 
-Int Function SoulGooGlovesRenderedId() Global
-    return 0x8A3
+; The six armoured catsuit inventory records, whose ArmorCuirass keyword is hidden around equips.
+Int Function SoulGooArmouredCatsuitListId() Global
+    return 0x903
 EndFunction
 
-Int Function SoulGooBootsRenderedId() Global
-    return 0x8A5
+; Skyrim.esm ArmorCuirass: Devious Interests unequips an item that carries it at its naked time.
+Keyword Function ArmorCuirassKeyword() Global
+    return Game.GetFormFromFile(0x6C0EC, "Skyrim.esm") as Keyword
 EndFunction
 
-Int Function SoulGooHoodRenderedId() Global
-    return 0x8A7
+Int Function SoulGooCatsuitListId() Global
+    return 0x8F0
+EndFunction
+
+Int Function SoulGooGlovesListId() Global
+    return 0x8F1
+EndFunction
+
+Int Function SoulGooBootsListId() Global
+    return 0x8F2
+EndFunction
+
+Int Function SoulGooHoodListId() Global
+    return 0x8F3
 EndFunction
 
 ; The plugs and piercings a cover makes inaccessible.
