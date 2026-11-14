@@ -535,6 +535,13 @@ TW6 — How long
 TW7 — Later lockout
   Do: after the quest is complete, trigger another lockout.   Expect: the popup, and the timer counts
       down at once with no hold.
+TW8 — Held days capped at zero
+  Do: with a running lockout already at the 30-day cap and Trapped in Wards never started (Goo Evolution
+      complete), trigger another lockout.   Expect: the popup and the quest starts at stage 10; the trace shows
+      a "held 0" total. Talk to Nicole and choose "I, err... did something I shouldn't have...".   Expect: the
+      objective moves to "Ask Nicole how long until the goo relaxes" (stage 20) with no "extended" line, and the
+      "How long..." answer completes the quest (TW6), as does extending the lockout from the Special menu. If
+      the topic does not show with nothing held, report that: the dialogue condition would need to change.
 Note: ~/projects/skyrim_ae/lockout-remaining.sh reads GooBelt_WardedLockUntil, so it only sees a
 lockout once it has been released from hold; a held lockout shows nothing.
 
@@ -632,6 +639,12 @@ E10 — Save and reload
       the evolution, after the analysis, after completion, and between completion and the swap).
   Expect: the stage, objective, accumulated exposure, quest lock and objectives resume; the swap to
       the Warded set still happens at the same time.
+
+E11 — Regression smoke (0.3.96 shared fit/remove code)
+  Do: play E2 and E6 through (fitting, evolution) and E8 (completion), also once with bondage mode on.
+  Expect: every device is fitted and removed as before, the removal reaches stage 50 and 100, no
+      lockout starts, and Papyrus.0.log has no errors from GooBelt_Utils, GooBelt_EvolutionQuestScript or
+      GooBelt_BondageMonitorScript; only the "GooBelt: Goo Evolution ..." trace lines.
 
 Black Soul-Goo set (console-spawned only; 0.3.85)
 -------------------------------------------------

@@ -666,7 +666,10 @@ Phase 1 and shared device scripts:
   (5.1.3, 5.3.2): `TiesArms` (set on the Warded arm cuffs only; the cuffs are also recognised by
   their record, since an old item lacks the property), `OffersArmRelease`, `ShowArmsReturnNotice` and
   `ProcessWardedChoice`, which the wearer's and the helper's menu paths share.
-- `GooBelt_Utils` (no parent, global functions): DD/UD/own form lookups, rendered form IDs,
+- `GooBelt_Utils` (no parent, global functions): since 0.3.96 also the shared device helpers
+  (`TrackLockedDevice`, `WaitForLockedEvent`, `LockDeviceAndWait`, `IsDevicePresent`,
+  `RemoveDeviceOnce`, `FinishUDRemoval`), the removal-authorization count (`AuthorizeRemoval`,
+  `RevokeRemoval`, `ResetRemoval`, `IsRemovalAuthorized`) and `NotifyMinutesLeft`. DD/UD/own form lookups, rendered form IDs,
   `BlockableKeywords` and `HasAnyKeyword`, used by both monitors, `GooBelt_EquipScript` and
   `GooBelt_InitScript`. `BondageMonitor()` finds quest `0008AD`; `GagPlugged(actor)` is the panel
   gag's plug test (DD's panel faction rank, the same as UD's `isPlugged`). Bondage mode (5.3.2):
@@ -1486,8 +1489,11 @@ and arms-out states and the return time in game days.
   (`FinishUDRemoval`). Waits time out at 15 real seconds.
 - State and the loop survive save/load (the alias restarts the loop; a load is not treated as a
   fight just ended).
-- The monitor's lock/removal sequence duplicates Goo Evolution's (`FitDevice`, `RemoveDevice`,
-  `FinishUDRemoval`); sharing it is an open follow-up (`PLAN.md`).
+- The monitor's lock/removal sequence is shared with Goo Evolution through `GooBelt_Utils`
+  (`LockDeviceAndWait`, `RemoveDeviceOnce`, `FinishUDRemoval`); each quest keeps its own
+  `UDEvent_DeviceLocked` registration. `GooBelt_RemovalAuthorized` is a count (`AuthorizeRemoval`,
+  `RevokeRemoval`). If a gag or restraint will not come off, bondage mode stays on with the release
+  pending and the tick retries.
 
 ### 5.4 Phase 3 questions
 

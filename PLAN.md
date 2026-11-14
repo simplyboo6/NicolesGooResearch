@@ -6,7 +6,7 @@ environment commands: `BUILDING.md`; live MO2 path and sibling-repo facts: `WORK
 
 ## Status
 
-As of 0.3.95 (last recorded gate: verifier PASS 2443, 36 PEX); the Black Soul-Goo set (`docs/SPEC.md` 5.3) is built and awaits play-testing (TESTPLAN S1-S8; S9 for the 0.3.92 shared render base; WS1-WS8 for the 0.3.93 Warded Special menu; BG1-BG12 for the 0.3.94 Soul-Goo panel gag and bondage monitor; BM1-BM18 for the 0.3.95 bondage mode). The Goo-Steel
+As of 0.3.96 (last recorded gate: verifier PASS 2443, 36 PEX, ESP unchanged from 0.3.95; TESTPLAN TW8 and E11 added for the 0.3.96 fixes); the Black Soul-Goo set (`docs/SPEC.md` 5.3) is built and awaits play-testing (TESTPLAN S1-S8; S9 for the 0.3.92 shared render base; WS1-WS8 for the 0.3.93 Warded Special menu; BG1-BG12 for the 0.3.94 Soul-Goo panel gag and bondage monitor; BM1-BM18 for the 0.3.95 bondage mode). The Goo-Steel
 belt and bra, the Phase 2 quest, Nicole's NPC (exported face, voice, daily routine), the CK
 farmhouse with its map marker, the full Warded set (belt, bra, collar, both cuffs, procedural rune
 textures, non-consuming ward charm, shared removal lockout, five forge recipes), the Goo Evolution
@@ -312,10 +312,9 @@ requires an in-game check.
       piece removed ends the mode; companion actions (BM13-BM15).
 - [ ] **[test]** Cuffs removed or put on mid-mode; save/load; wait/sleep past the hour; Papyrus.log
       clean (BM16-BM18).
-- [ ] **[code]** Follow-up: `GooBelt_BondageMonitorScript` duplicates Goo Evolution's `FitDevice`,
-      `RemoveDevice` and `FinishUDRemoval` (about 80 lines) because Evolution's `FitDevice` is tied
-      to its own event registration; the removal and cleanup halves are quest-agnostic and could
-      move to `GooBelt_Utils`.
+- [x] **[code]** Follow-up: `GooBelt_BondageMonitorScript` duplicated Goo Evolution's `FitDevice`,
+      `RemoveDevice` and `FinishUDRemoval`; done in 0.3.96: the shared halves live in
+      `GooBelt_Utils` (event registration stays per quest). Needs the TESTPLAN E11 regression smoke.
 
 ### Goo-Steel items
 
@@ -651,6 +650,15 @@ Evidence is `file:line` into `Scripts/Source` and the pinned `tools/deps` source
   percent roll.
 - **Scripted removal:** `GooBelt_RemovalAuthorized` is now checked in `GooBelt_DeviceRenderScript.IsScriptedRemoval`
   for every device; `KeyUnlockable` false removes the key route (`LockMinigameAllowed` 0, menu sealed).
+
+### Removal authorization (0.3.96)
+
+- `GooBelt_RemovalAuthorized` is a StorageUtil count on the player (`GooBelt_Utils.AuthorizeRemoval`
+  +1, `RevokeRemoval` -1 and unset at 0, `IsRemovalAuthorized` > 0), so Goo Evolution and the bondage
+  monitor can overlap without one clearing the other's flag. Reasoned, unverified: `StorageUtil.AdjustIntValue`
+  returns the new value (used the same way for `GooBelt_NicoleBeltRecovery`,
+  `GooBelt_QuestController.psc:224`), and the load-time `ResetRemoval` calls are only for threads a
+  load lost, so a revoke from a still-running thread afterwards just floors at 0.
 
 ### Bondage mode (0.3.95)
 
