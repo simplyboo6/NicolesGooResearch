@@ -817,7 +817,7 @@ BG12 — Logs
   Expect: no errors from GooBelt_SoulGooGagRenderScript, GooBelt_BondageMonitorScript,
       GooBelt_BondagePlayerAlias, GooBelt_DeviceRenderScript or GooBelt_Utils.
 
-Bondage mode (0.3.95; BM1-BM18; docs/SPEC.md 5.3.2)
+Bondage mode (0.3.95; BM1-BM19; docs/SPEC.md 5.3.2)
 ---------------------------------------------------
 Setup: a NEW save (old items keep old script instances). Have a Warded belt, bra, collar, arm cuffs and
 leg cuffs (`help "Warded Goo-Steel" 4`), another mod's armbinder and gag, a Soul Key, a lockpick, a
@@ -909,3 +909,13 @@ BM18 — Logs
       GooBelt_BondagePlayerAlias, GooBelt_DeviceRenderScript, GooBelt_EquipScript or GooBelt_Utils; only
       "GooBelt: bondage mode ..." trace lines (fitted/timed out/removing). Note any "timed out fitting"
       (the nameless-item LockDevice unknown) and tick pauses of up to about 15 s.
+BM19 — Another mod's arm restraint at the re-bind (0.3.97)
+  Do: with bondage mode on, release your arms (BM9), then equip another mod's armbinder (not a quest
+      device) and wait the hour out of combat. Repeat with another mod's quest armbinder, and take
+      it off by its own means once the message has shown.
+  Expect: the other armbinder is pushed off at the re-bind ("The Soul-Goo pushes the ... off.";
+      destroyed when destroy-on-remove, otherwise back in the inventory) and ours is bound with "The
+      goo closes around your arms again.". With the quest armbinder: "The goo cannot reach your arms
+      through that." shows once, nothing is fitted, and ours is bound on the first tick after the
+      quest armbinder comes off. No repeating messages, and the log shows no repeating "timed out
+      fitting" lines.

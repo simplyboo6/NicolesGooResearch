@@ -1463,6 +1463,13 @@ and arms-out states and the return time in game days.
 - **Re-bind.** After 1 game hour a new random restraint (the cuffs' tie-up whenever the Warded cuffs
   are worn) is fitted, once combat is also over. Waiting or sleeping past the hour re-binds on the
   first tick after.
+- **Another mod's restraint.** When a re-bind (random restraint or the cuffs' tie-up) is due and
+  another mod's heavy bondage is worn, the goo pushes it off first, through the Soul-Goo monitor's
+  blocking removal (5.3.1): destroy-on-remove devices are destroyed, others stay in the inventory.
+  Quest and generic-blocked devices are never removed: the goo waits, with no fit attempt, until
+  one comes off and binds on the next due tick. "The goo cannot reach your arms through that."
+  shows once per such device, and "The goo closes around your arms again." only when the
+  restraint is actually worn.
 - **Combat.** Entering combat frees the arms at once (and pulls the plug); about 5 real seconds
   after combat the arms are bound again. A manual release keeps its own hour through a fight.
 - **Cuffs mid-mode.** Warded cuffs removed while they tie the arms: the goo swaps to a random

@@ -6,7 +6,7 @@ environment commands: `BUILDING.md`; live MO2 path and sibling-repo facts: `WORK
 
 ## Status
 
-As of 0.3.96 (last recorded gate: verifier PASS 2443, 36 PEX, ESP unchanged from 0.3.95; TESTPLAN TW8 and E11 added for the 0.3.96 fixes); the Black Soul-Goo set (`docs/SPEC.md` 5.3) is built and awaits play-testing (TESTPLAN S1-S8; S9 for the 0.3.92 shared render base; WS1-WS8 for the 0.3.93 Warded Special menu; BG1-BG12 for the 0.3.94 Soul-Goo panel gag and bondage monitor; BM1-BM18 for the 0.3.95 bondage mode). The Goo-Steel
+As of 0.3.97 (last recorded gate: verifier PASS 2443, 36 PEX, ESP unchanged from 0.3.96; the bondage re-bind now pushes another mod's heavy bondage off through the Soul-Goo monitor's removal and waits out quest devices, TESTPLAN BM19; reasoned, unverified in-game; earlier: TESTPLAN TW8 and E11 for the 0.3.96 fixes); the Black Soul-Goo set (`docs/SPEC.md` 5.3) is built and awaits play-testing (TESTPLAN S1-S8; S9 for the 0.3.92 shared render base; WS1-WS8 for the 0.3.93 Warded Special menu; BG1-BG12 for the 0.3.94 Soul-Goo panel gag and bondage monitor; BM1-BM18 for the 0.3.95 bondage mode). The Goo-Steel
 belt and bra, the Phase 2 quest, Nicole's NPC (exported face, voice, daily routine), the CK
 farmhouse with its map marker, the full Warded set (belt, bra, collar, both cuffs, procedural rune
 textures, non-consuming ward charm, shared removal lockout, five forge recipes), the Goo Evolution
