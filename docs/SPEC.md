@@ -1257,6 +1257,11 @@ catsuit covers all of them (it carries all four keywords).
   player), the MCM's single-device debug unlock (read as the Journal Menu being open at removal
   time; a heuristic), and our own scripted removals (`GooBelt_RemovalAuthorized`). Exemptions are
   read when the removal happens. Players only, never Nicole.
+- Exempt (not put back): a covered plug or piercing whose inventory or rendered record carries
+  `zad_QuestItem` or `zad_BlockGeneric` (the DD keywords the Soul-Goo monitor's exemption checks). Another
+  mod owns such a device (e.g. Laura's Teaser, Devious Curses' Madness Plug, Unforgiving Devices'
+  Abadon plugs) and stops tracking it once it removes it, so a put-back copy would be an orphan.
+  Generic DD plugs and piercings are still put back.
 - powerofthree's Papyrus Extender is a soft dependency. The cover must briefly lose the blocked
   keyword for UD to accept the lock (UD aborts a lock when the wearer already wears a device with
   the same type keyword); the extender strips and restores it. Without the extender nothing is put

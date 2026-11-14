@@ -514,6 +514,13 @@ R9 — Soul-Goo belt and catsuit (0.3.100)
       nipple piercings under it), and with both worn (the 01:33:45 case: four devices).
   Expect: every removed device comes back; the message says "belt" for the Soul-Goo belt and "catsuit"
       when the catsuit is the cover; the log has no "not under a worn cover" for them.
+R10 — Quest and generic-blocked devices (0.3.109)
+  Do: wear a covered quest or BlockGeneric plug under the Warded belt (e.g. Laura's Teaser via Laura's
+      quest, or `player.additem` and equip a Devious Curses Madness Plug), then remove it through the
+      owning mod's own removal (its quest step, or its own key/unlock through UD). The Magic Key does not
+      remove such devices at all. Separately remove a generic DD plug with the Magic Key under the same belt.
+  Expect: the quest/BlockGeneric device is not put back; the log has "is a quest or generic-blocked
+      device; not put back". The generic DD plug is still put back (R1 unchanged).
 
 Trapped in Wards quest (needs Goo Evolution complete; set GooBelt_GooEvolution to stage 100 with
 `setstage` only if the full quest is not being played, and see the setup note in Warded removal lockout)
