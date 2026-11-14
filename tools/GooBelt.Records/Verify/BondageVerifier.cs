@@ -53,7 +53,7 @@ internal static class BondageVerifier
         new("GooBelt_SoulGooButterfly", 0x8B2, 0x8B3, new(GameForms.DeviousExpansion, 0xA1009D), new(GameForms.DeviousExpansion, 0xA1009F),
             ButterflyEnchantment, [ButterflyKeyword, HideArmsKeyword], "Butterfly binder"),
         new("GooBelt_SoulGooBinding", 0x8B4, 0x8B5, null, null,
-            HeavyBondageEnchantment, [UdInvisibleHeavyBondageKeyword, InventoryDeviceKeyword, NoHideKeyword], "Binding"),
+            HeavyBondageEnchantment, [UdInvisibleHeavyBondageKeyword, NoHideKeyword], "Binding"),
     ];
 
     public static void Verify(VerificationContext context)
@@ -63,6 +63,7 @@ internal static class BondageVerifier
         var rendered = mod.Armors.SingleOrDefault(armor => armor.EditorID == "GooBelt_SoulGooGag_Rendered");
         context.Check("gag inventory exists at 0008AB", inventory?.FormKey == GagInventoryId);
         context.Check("gag rendered exists at 0008AC", rendered?.FormKey == GagRenderedId);
+        context.Check("gag rendered does not carry zad_InventoryDevice", rendered is null || !context.HasKeyword(rendered, InventoryDeviceKeyword));
         if (inventory is not null && rendered is not null)
         {
             VerifyArmors(context, inventory, rendered);
@@ -164,6 +165,8 @@ internal static class BondageVerifier
             }
 
             context.Check($"{name} rendered enchantment is {restraint.Enchantment.ID:X6}", rendered.ObjectEffect.FormKeyNullable == restraint.Enchantment);
+            // Devious Interests re-locks a removed zad_InventoryDevice item alone, which orphans the rendered record.
+            context.Check($"{name} rendered does not carry zad_InventoryDevice", !context.HasKeyword(rendered, InventoryDeviceKeyword));
             context.Check($"{name} rendered slot mask is 0x10000 (slot 46)", rendered.BodyTemplate?.FirstPersonFlags == (BipedObjectFlag)0x10000);
             FormKey[] keywords =
             [
@@ -174,8 +177,8 @@ internal static class BondageVerifier
                 keywords.All(keyword => context.HasKeyword(rendered, keyword)));
             if (nameless)
             {
-                context.Check($"{name} rendered has UD's invisible armbinder keywords: heavy bondage, armbinder, UD invisible, inventory device, no-hide",
-                    new[] { HeavyBondageKeyword, ArmbinderKeyword, UdInvisibleHeavyBondageKeyword, InventoryDeviceKeyword, NoHideKeyword }
+                context.Check($"{name} rendered has UD's invisible armbinder keywords: heavy bondage, armbinder, UD invisible, no-hide",
+                    new[] { HeavyBondageKeyword, ArmbinderKeyword, UdInvisibleHeavyBondageKeyword, NoHideKeyword }
                         .All(keyword => context.HasKeyword(rendered, keyword)));
             }
 

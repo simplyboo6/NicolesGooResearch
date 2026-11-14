@@ -148,13 +148,15 @@ internal static class DeviceCatalog
         // Body, Forearms and Calves (slots 32, 34, 38) plus slot 58. UD's ActorBelted looks in slot 58 whenever the
         // harness keyword is worn (UDCustomDeviceMain.psc:2218-2238) and DD maps harness and corset to slot 58
         // (zadLibs.psc:612-655), so with the catsuit there that lookup finds the catsuit.
-        // Slot 58 is kept for UD's ActorBelted harness lookup and the corset/harness refusal, even though no slot-58
-        // mesh renders.
+        // Slot 58 is kept for UD's ActorBelted harness lookup and the harness refusal, even though no slot-58
+        // mesh renders. The catsuit carries the harness keyword but not the corset keyword: corsets are refused
+        // through UD's own check, which refuses a corset while zad_DeviousHarness is worn
+        // (UD_CustomDevice_EquipScript.psc:482). Plain DD (non-UD) corsets are unverified (reasoned, unverified).
         (BipedObjectFlag)0x10000114,
         [
             GameForms.ZadDeviousSuit,
-            // Chastity belt and bra keywords without their slots, like UD's Punisher Suit, plus the harness and
-            // corset keywords: the catsuit holds slot 58.
+            // Chastity belt and bra keywords without their slots, like UD's Punisher Suit, plus the harness
+            // keyword: the catsuit holds slot 58.
             GameForms.ZadDeviousBelt,
             GameForms.ZadDeviousBra,
             GameForms.ZadPlugAnal,
@@ -163,7 +165,6 @@ internal static class DeviceCatalog
             GameForms.ZadPiercingsNipple,
             GameForms.ZadDeviousArmCuffs,
             GameForms.ZadDeviousHarness,
-            GameForms.ZadDeviousCorset,
             GameForms.ZadLockable,
             GameForms.ZadQuestItem,
             GameForms.UdUnforgivingDevice,
@@ -274,7 +275,9 @@ internal static class DeviceCatalog
         ],
         []);
 
-    // UD's invisible armbinder (UD_InvisibleArmbinder 156EEB) has these keywords, no model and no name.
+    // Mirrors UD's invisible armbinder (UD_InvisibleArmbinder 156EEB) keywords, no model and no name, except
+    // zad_InventoryDevice: on a rendered record it makes Devious Interests re-lock the rendered item alone when UD
+    // removes it, with no inventory item for UD to initialise from.
     public static readonly DeviceKind SoulGooBindingKind = new(
         "GooBelt_BondageRenderScript",
         GameForms.ZadDeviousHeavyBondage,
@@ -283,7 +286,6 @@ internal static class DeviceCatalog
             GameForms.ZadDeviousHeavyBondage,
             GameForms.ZadDeviousArmbinder,
             GameForms.UdInvisibleHeavyBondage,
-            GameForms.ZadInventoryDevice,
             GameForms.ZadNoHide,
             GameForms.ZadLockable,
             GameForms.ZadQuestItem,

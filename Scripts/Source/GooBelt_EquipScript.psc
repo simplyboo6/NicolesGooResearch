@@ -129,7 +129,7 @@ Bool Function CheckConflict(Actor akActor)
 EndFunction
 
 ; The Soul-Goo catsuit occupies slot 58, the harness and corset slot. Another mod's device already there is not
-; ours to push off, and the catsuit's own harness and corset keywords must not be allowed to close over it. UD
+; ours to push off, and the catsuit's own harness keyword must not be allowed to close over it. UD
 ; refuses on any filter result of 1 or more and also unequips the item on 2, for silent and non-silent locks
 ; alike (UD_CustomDevice_EquipScript.psc:715-725), so 2 refuses both.
 int Function OnEquippedFilter(actor akActor, bool silent=false)

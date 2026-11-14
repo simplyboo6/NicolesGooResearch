@@ -316,7 +316,11 @@ internal static class Quests
         script.Properties.Add(BuildHelpers.ObjectProperty("libs", GameForms.DdLibsQuest));
         script.Properties.Add(BuildHelpers.ObjectProperty("EvolvingBeltRendered", FormIds.EvolvingBeltRendered));
         script.Properties.Add(BuildHelpers.ObjectProperty("GooBeltDeviceKeyword", FormIds.DeviceKeyword));
-        // Healed at runtime too (EnsureCoverForms); the property is not a cover, see docs/SPEC.md 5.3.
+        // Healed at runtime too (EnsureCoverForms). The Goo-Steel and Soul-Goo belts, the Goo-Steel bra and the Soul-Goo
+        // catsuit are put-back covers like the Warded belt and bra.
+        script.Properties.Add(BuildHelpers.ObjectProperty("GooSteelBeltRendered", FormIds.GooResistantRendered));
+        script.Properties.Add(BuildHelpers.ObjectProperty("GooSteelBraRendered", FormIds.GooSteelBraRendered));
+        script.Properties.Add(BuildHelpers.ObjectProperty("SoulGooBeltRendered", FormIds.SoulGooBeltRendered));
         script.Properties.Add(BuildHelpers.ObjectProperty("SoulGooCatsuitRendered", FormIds.SoulGooCatsuitRendered));
         var adapter = BuildHelpers.QuestAdapter(script);
 

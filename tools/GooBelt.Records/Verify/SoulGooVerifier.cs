@@ -54,7 +54,7 @@ internal static class SoulGooVerifier
             [
                 GameForms.ZadDeviousSuit, GameForms.ZadDeviousBelt, GameForms.ZadDeviousBra, GameForms.ZadPlugAnal,
                 GameForms.ZadPlugVaginal, GameForms.ZadPiercingsVaginal, GameForms.ZadPiercingsNipple,
-                GameForms.ZadDeviousArmCuffs, GameForms.ZadDeviousHarness, GameForms.ZadDeviousCorset, GameForms.ZadLockable, GameForms.ZadQuestItem,
+                GameForms.ZadDeviousArmCuffs, GameForms.ZadDeviousHarness, GameForms.ZadLockable, GameForms.ZadQuestItem,
                 GameForms.UdUnforgivingDevice,
             ]),
         new(
@@ -128,8 +128,8 @@ internal static class SoulGooVerifier
             VerifyKeywords(context, label, inventory, rendered, expected, removalToken, deviceKeyword);
             if (expected.Label == "soul-goo catsuit")
             {
-                context.Check($"{label} rendered has the harness and corset keywords (it holds slot 58)",
-                    context.HasKeyword(rendered, GameForms.ZadDeviousHarness) && context.HasKeyword(rendered, GameForms.ZadDeviousCorset));
+                context.Check($"{label} rendered has the harness keyword (it holds slot 58) and not the corset keyword",
+                    context.HasKeyword(rendered, GameForms.ZadDeviousHarness) && !context.HasKeyword(rendered, GameForms.ZadDeviousCorset));
             }
 
             VerifyWorldModel(context, $"{label} inventory", inventory, sourceInventory);

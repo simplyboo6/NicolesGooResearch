@@ -135,6 +135,18 @@ Int Function EvolvingBeltRenderedId() Global
     return 0x87D
 EndFunction
 
+Int Function GooSteelBeltRenderedId() Global
+    return 0x804
+EndFunction
+
+Int Function GooSteelBraRenderedId() Global
+    return 0x858
+EndFunction
+
+Int Function SoulGooBeltRenderedId() Global
+    return 0x89F
+EndFunction
+
 Int Function SoulGooCatsuitRenderedId() Global
     return 0x8A1
 EndFunction
@@ -245,10 +257,20 @@ EndFunction
 ; gone, then finishes UD's cleanup. The caller guards on IsDevicePresent and owns the authorization flag and any retries.
 ; abDestroy is passed to unlockRestrain and decides whether the inventory item counts as present. The evolution flag
 ; tells UD to skip the device's unlock rewards. DD can re-equip a device that an earlier removal unequipped as a side
-; effect, which lands a moment after, hence the settle pause.
+; effect, which lands a moment after, hence the settle pause. A rendered device worn with no inventory item is orphaned
+; (UD cannot unlock it, e.g. after another mod re-locked the render alone), so it is unequipped and removed directly;
+; what UD and DD do on a directly removed render is reasoned, unverified.
 Function RemoveDeviceOnce(Actor akActor, UDCustomDeviceMain akMain, Armor akInventory, Armor akRendered, Keyword akKeyword, Bool abDestroy, Float afTimeoutSeconds, Float afPollSeconds, Float afSettleSeconds, String asLabel) Global
     UD_CustomDevice_RenderScript loc_device = None
-    if IsDeviceWorn(akActor, akRendered, akKeyword)
+    if akActor.GetItemCount(akRendered) > 0 && akActor.GetItemCount(akInventory) == 0
+        ; A stale UD entry may still exist; FinishUDRemoval cleans it up once the device is gone.
+        if akMain
+            loc_device = akMain.getDeviceByInventory(akActor, akInventory)
+        endif
+        Debug.Trace("GooBelt: " + asLabel + " found orphaned " + akRendered + " with no inventory item; removing it directly")
+        akActor.UnequipItem(akRendered, False, True)
+        akActor.RemoveItem(akRendered, akActor.GetItemCount(akRendered), True)
+    elseif IsDeviceWorn(akActor, akRendered, akKeyword)
         if akMain
             loc_device = akMain.getDeviceByInventory(akActor, akInventory)
         endif

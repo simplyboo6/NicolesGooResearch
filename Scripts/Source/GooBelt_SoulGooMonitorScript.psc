@@ -1,5 +1,5 @@
 Scriptname GooBelt_SoulGooMonitorScript extends Quest
-{Soul-Goo monitor (docs/SPEC.md 5.3). Covered devices: while a Soul-Goo piece, Warded belt/bra or the Goo Evolution belt covers a plug or piercing that is not ours, that device's locks are made inaccessible and it cannot be struggled or cut; the original values are restored when the cover is removed. Blocking: a device in a category a worn Soul-Goo piece blocks (heavy bondage for the catsuit; harnesses and corsets are refused by keyword, since the catsuit carries those keywords; mittens, hobbles and shackles, gags and blindfolds) that locks onto the player is removed again, unless it is ours or a quest device.}
+{Soul-Goo monitor (docs/SPEC.md 5.3). Covered devices: while a Soul-Goo piece, Warded belt/bra or the Goo Evolution belt covers a plug or piercing that is not ours, that device's locks are made inaccessible and it cannot be struggled or cut; the original values are restored when the cover is removed. Blocking: a device in a category a worn Soul-Goo piece blocks (heavy bondage for the catsuit; harnesses are refused by keyword, since the catsuit carries the harness keyword, and corsets through UD's harness check; mittens, hobbles and shackles, gags and blindfolds) that locks onto the player is removed again, unless it is ours or a quest device.}
 
 zadLibs Property libs Auto
 UDCustomDeviceMain Property UDCDmain Auto
@@ -357,8 +357,8 @@ Bool Function IsBlockedBySoulGoo(Armor akRendered)
     endif
 
     if WearsPiece(SoulGooCatsuitRendered)
-        ; Harnesses and corsets are not listed: the catsuit carries both keywords, so UD and DD refuse them as a worn
-        ; device of the same type (and GooBelt_EquipScript.OnEquippedFilter guards slot 58 the other way round).
+        ; Harnesses and corsets are not listed: the catsuit carries the harness keyword, so UD refuses a harness as a
+        ; worn device of the same type and a corset through its harness check (and GooBelt_EquipScript.OnEquippedFilter guards slot 58 the other way round).
         Keyword[] loc_catsuit = new Keyword[5]
         loc_catsuit[0] = libs.zad_DeviousHeavyBondage
         loc_catsuit[1] = libs.zad_DeviousStraitJacket
