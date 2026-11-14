@@ -706,3 +706,14 @@ Evidence is `file:line` into `Scripts/Source` and the pinned `tools/deps` source
   wakes still needed (backoff retry, after-combat delay, earliest manual return on game time). Item
   events come from `GooBelt_WardedPlayerAlias` (unfiltered, `NotifyItemChanged`); a failed step is held
   for 5 real seconds so its own inventory events do not retry it.
+- **Due return during a pass (0.3.99, seen in game):** a manual arms release followed at once by the
+  Wait menu let game time pass the hour before `FinishReconcile` read it, so no game-time wake was
+  registered and the arms stayed off until an unrelated event (pulling the plug) started a pass.
+  `FinishReconcile` now schedules a soon pass for a return already due, outside combat, the
+  after-combat delay and any retry hold (Papyrus.0.log 2026-11-14 13:02:37-13:03:20: unlock, save,
+  no re-bind).
+- **UD device list columns:** UD's device list shows accessibility, then health, per device
+  (`tools/deps/UnforgivingDevices/Scripts/Source/UD_CustomDevice_NPCSlot.psc:348-371`, `TableRowWide(name,
+  acc, health, ...)`). Our devices report 100% health (`GooBelt_DeviceRenderScript.getRelativeDurability`);
+  0% accessibility on the other devices while the arms are bound is UD's normal reach rule, left as is
+  (the user agreed, 2026-11-14).
