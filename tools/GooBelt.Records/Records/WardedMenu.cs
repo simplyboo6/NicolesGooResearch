@@ -7,12 +7,13 @@ namespace GooBelt.Records;
 internal static class WardedMenu
 {
     // UD hides a conditional button while the matching UDCustomDeviceMain.currentDeviceMenu_switchN flag is false.
-    // Switches 1 to 4 are ours: Engage, Release bondage mode, Extend and Release arms; the scripts set them in
-    // onDeviceMenuInitPost.
+    // Switches 1 to 5 are ours: Engage, Release bondage mode, Extend, Release arms and Start lockout; the scripts set
+    // them in onDeviceMenuInitPost.
     public const int EngageSwitch = 1;
     public const int ReleaseBondageSwitch = 2;
     public const int ExtendSwitch = 3;
     public const int ReleaseArmsSwitch = 4;
+    public const int StartLockoutSwitch = 5;
     // The arm restraints' own menu uses switch 1 for its single button.
     public const int RestraintReleaseSwitch = 1;
 
@@ -30,6 +31,7 @@ internal static class WardedMenu
         special.MenuButtons.Add(Button("Release bondage mode", ReleaseBondageSwitch));
         special.MenuButtons.Add(Button("Release your arms for an hour", ReleaseArmsSwitch));
         special.MenuButtons.Add(Button("Extend the ward lockout", ExtendSwitch));
+        special.MenuButtons.Add(Button("Start a ward lockout", StartLockoutSwitch));
         special.MenuButtons.Add(Button("(Back)", null));
 
         // The arm restraints' own Special menu (GooBelt_BondageRenderScript).

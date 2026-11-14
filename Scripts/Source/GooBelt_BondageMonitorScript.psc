@@ -576,18 +576,30 @@ Function FinishReconcile()
         ScheduleReal(CombatRecheckSeconds)
     endif
 
-    ; One game-time wake, for the earliest manual return still ahead. One already past waits only on combat, which has its
-    ; own wakes.
+    ; One game-time wake, for the earliest manual return still ahead.
     Float loc_gameNow = Utility.GetCurrentGameTime()
-    Float loc_next = PlugReturnAt()
+    Float loc_plug = PlugReturnAt()
     Float loc_arms = ArmsReturnAt()
-    if loc_next <= loc_gameNow
-        loc_next = 0.0
+    ; A return that is already due but was not acted on: game time moved past it after the pass read it, which happens
+    ; when the wearer waits or sleeps while a pass is still removing the restraint (seen in game: the arms never came
+    ; back). No game-time wake would be registered for it, so run another pass soon. During combat or the after-combat
+    ; delay the combat wakes cover it, and a held or backed-off step its retry wake (_retryAt). A failed bind has already
+    ; set the state back to bound, so none of this can loop.
+    Bool loc_plugDue = loc_plug > 0.0 && loc_plug <= loc_gameNow
+    Bool loc_armsDue = loc_arms > 0.0 && loc_arms <= loc_gameNow
+    if (loc_plugDue || loc_armsDue) && _libs && !_inCombat && _combatEndAt <= loc_now && _retryAt <= loc_now
+        Debug.Trace("GooBelt: bondage monitor return already due (plug=" + loc_plugDue + " arms=" + loc_armsDue + "); reconciling again")
+        ScheduleReal(SoonSeconds)
     endif
-    if loc_arms > loc_gameNow && (loc_next == 0.0 || loc_arms < loc_next)
+    Float loc_next = 0.0
+    if !loc_plugDue
+        loc_next = loc_plug
+    endif
+    if !loc_armsDue && loc_arms > 0.0 && (loc_next == 0.0 || loc_arms < loc_next)
         loc_next = loc_arms
     endif
     if loc_next > 0.0
+        Debug.Trace("GooBelt: bondage monitor game-time wake in " + ((loc_next - loc_gameNow) * 24.0) + " h")
         if loc_next != _gameWakeAt
             _gameWakeAt = loc_next
             RegisterForSingleUpdateGameTime((loc_next - loc_gameNow) * 24.0)
@@ -684,6 +696,8 @@ EndFunction
 ; after combat, or, when the wearer released them by hand, once the hour has passed and combat is over.
 Function ReconcileArms(Actor akPlayer, zadLibs akLibs, Bool abInCombat, Bool abCombatOver)
     Int loc_state = StorageUtil.GetIntValue(akPlayer, ArmsOutKey, ArmsBound)
+    ; The first fit after engaging bondage mode already got EngageMessage, so only a re-bind says "again".
+    Bool loc_rebinding = loc_state != ArmsBound
     Int loc_worn = WornArmKind(akPlayer)
 
     if abInCombat && loc_state == ArmsBound
@@ -731,6 +745,7 @@ Function ReconcileArms(Actor akPlayer, zadLibs akLibs, Bool abInCombat, Bool abC
             _failed = True
             return
         endif
+        loc_rebinding = True
     endif
     if loc_worn < 0
         ; Another mod's restraint is pushed off first; while it stays on, the arms are not bound.
@@ -741,7 +756,9 @@ Function ReconcileArms(Actor akPlayer, zadLibs akLibs, Bool abInCombat, Bool abC
             return
         endif
         if BindArms(akPlayer, akLibs, loc_cuffs)
-            Debug.Notification(ArmsBoundMessage)
+            if loc_rebinding
+                Debug.Notification(ArmsBoundMessage)
+            endif
         else
             _failed = True
             Debug.Trace("GooBelt: bondage mode could not bind the arms; retrying after a backoff or on the next device event")
