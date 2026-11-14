@@ -6,7 +6,7 @@ environment commands: `BUILDING.md`; live MO2 path and sibling-repo facts: `WORK
 
 ## Status
 
-As of 0.3.94 (last recorded gate: verifier PASS 2179, 35 PEX); the Black Soul-Goo set (`docs/SPEC.md` 5.3) is built and awaits play-testing (TESTPLAN S1-S8; S9 for the 0.3.92 shared render base; WS1-WS8 for the 0.3.93 Warded Special menu; BG1-BG12 for the 0.3.94 Soul-Goo panel gag and bondage monitor). The Goo-Steel
+As of 0.3.95 (last recorded gate: verifier PASS 2443, 36 PEX); the Black Soul-Goo set (`docs/SPEC.md` 5.3) is built and awaits play-testing (TESTPLAN S1-S8; S9 for the 0.3.92 shared render base; WS1-WS8 for the 0.3.93 Warded Special menu; BG1-BG12 for the 0.3.94 Soul-Goo panel gag and bondage monitor; BM1-BM18 for the 0.3.95 bondage mode). The Goo-Steel
 belt and bra, the Phase 2 quest, Nicole's NPC (exported face, voice, daily routine), the CK
 farmhouse with its map marker, the full Warded set (belt, bra, collar, both cuffs, procedural rune
 textures, non-consuming ward charm, shared removal lockout, five forge recipes), the Goo Evolution
@@ -41,11 +41,12 @@ Spawn spells (`Dawnguard.esm` and `Dragonborn.esm` become masters); dead code wa
   - [x] Batch C (0.3.93): Warded Special menu to extend the lockout, 30-day lockout cap
     (`docs/SPEC.md` 5.1.3); needs play-testing (TESTPLAN WS1-WS8).
   - [x] Batch A (0.3.94): Soul-Goo panel gag and `GooBelt_BondageMonitor` (`docs/SPEC.md` 5.3.1); built,
-    needs play-testing (TESTPLAN BG1-BG12). Console-equippable only until batch B.
-  - [ ] Batch B (planned): bondage mode. Decision: "Release for an hour" lives on the arm
-    restraint's own Special menu (Soul-Goo armbinder/boxbinder/butterfly, or our invisible
-    armbinder when the Warded cuffs tie the arms), not on the Warded pieces' menu, because UD can
-    skip the inventory and open the restraint's menu directly.
+    needs play-testing (TESTPLAN BG1-BG12). Since 0.3.95 the gag comes only from bondage mode.
+  - [x] Batch B (0.3.95): bondage mode (`docs/SPEC.md` 5.3.2), built; needs play-testing (TESTPLAN
+    BM1-BM18). Engaged from the Warded pieces' Special menu; "Release your arms for an hour" is on
+    each arm restraint's own Special menu (Soul-Goo armbinder/boxbinder/butterfly, or the nameless
+    binding when the Warded cuffs tie the arms; UD opens it directly in inventory-disabled mode) and
+    also on the Warded arm cuffs' menu while they tie the arms.
 - [ ] **Phase 3b — Black Soul-Goo set (`docs/SPEC.md` 5.3):** built in 0.3.85 (2026-11-13); in-game acceptance open.
   - [x] Batch A: five items (DD Black Ebonite sources, keyword blocking), `CheckConflict` override
     across our families (Soul-Goo belt vs other belts refused), verifier assertions.
@@ -185,9 +186,19 @@ In-game, unless stated. Test steps are in "Open work" below and `packaging/TESTP
   read (stubs only in `tools/deps/PAPYRUS/SRC_DD`); the hood carries `ZadPermitOral`, which is reasoned
   (unverified) to let a gag through. Needs an in-game check (TESTPLAN BG1).
 
+- Bondage mode (built 0.3.95; reasoned, unverified, needs play-testing, TESTPLAN BM1-BM18):
+  - DD `LockDevice` with a nameless inventory item (the binding): that it locks, equips and UD
+    registers it.
+  - UD's inventory-disabled popup opening the binding's or restraint's menu with the Special button.
+  - The guarded `StopBoundEffects` after the last arm restraint is removed (DD's removal path is not in
+    the sources here).
+  - The monitor tick blocking up to about 15 s during a lock or removal.
+  - Old-save gag items lacking `RequiresBondageMode` (a script property added after the save; the
+    gag from 0.3.94 keeps no flag, so it can still be equipped by hand until respawned).
+
 ## Open work
 
-Test labels (T, P, B, W, G, R, L, TW, E, S, WS, BG) are sections of `packaging/TESTPLAN.txt`. Tags:
+Test labels (T, P, B, W, G, R, L, TW, E, S, WS, BG, BM) are sections of `packaging/TESTPLAN.txt`. Tags:
 **[code]** Papyrus/Mutagen/verifier work. **[CK]** Creation Kit or manual-source work. **[test]**
 requires an in-game check.
 
@@ -285,7 +296,26 @@ requires an in-game check.
       the minutes left; combat pulls the plug at once and returns it about 5 s after; a manual removal
       is not returned early by combat ending; save/load mid-timer (BG6-BG11).
 - [ ] **[test]** Papyrus.log clean for the new scripts (BG12).
-- [ ] **[code]** Batch B: bondage mode (the only way to get or remove the gag; manual equipping refused).
+- Console-spawning and equipping the gag is now refused (0.3.95): BG1 starts from bondage mode (BM1).
+
+### Bondage mode (0.3.95; TESTPLAN BM1-BM18)
+
+- [ ] **[test]** Engage from each Warded piece's Special menu, with and without the Warded arm cuffs;
+      random restraint over several re-binds; the binding is absent from the inventory list (BM1-BM4).
+- [ ] **[test]** UD's inventory-disabled popup opens the restraint's menu with "Release your arms for an
+      hour" (BM5).
+- [ ] **[test]** Refusals: another mod's armbinder or gag; no manual equip of the gag or restraints;
+      no key/struggle/cut/lockpick removal (BM6-BM8).
+- [ ] **[test]** Release arms for an hour (restraint and cuffs menus, minutes notification), combat free
+      and re-bind about 5 s after, a manual release keeping its hour through a fight (BM9-BM12).
+- [ ] **[test]** "Release bondage mode": absent/refused during a Warded lockout, works after; last Warded
+      piece removed ends the mode; companion actions (BM13-BM15).
+- [ ] **[test]** Cuffs removed or put on mid-mode; save/load; wait/sleep past the hour; Papyrus.log
+      clean (BM16-BM18).
+- [ ] **[code]** Follow-up: `GooBelt_BondageMonitorScript` duplicates Goo Evolution's `FitDevice`,
+      `RemoveDevice` and `FinishUDRemoval` (about 80 lines) because Evolution's `FitDevice` is tied
+      to its own event registration; the removal and cleanup halves are quest-agnostic and could
+      move to `GooBelt_Utils`.
 
 ### Goo-Steel items
 
@@ -621,3 +651,22 @@ Evidence is `file:line` into `Scripts/Source` and the pinned `tools/deps` source
   percent roll.
 - **Scripted removal:** `GooBelt_RemovalAuthorized` is now checked in `GooBelt_DeviceRenderScript.IsScriptedRemoval`
   for every device; `KeyUnlockable` false removes the key route (`LockMinigameAllowed` 0, menu sealed).
+
+### Bondage mode (0.3.95)
+
+- **Bound effects:** DD's lock path starts the bound idle only when `CanApplyBoundEffect` is true:
+  `UD_CustomDevice_EquipScript.psc:881-882` calls `libs.StartBoundEffects`, and `CanApplyBoundEffect`
+  (`:980-985`) is true for any device with `zad_DeviousHeavyBondage`, hobble skirt or pony gear.
+- **UD's invisible armbinder:** `UnforgivingDevices.esp` `0x156EEB` is a nameless, scriptless ARMO (slot
+  46, enchantment `0x068BDB`, keywords `0x05226C`, `0x00CA3A`, `0x156EEE`, `0x02B5F0`, `0x043F84` and
+  SexLab `0x02F16E`), equipped by `UDCustomDeviceMain.AddInvisibleArmbinder`
+  (`UDCustomDeviceMain.psc:577-596`); our binding copies its keywords.
+- **Names:** DD's rendered records and UD's invisible armbinder have empty names, which keeps them out of
+  the inventory list; the render script reports `DisplayName` to UD's menus.
+- **Inventory-disabled menu:** UD opens the heavy-bondage device's menu through `getHeavyBondageDevice`
+  (`UD_CustomDevice_NPCSlot.psc:1415-1428`), which is why the arm release is on the restraint's own menu.
+- **Equip gate:** `GooBelt_EquipScript.OnEquippedFilter` returns 2 (refuse and unequip) unless
+  `GooBelt_BondageEquipAuthorized` is set around the monitor's own `LockDevice`
+  (`GooBelt_EquipScript.psc`, `RequiresBondageMode`).
+- **Records and gate:** verifier PASS 2443 checks, 36 PEX; FormIDs `0x8AE`-`0x8B6` (next free in the
+  Bondage range `0x8B7`; overall next free `0x8C0`).

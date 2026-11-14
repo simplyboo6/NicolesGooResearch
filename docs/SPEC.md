@@ -648,7 +648,7 @@ identity, but FormIDs are no longer allocation-dependent. Topic EditorIDs:
 Topic priority: quest-progress topics (guard, Wylandriah and the stage-driven Nicole topics) use
 DIAL priority 70 so they sit at the top of the dialogue list; the lore and bra topics use 50.
 
-Scripts (all 35 in `Scripts/Source`, flat):
+Scripts (all 36 in `Scripts/Source`, flat):
 
 Phase 1 and shared device scripts:
 
@@ -662,25 +662,38 @@ Phase 1 and shared device scripts:
   `KeyUnlockable` (default True) is False only on the Soul-Goo panel gag (5.3.1): its Soul Key,
   lockpick and repair menu entries are hidden, `LockMinigameAllowed` returns 0 and key unlocks are
   refused. The authorized-removal check (`StorageUtil` `GooBelt_RemovalAuthorized`) is in the base
-  for every device (it was belt-only).
+  for every device (it was belt-only). It also carries the Warded Special menu's bondage buttons
+  (5.1.3, 5.3.2): `TiesArms` (set on the Warded arm cuffs only; the cuffs are also recognised by
+  their record, since an old item lacks the property), `OffersArmRelease`, `ShowArmsReturnNotice` and
+  `ProcessWardedChoice`, which the wearer's and the helper's menu paths share.
 - `GooBelt_Utils` (no parent, global functions): DD/UD/own form lookups, rendered form IDs,
   `BlockableKeywords` and `HasAnyKeyword`, used by both monitors, `GooBelt_EquipScript` and
   `GooBelt_InitScript`. `BondageMonitor()` finds quest `0008AD`; `GagPlugged(actor)` is the panel
-  gag's plug test (DD's panel faction rank, the same as UD's `isPlugged`).
+  gag's plug test (DD's panel faction rank, the same as UD's `isPlugged`). Bondage mode (5.3.2):
+  `IsBondageActive`, the arm restraints' inventory and rendered records by kind (0 armbinder, 1
+  boxbinder, 2 butterfly, 3 the binding), `WornArmRestraintKind` (-1 when none) and
+  `WearsWardedArmCuffs`.
 - `GooBelt_BeltRenderScript` (`GooBelt_DeviceRenderScript`): adds the Goo Evolution scripted
   removal, spell exposure and stale-unlock recovery.
 - `GooBelt_EquipScript` (`UD_CustomDevice_EquipScript`): notifies the controller when the player
   equips the belt (the bra reuses it without the quest property) and counts lockouts for Warded
-  pieces.
+  pieces. The property `RequiresBondageMode` (set on the panel gag and the arm restraints) makes
+  `OnEquippedFilter` return 2 (refuse and unequip) unless the bondage monitor has set the
+  `GooBelt_BondageEquipAuthorized` flag around its own lock; a refusal shows "The goo answers only
+  to the wards." (5.3.2).
 - `GooBelt_SoulGooRenderScript` (`GooBelt_DeviceRenderScript`): the Soul-Goo pieces' device type
   (by keyword), inescapability and seal.
 - `GooBelt_BraRenderScript` (`GooBelt_DeviceRenderScript`): the bra's Soul Key/token removal
   gate.
 - `GooBelt_SoulGooGagRenderScript` (`GooBelt_DeviceRenderScript`): the Black Soul-Goo Panel Gag
   (5.3.1): no key route, the panel gag's plug Special menu, drool and the monitor wake-up.
+- `GooBelt_BondageRenderScript` (`GooBelt_DeviceRenderScript`): the four arm restraints of bondage
+  mode (5.3.2): UD device type by property, the restraint's Special menu "Release your arms for an
+  hour" and the AI priority of a hand restraint.
 - `GooBelt_BondageMonitorScript` (Quest `GooBelt_BondageMonitor`) and `GooBelt_BondagePlayerAlias`
   (ReferenceAlias on the player; restarts the monitor loop on every game load): the plug
-  timers and combat handling (5.3.1).
+  timers and combat handling (5.3.1) and bondage mode itself: engaging, releasing, the gag and arm
+  restraints (5.3.2).
 
 Phase 2:
 
@@ -1203,17 +1216,21 @@ The Warded belt and bra also put back a plug or piercing removed from under them
 #### Warded Special menu (extend the lockout)
 
 - The five Warded rendered pieces (belt, bra, collar, arm cuffs, leg cuffs) add a Special entry
-  to Unforgiving Devices' device menu: `GooBelt_WardedSpecialMsg` (`0008A9`) with "Extend the ward
-  lockout" and "(Back)". The entry is shown through UD's `currentDeviceMenu_switch3`
-  (conditioned on the UD quest variable `::currentDeviceMenu_switch3_var` == 1, as UD's own
-  special MESGs do).
+  to Unforgiving Devices' device menu: `GooBelt_WardedSpecialMsg` (`0008A9`). Since 0.3.95 its
+  buttons are, in this order: "Engage bondage mode" (`currentDeviceMenu_switch1`), "Release bondage
+  mode" (`switch2`), "Release your arms for an hour" (`switch4`, the arm cuffs only), "Extend the
+  ward lockout" (`switch3`) and "(Back)". Each is shown through its UD `currentDeviceMenu_switchN`
+  (conditioned on the UD quest variable `::currentDeviceMenu_switchN_var` == 1, as UD's own
+  special MESGs do); the scripts resolve buttons by absolute index, so the MESG order is fixed.
+  The bondage buttons are described in 5.3.2; the pieces and the helper menu share
+  `ProcessWardedChoice`.
 - "Extend the ward lockout" opens `GooBelt_WardedLockoutMsg` (`0008AA`): up to a day (1 hour to
   1 day), 1-3 days, 3-7 days, 7-14 days. The extension is a random roll within the chosen range,
   added after any running lockout (`expiry = max(now, expiry) + days`), with no confirmation. A
   companion using the helper menu can extend it too.
 - If no lockout was running, the usual start popup (5.1.3) shows; otherwise a top-left
   notification says roughly how much longer the lockout lasts.
-- The option is offered only on the player's own devices, only once Nicole has released the first
+- The extension option is offered only on the player's own devices, only once Nicole has released the first
   held lockout (Trapped in Wards at stage 20 or later), and never while new rolls are held for
   her. It is therefore unavailable before Goo Evolution and until the first Trapped in Wards
   release (`CanExtendManually`).
@@ -1352,9 +1369,9 @@ that locks onto the player while the covering Soul-Goo piece is worn:
 
 A sixth Black Soul-Goo piece: a black ebonite harness panel gag, for any gender. The rendered record
 links DD Expansion's ArmorAddon `0116DE` (enchantment `00DFD3`), the same mesh as UD's Abadon panel
-gag, in slot 44 (`0x4000`), so it needs no copied files. For now it is console-equippable only
-(`help "Soul-Goo" 4`); the planned bondage mode will become the only way to get or remove it and will
-refuse manual equipping (PLAN batch B).
+gag, in slot 44 (`0x4000`), so it needs no copied files. Since 0.3.95 it comes only from bondage mode
+(5.3.2): it refuses every manual equip (`RequiresBondageMode`), so console `additem` plus equip is
+refused too. Item, rendered form and script details are unchanged.
 
 | Item | Inventory / rendered FormID |
 | --- | --- |
@@ -1381,8 +1398,8 @@ refuse manual equipping (PLAN batch B).
 Quest `GooBelt_BondageMonitor` (`0008AD`), player only, with `GooBelt_BondagePlayerAlias` restarting
 it on load:
 
-- A one-second real-time loop runs only while the gag is worn: the gag's `InitPostPost` and
-  `onRemoveDevicePost` wake it, and the alias restarts it on load.
+- A one-second real-time loop runs only while the gag is worn or bondage mode is on (5.3.2): the
+  gag's `InitPostPost` and `onRemoveDevicePost` wake it, and the alias restarts it on load.
 - **Combat.** Entering combat pulls the plug at once (state "combat"); it goes back after 5 real
   seconds out of combat.
 - **Manual removal.** A plug the wearer removes returns after 1 game hour, but only once combat has
@@ -1390,6 +1407,87 @@ it on load:
   treated as a manual removal. Waiting or sleeping past the hour re-plugs on the first tick after.
 - Opening the gag's menu with the plug out and a timer running shows "The goo will seal your gag
   again in about N minutes." top-left.
+
+### 5.3.2 Bondage mode (part 2)
+
+Bondage mode keeps the Soul-Goo panel gag and an arm restraint on the player. It is player-only and
+is run by `GooBelt_BondageMonitor` (5.3.1). State is StorageUtil on the player (no script-level
+arrays, which an old save's quest instance cannot create): `GooBelt_BondageActive`, the release
+and arms-out states and the return time in game days.
+
+| Item | Inventory / rendered FormID | Used |
+| --- | --- | --- |
+| **Black Soul-Goo Armbinder** | `0008AE` / `0008AF` | random pick |
+| **Black Soul-Goo Boxbinder** | `0008B0` / `0008B1` | random pick |
+| **Black Soul-Goo Butterfly Binder** | `0008B2` / `0008B3` | random pick |
+| **Soul-Goo Binding** (nameless) | `0008B4` / `0008B5` | the Warded arm cuffs' tie-up |
+| `GooBelt_BondageSpecialMsg` | `0008B6` | the restraints' Special menu |
+
+#### Engaging
+
+- Engaged from the Special menu of any of the five Warded pieces, the "intelligent" pieces: "Engage
+  bondage mode" (5.1.3). Only the player can engage it (a companion's helper-menu press on the
+  player's piece counts, since the wearer is the player).
+- Refused with a top-left message, and nothing changes, while another mod's heavy bondage
+  (`zad_DeviousHeavyBondage`) or gag (`zad_DeviousGag`) is worn. Our own restraint or gag left over
+  from an earlier session does not count.
+- Engaging only sets the state; the next monitor tick fits the gag and then the arms, and only once
+  combat is over (the same rule as every later re-bind).
+
+#### The restraints
+
+- **Which.** While the Warded arm cuffs are worn, the arms are tied by the cuffs' tie-up: the
+  nameless Soul-Goo Binding (an invisible heavy bondage, UD's own invisible armbinder `156EEB`
+  pattern: no model, no name). Otherwise a random Soul-Goo armbinder, boxbinder or butterfly binder
+  (DD Expansion's black ebonite models, no copied files). Every re-bind rolls again.
+- **Real UD devices.** The four records are heavy bondage (DD keywords, the quest item and UD
+  device keywords) on `GooBelt_BondageRenderScript`, so UD's menus and its heavy-bondage lookup
+  (`getHeavyBondageDevice`) find them. Rendered and inventory records of the binding have empty
+  names, which keeps it out of the inventory list; the render script reports its own device name
+  to UD's menus.
+- **Not removable by hand.** No key route (`KeyUnlockable` false: Soul Key, lockpick, struggle and
+  cut never remove them) and `RequiresBondageMode` on their inventory scripts refuses any equip not
+  made by the monitor (also the gag). All of them are destroy-on-remove, obey a Warded lockout
+  (`ObeysWardedLockout` only) and are never sold or crafted.
+- **Release your arms for an hour.** Offered on each restraint's own Special menu
+  (`GooBelt_BondageSpecialMsg`, button "Release your arms for an hour", "(Back)"), which also works
+  in UD's inventory-disabled mode, where UD opens the heavy-bondage device's menu directly. It is
+  also on the Warded arm cuffs' Special menu, but only while the cuffs tie the arms (a Soul-Goo
+  restraint is the one worn). It is allowed during a Warded lockout. Releasing destroys a Soul-Goo
+  restraint or unties the cuffs (removes the binding); the cuffs stay on. The notification "The goo
+  lets go of your arms. It will take hold again in an hour." shows. The menus of the cuffs and the
+  restraints show "The goo will bind your arms again in about N minutes." while the hour runs.
+- **Re-bind.** After 1 game hour a new random restraint (the cuffs' tie-up whenever the Warded cuffs
+  are worn) is fitted, once combat is also over. Waiting or sleeping past the hour re-binds on the
+  first tick after.
+- **Combat.** Entering combat frees the arms at once (and pulls the plug); about 5 real seconds
+  after combat the arms are bound again. A manual release keeps its own hour through a fight.
+- **Cuffs mid-mode.** Warded cuffs removed while they tie the arms: the goo swaps to a random
+  Soul-Goo restraint on the next out-of-combat tick. Cuffs put on while a Soul-Goo restraint is
+  worn: the restraint stays until the next re-bind, which then uses the cuffs' tie-up.
+
+#### Releasing
+
+- "Release bondage mode" is on every Warded piece's Special menu while bondage mode is on, and only
+  while no Warded lockout runs (`GooBelt_WardedMonitorScript.IsSealed`); a press during a lockout
+  is refused with "The wards hold the goo fast until the lockout ends." It destroys the gag and the
+  arm restraint on the next tick.
+- When the last Warded piece is removed, bondage mode ends the same way (a lockout cannot still be
+  running then) with "With the wards gone, the goo falls away."
+- A companion using the helper menu may do each action the wearer could (engage, release bondage
+  mode, release the arms, extend the lockout).
+
+#### Monitor details
+
+- One loop runs while bondage mode is on or the gag is worn; every lock and removal happens on its
+  tick. A device is fitted by DD `LockDevice` with the `GooBelt_BondageEquipAuthorized` flag set and
+  the monitor waits for UD's `UDEvent_DeviceLocked`; removal is UD `unlockRestrain` with
+  `GooBelt_RemovalAuthorized` set, retried up to three times, then UD's cleanup is finished
+  (`FinishUDRemoval`). Waits time out at 15 real seconds.
+- State and the loop survive save/load (the alias restarts the loop; a load is not treated as a
+  fight just ended).
+- The monitor's lock/removal sequence duplicates Goo Evolution's (`FitDevice`, `RemoveDevice`,
+  `FinishUDRemoval`); sharing it is an open follow-up (`PLAN.md`).
 
 ### 5.4 Phase 3 questions
 
@@ -1623,13 +1721,22 @@ Black Soul-Goo set records (5.3; fixed once allocated):
 
 The Soul-Goo rendered records link DD's ArmorAddons directly (no copies).
 
-Bondage mode records (5.3.1; range `0008AB`-`0008BF`):
+Bondage mode records (5.3.1, 5.3.2; range `0008AB`-`0008BF`; the next free ID in it is `0008B7`):
 
 | FormID | Record |
 | --- | --- |
 | `0008AB` | Black Soul-Goo Panel Gag inventory |
 | `0008AC` | Black Soul-Goo Panel Gag rendered |
 | `0008AD` | `GooBelt_BondageMonitor` quest |
+| `0008AE` | Black Soul-Goo Armbinder inventory |
+| `0008AF` | Black Soul-Goo Armbinder rendered |
+| `0008B0` | Black Soul-Goo Boxbinder inventory |
+| `0008B1` | Black Soul-Goo Boxbinder rendered |
+| `0008B2` | Black Soul-Goo Butterfly Binder inventory |
+| `0008B3` | Black Soul-Goo Butterfly Binder rendered |
+| `0008B4` | Soul-Goo Binding inventory (nameless) |
+| `0008B5` | Soul-Goo Binding rendered (nameless) |
+| `0008B6` | `GooBelt_BondageSpecialMsg` message (the restraints' Special menu) |
 
 Placed references `00082E`–`000833` are manual-source owned but keep their existing FormIDs for
 save stability. Code-owned FormIDs stay below `0x1000`; new records created in Creation Kit use
