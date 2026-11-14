@@ -70,7 +70,7 @@ EndEvent
 ; GooBelt_DeviceKeyword, resolved at runtime: an item that existed in a save before this keyword was a
 ; property would not have it filled.
 Keyword Function GetOurKeyword()
-    return Game.GetFormFromFile(0x000801, "GooBelt.esp") as Keyword
+    return GooBelt_Utils.DeviceKeyword()
 EndFunction
 
 ; Fills akWorn with each distinct armor the actor wears in slots 30-61 and returns how many. One scan per caller:

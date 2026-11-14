@@ -13,22 +13,6 @@ Armor Property SoulGooGlovesRendered Auto
 Armor Property SoulGooBootsRendered Auto
 Armor Property SoulGooHoodRendered Auto
 
-; Properties added after a save was made are not filled on that save's existing script instance, so EnsureForms
-; resolves them itself. Must match tools/GooBelt.Records/Data/FormIds.cs.
-String Property GooBeltPlugin = "GooBelt.esp" AutoReadOnly
-String Property DdPlugin = "Devious Devices - Integration.esm" AutoReadOnly
-Int Property DdLibsFormId = 0xF624 AutoReadOnly
-String Property UdPlugin = "UnforgivingDevices.esp" AutoReadOnly
-Int Property UdCustomDeviceMainFormId = 0x15E73C AutoReadOnly
-Int Property DeviceKeywordFormId = 0x801 AutoReadOnly
-Int Property WardedBeltRenderedFormId = 0x806 AutoReadOnly
-Int Property WardedBraRenderedFormId = 0x808 AutoReadOnly
-Int Property EvolvingBeltRenderedFormId = 0x87D AutoReadOnly
-Int Property SoulGooCatsuitRenderedFormId = 0x8A1 AutoReadOnly
-Int Property SoulGooGlovesRenderedFormId = 0x8A3 AutoReadOnly
-Int Property SoulGooBootsRenderedFormId = 0x8A5 AutoReadOnly
-Int Property SoulGooHoodRenderedFormId = 0x8A7 AutoReadOnly
-
 ; State is StorageUtil only (no script-level arrays: they cannot be created on an old save's instance).
 ; The suppressed rendered devices, as a form list on this quest. Per rendered device R, on R itself:
 ; the original accessibility of each lock, the original durability damage and the original cut chance.
@@ -63,42 +47,44 @@ Bool _hasCatsuit = False
 ; The inventory form being removed now, so a second event for it is not queued again.
 Armor _activeBlock = None
 
+; Properties added after a save was made are not filled on that save's existing script instance, so this
+; resolves them itself.
 Function EnsureForms()
     if !GooBeltDeviceKeyword
-        GooBeltDeviceKeyword = Game.GetFormFromFile(DeviceKeywordFormId, GooBeltPlugin) as Keyword
+        GooBeltDeviceKeyword = GooBelt_Utils.DeviceKeyword()
         Debug.Trace("GooBelt: healed GooBeltDeviceKeyword=" + GooBeltDeviceKeyword)
     endif
     if !WardedBeltRendered
-        WardedBeltRendered = Game.GetFormFromFile(WardedBeltRenderedFormId, GooBeltPlugin) as Armor
+        WardedBeltRendered = GooBelt_Utils.GooBeltArmor(GooBelt_Utils.WardedBeltRenderedId())
         Debug.Trace("GooBelt: healed WardedBeltRendered=" + WardedBeltRendered)
     endif
     if !WardedBraRendered
-        WardedBraRendered = Game.GetFormFromFile(WardedBraRenderedFormId, GooBeltPlugin) as Armor
+        WardedBraRendered = GooBelt_Utils.GooBeltArmor(GooBelt_Utils.WardedBraRenderedId())
         Debug.Trace("GooBelt: healed WardedBraRendered=" + WardedBraRendered)
     endif
     if !EvolvingBeltRendered
-        EvolvingBeltRendered = Game.GetFormFromFile(EvolvingBeltRenderedFormId, GooBeltPlugin) as Armor
+        EvolvingBeltRendered = GooBelt_Utils.GooBeltArmor(GooBelt_Utils.EvolvingBeltRenderedId())
         Debug.Trace("GooBelt: healed EvolvingBeltRendered=" + EvolvingBeltRendered)
     endif
     if !SoulGooCatsuitRendered
-        SoulGooCatsuitRendered = Game.GetFormFromFile(SoulGooCatsuitRenderedFormId, GooBeltPlugin) as Armor
+        SoulGooCatsuitRendered = GooBelt_Utils.GooBeltArmor(GooBelt_Utils.SoulGooCatsuitRenderedId())
         Debug.Trace("GooBelt: healed SoulGooCatsuitRendered=" + SoulGooCatsuitRendered)
     endif
     if !SoulGooGlovesRendered
-        SoulGooGlovesRendered = Game.GetFormFromFile(SoulGooGlovesRenderedFormId, GooBeltPlugin) as Armor
+        SoulGooGlovesRendered = GooBelt_Utils.GooBeltArmor(GooBelt_Utils.SoulGooGlovesRenderedId())
     endif
     if !SoulGooBootsRendered
-        SoulGooBootsRendered = Game.GetFormFromFile(SoulGooBootsRenderedFormId, GooBeltPlugin) as Armor
+        SoulGooBootsRendered = GooBelt_Utils.GooBeltArmor(GooBelt_Utils.SoulGooBootsRenderedId())
     endif
     if !SoulGooHoodRendered
-        SoulGooHoodRendered = Game.GetFormFromFile(SoulGooHoodRenderedFormId, GooBeltPlugin) as Armor
+        SoulGooHoodRendered = GooBelt_Utils.GooBeltArmor(GooBelt_Utils.SoulGooHoodRenderedId())
     endif
     if !libs
-        libs = Game.GetFormFromFile(DdLibsFormId, DdPlugin) as zadLibs
+        libs = GooBelt_Utils.DdLibs()
         Debug.Trace("GooBelt: healed libs=" + libs)
     endif
     if !UDCDmain
-        UDCDmain = Game.GetFormFromFile(UdCustomDeviceMainFormId, UdPlugin) as UDCustomDeviceMain
+        UDCDmain = GooBelt_Utils.UdMain()
         Debug.Trace("GooBelt: healed UDCDmain=" + UDCDmain)
     endif
 EndFunction
@@ -142,7 +128,7 @@ Event OnUDDeviceLocked(String asSource, Form akActor, Form akInventory, Form akR
             Debug.Trace("GooBelt: cover forgetting stale state of re-locked " + loc_rendered)
             Forget(loc_rendered)
         endif
-        loc_sweep = HasBlockableKeyword(loc_rendered)
+        loc_sweep = GooBelt_Utils.HasAnyKeyword(loc_rendered, GooBelt_Utils.BlockableKeywords(libs))
         ; Queued before the settle wait, which belongs to the sweep; the processor does its own waiting.
         Armor loc_inventory = akInventory as Armor
         if loc_inventory && IsBlockedBySoulGoo(loc_rendered) && !IsExempt(loc_inventory, loc_rendered)
@@ -199,31 +185,10 @@ Event OnUDDeviceUnlocked(String asSource, Form akActor, Form akInventory, Form a
     endif
 EndEvent
 
-Keyword[] Function GetBlockableKeywords()
-    Keyword[] loc_keywords = new Keyword[4]
-    loc_keywords[0] = libs.zad_DeviousPlugAnal
-    loc_keywords[1] = libs.zad_DeviousPlugVaginal
-    loc_keywords[2] = libs.zad_DeviousPiercingsVaginal
-    loc_keywords[3] = libs.zad_DeviousPiercingsNipple
-    return loc_keywords
-EndFunction
-
 ; True for one of the four covers. Property comparisons only, no native calls.
 Bool Function IsCover(Armor akRendered)
     return akRendered == WardedBeltRendered || akRendered == EvolvingBeltRendered || akRendered == WardedBraRendered \
         || akRendered == SoulGooCatsuitRendered
-EndFunction
-
-Bool Function HasBlockableKeyword(Armor akRendered)
-    Keyword[] loc_keywords = GetBlockableKeywords()
-    Int loc_index = 0
-    while loc_index < loc_keywords.Length
-        if akRendered.HasKeyword(loc_keywords[loc_index])
-            return True
-        endif
-        loc_index += 1
-    endwhile
-    return False
 EndFunction
 
 ; True when a worn cover blocks the keyword, from the state SweepOnce read. A fixed list per cover rather than
@@ -288,7 +253,7 @@ Function SweepOnce()
     _hasEvolvingBelt = EvolvingBeltRendered && loc_player.GetItemCount(EvolvingBeltRendered) > 0
     _hasWardedBra = WardedBraRendered && loc_player.GetItemCount(WardedBraRendered) > 0
     _hasCatsuit = SoulGooCatsuitRendered && loc_player.GetItemCount(SoulGooCatsuitRendered) > 0
-    Keyword[] loc_keywords = GetBlockableKeywords()
+    Keyword[] loc_keywords = GooBelt_Utils.BlockableKeywords(libs)
     UD_CustomDevice_NPCSlot loc_slot = UDCDmain.getNPCSlot(loc_player)
     if loc_slot
         UD_CustomDevice_RenderScript[] loc_devices = loc_slot.UD_equipedCustomDevices
@@ -385,17 +350,6 @@ Bool Function WearsPiece(Armor akPiece)
     return akPiece && Game.GetPlayer().GetItemCount(akPiece) > 0
 EndFunction
 
-Bool Function HasAny(Armor akDevice, Keyword[] akKeywords)
-    Int loc_index = 0
-    while loc_index < akKeywords.Length
-        if akKeywords[loc_index] && akDevice.HasKeyword(akKeywords[loc_index])
-            return True
-        endif
-        loc_index += 1
-    endwhile
-    return False
-EndFunction
-
 ; True when a worn Soul-Goo piece blocks this rendered device's category.
 Bool Function IsBlockedBySoulGoo(Armor akRendered)
     if !akRendered || !libs || akRendered.HasKeyword(GooBeltDeviceKeyword)
@@ -411,7 +365,7 @@ Bool Function IsBlockedBySoulGoo(Armor akRendered)
         loc_catsuit[2] = libs.zad_DeviousYoke
         loc_catsuit[3] = libs.zad_DeviousElbowTie
         loc_catsuit[4] = libs.zad_DeviousPetSuit
-        if HasAny(akRendered, loc_catsuit)
+        if GooBelt_Utils.HasAnyKeyword(akRendered, loc_catsuit)
             return True
         endif
     endif
@@ -423,7 +377,7 @@ Bool Function IsBlockedBySoulGoo(Armor akRendered)
         loc_boots[0] = libs.zad_DeviousHobbleSkirt
         loc_boots[1] = libs.zad_DeviousHobbleSkirtRelaxed
         loc_boots[2] = libs.zad_DeviousAnkleShackles
-        if HasAny(akRendered, loc_boots)
+        if GooBelt_Utils.HasAnyKeyword(akRendered, loc_boots)
             return True
         endif
     endif
@@ -431,7 +385,7 @@ Bool Function IsBlockedBySoulGoo(Armor akRendered)
         Keyword[] loc_hood = new Keyword[2]
         loc_hood[0] = libs.zad_DeviousGag
         loc_hood[1] = libs.zad_DeviousBlindfold
-        if HasAny(akRendered, loc_hood)
+        if GooBelt_Utils.HasAnyKeyword(akRendered, loc_hood)
             return True
         endif
     endif

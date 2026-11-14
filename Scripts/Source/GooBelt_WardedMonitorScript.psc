@@ -59,16 +59,6 @@ String Property UnlockedRenderedKey = "GooBelt_RelockUnlocked" AutoReadOnly
 Int Property MaxUnlockedTracked = 16 AutoReadOnly
 String Property UnlockedEventName = "UDEvent_DeviceUnlocked" AutoReadOnly
 String Property Po3Plugin = "po3_PapyrusExtender.dll" AutoReadOnly
-; Properties added after a save was made are not filled on that save's existing script instance, so the
-; covered-device code resolves them itself (EnsureCoverForms). Must match tools/GooBelt.Records/Data/FormIds.cs.
-String Property GooBeltPlugin = "GooBelt.esp" AutoReadOnly
-Int Property WardedBeltRenderedFormId = 0x806 AutoReadOnly
-Int Property WardedBraRenderedFormId = 0x808 AutoReadOnly
-Int Property EvolvingBeltRenderedFormId = 0x87D AutoReadOnly
-Int Property SoulGooCatsuitRenderedFormId = 0x8A1 AutoReadOnly
-Int Property DeviceKeywordFormId = 0x801 AutoReadOnly
-String Property DdPlugin = "Devious Devices - Integration.esm" AutoReadOnly
-Int Property DdLibsFormId = 0xF624 AutoReadOnly
 ; UD sets this around its own debug "Unlock all"; read at removal time, not at re-lock time.
 String Property BlockSlotUpdateKey = "UD_blockSlotUpdate" AutoReadOnly
 ; Set by Goo Evolution around its own scripted removals.
@@ -426,38 +416,29 @@ EndFunction
 ; cheap, so it is called from the load path and before every cover lookup.
 Function EnsureCoverForms()
     if !WardedBeltRendered
-        WardedBeltRendered = Game.GetFormFromFile(WardedBeltRenderedFormId, GooBeltPlugin) as Armor
+        WardedBeltRendered = GooBelt_Utils.GooBeltArmor(GooBelt_Utils.WardedBeltRenderedId())
         Debug.Trace("GooBelt: healed WardedBeltRendered=" + WardedBeltRendered)
     endif
     if !WardedBraRendered
-        WardedBraRendered = Game.GetFormFromFile(WardedBraRenderedFormId, GooBeltPlugin) as Armor
+        WardedBraRendered = GooBelt_Utils.GooBeltArmor(GooBelt_Utils.WardedBraRenderedId())
         Debug.Trace("GooBelt: healed WardedBraRendered=" + WardedBraRendered)
     endif
     if !EvolvingBeltRendered
-        EvolvingBeltRendered = Game.GetFormFromFile(EvolvingBeltRenderedFormId, GooBeltPlugin) as Armor
+        EvolvingBeltRendered = GooBelt_Utils.GooBeltArmor(GooBelt_Utils.EvolvingBeltRenderedId())
         Debug.Trace("GooBelt: healed EvolvingBeltRendered=" + EvolvingBeltRendered)
     endif
     if !SoulGooCatsuitRendered
-        SoulGooCatsuitRendered = Game.GetFormFromFile(SoulGooCatsuitRenderedFormId, GooBeltPlugin) as Armor
+        SoulGooCatsuitRendered = GooBelt_Utils.GooBeltArmor(GooBelt_Utils.SoulGooCatsuitRenderedId())
         Debug.Trace("GooBelt: healed SoulGooCatsuitRendered=" + SoulGooCatsuitRendered)
     endif
     if !GooBeltDeviceKeyword
-        GooBeltDeviceKeyword = Game.GetFormFromFile(DeviceKeywordFormId, GooBeltPlugin) as Keyword
+        GooBeltDeviceKeyword = GooBelt_Utils.DeviceKeyword()
         Debug.Trace("GooBelt: healed GooBeltDeviceKeyword=" + GooBeltDeviceKeyword)
     endif
     if !libs
-        libs = Game.GetFormFromFile(DdLibsFormId, DdPlugin) as zadLibs
+        libs = GooBelt_Utils.DdLibs()
         Debug.Trace("GooBelt: healed libs=" + libs)
     endif
-EndFunction
-
-Keyword[] Function GetBlockableKeywords()
-    Keyword[] loc_keywords = new Keyword[4]
-    loc_keywords[0] = libs.zad_DeviousPlugAnal
-    loc_keywords[1] = libs.zad_DeviousPlugVaginal
-    loc_keywords[2] = libs.zad_DeviousPiercingsVaginal
-    loc_keywords[3] = libs.zad_DeviousPiercingsNipple
-    return loc_keywords
 EndFunction
 
 ; The worn cover that blocks the keyword, or None. Rendered devices are in the inventory exactly while locked.
@@ -475,7 +456,7 @@ EndFunction
 
 ; True when the removed rendered device carries a keyword that a worn cover blocks.
 Bool Function IsCovered(Armor akRendered)
-    Keyword[] loc_keywords = GetBlockableKeywords()
+    Keyword[] loc_keywords = GooBelt_Utils.BlockableKeywords(libs)
     Int loc_index = 0
     while loc_index < loc_keywords.Length
         if akRendered.HasKeyword(loc_keywords[loc_index]) && FindCover(loc_keywords[loc_index])
@@ -535,7 +516,7 @@ Function OnRestraintRemoved(Form akBaseItem)
     endif
     ; Only devious device renders that a cover can block are traced from here on; everything else stays silent.
     Bool loc_blockable = False
-    Keyword[] loc_keywords = GetBlockableKeywords()
+    Keyword[] loc_keywords = GooBelt_Utils.BlockableKeywords(libs)
     Int loc_index = 0
     while loc_index < loc_keywords.Length
         if loc_rendered.HasKeyword(loc_keywords[loc_index])
@@ -650,7 +631,7 @@ Function RelockOne(Armor akRendered, Armor akInventory, Int aiGeneration)
         return
     endif
 
-    Keyword[] loc_keywords = GetBlockableKeywords()
+    Keyword[] loc_keywords = GooBelt_Utils.BlockableKeywords(libs)
     ; Up to four cover entries plus four catsuit entries.
     Armor[] loc_covers = new Armor[8]
     Keyword[] loc_stripped = new Keyword[8]

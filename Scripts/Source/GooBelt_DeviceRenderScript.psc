@@ -1,0 +1,181 @@
+Scriptname GooBelt_DeviceRenderScript extends UD_CustomDevice_RenderScript
+; Base for all our rendered devices: inescapable, sealed by the Warded lockout or the Goo Evolution lock, and
+; removed only by the Soul Key (UD's key unlock), UD's own maintenance or our scripted removals. It extends the
+; generic UD base rather than UD's typed scripts, whose tie-up or hood behaviour these devices must not have, so
+; every device is inert (no activation). Relies on the explicit properties below rather than the UD boilerplate
+; overrides.
+
+Keyword Property RemovalToken Auto
+
+; True only while UD's own key unlock (_keyUnlockDevice) runs. Holding a Soul Key is not enough: UD's
+; modifier and debug per-device unlocks also call unlockRestrain and must not remove this device.
+Bool _keyUnlockActive = False
+
+; Set only on the Warded rendered devices. While the wearer is sealed the Locks button and the
+; key, lockpick and repair minigames are removed. Expiry changes nothing else: the Soul Key is
+; still needed afterwards.
+Bool Property ObeysWardedLockout = False Auto
+
+; Set only on the evolving belt and the Warded belt. While the Goo Evolution quest runs the
+; wearer's "GooBelt_EvolutionLocked" flag seals them exactly like a Warded lockout.
+Bool Property ObeysEvolutionLock = False Auto
+
+; Our own scripted removals (Goo Evolution) set this player flag around the unlock and clear it
+; afterwards; it bypasses both seals.
+String Property RemovalAuthorizedKey = "GooBelt_RemovalAuthorized" AutoReadOnly
+
+Function InitPost()
+    parent.InitPost()
+    ; UD treats "none" like "Share" when it activates a device directly (UDCustomDeviceMain.activateDevice), so
+    ; canBeActivated below keeps us out of other devices' Share picks (UD_CustomDevice_NPCSlot).
+    UD_ActiveEffectName = "none"
+EndFunction
+
+bool Function canBeActivated()
+    return False
+EndFunction
+
+Function activateDevice()
+    ; Modifier outcomes (UD_ModOutcome_ActivateDevice) and the debug menu call this directly, bypassing canBeActivated.
+EndFunction
+
+Function safeCheck()
+    parent.safeCheck()
+    EnforceInescapable()
+EndFunction
+
+Function patchDevice()
+    EnforceInescapable()
+EndFunction
+
+Function EnforceInescapable()
+    UD_CutChance = 0.0
+    UD_ResistPhysical = 0.0
+    UD_ResistMagicka = 0.0
+    UD_base_stat_drain = 0.0
+    UD_durability_damage_base = 0.0
+    UD_StruggleCritChance = 0
+    UD_StruggleCritDuration = 0.0
+    UD_StruggleCritMul = 0.0
+    UD_Cooldown = 0
+    UD_Level = 1
+    UD_HealthScalingDisabled = True
+    ResetHealth()
+EndFunction
+
+Function decreaseDurabilityAndCheckUnlock(float afValue, float afCondMult = 1.0, Bool abCheckCondition = True)
+    ; Our devices are inescapable; weapon hits and scripted wear must not unlock them.
+EndFunction
+
+float Function getDurability()
+    return getMaxDurability()
+EndFunction
+
+float Function getMaxDurability()
+    if UD_Health > 0.0
+        return UD_Health
+    endif
+    return 100.0
+EndFunction
+
+float Function getRelativeDurability()
+    return 1.0
+EndFunction
+
+float Function getCondition()
+    return 0.0
+EndFunction
+
+float Function getRelativeCondition()
+    return 1.0
+EndFunction
+
+; Whether this removal is one of our own scripted ones, which bypasses both seals. Overridden by the belt.
+Bool Function IsScriptedRemoval(Actor akWearer)
+    return False
+EndFunction
+
+Bool Function IsLockoutSealed()
+    Actor loc_wearer = GetWearer()
+    if ObeysWardedLockout && GooBelt_WardedMonitorScript.IsSealed(loc_wearer)
+        return True
+    endif
+    return ObeysEvolutionLock && GooBelt_EvolutionQuestScript.IsLocked(loc_wearer)
+EndFunction
+
+Function SealMenu()
+    ; The time-lock bits and UD_LockList are left alone; only the menu entries go.
+    UDCDmain.currentDeviceMenu_allowLockMenu = False
+    UDCDmain.currentDeviceMenu_allowkey = False
+    UDCDmain.currentDeviceMenu_allowlockpick = False
+    UDCDmain.currentDeviceMenu_allowlockrepair = False
+EndFunction
+
+Function onDeviceMenuInitPost(bool[] aControl)
+    parent.onDeviceMenuInitPost(aControl)
+    if IsLockoutSealed()
+        SealMenu()
+    endif
+EndFunction
+
+Function onDeviceMenuInitPostWH(bool[] aControl)
+    parent.onDeviceMenuInitPostWH(aControl)
+    if IsLockoutSealed()
+        SealMenu()
+    endif
+EndFunction
+
+Int Function LockMinigameAllowed(Float afAccesibility)
+    ; Also gates NPC auto-unlock, which would otherwise bypass the hidden menu.
+    if IsLockoutSealed()
+        return 0
+    endif
+    return parent.LockMinigameAllowed(afAccesibility)
+EndFunction
+
+Function unlockRestrain(bool abForceDestroy = false, bool abWaitForRemove = True, Bool bEvolution = False)
+    Actor loc_wearer = GetWearer()
+    Bool loc_scripted = loc_wearer && IsScriptedRemoval(loc_wearer)
+    ; UD sets this wearer flag around its own debug "Unlock all".
+    Bool loc_force = loc_wearer && StorageUtil.GetIntValue(loc_wearer, "UD_blockSlotUpdate") == 1
+
+    if !loc_scripted && !_keyUnlockActive && !loc_force
+        Debug.Trace("GooBelt: blocked unauthorized unlockRestrain of " + getDeviceName() + " (not a key unlock)")
+        return
+    endif
+
+    ; Refuse even during a key unlock while sealed (Warded lockout or the Goo Evolution quest lock).
+    ; UD's own maintenance (UD_blockSlotUpdate) and our scripted removals stay allowed.
+    if !loc_scripted && loc_wearer && IsLockoutSealed() && !loc_force
+        Debug.Trace("GooBelt: refused unlockRestrain of " + getDeviceName() + " while a lockout or the Goo Evolution quest lock is active")
+        return
+    endif
+
+    ; UD's "Unlock all" loops on unlockRestrain until the slot is empty, so with UD_blockSlotUpdate set this
+    ; must always reach the parent; a failed token injection is only traced.
+    Bool loc_tokenReady = RemovalToken && UDCDmain && UDCDmain.UD_QuestKeywords
+    if loc_tokenReady && !UDCDmain.UD_QuestKeywords.HasForm(RemovalToken)
+        Keyword[] loc_tokens = new Keyword[1]
+        loc_tokens[0] = RemovalToken
+        UDCDmain.InjectQuestKeywords(loc_tokens)
+        Debug.Trace("GooBelt: injected removal token on demand for " + getDeviceName())
+        loc_tokenReady = UDCDmain.UD_QuestKeywords.HasForm(RemovalToken)
+    endif
+
+    if !loc_tokenReady
+        Debug.Trace("GooBelt: removal token missing for unlock of " + getDeviceName())
+        if !loc_force
+            return
+        endif
+    endif
+
+    Debug.Trace("GooBelt: authorized unlock of " + getDeviceName())
+    parent.unlockRestrain(abForceDestroy, abWaitForRemove, bEvolution)
+EndFunction
+
+; Only UD's key minigame/NPC key path reaches here. The flag covers its synchronous unlockRestrain call.
+Function _keyUnlockDevice()
+    _keyUnlockActive = True
+    parent._keyUnlockDevice()
+    _keyUnlockActive = False
+EndFunction

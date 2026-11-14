@@ -17,7 +17,7 @@ Function EnsureRegistered()
         return
     endif
 
-    UDCustomDeviceMain loc_ud = Game.GetFormFromFile(0x0015E73C, "UnforgivingDevices.esp") as UDCustomDeviceMain
+    UDCustomDeviceMain loc_ud = GooBelt_Utils.UdMain()
     if !loc_ud || !loc_ud.UD_QuestKeywords
         if !_loggedMissingUd
             Debug.Trace("GooBelt: UD not ready for token registration")
