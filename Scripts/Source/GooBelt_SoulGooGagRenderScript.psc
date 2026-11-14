@@ -71,11 +71,7 @@ Function ShowReturnNotice(Bool abPlugged)
     if !loc_monitor
         return
     endif
-    Float loc_remaining = loc_monitor.PlugReturnAt() - Utility.GetCurrentGameTime()
-    if loc_remaining > 0.0
-        Int loc_minutes = Math.Ceiling(loc_remaining * 24.0 * 60.0)
-        Debug.Notification("The goo will seal your gag again in about " + loc_minutes + " minutes.")
-    endif
+    GooBelt_Utils.NotifyMinutesLeft("The goo will seal your gag again in about ", loc_monitor.PlugReturnAt())
 EndFunction
 
 Function onDeviceMenuInitPost(bool[] aControl)

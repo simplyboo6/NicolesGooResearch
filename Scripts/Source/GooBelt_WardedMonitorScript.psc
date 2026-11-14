@@ -64,8 +64,6 @@ String Property UnlockedEventName = "UDEvent_DeviceUnlocked" AutoReadOnly
 String Property Po3Plugin = "po3_PapyrusExtender.dll" AutoReadOnly
 ; UD sets this around its own debug "Unlock all"; read at removal time, not at re-lock time.
 String Property BlockSlotUpdateKey = "UD_blockSlotUpdate" AutoReadOnly
-; Set by Goo Evolution around its own scripted removals.
-String Property RemovalAuthorizedKey = "GooBelt_RemovalAuthorized" AutoReadOnly
 
 ; Persisted with the save: the player's expiry notification has not been shown yet.
 Bool _expiryPending = False
@@ -408,22 +406,26 @@ EndFunction
 Function ReleaseHeldLockout()
     Actor loc_player = Game.GetPlayer()
     Float loc_held = StorageUtil.GetFloatValue(loc_player, HeldDaysKey, 0.0)
-    if loc_held <= 0.0
+    ; HoldLockout stores 0 days when the cap left no room but still starts Trapped in Wards at stage 10; that quest
+    ; must still move on to stage 20, so only the lockout arithmetic is skipped.
+    if loc_held <= 0.0 && TrappedInWards.GetStage() != 10
         return
     endif
 
-    Float loc_now = Utility.GetCurrentGameTime()
-    Float loc_until = StorageUtil.GetFloatValue(loc_player, LockUntilKey, 0.0)
-    if loc_until < loc_now
-        loc_until = loc_now
-    endif
+    if loc_held > 0.0
+        Float loc_now = Utility.GetCurrentGameTime()
+        Float loc_until = StorageUtil.GetFloatValue(loc_player, LockUntilKey, 0.0)
+        if loc_until < loc_now
+            loc_until = loc_now
+        endif
 
-    loc_until = CapUntil(loc_player, loc_until + loc_held, loc_now)
-    SetLockUntil(loc_player, loc_until)
-    StorageUtil.UnsetFloatValue(loc_player, HeldDaysKey)
-    Debug.Trace("GooBelt: lockout on " + loc_player + " extended by " + loc_held + " day(s) (released from hold), until " + loc_until)
-    _expiryPending = True
-    ArmExpiry(loc_until)
+        loc_until = CapUntil(loc_player, loc_until + loc_held, loc_now)
+        SetLockUntil(loc_player, loc_until)
+        StorageUtil.UnsetFloatValue(loc_player, HeldDaysKey)
+        Debug.Trace("GooBelt: lockout on " + loc_player + " extended by " + loc_held + " day(s) (released from hold), until " + loc_until)
+        _expiryPending = True
+        ArmExpiry(loc_until)
+    endif
 
     if TrappedInWards.GetStage() == 10
         TrappedInWards.SetObjectiveCompleted(10, True)
@@ -631,7 +633,7 @@ Function OnRestraintRemoved(Form akBaseItem)
         Debug.Trace("GooBelt: covered device " + loc_rendered + " removed by UD Unlock all; not put back")
         return
     endif
-    if StorageUtil.GetIntValue(loc_player, RemovalAuthorizedKey, 0) == 1
+    if GooBelt_Utils.IsRemovalAuthorized(loc_player)
         Debug.Trace("GooBelt: covered device " + loc_rendered + " removed by our own script; not put back")
         return
     endif

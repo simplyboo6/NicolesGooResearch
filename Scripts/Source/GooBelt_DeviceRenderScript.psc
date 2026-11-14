@@ -46,10 +46,6 @@ Int Property PickOneToTwoWeeks = 3 AutoReadOnly
 ; wearer's "GooBelt_EvolutionLocked" flag seals them exactly like a Warded lockout.
 Bool Property ObeysEvolutionLock = False Auto
 
-; Our own scripted removals (Goo Evolution) set this player flag around the unlock and clear it
-; afterwards; it bypasses both seals.
-String Property RemovalAuthorizedKey = "GooBelt_RemovalAuthorized" AutoReadOnly
-
 Function InitPost()
     parent.InitPost()
     ; UD treats "none" like "Share" when it activates a device directly (UDCustomDeviceMain.activateDevice), so
@@ -118,7 +114,7 @@ EndFunction
 
 ; Whether this removal is one of our own scripted ones, which bypasses both seals and a missing key route.
 Bool Function IsScriptedRemoval(Actor akWearer)
-    return StorageUtil.GetIntValue(akWearer, RemovalAuthorizedKey, 0) == 1
+    return GooBelt_Utils.IsRemovalAuthorized(akWearer)
 EndFunction
 
 Bool Function IsLockoutSealed()
@@ -182,11 +178,7 @@ Function ShowArmsReturnNotice()
     if !loc_bondage
         return
     endif
-    Float loc_remaining = loc_bondage.ArmsReturnAt() - Utility.GetCurrentGameTime()
-    if loc_remaining > 0.0
-        Int loc_minutes = Math.Ceiling(loc_remaining * 24.0 * 60.0)
-        Debug.Notification("The goo will bind your arms again in about " + loc_minutes + " minutes.")
-    endif
+    GooBelt_Utils.NotifyMinutesLeft("The goo will bind your arms again in about ", loc_bondage.ArmsReturnAt())
 EndFunction
 
 ; Runs one of the Special menu's bondage buttons or the lockout extension. True closes the device menu. Both menu

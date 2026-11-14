@@ -23,6 +23,8 @@ Int Property PlugOutCombat = 2 AutoReadOnly
 String Property ActiveKey = "GooBelt_BondageActive" AutoReadOnly
 ; Set by ReleaseBondage; the tick removes the devices and then ends bondage mode.
 String Property ReleasePendingKey = "GooBelt_BondageReleasePending" AutoReadOnly
+; Set once EndBondage has told the wearer a device would not come off, so the retries every tick stay quiet.
+String Property RemoveFailedShownKey = "GooBelt_BondageRemoveFailedShown" AutoReadOnly
 ; ArmsOutKey: 0 the arms are (or are to be) bound, 1 the wearer released them by hand, 2 the goo freed them for combat.
 ; ArmsReturnAtKey: game days, for a manual release.
 String Property ArmsOutKey = "GooBelt_BondageArmsOut" AutoReadOnly
@@ -33,8 +35,6 @@ Int Property ArmsOutCombat = 2 AutoReadOnly
 ; Set around the monitor's own LockDevice calls; GooBelt_EquipScript refuses the bondage items without it. Must match
 ; GooBelt_EquipScript.BondageEquipAuthorizedKey.
 String Property EquipAuthorizedKey = "GooBelt_BondageEquipAuthorized" AutoReadOnly
-; Set around the monitor's own removals; read by GooBelt_DeviceRenderScript.IsScriptedRemoval and the Warded monitor.
-String Property RemovalAuthorizedKey = "GooBelt_RemovalAuthorized" AutoReadOnly
 
 ; Rendered devices UD has finished setting up (UDEvent_DeviceLocked) on the player. A StorageUtil form list on this quest.
 String Property LockedDevicesKey = "GooBelt_BondageUDLocked" AutoReadOnly
@@ -53,6 +53,7 @@ String Property RefuseArmsMessage = "The goo cannot take hold while another rest
 String Property RefuseGagMessage = "The goo cannot take hold while another gag fills your mouth." AutoReadOnly
 String Property ReleaseMessage = "The goo loosens its hold and falls away." AutoReadOnly
 String Property SealedMessage = "The wards hold the goo fast until the lockout ends." AutoReadOnly
+String Property RemoveFailedMessage = "The goo clings on; it will keep trying to let go." AutoReadOnly
 String Property WardsGoneMessage = "With the wards gone, the goo falls away." AutoReadOnly
 String Property ArmsReleasedMessage = "The goo lets go of your arms. It will take hold again in an hour." AutoReadOnly
 String Property ArmsFreedMessage = "The goo lets go of your arms so you can fight." AutoReadOnly
@@ -71,7 +72,7 @@ Function Setup()
     Actor loc_player = Game.GetPlayer()
     if _busy
         ; A thread lost to the load may have been mid-removal.
-        StorageUtil.SetIntValue(loc_player, RemovalAuthorizedKey, 0)
+        GooBelt_Utils.ResetRemoval(loc_player)
     endif
     _busy = False
     _running = False
@@ -105,13 +106,7 @@ EndFunction
 
 ; UD sends this once a device is fully initialised, just before InitPostPost.
 Event OnUDDeviceLocked(String asSource, Form akWearer, Form akInventory, Form akRendered)
-    if akWearer != Game.GetPlayer() || !akRendered
-        return
-    endif
-    if StorageUtil.FormListCount(self, LockedDevicesKey) >= MaxTrackedDevices
-        StorageUtil.FormListShift(self, LockedDevicesKey)
-    endif
-    StorageUtil.FormListAdd(self, LockedDevicesKey, akRendered, False)
+    GooBelt_Utils.TrackLockedDevice(self, LockedDevicesKey, akWearer, akRendered, MaxTrackedDevices)
 EndEvent
 
 ; Called by the gag when the wearer takes the plug out through the menu: it returns an hour from now.
@@ -215,11 +210,15 @@ Event OnUpdate()
     Tick()
     _busy = False
 
+    ; Cleared before the final check, not after: an EngageBondage that lands between the check and the clear would see
+    ; _running True in Wake, return, and leave nobody to tick. Now it either sees False and starts a loop, or its state
+    ; is seen by the check below.
+    _running = False
     if GooBelt_Utils.IsBondageActive(Game.GetPlayer()) || WearsGag()
+        _running = True
         RegisterForSingleUpdate(TickSeconds)
     else
         ; Removed (or never worn) and bondage mode is off: stop until one of them starts again.
-        _running = False
         ClearPlugState()
     endif
 EndEvent
@@ -350,12 +349,24 @@ Function BindArms(Actor akPlayer, zadLibs akLibs, Bool abCuffs)
     FitDevice(akPlayer, akLibs, GooBelt_Utils.BondageRestraintInventory(loc_kind), GooBelt_Utils.BondageRestraintRendered(loc_kind))
 EndFunction
 
-; Takes bondage mode away for good: both devices go and the state is forgotten.
+; Takes bondage mode away for good: both devices go and the state is forgotten. When RemoveDevice gave up on one of them
+; bondage mode stays on with the release pending, so the next tick tries again rather than leaving a gag nothing can
+; remove.
 Function EndBondage(Actor akPlayer, zadLibs akLibs, String asMessage)
     RemoveArmRestraints(akPlayer, akLibs)
     if WearsGag() && GagInventory
         RemoveDevice(akPlayer, akLibs, GagInventory, GagRendered)
     endif
+    if WearsGag() || GooBelt_Utils.WornArmRestraintKind(akPlayer) >= 0
+        StorageUtil.SetIntValue(akPlayer, ReleasePendingKey, 1)
+        Debug.Trace("GooBelt: bondage mode could not take every device off; retrying on the next tick")
+        if StorageUtil.GetIntValue(akPlayer, RemoveFailedShownKey, 0) == 0
+            StorageUtil.SetIntValue(akPlayer, RemoveFailedShownKey, 1)
+            Debug.Notification(RemoveFailedMessage)
+        endif
+        return
+    endif
+    StorageUtil.UnsetIntValue(akPlayer, RemoveFailedShownKey)
     StorageUtil.UnsetIntValue(akPlayer, ActiveKey)
     StorageUtil.UnsetIntValue(akPlayer, ReleasePendingKey)
     StorageUtil.UnsetIntValue(akPlayer, ArmsOutKey)
@@ -381,9 +392,7 @@ Function RemoveArmRestraints(Actor akPlayer, zadLibs akLibs)
     endif
 EndFunction
 
-; Locks a device through DD with the equip authorization set, and waits until UD reports it set up. The same sequence as
-; GooBelt_EvolutionQuestScript.FitDevice and WaitForDevice, which are bound to that quest's event registration, so they
-; are not shared.
+; Locks a device through DD with the equip authorization set, and waits until UD reports it set up.
 Function FitDevice(Actor akPlayer, zadLibs akLibs, Armor akInventory, Armor akRendered)
     if !akInventory || !akRendered || !akLibs
         Debug.Trace("GooBelt: bondage mode cannot fit a device (inventory item, rendered device or zadLibs missing)")
@@ -393,22 +402,8 @@ Function FitDevice(Actor akPlayer, zadLibs akLibs, Armor akInventory, Armor akRe
         return
     endif
 
-    ; Cleared before the call that triggers the event, never between that call and its wait, so a stale event cannot
-    ; satisfy a new wait.
-    StorageUtil.FormListClear(self, LockedDevicesKey)
-    StorageUtil.SetIntValue(akPlayer, EquipAuthorizedKey, 1)
-    akLibs.LockDevice(akPlayer, akInventory)
-
-    Float loc_waited = 0.0
-    while StorageUtil.FormListFind(self, LockedDevicesKey, akRendered) < 0 && loc_waited < DeviceTimeoutSeconds
-        Utility.Wait(DevicePollSeconds)
-        loc_waited += DevicePollSeconds
-    endwhile
-    ; Cleared only now: the equip event that the lock triggers arrives after LockDevice returns.
-    StorageUtil.SetIntValue(akPlayer, EquipAuthorizedKey, 0)
-
-    if StorageUtil.FormListFind(self, LockedDevicesKey, akRendered) >= 0
-        StorageUtil.FormListRemove(self, LockedDevicesKey, akRendered, True)
+    Bool loc_event = GooBelt_Utils.LockDeviceAndWait(self, LockedDevicesKey, akPlayer, akLibs, akInventory, akRendered, EquipAuthorizedKey, DeviceTimeoutSeconds, DevicePollSeconds, "bondage mode")
+    if loc_event
         Debug.Trace("GooBelt: bondage mode fitted " + akInventory + " (UD finished setting it up)")
     elseif akPlayer.GetItemCount(akRendered) > 0
         Debug.Trace("GooBelt: bondage mode got no UD " + LockedEventName + " event for " + akInventory + "; it is worn")
@@ -420,80 +415,25 @@ EndFunction
 ; True while the device is still on the player: rendered devices are in the inventory exactly while they are locked, and
 ; a destroyed device leaves no inventory item either.
 Bool Function IsDevicePresent(Actor akPlayer, Armor akInventory, Armor akRendered)
-    return akPlayer.GetItemCount(akRendered) > 0 || akPlayer.GetItemCount(akInventory) > 0
+    return GooBelt_Utils.IsDevicePresent(akPlayer, akInventory, akRendered, None, True)
 EndFunction
 
 ; Unlocks a worn device through UD, destroying it (so the render script runs its own removal), and waits until it is gone;
-; retries as GooBelt_EvolutionQuestScript.RemoveDevice and EnsureRemoved do, which are not shared for the same reason as
-; FitDevice. The evolution flag tells UD to skip the device's unlock rewards.
+; retries up to MaxRemoveAttempts times.
 Function RemoveDevice(Actor akPlayer, zadLibs akLibs, Armor akInventory, Armor akRendered)
     if !akInventory || !akRendered || !IsDevicePresent(akPlayer, akInventory, akRendered)
         return
     endif
 
-    StorageUtil.SetIntValue(akPlayer, RemovalAuthorizedKey, 1)
+    GooBelt_Utils.AuthorizeRemoval(akPlayer)
     Int loc_attempt = 0
     while loc_attempt < MaxRemoveAttempts && IsDevicePresent(akPlayer, akInventory, akRendered)
         loc_attempt += 1
-        RemoveDeviceOnce(akPlayer, akInventory, akRendered)
+        GooBelt_Utils.RemoveDeviceOnce(akPlayer, GooBelt_Utils.UdMain(), akInventory, akRendered, None, True, DeviceTimeoutSeconds, DevicePollSeconds, RemoveSettleSeconds, "bondage mode")
     endwhile
-    StorageUtil.SetIntValue(akPlayer, RemovalAuthorizedKey, 0)
+    GooBelt_Utils.RevokeRemoval(akPlayer)
 
     if IsDevicePresent(akPlayer, akInventory, akRendered)
         Debug.Trace("GooBelt: bondage mode could not remove " + akInventory + " after " + MaxRemoveAttempts + " attempts")
-    endif
-EndFunction
-
-Function RemoveDeviceOnce(Actor akPlayer, Armor akInventory, Armor akRendered)
-    UDCustomDeviceMain loc_main = GooBelt_Utils.UdMain()
-    UD_CustomDevice_RenderScript loc_device = None
-    if akPlayer.GetItemCount(akRendered) > 0
-        if loc_main
-            loc_device = loc_main.getDeviceByInventory(akPlayer, akInventory)
-        endif
-        if loc_device
-            loc_device.unlockRestrain(True, True, True)
-        else
-            ; No DD fallback: every device passed here is ours and carries zad_QuestItem, which DD refuses.
-            Debug.Trace("GooBelt: bondage mode found no UD script for " + akInventory + "; cannot remove it")
-        endif
-    else
-        ; Not worn, but the inventory item is left over.
-        Int loc_left = akPlayer.GetItemCount(akInventory)
-        Debug.Trace("GooBelt: bondage mode removing " + loc_left + " leftover " + akInventory + " from the inventory")
-        akPlayer.RemoveItem(akInventory, loc_left, True)
-    endif
-
-    Float loc_waited = 0.0
-    while IsDevicePresent(akPlayer, akInventory, akRendered) && loc_waited < DeviceTimeoutSeconds
-        Utility.Wait(DevicePollSeconds)
-        loc_waited += DevicePollSeconds
-    endwhile
-
-    ; DD can re-equip a device straight after a removal.
-    Utility.Wait(RemoveSettleSeconds)
-    if loc_device && !IsDevicePresent(akPlayer, akInventory, akRendered)
-        FinishUDRemoval(akPlayer, loc_main, loc_device)
-    endif
-EndFunction
-
-; UD often never runs removeDevice after these scripted removals, leaving an entry marked unlocked that a later re-lock
-; sits behind (getDeviceByInventory returns the first match). Finish UD's cleanup here. No-op when UD already finished.
-Function FinishUDRemoval(Actor akPlayer, UDCustomDeviceMain akMain, UD_CustomDevice_RenderScript akDevice)
-    if !akMain || !akDevice.IsUnlocked || akDevice._isRemoved
-        return
-    endif
-
-    ; UD's removeDevice may already be running; give it a moment before unregistering the entry.
-    Float loc_waited = 0.0
-    while akDevice._removeDeviceCalled && !akDevice._isRemoved && loc_waited < 2.0
-        Utility.Wait(0.1)
-        loc_waited += 0.1
-    endwhile
-
-    Debug.Trace("GooBelt: bondage mode finishing UD's cleanup of " + akDevice.deviceInventory)
-    akDevice.removeDevice(akPlayer)
-    if akMain.isRegistered(akPlayer)
-        akMain.getNPCSlot(akPlayer).unregisterDevice(akDevice)
     endif
 EndFunction

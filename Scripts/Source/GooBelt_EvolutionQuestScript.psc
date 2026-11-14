@@ -31,9 +31,6 @@ GooBelt_QuestController Property GooProtection Auto
 
 ; Player flags read by the belt render scripts (GooBelt_BeltRenderScript).
 String Property LockedKey = "GooBelt_EvolutionLocked" AutoReadOnly
-; Set only around our own unlockRestrain/RemoveDevice calls and cleared right after them. Never used
-; for lockout counting.
-String Property AuthorizedKey = "GooBelt_RemovalAuthorized" AutoReadOnly
 ; Form flag read by GooBelt_EquipScript.LockDevice: the device whose lock must not count blocked
 ; devices. Must match GooBelt_EquipScript.SkipLockoutKey.
 String Property SkipLockoutKey = "GooBelt_SkipLockoutCount" AutoReadOnly
@@ -91,47 +88,13 @@ EndFunction
 
 ; UD sends this once a device is fully initialised, just before InitPostPost.
 Event OnUDDeviceLocked(String asSource, Form akWearer, Form akInventory, Form akRendered)
-    TrackDevice(LockedDevicesKey, akWearer, akRendered)
+    GooBelt_Utils.TrackLockedDevice(self, LockedDevicesKey, akWearer, akRendered, MaxTrackedDevices)
 EndEvent
-
-Function TrackDevice(String asKey, Form akWearer, Form akRendered)
-    if akWearer != Game.GetPlayer() || !akRendered
-        return
-    endif
-    if StorageUtil.FormListCount(self, asKey) >= MaxTrackedDevices
-        StorageUtil.FormListShift(self, asKey)
-    endif
-    StorageUtil.FormListAdd(self, asKey, akRendered, False)
-EndFunction
 
 ; Cleared before the call that triggers the event, never between that call and its wait, so a stale event cannot
 ; satisfy a new wait.
 Function ClearTrackedDevices(String asKey)
     StorageUtil.FormListClear(self, asKey)
-EndFunction
-
-; Waits for UD to report akInventory's rendered device in the list, consumes the entry and returns True; returns
-; False on timeout (plain DD devices that UD does not manage never send the events).
-Bool Function WaitForUDEvent(String asKey, Armor akInventory)
-    Armor loc_rendered = None
-    if libs && akInventory
-        loc_rendered = libs.GetRenderedDevice(akInventory)
-    endif
-    if !loc_rendered
-        return False
-    endif
-
-    Float loc_waited = 0.0
-    while StorageUtil.FormListFind(self, asKey, loc_rendered) < 0 && loc_waited < DeviceTimeoutSeconds
-        Utility.Wait(DevicePollSeconds)
-        loc_waited += DevicePollSeconds
-    endwhile
-
-    if StorageUtil.FormListFind(self, asKey, loc_rendered) < 0
-        return False
-    endif
-    StorageUtil.FormListRemove(self, asKey, loc_rendered, True)
-    return True
 EndFunction
 
 Function StartFitting()
@@ -227,8 +190,8 @@ EndFunction
 Function Evolve()
     Actor loc_player = Game.GetPlayer()
     Debug.Trace("GooBelt: Goo Evolution threshold reached; evolving")
-    ; Cleared right after the removal; a lock must never run with it set.
-    StorageUtil.SetIntValue(loc_player, AuthorizedKey, 1)
+    ; Revoked right after the removal; a lock must never run with it held.
+    GooBelt_Utils.AuthorizeRemoval(loc_player)
     ; Cleared below on the only path out of this function; OnGameLoaded clears it after an interrupted run.
     StorageUtil.SetIntValue(loc_player, BlockSlotUpdateKey, 1)
 
@@ -238,7 +201,7 @@ Function Evolve()
 
     ; Cleared before the new belt so UD registers it normally.
     StorageUtil.UnSetIntValue(loc_player, BlockSlotUpdateKey)
-    StorageUtil.SetIntValue(loc_player, AuthorizedKey, 0)
+    GooBelt_Utils.RevokeRemoval(loc_player)
 
     if IsDevicePresent(loc_player, EvolvingBeltInventory, BeltKeyword, True)
         ; Stage and exposure stay, so a later hit calls Evolve again.
@@ -320,10 +283,10 @@ Function Complete()
     _completing = True
     Actor loc_player = Game.GetPlayer()
     Actor loc_nicole = NicoleAlias.GetActorReference()
-    StorageUtil.SetIntValue(loc_player, AuthorizedKey, 1)
+    GooBelt_Utils.AuthorizeRemoval(loc_player)
     ; Not destroyed: the belt stays in the inventory so it can be handed to Nicole.
     RemoveDevice(loc_player, WardedBeltInventory, BeltKeyword, False)
-    StorageUtil.SetIntValue(loc_player, AuthorizedKey, 0)
+    GooBelt_Utils.RevokeRemoval(loc_player)
 
     if loc_player.WornHasKeyword(BeltKeyword)
         ; Stay at stage 50 so the topic can be offered again.
@@ -430,12 +393,15 @@ EndEvent
 Function OnGameLoaded()
     Actor loc_player = Game.GetPlayer()
     RegisterUDEvents()
+    ; The removal-authorization resets below are recovery from a thread the load lost (a thread that is still in flight is
+    ; skipped by its guard); GooBelt_Utils.ResetRemoval clears the count for every holder, and any revoke that arrives
+    ; later floors at 0.
     ; Events from before the load cannot satisfy a wait that starts after it.
     ClearTrackedDevices(LockedDevicesKey)
     Int loc_stage = GetStage()
     if loc_stage >= 100
         if !_completing
-            StorageUtil.SetIntValue(loc_player, AuthorizedKey, 0)
+            GooBelt_Utils.ResetRemoval(loc_player)
         endif
         if GooProtection
             GooProtection.EquipNicoleSet()
@@ -456,7 +422,7 @@ Function OnGameLoaded()
 
     if loc_stage >= 20
         if !_evolving && !_completing
-            StorageUtil.SetIntValue(loc_player, AuthorizedKey, 0)
+            GooBelt_Utils.ResetRemoval(loc_player)
         endif
         if !_evolving
             ; A save made mid-removal would otherwise leave UD's slot maintenance blocked.
@@ -474,7 +440,7 @@ Function OnGameLoaded()
     endif
 EndFunction
 
-; Locks a device and waits until it is worn, or traces if it never appears.
+; Locks a device and waits until UD reports it set up, falling back to the worn check; traces if it never appears.
 Function FitDevice(Actor akActor, Armor akInventory, Keyword akKeyword)
     if !akInventory || !akKeyword
         Debug.Trace("GooBelt: Goo Evolution cannot fit a device (inventory item or keyword missing)")
@@ -486,19 +452,32 @@ Function FitDevice(Actor akActor, Armor akInventory, Keyword akKeyword)
         return
     endif
 
-    ClearTrackedDevices(LockedDevicesKey)
-    libs.LockDevice(akActor, akInventory)
-    WaitForDevice(akActor, akInventory, akKeyword)
+    ; Waits for UD's UDEvent_DeviceLocked, so the next device is not locked while UD is still initialising this one.
+    Armor loc_rendered = libs.GetRenderedDevice(akInventory)
+    if GooBelt_Utils.LockDeviceAndWait(self, LockedDevicesKey, akActor, libs, akInventory, loc_rendered, "", DeviceTimeoutSeconds, DevicePollSeconds, "Goo Evolution")
+        Debug.Trace("GooBelt: Goo Evolution fitted " + akInventory + " (UD finished setting it up)")
+        return
+    endif
+    CheckWorn(akActor, akInventory, akKeyword)
 EndFunction
 
 ; Waits until UD reports the device fully set up (UDEvent_DeviceLocked), so the next device is not locked while UD is
 ; still initialising this one. Falls back to the worn check, bounded by DeviceTimeoutSeconds, for plain DD devices.
 Function WaitForDevice(Actor akActor, Armor akInventory, Keyword akKeyword)
-    if WaitForUDEvent(LockedDevicesKey, akInventory)
+    ; Plain DD devices that UD does not manage never send the event, and a device without a rendered form cannot be waited on.
+    Armor loc_rendered = None
+    if libs && akInventory
+        loc_rendered = libs.GetRenderedDevice(akInventory)
+    endif
+    if loc_rendered && GooBelt_Utils.WaitForLockedEvent(self, LockedDevicesKey, loc_rendered, DeviceTimeoutSeconds, DevicePollSeconds)
         Debug.Trace("GooBelt: Goo Evolution fitted " + akInventory + " (UD finished setting it up)")
         return
     endif
+    CheckWorn(akActor, akInventory, akKeyword)
+EndFunction
 
+; The fallback after no UD event arrived.
+Function CheckWorn(Actor akActor, Armor akInventory, Keyword akKeyword)
     Debug.Trace("GooBelt: Goo Evolution got no UD " + LockedEventName + " event for " + akInventory + "; checking the worn state")
     if akActor.WornHasKeyword(akKeyword)
         Debug.Trace("GooBelt: Goo Evolution fitted " + akInventory)
@@ -510,71 +489,18 @@ EndFunction
 ; True while the device is still on the actor. The inventory item only counts when the device is
 ; being destroyed: a kept device (Complete) is expected to stay in the inventory.
 Bool Function IsDevicePresent(Actor akActor, Armor akInventory, Keyword akKeyword, Bool abDestroy)
-    return akActor.WornHasKeyword(akKeyword) || (abDestroy && akActor.GetItemCount(akInventory) > 0)
-EndFunction
-
-; UD often never runs removeDevice after these scripted removals, leaving an entry marked unlocked that a later
-; re-lock sits behind (getDeviceByInventory returns the first match). Finish UD's cleanup here instead of waiting
-; for it. No-op when UD already finished.
-Function FinishUDRemoval(Actor akActor, UD_CustomDevice_RenderScript akDevice)
-    if !UDCDmain || !akDevice.IsUnlocked || akDevice._isRemoved
-        return
-    endif
-
-    ; UD's removeDevice may already be running; give it a moment before unregistering the entry.
-    Float loc_waited = 0.0
-    while akDevice._removeDeviceCalled && !akDevice._isRemoved && loc_waited < 2.0
-        Utility.Wait(0.1)
-        loc_waited += 0.1
-    endwhile
-
-    Debug.Trace("GooBelt: Goo Evolution finishing UD's cleanup of " + akDevice.deviceInventory)
-    akDevice.removeDevice(akActor)
-    if UDCDmain.isRegistered(akActor)
-        UDCDmain.getNPCSlot(akActor).unregisterDevice(akDevice)
-    endif
+    return GooBelt_Utils.IsDevicePresent(akActor, akInventory, None, akKeyword, abDestroy)
 EndFunction
 
 ; Unlocks a worn device through UD (so the render script runs its own removal) and waits until it is
 ; neither worn nor, when destroyed, in the inventory. The worn keyword alone is not enough: DD can
-; re-equip the device straight after (see RemoveSettleSeconds). The evolution flag tells UD to skip
-; the device's unlock rewards.
+; re-equip the device straight after (see RemoveSettleSeconds).
 Function RemoveDevice(Actor akActor, Armor akInventory, Keyword akKeyword, Bool abDestroy)
     if !akInventory || !akKeyword || !IsDevicePresent(akActor, akInventory, akKeyword, abDestroy)
         return
     endif
 
-    UD_CustomDevice_RenderScript loc_device = None
-    if akActor.WornHasKeyword(akKeyword)
-        if UDCDmain
-            loc_device = UDCDmain.getDeviceByInventory(akActor, akInventory)
-        endif
-
-        if loc_device
-            loc_device.unlockRestrain(abDestroy, True, True)
-        else
-            ; No DD fallback: every device passed here is ours and carries zad_QuestItem, which
-            ; zadlibs_UDPatch.UnlockDevice refuses.
-            Debug.Trace("GooBelt: Goo Evolution found no UD script for " + akInventory + "; cannot remove it")
-        endif
-    else
-        ; Not worn, but the inventory item is left over.
-        Int loc_left = akActor.GetItemCount(akInventory)
-        Debug.Trace("GooBelt: Goo Evolution removing " + loc_left + " leftover " + akInventory + " from the inventory")
-        akActor.RemoveItem(akInventory, loc_left, True)
-    endif
-
-    Float loc_waited = 0.0
-    while IsDevicePresent(akActor, akInventory, akKeyword, abDestroy) && loc_waited < DeviceTimeoutSeconds
-        Utility.Wait(DevicePollSeconds)
-        loc_waited += DevicePollSeconds
-    endwhile
-
-    ; DD can re-equip a device straight after a removal (see RemoveSettleSeconds).
-    Utility.Wait(RemoveSettleSeconds)
-    if loc_device && !IsDevicePresent(akActor, akInventory, akKeyword, abDestroy)
-        FinishUDRemoval(akActor, loc_device)
-    endif
+    GooBelt_Utils.RemoveDeviceOnce(akActor, UDCDmain, akInventory, None, akKeyword, abDestroy, DeviceTimeoutSeconds, DevicePollSeconds, RemoveSettleSeconds, "Goo Evolution")
     if IsDevicePresent(akActor, akInventory, akKeyword, abDestroy)
         Debug.Trace("GooBelt: Goo Evolution timed out removing " + akInventory)
     endif
