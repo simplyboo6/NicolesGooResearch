@@ -793,14 +793,14 @@ BG5 — Warded lockout
   Expect: plug removal works during the lockout; the gag itself still cannot be removed.
 BG6 — Manual removal returns
   Do: remove the plug yourself, then wait 1 hour (`Wait` menu); then repeat and sleep past the hour.
-  Expect: the plug returns on the first tick after the hour (about an hour of game time); a
+  Expect: the plug returns right after the hour (about an hour of game time); a
       notification may show; the gag shows plugged again.
 BG7 — Minutes left
   Do: remove the plug, then open the gag's menu a few minutes of game time later.
   Expect: "The goo will seal your gag again in about N minutes." top-left, N counting down.
 BG8 — Combat pulls the plug
   Do: with the plug in, get into combat (a hostile bandit or a training dummy fight).
-  Expect: the plug comes out at once on entering combat; about 5 real seconds after combat ends it
+  Expect: the plug comes out at once on entering combat (unless the goo is mid-way through fitting or removing a device, in which case right after); about 5 real seconds after combat ends it
       goes back in.
 BG9 — Manual removal during combat
   Do: remove the plug yourself, then start and end a fight well within the hour.
@@ -811,13 +811,13 @@ BG10 — Removed by anything else
   Expect: treated as a manual removal: it returns after an hour.
 BG11 — Save/load mid-timer
   Do: remove the plug, save, reload, wait out the hour; also save/reload with the plug out in combat.
-  Expect: the loop restarts after the load; the plug still returns on time.
+  Expect: the monitor wakes after the load; the plug still returns on time.
 BG12 — Logs
   Do: read Papyrus.0.log after the above.
   Expect: no errors from GooBelt_SoulGooGagRenderScript, GooBelt_BondageMonitorScript,
       GooBelt_BondagePlayerAlias, GooBelt_DeviceRenderScript or GooBelt_Utils.
 
-Bondage mode (0.3.95; BM1-BM19; docs/SPEC.md 5.3.2)
+Bondage mode (0.3.95; BM1-BM21; docs/SPEC.md 5.3.2)
 ---------------------------------------------------
 Setup: a NEW save (old items keep old script instances). Have a Warded belt, bra, collar, arm cuffs and
 leg cuffs (`help "Warded Goo-Steel" 4`), another mod's armbinder and gag, a Soul Key, a lockpick, a
@@ -863,7 +863,7 @@ BM9 — Release your arms for an hour
       hour (Wait menu) with no enemies; repeat while sleeping past the hour.
   Expect: "The goo lets go of your arms. It will take hold again in an hour."; the restraint is
       destroyed and the arms are free; after the hour a new random restraint binds the arms on the
-      first tick ("The goo closes around your arms again."); the gag stays on throughout.
+      first moment ("The goo closes around your arms again."); the gag stays on throughout.
 BM10 — Release arms from the cuffs
   Do: with the Warded arm cuffs worn and tying the arms, open the cuffs' Special menu, choose "Release
       your arms for an hour"; open the cuffs' menu again a few minutes later.
@@ -872,7 +872,7 @@ BM10 — Release arms from the cuffs
       button is absent when a Soul-Goo restraint (not the tie-up) is worn.
 BM11 — Combat frees and re-binds
   Do: bound, start a fight; end it.
-  Expect: the arms are freed at once ("The goo lets go of your arms so you can fight."; the plug comes
+  Expect: the arms are freed at once, unless the goo is mid-way through fitting or removing a device, in which case right after ("The goo lets go of your arms so you can fight."; the plug comes
       out as in BG8); about 5 real seconds after combat ends they are bound again.
 BM12 — Manual release vs combat
   Do: release your arms for an hour, then fight and end it well within the hour.
@@ -896,19 +896,19 @@ BM15 — Last Warded piece removed
 BM16 — Cuffs mid-mode
   Do: tied by the Warded arm cuffs, remove the cuffs; then, with a Soul-Goo restraint worn, put the
       cuffs on.
-  Expect: the cuffs removed: on the next tick the goo swaps to a random Soul-Goo restraint. Cuffs put
+  Expect: the cuffs removed: at the next reconcile (a moment later) the goo swaps to a random Soul-Goo restraint. Cuffs put
       on: the restraint stays until the next re-bind (BM9), which then uses the cuffs' tie-up.
 BM17 — Save/load and wait
   Do: save and reload bound, with the arms released and an hour running, and in combat; wait or sleep
       past the hour after a reload.
-  Expect: the loop restarts after the load; bondage mode, the release timer and the plug state carry
+  Expect: the monitor wakes after the load; bondage mode, the release timer and the plug state carry
       over; arms are bound again right after the hour passes.
 BM18 — Logs
   Do: read Papyrus.0.log after the above.
   Expect: no errors from GooBelt_BondageMonitorScript, GooBelt_BondageRenderScript,
       GooBelt_BondagePlayerAlias, GooBelt_DeviceRenderScript, GooBelt_EquipScript or GooBelt_Utils; only
       "GooBelt: bondage mode ..." trace lines (fitted/timed out/removing). Note any "timed out fitting"
-      (the nameless-item LockDevice unknown) and tick pauses of up to about 15 s.
+      (the nameless-item LockDevice unknown) and pauses of up to about 15 s in a pass.
 BM19 — Another mod's arm restraint at the re-bind (0.3.97)
   Do: with bondage mode on, release your arms (BM9), then equip another mod's armbinder (not a quest
       device) and wait the hour out of combat. Repeat with another mod's quest armbinder, and take
@@ -916,6 +916,25 @@ BM19 — Another mod's arm restraint at the re-bind (0.3.97)
   Expect: the other armbinder is pushed off at the re-bind ("The Soul-Goo pushes the ... off.";
       destroyed when destroy-on-remove, otherwise back in the inventory) and ours is bound with "The
       goo closes around your arms again.". With the quest armbinder: "The goo cannot reach your arms
-      through that." shows once, nothing is fitted, and ours is bound on the first tick after the
-      quest armbinder comes off. No repeating messages, and the log shows no repeating "timed out
+      through that." shows once, nothing is fitted, and ours is bound a moment after the
+      quest armbinder comes off (its removal wakes the monitor). No repeating messages, and the log shows no repeating "timed out
       fitting" lines.
+BM20 — Combat effect (0.3.98)
+  Do: with bondage mode on, the plug in and the arms bound, enter combat (a hostile or a training
+      dummy), then end it. Read Papyrus.0.log.
+  Expect: the plug and the arms react within about 1-2 s of combat starting ("The goo lets go of your
+      arms so you can fight."), and the arms are bound and the plug back about 5-7 s after combat ends.
+      The log shows "GooBelt: bondage combat effect started" and "... finished" at those moments. Also
+      check that the ability shows nowhere in the Magic menu or the active effects. If the effect lines
+      never appear, the engine does not re-evaluate the ability's condition as assumed: report it (a finish
+      that never arrives is covered by a 5 s recheck while in combat; a start that never arrives is only
+      noticed at the next event). "At once" means: unless the goo is mid-way through fitting or removing a
+      device, in which case right after it.
+BM21 — No polling, backoff (0.3.98)
+  Do: with bondage mode on and the arms released (BM9), equip another mod's quest armbinder that the
+      goo cannot remove and wait out the hour; also leave a foreign armbinder that fails to come off.
+      Read Papyrus.0.log for a few minutes.
+  Expect: no "GooBelt: bondage mode ..." attempt line repeating every second. A quest device is
+      attempted at most once per wake (then waited out by events); a device that will not come off is
+      retried about 60 s later, then 120 s, doubling to 10 minutes. With bondage mode off and no gag,
+      the log shows no monitor activity at all.

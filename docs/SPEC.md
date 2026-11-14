@@ -1401,13 +1401,37 @@ refused too. Item, rendered form and script details are unchanged.
 Quest `GooBelt_BondageMonitor` (`0008AD`), player only, with `GooBelt_BondagePlayerAlias` restarting
 it on load:
 
-- A one-second real-time loop runs only while the gag is worn or bondage mode is on (5.3.2): the
-  gag's `InitPostPost` and `onRemoveDevicePost` wake it, and the alias restarts it on load.
-- **Combat.** Entering combat pulls the plug at once (state "combat"); it goes back after 5 real
-  seconds out of combat.
+- Event-driven since 0.3.98, with no polling loop. It is awake only while the gag is worn or bondage
+  mode is on (5.3.2): the gag's `InitPostPost` and `onRemoveDevicePost` wake it (`Wake`), and the
+  alias restarts it on load (`Setup`). Every lock and removal happens in one `Reconcile` pass
+  (busy/dirty: an event arriving mid-pass makes it run once more, passes never stack), woken by:
+  the combat ability (below); inventory changes of the player (forwarded by
+  `GooBelt_WardedPlayerAlias`, compared by identity against the cached gag, restraint, binding and
+  Warded forms) and UD's `UDEvent_DeviceUnlocked`, 0.1 real seconds later; one real-time wake (the
+  5 s after-combat delay, the soon-reconcile after a menu action, backoff retries; a sooner wake is
+  never pushed later); and one game-time wake at the earliest manual return, which also fires after
+  waiting or sleeping (reasoned, unverified).
+- **Combat detection.** While awake, the hidden ability `GooBelt_BondageCombatAbility` (`0008B7`, a
+  constant self ability, MGEF `GooBelt_BondageCombatEffect` `0008B8` with script
+  `GooBelt_BondageCombatEffect`) is on the player. Its one effect carries the condition
+  `IsInCombat == 1` on the subject, so the effect starts and finishes with combat and reports to the
+  monitor (`OnCombatChanged`). It is removed again when the monitor goes idle. Reasoned, unverified:
+  that the engine re-evaluates the condition about once a second and fires `OnEffectStart` /
+  `OnEffectFinish` on the transitions for the player (PLAN.md Active known-unknowns). A finish that never arrives is covered:
+  while in combat the monitor rechecks every 5 real seconds (the pass re-reads `IsInCombat`), which costs nothing
+  outside combat; a start that never arrives is noticed only at the next event or wake. `IsInCombat` is also read
+  once when the monitor wakes and at the start of every pass. A pass that holds the monitor busy for over 150 real
+  seconds (a lost thread) is treated as stale and reset, and events are ignored until `Setup` has run after a load.
+- **Failures back off.** A failed push-off, fit or release is not repeated at once (not within 5
+  real seconds, whatever events arrive) and is retried after 60 real seconds, doubling to 600, reset
+  by a clean pass, as well as on the next relevant event. A foreign device that cannot be removed at
+  all (quest or generic-blocked) is waited out by events only, with no timer.
+- **Combat.** Entering combat pulls the plug at once (state "combat"), unless the goo is mid-way
+  through fitting or removing a device, in which case right after (up to about 15 to 45 real seconds);
+  it goes back after 5 real seconds out of combat.
 - **Manual removal.** A plug the wearer removes returns after 1 game hour, but only once combat has
   also ended (a manual removal keeps its timer through a fight). A plug removed by anything else is
-  treated as a manual removal. Waiting or sleeping past the hour re-plugs on the first tick after.
+  treated as a manual removal (noticed at the next reconcile, not instantly). Waiting or sleeping past the hour re-plugs right after (the game-time wake).
 - Opening the gag's menu with the plug out and a timer running shows "The goo will seal your gag
   again in about N minutes." top-left.
 
@@ -1425,6 +1449,7 @@ and arms-out states and the return time in game days.
 | **Black Soul-Goo Butterfly Binder** | `0008B2` / `0008B3` | random pick |
 | **Soul-Goo Binding** (nameless) | `0008B4` / `0008B5` | the Warded arm cuffs' tie-up |
 | `GooBelt_BondageSpecialMsg` | `0008B6` | the restraints' Special menu |
+| `GooBelt_BondageCombatAbility` / `GooBelt_BondageCombatEffect` | `0008B7` / `0008B8` | combat detection (5.3.1) |
 
 #### Engaging
 
@@ -1434,7 +1459,7 @@ and arms-out states and the return time in game days.
 - Refused with a top-left message, and nothing changes, while another mod's heavy bondage
   (`zad_DeviousHeavyBondage`) or gag (`zad_DeviousGag`) is worn. Our own restraint or gag left over
   from an earlier session does not count.
-- Engaging only sets the state; the next monitor tick fits the gag and then the arms, and only once
+- Engaging only sets the state; the next reconcile (0.1 real seconds later) fits the gag and then the arms, and only once
   combat is over (the same rule as every later re-bind).
 
 #### The restraints
@@ -1461,19 +1486,20 @@ and arms-out states and the return time in game days.
   lets go of your arms. It will take hold again in an hour." shows. The menus of the cuffs and the
   restraints show "The goo will bind your arms again in about N minutes." while the hour runs.
 - **Re-bind.** After 1 game hour a new random restraint (the cuffs' tie-up whenever the Warded cuffs
-  are worn) is fitted, once combat is also over. Waiting or sleeping past the hour re-binds on the
-  first tick after.
+  are worn) is fitted, once combat is also over. Waiting or sleeping past the hour re-binds right
+  after.
 - **Another mod's restraint.** When a re-bind (random restraint or the cuffs' tie-up) is due and
   another mod's heavy bondage is worn, the goo pushes it off first, through the Soul-Goo monitor's
   blocking removal (5.3.1): destroy-on-remove devices are destroyed, others stay in the inventory.
   Quest and generic-blocked devices are never removed: the goo waits, with no fit attempt, until
-  one comes off and binds on the next due tick. "The goo cannot reach your arms through that."
+  one comes off (its inventory or unlock event wakes the monitor) and binds then. "The goo cannot reach your arms through that."
   shows once per such device, and "The goo closes around your arms again." only when the
   restraint is actually worn.
-- **Combat.** Entering combat frees the arms at once (and pulls the plug); about 5 real seconds
+- **Combat.** Entering combat frees the arms at once (and pulls the plug), unless the goo is mid-way
+  through fitting or removing a device, in which case right after; about 5 real seconds
   after combat the arms are bound again. A manual release keeps its own hour through a fight.
 - **Cuffs mid-mode.** Warded cuffs removed while they tie the arms: the goo swaps to a random
-  Soul-Goo restraint on the next out-of-combat tick. Cuffs put on while a Soul-Goo restraint is
+  Soul-Goo restraint at the next reconcile out of combat. Cuffs put on while a Soul-Goo restraint is
   worn: the restraint stays until the next re-bind, which then uses the cuffs' tie-up.
 
 #### Releasing
@@ -1481,7 +1507,7 @@ and arms-out states and the return time in game days.
 - "Release bondage mode" is on every Warded piece's Special menu while bondage mode is on, and only
   while no Warded lockout runs (`GooBelt_WardedMonitorScript.IsSealed`); a press during a lockout
   is refused with "The wards hold the goo fast until the lockout ends." It destroys the gag and the
-  arm restraint on the next tick.
+  arm restraint on the next reconcile.
 - When the last Warded piece is removed, bondage mode ends the same way (a lockout cannot still be
   running then) with "With the wards gone, the goo falls away."
 - A companion using the helper menu may do each action the wearer could (engage, release bondage
@@ -1489,18 +1515,19 @@ and arms-out states and the return time in game days.
 
 #### Monitor details
 
-- One loop runs while bondage mode is on or the gag is worn; every lock and removal happens on its
-  tick. A device is fitted by DD `LockDevice` with the `GooBelt_BondageEquipAuthorized` flag set and
+- The monitor is awake while bondage mode is on or the gag is worn; every lock and removal happens
+  in its reconcile pass (5.3.1). Its forms (zadLibs, UD main, the monitors, the gag, restraints and
+  binding) are resolved once in `Setup`. A device is fitted by DD `LockDevice` with the `GooBelt_BondageEquipAuthorized` flag set and
   the monitor waits for UD's `UDEvent_DeviceLocked`; removal is UD `unlockRestrain` with
   `GooBelt_RemovalAuthorized` set, retried up to three times, then UD's cleanup is finished
   (`FinishUDRemoval`). Waits time out at 15 real seconds.
-- State and the loop survive save/load (the alias restarts the loop; a load is not treated as a
-  fight just ended).
+- State survives save/load (the alias's `Setup` re-registers the mod events and wakes the monitor; a
+  load is not treated as a fight just ended).
 - The monitor's lock/removal sequence is shared with Goo Evolution through `GooBelt_Utils`
   (`LockDeviceAndWait`, `RemoveDeviceOnce`, `FinishUDRemoval`); each quest keeps its own
   `UDEvent_DeviceLocked` registration. `GooBelt_RemovalAuthorized` is a count (`AuthorizeRemoval`,
   `RevokeRemoval`). If a gag or restraint will not come off, bondage mode stays on with the release
-  pending and the tick retries.
+  pending and the reconcile retries after a backoff or the next device event.
 
 ### 5.4 Phase 3 questions
 
@@ -1750,13 +1777,15 @@ Bondage mode records (5.3.1, 5.3.2; range `0008AB`-`0008BF`; the next free ID in
 | `0008B4` | Soul-Goo Binding inventory (nameless) |
 | `0008B5` | Soul-Goo Binding rendered (nameless) |
 | `0008B6` | `GooBelt_BondageSpecialMsg` message (the restraints' Special menu) |
+| `0008B7` | `GooBelt_BondageCombatAbility` ability (hidden; `IsInCombat == 1`) |
+| `0008B8` | `GooBelt_BondageCombatEffect` magic effect (script `GooBelt_BondageCombatEffect`) |
 
 Placed references `00082E`–`000833` are manual-source owned but keep their existing FormIDs for
 save stability. Code-owned FormIDs stay below `0x1000`; new records created in Creation Kit use
 `>= 0x1000`. Code-owned ranges, as in `tools/GooBelt.Records/Data/FormIds.cs`: Phase 1
 `000800`-`00080D`, Phase 2 `00080E`-`000879` (including the Warded recipes), Phase 3
 `00087A`-`00089D` (Goo Evolution and Trapped in Wards), Soul-Goo set `00089E`-`0008A8`, Warded Special menu `0008A9`-`0008AA`, Bondage mode `0008AB`-`0008BF`; the next
-free ID is `0008C0`. The Warded
+free ID is `0008C0` (within the bondage range, `0008B9`). The Warded
 set's records are numbered within these ranges as listed above. Do not reuse or renumber existing
 records. New records should use stable EditorIDs and the `GooBelt_` prefix where possible.
 

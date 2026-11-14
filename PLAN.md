@@ -6,7 +6,7 @@ environment commands: `BUILDING.md`; live MO2 path and sibling-repo facts: `WORK
 
 ## Status
 
-As of 0.3.97 (last recorded gate: verifier PASS 2443, 36 PEX, ESP unchanged from 0.3.96; the bondage re-bind now pushes another mod's heavy bondage off through the Soul-Goo monitor's removal and waits out quest devices, TESTPLAN BM19; reasoned, unverified in-game; earlier: TESTPLAN TW8 and E11 for the 0.3.96 fixes); the Black Soul-Goo set (`docs/SPEC.md` 5.3) is built and awaits play-testing (TESTPLAN S1-S8; S9 for the 0.3.92 shared render base; WS1-WS8 for the 0.3.93 Warded Special menu; BG1-BG12 for the 0.3.94 Soul-Goo panel gag and bondage monitor; BM1-BM18 for the 0.3.95 bondage mode). The Goo-Steel
+As of 0.3.98 (last recorded gate: verifier PASS 2452, 37 PEX, ESP `929e4c27eeba593edabba91f0f4a2f914177422cf26698fb72305ec701643f51`; the bondage monitor is event-driven, no per-second loop: hidden combat ability `0x8B7`/`0x8B8`, inventory/UD events, one game-time and one real-time wake, failure backoff; Goo Protection stage 40 waits on game time; TESTPLAN BM20-BM21; reasoned, unverified in-game; before that, 0.3.97 (verifier PASS 2443, 36 PEX, ESP unchanged from 0.3.96; the bondage re-bind now pushes another mod's heavy bondage off through the Soul-Goo monitor's removal and waits out quest devices, TESTPLAN BM19; reasoned, unverified in-game; earlier: TESTPLAN TW8 and E11 for the 0.3.96 fixes); the Black Soul-Goo set (`docs/SPEC.md` 5.3) is built and awaits play-testing (TESTPLAN S1-S8; S9 for the 0.3.92 shared render base; WS1-WS8 for the 0.3.93 Warded Special menu; BG1-BG12 for the 0.3.94 Soul-Goo panel gag and bondage monitor; BM1-BM21 for the 0.3.95 bondage mode). The Goo-Steel
 belt and bra, the Phase 2 quest, Nicole's NPC (exported face, voice, daily routine), the CK
 farmhouse with its map marker, the full Warded set (belt, bra, collar, both cuffs, procedural rune
 textures, non-consuming ward charm, shared removal lockout, five forge recipes), the Goo Evolution
@@ -43,7 +43,7 @@ Spawn spells (`Dawnguard.esm` and `Dragonborn.esm` become masters); dead code wa
   - [x] Batch A (0.3.94): Soul-Goo panel gag and `GooBelt_BondageMonitor` (`docs/SPEC.md` 5.3.1); built,
     needs play-testing (TESTPLAN BG1-BG12). Since 0.3.95 the gag comes only from bondage mode.
   - [x] Batch B (0.3.95): bondage mode (`docs/SPEC.md` 5.3.2), built; needs play-testing (TESTPLAN
-    BM1-BM18). Engaged from the Warded pieces' Special menu; "Release your arms for an hour" is on
+    BM1-BM21). Engaged from the Warded pieces' Special menu; "Release your arms for an hour" is on
     each arm restraint's own Special menu (Soul-Goo armbinder/boxbinder/butterfly, or the nameless
     binding when the Warded cuffs tie the arms; UD opens it directly in inventory-disabled mode) and
     also on the Warded arm cuffs' menu while they tie the arms.
@@ -186,13 +186,22 @@ In-game, unless stated. Test steps are in "Open work" below and `packaging/TESTP
   read (stubs only in `tools/deps/PAPYRUS/SRC_DD`); the hood carries `ZadPermitOral`, which is reasoned
   (unverified) to let a gag through. Needs an in-game check (TESTPLAN BG1).
 
-- Bondage mode (built 0.3.95; reasoned, unverified, needs play-testing, TESTPLAN BM1-BM18):
+- Bondage mode (built 0.3.95; reasoned, unverified, needs play-testing, TESTPLAN BM1-BM21):
   - DD `LockDevice` with a nameless inventory item (the binding): that it locks, equips and UD
     registers it.
   - UD's inventory-disabled popup opening the binding's or restraint's menu with the Special button.
   - The guarded `StopBoundEffects` after the last arm restraint is removed (DD's removal path is not in
     the sources here).
-  - The monitor tick blocking up to about 15 s during a lock or removal.
+  - A reconcile pass blocking up to about 15 s during a lock or removal.
+  - **Combat ability (0.3.98, reasoned, unverified, TESTPLAN BM20):** that the engine re-evaluates the
+    hidden ability's `IsInCombat == 1` condition about once a second and fires `OnEffectStart` /
+    `OnEffectFinish` on the transitions for the player, so the monitor learns of combat without
+    polling. A missed finish is covered by a safety net: while in combat (or without the ability) `FinishReconcile`
+    schedules a 5 s real-time recheck that re-reads `IsInCombat`. A missed START (the effect never fires) is still
+    caught only at the next event or wake; a combat-only poll is not implemented. Also unverified: that
+    `RegisterForSingleUpdateGameTime` fires after waiting or sleeping (BM17), and that a stage-40
+    save made before 0.3.98 still fires its old 30 s real-time `OnUpdate` once, which now re-arms the
+    game-time wake (`GooBelt_QuestController.OnUpdate`).
   - Old-save gag items lacking `RequiresBondageMode` (a script property added after the save; the
     gag from 0.3.94 keeps no flag, so it can still be equipped by hand until respawned).
 
@@ -298,7 +307,7 @@ requires an in-game check.
 - [ ] **[test]** Papyrus.log clean for the new scripts (BG12).
 - Console-spawning and equipping the gag is now refused (0.3.95): BG1 starts from bondage mode (BM1).
 
-### Bondage mode (0.3.95; TESTPLAN BM1-BM18)
+### Bondage mode (0.3.95; TESTPLAN BM1-BM21)
 
 - [ ] **[test]** Engage from each Warded piece's Special menu, with and without the Warded arm cuffs;
       random restraint over several re-binds; the binding is absent from the inventory list (BM1-BM4).
@@ -677,4 +686,23 @@ Evidence is `file:line` into `Scripts/Source` and the pinned `tools/deps` source
   `GooBelt_BondageEquipAuthorized` is set around the monitor's own `LockDevice`
   (`GooBelt_EquipScript.psc`, `RequiresBondageMode`).
 - **Records and gate:** verifier PASS 2443 checks, 36 PEX; FormIDs `0x8AE`-`0x8B6` (next free in the
-  Bondage range `0x8B7`; overall next free `0x8C0`).
+  Bondage range `0x8B9` since 0.3.98; overall next free `0x8C0`).
+
+### Event-driven bondage monitor (0.3.98)
+
+- **Records:** SPEL `GooBelt_BondageCombatAbility` `0x8B7` (Ability, constant, self, one effect with
+  exactly one condition `IsInCombat == 1` on the subject) and MGEF `GooBelt_BondageCombatEffect`
+  `0x8B8` (Script archetype, constant, self, hide in UI, script `GooBelt_BondageCombatEffect`, no
+  properties); built in `tools/GooBelt.Records/Records/BondageCombat.cs`, asserted in
+  `BondageVerifier.VerifyCombatAbility`. Mutagen's `IsInCombatConditionData` is the condition
+  (`Mutagen.Bethesda.Skyrim` 0.54.4). The monitor quest still sets two properties; the ability is
+  resolved with `GooBelt_Utils.BondageCombatAbility` (old-save safe). Verifier PASS 2452, 37 PEX;
+  next free in the Bondage range `0x8B9`.
+- **Cached forms and state:** `GooBelt_BondageMonitorScript.EnsureForms` resolves zadLibs, UD main, both
+  monitors, the combat ability and the four restraints (scalar variables only, so an old save's
+  instance takes them); the Warded rendered forms are compared through
+  `GooBelt_WardedMonitorScript.IsWardedRendered` (its own cached properties).
+- **Wakes:** `ScheduleReal` never replaces a sooner pending real-time wake; `FinishReconcile` plans the
+  wakes still needed (backoff retry, after-combat delay, earliest manual return on game time). Item
+  events come from `GooBelt_WardedPlayerAlias` (unfiltered, `NotifyItemChanged`); a failed step is held
+  for 5 real seconds so its own inventory events do not retry it.

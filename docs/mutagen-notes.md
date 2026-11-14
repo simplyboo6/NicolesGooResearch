@@ -59,6 +59,11 @@ Mutagen projects or reload `Skyrim.esm` for routine checks.
   resolves base-record EditorIDs from `Skyrim.esm` only for cell output, so use
   `--dump-area cells` when you need refs and avoid it when you do not.
 
+- **MGEF defaults (0.3.98):** a `MagicEffect` added with `AddNew()` and the script-effect fields set has `HitShader`,
+  `EnchantShader`, `CastingArt`, `HitEffectArt`, `HitVisuals`, `EnchantVisuals`, `EnchantArt`, `CastingLight`, `Projectile`,
+  `Explosion` and `ImageSpaceModifier` all null (reflection over the properties of `GooBelt_BondageCombatEffect` `0008B8`);
+  `--dump` has no MGEF area.
+
 ## Before depending on an API claim
 
 Run the smallest probe that exercises it (a `--dump` of the relevant record, a one-file Mutagen
