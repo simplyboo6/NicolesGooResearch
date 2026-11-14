@@ -6,7 +6,7 @@ environment commands: `BUILDING.md`; live MO2 path and sibling-repo facts: `WORK
 
 ## Status
 
-As of 0.3.99 (last recorded gate: verifier PASS 2453, 37 PEX, ESP `3d3d113ba5d5ed10811d79ca6d30c90babbc8e01b03621821fa0338715e8ffef`; play-test fixes: arms or plug due during a pass now get another pass instead of no wake, the Warded menu shows "Start a ward lockout" when none runs and Extend only while one does, the first bind after engaging no longer says "again"; in-game play-testing of bondage mode has begun (engage, lock/unlock and release-arms confirmed by the user); before that, 0.3.98 (verifier PASS 2452, 37 PEX, ESP `929e4c27eeba593edabba91f0f4a2f914177422cf26698fb72305ec701643f51`; the bondage monitor is event-driven, no per-second loop: hidden combat ability `0x8B7`/`0x8B8`, inventory/UD events, one game-time and one real-time wake, failure backoff; Goo Protection stage 40 waits on game time; TESTPLAN BM20-BM21; reasoned, unverified in-game; before that, 0.3.97 (verifier PASS 2443, 36 PEX, ESP unchanged from 0.3.96; the bondage re-bind now pushes another mod's heavy bondage off through the Soul-Goo monitor's removal and waits out quest devices, TESTPLAN BM19; reasoned, unverified in-game; earlier: TESTPLAN TW8 and E11 for the 0.3.96 fixes); the Black Soul-Goo set (`docs/SPEC.md` 5.3) is built and awaits play-testing (TESTPLAN S1-S8; S9 for the 0.3.92 shared render base; WS1-WS8 for the 0.3.93 Warded Special menu; BG1-BG12 for the 0.3.94 Soul-Goo panel gag and bondage monitor; BM1-BM21 for the 0.3.95 bondage mode). The Goo-Steel
+As of 0.3.101 (last recorded gate: verifier PASS 2464, 37 PEX, ESP `aa085fca594db04f592b43cabbe54f94d3784f34b21c9f6b5f46f69cabd79117`; the Soul-Goo catsuit no longer carries `zad_DeviousCorset`, only the harness keyword, and corsets stay refused through UD's harness check). Previous, 0.3.100 (verifier PASS 2464, 37 PEX, ESP `aa04bff318d9792038da3c72763bd1bca38de31e025fa16e6e9bbf433306d0dd`; play-test fixes: the Soul-Goo Binding no longer carries `zad_InventoryDevice`, so Devious Interests (bondage addiction 3) no longer re-locks it alone and leaves bondage mode stuck, and an orphaned rendered device is removed directly; the Goo-Steel belt and bra, the Soul-Goo belt and the catsuit are now put-back covers (TESTPLAN BM22-BM23, R6, R8-R9; reasoned, unverified in-game); before that, 0.3.99 (last recorded gate: verifier PASS 2453, 37 PEX, ESP `3d3d113ba5d5ed10811d79ca6d30c90babbc8e01b03621821fa0338715e8ffef`; play-test fixes: arms or plug due during a pass now get another pass instead of no wake, the Warded menu shows "Start a ward lockout" when none runs and Extend only while one does, the first bind after engaging no longer says "again"; in-game play-testing of bondage mode has begun (engage, lock/unlock and release-arms confirmed by the user); before that, 0.3.98 (verifier PASS 2452, 37 PEX, ESP `929e4c27eeba593edabba91f0f4a2f914177422cf26698fb72305ec701643f51`; the bondage monitor is event-driven, no per-second loop: hidden combat ability `0x8B7`/`0x8B8`, inventory/UD events, one game-time and one real-time wake, failure backoff; Goo Protection stage 40 waits on game time; TESTPLAN BM20-BM21; reasoned, unverified in-game; before that, 0.3.97 (verifier PASS 2443, 36 PEX, ESP unchanged from 0.3.96; the bondage re-bind now pushes another mod's heavy bondage off through the Soul-Goo monitor's removal and waits out quest devices, TESTPLAN BM19; reasoned, unverified in-game; earlier: TESTPLAN TW8 and E11 for the 0.3.96 fixes); the Black Soul-Goo set (`docs/SPEC.md` 5.3) is built and awaits play-testing (TESTPLAN S1-S8; S9 for the 0.3.92 shared render base; WS1-WS8 for the 0.3.93 Warded Special menu; BG1-BG12 for the 0.3.94 Soul-Goo panel gag and bondage monitor; BM1-BM23 for the 0.3.95 bondage mode). The Goo-Steel
 belt and bra, the Phase 2 quest, Nicole's NPC (exported face, voice, daily routine), the CK
 farmhouse with its map marker, the full Warded set (belt, bra, collar, both cuffs, procedural rune
 textures, non-consuming ward charm, shared removal lockout, five forge recipes), the Goo Evolution
@@ -43,7 +43,7 @@ Spawn spells (`Dawnguard.esm` and `Dragonborn.esm` become masters); dead code wa
   - [x] Batch A (0.3.94): Soul-Goo panel gag and `GooBelt_BondageMonitor` (`docs/SPEC.md` 5.3.1); built,
     needs play-testing (TESTPLAN BG1-BG12). Since 0.3.95 the gag comes only from bondage mode.
   - [x] Batch B (0.3.95): bondage mode (`docs/SPEC.md` 5.3.2), built; needs play-testing (TESTPLAN
-    BM1-BM21). Engaged from the Warded pieces' Special menu; "Release your arms for an hour" is on
+    BM1-BM23). Engaged from the Warded pieces' Special menu; "Release your arms for an hour" is on
     each arm restraint's own Special menu (Soul-Goo armbinder/boxbinder/butterfly, or the nameless
     binding when the Warded cuffs tie the arms; UD opens it directly in inventory-disabled mode) and
     also on the Warded arm cuffs' menu while they tie the arms.
@@ -73,7 +73,7 @@ Spawn spells (`Dawnguard.esm` and `Dragonborn.esm` become masters); dead code wa
   collars (its mask has a collar-like band).
 - `Devious Devices - Expansion.esm` (DD NG) is a master since 0.3.86 (user decision 2026-11-13); since
   0.3.87 the Soul-Goo items link DD's ArmorAddons directly. Unforgiving Devices masters it too.
-- The Soul-Goo catsuit occupies slot 58 as well as 32/34/38, carries the harness and corset keywords,
+- The Soul-Goo catsuit occupies slot 58 as well as 32/34/38, carries the harness keyword but not the corset keyword (corsets are refused through UD's harness check, `UD_CustomDevice_EquipScript.psc:482`; plain DD corsets unverified; user decision 2026-11-14),
   renders only the Tight catsuit (no slot-58 model since 0.3.90), and refuses to go on over another
   mod's slot-58 device (user decision 2026-11-13, 0.3.87).
 - Independent mod: do not edit `UnforgivingDevices`, `DeviousDevicesNG`, or other mods.
@@ -186,7 +186,7 @@ In-game, unless stated. Test steps are in "Open work" below and `packaging/TESTP
   read (stubs only in `tools/deps/PAPYRUS/SRC_DD`); the hood carries `ZadPermitOral`, which is reasoned
   (unverified) to let a gag through. Needs an in-game check (TESTPLAN BG1).
 
-- Bondage mode (built 0.3.95; reasoned, unverified, needs play-testing, TESTPLAN BM1-BM21):
+- Bondage mode (built 0.3.95; reasoned, unverified, needs play-testing, TESTPLAN BM1-BM23):
   - DD `LockDevice` with a nameless inventory item (the binding): that it locks, equips and UD
     registers it.
   - UD's inventory-disabled popup opening the binding's or restraint's menu with the Special button.
@@ -307,7 +307,7 @@ requires an in-game check.
 - [ ] **[test]** Papyrus.log clean for the new scripts (BG12).
 - Console-spawning and equipping the gag is now refused (0.3.95): BG1 starts from bondage mode (BM1).
 
-### Bondage mode (0.3.95; TESTPLAN BM1-BM21)
+### Bondage mode (0.3.95; TESTPLAN BM1-BM23)
 
 - [ ] **[test]** Engage from each Warded piece's Special menu, with and without the Warded arm cuffs;
       random restraint over several re-binds; the binding is absent from the inventory list (BM1-BM4).
@@ -677,7 +677,7 @@ Evidence is `file:line` into `Scripts/Source` and the pinned `tools/deps` source
 - **UD's invisible armbinder:** `UnforgivingDevices.esp` `0x156EEB` is a nameless, scriptless ARMO (slot
   46, enchantment `0x068BDB`, keywords `0x05226C`, `0x00CA3A`, `0x156EEE`, `0x02B5F0`, `0x043F84` and
   SexLab `0x02F16E`), equipped by `UDCustomDeviceMain.AddInvisibleArmbinder`
-  (`UDCustomDeviceMain.psc:577-596`); our binding copies its keywords.
+  (`UDCustomDeviceMain.psc:577-596`); our binding copies its keywords except `zad_InventoryDevice` (0.3.100, below).
 - **Names:** DD's rendered records and UD's invisible armbinder have empty names, which keeps them out of
   the inventory list; the render script reports `DisplayName` to UD's menus.
 - **Inventory-disabled menu:** UD opens the heavy-bondage device's menu through `getHeavyBondageDevice`
@@ -712,6 +712,25 @@ Evidence is `file:line` into `Scripts/Source` and the pinned `tools/deps` source
   `FinishReconcile` now schedules a soon pass for a return already due, outside combat, the
   after-combat delay and any retry hold (Papyrus.0.log 2026-11-14 13:02:37-13:03:20: unlock, save,
   no re-bind).
+- **Devious Interests re-locks removed inventory devices (0.3.100, seen in game):** with bondage
+  addiction level 3, `din_PlayerScript.OnItemRemoved` re-locks any removed item that carries
+  `zad_InventoryDevice` and lacks `zad_BlockGeneric` (Devious Interests `din_PlayerScript.psc:17-40`, MO2 mod
+  `DeviousInterests_v`). The binding's rendered record had copied `zad_InventoryDevice` from UD's invisible
+  armbinder, so when UD removed the binding DI re-locked the rendered record alone; UD then logged "Aborting
+  Init ... because no inventory device is present" and bondage mode failed 3 attempts per pass (Papyrus.0.log
+  2026-11-14 01:52:03). The rendered record now omits the keyword (`Records/Items.cs` `SoulGooBindingKind`;
+  verifier `BondageVerifier.cs` asserts none of the gag or restraints carries it).
+  `GooBelt_Utils.RemoveDeviceOnce` removes an orphaned rendered device directly so a stuck save recovers
+  (reasoned, unverified in-game, TESTPLAN BM23).
+- **Put-back covers (0.3.100):** seven covers, in `GooBelt_WardedMonitorScript.CoverAt` order: Warded belt,
+  Goo Evolution belt, Goo-Steel belt (`0x804`), Soul-Goo belt (`0x89F`), Warded bra, Goo-Steel bra (`0x858`),
+  Soul-Goo catsuit (`0x8A1`) (`GooBelt_WardedMonitorScript.psc` `CoverAt`/`CoverCount`, ids in
+  `GooBelt_Utils.psc` `GooSteelBeltRenderedId` etc.). `FindCover` returns the first worn cover with the
+  keyword; `RelockOne` strips the keyword from every worn cover carrying it (up to 16 pairs) and
+  `ResetRelockState` restores them all. Evidence for the need: Papyrus.0.log 2026-11-14 01:33:45 shows four
+  devices under the catsuit and the Soul-Goo belt "not under a worn cover; not put back". Lock-suppression
+  (zero accessibility) is unchanged and covers only the Warded belt and bra, the Goo Evolution belt and
+  the catsuit.
 - **UD device list columns:** UD's device list shows accessibility, then health, per device
   (`tools/deps/UnforgivingDevices/Scripts/Source/UD_CustomDevice_NPCSlot.psc:348-371`, `TableRowWide(name,
   acc, health, ...)`). Our devices report 100% health (`GooBelt_DeviceRenderScript.getRelativeDurability`);

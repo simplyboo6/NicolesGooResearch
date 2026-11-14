@@ -1243,15 +1243,16 @@ The Warded belt and bra also put back a plug or piercing removed from under them
 
 ### 5.1.4 Covered devices are put back
 
-The Warded belt, the Warded bra and the Goo Evolution belt (the "special belt",
-5.1.1) cover the devices they block: the belt covers anal and vaginal plugs and vaginal piercings,
-the bra covers nipple piercings. The plain Goo-Steel belt and bra are not covers for this rule.
+The Warded belt, the Warded bra, the Goo Evolution belt (the "special belt", 5.1.1), the Goo-Steel
+belt and bra, the Soul-Goo belt and the Soul-Goo catsuit (5.3) cover the devices they block: the
+belts cover anal and vaginal plugs and vaginal piercings, the bras cover nipple piercings, and the
+catsuit covers all of them (it carries all four keywords).
 
 - If a covered plug or piercing is removed from the player by anything except a debug path (for
   example the Devious Curses Magic Key, which destroys all restraints, Devious Curses' "Remove All
   Restraints" or another mod's remove-all), the mod locks a fresh copy of the same inventory item
-  back on, one device at a time, and shows "The goo under your belt/bra blocks removing the <device>." ("bra" when the cover is the
-  Warded bra). The covers are quest items, so they survive those removals themselves.
+  back on, one device at a time, and shows "The goo under your belt/bra/catsuit blocks removing the <device>." ("bra" when the
+  cover is a bra, "catsuit" when it is the Soul-Goo catsuit). The covers are quest items, so they survive those removals themselves.
 - Exempt (nothing happens): Unforgiving Devices' debug "Unlock all" (`UD_blockSlotUpdate` set on the
   player), the MCM's single-device debug unlock (read as the Journal Menu being open at removal
   time; a heuristic), and our own scripted removals (`GooBelt_RemovalAuthorized`). Exemptions are
@@ -1261,8 +1262,8 @@ the bra covers nipple piercings. The plain Goo-Steel belt and bra are not covers
   the same type keyword); the extender strips and restores it. Without the extender nothing is put
   back (a single trace line). The keyword is restored whether or not the lock succeeds, and after a
   game load.
-- While the Soul-Goo catsuit is worn it carries the same blocked keywords, so the re-lock strips and
-  restores them on the catsuit too (5.3). Covered devices also have zero lock accessibility and no
+- Every worn cover carrying the device's blocked keyword (the catsuit included) has it stripped for
+  the re-lock and restored afterwards (5.3). Covered devices also have zero lock accessibility and no
   struggle or cut while covered (5.3, "Covered devices").
 - The re-lock never starts, extends or changes the Warded removal lockout or the held lockout, never
   changes the ward charm, and never counts toward Goo Evolution.
@@ -1285,7 +1286,7 @@ obtained only with `player.additem`: no recipe, quest or vendor (user decision 2
 | Item | DD source (inventory, `Devious Devices - Expansion.esm`) | Blocks by keyword | Blocks by monitor | Inventory / rendered FormID |
 | --- | --- | --- | --- | --- |
 | **Black Soul-Goo Chastity Belt** | `zadNG_beltEboniteBlack_ID` `A2001E` | Same as the Goo-Steel belt: anal and vaginal plugs, vaginal piercings | none | `00089E` / `00089F` |
-| **Black Soul-Goo Catsuit** | `zadNG_CatsuitLatexBlack_ID` `A1001B` | suits, belts, bras, harnesses, corsets, anal and vaginal plugs, vaginal and nipple piercings, arm cuffs | heavy bondage (armbinders, yokes, elbow binders, straitjackets) | `0008A0` / `0008A1` |
+| **Black Soul-Goo Catsuit** | `zadNG_CatsuitLatexBlack_ID` `A1001B` | suits, belts, bras, harnesses, corsets (via UD's harness check), anal and vaginal plugs, vaginal and nipple piercings, arm cuffs | heavy bondage (armbinders, yokes, elbow binders, straitjackets) | `0008A0` / `0008A1` |
 | **Black Soul-Goo Gloves** | `zadx_catsuit_gloves_black_Inventory` `03D2C6` | gloves | bondage mittens | `0008A2` / `0008A3` |
 | **Black Soul-Goo Ballet Boots** | `zadx_catsuit_balletboots_black_Inventory` `03D2D4` | boots, leg cuffs | hobble skirts, ankle shackles | `0008A4` / `0008A5` |
 | **Black Soul-Goo Hood** | `zadx_hood_rubber_openeyesmouth_black_Inventory` `03D859` ("Black Ebonite Mask (Open)") | hoods, collars (its mask has a collar-like band) | gags, blindfolds | `0008A6` / `0008A7` |
@@ -1294,7 +1295,8 @@ obtained only with `player.additem`: no recipe, quest or vendor (user decision 2
 
 - All five are inescapable, use the Soul Lock and are removed only with the Soul Key, like the
   Goo-Steel belt. They obey a Warded removal lockout (sealed) but never start or extend one, carry
-  no ward charm and are not put-back covers (5.1.4) (`ObeysWardedLockout` only).
+  no ward charm (`ObeysWardedLockout` only). The belt and the catsuit are put-back covers (5.1.4); lock-suppression (Covered
+  devices, below) still covers only the Warded belt and bra, the Goo Evolution belt and the catsuit.
 - **Primary keyword and slots.** Each rendered device's primary (UD/DD type) keyword and worn slots
   are those of its DD source: belt `zad_DeviousBelt` slot 49; catsuit `zad_DeviousSuit` slots 32, 34
   and 38 plus slot 58 (below); gloves `zad_DeviousGloves` slot 33; boots `zad_DeviousBoots` slot 37; hood `zad_DeviousHood`
@@ -1308,8 +1310,10 @@ obtained only with `player.additem`: no recipe, quest or vendor (user decision 2
   masturbation and sex blocks, UD's plug filter) and `zad_DeviousBra`, like UD's Punisher Suit. It
   does not occupy slot 49 or 56, so it can be worn with any of our belts and bras.
 - **Catsuit in slot 58.** The catsuit also occupies slot 58, DD's shared
-  harness and corset slot (`zadLibs.psc:612-655`), and carries `zad_DeviousHarness` and
-  `zad_DeviousCorset`, so other harnesses and corsets are refused by keyword. It renders only the Tight catsuit
+  harness and corset slot (`zadLibs.psc:612-655`), and carries `zad_DeviousHarness` (not
+  `zad_DeviousCorset`), so other harnesses are refused by keyword and corsets by UD's `EquipFilterCorset`, which refuses a
+  corset while `zad_DeviousHarness` is worn (`UD_CustomDevice_EquipScript.psc:482`; plain DD corsets are unverified, reasoned,
+  unverified; user decision 2026-11-14). It renders only the Tight catsuit
   (`A1001D`); no harness or corset model is shown in slot 58 (user decision 2026-11-13).
   Slot 58 is what makes the harness keyword safe: UD's `ActorBelted` looks up the device in slot 58
   whenever a harness keyword is worn (`UDCustomDeviceMain.psc:2218-2238`), and finds the catsuit,
@@ -1350,14 +1354,14 @@ that locks onto the player while the covering Soul-Goo piece is worn:
 
 #### Covered devices
 
-- A plug or piercing worn under the Soul-Goo catsuit, or under a put-back cover (5.1.4), has every
+- A plug or piercing worn under the Soul-Goo catsuit, or under the Warded belt or bra or the Goo Evolution belt (5.1.4), has every
   lock's accessibility set to 0 and its struggle and cut disabled (`UD_durability_damage_base` and
   `UD_CutChance` 0) while covered. The original values are stored and restored when the last cover
   over it is removed, and re-applied after a re-lock (a new device instance starts fresh).
 - This stops the wearer alone. A free-handed helper or telekinesis still reaches the locks; that is
   UD's own rule and is accepted.
-- The put-back rule (5.1.4) also works while the catsuit is worn: the re-lock strips the blocked
-  keyword from the catsuit as well as from the cover, and restores both.
+- The put-back rule (5.1.4) also works while the catsuit is worn, and the catsuit is itself a cover:
+  the re-lock strips the blocked keyword from every worn cover carrying it, and restores them all.
 
 #### Accepted side effects
 
@@ -1471,7 +1475,7 @@ and arms-out states and the return time in game days.
   (DD Expansion's black ebonite models, no copied files). Every re-bind rolls again.
 - **Real UD devices.** The four records are heavy bondage (DD keywords, the quest item and UD
   device keywords) on `GooBelt_BondageRenderScript`, so UD's menus and its heavy-bondage lookup
-  (`getHeavyBondageDevice`) find them. Rendered and inventory records of the binding have empty
+  (`getHeavyBondageDevice`) find them. The binding's rendered record does not carry `zad_InventoryDevice` (Devious Interests re-locks a removed item with it alone, 0.3.100). Rendered and inventory records of the binding have empty
   names, which keeps it out of the inventory list; the render script reports its own device name
   to UD's menus.
 - **Not removable by hand.** No key route (`KeyUnlockable` false: Soul Key, lockpick, struggle and

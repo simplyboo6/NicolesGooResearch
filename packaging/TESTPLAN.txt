@@ -499,11 +499,21 @@ R4 — Lockout unchanged
 R5 — Debug exempt
   Do: use UD's debug "Unlock all", and separately the MCM single-device unlock of a covered device.
   Expect: nothing is put back.
-R6 — Plain Goo-Steel and no cover
-  Do: remove a plug with no cover worn, and under the plain Goo-Steel belt.   Expect: not put back.
+R6 — No cover
+  Do: remove a plug with no cover worn.   Expect: not put back (log "not under a worn cover").
 R7 — No PO3
   Do: disable powerofthree's Papyrus Extender and repeat R1.   Expect: nothing happens; the log has
       one "Papyrus Extender not loaded" line and a "Papyrus Extender missing" line per removal.
+R8 — Goo-Steel belt and bra (0.3.100)
+  Do: on a freshly spawned item, wear a plug and a vaginal piercing under the Goo-Steel belt, and nipple
+      piercings under the Goo-Steel bra; use the Devious Curses Magic Key (or another mod's remove-all).
+  Expect: the belt/bra stays and each device is locked back on with "The goo under your belt blocks
+      removing the ..." / "... under your bra ...".
+R9 — Soul-Goo belt and catsuit (0.3.100)
+  Do: repeat R8 with the Soul-Goo belt, then separately with the Soul-Goo catsuit (plugs, piercings and
+      nipple piercings under it), and with both worn (the 01:33:45 case: four devices).
+  Expect: every removed device comes back; the message says "belt" for the Soul-Goo belt and "catsuit"
+      when the catsuit is the cover; the log has no "not under a worn cover" for them.
 
 Trapped in Wards quest (needs Goo Evolution complete; set GooBelt_GooEvolution to stage 100 with
 `setstage` only if the full quest is not being played, and see the setup note in Warded removal lockout)
@@ -675,12 +685,14 @@ S4 — Keyword blocking (other mods' devices)
   Do: with each piece worn alone, try to equip another mod's device of each covered type:
       catsuit - belt, bra, harness, corset, plug, piercing, arm cuffs, suit; gloves - gloves; boots - boots,
       leg cuffs; hood - hood, collar. Also try masturbating (DD/SexLab) with only the catsuit worn.
-  Expect: each is refused; masturbation is blocked. Report any Papyrus "ActorBelted ... doesn't
+  Expect: each is refused (a UD corset through UD's harness check, since the catsuit carries no corset
+      keyword; a plain DD corset is unverified); masturbation is blocked. Report any Papyrus "ActorBelted ... doesn't
       have belt" or zadBQ00 None errors seen with only the catsuit worn.
 
 S4b — Catsuit over a harness or corset
   Do: lock another mod's harness or corset on, then try to put on the catsuit.
   Expect: refused with "The Soul-Goo cannot close over the <device>."; the harness/corset stays.
+      The catsuit carries the harness keyword but no corset keyword, so it does not report as a corset.
       Then remove it and put the catsuit on: with only the catsuit worn, a plug under it has no
       struggle option and the log has no "ActorBelted ... doesn't have belt" error.
 
@@ -944,3 +956,14 @@ BM21 — No polling, backoff (0.3.98)
       attempted at most once per wake (then waited out by events); a device that will not come off is
       retried about 60 s later, then 120 s, doubling to 10 minutes. With bondage mode off and no gag,
       the log shows no monitor activity at all.
+BM22 — Binding release with Devious Interests (0.3.100)
+  Do: with Devious Interests installed and its bondage addiction at level 3, wear the Warded arm cuffs
+      (so the nameless Soul-Goo Binding ties the arms), engage bondage mode, then use "Release your arms
+      for an hour".
+  Expect: the binding comes off and stays off for the hour, then binds again; the log shows no "Aborting
+      Init ... because no inventory device is present" and no repeating failed attempts.
+BM23 — Already-stuck binding recovers (0.3.100)
+  Do: on a save where the binding is stuck (the rendered record worn with no inventory item, as in the
+      01:52:03 log), let the next bondage pass run (release your arms, or any inventory event).
+  Expect: the log shows "found orphaned ... with no inventory item; removing it directly", the arms are
+      released and the next bind works normally. (Reasoned, unverified in-game.)
