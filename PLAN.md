@@ -6,7 +6,7 @@ environment commands: `BUILDING.md`; live MO2 path and sibling-repo facts: `WORK
 
 ## Status
 
-As of 0.3.92 (last recorded gate: verifier PASS 2050, 32 PEX); the Black Soul-Goo set (`docs/SPEC.md` 5.3) is built and awaits play-testing (TESTPLAN S1-S8; S9 for the 0.3.92 shared render base). The Goo-Steel
+As of 0.3.93 (last recorded gate: verifier PASS 2108, 32 PEX); the Black Soul-Goo set (`docs/SPEC.md` 5.3) is built and awaits play-testing (TESTPLAN S1-S8; S9 for the 0.3.92 shared render base; WS1-WS8 for the 0.3.93 Warded Special menu). The Goo-Steel
 belt and bra, the Phase 2 quest, Nicole's NPC (exported face, voice, daily routine), the CK
 farmhouse with its map marker, the full Warded set (belt, bra, collar, both cuffs, procedural rune
 textures, non-consuming ward charm, shared removal lockout, five forge recipes), the Goo Evolution
@@ -38,6 +38,13 @@ Spawn spells (`Dawnguard.esm` and `Dragonborn.esm` become masters); dead code wa
     completion, recipe unlock, Nicole's Warded set) and the Trapped in Wards quest.
   - [ ] In-game acceptance of all of the above ("Open work" below, `packaging/TESTPLAN.txt`).
   - [ ] Evolution threshold (and the other tunables) in an MCM.
+  - [x] Batch C (0.3.93): Warded Special menu to extend the lockout, 30-day lockout cap
+    (`docs/SPEC.md` 5.1.3); needs play-testing (TESTPLAN WS1-WS8).
+  - [ ] Batch A (planned): Soul-Goo panel gag (source facts under "Black Soul-Goo set sources").
+  - [ ] Batch B (planned): bondage mode. Decision: "Release for an hour" lives on the arm
+    restraint's own Special menu (Soul-Goo armbinder/boxbinder/butterfly, or our invisible
+    armbinder when the Warded cuffs tie the arms), not on the Warded pieces' menu, because UD can
+    skip the inventory and open the restraint's menu directly.
 - [ ] **Phase 3b — Black Soul-Goo set (`docs/SPEC.md` 5.3):** built in 0.3.85 (2026-11-13); in-game acceptance open.
   - [x] Batch A: five items (DD Black Ebonite sources, keyword blocking), `CheckConflict` override
     across our families (Soul-Goo belt vs other belts refused), verifier assertions.
@@ -239,6 +246,12 @@ requires an in-game check.
 - [ ] **[test]** Trapped in Wards: the first lockout after Goo Evolution is held across time and
       reload, the "I, err..." release starts the countdown, and "How long..." shows "Less than a
       day", "1 day" or "N days" (TW1-TW7).
+
+### Warded Special menu and 30-day cap (0.3.93; TESTPLAN WS1-WS8)
+
+- [ ] **[test]** Option absent before Goo Evolution and before the first Trapped in Wards release;
+      present after; each range extends within its range; cap at 30 days; held rolls hide it;
+      companion can extend; Papyrus.log clean.
 
 ### Black Soul-Goo set (0.3.85; TESTPLAN S1-S8)
 
@@ -556,3 +569,25 @@ Evidence is `file:line` into `Scripts/Source` and the pinned `tools/deps` source
   `UD_Events.psc:21-32`); `DDI_DeviceEquipped` fires before UD's `_Init` (`zadLibs.psc:1379-1398`).
   There is no pre-lock veto. `unlockRestrain` (`:1422-1470`) is the path that unregisters; it removes
   quest devices listed in `UD_QuestKeywords` (`:1456-1464`), so quest items are filtered first.
+
+### Warded Special menu and panel gag source (2026-11-14)
+
+- **UD Special menu:** the Special MESG is shown by `_specialMenu()`
+  (`UD_CustomDevice_RenderScript.psc:3091-3099`) from `UD_SpecialMenuInteraction(WH)` (`:290`,
+  `:295`); `proccesSpecialMenu` returning True closes the device menu. The Special button appears
+  only if `allowSpecialMenu` and some `currentDeviceMenu_switch1-6` is set
+  (`UDCustomDeviceMain.psc:389-400`); all switches are reset before `onDeviceMenuInitPost`
+  (`resetCondVar`, `UDCustomDeviceMain.psc:338-360`), so the device sets its switch there. Our
+  MESG is conditioned like UD's own (`GetVMQuestVariable` on UD quest `0x15E73C`,
+  `::currentDeviceMenu_switch3_var` == 1, e.g. `UD_DefaultCustomPanelGag_SpecialInteractionMsg`
+  `0x15289C`). `Message.Show` returns the absolute button index, including hidden buttons.
+- **Warded menu plumbing:** `HasWardedMenu`, `WardedLockoutMsg` and `UD_SpecialMenuInteraction(WH)`
+  are set only on the five Warded rendered records; the monitor is found via
+  `GooBelt_Utils.WardedMonitor()` (quest `0x86B`). Gate: `CanExtendManually` = Trapped in Wards
+  stage >= 20 and not `ShouldHold()`; cap: `MaxLockoutDays` = 30 on every lockout path
+  (`ExtendLockout`, `HoldLockout`, `ReleaseHeldLockout`, manual).
+- **Panel gag model source (batch A):** DD Expansion `zadx_GagEboniteHarnessPanel_scriptInstance`
+  `0x00D4F2` (ArmorAddon `0x0116DE`, enchantment `0x00DFD3`, panel-gag keyword in Assets
+  `0x01F306`); inventory `zadx_GagEbonitePanelInventory` `0x00D4F3` with `zadGagPanelScript`, plug
+  `0x00D4FB`. UD's `UD_AbadonGagPanel_ScriptInstance` (`UnforgivingDevices.esp` `0x13FFBA`) uses
+  the same mesh but has no ArmorAddon of its own, and its inventory sets DestroyOnRemove=True.

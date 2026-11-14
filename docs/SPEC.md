@@ -1185,6 +1185,30 @@ The Warded belt and bra also put back a plug or piercing removed from under them
   there is no time display, because Nicole tells the player in the Trapped in Wards quest
   (5.1.1.1).
 - Works for any wearer, since the check is a timestamp. The Goo-Steel items are unaffected.
+- Every lockout is capped at 30 game days from now (`MaxLockoutDays`): device-triggered rolls,
+  days held for Nicole (held days never exceed 30 minus the days already running), Nicole's
+  release, and manual extensions are all clamped. A clamp that cuts days shows "The wards can
+  hold you no longer than a month." (top-left) and is traced.
+
+#### Warded Special menu (extend the lockout)
+
+- The five Warded rendered pieces (belt, bra, collar, arm cuffs, leg cuffs) add a Special entry
+  to Unforgiving Devices' device menu: `GooBelt_WardedSpecialMsg` (`0008A9`) with "Extend the ward
+  lockout" and "(Back)". The entry is shown through UD's `currentDeviceMenu_switch3`
+  (conditioned on the UD quest variable `::currentDeviceMenu_switch3_var` == 1, as UD's own
+  special MESGs do).
+- "Extend the ward lockout" opens `GooBelt_WardedLockoutMsg` (`0008AA`): up to a day (1 hour to
+  1 day), 1-3 days, 3-7 days, 7-14 days. The extension is a random roll within the chosen range,
+  added after any running lockout (`expiry = max(now, expiry) + days`), with no confirmation. A
+  companion using the helper menu can extend it too.
+- If no lockout was running, the usual start popup (5.1.3) shows; otherwise a top-left
+  notification says roughly how much longer the lockout lasts.
+- The option is offered only on the player's own devices, only once Nicole has released the first
+  held lockout (Trapped in Wards at stage 20 or later), and never while new rolls are held for
+  her. It is therefore unavailable before Goo Evolution and until the first Trapped in Wards
+  release (`CanExtendManually`).
+- The pieces find the monitor through `GooBelt_Utils.WardedMonitor()` (quest `00086B`); no ARMO
+  carries a monitor property.
 
 ### 5.1.4 Covered devices are put back
 
@@ -1541,6 +1565,8 @@ Black Soul-Goo set records (5.3; fixed once allocated):
 | `0008A6` | Black Soul-Goo Hood inventory |
 | `0008A7` | Black Soul-Goo Hood rendered |
 | `0008A8` | `GooBelt_SoulGooMonitor` quest |
+| `0008A9` | `GooBelt_WardedSpecialMsg` message (Warded Special menu) |
+| `0008AA` | `GooBelt_WardedLockoutMsg` message (lockout extension ranges) |
 
 The Soul-Goo rendered records link DD's ArmorAddons directly (no copies).
 
@@ -1548,8 +1574,8 @@ Placed references `00082E`–`000833` are manual-source owned but keep their exi
 save stability. Code-owned FormIDs stay below `0x1000`; new records created in Creation Kit use
 `>= 0x1000`. Code-owned ranges, as in `tools/GooBelt.Records/Data/FormIds.cs`: Phase 1
 `000800`-`00080D`, Phase 2 `00080E`-`000879` (including the Warded recipes), Phase 3
-`00087A`-`00089D` (Goo Evolution and Trapped in Wards), Soul-Goo set `00089E`-`0008A8`; the next
-free ID is `0008A9`. The Warded
+`00087A`-`00089D` (Goo Evolution and Trapped in Wards), Soul-Goo set `00089E`-`0008A8`, Warded Special menu `0008A9`-`0008AA`; the next
+free ID is `0008AB`. The Warded
 set's records are numbered within these ranges as listed above. Do not reuse or renumber existing
 records. New records should use stable EditorIDs and the `GooBelt_` prefix where possible.
 

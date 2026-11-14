@@ -277,10 +277,10 @@ Function ExtendLockout(Actor akActor, Int aiCount)
     CommitLockout(akActor, loc_until, loc_began)
 EndFunction
 
-; Whether the Special menu may offer the wearer a manual extension. Rolls held after Goo Evolution belong to
-; Nicole's release, so the option is hidden until then.
+; Whether the Special menu may offer the wearer a manual extension. It is earned: hidden until Nicole has
+; released the first held lockout (Trapped in Wards stage 20), and again whenever new rolls are held for her.
 Bool Function CanExtendManually()
-    return !ShouldHold()
+    return TrappedInWards && TrappedInWards.GetStage() >= 20 && !ShouldHold()
 EndFunction
 
 ; The player's own choice from the Special menu: rolls between the given days and adds them after any lockout
