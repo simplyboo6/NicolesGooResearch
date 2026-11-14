@@ -61,6 +61,12 @@ internal static class WardedMenuVerifier
         {
             var script = armor.VirtualMachineAdapter?.Scripts
                 .FirstOrDefault(candidate => candidate.Properties.Any(property => MenuProperties.Contains(property.Name)));
+            if (armor.EditorID == "GooBelt_SoulGooGag_Rendered")
+            {
+                // The panel gag uses UD's own Special menu; BondageVerifier checks it.
+                continue;
+            }
+
             if (!WardedRendered.Contains(armor.EditorID))
             {
                 context.Check($"{armor.EditorID} sets no Warded menu property", script is null);

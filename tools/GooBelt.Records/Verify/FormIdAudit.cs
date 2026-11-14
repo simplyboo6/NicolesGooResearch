@@ -87,6 +87,7 @@ internal static class FormIdAudit
         || id is >= FormIds.Phase3Start and <= FormIds.Phase3End
         || id is >= FormIds.SoulGooStart and <= FormIds.SoulGooEnd
         || id is >= FormIds.WardedMenuStart and <= FormIds.WardedMenuEnd
+        || id is >= FormIds.BondageStart and <= FormIds.BondageEnd
         || id == FormIds.NicoleClass.ID
         || id == FormIds.NicoleCombatStyle.ID;
 }

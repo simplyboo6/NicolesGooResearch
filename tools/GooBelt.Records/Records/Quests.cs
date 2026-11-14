@@ -403,6 +403,47 @@ internal static class Quests
         return quest;
     }
 
+    // Bondage mode (batch A): owns the Soul-Goo panel gag's plug timer and combat handling for the player. Runs from
+    // the start of the game; its player alias script resumes the loop on every load.
+    public static Quest BuildBondageMonitor(SkyrimMod mod)
+    {
+        var quest = mod.Quests.AddNew().WithFormKey(FormIds.BondageMonitor);
+        quest.EditorID = "GooBelt_BondageMonitor";
+        quest.QuestFormVersion = 0;
+        quest.Flags = Quest.Flag.StartGameEnabled | Quest.Flag.RunOnce;
+        quest.Type = Quest.TypeEnum.None;
+        quest.Priority = 0;
+        quest.NextAliasID = 1;
+
+        var script = BuildHelpers.Script("GooBelt_BondageMonitorScript");
+        script.Properties.Add(BuildHelpers.ObjectProperty("GagRendered", FormIds.SoulGooGagRendered));
+        script.Properties.Add(BuildHelpers.ObjectProperty("GagInventory", FormIds.SoulGooGagInventory));
+        var adapter = BuildHelpers.QuestAdapter(script);
+
+        adapter.Aliases.Add(new QuestFragmentAlias
+        {
+            Property = new ScriptObjectProperty
+            {
+                Name = "Player",
+                Object = new FormLink<ISkyrimMajorRecordGetter>(FormIds.BondageMonitor),
+                Alias = 0,
+            },
+            Version = 5,
+            ObjectFormat = 2,
+            Scripts = { BuildHelpers.Script("GooBelt_BondagePlayerAlias") },
+        });
+        quest.VirtualMachineAdapter = adapter;
+
+        quest.Aliases.Add(new QuestAlias
+        {
+            ID = 0,
+            Name = "Player",
+            Type = QuestAlias.TypeEnum.Reference,
+            ForcedReference = new FormLinkNullable<IPlacedGetter>(GameForms.PlayerRef),
+        });
+        return quest;
+    }
+
     public static void BindShackRefs(Quest main, Quest evolution, Quest trapped, FormKey journalRef, FormKey nicoleRef)
     {
         trapped.Aliases.Single(alias => alias.ID == 0).ForcedReference = new FormLinkNullable<IPlacedGetter>(nicoleRef);

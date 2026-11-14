@@ -29,7 +29,16 @@ internal sealed record DeviceSpec(
     // The quest lock seals the rendered belt while Goo Evolution runs (evolving and Warded belts only).
     bool ObeysEvolutionLock = false,
     // Set only on the evolving belt's rendered record: the quest that totals its magic exposure.
-    FormKey? EvolutionQuest = null);
+    FormKey? EvolutionQuest = null,
+    // Set only on the Soul-Goo panel gag: the inventory script destroys the item when it is removed (UD reads
+    // DestroyOnRemove from it).
+    bool DestroyOnRemove = false,
+    // False only on the panel gag, whose rendered script then refuses every key, lockpick and repair route.
+    bool KeyUnlockable = true,
+    // UD's Special menu for the rendered device (both the wearer's and the helper's), when it has one of its own.
+    FormKey? SpecialMenu = null,
+    // Enchantment copied onto the rendered armor from the DD source.
+    FormKey? Enchantment = null);
 
 /// <summary>
 /// Everything that differs between a belt, a bra, a collar and a cuff pair, shared by every variant of that kind.
@@ -195,6 +204,20 @@ internal static class DeviceCatalog
         ],
         []);
 
+    // The Soul-Goo panel gag (bondage mode). Slot 44 is the DD source's own.
+    public static readonly DeviceKind SoulGooGagKind = new(
+        "GooBelt_SoulGooGagRenderScript",
+        GameForms.ZadDeviousGag,
+        (BipedObjectFlag)0x4000,
+        [
+            GameForms.ZadDeviousGag,
+            GameForms.ZadDeviousGagPanel,
+            GameForms.ZadLockable,
+            GameForms.ZadQuestItem,
+            GameForms.UdUnforgivingDevice,
+        ],
+        []);
+
     public static readonly DeviceSpec GooSteelBelt = new(
         "GooBelt_GooResistant",
         "Goo-Steel Chastity Belt",
@@ -340,6 +363,22 @@ internal static class DeviceCatalog
         null,
         HasGooProtectionQuest: false,
         ObeysWardedLockout: true);
+
+    // Obtained with player.additem until bondage mode exists; never sold or crafted. Like the rest of the set it
+    // obeys the Warded lockout without starting one, but its plug may still be removed during one.
+    public static readonly DeviceSpec SoulGooGag = new(
+        "GooBelt_SoulGooGag",
+        "Black Soul-Goo Panel Gag",
+        "A panel gag of soul-charged black goo that can be worn with the Soul-Goo hood. The goo draws the plug out when a fight breaks out and presses it back in once the danger has passed, or an hour after the wearer takes it out by hand.",
+        FormIds.SoulGooGagInventory,
+        FormIds.SoulGooGagRendered,
+        null,
+        HasGooProtectionQuest: false,
+        ObeysWardedLockout: true,
+        DestroyOnRemove: true,
+        KeyUnlockable: false,
+        SpecialMenu: GameForms.UdPanelGagSpecialMsg,
+        Enchantment: GameForms.SoulGooGagEnchantment);
 }
 
 internal static class Items
@@ -514,6 +553,14 @@ internal static class Items
         }
     }
 
+    // The Soul-Goo panel gag (bondage mode). Built like the set's pieces; the rendered armor links DD Expansion's
+    // own ARMA.
+    public static void BuildSoulGooGag(SkyrimMod mod, KeywordSet keywords, Key soulKey, SourceMods sources)
+    {
+        var device = BuildDevice(mod, DeviceCatalog.SoulGooGag, DeviceCatalog.SoulGooGagKind, keywords, soulKey, sources.SoulGooGagInventory);
+        device.Rendered.Armature.Add(new FormLink<IArmorAddonGetter>(GameForms.SoulGooGagArmature));
+    }
+
     // The five Warded recipes share one gate; the Goo Evolution quest will set the global. The
     // gem is the filled Black Soul Gem, matching the Soul Key sale.
     public static void BuildWardedRecipes(SkyrimMod mod)
@@ -614,6 +661,10 @@ internal static class Items
 
         BuildInventory(spec, kind, inventory, rendered, keywords.RemovalToken.FormKey, keywords.DeviceKeyword.FormKey, soulKey.FormKey);
         BuildRendered(spec, kind, inventory, rendered, keywords.RemovalToken.FormKey, keywords.DeviceKeyword.FormKey, soulKey.FormKey);
+        if (spec.Enchantment is { } enchantment)
+        {
+            rendered.ObjectEffect = new FormLinkNullable<IObjectEffectGetter>(enchantment);
+        }
 
         // The inventory preview and dropped item use the ARMO world model. Like DD's own Lustrous
         // inventory items, point it at DD's mesh and retexture it with ARMO alternate textures,
@@ -759,7 +810,7 @@ internal static class Items
         script.Properties.Add(BuildHelpers.StringProperty("deviceName", spec.Name));
         script.Properties.Add(BuildHelpers.ObjectProperty("deviceKey", soulKey));
         script.Properties.Add(BuildHelpers.IntProperty("NumberOfKeysNeeded", 1));
-        script.Properties.Add(BuildHelpers.BoolProperty("DestroyOnRemove", false));
+        script.Properties.Add(BuildHelpers.BoolProperty("DestroyOnRemove", spec.DestroyOnRemove));
         script.Properties.Add(BuildHelpers.FloatProperty("KeyBreakChance", 0f));
         script.Properties.Add(BuildHelpers.FloatProperty("LockJamChance", 0f));
         script.Properties.Add(BuildHelpers.FloatProperty("LockAccessDifficulty", 0f));
@@ -836,6 +887,17 @@ internal static class Items
             script.Properties.Add(BuildHelpers.ObjectProperty("UD_SpecialMenuInteraction", FormIds.WardedSpecialMsg));
             script.Properties.Add(BuildHelpers.ObjectProperty("UD_SpecialMenuInteractionWH", FormIds.WardedSpecialMsg));
             script.Properties.Add(BuildHelpers.ObjectProperty("WardedLockoutMsg", FormIds.WardedLockoutMsg));
+        }
+
+        if (spec.SpecialMenu is { } specialMenu)
+        {
+            script.Properties.Add(BuildHelpers.ObjectProperty("UD_SpecialMenuInteraction", specialMenu));
+            script.Properties.Add(BuildHelpers.ObjectProperty("UD_SpecialMenuInteractionWH", specialMenu));
+        }
+
+        if (!spec.KeyUnlockable)
+        {
+            script.Properties.Add(BuildHelpers.BoolProperty("KeyUnlockable", false));
         }
 
         if (spec.ObeysEvolutionLock)

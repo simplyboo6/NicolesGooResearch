@@ -57,6 +57,7 @@ internal sealed class SourceMods
         SoulGooGlovesInventory = Inventory(GameForms.SoulGooGlovesInventorySource);
         SoulGooBootsInventory = Inventory(GameForms.SoulGooBootsInventorySource);
         SoulGooHoodInventory = Inventory(GameForms.SoulGooHoodInventorySource);
+        SoulGooGagInventory = Inventory(GameForms.SoulGooGagInventorySource);
     }
 
     public SkyrimMod Skyrim { get; }
@@ -77,6 +78,8 @@ internal sealed class SourceMods
     public Armor SoulGooGlovesInventory { get; }
     public Armor SoulGooBootsInventory { get; }
     public Armor SoulGooHoodInventory { get; }
+    // Bondage mode: the panel gag's world model source.
+    public Armor SoulGooGagInventory { get; }
 
     private static SkyrimMod Load(string path, string errorFormat)
     {
@@ -117,6 +120,7 @@ internal static class GooBeltBuilder
         Items.BuildBraLatexAssets(context.Mod, context.Sources.DeviousExpansionBraArmature, bra);
         Items.BuildWardedSet(context.Mod, keywords, soulKey, context.Sources);
         Items.BuildSoulGooSet(context.Mod, keywords, soulKey, context.Sources);
+        Items.BuildSoulGooGag(context.Mod, keywords, soulKey, context.Sources);
         Items.BuildWardedRecipes(context.Mod);
         Items.BuildJournal(context.Mod);
         Factions.BuildNicoleHouseFaction(context.Mod);
@@ -127,6 +131,7 @@ internal static class GooBeltBuilder
         var monitor = Quests.BuildGuardMonitor(context.Mod, globals, main);
         Quests.BuildWardedMonitor(context.Mod);
         Quests.BuildSoulGooMonitor(context.Mod);
+        Quests.BuildBondageMonitor(context.Mod);
         WardedMenu.Build(context.Mod);
 
         var manual = ManualSource.Load(context.Options.CkSource);

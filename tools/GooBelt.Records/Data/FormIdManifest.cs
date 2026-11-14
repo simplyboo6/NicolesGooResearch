@@ -143,5 +143,8 @@ internal static class FormIdManifest
         ["GooBelt_SoulGooMonitor"] = 0x0008A8,
         ["GooBelt_WardedSpecialMsg"] = 0x0008A9,
         ["GooBelt_WardedLockoutMsg"] = 0x0008AA,
+        ["GooBelt_SoulGooGag_Inventory"] = 0x0008AB,
+        ["GooBelt_SoulGooGag_Rendered"] = 0x0008AC,
+        ["GooBelt_BondageMonitor"] = 0x0008AD,
     };
 }

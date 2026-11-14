@@ -810,8 +810,8 @@ internal static class ContentVerifier
             }
         }
 
-        context.Check("ObeysWardedLockout is true on exactly the five Warded, three obey-only and five Soul-Goo rendered records",
-            mod.Armors.Count(armor => armor.VirtualMachineAdapter?.Scripts.Any(script => context.BoolProperty(script, "ObeysWardedLockout") == true) == true) == 13);
+        context.Check("ObeysWardedLockout is true on exactly the five Warded, three obey-only, five Soul-Goo and Soul-Goo gag rendered records",
+            mod.Armors.Count(armor => armor.VirtualMachineAdapter?.Scripts.Any(script => context.BoolProperty(script, "ObeysWardedLockout") == true) == true) == 14);
     }
 
     private static void VerifyWardedMonitor(VerificationContext context)

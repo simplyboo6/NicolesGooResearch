@@ -17,10 +17,6 @@ Function onSpellHitPost(Form source, Float afDamage = -1.0)
     endif
 EndFunction
 
-Bool Function IsScriptedRemoval(Actor akWearer)
-    return StorageUtil.GetIntValue(akWearer, RemovalAuthorizedKey, 0) == 1
-EndFunction
-
 Function unlockRestrain(bool abForceDestroy = false, bool abWaitForRemove = True, Bool bEvolution = False)
     Actor loc_wearer = GetWearer()
 

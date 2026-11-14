@@ -91,6 +91,7 @@ internal static class EspVerifier
         EvolutionVerifier.Verify(context);
         TrappedVerifier.Verify(context);
         SoulGooVerifier.Verify(context);
+        BondageVerifier.Verify(context);
         WardedMenuVerifier.Verify(context);
         ScriptPropertyVerifier.Verify(context, ContentVerifier.RepoRoot());
         VerifySeq(context, path);
@@ -117,13 +118,13 @@ internal static class EspVerifier
     private static void VerifyRecordCounts(VerificationContext context)
     {
         var mod = context.Mod;
-        context.Check("twenty-six armor records", mod.Armors.Count == 26);
+        context.Check("twenty-eight armor records", mod.Armors.Count == 28);
         context.Check("seven armor addon records", mod.ArmorAddons.Count == 7);
         context.Check("seven texture set records", mod.TextureSets.Count == 7);
         context.Check("no DD 000D62 override", mod.TextureSets.All(textureSet => textureSet.FormKey != new FormKey(GameForms.DeviousExpansion, 0x000D62)));
         context.Check("two keyword records", mod.Keywords.Count == 2);
         context.Check("one key record", mod.Keys.Count == 1);
-        context.Check("seven quest records", mod.Quests.Count == 7);
+        context.Check("eight quest records", mod.Quests.Count == 8);
         context.Check("seven constructible object records", mod.ConstructibleObjects.Count == 7);
         context.Check("one journal book", mod.Books.Count == 1);
         context.Check("Nicole NPC record appears once", mod.Npcs.Count(npc => npc.EditorID == "GooBelt_Nicole") == 1);
@@ -149,8 +150,8 @@ internal static class EspVerifier
         }
 
         var bytes = File.ReadAllBytes(seqPath);
-        context.Check("SEQ has four SGE quests", bytes.Length == 16);
-        if (bytes.Length != 16)
+        context.Check("SEQ has five SGE quests", bytes.Length == 20);
+        if (bytes.Length != 20)
         {
             return;
         }
@@ -159,8 +160,8 @@ internal static class EspVerifier
             .Where(quest => quest.Flags.HasFlag(Quest.Flag.StartGameEnabled))
             .Select(quest => ((uint)GameForms.Masters.Count << 24) | (quest.FormKey.ID & 0x00FFFFFFu))
             .ToArray();
-        var actual = new uint[4];
-        for (var i = 0; i < 4; i++)
+        var actual = new uint[5];
+        for (var i = 0; i < 5; i++)
         {
             actual[i] = BinaryPrimitives.ReadUInt32LittleEndian(bytes.AsSpan(i * 4, 4));
         }
@@ -168,5 +169,7 @@ internal static class EspVerifier
         context.Check("SEQ entries match SGE quests", expected.SequenceEqual(actual));
         context.Check("SEQ contains the Soul-Goo monitor 0008A8",
             actual.Contains(((uint)GameForms.Masters.Count << 24) | FormIds.SoulGooMonitor.ID));
+        context.Check("SEQ contains the bondage monitor 0008AD",
+            actual.Contains(((uint)GameForms.Masters.Count << 24) | FormIds.BondageMonitor.ID));
     }
 }

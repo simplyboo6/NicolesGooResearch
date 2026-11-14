@@ -11,6 +11,10 @@ Keyword Property RemovalToken Auto
 ; modifier and debug per-device unlocks also call unlockRestrain and must not remove this device.
 Bool _keyUnlockActive = False
 
+; False only on the Soul-Goo panel gag: no Soul Key, lockpick or repair route removes it (bondage mode and our own
+; scripted removals do). The menu entries are always hidden and UD's own maintenance pass still works.
+Bool Property KeyUnlockable = True Auto
+
 ; Set only on the Warded rendered devices. While the wearer is sealed the Locks button and the
 ; key, lockpick and repair minigames are removed. Expiry changes nothing else: the Soul Key is
 ; still needed afterwards.
@@ -105,9 +109,9 @@ float Function getRelativeCondition()
     return 1.0
 EndFunction
 
-; Whether this removal is one of our own scripted ones, which bypasses both seals. Overridden by the belt.
+; Whether this removal is one of our own scripted ones, which bypasses both seals and a missing key route.
 Bool Function IsScriptedRemoval(Actor akWearer)
-    return False
+    return StorageUtil.GetIntValue(akWearer, RemovalAuthorizedKey, 0) == 1
 EndFunction
 
 Bool Function IsLockoutSealed()
@@ -175,7 +179,7 @@ EndFunction
 
 Function onDeviceMenuInitPost(bool[] aControl)
     parent.onDeviceMenuInitPost(aControl)
-    if IsLockoutSealed()
+    if !KeyUnlockable || IsLockoutSealed()
         SealMenu()
     endif
     AddWardedMenu()
@@ -183,7 +187,7 @@ EndFunction
 
 Function onDeviceMenuInitPostWH(bool[] aControl)
     parent.onDeviceMenuInitPostWH(aControl)
-    if IsLockoutSealed()
+    if !KeyUnlockable || IsLockoutSealed()
         SealMenu()
     endif
     AddWardedMenu()
@@ -206,7 +210,7 @@ EndFunction
 
 Int Function LockMinigameAllowed(Float afAccesibility)
     ; Also gates NPC auto-unlock, which would otherwise bypass the hidden menu.
-    if IsLockoutSealed()
+    if !KeyUnlockable || IsLockoutSealed()
         return 0
     endif
     return parent.LockMinigameAllowed(afAccesibility)
@@ -218,7 +222,10 @@ Function unlockRestrain(bool abForceDestroy = false, bool abWaitForRemove = True
     ; UD sets this wearer flag around its own debug "Unlock all".
     Bool loc_force = loc_wearer && StorageUtil.GetIntValue(loc_wearer, "UD_blockSlotUpdate") == 1
 
-    if !loc_scripted && !_keyUnlockActive && !loc_force
+    ; A device without a key route (KeyUnlockable false) ignores _keyUnlockActive.
+    Bool loc_keyAllowed = _keyUnlockActive && KeyUnlockable
+
+    if !loc_scripted && !loc_keyAllowed && !loc_force
         Debug.Trace("GooBelt: blocked unauthorized unlockRestrain of " + getDeviceName() + " (not a key unlock)")
         return
     endif

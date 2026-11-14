@@ -15,6 +15,16 @@ GooBelt_WardedMonitorScript Function WardedMonitor() Global
     return Game.GetFormFromFile(0x86B, "GooBelt.esp") as GooBelt_WardedMonitorScript
 EndFunction
 
+GooBelt_BondageMonitorScript Function BondageMonitor() Global
+    return Game.GetFormFromFile(0x8AD, "GooBelt.esp") as GooBelt_BondageMonitorScript
+EndFunction
+
+; The panel gag's plug test, the same as UD's isPlugged: a faction rank of 0 means the plug is out.
+Bool Function GagPlugged(Actor akActor) Global
+    UDCustomDeviceMain loc_main = UdMain()
+    return loc_main && akActor.GetFactionRank(loc_main.zadGagPanelFaction) != 0
+EndFunction
+
 ; On every rendered and inventory record of ours, so our own devices can be told apart from other mods'.
 Keyword Function DeviceKeyword() Global
     return Game.GetFormFromFile(0x801, "GooBelt.esp") as Keyword

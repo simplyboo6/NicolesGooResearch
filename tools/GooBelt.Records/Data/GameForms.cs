@@ -84,6 +84,8 @@ internal static class GameForms
     public static readonly FormKey ZadDeviousHarness = Key(DeviousAssets, 0x00017C43);
     public static readonly FormKey ZadDeviousCorset = Key(DeviousAssets, 0x00027F28);
     public static readonly FormKey ZadPermitOral = Key(DeviousAssets, 0x0000FAC9);
+    public static readonly FormKey ZadDeviousGag = Key(DeviousAssets, 0x00007EB8);
+    public static readonly FormKey ZadDeviousGagPanel = Key(DeviousAssets, 0x0001F306);
     public static readonly FormKey ZadLockable = Key(DeviousAssets, 0x00003894);
     public static readonly FormKey ZadPlugAnal = Key(DeviousAssets, 0x0001DD7D);
     public static readonly FormKey ZadPlugVaginal = Key(DeviousAssets, 0x0001DD7C);
@@ -122,6 +124,12 @@ internal static class GameForms
     public static readonly FormKey SoulGooHoodKhajiitArmature = Key(DeviousExpansion, 0x200264);
     public static readonly FormKey SoulGooHoodOrcArmature = Key(DeviousExpansion, 0x20026C);
 
+    // DD Expansion's black ebonite panel gag (bondage mode). The rendered record 0x00D4F2 supplies the ARMA and
+    // enchantment; the inventory record is a build-time source for the world model.
+    public static readonly FormKey SoulGooGagInventorySource = Key(DeviousExpansion, 0x00D4F3); // zadx_GagEbonitePanelInventory
+    public static readonly FormKey SoulGooGagArmature = Key(DeviousExpansion, 0x0116DE);
+    public static readonly FormKey SoulGooGagEnchantment = Key(DeviousExpansion, 0x00DFD3);
+
     public static readonly FormKey ZadInventoryDevice = Key(DeviousIntegration, 0x0002B5F0);
     public static readonly FormKey ZadBlockGeneric = Key(DeviousIntegration, 0x000429FB);
     public static readonly FormKey ZadQuestItem = Key(DeviousIntegration, 0x0005AEA8);
@@ -133,6 +141,8 @@ internal static class GameForms
     public static readonly FormKey SteelLegCuffsInventory = Key(DeviousIntegration, 0x0001775D);
 
     public static readonly FormKey UdInventoryDevice = Key(UnforgivingDevices, 0x001553DD);
+    // UD_DefaultCustomPanelGag_SpecialInteractionMsg: Insert plug (switch1), Remove plug (switch2), Back.
+    public static readonly FormKey UdPanelGagSpecialMsg = Key(UnforgivingDevices, 0x0015289C);
     public static readonly FormKey UdUnforgivingDevice = Key(UnforgivingDevices, 0x0011A352);
     public static readonly FormKey ConcentratedGoo = Key(UnforgivingDevices, 0x001553DF);
     // UDCustomDeviceMain's quest; the same form GooBelt_InitScript resolves at runtime.
