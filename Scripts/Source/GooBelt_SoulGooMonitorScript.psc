@@ -497,6 +497,14 @@ Function BlockOne(Armor akInventory, Armor akRendered, Bool abFromDD)
         return
     endif
 
+    RemoveBlocked(akInventory, akRendered, abFromDD, loc_device)
+EndFunction
+
+; Removes one worn device the Soul-Goo keeps off the player, through the same path for every caller (BlockOne and
+; PushOffDevice): the exemptions and any "still blocked" check are the caller's. True when the rendered device is gone.
+Bool Function RemoveBlocked(Armor akInventory, Armor akRendered, Bool abFromDD, UD_CustomDevice_RenderScript akDevice)
+    Actor loc_player = Game.GetPlayer()
+    UD_CustomDevice_RenderScript loc_device = akDevice
     if !loc_device
         loc_device = UDCDmain.getDeviceByInventory(loc_player, akInventory)
     endif
@@ -513,7 +521,7 @@ Function BlockOne(Armor akInventory, Armor akRendered, Bool abFromDD)
         libs.UnlockDevice(loc_player, akInventory, akRendered, loc_keyword, loc_destroy)
     else
         Debug.Trace("GooBelt: blocking found no UD device for " + akInventory + " and no DD marker; not removed")
-        return
+        return False
     endif
 
     Float loc_removeWaited = 0.0
@@ -521,7 +529,8 @@ Function BlockOne(Armor akInventory, Armor akRendered, Bool abFromDD)
         Utility.Wait(BlockPollSeconds)
         loc_removeWaited += BlockPollSeconds
     endwhile
-    if loc_player.GetItemCount(akRendered) == 0
+    Bool loc_removed = loc_player.GetItemCount(akRendered) == 0
+    if loc_removed
         if loc_player.GetItemCount(akInventory) == 0
             Debug.Trace("GooBelt: Soul-Goo removed " + akInventory + "; it was destroyed")
         else
@@ -537,4 +546,29 @@ Function BlockOne(Armor akInventory, Armor akRendered, Bool abFromDD)
     if loc_slot
         loc_slot.removeUnusedDevices(True)
     endif
+    return loc_removed
+EndFunction
+
+; Results of PushOffDevice.
+Int Property PushOffDone = 0 AutoReadOnly
+Int Property PushOffExempt = 1 AutoReadOnly
+Int Property PushOffFailed = 2 AutoReadOnly
+
+; Pushes a worn device that is not one of ours off the player on another quest's behalf (the bondage monitor's re-bind),
+; with BlockOne's removal: destroy-on-remove devices are destroyed, others stay in the inventory. Exempt devices (quest
+; and generic-blocked ones) are never removed. May block for several seconds.
+Int Function PushOffDevice(Armor akInventory)
+    EnsureForms()
+    Armor loc_rendered = None
+    if akInventory
+        loc_rendered = zadNativeFunctions.GetRenderDevice(akInventory)
+    endif
+    if !libs || !UDCDmain || IsExempt(akInventory, loc_rendered)
+        return PushOffExempt
+    endif
+    ; Whether UD knows the device decides the removal path, as in BlockOne; DD's own path covers the rest.
+    if RemoveBlocked(akInventory, loc_rendered, True, None)
+        return PushOffDone
+    endif
+    return PushOffFailed
 EndFunction

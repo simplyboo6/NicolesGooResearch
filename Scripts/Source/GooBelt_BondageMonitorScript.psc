@@ -32,6 +32,10 @@ String Property ArmsReturnAtKey = "GooBelt_BondageArmsReturnAt" AutoReadOnly
 Int Property ArmsBound = 0 AutoReadOnly
 Int Property ArmsOutManual = 1 AutoReadOnly
 Int Property ArmsOutCombat = 2 AutoReadOnly
+; The other mod's heavy bondage (inventory form) the goo cannot push off (a quest device), and the one the wearer was last
+; told about; each is told once per device. Both are forgotten once no other restraint is worn.
+String Property ForeignExemptKey = "GooBelt_BondageForeignExempt" AutoReadOnly
+String Property ForeignNotifiedKey = "GooBelt_BondageForeignNotified" AutoReadOnly
 ; Set around the monitor's own LockDevice calls; GooBelt_EquipScript refuses the bondage items without it. Must match
 ; GooBelt_EquipScript.BondageEquipAuthorizedKey.
 String Property EquipAuthorizedKey = "GooBelt_BondageEquipAuthorized" AutoReadOnly
@@ -58,6 +62,7 @@ String Property WardsGoneMessage = "With the wards gone, the goo falls away." Au
 String Property ArmsReleasedMessage = "The goo lets go of your arms. It will take hold again in an hour." AutoReadOnly
 String Property ArmsFreedMessage = "The goo lets go of your arms so you can fight." AutoReadOnly
 String Property ArmsBoundMessage = "The goo closes around your arms again." AutoReadOnly
+String Property ForeignArmsMessage = "The goo cannot reach your arms through that." AutoReadOnly
 
 ; True while a tick is scheduled, so a second start does not stack a second loop.
 Bool _running = False
@@ -335,18 +340,67 @@ Function TickArms(Actor akPlayer, zadLibs akLibs, Bool abInCombat, Bool abCombat
         loc_worn = -1
     endif
     if loc_worn < 0
-        BindArms(akPlayer, akLibs, loc_cuffs)
-        Debug.Notification(ArmsBoundMessage)
+        ; Another mod's restraint is pushed off first; while it stays on, the arms are not bound.
+        if !ClearForeignRestraint(akPlayer, akLibs)
+            return
+        endif
+        if BindArms(akPlayer, akLibs, loc_cuffs)
+            Debug.Notification(ArmsBoundMessage)
+        else
+            Debug.Trace("GooBelt: bondage mode could not bind the arms; retrying on the next tick")
+        endif
     endif
 EndFunction
 
-; The cuffs' tie-up while the Warded arm cuffs are worn, otherwise one of the three restraints at random.
-Function BindArms(Actor akPlayer, zadLibs akLibs, Bool abCuffs)
+; Makes room for the arm restraint when the player wears another mod's heavy bondage, by having the Soul-Goo monitor push
+; it off (destroy-on-remove devices are destroyed, others stay in the inventory). True when nothing blocks the binding.
+; A quest device is never removed: it is waited out, and a restraint that would not come off is retried on every tick.
+; Either way the wearer is told once per device.
+Bool Function ClearForeignRestraint(Actor akPlayer, zadLibs akLibs)
+    if !akPlayer.WornHasKeyword(akLibs.zad_DeviousHeavyBondage)
+        StorageUtil.UnsetFormValue(akPlayer, ForeignExemptKey)
+        StorageUtil.UnsetFormValue(akPlayer, ForeignNotifiedKey)
+        return True
+    endif
+
+    GooBelt_SoulGooMonitorScript loc_monitor = GooBelt_Utils.SoulGooMonitor()
+    Armor loc_foreign = GooBelt_Utils.WornHeavyBondageInventory(akPlayer)
+    if !loc_monitor || !loc_foreign
+        ; The keyword stands in for the device nothing could name, so this is traced once too.
+        if StorageUtil.GetFormValue(akPlayer, ForeignNotifiedKey, None) != akLibs.zad_DeviousHeavyBondage
+            StorageUtil.SetFormValue(akPlayer, ForeignNotifiedKey, akLibs.zad_DeviousHeavyBondage)
+            Debug.Trace("GooBelt: bondage mode cannot name the worn heavy bondage (monitor " + loc_monitor + "); waiting")
+        endif
+        return False
+    endif
+    if StorageUtil.GetFormValue(akPlayer, ForeignExemptKey, None) == loc_foreign
+        return False
+    endif
+
+    Int loc_result = loc_monitor.PushOffDevice(loc_foreign)
+    if loc_result == loc_monitor.PushOffDone
+        StorageUtil.UnsetFormValue(akPlayer, ForeignNotifiedKey)
+        return True
+    endif
+    if loc_result == loc_monitor.PushOffExempt
+        StorageUtil.SetFormValue(akPlayer, ForeignExemptKey, loc_foreign)
+    endif
+    if StorageUtil.GetFormValue(akPlayer, ForeignNotifiedKey, None) != loc_foreign
+        StorageUtil.SetFormValue(akPlayer, ForeignNotifiedKey, loc_foreign)
+        Debug.Trace("GooBelt: bondage mode could not push off " + loc_foreign + " (result " + loc_result + ")")
+        Debug.Notification(ForeignArmsMessage)
+    endif
+    return False
+EndFunction
+
+; The cuffs' tie-up while the Warded arm cuffs are worn, otherwise one of the three restraints at random. True when it is
+; worn afterwards.
+Bool Function BindArms(Actor akPlayer, zadLibs akLibs, Bool abCuffs)
     Int loc_kind = GooBelt_Utils.BondageBindingKind()
     if !abCuffs
         loc_kind = Utility.RandomInt(0, GooBelt_Utils.BondageBindingKind() - 1)
     endif
-    FitDevice(akPlayer, akLibs, GooBelt_Utils.BondageRestraintInventory(loc_kind), GooBelt_Utils.BondageRestraintRendered(loc_kind))
+    return FitDevice(akPlayer, akLibs, GooBelt_Utils.BondageRestraintInventory(loc_kind), GooBelt_Utils.BondageRestraintRendered(loc_kind))
 EndFunction
 
 ; Takes bondage mode away for good: both devices go and the state is forgotten. When RemoveDevice gave up on one of them
@@ -392,14 +446,15 @@ Function RemoveArmRestraints(Actor akPlayer, zadLibs akLibs)
     endif
 EndFunction
 
-; Locks a device through DD with the equip authorization set, and waits until UD reports it set up.
-Function FitDevice(Actor akPlayer, zadLibs akLibs, Armor akInventory, Armor akRendered)
+; Locks a device through DD with the equip authorization set, and waits until UD reports it set up. True when the device is
+; worn afterwards (a lock DD refuses, for another mod's device of the same type, leaves it off).
+Bool Function FitDevice(Actor akPlayer, zadLibs akLibs, Armor akInventory, Armor akRendered)
     if !akInventory || !akRendered || !akLibs
         Debug.Trace("GooBelt: bondage mode cannot fit a device (inventory item, rendered device or zadLibs missing)")
-        return
+        return False
     endif
     if akPlayer.GetItemCount(akRendered) > 0
-        return
+        return True
     endif
 
     Bool loc_event = GooBelt_Utils.LockDeviceAndWait(self, LockedDevicesKey, akPlayer, akLibs, akInventory, akRendered, EquipAuthorizedKey, DeviceTimeoutSeconds, DevicePollSeconds, "bondage mode")
@@ -410,6 +465,7 @@ Function FitDevice(Actor akPlayer, zadLibs akLibs, Armor akInventory, Armor akRe
     else
         Debug.Trace("GooBelt: bondage mode timed out fitting " + akInventory)
     endif
+    return akPlayer.GetItemCount(akRendered) > 0
 EndFunction
 
 ; True while the device is still on the player: rendered devices are in the inventory exactly while they are locked, and

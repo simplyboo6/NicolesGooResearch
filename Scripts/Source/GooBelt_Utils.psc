@@ -19,6 +19,10 @@ GooBelt_BondageMonitorScript Function BondageMonitor() Global
     return Game.GetFormFromFile(0x8AD, "GooBelt.esp") as GooBelt_BondageMonitorScript
 EndFunction
 
+GooBelt_SoulGooMonitorScript Function SoulGooMonitor() Global
+    return Game.GetFormFromFile(0x8A8, "GooBelt.esp") as GooBelt_SoulGooMonitorScript
+EndFunction
+
 ; The panel gag's plug test, the same as UD's isPlugged: a faction rank of 0 means the plug is out.
 Bool Function GagPlugged(Actor akActor) Global
     UDCustomDeviceMain loc_main = UdMain()
@@ -76,6 +80,23 @@ Int Function WornArmRestraintKind(Actor akActor) Global
         loc_kind += 1
     endwhile
     return -1
+EndFunction
+
+; The inventory form of the heavy bondage the actor wears, or None. UD's own record first (a stale entry is ignored), then
+; DD's worn-device lookup for devices UD does not manage.
+Armor Function WornHeavyBondageInventory(Actor akActor) Global
+    UDCustomDeviceMain loc_main = UdMain()
+    zadLibs loc_libs = DdLibs()
+    if !loc_libs
+        return None
+    endif
+    if loc_main
+        UD_CustomDevice_RenderScript loc_device = loc_main.getHeavyBondageDevice(akActor)
+        if loc_device && loc_device.deviceInventory && loc_device.deviceRendered && akActor.GetItemCount(loc_device.deviceRendered) > 0
+            return loc_device.deviceInventory
+        endif
+    endif
+    return zadNativeFunctions.GetWornDevice(akActor, loc_libs.zad_DeviousHeavyBondage)
 EndFunction
 
 ; The Warded arm cuffs' rendered record (GooBelt_WardedArmCuffs_Rendered).
