@@ -1216,18 +1216,19 @@ The Warded belt and bra also put back a plug or piercing removed from under them
   release, and manual extensions are all clamped. A clamp that cuts days shows "The wards can
   hold you no longer than a month." (top-left) and is traced.
 
-#### Warded Special menu (extend the lockout)
+#### Warded Special menu (start or extend the lockout)
 
 - The five Warded rendered pieces (belt, bra, collar, arm cuffs, leg cuffs) add a Special entry
   to Unforgiving Devices' device menu: `GooBelt_WardedSpecialMsg` (`0008A9`). Since 0.3.95 its
   buttons are, in this order: "Engage bondage mode" (`currentDeviceMenu_switch1`), "Release bondage
   mode" (`switch2`), "Release your arms for an hour" (`switch4`, the arm cuffs only), "Extend the
-  ward lockout" (`switch3`) and "(Back)". Each is shown through its UD `currentDeviceMenu_switchN`
+  ward lockout" (`switch3`, only while a lockout runs), "Start a ward lockout" (`switch5`, since 0.3.99,
+  only while none runs) and "(Back)". Each is shown through its UD `currentDeviceMenu_switchN`
   (conditioned on the UD quest variable `::currentDeviceMenu_switchN_var` == 1, as UD's own
   special MESGs do); the scripts resolve buttons by absolute index, so the MESG order is fixed.
   The bondage buttons are described in 5.3.2; the pieces and the helper menu share
   `ProcessWardedChoice`.
-- "Extend the ward lockout" opens `GooBelt_WardedLockoutMsg` (`0008AA`): up to a day (1 hour to
+- "Extend the ward lockout" and "Start a ward lockout" both open `GooBelt_WardedLockoutMsg` (`0008AA`): up to a day (1 hour to
   1 day), 1-3 days, 3-7 days, 7-14 days. The extension is a random roll within the chosen range,
   added after any running lockout (`expiry = max(now, expiry) + days`), with no confirmation. A
   companion using the helper menu can extend it too.
@@ -1494,7 +1495,8 @@ and arms-out states and the return time in game days.
   Quest and generic-blocked devices are never removed: the goo waits, with no fit attempt, until
   one comes off (its inventory or unlock event wakes the monitor) and binds then. "The goo cannot reach your arms through that."
   shows once per such device, and "The goo closes around your arms again." only when the
-  restraint is actually worn.
+  restraint is actually worn and only on a re-bind (after a combat or manual release, or when the
+  goo replaces the cuffs' tie-up); the first fit after engaging shows only the engage message.
 - **Combat.** Entering combat frees the arms at once (and pulls the plug), unless the goo is mid-way
   through fitting or removing a device, in which case right after; about 5 real seconds
   after combat the arms are bound again. A manual release keeps its own hour through a fight.

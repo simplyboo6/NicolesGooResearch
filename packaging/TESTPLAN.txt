@@ -736,11 +736,12 @@ Setup: a NEW save or freshly spawned Warded pieces (old script instances lack th
 WS1 — Absent early
   Do: wear a Warded piece before Goo Evolution is complete, and again after Goo Evolution but before
       Nicole has released the first held lockout (Trapped in Wards below stage 20). Open its UD menu.
-  Expect: no Special button / no "Extend the ward lockout" entry.
+  Expect: no Special button / no "Extend the ward lockout" or "Start a ward lockout" entry.
 WS2 — Present after release
   Do: after Nicole's first release (TW stage 20), open the Special menu on each of the five Warded
       pieces (belt, bra, collar, arm cuffs, leg cuffs).
-  Expect: "Extend the ward lockout" and "(Back)" on each (since 0.3.95 also "Engage bondage mode", see
+  Expect: "Start a ward lockout" (no lockout running) or "Extend the ward lockout" (one running; never
+      both, since 0.3.99) and "(Back)" on each (since 0.3.95 also "Engage bondage mode", see
       BM1-BM2); "(Back)" returns to the device menu.
 WS3 — Ranges
   Do: pick each range (up to a day, 1-3, 3-7, 7-14 days) several times, asking Nicole "How long..."
@@ -748,9 +749,10 @@ WS3 — Ranges
   Expect: each extension lands roughly within its range and is added after any running lockout; no
       confirmation prompt.
 WS4 — Starts a lockout
-  Do: with no lockout running, extend from the menu.
-  Expect: the usual start popup ("The goo fiercely reacts ...") shows; with one running, only the
-      top-left notification appears.
+  Do: with no lockout running, choose "Start a ward lockout"; reopen the menu; then "Extend the ward
+      lockout".
+  Expect: the usual start popup ("The goo fiercely reacts ...") shows; the reopened menu shows Extend
+      instead of Start; extending shows only the top-left notification.
 WS5 — Companion
   Do: have a companion open the helper menu on your Warded piece and extend.
   Expect: it works the same.
@@ -826,7 +828,8 @@ companion and something to fight. Use the five Warded pieces' Special menu in UD
 BM1 — Engage without the arm cuffs
   Do: wear only the Warded belt (no arm cuffs), open its Special menu, "Engage bondage mode".
   Expect: "The goo thickens around you and takes hold."; within a few seconds the panel gag locks on
-      and then a Soul-Goo armbinder, boxbinder or butterfly binder (black ebonite) binds the arms.
+      and then a Soul-Goo armbinder, boxbinder or butterfly binder (black ebonite) binds the arms; no
+      "The goo closes around your arms again." on this first fit (0.3.99).
 BM2 — Engage from each piece
   Do: repeat from the bra, collar, arm cuffs and leg cuffs (release bondage mode between runs, outside
       a lockout).
@@ -863,7 +866,10 @@ BM9 — Release your arms for an hour
       hour (Wait menu) with no enemies; repeat while sleeping past the hour.
   Expect: "The goo lets go of your arms. It will take hold again in an hour."; the restraint is
       destroyed and the arms are free; after the hour a new random restraint binds the arms on the
-      first moment ("The goo closes around your arms again."); the gag stays on throughout.
+      first moment ("The goo closes around your arms again."); the gag stays on throughout. Also open
+      the Wait menu straight after releasing, while the restraint is still coming off: the arms are
+      bound again within about a second of the wait ending, with nothing else done (0.3.99 fix; the
+      log shows "return already due" or "game-time wake in ... h").
 BM10 — Release arms from the cuffs
   Do: with the Warded arm cuffs worn and tying the arms, open the cuffs' Special menu, choose "Release
       your arms for an hour"; open the cuffs' menu again a few minutes later.
