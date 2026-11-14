@@ -648,19 +648,29 @@ identity, but FormIDs are no longer allocation-dependent. Topic EditorIDs:
 Topic priority: quest-progress topics (guard, Wylandriah and the stage-driven Nicole topics) use
 DIAL priority 70 so they sit at the top of the dialogue list; the lore and bra topics use 50.
 
-Scripts (all 27 in `Scripts/Source`, flat):
+Scripts (all 32 in `Scripts/Source`, flat):
 
 Phase 1 and shared device scripts:
 
 - `GooBelt_InitScript` (Quest): registers the private removal token with Unforgiving Devices'
   quest keywords at init and on demand.
-- `GooBelt_BeltRenderScript` (`UD_CustomBelt_RenderScript`): the belt's inescapability and
-  authorized-removal gate (3.3), the Goo Evolution quest lock and the Warded seal.
+- `GooBelt_DeviceRenderScript` (`UD_CustomDevice_RenderScript`): the shared base of all device
+  render scripts (belt, bra, collar, cuffs, Soul-Goo): inescapability, the authorized-removal gate
+  (3.3) and the Warded seal. Our devices are inert to UD activation (`UD_ActiveEffectName` "none",
+  `canBeActivated` false, `activateDevice` a no-op): the belt no longer passes a Share activation
+  or modifier outcome on to a worn plug, nor the bra to nipple piercings.
+- `GooBelt_Utils` (no parent, global functions): DD/UD/own form lookups, rendered form IDs,
+  `BlockableKeywords` and `HasAnyKeyword`, used by both monitors, `GooBelt_EquipScript` and
+  `GooBelt_InitScript`.
+- `GooBelt_BeltRenderScript` (`GooBelt_DeviceRenderScript`): adds the Goo Evolution scripted
+  removal, spell exposure and stale-unlock recovery.
 - `GooBelt_EquipScript` (`UD_CustomDevice_EquipScript`): notifies the controller when the player
   equips the belt (the bra reuses it without the quest property) and counts lockouts for Warded
   pieces.
-- `GooBelt_BraRenderScript` (`UD_CustomBra_RenderScript`): the bra's inescapability and Soul
-  Key/token removal gate.
+- `GooBelt_SoulGooRenderScript` (`GooBelt_DeviceRenderScript`): the Soul-Goo pieces' device type
+  (by keyword), inescapability and seal.
+- `GooBelt_BraRenderScript` (`GooBelt_DeviceRenderScript`): the bra's Soul Key/token removal
+  gate.
 
 Phase 2:
 
@@ -682,8 +692,8 @@ Phase 2:
 
 Phase 3:
 
-- `GooBelt_CollarRenderScript` (`UD_CustomCollar_RenderScript`) and `GooBelt_CuffsRenderScript`
-  (`UD_CustomDevice_RenderScript`): the Warded collar and both cuffs' inescapability and seal.
+- `GooBelt_CollarRenderScript` and `GooBelt_CuffsRenderScript` (`GooBelt_DeviceRenderScript`):
+  the Warded collar and both cuffs' device type and seal.
 - `GooBelt_WardedMonitorScript` (Quest `GooBelt_WardedMonitor`) and `GooBelt_WardedPlayerAlias`
   (ReferenceAlias on the player): the ward charm, removal lockout, Trapped in Wards driving and
   put-back of covered devices (5.1).
@@ -931,8 +941,8 @@ Implemented; in-game acceptance is pending.
 | **Warded Goo-Steel Cuffs (Legs)** | Nothing; they carry `zad_DeviousLegCuffs` (slot 53) and obey a lockout without starting one | `00086E` / `00086F` |
 
 - All five use the Soul Lock, are inescapable, and use the GooBelt scripts. The collar has its
-  own render script mirroring the bra's; both cuffs share `GooBelt_CuffsRenderScript`, which
-  mirrors the collar's.
+  own render script and both cuffs share `GooBelt_CuffsRenderScript`; like every device script,
+  both extend `GooBelt_DeviceRenderScript`.
 - Item descriptions (exact text; the verifier only checks they are non-empty):
   - Belt: "Engraved with fire-orange runes that ward against cursed chests and locks. Goo worked into the steel makes it soft and skin-tight, stopping any goo from entering under the belt and blocking plugs and piercings."
   - Bra: "Engraved with fire-orange runes that ward against cursed chests and locks. Goo worked into the steel makes it soft and skin-tight, stopping any goo from entering under it and blocking nipple piercings."

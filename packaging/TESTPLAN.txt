@@ -703,3 +703,15 @@ S7 — Put-back with the catsuit
 S8 — Persistence and logs
   Do: save/reload with the full Soul-Goo set worn and with the monitor having removed a device.
   Expect: everything stays locked; Papyrus.0.log shows no GooBelt errors.
+
+S9 — Shared render base (0.3.92)
+  Do: on a NEW save (old items keep old script instances), spawn the Goo-Steel and Warded belt,
+      bra, collar and cuffs and each Soul-Goo piece; try struggle/lockpick/cut on each, then the
+      Soul Key; open each device's info. Then wear the Warded belt, a UD vibrating plug and
+      another UD device that activates (e.g. an activating collar or gag) and activate the other
+      device.
+  Expect: every piece still resists struggle/lockpick/cut and only the Soul Key removes it;
+      Warded and Evolution seals still hide the Locks button; device info shows the right device
+      type (Belt, Chastity bra, Collar, Cuffs); the belt never triggers the plug; Papyrus.0.log
+      has no errors from GooBelt_DeviceRenderScript or GooBelt_Utils and unlock traces name the
+      device.

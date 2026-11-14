@@ -6,7 +6,7 @@ environment commands: `BUILDING.md`; live MO2 path and sibling-repo facts: `WORK
 
 ## Status
 
-As of 0.3.91 (last recorded gate: verifier PASS 2050, 30 PEX); the Black Soul-Goo set (`docs/SPEC.md` 5.3) is built and awaits play-testing (TESTPLAN S1-S8). The Goo-Steel
+As of 0.3.92 (last recorded gate: verifier PASS 2050, 32 PEX); the Black Soul-Goo set (`docs/SPEC.md` 5.3) is built and awaits play-testing (TESTPLAN S1-S8; S9 for the 0.3.92 shared render base). The Goo-Steel
 belt and bra, the Phase 2 quest, Nicole's NPC (exported face, voice, daily routine), the CK
 farmhouse with its map marker, the full Warded set (belt, bra, collar, both cuffs, procedural rune
 textures, non-consuming ward charm, shared removal lockout, five forge recipes), the Goo Evolution
@@ -286,14 +286,27 @@ Evidence is `file:line` into `Scripts/Source` and the pinned `tools/deps` source
 
 - **Verifier scope:** the verifier checks wiring and load-bearing values only; exact player-facing text lives in docs/SPEC.md and is not asserted (0.3.75).
 - **Devices:** the inventory ARMO uses `UD_CustomDevice_EquipScript`, the rendered ARMO uses
-  `UD_CustomBelt_RenderScript`, and the removal token is registered in
+  our scripts on `GooBelt_DeviceRenderScript` (not `UD_CustomBelt_RenderScript`), and the removal token is registered in
   `UDCustomDeviceMain.UD_QuestKeywords` and injected on demand. Soul Lock value `0x7FE400` encodes
   difficulty 255 and accessibility 100.
 - **Inescapability:** DD/UD's struggle, cut, lockpick and durability paths are script-level;
   `GooBelt_BeltRenderScript`/`GooBelt_EquipScript` override the relevant gates and force zero
   durability/lock chances. Keep the inventory VMAD (`UD_CustomDevice_EquipScript`) and rendered VMAD
-  (`UD_CustomBelt_RenderScript`) property contracts in `Records/Items.cs` unchanged unless the
+  (`GooBelt_DeviceRenderScript` subclasses) property contracts in `Records/Items.cs` unchanged unless the
   device API changes.
+- **Shared render base and UD activation (0.3.92):** all device render scripts extend
+  `GooBelt_DeviceRenderScript` (`UD_CustomDevice_RenderScript`); `GooBelt_Utils` holds the global
+  helpers. Devices are inert to activation (`UD_ActiveEffectName` "none", `canBeActivated` False,
+  `activateDevice` no-op). Evidence (`tools/deps/UnforgivingDevices/Scripts/Source`): `isNotShareActive`
+  is False for "none" as for "Share" (`UD_CustomDevice_RenderScript.psc:1525`), so a direct activation
+  of a "none" device passes it on to another device (`UDCustomDeviceMain.psc:1061`); Share picks require
+  `canBeActivated() && isNotShareActive()` (`UD_CustomDevice_NPCSlot.psc:1639`); modifier outcomes
+  call `activateDevice()` directly (`UD_ModOutcome_ActivateDevice.psc:46`); UD's typed
+  belt/bra/collar scripts only add device type, active-effect name, belt AI priority +10
+  (`UD_CustomBelt_RenderScript.psc:10-11`) and plug/nipple-piercing activation
+  (`UD_CustomBelt_RenderScript.psc:18-61`, `UD_CustomBra_RenderScript.psc:14-61`); the collar only
+  sets its device type (`UD_CustomCollar_RenderScript.psc:2-4`). Properties moved into the base are not filled on old
+  saves' script instances: test on a new save.
 - **Nicole:** custom class `GooBelt_NicoleClass` (Alteration/Conjuration/Restoration = 3 each,
   Destruction = 0), custom `GooBelt_NicoleCombatStyle` copied from `csHumanMagic`, no template and an
   exported face (race Nord `Skyrim.esm:0x00013746`; Speed Mult 100), `PcLevelMult` 1.0 with min 10 /
@@ -355,10 +368,11 @@ Evidence is `file:line` into `Scripts/Source` and the pinned `tools/deps` source
   hits count. `GooBelt_BeltRenderScript.onSpellHitPost` (`:82-87`) adds the damage to the quest
   when the wearer is the player. The threshold is `250 + 25 * level` or the override global
   (`GooBelt_EvolutionQuestScript.psc:78-85`); exposure counts only at stage 30 (0.3.83) (`:118-121`).
-- **Scripted removal authorization:** `GooBelt_BeltRenderScript.unlockRestrain` (`:120-126`) accepts a
-  removal when the wearer carries the StorageUtil flag `GooBelt_RemovalAuthorized` (or the script's
-  own `_removalAuthorized`), so the quest can remove the evolving and Warded belts while
-  `ObeysEvolutionLock` seals every player-driven path (`:64-79`). The quest lock flag is the
+- **Scripted removal authorization:** `GooBelt_DeviceRenderScript.unlockRestrain`
+  (`GooBelt_DeviceRenderScript.psc:136-174`) accepts a removal when `IsScriptedRemoval` is true, which
+  only the belt overrides: the wearer carries the StorageUtil flag `GooBelt_RemovalAuthorized`
+  (`GooBelt_BeltRenderScript.psc:20-22`). So the quest can remove the evolving and Warded belts while
+  `ObeysEvolutionLock` seals every player-driven path (`GooBelt_DeviceRenderScript.psc:98-104`). The quest lock flag is the
   player's StorageUtil `GooBelt_EvolutionLocked` (`GooBelt_EvolutionQuestScript.psc:30,56`).
 - **Soul Key and the Magic Key (0.3.73):** the Devious Curses Magic Key (`DeviousCurses.dll`
   `RemoveAllRestraints`) calls `zadLibs.UnlockDevice` and skips devices whose `deviceKey` is not a DD
@@ -435,7 +449,7 @@ Evidence is `file:line` into `Scripts/Source` and the pinned `tools/deps` source
   - Lockout, charm and quest isolation: `ExtendLockout` has one caller,
     `GooBelt_EquipScript.LockDevice` (`:66`), which only runs on our Warded inventory records
     (`Records/Items.cs:596-599`); the re-lock does not touch `_charmGranted`/`_ignoreRemovals`;
-    `AddExposure` is called only by our belt render script (`GooBelt_BeltRenderScript.psc:86`).
+    `AddExposure` is called only by our belt render script (`GooBelt_BeltRenderScript.psc:16`).
   - The strip is on the shared base form, so Nicole wearing the same Warded record would briefly lose
     the keyword too (reasoned).
 - **Confirmed in game (user play-tests 2026-11-07, 0.3.59-0.3.60):** the ward regenerates with no
