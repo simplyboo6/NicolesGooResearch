@@ -1,12 +1,15 @@
 # Plan: user-enchantable Soul-Goo set, then craftable heavy/light variants
 
-Status: **not started**, recon only (2026-11-14). Merge the verified facts below into `PLAN.md` when this
-work begins; this file avoids touching the in-progress `PLAN.md`/`SPEC.md` edits.
+Status (0.3.106): the enchanting work is built and superseded by the decisions below; only crafting (and tempering) remains. Authoritative
+text: `docs/SPEC.md` 5.3 ("Enchanting", "Armoured sets"), `PLAN.md` verified facts, TESTPLAN EN1-EN8, AR1-AR9, DI1. History kept here.
 
 ## Goal
 
-1. The Soul-Goo hood, gloves, boots and catsuit can be enchanted by the player at an enchanter.
-2. Later: the player can craft a heavy and a light armoured version of the set in red, black or white.
+1. Done, final scope (0.3.105): only the 24 armoured Heavy and Light pieces are enchantable by the player at an enchanter;
+   the original Black Soul-Goo catsuit, gloves, boots and hood are not (user decision after the 0.3.102 play-test).
+2. Done (0.3.103-0.3.106): the armoured Heavy and Light sets in black, red and white, obtained with `player.additem`. The
+   armour stats are on the slotted rendered records, because the game ignores a slotless record's rating (verified 0.3.105).
+3. Later: crafting recipes and tempering (see the last section).
 
 ## Verified facts (recon, 2026-11-14)
 
@@ -30,7 +33,8 @@ work begins; this file avoids touching the in-progress `PLAN.md`/`SPEC.md` edits
   swaps for the real device.
 - **Tight colours in DD NG (Expansion.esm).**
   - Catsuits: black/red/white only, Ebonite `zadNG_CatsuitLatex{Black,Red,White}_ID` (`A1001B`/`A10023`/`A10027`)
-    and Leather `zadNG_CatsuitLeather*` (`A10003`/`A1000B`/`A1000D`), each with an `(Open)` version.
+    and Leather `zadNG_CatsuitLeather*` (`A10003`/`A1000B`/`A1000D`), each with an `(Open)` version (the armoured sets use
+    the Ebonite ones for both classes since 0.3.107).
   - Ballet boots: Tight black/red/white, Ebonite and Leather, long and short (e.g. `zadNG_BalletBootsEboniteRed_ID A200A4`).
     The current Soul-Goo boots use `zadx_catsuit_balletboots_black`, not the Tight one. Tight pony boots also exist in
     the same three colours.
@@ -38,7 +42,8 @@ work begins; this file avoids touching the in-progress `PLAN.md`/`SPEC.md` edits
   - Hood `zadx_hood_rubber_openeyesmouth_*`: black, red, white, transparent.
   - So black/red/white is the only fully matching set.
 
-## Unknowns to probe in-game first (reasoned, unverified)
+## Unknowns to probe in-game first (resolved: the enchanter lists the slotless item, worn and unworn enchanting works, the
+## enchantment shows in Active Effects and survives a re-lock; the armour rating of a slotless record is ignored)
 
 1. Does the enchanting menu list armour with **no biped slots** (DD inventory devices have `BOD2 = 0`)?
 2. Do a slotless item's armour rating and skill XP count? TIR's choice of an enchantment for the rating hints they may not.
@@ -49,7 +54,7 @@ Probe: a throwaway dev build where one Soul-Goo inventory item has `MagicDisallo
 added; check the enchanter with it unworn, then worn. Alternative quick check: `player.additem` TIR's
 `tir_StarterRubberSuit` and see whether it is listed.
 
-## Batch 1: enchantable set (after probes)
+## Batch 1: enchantable set (built 0.3.102; scope narrowed to the armoured pieces in 0.3.105)
 
 - Fix the mislabelled constants. Rename `ArmorClothingKeyword` to `MagicDisallowEnchanting` and add a real `ArmorClothing`.
   Decide per device whether the disallow keyword stays: keep it on rendered items and on everything outside the Soul-Goo
@@ -65,11 +70,21 @@ added; check the enchanter with it unworn, then worn. Alternative quick check: `
   - TIR requires *Equip Enchantment Fix* (Nexus 42839) because script-equipped enchantments can fail to apply; consider
     listing it as a requirement.
 
-## Batch 2: craftable heavy/light variants in red/black/white
+## Batch 2: heavy/light variants in red/black/white (built 0.3.103-0.3.106, minus crafting)
 
 - New device records per colour × weight class, built on the Tight catsuit, Tight ballet boots, catsuit gloves and
-  open hood of that colour. Leather Tight catsuits could give light and heavy different looks.
+  open hood of that colour. (Decided 0.3.107: Heavy and Light use the same Tight Ebonite models; the class differs only in stats.)
 - Heavy/light: `BodyTemplate.ArmorType` Heavy/Light plus `ArmorHeavy`/`ArmorLight`, with armour keywords
   (`ArmorCuirass` etc.). Put the rating on whichever record probe 2 shows counts.
 - Crafting recipes (COBJ), with workbench and materials still to be designed. New FormIDs go in `Data/FormIds.cs`, ranges
   in `docs/SPEC.md` §7.
+
+## Improvement (tempering), deferred to crafting
+
+Improvement (tempering) is deferred to the crafting batch (user decision). With the armour rating on the rendered
+copy, a workbench improvement would land on the slotless inventory instance, which the game ignores, and it would not
+carry over: DD replaces the rendered copy on every unlock and relock. Plan: when the forge recipes go in, add temper
+COBJ recipes plus a script that copies the inventory item's improvement onto the worn rendered copy (SKSE
+`WornObject.SetItemHealthPercent` by slot). Reading the inventory instance's improvement from script is reasoned,
+unverified and needs an in-game probe first. Rejected: giving the inventory item a spare biped slot, because DD and UD
+occupy most spare slots, another device in that slot would knock ours off, and DD would re-equip it in a loop.
