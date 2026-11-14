@@ -10,6 +10,8 @@ Event OnInit()
 EndEvent
 
 Event OnPlayerLoadGame()
+    ; The saved reference is dropped so it is resolved again after the load.
+    _bondage = None
     GooBelt_WardedMonitorScript loc_monitor = GetMonitor()
     if loc_monitor
         loc_monitor.ResetTransientState()
@@ -32,7 +34,21 @@ Function Setup()
     loc_monitor.ResumePending()
 EndFunction
 
+; Resolved on first use, not per event, and again after a load.
+GooBelt_BondageMonitorScript _bondage = None
+
+; The bondage monitor is told of every change too; it filters for itself, by identity, and does nothing while idle.
+Function NotifyBondage(Form akBaseItem)
+    if !_bondage
+        _bondage = GooBelt_Utils.BondageMonitor()
+    endif
+    if _bondage
+        _bondage.NotifyItemChanged(akBaseItem)
+    endif
+EndFunction
+
 Event OnItemAdded(Form akBaseItem, Int aiItemCount, ObjectReference akItemReference, ObjectReference akSourceContainer)
+    NotifyBondage(akBaseItem)
     GooBelt_WardedMonitorScript loc_monitor = GetMonitor()
     if loc_monitor && loc_monitor.IsWardedRendered(akBaseItem)
         loc_monitor.Refresh()
@@ -40,6 +56,7 @@ Event OnItemAdded(Form akBaseItem, Int aiItemCount, ObjectReference akItemRefere
 EndEvent
 
 Event OnItemRemoved(Form akBaseItem, Int aiItemCount, ObjectReference akItemReference, ObjectReference akDestContainer)
+    NotifyBondage(akBaseItem)
     GooBelt_WardedMonitorScript loc_monitor = GetMonitor()
     if !loc_monitor
         return

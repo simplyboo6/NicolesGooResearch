@@ -19,6 +19,11 @@ GooBelt_BondageMonitorScript Function BondageMonitor() Global
     return Game.GetFormFromFile(0x8AD, "GooBelt.esp") as GooBelt_BondageMonitorScript
 EndFunction
 
+; The hidden ability the bondage monitor adds to the player to learn when combat starts and ends.
+Spell Function BondageCombatAbility() Global
+    return Game.GetFormFromFile(0x8B7, "GooBelt.esp") as Spell
+EndFunction
+
 GooBelt_SoulGooMonitorScript Function SoulGooMonitor() Global
     return Game.GetFormFromFile(0x8A8, "GooBelt.esp") as GooBelt_SoulGooMonitorScript
 EndFunction

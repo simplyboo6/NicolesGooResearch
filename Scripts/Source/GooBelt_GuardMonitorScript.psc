@@ -73,9 +73,7 @@ EndFunction
 Bool Function HasVisibleDevice(Actor akActor)
     ; Devious Curses has the authoritative clothing-aware visibility logic.
     if Game.GetModByName("Devious Curses.esp") != 255
-        Int visibleCount = DCursesLib.NumDevicesVisible(akActor)
-        Debug.Trace("GooBelt: DCursesLib visible devices=" + visibleCount)
-        return visibleCount > 0
+        return DCursesLib.NumDevicesVisible(akActor) > 0
     endif
 
     ; Conservative fallback: exposed DD categories only; plugs and piercings

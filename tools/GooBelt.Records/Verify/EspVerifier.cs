@@ -131,8 +131,8 @@ internal static class EspVerifier
         context.Check("Nicole is the only NPC record, with no vanilla NPC overrides", mod.Npcs.Count == 1);
         context.Check("six globals", mod.Globals.Count == 6);
         context.Check("nineteen dialogue topics", mod.DialogTopics.Count == 19);
-        context.Check("one spell record (the analysis spell)", mod.Spells.Count == 1);
-        context.Check("one magic effect record (the analysis effect)", mod.MagicEffects.Count == 1);
+        context.Check("two spell records (the analysis spell and the bondage combat ability)", mod.Spells.Count == 2);
+        context.Check("two magic effect records (the analysis effect and the bondage combat effect)", mod.MagicEffects.Count == 2);
         context.Check("four package records (Nicole's routines, no force-greets)", mod.Packages.Count == 4);
         context.Check("one worldspace override", mod.Worldspaces.Count == 1);
         context.Check("Devious Curses is not a master", !mod.ModHeader.MasterReferences.Select(reference => reference.Master).Contains(GameForms.DeviousCurses));

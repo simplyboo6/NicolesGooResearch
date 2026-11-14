@@ -140,6 +140,7 @@ internal static class GooBeltBuilder
         Quests.BuildWardedMonitor(context.Mod);
         Quests.BuildSoulGooMonitor(context.Mod);
         Quests.BuildBondageMonitor(context.Mod);
+        BondageCombat.Build(context.Mod);
         WardedMenu.Build(context.Mod);
 
         var manual = ManualSource.Load(context.Options.CkSource);

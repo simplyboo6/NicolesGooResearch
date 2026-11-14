@@ -155,5 +155,7 @@ internal static class FormIdManifest
         ["GooBelt_SoulGooBinding_Inventory"] = 0x0008B4,
         ["GooBelt_SoulGooBinding_Rendered"] = 0x0008B5,
         ["GooBelt_BondageSpecialMsg"] = 0x0008B6,
+        ["GooBelt_BondageCombatAbility"] = 0x0008B7,
+        ["GooBelt_BondageCombatEffect"] = 0x0008B8,
     };
 }

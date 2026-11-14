@@ -87,6 +87,7 @@ internal static class BondageVerifier
             !mod.LeveledItems.Any(list => list.Entries?.Any(entry => entry.Data?.Reference.FormKey == GagInventoryId || entry.Data?.Reference.FormKey == GagRenderedId) == true));
 
         VerifyMonitor(context);
+        VerifyCombatAbility(context);
         VerifyRestraints(context);
         VerifyBondageFlags(context);
     }
@@ -286,6 +287,42 @@ internal static class BondageVerifier
             context.Check("gag inventory deviceRendered link", context.ObjectProperty(inventoryScript, "deviceRendered") == GagRenderedId);
             context.Check("gag inventory zad_DeviousDevice is the gag keyword", context.ObjectProperty(inventoryScript, "zad_DeviousDevice") == GagKeyword);
         }
+    }
+
+    // The hidden combat ability: a constant self effect whose only condition is IsInCombat == 1 on the subject, with the
+    // script that reports combat to the monitor, and in no list, recipe or book.
+    private static void VerifyCombatAbility(VerificationContext context)
+    {
+        var mod = context.Mod;
+        var abilityId = new FormKey(GameForms.GooBelt, 0x0008B7);
+        var effectId = new FormKey(GameForms.GooBelt, 0x0008B8);
+        var effect = mod.MagicEffects.SingleOrDefault(candidate => candidate.EditorID == "GooBelt_BondageCombatEffect");
+        var spell = mod.Spells.SingleOrDefault(candidate => candidate.EditorID == "GooBelt_BondageCombatAbility");
+        context.Check("combat ability SPEL at 0008B7 and MGEF at 0008B8", spell?.FormKey == abilityId && effect?.FormKey == effectId);
+        context.Check("combat effect is a Script archetype, constant, self, hidden from the UI",
+            effect?.Archetype is MagicEffectArchetype { Type: MagicEffectArchetype.TypeEnum.Script }
+            && effect.CastType == CastType.ConstantEffect
+            && effect.TargetType == TargetType.Self
+            && effect.Flags.HasFlag(MagicEffect.Flag.HideInUI));
+        context.Check("combat effect has no description, no hit/enchant/casting visuals or shaders and no keywords",
+            effect is not null && string.IsNullOrEmpty(effect.Description?.String) && effect.HitShader.IsNull && effect.HitEffectArt.IsNull
+            && effect.CastingArt.IsNull && effect.HitVisuals.IsNull && effect.EnchantShader.IsNull && effect.EnchantArt.IsNull
+            && effect.EnchantVisuals.IsNull && effect.CastingLight.IsNull && effect.Keywords is null or { Count: 0 });
+        var effectScript = effect?.VirtualMachineAdapter?.Scripts.SingleOrDefault(candidate => candidate.Name == "GooBelt_BondageCombatEffect");
+        context.Check("combat effect has exactly the script GooBelt_BondageCombatEffect with no properties",
+            effectScript is not null && effectScript.Properties.Count == 0 && effect?.VirtualMachineAdapter?.Scripts.Count == 1);
+        context.Check("combat ability is a constant self Ability",
+            spell?.Type == SpellType.Ability && spell.CastType == CastType.ConstantEffect && spell.TargetType == TargetType.Self);
+        context.Check("combat ability has one effect, the combat effect, with exactly one condition: IsInCombat == 1 on the subject",
+            spell?.Effects.Count == 1
+            && spell.Effects[0].BaseEffect.FormKeyNullable == effectId
+            && spell.Effects[0].Conditions.Count == 1
+            && spell.Effects[0].Conditions[0] is ConditionFloat { CompareOperator: CompareOperator.EqualTo, ComparisonValue: 1f, Flags: 0 } condition
+            && condition.Data is IsInCombatConditionData { RunOnType: Condition.RunOnType.Subject });
+        context.Check("combat ability is in no leveled list, recipe or book",
+            !mod.LeveledItems.Any(list => list.Entries?.Any(entry => entry.Data?.Reference.FormKey == abilityId) == true)
+            && !mod.ConstructibleObjects.Any(recipe => recipe.CreatedObject.FormKeyNullable == abilityId)
+            && !mod.Books.Any(book => book.Teaches is BookSpell { Spell.FormKey: var taught } && taught == abilityId));
     }
 
     private static void VerifyMonitor(VerificationContext context)

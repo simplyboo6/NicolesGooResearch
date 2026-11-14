@@ -93,23 +93,29 @@ Function NotifyBeltEquipped(Actor akActor)
     SetObjectiveCompleted(30, True)
     SetObjectiveDisplayed(40, True)
     StorageUtil.SetFloatValue(akActor, "GooBelt_NicoleReturnTime", Utility.GetCurrentGameTime() + 3.0)
-    RegisterForSingleUpdate(30.0)
+    RegisterForSingleUpdateGameTime(3.0 * 24.0)
     Debug.Trace("GooBelt: belt equipped; Nicole returns after three game days")
 EndFunction
 
-Event OnUpdate()
+; Nicole's return is waited for on game time: one wake at the return time, not a poll. A time change (or a wake that lands
+; early) arms the wake again for what is left.
+Function CheckNicoleReturn()
     if GetStage() != 40
         return
     endif
 
     Actor player = Game.GetPlayer()
     if !player || !NicoleRef
+        ; Not resolvable right now: look again in a game hour rather than ending the wait.
+        Debug.Trace("GooBelt: Nicole's return check found no player or Nicole reference; trying again in one game hour")
+        RegisterForSingleUpdateGameTime(1.0)
         return
     endif
 
     Float returnTime = StorageUtil.GetFloatValue(player, "GooBelt_NicoleReturnTime")
-    if returnTime > 0.0 && Utility.GetCurrentGameTime() < returnTime
-        RegisterForSingleUpdate(30.0)
+    Float now = Utility.GetCurrentGameTime()
+    if returnTime > 0.0 && now < returnTime
+        RegisterForSingleUpdateGameTime((returnTime - now) * 24.0)
         return
     endif
 
@@ -120,6 +126,16 @@ Event OnUpdate()
     SetObjectiveDisplayed(50, True)
     Debug.Notification("Nicole has returned to the farmhouse.")
     Debug.Trace("GooBelt: Nicole returned after the three-game-day delay")
+EndFunction
+
+Event OnUpdateGameTime()
+    CheckNicoleReturn()
+EndEvent
+
+; A save made before 0.3.98 at stage 40 still carries the 30 s real-time registration, which fires once more: it hands
+; over to the game-time wake (or completes the return if the time has come).
+Event OnUpdate()
+    CheckNicoleReturn()
 EndEvent
 
 Function NicoleFeedGoo()

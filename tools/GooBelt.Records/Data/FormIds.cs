@@ -197,5 +197,9 @@ internal static class FormIds
     public static readonly FormKey SoulGooBindingRendered = Id(0x0008B5);
     public static readonly FormKey BondageSpecialMsg = Id(0x0008B6);
 
+    // Bondage mode: the hidden combat ability (an IsInCombat-conditioned constant effect) and its script effect.
+    public static readonly FormKey BondageCombatAbility = Id(0x0008B7);
+    public static readonly FormKey BondageCombatEffect = Id(0x0008B8);
+
     private static FormKey Id(uint id) => new(GameForms.GooBelt, id);
 }
