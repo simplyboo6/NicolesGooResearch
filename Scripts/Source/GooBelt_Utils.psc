@@ -11,6 +11,10 @@ UDCustomDeviceMain Function UdMain() Global
     return Game.GetFormFromFile(0x15E73C, "UnforgivingDevices.esp") as UDCustomDeviceMain
 EndFunction
 
+GooBelt_WardedMonitorScript Function WardedMonitor() Global
+    return Game.GetFormFromFile(0x86B, "GooBelt.esp") as GooBelt_WardedMonitorScript
+EndFunction
+
 ; On every rendered and inventory record of ours, so our own devices can be told apart from other mods'.
 Keyword Function DeviceKeyword() Global
     return Game.GetFormFromFile(0x801, "GooBelt.esp") as Keyword

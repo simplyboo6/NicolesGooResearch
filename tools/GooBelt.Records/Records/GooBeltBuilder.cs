@@ -127,6 +127,7 @@ internal static class GooBeltBuilder
         var monitor = Quests.BuildGuardMonitor(context.Mod, globals, main);
         Quests.BuildWardedMonitor(context.Mod);
         Quests.BuildSoulGooMonitor(context.Mod);
+        WardedMenu.Build(context.Mod);
 
         var manual = ManualSource.Load(context.Options.CkSource);
         ManualSource.Apply(context.Mod, manual);

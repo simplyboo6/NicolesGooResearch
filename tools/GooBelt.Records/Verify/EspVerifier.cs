@@ -91,6 +91,7 @@ internal static class EspVerifier
         EvolutionVerifier.Verify(context);
         TrappedVerifier.Verify(context);
         SoulGooVerifier.Verify(context);
+        WardedMenuVerifier.Verify(context);
         ScriptPropertyVerifier.Verify(context, ContentVerifier.RepoRoot());
         VerifySeq(context, path);
         context.Check(

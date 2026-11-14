@@ -37,6 +37,9 @@ String Property HeldDaysKey = "GooBelt_WardedLockHeldDays" AutoReadOnly
 String Property LockoutStartMessage = "The goo fiercely reacts to the devices it's meant to protect you from and has blocked the locks to protect you." AutoReadOnly
 Float Property LockoutMinDaysPerDevice = 1.0 AutoReadOnly
 Float Property LockoutMaxDaysPerDevice = 3.5 AutoReadOnly
+; One in-game month: no lockout, however it is extended or released, runs longer than this from now.
+Float Property MaxLockoutDays = 30.0 AutoReadOnly
+String Property LockoutCappedMessage = "The wards can hold you no longer than a month." AutoReadOnly
 ; Shortest re-arm, so an update that fires a hair early does not spin.
 Float Property MinRearmHours = 0.02 AutoReadOnly
 
@@ -269,18 +272,92 @@ Function ExtendLockout(Actor akActor, Int aiCount)
         loc_until = loc_now
     endif
 
-    loc_until += loc_roll * aiCount
-    SetLockUntil(akActor, loc_until)
+    loc_until = CapUntil(akActor, loc_until + loc_roll * aiCount, loc_now)
     Debug.Trace("GooBelt: lockout on " + akActor + " extended by " + (loc_roll * aiCount) + " day(s) (roll " + loc_roll + " x " + aiCount + "), until " + loc_until)
+    CommitLockout(akActor, loc_until, loc_began)
+EndFunction
 
-    if loc_player
+; Whether the Special menu may offer the wearer a manual extension. Rolls held after Goo Evolution belong to
+; Nicole's release, so the option is hidden until then.
+Bool Function CanExtendManually()
+    return !ShouldHold()
+EndFunction
+
+; The player's own choice from the Special menu: rolls between the given days and adds them after any lockout
+; already running. Starts a lockout (with its popup) when none was active.
+Function ExtendLockoutManually(Actor akActor, Float afMinDays, Float afMaxDays)
+    if akActor != Game.GetPlayer() || !CanExtendManually()
+        Debug.Trace("GooBelt: refused manual lockout extension on " + akActor)
+        return
+    endif
+
+    Float loc_now = Utility.GetCurrentGameTime()
+    Float loc_until = StorageUtil.GetFloatValue(akActor, LockUntilKey, 0.0)
+    Bool loc_began = loc_until <= loc_now
+    if loc_until < loc_now
+        loc_until = loc_now
+    endif
+
+    Float loc_base = loc_until
+    Float loc_roll = Utility.RandomFloat(afMinDays, afMaxDays)
+    loc_until = CapUntil(akActor, loc_until + loc_roll, loc_now)
+    Debug.Trace("GooBelt: lockout on " + akActor + " extended manually by " + (loc_until - loc_base) + " day(s) (roll " + loc_roll + " from " + afMinDays + " to " + afMaxDays + "), until " + loc_until)
+    CommitLockout(akActor, loc_until, loc_began)
+
+    ; The popup covers a lockout that just began.
+    if !loc_began && loc_until > loc_base
+        Debug.Notification("The runes tighten; the wards will hold you for about " + DescribeDays(loc_until - loc_base) + " more.")
+    endif
+EndFunction
+
+; Stores the new expiry and, for the player, arms the timer and shows the popup when a lockout just began.
+Function CommitLockout(Actor akActor, Float afUntil, Bool abBegan)
+    SetLockUntil(akActor, afUntil)
+    if akActor == Game.GetPlayer()
         _expiryPending = True
-        ArmExpiry(loc_until)
-        if loc_began
+        ArmExpiry(afUntil)
+        if abBegan
             ; After the state is saved and the timer armed, so the popup cannot delay or lose them.
             Debug.MessageBox(LockoutStartMessage)
         endif
     endif
+EndFunction
+
+; Clamps an expiry to MaxLockoutDays from now. Only the player is told: others have no UI.
+Float Function CapUntil(Actor akActor, Float afUntil, Float afNow)
+    Float loc_cap = afNow + MaxLockoutDays
+    if afUntil <= loc_cap
+        return afUntil
+    endif
+    NotifyCapped(akActor, afUntil - loc_cap)
+    return loc_cap
+EndFunction
+
+Function NotifyCapped(Actor akActor, Float afCutDays)
+    Debug.Trace("GooBelt: lockout on " + akActor + " capped at " + MaxLockoutDays + " day(s), cut " + afCutDays + " day(s)")
+    if akActor == Game.GetPlayer()
+        Debug.Notification(LockoutCappedMessage)
+    endif
+EndFunction
+
+; Hours under a day, otherwise days to one decimal.
+String Function DescribeDays(Float afDays)
+    if afDays < 1.0
+        Int loc_hours = (afDays * 24.0 + 0.5) as Int
+        if loc_hours <= 1
+            return "1 hour"
+        endif
+        return loc_hours + " hours"
+    endif
+
+    Int loc_tenths = (afDays * 10.0 + 0.5) as Int
+    if loc_tenths % 10 == 0
+        if loc_tenths == 10
+            return "1 day"
+        endif
+        return (loc_tenths / 10) + " days"
+    endif
+    return (loc_tenths / 10) + "." + (loc_tenths % 10) + " days"
 EndFunction
 
 ; True while the player's rolls are held: Trapped in Wards is waiting for Nicole (held days already
@@ -299,7 +376,20 @@ Function HoldLockout(Actor akActor, Float afRoll, Int aiCount)
     ; A lockout only begins when nothing was sealing the player, running or held. Starting Trapped in
     ; Wards always shows the popup too, even when another lockout was already running.
     Bool loc_began = !IsSealed(akActor)
+    ; The running lockout and the held days together stay within the cap.
+    Float loc_remaining = StorageUtil.GetFloatValue(akActor, LockUntilKey, 0.0) - Utility.GetCurrentGameTime()
+    if loc_remaining < 0.0
+        loc_remaining = 0.0
+    endif
+    Float loc_room = MaxLockoutDays - loc_remaining
+    if loc_room < 0.0
+        loc_room = 0.0
+    endif
     loc_held += afRoll * aiCount
+    if loc_held > loc_room
+        NotifyCapped(akActor, loc_held - loc_room)
+        loc_held = loc_room
+    endif
     StorageUtil.SetFloatValue(akActor, HeldDaysKey, loc_held)
     Debug.Trace("GooBelt: lockout on " + akActor + " held " + (afRoll * aiCount) + " day(s) (roll " + afRoll + " x " + aiCount + "), held total " + loc_held)
 
@@ -328,7 +418,7 @@ Function ReleaseHeldLockout()
         loc_until = loc_now
     endif
 
-    loc_until += loc_held
+    loc_until = CapUntil(loc_player, loc_until + loc_held, loc_now)
     SetLockUntil(loc_player, loc_until)
     StorageUtil.UnsetFloatValue(loc_player, HeldDaysKey)
     Debug.Trace("GooBelt: lockout on " + loc_player + " extended by " + loc_held + " day(s) (released from hold), until " + loc_until)

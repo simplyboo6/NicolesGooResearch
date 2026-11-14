@@ -16,6 +16,21 @@ Bool _keyUnlockActive = False
 ; still needed afterwards.
 Bool Property ObeysWardedLockout = False Auto
 
+; Set only on the Warded devices: the Special menu offers to extend the lockout, with the duration picker
+; WardedLockoutMsg. The monitor is looked up at runtime (GooBelt_Utils), never linked: the Goo-Steel items
+; carry no monitor property.
+Bool Property HasWardedMenu = False Auto
+Message Property WardedLockoutMsg Auto
+
+; Button indices of the Special menu (GooBelt_WardedSpecialMsg) and of the duration picker. Message.Show returns
+; the absolute index, hidden buttons included, so these follow the MESG button order. Extend is shown by
+; UDCDmain.currentDeviceMenu_switch3 (see AddWardedMenu), which its MESG condition reads.
+Int Property MenuExtend = 0 AutoReadOnly
+Int Property PickUpToDay = 0 AutoReadOnly
+Int Property PickOneToThreeDays = 1 AutoReadOnly
+Int Property PickThreeToSevenDays = 2 AutoReadOnly
+Int Property PickOneToTwoWeeks = 3 AutoReadOnly
+
 ; Set only on the evolving belt and the Warded belt. While the Goo Evolution quest runs the
 ; wearer's "GooBelt_EvolutionLocked" flag seals them exactly like a Warded lockout.
 Bool Property ObeysEvolutionLock = False Auto
@@ -111,11 +126,59 @@ Function SealMenu()
     UDCDmain.currentDeviceMenu_allowlockrepair = False
 EndFunction
 
+; UD resets the switches before the menu init hooks run, so they are set here. Only the player's own devices
+; offer it, and not while Nicole holds the rolls.
+Function AddWardedMenu()
+    if !HasWardedMenu || GetWearer() != Game.GetPlayer()
+        return
+    endif
+
+    GooBelt_WardedMonitorScript loc_monitor = GooBelt_Utils.WardedMonitor()
+    if loc_monitor && loc_monitor.CanExtendManually()
+        UDCDmain.currentDeviceMenu_switch3 = True
+        UDCDmain.currentDeviceMenu_allowSpecialMenu = True
+    endif
+EndFunction
+
+; Shows the duration picker and extends the lockout. True closes the device menu, which Back must not do.
+Bool Function ExtendWardedLockout()
+    if !WardedLockoutMsg
+        return False
+    endif
+
+    Float loc_min = 0.0
+    Float loc_max = 0.0
+    Int loc_pick = WardedLockoutMsg.Show()
+    if loc_pick == PickUpToDay
+        loc_min = 1.0 / 24.0
+        loc_max = 1.0
+    elseif loc_pick == PickOneToThreeDays
+        loc_min = 1.0
+        loc_max = 3.0
+    elseif loc_pick == PickThreeToSevenDays
+        loc_min = 3.0
+        loc_max = 7.0
+    elseif loc_pick == PickOneToTwoWeeks
+        loc_min = 7.0
+        loc_max = 14.0
+    else
+        return False
+    endif
+
+    GooBelt_WardedMonitorScript loc_monitor = GooBelt_Utils.WardedMonitor()
+    if !loc_monitor
+        return False
+    endif
+    loc_monitor.ExtendLockoutManually(GetWearer(), loc_min, loc_max)
+    return True
+EndFunction
+
 Function onDeviceMenuInitPost(bool[] aControl)
     parent.onDeviceMenuInitPost(aControl)
     if IsLockoutSealed()
         SealMenu()
     endif
+    AddWardedMenu()
 EndFunction
 
 Function onDeviceMenuInitPostWH(bool[] aControl)
@@ -123,6 +186,22 @@ Function onDeviceMenuInitPostWH(bool[] aControl)
     if IsLockoutSealed()
         SealMenu()
     endif
+    AddWardedMenu()
+EndFunction
+
+Bool Function proccesSpecialMenu(Int msgChoice)
+    if HasWardedMenu && msgChoice == MenuExtend
+        return ExtendWardedLockout()
+    endif
+    return parent.proccesSpecialMenu(msgChoice)
+EndFunction
+
+; A companion helping the wearer may extend the lockout too.
+Bool Function proccesSpecialMenuWH(Actor akSource, Int msgChoice)
+    if HasWardedMenu && msgChoice == MenuExtend
+        return ExtendWardedLockout()
+    endif
+    return parent.proccesSpecialMenuWH(akSource, msgChoice)
 EndFunction
 
 Int Function LockMinigameAllowed(Float afAccesibility)

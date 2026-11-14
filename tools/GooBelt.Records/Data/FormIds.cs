@@ -17,7 +17,10 @@ internal static class FormIds
     // Black Soul-Goo set (docs/SPEC.md 5.3).
     public const uint SoulGooStart = 0x00089E;
     public const uint SoulGooEnd = 0x0008A8;
-    public const uint NextFree = 0x0008A9;
+    // Warded special menu (docs/SPEC.md 5.1.5): the two MESG records.
+    public const uint WardedMenuStart = 0x0008A9;
+    public const uint WardedMenuEnd = 0x0008AA;
+    public const uint NextFree = 0x0008AB;
 
     public static readonly FormKey RemovalToken = Id(0x000800);
     public static readonly FormKey DeviceKeyword = Id(0x000801);
@@ -170,6 +173,10 @@ internal static class FormIds
     public static readonly FormKey SoulGooBootsRendered = Id(0x0008A5);
     public static readonly FormKey SoulGooHoodInventory = Id(0x0008A6);
     public static readonly FormKey SoulGooHoodRendered = Id(0x0008A7);
+
+    // Warded special menu (docs/SPEC.md 5.1.5).
+    public static readonly FormKey WardedSpecialMsg = Id(0x0008A9);
+    public static readonly FormKey WardedLockoutMsg = Id(0x0008AA);
 
     private static FormKey Id(uint id) => new(GameForms.GooBelt, id);
 }
