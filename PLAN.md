@@ -6,7 +6,7 @@ environment commands: `BUILDING.md`; live MO2 path and sibling-repo facts: `WORK
 
 ## Status
 
-As of 0.3.93 (last recorded gate: verifier PASS 2108, 32 PEX); the Black Soul-Goo set (`docs/SPEC.md` 5.3) is built and awaits play-testing (TESTPLAN S1-S8; S9 for the 0.3.92 shared render base; WS1-WS8 for the 0.3.93 Warded Special menu). The Goo-Steel
+As of 0.3.94 (last recorded gate: verifier PASS 2179, 35 PEX); the Black Soul-Goo set (`docs/SPEC.md` 5.3) is built and awaits play-testing (TESTPLAN S1-S8; S9 for the 0.3.92 shared render base; WS1-WS8 for the 0.3.93 Warded Special menu; BG1-BG12 for the 0.3.94 Soul-Goo panel gag and bondage monitor). The Goo-Steel
 belt and bra, the Phase 2 quest, Nicole's NPC (exported face, voice, daily routine), the CK
 farmhouse with its map marker, the full Warded set (belt, bra, collar, both cuffs, procedural rune
 textures, non-consuming ward charm, shared removal lockout, five forge recipes), the Goo Evolution
@@ -40,7 +40,8 @@ Spawn spells (`Dawnguard.esm` and `Dragonborn.esm` become masters); dead code wa
   - [ ] Evolution threshold (and the other tunables) in an MCM.
   - [x] Batch C (0.3.93): Warded Special menu to extend the lockout, 30-day lockout cap
     (`docs/SPEC.md` 5.1.3); needs play-testing (TESTPLAN WS1-WS8).
-  - [ ] Batch A (planned): Soul-Goo panel gag (source facts under "Black Soul-Goo set sources").
+  - [x] Batch A (0.3.94): Soul-Goo panel gag and `GooBelt_BondageMonitor` (`docs/SPEC.md` 5.3.1); built,
+    needs play-testing (TESTPLAN BG1-BG12). Console-equippable only until batch B.
   - [ ] Batch B (planned): bondage mode. Decision: "Release for an hour" lives on the arm
     restraint's own Special menu (Soul-Goo armbinder/boxbinder/butterfly, or our invisible
     armbinder when the Warded cuffs tie the arms), not on the Warded pieces' menu, because UD can
@@ -180,9 +181,13 @@ In-game, unless stated. Test steps are in "Open work" below and `packaging/TESTP
   its parameter (`zadLibs.psc:448-450`), its `DestroyOnRemove` is honoured only in `zadEquipScript.RemoveDevice`
   (`zadEquipScript.psc:525`), so the DD-only path reads it with `GetPropertyBool` (reasoned from UD `:1116`).
 
+- Soul-Goo panel gag with the Soul-Goo hood: DD's own equip-time hood/gag conflict code could not be
+  read (stubs only in `tools/deps/PAPYRUS/SRC_DD`); the hood carries `ZadPermitOral`, which is reasoned
+  (unverified) to let a gag through. Needs an in-game check (TESTPLAN BG1).
+
 ## Open work
 
-Test labels (T, P, B, W, G, R, L, TW, E) are sections of `packaging/TESTPLAN.txt`. Tags:
+Test labels (T, P, B, W, G, R, L, TW, E, S, WS, BG) are sections of `packaging/TESTPLAN.txt`. Tags:
 **[code]** Papyrus/Mutagen/verifier work. **[CK]** Creation Kit or manual-source work. **[test]**
 requires an in-game check.
 
@@ -269,6 +274,18 @@ requires an in-game check.
 - [ ] **[test]** Put-back re-lock with the catsuit worn (Magic Key under the Warded belt + catsuit).
 - [ ] **[test]** Papyrus log for `ActorBelted` and `zadBQ00` None errors with only the catsuit worn;
       the catsuit refused over a harness/corset; (S4b).
+
+### Black Soul-Goo Panel Gag and bondage monitor (0.3.94; TESTPLAN BG1-BG12)
+
+- [ ] **[test]** Console-spawn and equip the gag, with and without the Soul-Goo hood (BG1).
+- [ ] **[test]** No key route: Soul Key, lockpick, struggle and cut never remove it; no Locks entries (BG2).
+- [ ] **[test]** Plug insert/remove via Special with free hands, refused with mittens or an armbinder,
+      allowed for a companion, allowed during a Warded lockout (BG3-BG5).
+- [ ] **[test]** Plug timers: manual removal returns after about a game hour; the notification shows
+      the minutes left; combat pulls the plug at once and returns it about 5 s after; a manual removal
+      is not returned early by combat ending; save/load mid-timer (BG6-BG11).
+- [ ] **[test]** Papyrus.log clean for the new scripts (BG12).
+- [ ] **[code]** Batch B: bondage mode (the only way to get or remove the gag; manual equipping refused).
 
 ### Goo-Steel items
 
@@ -591,3 +608,16 @@ Evidence is `file:line` into `Scripts/Source` and the pinned `tools/deps` source
   `0x01F306`); inventory `zadx_GagEbonitePanelInventory` `0x00D4F3` with `zadGagPanelScript`, plug
   `0x00D4FB`. UD's `UD_AbadonGagPanel_ScriptInstance` (`UnforgivingDevices.esp` `0x13FFBA`) uses
   the same mesh but has no ArmorAddon of its own, and its inventory sets DestroyOnRemove=True.
+
+### Panel gag and bondage monitor (0.3.94)
+
+- **Plug state:** UD's `isPlugged` is the panel faction rank test, a rank of 0 meaning the plug is out
+  (`UD_CustomPanelGag_RenderScript.psc:223-229`); `GooBelt_Utils.GagPlugged` uses the same test.
+- **Device init:** `InitPostPost` runs after the lock (`UD_CustomDevice_RenderScript.psc:1038-1044`),
+  where the gag wakes the monitor.
+- **Removal hook:** `onRemoveDevicePost` is called from `UD_CustomDevice_RenderScript.psc:8083` and
+  `UD_CustomDevice_NPCSlot.psc:1022`, where the gag wakes the monitor again.
+- **Drool:** UD gags drool from `UD_CustomGag_RenderScript.psc:19-29`; our gag copies the hourly 34
+  percent roll.
+- **Scripted removal:** `GooBelt_RemovalAuthorized` is now checked in `GooBelt_DeviceRenderScript.IsScriptedRemoval`
+  for every device; `KeyUnlockable` false removes the key route (`LockMinigameAllowed` 0, menu sealed).

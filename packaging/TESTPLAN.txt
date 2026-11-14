@@ -750,3 +750,54 @@ WS7 — Held rolls hide it
 WS8 — Persistence and logs
   Do: save/reload after extending.
   Expect: the lockout and menu behave as before; Papyrus.0.log shows no GooBelt errors.
+
+Black Soul-Goo Panel Gag and bondage monitor (console-spawned only; 0.3.94; BG1-BG12; docs/SPEC.md 5.3.1)
+----------------------------------------------------------------------------------------------------
+Setup: a NEW save (old items keep old script instances). Have the Soul Key, a lockpick, a Soul-Goo
+hood (S1), bondage mittens, an armbinder, a companion and something to fight ready.
+
+BG1 — Spawn and equip
+  Do: `help "Soul-Goo" 4`, then `player.additem <ModIndex>0008AB 1` and equip the gag. Repeat with the
+      Soul-Goo hood worn first, and with the hood put on after the gag.
+  Expect: it locks on and looks like a black ebonite harness panel gag; the hood and gag coexist (if
+      DD refuses the gag with the hood, note the log line: the hood's ZadPermitOral is unverified);
+      no missing-script lines in Papyrus.0.log.
+BG2 — No key route
+  Do: open its device menu; try struggle, lockpick, cut and the Soul Key; open the Locks entry.
+  Expect: no Soul Key, lockpick or repair entries and no Locks entries; struggle and cut never remove
+      it; the Soul Key does nothing; the log shows "blocked unauthorized unlockRestrain" if tried.
+BG3 — Plug menu with free hands
+  Do: open the Special menu, Remove plug, then Insert plug.
+  Expect: both work and the gag shows the plug state; the menu is UD's panel-gag Insert/Remove one.
+BG4 — Plug menu without free hands
+  Do: with bondage mittens on, then an armbinder on, open the Special menu and try Insert/Remove.
+      Then have a companion open the helper menu on your gag and do the same.
+  Expect: refused for you in both cases; the companion can insert and remove it.
+BG5 — Warded lockout
+  Do: start a Warded lockout (S2) with the gag worn; remove the plug from the Special menu.
+  Expect: plug removal works during the lockout; the gag itself still cannot be removed.
+BG6 — Manual removal returns
+  Do: remove the plug yourself, then wait 1 hour (`Wait` menu); then repeat and sleep past the hour.
+  Expect: the plug returns on the first tick after the hour (about an hour of game time); a
+      notification may show; the gag shows plugged again.
+BG7 — Minutes left
+  Do: remove the plug, then open the gag's menu a few minutes of game time later.
+  Expect: "The goo will seal your gag again in about N minutes." top-left, N counting down.
+BG8 — Combat pulls the plug
+  Do: with the plug in, get into combat (a hostile bandit or a training dummy fight).
+  Expect: the plug comes out at once on entering combat; about 5 real seconds after combat ends it
+      goes back in.
+BG9 — Manual removal during combat
+  Do: remove the plug yourself, then start and end a fight well within the hour.
+  Expect: the plug is not returned when combat ends; it returns only after the hour (and only once
+      combat is over if the hour passes mid-fight).
+BG10 — Removed by anything else
+  Do: have another mod or console script unlock the plug (not your own removal from the menu).
+  Expect: treated as a manual removal: it returns after an hour.
+BG11 — Save/load mid-timer
+  Do: remove the plug, save, reload, wait out the hour; also save/reload with the plug out in combat.
+  Expect: the loop restarts after the load; the plug still returns on time.
+BG12 — Logs
+  Do: read Papyrus.0.log after the above.
+  Expect: no errors from GooBelt_SoulGooGagRenderScript, GooBelt_BondageMonitorScript,
+      GooBelt_BondagePlayerAlias, GooBelt_DeviceRenderScript or GooBelt_Utils.

@@ -648,7 +648,7 @@ identity, but FormIDs are no longer allocation-dependent. Topic EditorIDs:
 Topic priority: quest-progress topics (guard, Wylandriah and the stage-driven Nicole topics) use
 DIAL priority 70 so they sit at the top of the dialogue list; the lore and bra topics use 50.
 
-Scripts (all 32 in `Scripts/Source`, flat):
+Scripts (all 35 in `Scripts/Source`, flat):
 
 Phase 1 and shared device scripts:
 
@@ -658,10 +658,15 @@ Phase 1 and shared device scripts:
   render scripts (belt, bra, collar, cuffs, Soul-Goo): inescapability, the authorized-removal gate
   (3.3) and the Warded seal. Our devices are inert to UD activation (`UD_ActiveEffectName` "none",
   `canBeActivated` false, `activateDevice` a no-op): the belt no longer passes a Share activation
-  or modifier outcome on to a worn plug, nor the bra to nipple piercings.
+  or modifier outcome on to a worn plug, nor the bra to nipple piercings. The property
+  `KeyUnlockable` (default True) is False only on the Soul-Goo panel gag (5.3.1): its Soul Key,
+  lockpick and repair menu entries are hidden, `LockMinigameAllowed` returns 0 and key unlocks are
+  refused. The authorized-removal check (`StorageUtil` `GooBelt_RemovalAuthorized`) is in the base
+  for every device (it was belt-only).
 - `GooBelt_Utils` (no parent, global functions): DD/UD/own form lookups, rendered form IDs,
   `BlockableKeywords` and `HasAnyKeyword`, used by both monitors, `GooBelt_EquipScript` and
-  `GooBelt_InitScript`.
+  `GooBelt_InitScript`. `BondageMonitor()` finds quest `0008AD`; `GagPlugged(actor)` is the panel
+  gag's plug test (DD's panel faction rank, the same as UD's `isPlugged`).
 - `GooBelt_BeltRenderScript` (`GooBelt_DeviceRenderScript`): adds the Goo Evolution scripted
   removal, spell exposure and stale-unlock recovery.
 - `GooBelt_EquipScript` (`UD_CustomDevice_EquipScript`): notifies the controller when the player
@@ -671,6 +676,11 @@ Phase 1 and shared device scripts:
   (by keyword), inescapability and seal.
 - `GooBelt_BraRenderScript` (`GooBelt_DeviceRenderScript`): the bra's Soul Key/token removal
   gate.
+- `GooBelt_SoulGooGagRenderScript` (`GooBelt_DeviceRenderScript`): the Black Soul-Goo Panel Gag
+  (5.3.1): no key route, the panel gag's plug Special menu, drool and the monitor wake-up.
+- `GooBelt_BondageMonitorScript` (Quest `GooBelt_BondageMonitor`) and `GooBelt_BondagePlayerAlias`
+  (ReferenceAlias on the player; restarts the monitor loop on every game load): the plug
+  timers and combat handling (5.3.1).
 
 Phase 2:
 
@@ -1246,7 +1256,7 @@ There is only one Soul Key: the reusable key Nicole sells (Phase 2).
 
 ### 5.3 Black Soul-Goo set
 
-Five items built from Devious Devices NG's Black Ebonite devices, for any gender. Their rendered
+Five items (a sixth, the panel gag, is in 5.3.1) built from Devious Devices NG's Black Ebonite devices, for any gender. Their rendered
 records link DD's own ArmorAddons in `Devious Devices - Expansion.esm` (a master), so meshes,
 textures and footsteps are DD's, with no copies and no shipped files (user decision 2026-11-13). For now they are
 obtained only with `player.additem`: no recipe, quest or vendor (user decision 2026-11-13).
@@ -1337,6 +1347,49 @@ that locks onto the player while the covering Soul-Goo piece is worn:
   other callers unverified).
 - Removing the catsuit resets the wearer's arousal exposure rate while a belt is still worn (UD
   `removeDevice` resets it for any device with belt or bra keywords). Cosmetic.
+
+### 5.3.1 Black Soul-Goo Panel Gag (bondage mode, part 1)
+
+A sixth Black Soul-Goo piece: a black ebonite harness panel gag, for any gender. The rendered record
+links DD Expansion's ArmorAddon `0116DE` (enchantment `00DFD3`), the same mesh as UD's Abadon panel
+gag, in slot 44 (`0x4000`), so it needs no copied files. For now it is console-equippable only
+(`help "Soul-Goo" 4`); the planned bondage mode will become the only way to get or remove it and will
+refuse manual equipping (PLAN batch B).
+
+| Item | Inventory / rendered FormID |
+| --- | --- |
+| **Black Soul-Goo Panel Gag** | `0008AB` / `0008AC` |
+
+- **Keywords.** DD's gag (`7EB8`), panel (`1F306`) and lockable (`3894`) keywords plus our Soul-Goo
+  keywords. It is destroy-on-remove (DD `DestroyOnRemove` true on the inventory script).
+- **No key route.** `GooBelt_SoulGooGagRenderScript` sets `KeyUnlockable` false (4.12, the shared base): the Soul Key, lockpick and repair entries are hidden, the lock minigame is
+  refused and key unlocks do nothing. Only our own scripted removals (`GooBelt_RemovalAuthorized`)
+  and UD's `UD_blockSlotUpdate` maintenance pass remove it. It obeys a Warded lockout
+  (`ObeysWardedLockout` only; it never starts or extends one).
+- **Plug menu.** UD's panel-gag Special menu (UD MESG `15289C`) offers Insert plug and Remove plug.
+  Either needs free hands: the wearer's, where bondage mittens count as no hands, or a helper's in the
+  helper menu. Removing the plug is allowed during a Warded lockout. The plug state is DD's panel
+  faction rank (`GooBelt_Utils.GagPlugged`).
+- **Drool** like UD's gags (`OnUpdateHourPost`, 34 percent).
+- **Hood.** The Soul-Goo hood does not conflict: `CheckConflict` refuses only another mod's gag, the
+  Soul-Goo monitor exempts our keyword, and the slots differ (hood `0x1002`, gag `0x4000`). The hood's
+  `zad_PermitOral` is reasoned (unverified) to let a gag through DD's own equip-time check; that
+  code is only stubs in `tools/deps` (`PLAN.md`, Active known-unknowns).
+
+#### Bondage monitor
+
+Quest `GooBelt_BondageMonitor` (`0008AD`), player only, with `GooBelt_BondagePlayerAlias` restarting
+it on load:
+
+- A one-second real-time loop runs only while the gag is worn: the gag's `InitPostPost` and
+  `onRemoveDevicePost` wake it, and the alias restarts it on load.
+- **Combat.** Entering combat pulls the plug at once (state "combat"); it goes back after 5 real
+  seconds out of combat.
+- **Manual removal.** A plug the wearer removes returns after 1 game hour, but only once combat has
+  also ended (a manual removal keeps its timer through a fight). A plug removed by anything else is
+  treated as a manual removal. Waiting or sleeping past the hour re-plugs on the first tick after.
+- Opening the gag's menu with the plug out and a timer running shows "The goo will seal your gag
+  again in about N minutes." top-left.
 
 ### 5.4 Phase 3 questions
 
@@ -1570,12 +1623,20 @@ Black Soul-Goo set records (5.3; fixed once allocated):
 
 The Soul-Goo rendered records link DD's ArmorAddons directly (no copies).
 
+Bondage mode records (5.3.1; range `0008AB`-`0008BF`):
+
+| FormID | Record |
+| --- | --- |
+| `0008AB` | Black Soul-Goo Panel Gag inventory |
+| `0008AC` | Black Soul-Goo Panel Gag rendered |
+| `0008AD` | `GooBelt_BondageMonitor` quest |
+
 Placed references `00082E`–`000833` are manual-source owned but keep their existing FormIDs for
 save stability. Code-owned FormIDs stay below `0x1000`; new records created in Creation Kit use
 `>= 0x1000`. Code-owned ranges, as in `tools/GooBelt.Records/Data/FormIds.cs`: Phase 1
 `000800`-`00080D`, Phase 2 `00080E`-`000879` (including the Warded recipes), Phase 3
-`00087A`-`00089D` (Goo Evolution and Trapped in Wards), Soul-Goo set `00089E`-`0008A8`, Warded Special menu `0008A9`-`0008AA`; the next
-free ID is `0008AB`. The Warded
+`00087A`-`00089D` (Goo Evolution and Trapped in Wards), Soul-Goo set `00089E`-`0008A8`, Warded Special menu `0008A9`-`0008AA`, Bondage mode `0008AB`-`0008BF`; the next
+free ID is `0008C0`. The Warded
 set's records are numbered within these ranges as listed above. Do not reuse or renumber existing
 records. New records should use stable EditorIDs and the `GooBelt_` prefix where possible.
 
