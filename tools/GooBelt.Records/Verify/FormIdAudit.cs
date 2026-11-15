@@ -82,9 +82,9 @@ internal static class FormIdAudit
     }
 
     private static bool IsDeclaredFormId(uint id) =>
-        id is >= FormIds.Phase1Start and <= FormIds.Phase1End
-        || id is >= FormIds.Phase2Start and <= FormIds.Phase2End
-        || id is >= FormIds.Phase3Start and <= FormIds.Phase3End
+        id is >= FormIds.GooSteelStart and <= FormIds.GooSteelEnd
+        || id is >= FormIds.GooProtectionStart and <= FormIds.GooProtectionEnd
+        || id is >= FormIds.EvolutionStart and <= FormIds.EvolutionEnd
         || id is >= FormIds.SoulGooStart and <= FormIds.SoulGooEnd
         || id is >= FormIds.WardedMenuStart and <= FormIds.WardedMenuEnd
         || id is >= FormIds.BondageStart and <= FormIds.BondageEnd

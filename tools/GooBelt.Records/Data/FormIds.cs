@@ -8,12 +8,15 @@ namespace GooBelt.Records;
 /// </summary>
 internal static class FormIds
 {
-    public const uint Phase1Start = 0x000800;
-    public const uint Phase1End = 0x00080D;
-    public const uint Phase2Start = 0x00080E;
-    public const uint Phase2End = 0x000879;
-    public const uint Phase3Start = 0x00087A;
-    public const uint Phase3End = 0x00089D;
+    // Goo-Steel Chastity Belt records and the first Warded belt/bra items (originally "Phase 1" in the spec).
+    public const uint GooSteelStart = 0x000800;
+    public const uint GooSteelEnd = 0x00080D;
+    // Goo Protection quest, Nicole and places, Goo-Steel bra, Warded recipes (originally "Phase 2" in the spec).
+    public const uint GooProtectionStart = 0x00080E;
+    public const uint GooProtectionEnd = 0x000879;
+    // Goo Evolution and Trapped in Wards quests, the Warded set (originally "Phase 3" in the spec).
+    public const uint EvolutionStart = 0x00087A;
+    public const uint EvolutionEnd = 0x00089D;
     // Black Soul-Goo set (docs/spec/devices/soul-goo.md "Soul-Goo set").
     public const uint SoulGooStart = 0x00089E;
     public const uint SoulGooEnd = 0x0008A8;
