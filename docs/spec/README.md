@@ -21,6 +21,7 @@ sources.
 | [quests/goo-protection.md](quests/goo-protection.md) | The Goo Protection quest (Phase 2): decisions, stages, dialogue style, journal, key sale, contract and acceptance. |
 | [quests/goo-evolution.md](quests/goo-evolution.md) | The Goo Evolution quest (Phase 3). |
 | [quests/trapped-in-wards.md](quests/trapped-in-wards.md) | The Trapped in Wards quest (Phase 3). |
+| [quests/the-pure-goo-belt.md](quests/the-pure-goo-belt.md) | The Pure Goo Belt quest (planned): the Soul-Goo belt test, the doubled magic threshold, the Black Soul-Goo belt recipe and Nicole's Soul-Goo outfit. |
 
 ## Phases
 
