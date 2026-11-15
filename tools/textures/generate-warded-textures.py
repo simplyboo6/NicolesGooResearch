@@ -5,7 +5,10 @@ Each island of DD's UV layout gets a flat material from tools/textures/warded-ma
 matte padding or brushed hardware. The engravings then spell words in the game's own Daedric
 letters, using the outlines that tools/textures/extract-skyrim-font-glyphs.py saved to
 tools/textures/daedric-glyphs.json. The script is deterministic: the same inputs give the same pixels before
-DDS compression, so the committed DDS files are the authoritative copies.
+DDS compression. ImageMagick's DDS encoder is deterministic only on one thread (its multithreaded
+cluster-fit varies run to run), so write_dds pins `-limit thread 1`: the same inputs and the same
+ImageMagick version give byte-identical DDS files. A different ImageMagick version may encode
+differently, so the committed DDS files are the authoritative copies.
 
 Usage: tools/textures/generate-warded-textures.py --dd-meshes <DD's meshes/devious/devices> [--output-dir <dir>]
            [--preview-dir <dir>] [--only belt|bra|collar|armcuffs|legcuffs]
@@ -66,7 +69,8 @@ def write_dds(path: Path, width: int, height: int, pixels: bytes, compression: s
     path.parent.mkdir(parents=True, exist_ok=True)
     subprocess.run(
         [
-            "magick", "-size", f"{width}x{height}", "-depth", "8", "rgba:-",
+            # One thread: the multithreaded DDS encoder gives different bytes on identical pixels.
+            "magick", "-limit", "thread", "1", "-size", f"{width}x{height}", "-depth", "8", "rgba:-",
             "-define", f"dds:compression={compression}",
             "-define", "dds:cluster-fit=true",
             f"dds:{path}",
