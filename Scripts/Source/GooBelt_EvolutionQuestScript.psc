@@ -24,8 +24,8 @@ Keyword Property LockableKeyword Auto
 GlobalVariable Property ThresholdOverride Auto
 GlobalVariable Property WardedRecipesUnlocked Auto
 Spell Property AnalysisSpell Auto
-; UD_ModEvolveHitEffect_SPELL from UnforgivingDevices.esp, the spell UD itself casts on a wearer whose
-; device evolves (UD_ModOutcome_Evolution.EvolveExplosion).
+; UD_ModEvolveHitEffect_SPELL from UnforgivingDevices.esp, the spell UD itself casts on a wearer whose device evolves
+; (UD_ModOutcome_Evolution.EvolveExplosion).
 Spell Property EvolveExplosion Auto
 ReferenceAlias Property NicoleAlias Auto
 GooBelt_QuestController Property GooProtection Auto
@@ -121,8 +121,7 @@ Function StartFitting()
     FitAll()
 EndFunction
 
-; Every step skips a device that is already worn, so a load in the middle of the fitting can run
-; this again.
+; Every step skips a device that is already worn, so a load in the middle of the fitting can run this again.
 Function FitAll()
     _fitting = True
     Actor loc_player = Game.GetPlayer()
@@ -388,10 +387,8 @@ Function OnGameLoaded()
     Actor loc_player = Game.GetPlayer()
     RegisterUDEvents()
     ; The removal-authorization resets below are recovery from a thread the load lost (a thread that is still in flight
-    ; is
-    ; skipped by its guard); GooBelt_Utils.ResetRemoval clears the count for every holder, and any revoke that arrives
-    ; later floors at 0.
-    ; Events from before the load cannot satisfy a wait that starts after it.
+    ; is skipped by its guard); GooBelt_Utils.ResetRemoval clears the count for every holder, and any revoke that
+    ; arrives later floors at 0. Events from before the load cannot satisfy a wait that starts after it.
     ClearTrackedDevices(LockedDevicesKey)
     Int loc_stage = GetStage()
     if loc_stage >= 100

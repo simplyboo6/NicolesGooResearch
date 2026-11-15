@@ -15,9 +15,8 @@ Bool _keyUnlockActive = False
 ; scripted removals do). The menu entries are always hidden and UD's own maintenance pass still works.
 Bool Property KeyUnlockable = True Auto
 
-; Set only on the Warded rendered devices. While the wearer is sealed the Locks button and the
-; key, lockpick and repair minigames are removed. Expiry changes nothing else: the Soul Key is
-; still needed afterwards.
+; Set only on the Warded rendered devices. While the wearer is sealed the Locks button and the key, lockpick and repair
+; minigames are removed. Expiry changes nothing else: the Soul Key is still needed afterwards.
 Bool Property ObeysWardedLockout = False Auto
 
 ; Set only on the Warded devices: the Special menu offers to extend the lockout, with the duration picker
@@ -26,8 +25,7 @@ Bool Property ObeysWardedLockout = False Auto
 Bool Property HasWardedMenu = False Auto
 Message Property WardedLockoutMsg Auto
 ; Set only on the Warded arm cuffs: while bondage mode ties the arms with the invisible binding (the cuffs' tie-up)
-; their
-; menu offers to release the arms.
+; their menu offers to release the arms.
 Bool Property TiesArms = False Auto
 
 ; Button indices of the Special menu (GooBelt_WardedSpecialMsg) and of the duration picker. Message.Show returns

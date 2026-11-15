@@ -113,9 +113,8 @@ Function StartMainQuestAt(Int aiStage)
         return
     endif
 
-    ; Do not call Start() inside the dialogue fragment: Skyrim can reject it
-    ; while dialogue is still active. Queue it and let OnUpdate retry after the
-    ; conversation has closed.
+    ; Do not call Start() inside the dialogue fragment: Skyrim can reject it while dialogue is still active. Queue it
+    ; and let OnUpdate retry after the conversation has closed.
     if _pendingStart && aiStage < _pendingStage
         return
     endif

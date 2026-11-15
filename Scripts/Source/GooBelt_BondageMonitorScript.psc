@@ -12,9 +12,8 @@ Scriptname GooBelt_BondageMonitorScript extends Quest
 Armor Property GagRendered Auto
 Armor Property GagInventory Auto
 ; The arm restraints take the colour of the worn Soul-Goo catsuit (black unless one of these lists has a worn piece),
-; picked
-; when bondage mode locks them; a restraint already on keeps its colour until it is next bound (reconcile does not swap
-; it).
+; picked when bondage mode locks them; a restraint already on keeps its colour until it is next bound (reconcile does
+; not swap it).
 FormList Property RedCatsuitList Auto
 FormList Property WhiteCatsuitList Auto
 ; Every arm restraint of every colour, inventory and rendered, and the invisible binding.
@@ -32,8 +31,7 @@ Float Property FailureHoldSeconds = 5.0 AutoReadOnly
 ; Real seconds the player must be out of combat before the plug goes back in and the arms are bound again.
 Float Property CombatEndDelaySeconds = 5.0 AutoReadOnly
 ; While in combat (or without the combat ability) the monitor looks again this often, in case the ability's finish event
-; is
-; never delivered; only then does anything run on a timer for combat.
+; is never delivered; only then does anything run on a timer for combat.
 Float Property CombatRecheckSeconds = 5.0 AutoReadOnly
 ; Game hours before a plug or arms the wearer released by hand are put back.
 Float Property PlugReturnHours = 1.0 AutoReadOnly
@@ -58,8 +56,7 @@ Int Property ArmsBound = 0 AutoReadOnly
 Int Property ArmsOutManual = 1 AutoReadOnly
 Int Property ArmsOutCombat = 2 AutoReadOnly
 ; The other mod's heavy bondage (inventory form) the goo cannot push off (a quest device), and the one the wearer was
-; last
-; told about; each is told once per device. Both are forgotten once no other restraint is worn.
+; last told about; each is told once per device. Both are forgotten once no other restraint is worn.
 String Property ForeignExemptKey = "GooBelt_BondageForeignExempt" AutoReadOnly
 String Property ForeignNotifiedKey = "GooBelt_BondageForeignNotified" AutoReadOnly
 
@@ -78,8 +75,7 @@ Float Property RemoveSettleSeconds = 1.0 AutoReadOnly
 Int Property MaxRemoveAttempts = 3 AutoReadOnly
 ; A pass that has held _busy this long (real seconds) is taken to have lost its thread. The longest pass is EndBondage
 ; removing two devices (the gag and an arm restraint), each up to MaxRemoveAttempts attempts of DeviceTimeoutSeconds
-; plus
-; RemoveSettleSeconds: 2 * 3 * (15 + 1) = 96 s; 150 s leaves margin so a slow pass is not mistaken for a dead one.
+; plus RemoveSettleSeconds: 2 * 3 * (15 + 1) = 96 s; 150 s leaves margin so a slow pass is not mistaken for a dead one.
 Float Property StaleBusySeconds = 150.0 AutoReadOnly
 
 String Property EngageMessage = "The goo thickens around you and takes hold." AutoReadOnly
@@ -95,8 +91,7 @@ String Property ArmsBoundMessage = "The goo closes around your arms again." Auto
 String Property ForeignArmsMessage = "The goo cannot reach your arms through that." AutoReadOnly
 
 ; True from Wake until the monitor goes idle (bondage mode off and no gag): the combat ability is on the player and
-; change
-; events are acted on. Setup clears it, and so every other flag below: none of them survives a load.
+; change events are acted on. Setup clears it, and so every other flag below: none of them survives a load.
 Bool _awake = False
 ; True while a reconcile pass runs; a second caller only sets _dirty, which makes the running pass go round once more.
 Bool _busy = False
@@ -109,14 +104,12 @@ Float _busySince = 0.0
 ; (where it did not exist) it reads False until Setup runs, which every load does.
 Bool _ready = False
 ; The player is in combat. Kept up to date by the combat ability's start and finish events (OnCombatChanged), and
-; re-read
-; with IsInCombat at the start of every pass; read once when the monitor wakes.
+; re-read with IsInCombat at the start of every pass; read once when the monitor wakes.
 Bool _inCombat = False
 ; Real time when the after-combat delay is over. Utility.GetCurrentRealTime restarts with every game session.
 Float _combatEndAt = 0.0
 ; Real time the single real-time wake is due, or 0 when none is pending (see ScheduleReal), and the game time (days) of
-; the
-; single game-time wake.
+; the single game-time wake.
 Float _realWakeAt = 0.0
 Float _gameWakeAt = 0.0
 ; Failure backoff. _failed: a step failed in this pass; _pending: a step was skipped because it failed a moment ago.
@@ -167,8 +160,7 @@ Function EnsureForms()
 EndFunction
 
 ; The colour bondage mode locks its devices in: that of the worn Soul-Goo catsuit (the original Black one and the Heavy
-; and
-; Light Black ones are black), black with no catsuit. 0 black, 1 red, 2 white, as in
+; and Light Black ones are black), black with no catsuit. 0 black, 1 red, 2 white, as in
 ; GooBelt_Utils.BondageRestraintRendered.
 Int Function CatsuitColour(Actor akPlayer)
     if GooBelt_Utils.WearsAnyOf(akPlayer, RedCatsuitList)
@@ -239,10 +231,8 @@ Bool Function ShouldRun()
 EndFunction
 
 ; Idempotent: while bondage mode is on or the player wears the gag, starts (once) and schedules a reconcile soon;
-; otherwise
-; goes idle and forgets the plug state. Called when the gag locks, when it is removed, when bondage mode starts or ends
-; and
-; on load.
+; otherwise goes idle and forgets the plug state. Called when the gag locks, when it is removed, when bondage mode
+; starts or ends and on load.
 Function Wake()
     if !ShouldRun()
         GoIdle()
@@ -255,11 +245,9 @@ Function Wake()
 EndFunction
 
 ; Puts the hidden combat ability on the player, which reports combat starting and ending. Costs nothing while idle.
-; Whether
-; the engine re-evaluates the ability's IsInCombat condition about once a second and fires OnEffectStart/OnEffectFinish
-; on
-; each change for the player is reasoned, unverified (PLAN.md Active known-unknowns); a missed finish is caught by the
-; safety net in FinishReconcile, a missed start only at the next event.
+; Whether the engine re-evaluates the ability's IsInCombat condition about once a second and fires
+; OnEffectStart/OnEffectFinish on each change for the player is reasoned, unverified (PLAN.md Active known-unknowns); a
+; missed finish is caught by the safety net in FinishReconcile, a missed start only at the next event.
 Function GoActive()
     Actor loc_player = Game.GetPlayer()
     EnsureForms()
@@ -302,8 +290,7 @@ Event OnUDDeviceLocked(String asSource, Form akWearer, Form akInventory, Form ak
 EndEvent
 
 ; A device UD unlocked on the player: acted on when it is one of ours, or when the other mod's restraint the goo is
-; waiting
-; on may be the one that came off.
+; waiting on may be the one that came off.
 Event OnUDDeviceUnlocked(String asSource, Form akWearer, Form akInventory, Form akRendered)
     if !_ready || !_awake || akWearer != Game.GetPlayer()
         return
@@ -314,13 +301,12 @@ Event OnUDDeviceUnlocked(String asSource, Form akWearer, Form akInventory, Form 
 EndEvent
 
 ; The hidden combat ability's effect script reports here (GooBelt_BondageCombatEffect). Combat starting is acted on at
-; once,
-; on the caller's thread, so the plug and arms come off without waiting for a timer; combat ending waits out the delay.
+; once, on the caller's thread, so the plug and arms come off without waiting for a timer; combat ending waits out the
+; delay.
 Function OnCombatChanged(Bool abInCombat)
     if !_ready || !_awake
         ; The effect also finishes when the monitor removes the ability on going idle, and the saved _awake can be True
-        ; for a
-        ; moment after a load, before Setup has run.
+        ; for a moment after a load, before Setup has run.
         return
     endif
     SetCombat(abInCombat)
@@ -353,10 +339,8 @@ Bool Function IsRelevantForm(Form akItem)
 EndFunction
 
 ; Called by GooBelt_WardedPlayerAlias for every inventory change of the player. Cheap: it only compares identities, and
-; only
-; schedules a reconcile for a relevant form; any other form is looked at (keyword) only while the monitor waits on
-; another
-; mod's restraint.
+; only schedules a reconcile for a relevant form; any other form is looked at (keyword) only while the monitor waits on
+; another mod's restraint.
 Function NotifyItemChanged(Form akItem)
     if !_ready || !_awake || !akItem
         return
@@ -369,8 +353,7 @@ Function NotifyItemChanged(Form akItem)
 EndFunction
 
 ; Schedules the real-time wake afSeconds from now unless an earlier one is already pending: the one registration must
-; never
-; push a sooner wake later. The wakes a reconcile still needs are planned again at the end of every pass.
+; never push a sooner wake later. The wakes a reconcile still needs are planned again at the end of every pass.
 Function ScheduleReal(Float afSeconds)
     Float loc_now = Utility.GetCurrentRealTime()
     Float loc_at = loc_now + afSeconds
@@ -380,9 +363,8 @@ Function ScheduleReal(Float afSeconds)
     _realWakeAt = loc_at
     RegisterForSingleUpdate(afSeconds)
     ; Another thread may have recorded a sooner wake between the check and the registration above, which this
-    ; registration
-    ; then pushed later: register that one again. The race left is benign: a wake that is a little early or late only
-    ; moves a reconcile by a fraction of a second, and every pass plans the wakes it still needs again.
+    ; registration then pushed later: register that one again. The race left is benign: a wake that is a little early or
+    ; late only moves a reconcile by a fraction of a second, and every pass plans the wakes it still needs again.
     Float loc_recorded = _realWakeAt
     if loc_recorded > loc_now && loc_recorded < loc_at
         RegisterForSingleUpdate(loc_recorded - loc_now)
@@ -474,8 +456,7 @@ Bool Function ReleaseBondage(Actor akActor, Bool abForce = False)
 EndFunction
 
 ; The wearer released their arms from a restraint's menu or the cuffs' menu: they are freed on the next reconcile and
-; bound
-; again an hour from now, once combat is also over. Allowed during a Warded lockout.
+; bound again an hour from now, once combat is also over. Allowed during a Warded lockout.
 Function ReleaseArmsManually()
     Actor loc_player = Game.GetPlayer()
     if !GooBelt_Utils.IsBondageActive(loc_player)
@@ -575,9 +556,8 @@ Function FinishReconcile()
     endif
     ; Safety net for a combat finish that never arrives (the engine not re-evaluating the ability as assumed, the effect
     ; dropped over a load, or no ability at all): while in combat, or without the ability, look again in a few seconds;
-    ; the
-    ; pass re-reads IsInCombat. Costs nothing outside combat. A combat start that never arrives is not covered: it is
-    ; noticed at the next event or wake.
+    ; the pass re-reads IsInCombat. Costs nothing outside combat. A combat start that never arrives is not covered: it
+    ; is noticed at the next event or wake.
     if _inCombat || !_combatAbility
         ScheduleReal(CombatRecheckSeconds)
     endif
@@ -590,8 +570,7 @@ Function FinishReconcile()
     ; when the wearer waits or sleeps while a pass is still removing the restraint (seen in game: the arms never came
     ; back). No game-time wake would be registered for it, so run another pass soon. During combat or the after-combat
     ; delay the combat wakes cover it, and a held or backed-off step its retry wake (_retryAt). A failed bind has
-    ; already
-    ; set the state back to bound, so none of this can loop.
+    ; already set the state back to bound, so none of this can loop.
     Bool loc_plugDue = loc_plug > 0.0 && loc_plug <= loc_gameNow
     Bool loc_armsDue = loc_arms > 0.0 && loc_arms <= loc_gameNow
     if (loc_plugDue || loc_armsDue) && _libs && !_inCombat && _combatEndAt <= loc_now && _retryAt <= loc_now
@@ -777,10 +756,9 @@ Function ReconcileArms(Actor akPlayer, zadLibs akLibs, Bool abInCombat, Bool abC
 EndFunction
 
 ; Makes room for the arm restraint when the player wears another mod's heavy bondage, by having the Soul-Goo monitor
-; push
-; it off (destroy-on-remove devices are destroyed, others stay in the inventory). True when nothing blocks the binding.
-; A quest device is never removed: it is waited out, and a restraint that would not come off is retried after a backoff.
-; Either way the wearer is told once per device.
+; push it off (destroy-on-remove devices are destroyed, others stay in the inventory). True when nothing blocks the
+; binding. A quest device is never removed: it is waited out, and a restraint that would not come off is retried after a
+; backoff. Either way the wearer is told once per device.
 Bool Function ClearForeignRestraint(Actor akPlayer, zadLibs akLibs)
     if !akPlayer.WornHasKeyword(akLibs.zad_DeviousHeavyBondage)
         _waitingForeign = False
@@ -831,8 +809,7 @@ Bool Function ClearForeignRestraint(Actor akPlayer, zadLibs akLibs)
 EndFunction
 
 ; The cuffs' tie-up while the Warded arm cuffs are worn, otherwise one of the three restraints at random. True when it
-; is
-; worn afterwards.
+; is worn afterwards.
 Bool Function BindArms(Actor akPlayer, zadLibs akLibs, Bool abCuffs)
     Int loc_kind = GooBelt_FormIds.BondageBindingKind()
     if !abCuffs
@@ -846,8 +823,7 @@ EndFunction
 
 ; Takes bondage mode away for good: both devices go and the state is forgotten. When RemoveDevice gave up on one of them
 ; bondage mode stays on with the release pending, so the next reconcile tries again rather than leaving a gag nothing
-; can
-; remove.
+; can remove.
 Function EndBondage(Actor akPlayer, zadLibs akLibs, String asMessage)
     if !CanTry()
         return
@@ -904,8 +880,7 @@ Function RemoveArmRestraints(Actor akPlayer, zadLibs akLibs)
 EndFunction
 
 ; Locks a device through DD with the equip authorization set, and waits until UD reports it set up. True when the device
-; is
-; worn afterwards (a lock DD refuses, for another mod's device of the same type, leaves it off).
+; is worn afterwards (a lock DD refuses, for another mod's device of the same type, leaves it off).
 Bool Function FitDevice(Actor akPlayer, zadLibs akLibs, Armor akInventory, Armor akRendered)
     if !akInventory || !akRendered || !akLibs
         Debug.Trace("GooBelt: bondage mode cannot fit a device (inventory item, rendered device or zadLibs missing)")
@@ -926,8 +901,7 @@ Bool Function IsDevicePresent(Actor akPlayer, Armor akInventory, Armor akRendere
 EndFunction
 
 ; Unlocks a worn device through UD, destroying it (so the render script runs its own removal), and waits until it is
-; gone;
-; retries up to MaxRemoveAttempts times.
+; gone; retries up to MaxRemoveAttempts times.
 Function RemoveDevice(Actor akPlayer, zadLibs akLibs, Armor akInventory, Armor akRendered)
     if !akInventory || !akRendered
         return

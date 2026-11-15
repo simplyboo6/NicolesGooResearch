@@ -20,9 +20,9 @@ FormList Property SoulGooGlovesList Auto
 FormList Property SoulGooBootsList Auto
 FormList Property SoulGooHoodList Auto
 ; DEVIOUS INTERESTS COMPATIBILITY: the six armoured catsuit inventory records then the six rendered ones, whose
-; ArmorCuirass keyword GooBelt_EquipScript
-; removes around every equip while Devious Interests is installed (its naked-time handler, din_PlayerScript.psc:65-73,
-; unequips body clothing and armour 0.5 s after an equip, and DD re-equips our quest item, which loops).
+; ArmorCuirass keyword GooBelt_EquipScript removes around every equip while Devious Interests is installed (its
+; naked-time handler, din_PlayerScript.psc:65-73, unequips body clothing and armour 0.5 s after an equip, and DD
+; re-equips our quest item, which loops).
 FormList Property ArmouredCatsuitList Auto
 String Property DeviousInterestsPlugin = "DeviousInterests.esp" AutoReadOnly
 String Property Po3Plugin = "po3_PapyrusExtender.dll" AutoReadOnly
@@ -66,8 +66,8 @@ Bool _hasCatsuit = False
 ; The inventory form being removed now, so a second event for it is not queued again.
 Armor _activeBlock = None
 
-; Properties added after a save was made are not filled on that save's existing script instance, so this
-; resolves them itself.
+; Properties added after a save was made are not filled on that save's existing script instance, so this resolves them
+; itself.
 Function EnsureForms()
     if !GooBeltDeviceKeyword
         GooBeltDeviceKeyword = GooBelt_Utils.DeviceKeyword()
@@ -145,8 +145,7 @@ Bool Function DeviousInterestsInstalled()
 EndFunction
 
 ; Devious Interests compatibility: called by GooBelt_EquipScript after it hides ArmorCuirass; a later call moves the
-; restore back, so the keyword returns only
-; KeywordRestoreSeconds after the last equip.
+; restore back, so the keyword returns only KeywordRestoreSeconds after the last equip.
 Function ScheduleKeywordRestore()
     RegisterForSingleUpdate(KeywordRestoreSeconds)
 EndFunction
@@ -156,8 +155,7 @@ Event OnUpdate()
 EndEvent
 
 ; Devious Interests compatibility: puts ArmorCuirass back on every armoured catsuit record (inventory and rendered) that
-; lost it.
-; Idempotent, and a no-op when nothing was hidden.
+; lost it. Idempotent, and a no-op when nothing was hidden.
 Function RestoreCuirassKeyword()
     EnsureForms()
     Keyword loc_keyword = GooBelt_Utils.ArmorCuirassKeyword()
@@ -259,8 +257,8 @@ Event OnUDDeviceUnlocked(String asSource, Form akActor, Form akInventory, Form a
     endif
 EndEvent
 
-; SUPPRESSION COVERS: the lock-suppression list. The members are the Warded belt and bra, the Goo Evolution belt and
-; any Soul-Goo catsuit. GooBelt_WardedMonitorScript has a separate put-back cover list (PutBackCoverAt) that differs on
+; SUPPRESSION COVERS: the lock-suppression list. The members are the Warded belt and bra, the Goo Evolution belt and any
+; Soul-Goo catsuit. GooBelt_WardedMonitorScript has a separate put-back cover list (PutBackCoverAt) that differs on
 ; purpose: it also holds the Goo-Steel belt and bra and the Soul-Goo belt. See docs/spec/devices/soul-goo.md "Covered
 ; devices" and docs/spec/devices/warded.md "Covered devices are put back".
 ; True for one of the suppression covers.
@@ -570,8 +568,8 @@ Function BlockOne(Armor akInventory, Armor akRendered, Bool abFromDD)
     Actor loc_player = Game.GetPlayer()
     UD_CustomDevice_RenderScript loc_device = None
     if abFromDD
-        ; UD may not know the device yet. If it does, it is removed as a UD device (UD's own event for it is
-        ; not queued again).
+        ; UD may not know the device yet. If it does, it is removed as a UD device (UD's own event for it is not queued
+        ; again).
         Float loc_waited = 0.0
         loc_device = UDCDmain.getDeviceByInventory(loc_player, akInventory)
         while !loc_device && loc_waited < BlockUdLookupSeconds

@@ -1,9 +1,8 @@
 Scriptname GooBelt_SoulGooGagRenderScript extends GooBelt_DeviceRenderScript
 ; The Soul-Goo panel gag (bondage mode). Reproduces UD's panel gag plug insert and remove
-; (UD_CustomPanelGag_RenderScript)
-; on our inescapable base, without its remove-plug minigame, AI priority or activation. The plug's timer and combat
-; handling live in GooBelt_BondageMonitorScript; this script only reports manual plug changes to it. Removing the plug
-; is deliberately allowed during a Warded lockout.
+; (UD_CustomPanelGag_RenderScript) on our inescapable base, without its remove-plug minigame, AI priority or activation.
+; The plug's timer and combat handling live in GooBelt_BondageMonitorScript; this script only reports manual plug
+; changes to it. Removing the plug is deliberately allowed during a Warded lockout.
 
 ; Button indices of UD's panel gag Special menu (UD_DefaultCustomPanelGag_SpecialInteractionMsg). Message.Show returns
 ; the absolute index, hidden buttons included.
@@ -17,8 +16,8 @@ Function InitPost()
     UD_DeviceType = "Gag"
 EndFunction
 
-; The monitor must run whenever the gag is locked on the player. InitPostPost is UD's last step after a device is
-; fully locked (UD_CustomDevice_RenderScript.psc:1044).
+; The monitor must run whenever the gag is locked on the player. InitPostPost is UD's last step after a device is fully
+; locked (UD_CustomDevice_RenderScript.psc:1044).
 Function InitPostPost()
     parent.InitPostPost()
     WakeMonitor()
@@ -42,8 +41,8 @@ Bool Function isPlugged()
     return GooBelt_Utils.GagPlugged(GetWearer())
 EndFunction
 
-; Free hands for inserting or removing the plug. Mittens count as no hands; a helper's hands count only in the
-; helper menu.
+; Free hands for inserting or removing the plug. Mittens count as no hands; a helper's hands count only in the helper
+; menu.
 Bool Function HandsFree(Bool abAllowHelper)
     return wearerFreeHands(True) || (abAllowHelper && helperFreeHands(True))
 EndFunction

@@ -81,9 +81,9 @@ internal static partial class DeviceCatalog
         ],
         []);
 
-    // The Black Soul-Goo set (docs/SPEC.md 5.3). The belt reuses Belt. The other four share one render
-    // script, which only differs from the cuffs script in the UD device type it reports. Slots are the
-    // DD source rendered records' own.
+    // The Black Soul-Goo set (docs/spec/devices/soul-goo.md "Soul-Goo set"). The belt reuses Belt. The
+    // other four share one render script, which only differs from the cuffs script in the UD device type it
+    // reports. Slots are the DD source rendered records' own.
     public static readonly DeviceKind SoulGooCatsuitKind = new(
         "GooBelt_SoulGooRenderScript",
         GameForms.ZadDeviousSuit,

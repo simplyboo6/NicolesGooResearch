@@ -98,8 +98,7 @@ Function NotifyBeltEquipped(Actor akActor)
 EndFunction
 
 ; Nicole's return is waited for on game time: one wake at the return time, not a poll. A time change (or a wake that
-; lands
-; early) arms the wake again for what is left.
+; lands early) arms the wake again for what is left.
 Function CheckNicoleReturn()
     if GetStage() != 40
         return

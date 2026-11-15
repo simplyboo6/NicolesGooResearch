@@ -711,11 +711,9 @@ Function OnRestraintRemoved(Form akBaseItem)
         return
     endif
     ; A quest or generic-blocked device (the DD keywords GooBelt_SoulGooMonitorScript.IsExempt checks; its UD
-    ; quest-keyword
-    ; list is not needed here) is only removed by the mod that owns it: the DC Magic Key and DD's generic removals skip
-    ; both keywords. That mod then stops tracking it, so a fresh copy would be an orphan that only its finished quest
-    ; could
-    ; take off again.
+    ; quest-keyword list is not needed here) is only removed by the mod that owns it: the DC Magic Key and DD's generic
+    ; removals skip both keywords. That mod then stops tracking it, so a fresh copy would be an orphan that only its
+    ; finished quest could take off again.
     if loc_inventory.HasKeyword(libs.zad_QuestItem) || loc_rendered.HasKeyword(libs.zad_QuestItem) \
         || loc_inventory.HasKeyword(libs.zad_BlockGeneric) || loc_rendered.HasKeyword(libs.zad_BlockGeneric)
         Debug.Trace("GooBelt: covered device " + loc_inventory + " is a quest or generic-blocked device; not put back")
@@ -796,8 +794,7 @@ Function RelockOne(Armor akRendered, Armor akInventory, Int aiGeneration)
     Keyword[] loc_keywords = GooBelt_Utils.BlockableKeywords(libs)
     ; Every worn cover that carries a keyword the device has loses it, or UD refuses the lock. Fourteen covers (seven
     ; catsuits) at four keywords each is at most 56 pairs in theory, but a device carries one or two blockable keywords
-    ; and
-    ; the player wears one catsuit and few other covers together, so 16 is ample.
+    ; and the player wears one catsuit and few other covers together, so 16 is ample.
     Armor[] loc_covers = new Armor[16]
     Keyword[] loc_stripped = new Keyword[16]
     Int loc_count = 0

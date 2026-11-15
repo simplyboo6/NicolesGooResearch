@@ -84,8 +84,7 @@ Int Function WornArmRestraintKind(Actor akActor) Global
 EndFunction
 
 ; True when the actor holds any form of the list (rendered devices are in the inventory exactly while locked). A loop
-; over
-; the entries, not GetItemCount on the list itself.
+; over the entries, not GetItemCount on the list itself.
 Bool Function WearsAnyOf(Actor akActor, FormList akForms) Global
     if !akForms
         return False
@@ -102,8 +101,7 @@ Bool Function WearsAnyOf(Actor akActor, FormList akForms) Global
 EndFunction
 
 ; The inventory form of the heavy bondage the actor wears, or None. UD's own record first (a stale entry is ignored),
-; then
-; DD's worn-device lookup for devices UD does not manage.
+; then DD's worn-device lookup for devices UD does not manage.
 Armor Function WornHeavyBondageInventory(Actor akActor) Global
     UDCustomDeviceMain loc_main = UdMain()
     zadLibs loc_libs = DdLibs()
@@ -183,8 +181,7 @@ EndFunction
 
 ; Waits for akRendered to appear in the owner's list, consumes the entry and returns True; returns False on timeout
 ; (plain DD devices that UD does not manage never send the event). The list is cleared by the caller before the call
-; that
-; triggers the event, never between that call and this wait, so a stale event cannot satisfy it.
+; that triggers the event, never between that call and this wait, so a stale event cannot satisfy it.
 Bool Function WaitForLockedEvent(Form akOwner, String asKey, Armor akRendered, Float afTimeoutSeconds, \
     Float afPollSeconds) Global
     Float loc_waited = 0.0
@@ -201,8 +198,8 @@ Bool Function WaitForLockedEvent(Form akOwner, String asKey, Armor akRendered, F
 EndFunction
 
 ; Whether the device is worn. With a keyword that is the worn-keyword test (the keyword is only meaningful while no
-; other
-; device carries it); without one, the rendered device being in the inventory, which is exactly while it is locked.
+; other device carries it); without one, the rendered device being in the inventory, which is exactly while it is
+; locked.
 Bool Function IsDeviceWorn(Actor akActor, Armor akRendered, Keyword akKeyword) Global
     if akKeyword
         return akActor.WornHasKeyword(akKeyword)
@@ -420,8 +417,8 @@ String Function BondageActiveKey() Global
     return "GooBelt_BondageActive"
 EndFunction
 
-; Set on the player (1) around the bondage monitor's own LockDevice calls; GooBelt_EquipScript refuses the bondage
-; items without it.
+; Set on the player (1) around the bondage monitor's own LockDevice calls; GooBelt_EquipScript refuses the bondage items
+; without it.
 String Function BondageEquipAuthorizedKey() Global
     return "GooBelt_BondageEquipAuthorized"
 EndFunction

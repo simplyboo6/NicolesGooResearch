@@ -8,8 +8,8 @@ Scriptname GooBelt_BondageRenderScript extends GooBelt_DeviceRenderScript
 ; The device type UD reports: Armbinder, Boxbinder, Butterfly binder or Binding. An explicit property rather than a
 ; keyword test, so a record cannot be misread when keywords are shared between the kinds.
 String Property BondageType = "Armbinder" Auto
-; Set only on the nameless binding: UD's menus and messages read the device name from the inventory item, which is
-; empty there.
+; Set only on the nameless binding: UD's menus and messages read the device name from the inventory item, which is empty
+; there.
 String Property DisplayName = "" Auto
 
 ; Button index of GooBelt_BondageSpecialMsg. Shown by UDCDmain.currentDeviceMenu_switch1.
@@ -53,8 +53,7 @@ Function onDeviceMenuInitPostWH(bool[] aControl)
 EndFunction
 
 ; Releasing takes the restraint off on the monitor's next tick, not here: this runs inside the restraint's own menu.
-; True
-; closes the menu.
+; True closes the menu.
 Bool Function ReleaseArms()
     GooBelt_BondageMonitorScript loc_monitor = GooBelt_Utils.BondageMonitor()
     if !loc_monitor || GetWearer() != Game.GetPlayer()
