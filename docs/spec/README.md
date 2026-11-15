@@ -100,7 +100,7 @@ Resolved:
 - `CHANGELOG.md` — version and build history.
 - `AGENTS.md` — the batch/verification loop contract and review policy.
 - `docs/mutagen-notes.md` — verified Mutagen/record-tool facts and focused inspection commands.
-- `packaging/TESTPLAN.txt` — the player-facing test checklist and debug/console commands
+- `packaging/TESTPLAN.txt` — the shipped ~35-minute smoke test; `docs/testplan-full.txt` — the detailed regression plan (test IDs) and debug/console commands
   (rendered into release packages).
 
 ## References

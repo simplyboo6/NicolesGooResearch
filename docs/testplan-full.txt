@@ -1,5 +1,8 @@
-Nicole's Goo Research — test plan
-=================================
+Nicole's Goo Research — full regression test plan
+=================================================
+
+The quick smoke run is packaging/TESTPLAN.txt (shipped as TESTPLAN.txt). This file is the detailed
+reference whose IDs PLAN.md cites.
 
 Use a save made BEFORE the belt was first equipped. Papyrus logging is
 already enabled by the MO2 profile (`profiles/Default/skyrimcustom.ini`);
@@ -11,7 +14,7 @@ Setup
 0. Requires an installed Devious Devices containing textures/devious/devices/Naaitsab/lustrous/
    and meshes/devious/devices/*_go.nif (DD SE/AE 5.2; not in DD NG alone). This package ships no
    copies of them. Also needs Skyrim's Dawnguard and Dragonborn DLC (some of Nicole's spells).
-1. Install NicolesGooResearch-@VERSION@.zip in MO2.
+1. Install the current build's NicolesGooResearch zip in MO2.
 2. Load order:
      Skyrim.esm
      Dawnguard.esm
@@ -58,9 +61,9 @@ Devices
   Bondage colours                       BC1-BC8                devices/bondage-mode.md
 Quests
   Goo Protection quest                  P1-P7                  quests/goo-protection.md
-  Goo Evolution quest                   E1-E11                 quests/goo-evolution.md
-  Trapped in Wards quest                TW1-TW8                quests/trapped-in-wards.md
-  The Pure Goo Belt quest               PG1-PG12               quests/the-pure-goo-belt.md
+  Goo Evolution quest                   E1-E12                 quests/goo-evolution.md
+  Trapped in Wards quest                TW1-TW12               quests/trapped-in-wards.md
+  The Pure Goo Belt quest               PG1-PG13               quests/the-pure-goo-belt.md
   Nicole gag speak                      GS1-GS3                npcs-and-places.md
 Refactor smoke (maintainability)      RS1-RS6                (cross-cutting)
 Report
@@ -404,7 +407,7 @@ WS2 — Present after release
   Do: after Nicole's first release (TW stage 20), open the Special menu on each of the five Warded
       pieces (belt, bra, collar, arm cuffs, leg cuffs).
   Expect: "Start a ward lockout" (no lockout running) or "Extend the ward lockout" (one running; never
-      both, since 0.3.99) and "(Back)" on each (since 0.3.95 also "Engage bondage mode", see
+      both, since 0.3.99) and "(Back)" on each (also "Engage bondage mode" while bondage mode is off, see
       BM1-BM2); "(Back)" returns to the device menu.
 WS3 — Ranges
   Do: pick each range (up to a day, 1-3, 3-7, 7-14 days) several times, asking Nicole "How long..."
@@ -574,7 +577,7 @@ Enchanting the armoured Soul-Goo pieces (0.3.102, scope changed in 0.3.105; EN1-
 -------------------------------------------------------------------------------------------------------------------
 Setup: a NEW save or freshly spawned pieces (old items keep old keywords and script instances), an arcane
 enchanter with learned armour enchantments, and soul gems. Only the 24 Heavy and Light pieces are enchantable;
-the original Black Soul-Goo pieces are not. (Numbered EN because E1-E11 are the Goo Evolution items.)
+the original Black Soul-Goo pieces are not. (Numbered EN because E1-E12 are the Goo Evolution items.)
 Played on 0.3.102 with the Black catsuit and reported working: EN2 (enchant unworn, then lock on), EN3
 (enchant while worn) and EN5 (re-equip keeps the enchantment); the enchantment showed under Active Effects
 and survived a re-lock. Repeat on the armoured pieces.
@@ -715,7 +718,7 @@ BG7 — Minutes left
 BG8 — Combat pulls the plug
   Do: with the plug in, get into combat (a hostile bandit or a training dummy fight).
   Expect: the plug comes out at once on entering combat (unless the goo is mid-way through fitting or removing a device, in which case right after); about 5 real seconds after combat ends it
-      goes back in.
+      goes back in, with no "removed" notice for the plug (the goo re-plugs silently).
 BG9 — Manual removal during combat
   Do: remove the plug yourself, then start and end a fight well within the hour.
   Expect: the plug is not returned when combat ends; it returns only after the hour (and only once
@@ -736,6 +739,8 @@ Bondage mode (0.3.95; BM1-BM23; docs/spec/devices/bondage-mode.md "Bondage mode 
 Setup: a NEW save (old items keep old script instances). Have a Warded belt, bra, collar, arm cuffs and
 leg cuffs (`help "Warded Goo-Steel" 4`), another mod's armbinder and gag, a Soul Key, a lockpick, a
 companion and something to fight. Use the five Warded pieces' Special menu in UD's device menu.
+"Engage bondage mode" is offered only from Trapped in Wards stage 20 (Nicole's first release, which engages
+it herself, TW10): `setstage GooBelt_TrappedInWards 20` for these tests, or release bondage mode first.
 
 BM1 — Engage without the arm cuffs
   Do: wear only the Warded belt (no arm cuffs), open its Special menu, "Engage bondage mode".
@@ -745,7 +750,8 @@ BM1 — Engage without the arm cuffs
 BM2 — Engage from each piece
   Do: repeat from the bra, collar, arm cuffs and leg cuffs (release bondage mode between runs, outside
       a lockout).
-  Expect: each piece's Special menu offers "Engage bondage mode" while it is off, and it works.
+  Expect: from Trapped in Wards stage 20, each piece's Special menu offers "Engage bondage mode" while
+      it is off, and it works (before stage 20 it is not offered, TW9).
 BM3 — Engage with the arm cuffs
   Do: wear the Warded arm cuffs, engage.
   Expect: the gag locks on and the arms are tied by the cuffs' tie-up (bound idle, no restraint model).
@@ -839,7 +845,7 @@ BM19 — Another mod's arm restraint at the re-bind (0.3.97)
       fitting" lines.
 BM20 — Combat effect (0.3.98)
   Do: with bondage mode on, the plug in and the arms bound, enter combat (a hostile or a training
-      dummy), then end it. Read Papyrus.0.log.
+      dummy), then end it. Read Papyrus.0.log. When the goo puts the plug back there is no "removed" notice.
   Expect: the plug and the arms react within about 1-2 s of combat starting ("The goo lets go of your
       arms so you can fight."), and the arms are bound and the plug back about 5-7 s after combat ends.
       The log shows "GooBelt: bondage combat effect started" and "... finished" at those moments. Also
@@ -1022,6 +1028,8 @@ E1 — Offer and refusal
   Do: with stage 70+ and Goo Evolution not started, ask Nicole "Where do you think the research could
       go from here?".   Expect: her three original lines, then "Actually, I have an experiment I want
       to try if you're willing?" with the replies "Okay" and "Maybe later".
+  Do: choose "Okay" (unrestrained), then talk to Nicole again.   Expect: the research topic is gone for
+      good (it is not offered while the quest runs, nor after it completes).
   Do: choose "Maybe later".   Expect: "Suit yourself. I'll be here when you're ready."; the dialogue
       ends and nothing changes (the offer comes back next time).
   Do: wear any Devious Devices item (a gag is enough) and choose "Okay".   Expect: "I can't start the
@@ -1105,7 +1113,16 @@ E11 — Regression smoke (0.3.96 shared fit/remove code)
       lockout starts, and Papyrus.0.log has no errors from GooBelt_Utils, GooBelt_EvolutionQuestScript or
       GooBelt_BondageMonitorScript; only the "GooBelt: Goo Evolution ..." trace lines.
 
-Trapped in Wards quest (TW1-TW8; docs/spec/quests/trapped-in-wards.md)
+E12 — Threshold override
+  Do: on separate runs of the quest start (reload a save from before saying "Okay" each time), note your
+      level, then: (a) leave `GooBelt_EvolutionThresholdOverride` at 0 and say "Okay"; (b) `set
+      GooBelt_EvolutionThresholdOverride to 10` and say "Okay"; (c) say "Okay" with it at 0, then `set
+      GooBelt_EvolutionThresholdOverride to 10` afterwards and take a counted hit.
+  Expect: the log line "Goo Evolution started, threshold=N" shows (a) N = 250 + 25 x level (1000 at level
+      30), (b) N = 10, (c) N = the level figure, and the later "exposure N / threshold" lines keep that
+      figure: the override is read only when the experiment starts.
+
+Trapped in Wards quest (TW1-TW12; docs/spec/quests/trapped-in-wards.md)
 ----------------------------------------------------------------------
 
 Trapped in Wards quest (needs Goo Evolution complete; set GooBelt_GooEvolution to stage 100 with
@@ -1126,8 +1143,8 @@ TW4 — Extra roll while held
   Do: equip the bra over a nipple piercing while held.   Expect: no second popup; the trace shows a
       second "held" line and the held total grows by the new roll.
 TW5 — Release
-  Do: talk to Nicole and choose "I, err... did something I shouldn't have...".   Expect: her three
-      lines; the objective changes to "Ask Nicole how long until the goo relaxes"; the trace shows
+  Do: talk to Nicole and choose "I, err... did something I shouldn't have...".   Expect: her nine
+      lines (the last six are about bondage mode, TW10); the objective changes to "Ask Nicole how long until the goo relaxes"; the trace shows
       "extended by N day(s) (released from hold)"; the countdown now runs and the topic is gone.
 TW6 — How long
   Do: choose "How long do you think until the goo relaxes?" while sealed.   Expect: "Probably about...",
@@ -1145,6 +1162,26 @@ TW8 — Held days capped at zero
       objective moves to "Ask Nicole how long until the goo relaxes" (stage 20) with no "extended" line, and the
       "How long..." answer completes the quest (TW6), as does extending the lockout from the Special menu. If
       the topic does not show with nothing held, report that: the dialogue condition would need to change.
+TW9 — No engage before release
+  Do: wear each Warded piece at stage 10 (held lockout, before talking to Nicole) and before Goo Evolution
+      is complete; open each Special menu.
+  Expect: no "Engage bondage mode" entry, and no "Extend the ward lockout" or "Start a ward lockout" either.
+TW10 — Nicole engages bondage mode
+  Do: with no other gag or heavy bondage worn, talk to Nicole ("I, err...").   Expect: after her full reply
+      (the six new lines about keeping you bound), "The goo thickens around you and takes hold." shows;
+      once out of combat the black panel gag and an arm restraint (the cuffs' tie-up if the Warded arm
+      cuffs are worn) are fitted. Afterwards "Engage bondage mode" is not offered (it is on), "Release
+      bondage mode" is not offered while the lockout runs, and both "Extend the ward lockout" and
+      "Release your arms" work.
+TW11 — Nicole removes another mod's devices
+  Do: on another save, wear another mod's removable gag and armbinder (one destroy-on-remove, one not)
+      plus non-Warded arm cuffs, then talk to Nicole.   Expect: the gag and armbinder are removed (the
+      destroy-on-remove one destroyed, the other left in the inventory), the other arm cuffs stay, then
+      the goo's gag and restraint fit.
+TW12 — Blocked gag
+  Do: wear a quest or blocked gag (for example a DD quest device) when Nicole engages.   Expect: bondage
+      mode is on, "The goo cannot reach your mouth through that." shows once, and the arms still bind; after
+      the blocking gag is removed by its own means the goo fits its gag.
 Note: ~/projects/skyrim_ae/lockout-remaining.sh reads GooBelt_WardedLockUntil, so it only sees a
 lockout once it has been released from hold; a held lockout shows nothing.
 
@@ -1152,7 +1189,7 @@ Shortening a test: sleep or wait through the days, or lower the day length with 
 command `set timescale to 1000` (restore it to 20 afterwards). Wearer-independent: an NPC wearing
 a Warded piece is sealed by the same timestamp, with no notification.
 
-The Pure Goo Belt quest (PG1-PG12; docs/spec/quests/the-pure-goo-belt.md)
+The Pure Goo Belt quest (PG1-PG13; docs/spec/quests/the-pure-goo-belt.md)
 ------------------------------------------------------------------------
 
 Setup: needs Goo Evolution complete (`getstage GooBelt_GooEvolution` is 100) and Unforgiving Devices.
@@ -1222,6 +1259,15 @@ PG12 — Pickpocketing Nicole
   Do: pickpocket each worn piece from Nicole (Soul-Goo and Warded) after stage 60.   Expect: the
       piece is not taken, or comes back to her at once.
 
+PG13 — Threshold override
+  Do: on separate runs of the briefing (reload a save from before asking "You've locked cursed devices
+      onto and into me..." each time), note your level, then: (a) leave `GooBelt_PureGooThresholdOverride`
+      at 0 and ask; (b) `set GooBelt_PureGooThresholdOverride to 100` and ask; (c) ask with it at 0, then
+      `set GooBelt_PureGooThresholdOverride to 100` afterwards and take a counted hit.
+  Expect: the log line "The Pure Goo Belt briefed, threshold=N" shows (a) N = 2 x (250 + 25 x level) (2000
+      at level 30), (b) N = 100, (c) N = the level figure, and the later "exposure N / threshold" lines keep
+      that figure: the override is read only at the briefing.
+
 Nicole gag speak (GS1-GS3; docs/spec/npcs-and-places.md "Gag speak")
 --------------------------------------------------------------------
 Setup: a DD gag (not a quest gag) worn by the player, Nicole not a follower.
@@ -1230,9 +1276,12 @@ GS1 — "Mmph!" with a gag
   Do: talk to Nicole while gagged.   Expect: "Mmph!" is offered (not DD's random gag outcomes); she says
       "I've heard enough people gagged from traps to follow you. Go on.", then her normal topics show.
       Papyrus.0.log has no errors from TIF_GooBelt_NicoleGagTalk.
+  Do: end the conversation and stand next to her for a minute.   Expect: she does not repeat the line
+      unprompted after the conversation ends.
 GS2 — Reopening the conversation
   Do: close the conversation and talk to Nicole again, still gagged.   Expect: "Mmph!" is offered again
-      (DD's canTalk reset when the menu closed).
+      (DD's canTalk reset when the menu closed). After a few game minutes (the quiet window is 5 game
+      minutes) the next conversation starts with her line again.
 GS3 — Devious Interests stays silent
   Do: with Devious Interests installed and the gag worn, talk to Nicole and to another NPC.   Expect:
       Nicole never starts DI's restraints, bondage-offer or help dialogue; other NPCs still do.

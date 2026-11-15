@@ -1,0 +1,336 @@
+Nicole's Goo Research @VERSION@ — smoke test (about 35 minutes)
+================================================================
+
+One linear run on the happy path, from a fresh save (a new character, or a save from before the mod
+was first used). It touches every feature and quest once plus the riskiest check of each, using console
+commands only to skip grinding and travel. No `setstage` is used: every quest stage is reached by
+playing its dialogue. Detailed regression items are in docs/testplan-full.txt (source repository, not
+packaged); each step below names the items to run if it fails.
+
+Papyrus logging is already enabled by the MO2 profile (`profiles/Default/skyrimcustom.ini`); the log is:
+  .../compatdata/489830/pfx/drive_c/users/steamuser/Documents/My Games/
+  Skyrim Special Edition/Logs/Script/Papyrus.0.log
+
+Setup
+-----
+0. Requires an installed Devious Devices containing textures/devious/devices/Naaitsab/lustrous/
+   and meshes/devious/devices/*_go.nif (DD SE/AE 5.2; not in DD NG alone). This package ships no
+   copies of them. Also needs Skyrim's Dawnguard and Dragonborn DLC (some of Nicole's spells).
+1. Install NicolesGooResearch-@VERSION@.zip in MO2.
+2. Load order:
+     Skyrim.esm
+     Dawnguard.esm
+     Dragonborn.esm
+     SexLab.esm
+     Devious Devices - Assets.esm
+     Devious Devices - Integration.esm
+     Devious Devices - Expansion.esm   (assets only; not a master)
+     UnforgivingDevices.esp
+     Devious Curses.esp  (optional: the Warded ward charm and Magic Key steps)
+     GooBelt.esp         <-- last
+   Optional SKSE plugin: powerofthree's Papyrus Extender (puts back plugs and piercings removed from
+   under the Warded belt; needed for the put-back check in SM7).
+3. Launch, load the save, wait 10 seconds (the init quest registers the token).
+4. Console helpers (use the ID that `help` returns; the load-order prefix varies):
+     help "Goo-Steel Chastity Belt"       help "Soul Key"
+     help "Steel Chastity Belt"           help "Concentrated Black Goo"
+     help "Goo-Steel Chastity Bra"        help "Steel Chastity Bra"
+     help "Warded Goo-Steel" 4            help "Black Soul-Goo" 4
+     help "Heavy Red Soul-Goo" 4          help "Warding Charm"
+   Used below, by raw ID (no prefix; these are Skyrim.esm):
+     player.additem 0002E504 1            a filled Black Soul Gem
+     player.additem 0000000F 500          500 septims
+     player.placeatme 001091B9            EncWarlockFire07BretonF, a hostile fire mage
+   Items for "another mod's" devices (not ours, not quest devices): any DD anal plug, gag and
+   armbinder, found with `help "plug" 4 armo`, `help gag 4 armo`, `help armbinder 4 armo`; equipping the
+   inventory item locks it on.
+   Clear every device: UD MCM > Debug > "Unlock all".
+   Fights: `tgm` (god mode) on, `player.placeatme 001091B9`, let it fight you, then target it and
+   run `kill`, then `tgm` off.
+5. Save before SM6 and before SM12 (they cannot be replayed without an earlier save).
+
+Contents
+--------
+ SM1  Load and init                                      (~1 min)
+ SM2  Goo Protection: the farmhouse and the journal      (~2 min)
+ SM3  Goo-Steel belt: craft, equip, block, Soul Key      (~3 min)
+ SM4  Goo Protection: Nicole, the goo test, the key      (~3 min)
+ SM5  Goo-Steel bra                                      (~2 min)
+ SM6  Goo Evolution                                      (~4 min)
+ SM7  Warded set, ward charm and removal lockout         (~3 min)
+ SM8  Trapped in Wards (Nicole engages bondage mode)     (~3 min)
+ SM9  Bondage mode, panel gag, save/reload, lockout end  (~3 min)
+ SM10 Black Soul-Goo set                                 (~2 min)
+ SM11 Armoured sets, enchanter and colours               (~3 min)
+ SM12 The Pure Goo Belt                                  (~4 min)
+ SM13 Nicole gag speak                                   (~1 min)
+ SM14 Log check                                          (~2 min)
+ Report                                                  Total about 36 minutes
+
+Play-through
+============
+
+Start: load and Goo Protection (~8 min)
+---------------------------------------
+
+SM1 — Load and init (~1 min)
+  Do: load the save, wait 10 seconds, `help "Goo-Steel Chastity Belt"`.
+  Check:
+    [ ] The game loaded with no "missing master" dialog and the console finds the item.
+    [ ] Papyrus.0.log has no "script not found" errors for GooBelt_ scripts.
+  If it fails: docs/testplan-full.txt T1, RS6.
+
+SM2 — Goo Protection: the farmhouse and the journal (~2 min)
+  Skipped on purpose: the guard comment and Wylandriah (the journal starts the quest by design).
+  Do: `coc GooBeltNicoleHouseInterior`. Read Nicole's Journal on the desk. Open the forge.
+  Check:
+    [ ] "Nicole's notes have unlocked the Goo-Steel Chastity Belt recipe." shows; the house has a
+        smelter, forge, enchanting table and desk; Nicole is not there.
+    [ ] Console `getstage GooProtection` prints 30; the journal shows "Goo Protection" with the objective
+        "Craft and wear the Goo-Steel Chastity Belt".
+    [ ] The forge lists the Goo-Steel belt recipe and NO Soul Key recipe.
+  If it fails: docs/testplan-full.txt P1-P3.
+
+SM3 — Goo-Steel belt: craft, equip, block, Soul Key (~3 min)
+  Do: `player.additem` one Steel Chastity Belt (Padded) and one Concentrated Black Goo (`help` for the
+      IDs). Craft the Goo-Steel Chastity Belt, equip it, and look at it (and in the inventory preview).
+      Try to equip any DD anal plug. Open the belt's UD device menu: look for struggle, cut, lockpick.
+      Try to unlock it with no key. Then `player.additem` a Soul Key and unlock it with the key in the
+      UD device menu, then equip the belt again.
+  Check:
+    [ ] The craft consumed exactly the two items; the belt renders in DD's Lustrous Black look on the
+        pelvis (body, hands, feet and head stay visible).
+    [ ] `getstage GooProtection` is 40; the objective says to return in a few days, with no marker.
+    [ ] The plug is refused while the belt is on.
+    [ ] No struggle, cut or lockpick option works, and unlocking without the Soul Key is refused.
+    [ ] The Soul Key removes the belt and stays in the inventory (log: "authorized unlock of").
+  If it fails: docs/testplan-full.txt T2-T6, T9, P4.
+
+SM4 — Goo Protection: Nicole, the goo test, the key (~3 min)
+  Do: with the belt on, Wait 24 hours three times (Wait menu). Talk to Nicole: "I, err... put on the belt
+      in your journal." After her six lines pick "Maybe later", then talk to her again and pick "Okay
+      (eat goo)". Wait for the goo to finish locking devices, then pick "The test worked, can I have the
+      key please?". Then `player.additem 0002E504 1`, `player.additem 0000000F 500` and pick "I need a Soul
+      Key."
+  Check:
+    [ ] "Nicole has returned to the farmhouse." shows after the third wait (stage 50), and she is wearing
+        mage robes.
+    [ ] "Maybe later": "Suit yourself. I'll be here when you're ready." and no goo is eaten.
+    [ ] "Okay (eat goo)": "Down the hatch." and one goo is eaten without opening the inventory; with the
+        belt on, no anal or vaginal plug and no vaginal piercing spawn (other devices may).
+    [ ] The "The test worked..." topic only appears after the goo has finished (stage 65); after it
+        `getstage GooProtection` is 70.
+    [ ] The key sale takes the gem and the 500 septims and gives one Soul Key ("Nicole hands you a Soul
+        Key."); `getstage GooProtection` is 100; Nicole wears the belt.
+  If it fails: docs/testplan-full.txt P4, P4b, P5, P5b, T10.
+
+SM5 — Goo-Steel bra (~2 min)
+  Do: ask Nicole "Do you know how to make a goo-steel chastity bra to block piercings?". `player.additem`
+      one Steel Chastity Bra (Padded) and one Concentrated Black Goo, craft the Goo-Steel Chastity Bra at
+      the forge and equip it. Try to equip a second bra and any nipple piercing. Then unlock the bra with
+      the Soul Key in the UD device menu.
+  Check:
+    [ ] Nicole answers "You already know. It's the same process as the chastity belt." and the bra recipe
+        appears at the forge.
+    [ ] The bra renders in Lustrous Black; a second bra and nipple piercings are refused.
+    [ ] The Soul Key removes the bra and stays in the inventory.
+  If it fails: docs/testplan-full.txt B1-B4.
+
+Goo Evolution and the Warded set (~7 min)
+-----------------------------------------
+
+SM6 — Goo Evolution (~4 min)  (save first)
+  Do: ask Nicole "Where do you think the research could go from here?" and choose "Okay" while the belt
+      from SM3 is still on. Then run UD MCM > Debug > "Unlock all", `set GooBelt_EvolutionThresholdOverride
+      to 10`, ask again and choose "Okay". Walk to Nicole and pick "What the hell did you just put on me?".
+      Try the Soul Key on the belt. Then `tgm`, `player.placeatme 001091B9` and let the mage burn you
+      until the belt evolves; `kill` it and `tgm` off. Pick "Something weird happened...", then "What did
+      you find?". Open the forge.
+  Check:
+    [ ] With the belt on, "Okay" gives "I can't start the test while you're wearing any restraints."
+    [ ] The offer ends "Actually, I have an experiment I want to try if you're willing?"; after "Okay":
+        "Hold still, this won't take long."; the log shows the anal plug, vaginal plug, clitoral piercing
+        and the belt each "fitted" in that order, with no "timed out", and the log has "Goo Evolution
+        started, threshold=10". Afterwards the research topic is gone for good.
+    [ ] The briefing plays four sentences, then the objective is "Explore until something interesting
+        happens...". The Soul Key is refused on the special belt (no Locks entry; log "refused unlockRestrain").
+    [ ] The hits show the heat notifications ("faintly warm", "hums with a low heat", "throbs with heat";
+        a big hit may show several at once), then "The Prototype Goo-Steel Chastity Belt has evolved into
+        the Warded Goo-Steel Chastity Belt!"; the plugs and piercing stay on; no lockout popup;
+        the objective is "Return to Nicole".
+    [ ] Nicole casts the analysis spell at you; the six analysis sentences play; the Warded belt is
+        gone from you, the plugs and piercing are still on; "Nicole's findings have unlocked the Warded
+        Goo-Steel recipes." shows after the dialogue closes; the forge lists five Warded recipes; the
+        quest completes.
+  If it fails: docs/testplan-full.txt E1-E8, E11, E12, W12.
+
+SM7 — Warded set, ward charm and removal lockout (~3 min)
+  Do: run UD MCM > Debug > "Unlock all" (clears the plugs and piercing). `player.additem` the five
+      Warded items (`help "Warded Goo-Steel" 4`) and any DD anal plug; equip the plug, then the Warded
+      belt, then the Warded bra, collar, arm cuffs and leg cuffs. Look at each worn (runes). Try the
+      Soul Key on the belt. Open the belt's UD device menu and its Special menu.
+      With Devious Curses and the Papyrus Extender: `player.additem XX000806 1` (XX is the Devious
+      Curses load-order index; `help DCurses_MagicKey` confirms) and use the Magic Key.
+  Check:
+    [ ] Each piece locks on; fire-orange runes are visible on the outer shell of all five.
+    [ ] Equipping the belt shows the popup "The goo fiercely reacts to the devices it's meant to protect
+        you from and has blocked the locks to protect you."; the journal gains "Trapped in Wards" with
+        the objective "Talk to Nicole"; the bra, collar and cuffs equip sealed and show no popup.
+    [ ] The Soul Key is refused on every sealed piece (log "refused unlockRestrain"); the device menu has
+        no Locks, key, lockpick or repair entries.
+    [ ] The Special menu offers NO "Extend the ward lockout", "Start a ward lockout" or "Engage bondage
+        mode" yet.
+    [ ] (Devious Curses) A "Warding Charm" is in the inventory; it cannot be dropped or sold.
+    [ ] (Magic Key and Papyrus Extender) The plug is removed and locked back on with "The goo under your
+        belt blocks removing the ..."; the belt stays; the lockout time does not change.
+  If it fails: docs/testplan-full.txt W1-W5, W10, W11, L1-L6, TW1, TW2, TW9, R1, W6-W9.
+
+SM8 — Trapped in Wards: Nicole engages bondage mode (~3 min)
+  Do: equip another mod's gag and armbinder (any removable DD pair, not quest devices). Talk to Nicole at
+      the farmhouse (`coc GooBeltNicoleHouseInterior`) and pick "I, err... did something I shouldn't have...".
+      After the reply, wait a few seconds. Pick "How long do you think until the goo relaxes?". Open the
+      Special menu of a Warded piece.
+  Check:
+    [ ] Her reply has nine lines, the last six about bondage mode, then "The goo thickens around you and
+        takes hold." shows; `getstage GooBelt_TrappedInWards` is 20 and the objective is "Ask Nicole how
+        long until the goo relaxes".
+    [ ] The other mod's gag and armbinder are pushed off first ("The Soul-Goo pushes the ... off.";
+        a destroy-on-remove one is destroyed, the other is in the inventory), then the black panel gag
+        locks on and the arms are tied (the Warded arm cuffs tie them, with no restraint model).
+    [ ] "How long..." gives "Probably about..." and a box ("Less than a day", "1 day" or "N days"); the
+        Trapped in Wards quest completes.
+    [ ] The Special menu now offers "Extend the ward lockout" and no "Engage bondage mode" (it is on).
+  If it fails: docs/testplan-full.txt TW5, TW6, TW10-TW12, WS1-WS2, BM2.
+
+SM9 — Bondage mode, panel gag, save/reload, lockout end (~3 min)
+  Do: from the Warded arm cuffs' Special menu choose "Release your arms for an hour". Save and reload.
+      Wait 1 hour. Open the panel gag's device menu, and try the Soul Key on it. Then `tgm`,
+      `player.placeatme 001091B9`, watch the plug and arms, `kill` it and `tgm` off. Try "Release
+      bondage mode" in a Warded piece's Special menu. Then Wait 24 hours four times (the lockout is at most
+      3.5 days).
+  Check:
+    [ ] "The goo lets go of your arms. It will take hold again in an hour."; the arms are free and the gag
+        stays on.
+    [ ] After the reload the arms stay free; after the 1 hour wait "The goo closes around your arms
+        again." shows and the arms are tied again.
+    [ ] The panel gag menu has no key, lockpick or repair entry and the Soul Key does nothing.
+    [ ] In the fight the arms are freed and the plug comes out ("The goo lets go of your arms so you can
+        fight."; log "bondage combat effect started"), and about 5 seconds after it ends they return;
+        when the plug goes back in there is no "removed" notice.
+    [ ] During the lockout "Release bondage mode" is not offered (or says "The wards hold the goo fast
+        until the lockout ends.").
+    [ ] After the waits "The Warded device has regained its normal state and can be unlocked." shows exactly
+        once, and "Release bondage mode" is now offered; using it removes the gag and the arm restraint
+        ("The goo loosens its hold and falls away.").
+  If it fails: docs/testplan-full.txt BM9-BM13, BM17, BM20, BG2, BG8, L7.
+
+Soul-Goo sets (~5 min)
+----------------------
+
+SM10 — Black Soul-Goo set (~2 min)
+  Do: `player.additem` the Black Soul-Goo catsuit, gloves, ballet boots and hood (`help "Black Soul-Goo"
+      4`), equip each. With the hood on, equip a DD gag (not a quest device). Then unlock the hood with
+      the Soul Key.
+  Check:
+    [ ] Each piece locks on and looks like DD's Black Ebonite item; no missing-script lines in the log.
+    [ ] The gag comes off within a few seconds with "The Soul-Goo pushes the ... off." and is still in the
+        inventory.
+    [ ] The Soul Key removes the hood.
+  If it fails: docs/testplan-full.txt S1, S2, S5.
+
+SM11 — Armoured sets, enchanter and colours (~3 min)
+  Do: unlock the Black catsuit with the Soul Key. `player.additem` the Heavy Red catsuit and a Light Red
+      glove (`help "Heavy Red Soul-Goo" 4`, `help "Light Red Soul-Goo" 4`), and equip both; note the
+      armour value before and after. At the farmhouse enchanting table open the Enchant tab. Unlock the
+      Warded arm cuffs with the Soul Key, then from a Warded piece's Special menu choose "Engage bondage
+      mode"; wait a few seconds. Then "Release bondage mode".
+  Check:
+    [ ] The armoured pieces are named "Heavy Red Soul-Goo Catsuit" and so on, lock on, and the armour
+        value rises.
+    [ ] The Enchant tab lists the armoured pieces and does NOT list the Black catsuit, gloves, boots or
+        hood (if you know an enchantment you may enchant one; skip otherwise).
+    [ ] After engaging, the black panel gag and a RED armbinder, boxbinder or butterfly binder are fitted.
+    [ ] "Release bondage mode" removes both and nothing is left in the inventory or stuck on.
+  If it fails: docs/testplan-full.txt AR1-AR2, AR8, EN1, EN6, EN7, BC1, BC6, BM1.
+
+The Pure Goo Belt and Nicole's gag (~5 min)
+-------------------------------------------
+
+SM12 — The Pure Goo Belt (~4 min)  (save first)
+  Do: look at Nicole (she should wear the Warded collar and cuffs). Ask her "Do you have any other ideas
+      for your research?" and choose "Okay" while the Soul-Goo pieces are still on. Run UD MCM > Debug
+      > "Unlock all", then `set GooBelt_PureGooThresholdOverride to 100`, ask again and choose "Okay".
+      Try the Soul Key on the belt. Ask "What's the test?" and choose "Okay (eat goo)". When the goo has
+      settled pick "The test worked. The belt protected me, even if I'm now annoyingly bound." Pick "You've
+      locked cursed devices onto and into me. What do you want me to do?". Then `tgm`,
+      `player.placeatme 001091B9` and let the mage burn you to 100%; `kill` it, `tgm` off. Pick "I've
+      finished the test, and it didn't evolve. Can you please let me out now?" and open the forge.
+  Check:
+    [ ] Nicole wears the Warded collar and cuffs. The offer ends "I actually have a prototype belt that
+        needs testing, if you're interested?"; with the Soul-Goo pieces on, "Okay" gives "I can't start the
+        test while you're wearing any restraints."
+    [ ] After "Okay": "Hold still, this won't take long."; the Prototype Soul-Goo Chastity Belt is on;
+        `getstage GooBelt_PureGooBelt` is 20; the Soul Key is refused (no Locks entry).
+    [ ] "Down the hatch."; the goo's devices lock; "The test worked..." only appears after the log shows
+        "goo settled after".
+    [ ] The refit locks the anal plug, vaginal plug, clitoral piercing and belt in that order; the log
+        shows "briefed, threshold=100".
+    [ ] "The belt has absorbed 10% of the magicka." and so on, then "The belt has absorbed 100% of the
+        magicka."; the objective is "Return to Nicole"; the belt does not evolve; Nicole changes into the
+        Soul-Goo catsuit, gloves, boots, Warded collar, cuffs and belt (no hood, no bra, no robes).
+    [ ] After the release the belt is gone, the plugs and piercing stay on, the quest completes, and
+        "Nicole's findings have unlocked the Black Soul-Goo Chastity Belt recipe." shows after the dialogue
+        closes; the forge lists the Black Soul-Goo Chastity Belt.
+  If it fails: docs/testplan-full.txt PG1-PG10, PG13, E9.
+
+SM13 — Nicole gag speak (~1 min)
+  Do: equip any DD gag (not a quest device), talk to Nicole, pick "Mmph!". Close and talk again.
+  Check:
+    [ ] "Mmph!" is offered; she says "I've heard enough people gagged from traps to follow you. Go on."
+        and her normal topics follow.
+    [ ] After the conversation ends she does not repeat the line unprompted.
+    [ ] After a few game minutes "Mmph!" and her line come again on the next conversation.
+  If it fails: docs/testplan-full.txt GS1, GS2.
+
+Log check (~2 min)
+------------------
+
+SM14 — Log check
+  Do: open Papyrus.0.log (path at the top) and search it.
+  Check:
+    [ ] No error or "Cannot" line names a script starting with GooBelt_ or TIF_GooBelt_.
+    [ ] The log contains these "GooBelt:" lines (exact text), by the script that writes them:
+        GooBelt_InitScript.psc
+          GooBelt: registered removal token with UD
+        GooBelt_QuestController.psc
+          GooBelt: journal advanced Goo Protection to stage 30
+          GooBelt: belt equipped; Nicole returns after three game days
+          GooBelt: Nicole returned after the three-game-day delay
+          GooBelt: Nicole force-fed the player the concentrated black goo
+          GooBelt: sold Soul Key for one filled Black Soul Gem and 500 septims
+        GooBelt_DeviceRenderScript.psc
+          GooBelt: authorized unlock of
+        GooBelt_EvolutionQuestScript.psc
+          GooBelt: Goo Evolution started, threshold=10
+          GooBelt: Goo Evolution threshold reached; evolving
+          GooBelt: GooBelt_WardedRecipesUnlocked set to 1
+        GooBelt_WardedMonitorScript.psc
+          GooBelt: lockout on ... held ...
+          GooBelt: lockout on ... (released from hold)
+        GooBelt_BondageCombatEffect.psc
+          GooBelt: bondage combat effect started
+        GooBelt_PureGooBeltQuestScript.psc
+          GooBelt: The Pure Goo Belt briefed, threshold=100
+          GooBelt: The Pure Goo Belt absorbed all the magicka; it did not evolve
+          GooBelt: GooBelt_SoulGooBeltRecipeUnlocked set to 1
+        With Devious Curses and the Papyrus Extender also (GooBelt_WardedMonitorScript.psc):
+          GooBelt: queued covered device ... to be put back
+    [ ] No repeating "retry" or "timed out" lines (one or two retries are fine; a loop is a failure).
+  If it fails: docs/testplan-full.txt BM18, BG12, RS1-RS6.
+
+Report
+------
+Send back: the build version (the title line above), the SM steps that failed (number, the exact
+console or menu step, what happened versus the Check line), the matching Papyrus.0.log lines or the whole
+log, and the mod list and load order. Mention which optional parts you could not run (Devious Curses,
+Papyrus Extender, a known enchantment).

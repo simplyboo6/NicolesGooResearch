@@ -156,7 +156,7 @@ Manual residue for this build:
   AI/belt/pickpocket checks are conditional: see `docs/manual-ck-residue.md` in the source repository (not packaged).
 - Voice uses Fuz Ro D-oh; no voice files are bundled.
 
-Full test plan: TESTPLAN.txt
+Smoke test (about 35 minutes): TESTPLAN.txt
 Log: .../Documents/My Games/Skyrim Special Edition/Logs/Script/Papyrus.0.log
 
 Quick smoke test
@@ -179,5 +179,5 @@ Quick smoke test
    purchases persist.
 8. Warded set: run `help "Warded Goo-Steel" 4` in the console and `player.additem <id> 1` for
    each of the belt, bra, collar and both cuffs (the load-order prefix varies, so use the IDs the console
-   prints). Equip each, check the runes, and remove each with the Soul Key. See TESTPLAN.txt W1-W5.
+   prints). Equip each, check the runes, and remove each with the Soul Key. See TESTPLAN.txt SM7.
 9. Check Papyrus.log for GooBelt errors.

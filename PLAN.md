@@ -6,16 +6,16 @@ environment commands: `BUILDING.md`; live MO2 path and sibling-repo facts: `WORK
 
 ## Status
 
-As of 0.3.113: verifier PASS 5269, 46 PEX, ESP sha256
-`4951295834623d41b2f4e0004ffaf45d24876cdbdbc4695f49c25b6ff3bdc553`. Saves from before 0.3.110 are not supported
+As of 0.3.115: verifier PASS 5276, 46 PEX, ESP sha256
+`69f3ee84ab56edf12e15d106c51a46f14e965227f19eb2cfd69e93904edae832`. Saves from before 0.3.110 are not supported
 (old-save compatibility code was removed). Implemented: the Goo-Steel belt
 and bra, the Phase 2 quest, Nicole's NPC (exported face, voice, daily routine), the CK farmhouse with
 its map marker, the full Warded set (belt, bra, collar, both cuffs, procedural rune textures,
 non-consuming ward charm, shared removal lockout, five forge recipes), the Goo Evolution and Trapped
 in Wards quests, The Pure Goo Belt quest, Nicole's gag-speak exclusion, the Black Soul-Goo set with its panel gag, bondage mode and event-driven monitor,
 the armoured Heavy/Light sets with enchanting, and the put-back of covered devices. Only part of it
-has been play-tested. Awaiting in-game play-test (`packaging/TESTPLAN.txt`): S1-S9, WS1-WS8, BG1-BG12,
-BM1-BM23, BC1-BC8, AR1-AR9, EN1-EN8, DI1, R6, R8-R10, TW8, E11; the rest is in "Open work" below. Version
+has been play-tested. Awaiting in-game play-test (`docs/testplan-full.txt`): S1-S9, WS1-WS8, BG1-BG12,
+BM1-BM23, BC1-BC8, AR1-AR9, EN1-EN8, DI1, R6, R8-R10, TW8-TW12, E11, E12, PG13; the rest is in "Open work" below. Version
 history, per-build gates and ESP hashes: `CHANGELOG.md`.
 
 The maintainability refactor (Papyrus wrapping, shared helpers, generated FormIds, verifier splits) is
@@ -39,7 +39,7 @@ on branch `maintainability`; the ESP is unchanged. Its in-game smoke test, TESTP
     filled Black Soul Gem.
   - [x] Goo Evolution quest (offer, fitting, quest lock, exposure, evolution, analysis,
     completion, recipe unlock, Nicole's Warded set) and the Trapped in Wards quest.
-  - [ ] In-game acceptance of all of the above ("Open work" below, `packaging/TESTPLAN.txt`).
+  - [ ] In-game acceptance of all of the above ("Open work" below, `docs/testplan-full.txt`).
   - [ ] Evolution threshold (and the other tunables) in an MCM.
   - [x] Batch C (0.3.93): Warded Special menu to extend the lockout, 30-day lockout cap
     (`docs/spec/devices/warded.md` "Removal lockout"); needs play-testing (TESTPLAN WS1-WS8).
@@ -59,7 +59,7 @@ on branch `maintainability`; the ESP is unchanged. Its in-game smoke test, TESTP
   - [ ] In-game acceptance (Open work, "Black Soul-Goo set").
 - [ ] **Phase 3c — The Pure Goo Belt (`docs/spec/quests/the-pure-goo-belt.md`):** implemented in 0.3.110
   (quest, prototype belt, goo test, refit, doubled threshold, release and recipe, Nicole's Soul-Goo outfit,
-  cover lists). In-game acceptance pending (TESTPLAN PG1-PG12).
+  cover lists). In-game acceptance pending (TESTPLAN PG1-PG13).
 - [ ] **Phase 4 — packaging and walkthrough:** FOMOD, release workflow, and walkthrough.
 
 ## Locked decisions
@@ -119,13 +119,18 @@ on branch `maintainability`; the ESP is unchanged. Its in-game smoke test, TESTP
 
 ## Active known-unknowns
 
-In-game, unless stated. Test steps are in "Open work" below and `packaging/TESTPLAN.txt`.
+In-game, unless stated. Test steps are in "Open work" below and `docs/testplan-full.txt`.
 
+- Nicole's gag quiet window (0.3.115, TESTPLAN GS1-GS2; reasoned, unverified): that Nicole's unprompted gag line
+  after a conversation came from DD resetting `canTalk` on menu close, and that the 5-game-minute
+  `GooBelt_NicoleGagQuietUntil` window stops it without hiding the line at the next conversation.
+- Quiet panel-gag re-plug (0.3.115, TESTPLAN BG8/BM20): that `RemoveItem(..., abSilent = True)` hides the notice
+  and that copying DD's three steps (`GagPanelStateChange`, plug item, faction rank 1) is all `PlugPanelGag` does.
 - Nicole's gag branch (0.3.113, TESTPLAN GS1-GS3; reasoned, unverified): that a Blocking branch on a priority-50
   quest is chosen over DD's priority-0 `zadGag` (if both show, the player gets two choices), and that DD's
   `canTalk` resets when the Dialogue Menu closes (its PEX registers for "Dialogue Menu" in `enableTalk`; the
   OnMenuClose body was not decompiled).
-- The Pure Goo Belt (0.3.110, TESTPLAN PG1-PG12; all reasoned, unverified): `Actor.SetOutfit` with the empty outfit may
+- The Pure Goo Belt (0.3.110, TESTPLAN PG1-PG13; all reasoned, unverified): `Actor.SetOutfit` with the empty outfit may
   strip the mage robes Nicole already wears on a loaded Nicole; the Soul-Goo gloves and boots may overlap the Warded
   cuffs' slots on Nicole; the 5 s goo-settle window (`GooSettleSeconds`) may be too short or long for the goo's devices.
 
@@ -226,7 +231,9 @@ In-game, unless stated. Test steps are in "Open work" below and `packaging/TESTP
 
 ## Open work
 
-Test labels (T, P, B, W, G, R, L, TW, E, S, WS, BG, BM, BC, AR, EN, RS) are sections of `packaging/TESTPLAN.txt`. Tags:
+"TESTPLAN <ID>" references are items in `docs/testplan-full.txt`; the shipped smoke run is `packaging/TESTPLAN.txt` (steps SM1...).
+
+Test labels (T, P, B, W, G, R, L, TW, E, S, WS, BG, BM, BC, AR, EN, RS) are sections of `docs/testplan-full.txt`. Tags:
 **[code]** Papyrus/Mutagen/verifier work. **[CK]** Creation Kit or manual-source work. **[test]**
 requires an in-game check.
 
@@ -235,15 +242,21 @@ requires an in-game check.
 - [ ] **[decision]** Whether to regenerate the committed Warded DDS files with the now-deterministic
   generator (user's decision). The differences from a fresh run are tiny DXT block-fit noise.
 
-### The Pure Goo Belt (0.3.110; TESTPLAN PG1-PG12)
+### The Pure Goo Belt (0.3.110; TESTPLAN PG1-PG13)
 
 - [ ] **[test]** Implemented; in-game acceptance pending: start, goo test, refit, 10% notifications, outfit change,
-  release, recipe and the after-quest topic (TESTPLAN PG1-PG12). Claims in Active known-unknowns.
+  release, recipe and the after-quest topic (TESTPLAN PG1-PG13). Claims in Active known-unknowns.
 
 ### Nicole gag speak (0.3.113; TESTPLAN GS1-GS3)
 
 - [ ] **[test]** Implemented; in-game acceptance pending: "Mmph!" while gagged, the reopened conversation, and
   Devious Interests staying silent on Nicole (TESTPLAN GS1-GS3). Claims in Active known-unknowns.
+
+### Nicole engages bondage mode (0.3.114; TESTPLAN TW9-TW12)
+
+- [ ] **[test]** Implemented; in-game acceptance pending: bondage mode is hidden and refused before Trapped in
+  Wards stage 20, Nicole's extended release reply engages it, another mod's gag and heavy bondage are pushed off
+  first, and a quest/blocked gag is waited out (TESTPLAN TW9-TW12).
 
 ### Warded Goo-Steel set (in-game acceptance)
 

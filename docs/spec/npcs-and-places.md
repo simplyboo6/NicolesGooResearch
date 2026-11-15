@@ -169,6 +169,13 @@ because both bring follower dialogue and behaviour.
   (`zadGagTif05`). That sets `canTalk`, which hides both DD's and Devious Interests' gag
   branches. Nicole's normal topics then show for the rest of the conversation, and DD resets
   `canTalk` when the Dialogue Menu closes.
+- **Said once per conversation.** Reasoned, unverified: once DD resets `canTalk` as the Dialogue
+  Menu closes, the blocking branch is valid again, so Nicole started the line unprompted right after
+  a conversation (the player still gagged). Its fragment then set `canTalk` with no menu left to
+  reset it, so the next conversation skipped the line. The fragment therefore also sets the global
+  `GooBelt_NicoleGagQuietUntil` (`00092E`, float, default 0) to the game time plus 5 game minutes
+  (`0.0035` days), and the response needs `GetGlobalValue(GameDaysPassed) >= GooBelt_NicoleGagQuietUntil`.
+  Talking to her again inside that window while gagged gives DD's own gag branch instead.
 
 Pending in-game confirmation: that the higher-priority blocking branch wins over DD's, and that
 `canTalk` resets on menu close.

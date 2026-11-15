@@ -61,7 +61,11 @@ it on load:
   all (quest or generic-blocked) is waited out by events only, with no timer.
 - **Combat.** Entering combat pulls the plug at once (state "combat"), unless the goo is mid-way
   through fitting or removing a device, in which case right after (up to about 15 to 45 real seconds);
-  it goes back after 5 real seconds out of combat.
+  it goes back after 5 real seconds out of combat. The goo puts the plug back quietly: DD's
+  `PlugPanelGag` takes the plug item from the inventory with a visible "removed" notice
+  (`zadLibs.psc:2502-2510`, DD NG `f521932`), so the monitor does DD's three steps itself (the
+  `GagPanelStateChange` mod event, a silent `RemoveItem` of `zad_gagPanelPlug`, panel faction rank 1).
+  Inserting the plug from the gag's menu still uses DD's call.
 - **Manual removal.** A plug the wearer removes returns after 1 game hour, but only once combat has
   also ended (a manual removal keeps its timer through a fight). A plug removed by anything else is
   treated as a manual removal (noticed at the next reconcile, not instantly). Waiting or sleeping past the hour re-plugs right after (the game-time wake).
@@ -116,8 +120,10 @@ and arms-out states and the return time in game days.
   the arms. This adds a foreign-gag wait alongside the existing foreign-restraint wait, with its own
   one-time "The goo cannot reach your mouth through that." notice; the arms keep "The goo cannot reach
   your arms through that."
-- Only this engage removes devices. A later manual engage still refuses while another mod's gag or
-  heavy bondage is worn.
+- Only this engage skips the refusals: a later manual engage still refuses while another mod's gag or
+  heavy bondage is worn. Once bondage mode is on, however engaged, the goo pushes off another mod's gag
+  or heavy bondage whenever it needs to fit its own (for example a removable gag the wearer puts on
+  after taking the goo's gag off), by the same rule.
 - If bondage mode is already on (not reachable on a supported save before stage 20), nothing changes.
 
 ### The restraints

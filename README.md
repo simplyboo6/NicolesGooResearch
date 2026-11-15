@@ -43,7 +43,7 @@ Load the mod after `Skyrim.esm`, `Dawnguard.esm`, `Dragonborn.esm`, `SexLab.esm`
 ## Docs
 
 - [`docs/spec/README.md`](docs/spec/README.md): quest stages, dialogue and FormIDs.
-- [`packaging/TESTPLAN.txt`](packaging/TESTPLAN.txt): in-game test checklist, with the console and debug commands.
+- [`packaging/TESTPLAN.txt`](packaging/TESTPLAN.txt): the shipped ~35-minute in-game smoke test; [`docs/testplan-full.txt`](docs/testplan-full.txt): the detailed regression plan with the console and debug commands.
 - [`BUILDING.md`](BUILDING.md): building on Linux.
 - [`CHANGELOG.md`](CHANGELOG.md): build history.
 
