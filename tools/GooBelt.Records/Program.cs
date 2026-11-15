@@ -4,196 +4,96 @@ using Mutagen.Bethesda.Plugins.Order;
 using Mutagen.Bethesda.Plugins.Records;
 using Mutagen.Bethesda.Skyrim;
 
-if (args.Length > 0 && (args[0] == "--help" || args[0] == "-h"))
+// Each command's argument counts include the flag itself. The shared error handling lives in Run below.
+var commands = new Command[]
 {
-    PrintUsage(Console.Out);
-    return 0;
-}
-
-if (args.Length >= 1 && args[0] == "--bootstrap-source")
-{
-    if (args.Length > 3)
+    new(["--help", "-h"], int.MaxValue, _ =>
     {
-        PrintUsage(Console.Error);
-        return 2;
-    }
-
-    var fullPath = args.Length >= 2 ? Path.GetFullPath(args[1]) : DefaultOutputPath();
-    var sourcePath = args.Length >= 3 ? Path.GetFullPath(args[2]) : DefaultManualSourcePath();
-    try
+        PrintUsage(Console.Out);
+        return 0;
+    }),
+    new(["--bootstrap-source"], 3, commandArgs =>
     {
+        var fullPath = commandArgs.Length >= 2 ? Path.GetFullPath(commandArgs[1]) : DefaultOutputPath();
+        var sourcePath = commandArgs.Length >= 3 ? Path.GetFullPath(commandArgs[2]) : DefaultManualSourcePath();
         ManualSource.Bootstrap(fullPath, sourcePath);
         Console.WriteLine($"Wrote manual source: {sourcePath}");
         return 0;
-    }
-    catch (Exception ex) when (ex is FileNotFoundException or InvalidDataException or InvalidOperationException)
+    }),
+    new(["--add-source-stubs"], 2, commandArgs =>
     {
-        Console.Error.WriteLine($"error: {ex.Message}");
-        return 1;
-    }
-}
-
-if (args.Length >= 1 && args[0] == "--add-source-stubs")
-{
-    if (args.Length > 2)
-    {
-        PrintUsage(Console.Error);
-        return 2;
-    }
-
-    var sourcePath = args.Length == 2 ? Path.GetFullPath(args[1]) : DefaultManualSourcePath();
-    try
-    {
+        var sourcePath = SourcePathArgument(commandArgs);
         ManualSource.EnsureStubs(sourcePath);
         Console.WriteLine($"Source stubs present: {sourcePath}");
         return 0;
-    }
-    catch (Exception ex) when (ex is FileNotFoundException or InvalidDataException or InvalidOperationException)
+    }),
+    new(["--prune-test-overrides"], 2, commandArgs =>
     {
-        Console.Error.WriteLine($"error: {ex.Message}");
-        return 1;
-    }
-}
-
-if (args.Length >= 1 && args[0] == "--prune-test-overrides")
-{
-    if (args.Length > 2)
-    {
-        PrintUsage(Console.Error);
-        return 2;
-    }
-
-    var sourcePath = args.Length == 2 ? Path.GetFullPath(args[1]) : DefaultManualSourcePath();
-    try
-    {
-        ManualSource.PruneTestOverrides(sourcePath);
+        ManualSource.PruneTestOverrides(SourcePathArgument(commandArgs));
         return 0;
-    }
-    catch (Exception ex) when (ex is FileNotFoundException or InvalidDataException or InvalidOperationException)
+    }),
+    new(["--repair-house-marker"], 2, commandArgs =>
     {
-        Console.Error.WriteLine($"error: {ex.Message}");
-        return 1;
-    }
-}
-
-if (args.Length >= 1 && args[0] == "--repair-house-marker")
-{
-    if (args.Length > 2)
-    {
-        PrintUsage(Console.Error);
-        return 2;
-    }
-
-    var sourcePath = args.Length == 2 ? Path.GetFullPath(args[1]) : DefaultManualSourcePath();
-    try
-    {
-        ManualSource.RepairHouseMarker(sourcePath);
+        ManualSource.RepairHouseMarker(SourcePathArgument(commandArgs));
         return 0;
-    }
-    catch (Exception ex) when (ex is FileNotFoundException or InvalidDataException or InvalidOperationException)
+    }),
+    new(["--verify-source"], 2, commandArgs =>
     {
-        Console.Error.WriteLine($"error: {ex.Message}");
-        return 1;
-    }
-}
-
-if (args.Length >= 1 && args[0] == "--verify-source")
-{
-    if (args.Length > 2)
-    {
-        PrintUsage(Console.Error);
-        return 2;
-    }
-
-    var sourcePath = args.Length == 2 ? Path.GetFullPath(args[1]) : DefaultManualSourcePath();
-    try
-    {
+        var sourcePath = SourcePathArgument(commandArgs);
         ManualSource.Load(sourcePath);
         Console.WriteLine($"PASS: manual source verified ({sourcePath})");
         return 0;
-    }
-    catch (Exception ex) when (ex is FileNotFoundException or InvalidDataException)
+    }),
+    new(["--write-papyrus-ids"], 2, commandArgs =>
     {
-        Console.Error.WriteLine($"error: {ex.Message}");
-        return 1;
-    }
-}
-
-if (args.Length >= 1 && args[0] == "--write-papyrus-ids")
-{
-    if (args.Length > 2)
+        var idsPath = commandArgs.Length == 2 ? Path.GetFullPath(commandArgs[1]) : DefaultPapyrusIdsPath();
+        File.WriteAllText(idsPath, PapyrusFormIds.Render());
+        Console.WriteLine($"Wrote Papyrus FormIDs: {idsPath}");
+        return 0;
+    }),
+    new(["--dump"], 2, commandArgs =>
     {
-        PrintUsage(Console.Error);
-        return 2;
-    }
+        var dumpPath = commandArgs.Length == 2 ? Path.GetFullPath(commandArgs[1]) : DefaultOutputPath();
+        if (!File.Exists(dumpPath))
+        {
+            Console.Error.WriteLine($"error: plugin not found: {dumpPath}");
+            return 1;
+        }
 
-    var idsPath = args.Length == 2 ? Path.GetFullPath(args[1]) : DefaultPapyrusIdsPath();
-    File.WriteAllText(idsPath, PapyrusFormIds.Render());
-    Console.WriteLine($"Wrote Papyrus FormIDs: {idsPath}");
-    return 0;
-}
-
-if (args.Length >= 1 && args[0] == "--dump")
-{
-    if (args.Length > 2)
+        Dump.Run(dumpPath, null);
+        return 0;
+    }),
+    // The area list is mandatory, so this is the one command with a minimum argument count.
+    new(["--dump-area"], 3, commandArgs =>
     {
-        PrintUsage(Console.Error);
-        return 2;
-    }
+        if (!Dump.TryParseAreas(commandArgs[1], out var areas, out var areaError))
+        {
+            Console.Error.WriteLine($"error: {areaError}");
+            return 2;
+        }
 
-    var dumpPath = args.Length == 2 ? Path.GetFullPath(args[1]) : DefaultOutputPath();
-    if (!File.Exists(dumpPath))
+        var dumpPath = commandArgs.Length == 3 ? Path.GetFullPath(commandArgs[2]) : DefaultOutputPath();
+        if (!File.Exists(dumpPath))
+        {
+            Console.Error.WriteLine($"error: plugin not found: {dumpPath}");
+            return 1;
+        }
+
+        Dump.Run(dumpPath, areas);
+        return 0;
+    }, MinArgs: 2),
+    new(["--verify"], 2, commandArgs =>
     {
-        Console.Error.WriteLine($"error: plugin not found: {dumpPath}");
-        return 1;
-    }
+        var verifyPath = commandArgs.Length == 2 ? Path.GetFullPath(commandArgs[1]) : DefaultOutputPath();
+        if (!File.Exists(verifyPath))
+        {
+            Console.Error.WriteLine($"error: plugin not found: {verifyPath}");
+            return 1;
+        }
 
-    Dump.Run(dumpPath, null);
-    return 0;
-}
-
-if (args.Length >= 1 && args[0] == "--dump-area")
-{
-    if (args.Length != 2 && args.Length != 3)
-    {
-        PrintUsage(Console.Error);
-        return 2;
-    }
-
-    if (!Dump.TryParseAreas(args[1], out var areas, out var areaError))
-    {
-        Console.Error.WriteLine($"error: {areaError}");
-        return 2;
-    }
-
-    var dumpPath = args.Length == 3 ? Path.GetFullPath(args[2]) : DefaultOutputPath();
-    if (!File.Exists(dumpPath))
-    {
-        Console.Error.WriteLine($"error: plugin not found: {dumpPath}");
-        return 1;
-    }
-
-    Dump.Run(dumpPath, areas);
-    return 0;
-}
-
-if (args.Length >= 1 && args[0] == "--verify")
-{
-    if (args.Length > 2)
-    {
-        PrintUsage(Console.Error);
-        return 2;
-    }
-
-    var verifyPath = args.Length == 2 ? Path.GetFullPath(args[1]) : DefaultOutputPath();
-    if (!File.Exists(verifyPath))
-    {
-        Console.Error.WriteLine($"error: plugin not found: {verifyPath}");
-        return 1;
-    }
-
-    return VerifyAndReport(verifyPath);
-}
+        return VerifyAndReport(verifyPath);
+    }),
+};
 
 if (args.Length == 0)
 {
@@ -205,8 +105,36 @@ if (args.Length == 2 && args[0] == "--output")
     return Build(args[1]);
 }
 
-PrintUsage(Console.Error);
-return 2;
+var command = commands.FirstOrDefault(candidate => candidate.Flags.Contains(args[0]));
+if (command is null)
+{
+    PrintUsage(Console.Error);
+    return 2;
+}
+
+return Run(command, args);
+
+static int Run(Command command, string[] args)
+{
+    if (args.Length < command.MinArgs || args.Length > command.MaxArgs)
+    {
+        PrintUsage(Console.Error);
+        return 2;
+    }
+
+    try
+    {
+        return command.Handler(args);
+    }
+    catch (Exception ex) when (ex is FileNotFoundException or InvalidDataException or InvalidOperationException)
+    {
+        Console.Error.WriteLine($"error: {ex.Message}");
+        return 1;
+    }
+}
+
+static string SourcePathArgument(string[] commandArgs) =>
+    commandArgs.Length == 2 ? Path.GetFullPath(commandArgs[1]) : DefaultManualSourcePath();
 
 static int Build(string? outputArgument)
 {
@@ -263,7 +191,7 @@ static string DefaultOutputPath() =>
     Path.GetFullPath(Path.Combine(Directory.GetCurrentDirectory(), "build", "GooBelt.esp"));
 
 static string DefaultPapyrusIdsPath() =>
-    Path.GetFullPath(Path.Combine(ContentVerifier.RepoRoot(), PapyrusFormIds.RelativePath));
+    Path.GetFullPath(Path.Combine(VerifyPaths.RepoRoot(), PapyrusFormIds.RelativePath));
 
 static string DefaultManualSourcePath() =>
     Path.GetFullPath(Path.Combine(Directory.GetCurrentDirectory(), "assets", "ck", "GooBelt.esp"));
@@ -286,3 +214,5 @@ static void PrintUsage(TextWriter writer)
     writer.WriteLine("    writes Scripts/Source/GooBelt_FormIds.psc (default) from Papyrus/PapyrusFormIds.cs");
     writer.WriteLine("  dotnet run --project tools/GooBelt.Records -- --help");
 }
+
+internal sealed record Command(string[] Flags, int MaxArgs, Func<string[], int> Handler, int MinArgs = 1);

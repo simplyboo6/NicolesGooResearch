@@ -429,7 +429,7 @@ internal static class SoulGooVerifier
         FormKey removalToken,
         FormKey deviceKeyword)
     {
-        var inventoryKeywords = ContentVerifier.InventoryKeywords(removalToken, deviceKeyword, expected.EnchantKeywords);
+        var inventoryKeywords = DeviceChecks.InventoryKeywords(removalToken, deviceKeyword, expected.EnchantKeywords);
         context.Check($"{label} inventory keyword set",
             inventory.Keywords is not null
             && inventory.Keywords.Count == inventoryKeywords.Length

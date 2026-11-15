@@ -93,8 +93,8 @@ internal static class EspVerifier
         SoulGooVerifier.Verify(context);
         BondageVerifier.Verify(context);
         WardedMenuVerifier.Verify(context);
-        ScriptPropertyVerifier.Verify(context, ContentVerifier.RepoRoot());
-        PapyrusFormIdsVerifier.Verify(context, ContentVerifier.RepoRoot());
+        ScriptPropertyVerifier.Verify(context, VerifyPaths.RepoRoot());
+        PapyrusFormIdsVerifier.Verify(context, VerifyPaths.RepoRoot());
         VerifySeq(context, path);
         context.Check(
             "HEDR record count matches the file",
