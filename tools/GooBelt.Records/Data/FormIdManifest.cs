@@ -264,5 +264,8 @@ internal static class FormIdManifest
         ["GooBelt_SoulGooHood_OrcAA"] = 0x000928,
         ["GooBelt_SoulGooHood_RedAA"] = 0x000929,
         ["GooBelt_SoulGooHood_WhiteAA"] = 0x00092A,
+        ["GooBelt_NicoleGagTopic"] = 0x00092B,
+        ["GooBelt_NicoleGagInfo"] = 0x00092C,
+        ["GooBelt_NicoleGagBranch"] = 0x00092D,
     };
 }

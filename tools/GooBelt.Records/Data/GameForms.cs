@@ -97,6 +97,13 @@ internal static class GameForms
     public static readonly FormKey ZadDeviousCorset = Key(DeviousAssets, 0x00027F28);
     public static readonly FormKey ZadPermitOral = Key(DeviousAssets, 0x0000FAC9);
     public static readonly FormKey ZadDeviousGag = Key(DeviousAssets, 0x00007EB8);
+    // Gag speak (docs/spec/npcs-and-places.md "Gag speak"): Integration's faction that makes Devious Interests skip an NPC,
+    // DD's gag quest (its ::canTalk_var gates the gag branches) and the keyword on a gag that blocks even a follower's help.
+    public static readonly FormKey ZadDisableDialogueFaction = Key(DeviousIntegration, 0x0004653B);
+    public static readonly FormKey ZadGagQuest = Key(DeviousIntegration, 0x0002B5EF);
+    public static readonly FormKey ZadDeviousGagQuest = Key(DeviousIntegration, 0x0002B07E);
+    // Skyrim.esm. Verifier-only: Nicole must stay out of it, because it would give her vanilla follower dialogue.
+    public static readonly FormKey CurrentFollowerFaction = Key(Skyrim, 0x0005C84E);
     public static readonly FormKey ZadDeviousGagPanel = Key(DeviousAssets, 0x0001F306);
     public static readonly FormKey ZadLockable = Key(DeviousAssets, 0x00003894);
     // Arm restraint keywords (bondage mode): DD's heavy bondage and armbinder, Expansion's boxbinder, butterfly and

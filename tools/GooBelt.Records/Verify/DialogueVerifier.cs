@@ -106,6 +106,8 @@ internal static class DialogueVerifier
         context.Check("Nicole bra topic fragment", braTopic?.Responses.SingleOrDefault()?.VirtualMachineAdapter?.ScriptFragments?.OnEnd?.ScriptName == "TIF_GooBelt_NicoleBra");
         context.Check("Nicole bra branch is on GooProtection", mod.DialogBranches.SingleOrDefault(branch => branch.FormKey == braTopic?.Branch.FormKeyNullable)?.Quest.FormKey == main?.FormKey);
 
+        var gagTopic = VerifyNicoleGag(context, main, nicole);
+
         context.Check("retired Nicole why topic is absent", !mod.DialogTopics.Any(topic => topic.EditorID == "GooBelt_NicoleWhyTopic"));
         context.Check("retired Nicole barrow topic is absent", !mod.DialogTopics.Any(topic => topic.EditorID == "GooBelt_NicoleBarrowTopic"));
         var mainView = mod.DialogViews.SingleOrDefault(view => view.EditorID == "GooBelt_GooProtectionView");
@@ -140,20 +142,25 @@ internal static class DialogueVerifier
             }
         }
         context.Check("lore topics have distinct branches", loreBranchKeys.Count == 4 && loreBranchKeys.Distinct().Count() == 4);
-        context.Check("twenty player dialogue branches", mod.DialogBranches.Count == 20 && mod.DialogBranches.All(branch => branch.Category == DialogBranch.CategoryType.Player && branch.Flags?.HasFlag(DialogBranch.Flag.TopLevel) == true));
+        context.Check("twenty-one player dialogue branches",
+            mod.DialogBranches.Count == 21
+            && mod.DialogBranches.All(branch => branch.Category == DialogBranch.CategoryType.Player)
+            // The gag branch is the one Blocking branch (VerifyNicoleGag); every other branch is top level.
+            && mod.DialogBranches.Count(branch => branch.Flags?.HasFlag(DialogBranch.Flag.TopLevel) == true) == 20);
         context.Check("GooProtection dialogue view", mainView is not null && mainView.Quest.FormKey == main?.FormKey);
-        context.Check("GooProtection view has nine branches", mainView?.Branches.Count == 9);
+        context.Check("GooProtection view has ten branches", mainView?.Branches.Count == 10);
         FormKey?[] expectedMainBranchKeys =
         [
             nicoleTopic?.Branch.FormKeyNullable,
             nicoleBeltTopic?.Branch.FormKeyNullable,
             gooDoneTopic?.Branch.FormKeyNullable,
             braTopic?.Branch.FormKeyNullable,
+            gagTopic?.Branch.FormKeyNullable,
             .. loreBranchKeys.Select(key => (FormKey?)key),
             // The Pure Goo Belt's "What are you wearing, by the way?" topic.
             mod.DialogTopics.SingleOrDefault(topic => topic.EditorID == "GooBelt_NicoleWearingTopic")?.Branch.FormKeyNullable,
         ];
-        context.Check("GooProtection view has exactly the nine expected branches",
+        context.Check("GooProtection view has exactly the ten expected branches",
             mainView is not null
             && expectedMainBranchKeys.All(key => key.HasValue)
             && context.SameBranches(mainView.Branches.Select(link => link.FormKey), expectedMainBranchKeys.Select(key => key!.Value).ToArray()));
@@ -186,6 +193,71 @@ internal static class DialogueVerifier
             .SelectMany(topic => topic.Responses)
             .SelectMany(info => info.Responses)
             .All(response => (response.Text.String?.Length ?? 0) <= 150));
+    }
+
+    // docs/spec/npcs-and-places.md "Gag speak": Nicole's own blocking branch that copies DD's gag INFO conditions.
+    private static IDialogTopicGetter? VerifyNicoleGag(VerificationContext context, IQuestGetter? main, INpcGetter? nicole)
+    {
+        var mod = context.Mod;
+        var topic = mod.DialogTopics.SingleOrDefault(candidate => candidate.EditorID == "GooBelt_NicoleGagTopic");
+        context.Check("Nicole gag topic exists", topic is not null);
+        context.Check("Nicole gag topic name", topic?.Name?.String == "Mmph!");
+        context.Check("Nicole gag topic subtype name", topic?.SubtypeName == "CUST");
+        context.Check("Nicole gag topic is on GooProtection", topic?.Quest.FormKey == main?.FormKey);
+        var branch = mod.DialogBranches.SingleOrDefault(candidate => candidate.FormKey == topic?.Branch.FormKeyNullable);
+        context.Check("Nicole gag branch is blocking and starts at topic",
+            branch is not null
+            && branch.Category == DialogBranch.CategoryType.Player
+            && branch.Flags == DialogBranch.Flag.Blocking
+            && branch.StartingTopic.FormKeyNullable == topic?.FormKey
+            && branch.Quest.FormKey == main?.FormKey);
+        var mainView = mod.DialogViews.SingleOrDefault(view => view.EditorID == "GooBelt_GooProtectionView");
+        context.Check("Nicole gag branch is in the GooProtection view", mainView?.Branches.Any(link => link.FormKey == branch?.FormKey) == true);
+
+        var info = topic?.Responses.SingleOrDefault();
+        context.Check("Nicole gag topic has one INFO", info is not null);
+        context.Check("Nicole gag INFO is not Goodbye", info?.Flags?.Flags == 0);
+        context.Check("Nicole gag INFO has the one response line",
+            info?.Responses.Count == 1
+            && info.Responses[0].Text.String == "I've heard enough people gagged from traps to follow you. Go on.");
+        var conditions = info?.Conditions;
+        context.Check("Nicole gag INFO has exactly four conditions", conditions?.Count == 4);
+        context.Check("Nicole gag INFO speaker condition",
+            conditions?.Any(condition => condition.Data is GetIsIDConditionData id
+                && id.Object.Link.FormKey == nicole?.FormKey
+                && condition.CompareOperator == CompareOperator.EqualTo
+                && (condition as IConditionFloatGetter)?.ComparisonValue == 1f) == true);
+        foreach (var (label, keyword, expected) in new (string Label, FormKey Keyword, float Expected)[]
+        {
+            ("wears zad_DeviousGag", GameForms.ZadDeviousGag, 1f),
+            ("does not wear zad_DeviousGagQuest", GameForms.ZadDeviousGagQuest, 0f),
+        })
+        {
+            context.Check($"Nicole gag INFO player {label}",
+                conditions?.Any(condition => condition.Data is WornHasKeywordConditionData worn
+                    && worn.Keyword.Link.FormKey == keyword
+                    && worn.RunOnType == Condition.RunOnType.Reference
+                    && worn.Reference.FormKey == GameForms.PlayerRef
+                    && condition.CompareOperator == CompareOperator.EqualTo
+                    && (condition as IConditionFloatGetter)?.ComparisonValue == expected) == true);
+        }
+
+        context.Check("Nicole gag INFO canTalk condition",
+            conditions?.Any(condition => condition.Data is GetVMQuestVariableConditionData variable
+                && variable.Quest.Link.FormKey == GameForms.ZadGagQuest
+                && variable.VariableName == "::canTalk_var"
+                && variable.RunOnType == Condition.RunOnType.Subject
+                && condition.CompareOperator == CompareOperator.EqualTo
+                && (condition as IConditionFloatGetter)?.ComparisonValue == 0f) == true);
+        var fragments = info?.VirtualMachineAdapter?.ScriptFragments;
+        context.Check("Nicole gag INFO runs the script on begin",
+            fragments?.OnBegin?.ScriptName == "TIF_GooBelt_NicoleGagTalk"
+            && fragments.OnBegin.FragmentName == "Fragment_0"
+            && fragments.OnEnd is null);
+        var gagScript = info?.VirtualMachineAdapter?.Scripts.SingleOrDefault(script => script.Name == "TIF_GooBelt_NicoleGagTalk");
+        context.Check("Nicole gag script Gag property is zadGagQuest",
+            gagScript?.Properties.OfType<ScriptObjectProperty>().SingleOrDefault(property => property.Name == "Gag")?.Object.FormKey == GameForms.ZadGagQuest);
+        return topic;
     }
 
     // Goo Evolution dialogue (docs/spec/quests/goo-evolution.md "Goo Evolution quest"): the offer, its two replies, the briefing and the

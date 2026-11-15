@@ -133,7 +133,7 @@ internal static class EspVerifier
         context.Check("Nicole NPC record appears once", mod.Npcs.Count(npc => npc.EditorID == "GooBelt_Nicole") == 1);
         context.Check("Nicole is the only NPC record, with no vanilla NPC overrides", mod.Npcs.Count == 1);
         context.Check("eight globals", mod.Globals.Count == 8);
-        context.Check("twenty-eight dialogue topics", mod.DialogTopics.Count == 28);
+        context.Check("twenty-nine dialogue topics", mod.DialogTopics.Count == 29);
         context.Check("two spell records (the analysis spell and the bondage combat ability)", mod.Spells.Count == 2);
         context.Check("two magic effect records (the analysis effect and the bondage combat effect)", mod.MagicEffects.Count == 2);
         context.Check("four package records (Nicole's routines, no force-greets)", mod.Packages.Count == 4);

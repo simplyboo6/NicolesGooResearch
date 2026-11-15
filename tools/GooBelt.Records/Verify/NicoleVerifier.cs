@@ -50,6 +50,14 @@ internal static class NicoleVerifier
             && nicole.Factions.Count(entry => entry.Faction.FormKey == FormIds.NicoleHouseFaction) == 1
             && nicole.Factions.Single(entry => entry.Faction.FormKey == FormIds.NicoleHouseFaction).Rank == 0);
 
+        // Gag speak: Devious Interests skips members of zadDisableDialogueFaction; she must stay out of the follower faction.
+        context.Check("Nicole is in zadDisableDialogueFaction at rank 0 exactly once",
+            nicole is not null
+            && nicole.Factions.Count(entry => entry.Faction.FormKey == GameForms.ZadDisableDialogueFaction) == 1
+            && nicole.Factions.Single(entry => entry.Faction.FormKey == GameForms.ZadDisableDialogueFaction).Rank == 0);
+        context.Check("Nicole is not a follower",
+            nicole is not null && nicole.Factions.All(entry => entry.Faction.FormKey != GameForms.CurrentFollowerFaction));
+
         context.Check("Nicole has explicit race", nicole?.Race.FormKey == GameForms.NicoleRace);
         context.Check("Nicole has explicit voice", nicole?.Voice.FormKey == GameForms.NicoleVoice);
         // Her face is exported from CK (shipped facegen), so a template would override it.

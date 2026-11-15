@@ -142,7 +142,7 @@ internal static class SoulGooVerifier
             "A soul-charged black goo mask, open at the eyes and mouth, that keeps hoods, gags and blindfolds off.",
             GameForms.SoulGooHoodInventorySource,
             [new(GameForms.DeviousExpansion, 0x03D854), new(GameForms.DeviousExpansion, 0x20025B), new(GameForms.DeviousExpansion, 0x200264), new(GameForms.DeviousExpansion, 0x20026C)],
-            GameForms.ZadDeviousHood, (BipedObjectFlag)0x802, "GooBelt_SoulGooRenderScript",
+            GameForms.ZadDeviousHood, (BipedObjectFlag)0x2802, "GooBelt_SoulGooRenderScript",
             [
                 GameForms.ZadDeviousHood, GameForms.ZadPermitOral, GameForms.ZadDeviousCollar, GameForms.ZadLockable, GameForms.ZadQuestItem,
                 GameForms.UdUnforgivingDevice,
@@ -532,7 +532,7 @@ internal static class SoulGooVerifier
     }
 
     // The rendered ARMOs link DD Expansion's own ARMAs, except the hoods: those link our copies (GooBelt.esp) of DD's hood
-    // ARMAs with Long Hair (slot 41) added and Circlet (42) removed, and never DD's own.
+    // ARMAs with Long Hair and Ears (slots 41 and 43) added and Circlet (42) removed, and never DD's own.
     private static void VerifyArmatures(VerificationContext context, string label, Armor rendered, Expectation expected, SkyrimMod source, SkyrimMod mod)
     {
         foreach (var armature in expected.Armatures)
@@ -548,8 +548,8 @@ internal static class SoulGooVerifier
             return;
         }
 
-        const BipedObjectFlag hoodSlots = (BipedObjectFlag)0x802;
-        context.Check($"{label} rendered slots are exactly Hair and Long Hair (no Circlet)", rendered.BodyTemplate?.FirstPersonFlags == hoodSlots);
+        const BipedObjectFlag hoodSlots = (BipedObjectFlag)0x2802;
+        context.Check($"{label} rendered slots are exactly Hair, Long Hair and Ears (no Circlet)", rendered.BodyTemplate?.FirstPersonFlags == hoodSlots);
         context.Check($"{label} links none of DD's hood armatures directly",
             rendered.Armature.All(link => link.FormKey.ModKey == GameForms.GooBelt));
         context.Check($"{label} links one copy per DD armature, in order", rendered.Armature.Count == expected.Armatures.Length);
@@ -563,12 +563,12 @@ internal static class SoulGooVerifier
                 continue;
             }
 
-            // DD's red and white hood ARMAs also carry slot 43 (0x3002), as the vanilla hood ARMAs do (0x2802); the copy keeps it.
+            // Every copy takes slots 31, 41 and 43 like the vanilla hood ARMAs (0x2802), whatever DD's original carried, and never Circlet.
             var copyFlags = (uint?)copy.BodyTemplate?.FirstPersonFlags;
-            context.Check($"{label} armature {copy.EditorID} has Hair and Long Hair and no Circlet",
-                copyFlags is { } flags && (flags & 0x802u) == 0x802u && (flags & 0x1000u) == 0);
-            context.Check($"{label} armature {copy.EditorID} is DD's 0x{(uint?)original.BodyTemplate?.FirstPersonFlags:X} plus slot 41, minus Circlet",
-                original.BodyTemplate is { } originalTemplate && (((uint)originalTemplate.FirstPersonFlags | 0x800) & ~0x1000u) == copyFlags);
+            context.Check($"{label} armature {copy.EditorID} has Hair, Long Hair and Ears and no Circlet",
+                copyFlags is { } flags && (flags & 0x2802u) == 0x2802u && (flags & 0x1000u) == 0);
+            context.Check($"{label} armature {copy.EditorID} is DD's 0x{(uint?)original.BodyTemplate?.FirstPersonFlags:X} plus slots 41 and 43, minus Circlet",
+                original.BodyTemplate is { } originalTemplate && (((uint)originalTemplate.FirstPersonFlags | 0x2800) & ~0x1000u) == copyFlags);
             context.Check($"{label} armature {copy.EditorID} model paths equal DD's",
                 copy.WorldModel?.Male?.File.GivenPath == original.WorldModel?.Male?.File.GivenPath
                 && copy.WorldModel?.Female?.File.GivenPath == original.WorldModel?.Female?.File.GivenPath

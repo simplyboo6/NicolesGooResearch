@@ -13,6 +13,7 @@ internal static class Dialogue
     private const string NicoleEatGooScript = "TIF_GooBelt_NicoleEatGoo";
     private const string NicoleGooDoneScript = "TIF_GooBelt_NicoleGooDone";
     private const string NicoleLaterScript = "TIF_GooBelt_NicoleLater";
+    private const string NicoleGagTalkScript = "TIF_GooBelt_NicoleGagTalk";
     private const string NicoleBraScript = "TIF_GooBelt_NicoleBra";
     private const string EvolutionStartScript = "TIF_GooBelt_EvolutionStart";
     private const string EvolutionBriefingScript = "TIF_GooBelt_EvolutionBriefing";
@@ -45,7 +46,8 @@ internal static class Dialogue
         var (beltBranch, gooDoneBranch) = BuildNicoleReturnDialogue(mod, main, nicole);
         var loreBranches = BuildNicoleLoreDialogue(mod, main, nicole);
         var braBranch = BuildNicoleBraDialogue(mod, main, nicole, braRecipeUnlocked);
-        CreateView(mod, main, FormIds.GooProtectionView, "GooBelt_GooProtectionView", [keyBranch, beltBranch, gooDoneBranch, braBranch, .. loreBranches]);
+        var gagBranch = BuildNicoleGagDialogue(mod, main, nicole);
+        CreateView(mod, main, FormIds.GooProtectionView, "GooBelt_GooProtectionView", [keyBranch, beltBranch, gooDoneBranch, braBranch, gagBranch, .. loreBranches]);
 
         var evolutionBranches = BuildEvolutionDialogue(mod, evolution, nicole);
         CreateView(mod, evolution, FormIds.GooEvolutionView, "GooBelt_GooEvolutionView", [.. evolutionBranches]);
@@ -618,6 +620,42 @@ internal static class Dialogue
         return branch;
     }
 
+    // Nicole always understands a gagged player (docs/spec/npcs-and-places.md "Gag speak"). DD's own gag branch zadGag is
+    // Blocking on zadGagQuest at priority 0; ours is on a priority-50 quest, so it is chosen first.
+    private static DialogBranch BuildNicoleGagDialogue(SkyrimMod mod, Quest main, Npc nicole)
+    {
+        var topic = mod.DialogTopics.AddNew().WithFormKey(FormIds.NicoleGagTopic);
+        topic.EditorID = "GooBelt_NicoleGagTopic";
+        topic.Version2 = 3;
+        topic.Name = "Mmph!";
+        topic.Quest = new FormLinkNullable<IQuestGetter>(main.FormKey);
+        topic.Category = DialogTopic.CategoryEnum.Topic;
+        topic.Subtype = DialogTopic.SubtypeEnum.Custom;
+        topic.SubtypeName = "CUST";
+        var branch = AddBranch(mod, main, topic, FormIds.NicoleGagBranch, "GooBelt_NicoleGagBranch");
+        branch.Flags = DialogBranch.Flag.Blocking;
+        topic.Branch = new FormLinkNullable<IDialogBranchGetter>(branch.FormKey);
+
+        var info = NewInfo(mod, topic, FormIds.NicoleGagInfo, "GooBelt_NicoleGagInfo");
+        info.Conditions.Add(SubjectIsCondition(nicole.FormKey));
+        info.Conditions.Add(PlayerWearsKeywordCondition(GameForms.ZadDeviousGag, CompareOperator.EqualTo, 1));
+        info.Conditions.Add(PlayerWearsKeywordCondition(GameForms.ZadDeviousGagQuest, CompareOperator.EqualTo, 0));
+        // Encoded like UD's conditional buttons (WardedMenu.Button): GetVMQuestVariable on the subject, EqualTo.
+        var canTalk = new GetVMQuestVariableConditionData
+        {
+            RunOnType = Condition.RunOnType.Subject,
+            VariableName = "::canTalk_var",
+        };
+        canTalk.Quest = new FormLinkOrIndex<IQuestGetter>(canTalk, GameForms.ZadGagQuest);
+        info.Conditions.Add(SimpleCondition(canTalk, CompareOperator.EqualTo, 0));
+        info.Flags = new DialogResponseFlags { Flags = 0 };
+        AddResponses(info, "I've heard enough people gagged from traps to follow you. Go on.");
+        AttachFragment(info, NicoleGagTalkScript, onBegin: true, BuildHelpers.ObjectProperty("Gag", GameForms.ZadGagQuest));
+        topic.Responses.Add(info);
+
+        return branch;
+    }
+
     private static DialogTopic AddNicoleLoreTopic(
         SkyrimMod mod,
         Quest main,
@@ -691,7 +729,11 @@ internal static class Dialogue
         return info;
     }
 
-    private static void AttachFragment(DialogResponses info, string scriptName, params ScriptProperty[] properties)
+    private static void AttachFragment(DialogResponses info, string scriptName, params ScriptProperty[] properties) =>
+        AttachFragment(info, scriptName, onBegin: false, properties);
+
+    // OnBegin runs when the line starts; the gag line needs that so DD's canTalk flag is set before the menu refreshes.
+    private static void AttachFragment(DialogResponses info, string scriptName, bool onBegin, params ScriptProperty[] properties)
     {
         var adapter = new DialogResponsesAdapter { Version = 5, ObjectFormat = 2 };
         var script = BuildHelpers.Script(scriptName);
@@ -701,11 +743,10 @@ internal static class Dialogue
         }
 
         adapter.Scripts.Add(script);
-        adapter.ScriptFragments = new ScriptFragments
-        {
-            FileName = scriptName,
-            OnEnd = new ScriptFragment { ScriptName = scriptName, FragmentName = "Fragment_0" },
-        };
+        var fragment = new ScriptFragment { ScriptName = scriptName, FragmentName = "Fragment_0" };
+        adapter.ScriptFragments = onBegin
+            ? new ScriptFragments { FileName = scriptName, OnBegin = fragment }
+            : new ScriptFragments { FileName = scriptName, OnEnd = fragment };
         info.VirtualMachineAdapter = adapter;
     }
 

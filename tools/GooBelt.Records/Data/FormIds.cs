@@ -39,7 +39,10 @@ internal static class FormIds
     // The Soul-Goo hood ArmorAddon copies (slot 41 added): one per distinct DD hood ArmorAddon the six armoured and the Black hoods link.
     public const uint HoodArmatureStart = 0x000925;
     public const uint HoodArmatureEnd = 0x00092A;
-    public const uint NextFree = 0x00092B;
+    // Nicole's gag speak (docs/spec/npcs-and-places.md "Gag speak"): the topic, its INFO and the blocking branch.
+    public const uint GagSpeakStart = 0x00092B;
+    public const uint GagSpeakEnd = 0x00092D;
+    public const uint NextFree = 0x00092E;
 
     public static readonly FormKey RemovalToken = Id(0x000800);
     public static readonly FormKey DeviceKeyword = Id(0x000801);
@@ -297,6 +300,9 @@ internal static class FormIds
     public static readonly FormKey SoulGooHoodOrcArmature = Id(0x000928);
     public static readonly FormKey SoulGooHoodRedArmature = Id(0x000929);
     public static readonly FormKey SoulGooHoodWhiteArmature = Id(0x00092A);
+    public static readonly FormKey NicoleGagTopic = Id(0x00092B);
+    public static readonly FormKey NicoleGagInfo = Id(0x00092C);
+    public static readonly FormKey NicoleGagBranch = Id(0x00092D);
 
     private static FormKey Id(uint id) => new(GameForms.GooBelt, id);
 }

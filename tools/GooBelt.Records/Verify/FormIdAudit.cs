@@ -92,6 +92,7 @@ internal static class FormIdAudit
         || id is >= FormIds.BondageColourStart and <= FormIds.BondageColourEnd
         || id is >= FormIds.PureGooStart and <= FormIds.PureGooEnd
         || id is >= FormIds.HoodArmatureStart and <= FormIds.HoodArmatureEnd
+        || id is >= FormIds.GagSpeakStart and <= FormIds.GagSpeakEnd
         || id == FormIds.NicoleClass.ID
         || id == FormIds.NicoleCombatStyle.ID;
 }

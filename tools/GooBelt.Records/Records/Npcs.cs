@@ -165,7 +165,7 @@ internal static class Npcs
             });
         }
 
-        AddHouseFactionRank(nicole);
+        AddCodeOwnedFactions(nicole);
 
         nicole.Packages.Clear();
         foreach (var package in Packages.BuildNicolePackages(mod, skyrim))
@@ -174,24 +174,30 @@ internal static class Npcs
         }
     }
 
-    private static void AddHouseFactionRank(Npc nicole)
+    private static void AddCodeOwnedFactions(Npc nicole)
     {
         // Mutagen generates Npc.Factions with an init-only setter. The backing list is
-        // mutable, so we add to it directly and remove any stale house-faction entries.
+        // mutable, so we add to it directly and remove any stale code-owned entries.
+        // The house faction is her home; zadDisableDialogueFaction makes Devious Interests skip her gag
+        // dialogue without making her a follower (docs/spec/npcs-and-places.md "Gag speak").
+        FormKey[] codeOwned = [FormIds.NicoleHouseFaction, GameForms.ZadDisableDialogueFaction];
         var source = nicole.DeepCopy();
         var factions = source.Factions ?? new ExtendedList<RankPlacement>();
         foreach (var stale in factions
-            .Where(entry => entry.Faction.FormKey == FormIds.NicoleHouseFaction)
+            .Where(entry => codeOwned.Contains(entry.Faction.FormKey))
             .ToList())
         {
             factions.Remove(stale);
         }
 
-        factions.Add(new RankPlacement
+        foreach (var faction in codeOwned)
         {
-            Faction = new FormLink<IFactionGetter>(FormIds.NicoleHouseFaction),
-            Rank = 0,
-        });
+            factions.Add(new RankPlacement
+            {
+                Faction = new FormLink<IFactionGetter>(faction),
+                Rank = 0,
+            });
+        }
 
         // Npc.Factions has an init-only setter. Write through reflection so the build's
         // Mutagen record contains the code-owned membership.
