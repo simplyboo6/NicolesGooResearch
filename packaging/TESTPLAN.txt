@@ -470,7 +470,7 @@ L9 — Goo-Steel obeys a lockout
   Note: items already in an older save keep their old script instance and may not obey; test with
       `player.removeitem` then `player.additem` to get fresh copies.
 
-Covered devices are put back (R1-R7; docs/SPEC.md 5.1.4). Needs powerofthree's Papyrus Extender and
+Covered devices are put back (R1-R7; docs/spec/devices/warded.md "Covered devices are put back"). Needs powerofthree's Papyrus Extender and
 Devious Curses. Console tip for the Devious Curses Magic Key: `player.additem XX000806 1`, where XX
 is the Devious Curses.esp load-order index (confirm with `help DCurses_MagicKey`; local ID 0x806).
 Old saves: R1-R7 must also work on a save made before 0.3.67 (the Warded monitor was already running).
@@ -748,7 +748,7 @@ S9 — Shared render base (0.3.92)
       has no errors from GooBelt_DeviceRenderScript or GooBelt_Utils and unlock traces name the
       device.
 
-Enchanting the armoured Soul-Goo pieces (0.3.102, scope changed in 0.3.105; EN1-EN8; docs/SPEC.md 5.3)
+Enchanting the armoured Soul-Goo pieces (0.3.102, scope changed in 0.3.105; EN1-EN8; docs/spec/devices/soul-goo.md)
 -----------------------------------------------------------------------------------------------------
 Setup: a NEW save or freshly spawned pieces (old items keep old keywords and script instances), an arcane
 enchanter with learned armour enchantments, and soul gems. Only the 24 Heavy and Light pieces are enchantable;
@@ -801,11 +801,11 @@ DI1 — Devious Interests naked time (0.3.105)
       line per load, and ArmorCuirass stays on the item. Note: DI's strip-event trigger
       (WornHasKeyword) still sees the catsuit as clothing, by decision.
 
-Armoured Soul-Goo sets (0.3.103; AR1-AR9; docs/SPEC.md 5.3, Armoured sets)
+Armoured Soul-Goo sets (0.3.103; AR1-AR9; docs/spec/devices/soul-goo.md "Armoured sets")
 ---------------------------------------------------------------------------
 Setup: a NEW save or freshly spawned pieces. Heavy and Light in Black, Red and White, each a catsuit,
 gloves, ballet boots and hood (24 pieces). Obtained with `player.additem`; list the item IDs from the
-CHANGELOG or the SPEC table (inventory records 0008C0, 0008C2, ... step 2).
+CHANGELOG or the table in docs/spec/devices/soul-goo.md (inventory records 0008C0, 0008C2, ... step 2).
 
 AR1 — Spawn and look
   Do: `player.additem` every class/colour piece and look at each in the inventory (name, 3D preview,
@@ -857,7 +857,7 @@ AR9 — Black pieces unchanged
   Do: repeat S1, S4-S7 and EN1 with the original Black Soul-Goo catsuit, gloves, boots and hood.
   Expect: they behave exactly as before, including the "catsuit" put-back message and blocking.
 
-Bondage colours (0.3.104; BC1-BC7; docs/SPEC.md 5.3.2, Colours)
+Bondage colours (0.3.104; BC1-BC7; docs/spec/devices/bondage-mode.md "Colours")
 ------------------------------------------------------------------
 Setup: a NEW save (or freshly spawned pieces), a Warded piece for bondage mode, and the armoured Soul-Goo
 catsuits from AR1 (`player.additem` the Heavy or Light Red and White catsuits). The panel gag is black in

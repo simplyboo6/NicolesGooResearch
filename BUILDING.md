@@ -37,6 +37,8 @@ environment variable, then that copy, then `../Skyrim.esm`.
 For the fast inner loop while editing records or the verifier, use
 `tools/quick-check.sh` (build + regenerate + verify; no Papyrus compile or packaging).
 `tools/quick-check.sh --verify-only` checks the existing ESP when only verifier code changed.
+`dotnet run --project tools/GooBelt.Records -- --write-papyrus-ids` regenerates
+`Scripts/Source/GooBelt_FormIds.psc` from `Papyrus/PapyrusFormIds.cs` (the verifier fails when it is stale).
 `NO_PACKAGE=1 tools/build-package.sh <version>` runs the full generate + Papyrus compile +
 verify gate without staging or zipping.
 

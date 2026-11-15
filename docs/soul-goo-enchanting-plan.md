@@ -1,7 +1,7 @@
 # Plan: user-enchantable Soul-Goo set, then craftable heavy/light variants
 
 Status (0.3.106): the enchanting work is built and superseded by the decisions below; only crafting (and tempering) remains. Authoritative
-text: `docs/SPEC.md` 5.3 ("Enchanting", "Armoured sets"), `PLAN.md` verified facts, TESTPLAN EN1-EN8, AR1-AR9, DI1. History kept here.
+text: `docs/spec/devices/soul-goo.md` ("Enchanting", "Armoured sets"), `PLAN.md` verified facts, TESTPLAN EN1-EN8, AR1-AR9, DI1. History kept here.
 
 ## Goal
 
@@ -77,7 +77,7 @@ added; check the enchanter with it unworn, then worn. Alternative quick check: `
 - Heavy/light: `BodyTemplate.ArmorType` Heavy/Light plus `ArmorHeavy`/`ArmorLight`, with armour keywords
   (`ArmorCuirass` etc.). Put the rating on whichever record probe 2 shows counts.
 - Crafting recipes (COBJ), with workbench and materials still to be designed. New FormIDs go in `Data/FormIds.cs`, ranges
-  in `docs/SPEC.md` §7.
+  in `docs/spec/conventions.md`.
 
 ## Improvement (tempering), deferred to crafting
 

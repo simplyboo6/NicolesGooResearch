@@ -1,0 +1,205 @@
+# NPCs and places
+
+## Wylandriah
+
+- Vanilla Wylandriah in Riften.
+- Dialogue is available at stage 0 or 10 and must disappear once the quest reaches stage 20.
+- If spoken to before the guard: start `GooProtection` at stage 20, skipping stage 10.
+- If spoken to after the guard: advance stage 10 → 20.
+- Player topic:
+  **"Do you know anything about the traps in the ruins?"**
+- Wylandriah responses (each a short line, delivered after the player prompt):
+  - **"They're interesting. They're set to go off randomly when you're aroused enough."**
+  - **"Nobody knows who created the curse or the source of the goo."**
+  - **"The old Nords set goo traps in their burial sites, but nobody knows why."**
+  - **"The goo can take any shape, but it innately forms restraints. The possibilities are endless."**
+  - **"When I was at Winterhold, my colleague Nicole planned to study it further at Yngol Barrow with her close friend. She's likely still there."**
+- The pre-guard topic must be hosted by a running Start Game Enabled quest; it cannot live on
+  the non-running `GooProtection` quest. Its fragment starts `GooProtection` at stage 20 and
+  displays the farmhouse objective. The stage-10 topic can be hosted by `GooProtection`.
+- Her alias is required and forced to her placed reference. It must use `AllowDisabled` and
+  `AllowReserved`: `FreeformRiften14` reserves Wylandriah's reference, and omitting
+  `AllowReserved` prevents the required alias from filling and stops the quest at stage 0.
+- No new voice assets; use existing Wylandriah voice lines or Fuz Ro D-oh silent voice.
+
+## Nicole
+
+- New NPC `GooBelt_Nicole`, name **Nicole**.
+- Female Nord, essential, unique. Has no template: her face is exported from CK and the
+  `FaceGeom` NIF and `FaceTint` DDS are tracked in `assets/` and packaged (the verifier requires
+  no template and head parts present; the build script requires the two files). Her voice is
+  `FemaleSultry` (`Skyrim.esm:0x00013AE0`), and custom dialogue stays unvoiced via Fuz Ro D-oh.
+  Code owns voice, class, combat style, stats, level, flags, factions, spells/perks, AI data,
+  packages, outfit, scripts, and quest bindings.
+- Levels with the player using PC-level scaling, with sensible minimum and maximum levels for a
+  researcher rather than a fixed low-level NPC.
+- Her class, combat style, perks, and spell list focus on **Alteration**, **Conjuration** and
+  **Restoration**: Alteration armour/utility spells (including Ash Shell), Conjuration summons
+  (including Conjure Seeker and Conjure Ash Spawn), and Restoration heals and undead damage
+  (Dawnguard Sun Fire and Vampire's Bane, Dragonborn Poison Rune). She has no Destruction spells
+  and is not a Destruction mage. Her spell list is a static tiered list: she carries all
+  tiers, and the AI uses the highest suitable spell that her magicka, skill, and combat state
+  allow. There is no runtime spell removal or swapping in Phase 2.
+- Initially disabled; enabled three game days after the belt is equipped.
+- Lives and works at the farmhouse, with her journal, stations, and bed inside. Her 24-hour routine
+  is four code-owned packages: `GooBelt_NicoleWorkForgePackage` (08:00-14:00, vanilla
+  `AlvorWork8x12` source with the `SandboxWorking` template, target the placed `GooBelt_Forge` ref,
+  radius 600), `GooBelt_NicoleWorkSmelterPackage` (14:00-20:00, same source and template, target
+  the placed `GooBelt_Smelter` ref, radius 600), `GooBelt_NicoleRelaxPackage` (20:00-00:00,
+  vanilla `AlvorSigridDortheEat20x1` source with the `Eat` template, target the
+  `GooBeltNicoleHouseInterior` cell, radius 500, covering eating, sitting, and relaxing inside),
+  and `GooBelt_NicoleSleepPackage` (00:00-08:00, vanilla `AlvorSleepPackage` source with the
+  `Sleep` template, target the `GooBeltNicoleHouseInterior` cell, radius 500). All four clear the
+  vanilla `OffersServices` flag, so Nicole does not become a vendor. The sleep package clears its
+  door-lock data (`Warn Before Locking?` and `Lock Doors?` false) so Nicole cannot lock the player
+  out of the house.
+- The stage-50 conversation and its two goo-test choices are the only Nicole conversations
+  available at that stage. The stage-70 topics unlock after the forced goo test.
+
+### Stage 50: player returns
+
+When the return timer expires, the controller enables Nicole, sets stage 50, and adds the player
+to `GooBelt_NicoleHouseFaction` at rank 0 so the interior is no longer trespass. The controller
+shows "Nicole has returned to the farmhouse.".
+
+Player: **"I, err... put on the belt in your journal."**
+
+Nicole (split into short responses, not one long speech):
+
+- **"I can't believe you put on a chastity belt without having the key..."**
+- **"Putting aside how angry I am at you for reading my journal, perhaps you hate the goo as much as me."**
+- **"Or perhaps you just have poor decision-making skills."**
+- **"Luckily for you, I think I've figured out how to make the key."**
+- **"Though since you were so willing to put it on, you can help with my test first."**
+- **"Eat this concentrated black goo and I'll help you get out."**
+
+After the sixth line, Nicole presents two player choices:
+
+- **"Okay (eat goo)"** — Nicole replies **"Down the hatch."**, then force-feeds one exact
+  `UD_ConcentratedBlackGoo` ingredient via `EquipItem` and closes the conversation while the goo
+  equips its devices. The quest advances through stage 60 to stage 65. The reply is required:
+  a zero-response linked INFO does not render in the dialogue list.
+- **"Maybe later"** — Nicole replies **"Suit yourself. I'll be here when you're ready."** and
+  the conversation closes without changing stage. The player can speak to Nicole again and
+  retry. No goo is added until they choose Okay.
+
+The choices are available only at stage 50. The force-feed runs in the Okay INFO's `OnEnd`
+fragment so the goo devices can finish equipping before the next conversation.
+
+### Stage 65: the goo test result
+
+Once the goo has finished equipping its devices, stage 65 adds the top-level topic
+**"The test worked, can I have the key please?"**. Nicole's response (split into short
+responses):
+
+- **"You really are a very trusting person..."**
+- **"I'm happy to hear the test was a success."**
+- **"If you give me a filled Black Soul Gem and five hundred septims, I'll craft you a key."**
+
+Choosing it advances the quest to stage 70, equips Nicole's belt, and unlocks the key purchase
+and the three stage-70 top-level topics. The stage-65 topic is removed once the quest reaches
+stage 70.
+
+### Stage 70+ top-level topics
+
+**"How are you doing? It must be lonely out here."**
+
+- **"I sometimes get to Windhelm, but most days are the same."**
+- **"At least researching alone means I won't lose anyone else, but yes, it's lonely here."**
+- **"Thank you, by the way. Your testing really made me feel safer. I'll be wearing the belt from now on."**
+
+**"Where do you think the research could go from here?"**
+
+- **"The goo-infused belt seems to react to plugs and piercings. It gets warmer and resonates slightly."**
+- **"I'm curious to explore that and strengthen it. It could even repel other devices in the future."**
+- **"A soul gem conduit might do it, or forcing enough exposure."**
+
+**"Why does the key need a soul gem?"**
+
+- **"The goo has some form of basic sentience. It remembers why it was created and can react."**
+- **"The soul trapped within the key negotiates and reassures the goo, allowing the lock to open."**
+- **"Heating it seemed to reset its memory and give it a new purpose."**
+
+The three topics above, plus the post-evolution "Do you have any other ideas for your research?"
+topic ([Goo Evolution quest](quests/goo-evolution.md#goo-evolution-quest)), are the only post-test top-level lore topics: four in all. Do not add generic
+versions of "Why did you make the belt?" or "What happened at Yngol Barrow?"
+
+The separate bra-unlock topic is available at stage 70+:
+
+**"Do you know how to make a goo-steel chastity bra to block piercings?"**
+
+- **"You already know. It's the same process as the chastity belt."**
+
+It disappears once `GooBelt_BraRecipeUnlocked` is set.
+
+### Nicole's belt
+
+After the forced goo test, Nicole equips the Goo-Steel Chastity Belt and wears it
+permanently. Her outfit and rendered equipment must show the belt. This is narrative payoff for
+the test and must persist across save/reload. The player must not be able to take the belt by
+pickpocketing; any theft of the inventory or rendered belt is reverted and Nicole re-equips it.
+
+### Key sale
+
+At stage 70+, Nicole offers the key sale. The purchase topic is **"I need a Soul Key."** and the
+response remains the existing price explanation. The original "I put on the belt" prompt and
+both goo-test choices must no longer be available after stage 50.
+
+Nicole is not a vendor-faction merchant for this transaction; the sale is dialogue/script
+driven.
+
+## Nicole's backstory
+
+Nicole was a field researcher attached to the College of Winterhold, studying how the black goo
+found in Nordic ruins reacts to enchanted metals and restraint fittings. Her close friend and
+colleague **Amelia** accompanied her to Yngol Barrow. The expedition ended badly: a containment
+vessel failed, both women were restrained by the goo, and Amelia was killed so Nicole could
+escape. Nicole has lived with the guilt and a stubborn need to understand what happened ever
+since.
+
+The farmhouse is part laboratory, part forge, part apology. Nicole's journal records failed alloys,
+the corrosive behaviour of raw goo, and the breakthrough: worked into steel while still warm, the
+goo softens the metal just enough to make a skin-tight seal without losing its strength. She is
+short with visitors, precise about materials, and uncomfortable being thanked. She keeps a
+smelter, forge, and enchanting table because she refuses to depend on a city she no longer
+trusts.
+
+When the player first arrives she is away gathering concentrated goo and black soul gems. She
+returns after the player has equipped the crafted belt, which is when she realises the player is
+wearing her unfinished work. She tests the belt on the player because she cannot bear to test it
+on herself yet. She will sell the Soul Key because she needs the Black Soul Gem for her own
+research, not because she is generous.
+
+## The farmhouse
+
+- Use static placed references in the `wilderness cell 37,10` (`0000B474`) exterior cell override.
+- Replace the modular `GooBelt_ShackPart_*` shell with the vanilla snowy farmhouse static
+  `Farmhouse01Snow` and a matching exterior door. Delete the shell refs but keep the four
+  crafting stations, journal, and Nicole with their existing EditorIDs and FormIDs.
+- Add `GooBeltNicoleHouseInterior` (**Nicole's House**) as a loading-cell copy of the Loreius Farm
+  interior layout, with the vanilla lighting template, image space, acoustic space, no location,
+  and `GooBelt_NicoleHouseFaction` ownership.
+- The cell override is intentional. Preserve the master cell fields and add only the GooBelt
+  references; accept that other mods editing the same cell need conflict resolution. Do not
+  create a partial override with missing master data.
+- Author the interior, door link, furnishings, lighting, clutter, and navmesh in the tracked
+  manual source. Link both doors with teleport, keep both persistent, and confirm the portal after
+  finalizing the navmesh.
+- Move the journal and Nicole inside with CK's FormID-preserving move-paste. Keep
+  `GooBelt_JournalRef` (`00000832`) and `GooBelt_NicoleRef` (`00000833`) persistent, and keep
+  Nicole initially disabled until the stage-50 return.
+- Include a reachable double bed owned by the faction.
+- The house contains the smelter, forge, enchanting table, desk/table with Nicole's journal,
+  bookshelf, dresser, bed, and candle/table lighting.
+- Add clutter only after the structural furniture and lighting are placed and checked.
+- The farmhouse is a workshop and home, not a grand laboratory.
+- If the existing exterior navmesh cannot support Nicole's pathing, use `L_NAVCUT` collision
+  primitives or manual placement. Do not edit the vanilla navmesh if `NAVCUT` is sufficient.
+- The CK-authored worldspace, exterior cell, interior cell, terrain, navmesh, furniture,
+  decoration, and final placed references are preserved in the tracked manual source
+  `assets/ck/GooBelt.esp`. The source uses the same ModKey as the output and contains only manual
+  scene records plus three code-visible stubs (`GooBelt_Nicole` 0x811, `GooBelt_Journal` 0x810,
+  and `GooBelt_NicoleHouseFaction` 0x854). The build copies the world/cell/ref/new records
+  generically, copies the source NPC for appearance/template ownership, skips the source journal
+  and faction stubs, applies Nicole's gameplay fields, and injects the code-owned scripts and
+  quest bindings.

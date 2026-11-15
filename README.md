@@ -7,7 +7,7 @@ A devious Skyrim SE/AE add-on for **Devious Devices NG** and **Unforgiving Devic
 - **New special devices.** Designed to keep you safe when delving ruins.
 - **New quests.** Start by speaking to a guard while wearing restraints, or Wylandriah in Riften.
 
-For spoilers and additional information check [`docs/SPEC.md`](docs/SPEC.md). 
+For spoilers and additional information check [`docs/spec/README.md`](docs/spec/README.md). 
 
 
 ## Acknowledgements
@@ -42,7 +42,7 @@ Load the mod after `Skyrim.esm`, `Dawnguard.esm`, `Dragonborn.esm`, `SexLab.esm`
 
 ## Docs
 
-- [`docs/SPEC.md`](docs/SPEC.md): quest stages, dialogue and FormIDs.
+- [`docs/spec/README.md`](docs/spec/README.md): quest stages, dialogue and FormIDs.
 - [`packaging/TESTPLAN.txt`](packaging/TESTPLAN.txt): in-game test checklist, with the console and debug commands.
 - [`BUILDING.md`](BUILDING.md): building on Linux.
 - [`CHANGELOG.md`](CHANGELOG.md): build history.

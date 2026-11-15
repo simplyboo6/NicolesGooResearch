@@ -22,6 +22,9 @@ Build, quick-check, `NO_PACKAGE` and release-gate commands are in `BUILDING.md`.
 dotnet run --project tools/GooBelt.Records -- --dump-area npcs,packages build/GooBelt.esp
 dotnet run --project tools/GooBelt.Records -- --dump [plugin]
 
+# Regenerate Scripts/Source/GooBelt_FormIds.psc (the verifier fails when it is stale)
+dotnet run --project tools/GooBelt.Records -- --write-papyrus-ids [path]
+
 # Verify an ESP without rebuilding
 dotnet run --project tools/GooBelt.Records -- --verify build/GooBelt.esp
 

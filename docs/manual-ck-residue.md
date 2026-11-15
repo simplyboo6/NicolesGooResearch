@@ -1,6 +1,6 @@
 # Manual CK residue
 
-The definition of manual CK residue and the expected list are in `docs/SPEC.md` §6.2. This file
+The definition of manual CK residue and the expected list are in `docs/spec/conventions.md` "Manual CK residue". This file
 keeps the per-item workflow pointers. It is a maintainer document and is not shipped to players.
 Open in-game checks for these items are in the "Open work" section of `PLAN.md`.
 
