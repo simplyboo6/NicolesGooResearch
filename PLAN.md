@@ -106,11 +106,12 @@ on branch `maintainability`; the ESP is unchanged. Its in-game smoke test, TESTP
 - Manual CK work lives in the CK-editable partial source `assets/ck/GooBelt.esp` (same ModKey as
   the output) and is the only place manual placement, navmesh, decoration, the house interior and
   Nicole's appearance are authored; layout and rules in `assets/ck/README.md`. Code IDs stay below
-  `0x1000`; new manual records use `>= 0x1000`; legacy manual refs `0x82E`-`0x833` remain fixed for
+  `0x1000`; new manual records use `>= 0x1000`; the legacy manual refs (`GooBelt_JournalRef`, `GooBelt_NicoleRef`,
+  `GooBeltNicoleHouseInterior`, `GooBelt_NicoleHouseMapMarker`, `GooBelt_Forge`, `GooBelt_Smelter`) remain fixed for
   save stability. Required refs are resolved by EditorID.
 - The farmhouse is the vanilla snowy static `Farmhouse01Snow` in grid 37,10 with a cleaned-up
   copy of the Loreius Farm interior in `GooBeltNicoleHouseInterior`, both owned by the code-owned
-  `GooBelt_NicoleHouseFaction` (`0x000854`, mirrored by a source stub with `Can Be Owner`).
+  `GooBelt_NicoleHouseFaction` (mirrored by a source stub with `Can Be Owner`).
   Nicole's rank-0 membership is added in code (`Records/Npcs.cs` `AddHouseFactionRank`) because CK
   crashed on that edit. CK how-to: `docs/ck-reference.md`.
 - Nicole has no template; her face is exported from CK. Code owns voice, class, combat style,
@@ -455,18 +456,17 @@ Evidence is `file:line` into `Scripts/Source` and the pinned `tools/deps` source
   exported face (race Nord `Skyrim.esm:0x00013746`; Speed Mult 100), `PcLevelMult` 1.0 with min 10 /
   max 50, +50 health / +500 magicka, the four-package routine and a static tiered spell/perk list.
   No Destruction spells or perks.
-- **Nicole exported face (0.3.50):** the source NPC `GooBelt_Nicole` (`0x000811`) has no template and
+- **Nicole exported face (0.3.50):** the source NPC `GooBelt_Nicole` has no template and
   no template flags; head parts, morphs and tints equal `NordFemalePreset09` (`Skyrim.esm:0x10AB8D`),
   voice `FemaleSultry` (`Skyrim.esm:0x00013AE0`). `00000811.nif` (FaceGeom) and `00000811.dds`
   (FaceTint) are tracked under `assets/`. 0 of the 200 vanilla presets have FaceGen files in the
   BSAs, so a preset template cannot supply a baked face. "The engine builds a preset-templated head
   without baked morphs/tint" is reasoned, unverified.
-- **Nicole daily routine:** packages in order: `GooBelt_NicoleWorkForgePackage` (`0x00085F`; vanilla
+- **Nicole daily routine:** packages in order: `GooBelt_NicoleWorkForgePackage` (vanilla
   `AlvorWork8x12` `Skyrim.esm:0x01CB07`, template `SandboxWorking` `0x0604EE`, 08:00 for 360 min,
-  target placed `GooBelt_Forge` `0x00082E`, radius 600), `GooBelt_NicoleWorkSmelterPackage` (`0x000860`;
-  14:00 for 360 min, target `GooBelt_Smelter` `0x00082F`), `GooBelt_NicoleRelaxPackage` (`0x000861`;
+  target placed `GooBelt_Forge`, radius 600), `GooBelt_NicoleWorkSmelterPackage` (14:00 for 360 min, target `GooBelt_Smelter`), `GooBelt_NicoleRelaxPackage` (
   `AlvorSigridDortheEat20x1` `0x01CB09`, template `Eat` `0x019714`, 20:00 for 240 min, target
-  `GooBeltNicoleHouseInterior` `0x001AC8`, radius 500) and `GooBelt_NicoleSleepPackage` (`0x000862`;
+  `GooBeltNicoleHouseInterior`, radius 500) and `GooBelt_NicoleSleepPackage` (
   `AlvorSleepPackage` `0x0350FB`, template `Sleep` `0x019717`, 00:00 for 480 min). All four clear
   `OffersServices`, so she is not a vendor; the sleep package clears door-lock data (index 13 "Warn
   Before Locking?" and 15 "Lock Doors?").
@@ -479,10 +479,10 @@ Evidence is `file:line` into `Scripts/Source` and the pinned `tools/deps` source
 - **Dialogue:** player topics require a `DialogBranch`/`DialogView`; topics carry `SNAM`; linked
   choices need at least one NPC response line. `build/seq/GooBelt.seq` covers start-game-enabled
   quests and is regenerated automatically.
-- **House location and marker:** `GooBelt_NicoleHouseLocation` is source-authored at manual FormID
-  `0x002B94`; the map marker `GooBelt_NicoleHouseMapMarker` is `0x002630` (base `MapMarker`
+- **House location and marker:** `GooBelt_NicoleHouseLocation` is source-authored at a manual FormID;
+  the map marker `GooBelt_NicoleHouseMapMarker` (base `MapMarker`
   `0x00000010`, persistent, `Visible` + `Can Travel To`, "Nicole's Farmhouse"), the location's
-  `WorldLocationMarkerRef`; both cells link the location. The old code-owned location `0x000855` is
+  `WorldLocationMarkerRef`; both cells link the location. The old code-owned house-location ID is
   retired. `--repair-house-marker` repairs the binding (`docs/ck-reference.md`).
 - **Play-test log (2026-11-05):** Nicole cast Revenant, Close Wounds, Oakflesh/Stoneflesh and
   Conjure Flame Atronach and no Destruction spell; the pickpocket guard logged recovery after a
@@ -705,8 +705,8 @@ Evidence is `file:line` into `Scripts/Source` and the pinned `tools/deps` source
   an array into a non-array variable` on a pre-existing save. The cause (variable absent from the old
   instance) is reasoned; 0.3.70 uses StorageUtil form lists (`StorageUtil.psc:27-77`) instead.
 - **Put-back covers (0.3.100):** seven covers, in `GooBelt_WardedMonitorScript.CoverAt` order: Warded belt,
-  Goo Evolution belt, Goo-Steel belt (`0x804`), Soul-Goo belt (`0x89F`), Warded bra, Goo-Steel bra (`0x858`),
-  Soul-Goo catsuit (`0x8A1`) (`GooBelt_WardedMonitorScript.psc` `CoverAt`/`CoverCount`, ids in
+  Goo Evolution belt, Goo-Steel belt, Soul-Goo belt, Warded bra, Goo-Steel bra,
+  Soul-Goo catsuit (`GooBelt_WardedMonitorScript.psc` `CoverAt`/`CoverCount`, ids in
   `GooBelt_Utils.psc` `GooSteelBeltRenderedId` etc.). `FindCover` returns the first worn cover with the
   keyword; `RelockOne` strips the keyword from every worn cover carrying it (up to 16 pairs) and
   `ResetRelockState` restores them all. Evidence for the need: Papyrus.0.log 2026-11-14 01:33:45 shows four
@@ -732,7 +732,7 @@ Evidence is `file:line` into `Scripts/Source` and the pinned `tools/deps` source
   (MageApprenticeHood*, MonkHood*) are 0x2802, and DD's `03D854` is 0x1002 (our hood hid only the player's hair in 0.3.110).
   Since 0.3.113 the hoods take 31, 41 and 43 (0x2802, as the vanilla hoods; since 0.3.112 with 41, not Circlet, so
   circlets can be worn) via our `GooBelt_SoulGooHood_*AA` copies
-  (`000925`-`00092A`). Reasoned from records; in-game confirmation pending.
+  (the six `GooBelt_SoulGooHood_*AA` records). Reasoned from records; in-game confirmation pending.
 
 #### Black Soul-Goo set sources (2026-11-13)
 
@@ -806,8 +806,8 @@ Evidence is `file:line` into `Scripts/Source` and the pinned `tools/deps` source
   `zadx_catsuit_gloves_*_Inventory`) `03D2C6`/`03D2C2`, `03D91A`/`03D8A7`, `03D91E`/`03D8A9`; hood (both classes,
   `zadx_hood_rubber_openeyesmouth_*_Inventory`) Black `03D859` with `03D854`+`20025B`+`200264`+`20026C`, Red `001843`/`00183E`,
   White `05850A`/`05850C` (no beast-race armatures for red and white).
-- Records: 48 ARMOs `0008C0`-`0008EF` (class, colour, piece order; inventory then rendered), four FLSTs `0008F0`-`0008F3`
-  (`Data/FormIds.cs`, `Data/FormIdManifest.cs`); the monitors read the lists (`GooBelt_SoulGooMonitorScript.psc`
+- Records: 48 ARMOs (`GooBelt_SoulGoo{Heavy,Light}{Black,Red,White}{Catsuit,Gloves,Boots,Hood}_*`; class, colour, piece order; inventory then rendered), four FLSTs (`GooBelt_SoulGoo{Catsuits,Gloves,Boots,Hoods}Rendered`)
+  (`Data/FormIds.cs`); the monitors read the lists (`GooBelt_SoulGooMonitorScript.psc`
   `WearsAny`/`IsCover`, `GooBelt_WardedMonitorScript.psc` `CoverAt`/`CoverCount`/`ResetRelockState`).
 
 #### Enchanting scope and Devious Interests (0.3.105)
@@ -850,7 +850,7 @@ Evidence is `file:line` into `Scripts/Source` and the pinned `tools/deps` source
   slotted worn armour counts. The rendered record (slotted, playable, nameless, default race; `Records/Items.cs` `BuildRendered`)
   now carries the type, rating, class and slot keywords; it keeps `MagicDisallowEnchanting` and weight 0. The inventory record keeps
   its rating for the item card only. Because the rendered catsuit now carries `ArmorCuirass`, the Devious Interests hide/restore
-  covers it too (`GooBelt_EquipScript.HideKeywordForEquip`, list `GooBelt_SoulGooArmouredCatsuits` `000903`, 12 forms).
+  covers it too (`GooBelt_EquipScript.HideKeywordForEquip`, list `GooBelt_SoulGooArmouredCatsuits`, 12 forms).
 
 ### Panel gag and bondage mode
 
@@ -867,7 +867,7 @@ Evidence is `file:line` into `Scripts/Source` and the pinned `tools/deps` source
   `0x15289C`). `Message.Show` returns the absolute button index, including hidden buttons.
 - **Warded menu plumbing:** `HasWardedMenu`, `WardedLockoutMsg` and `UD_SpecialMenuInteraction(WH)`
   are set only on the five Warded rendered records; the monitor is found via
-  `GooBelt_Utils.WardedMonitor()` (quest `0x86B`). Gate: `CanExtendManually` = Trapped in Wards
+  `GooBelt_Utils.WardedMonitor()` (the Warded monitor quest). Gate: `CanExtendManually` = Trapped in Wards
   stage >= 20 and not `ShouldHold()`; cap: `MaxLockoutDays` = 30 on every lockout path
   (`ExtendLockout`, `HoldLockout`, `ReleaseHeldLockout`, manual).
 - **Panel gag model source (batch A):** DD Expansion `zadx_GagEboniteHarnessPanel_scriptInstance`
@@ -905,19 +905,17 @@ Evidence is `file:line` into `Scripts/Source` and the pinned `tools/deps` source
 - **Equip gate:** `GooBelt_EquipScript.OnEquippedFilter` returns 2 (refuse and unequip) unless
   `GooBelt_BondageEquipAuthorized` is set around the monitor's own `LockDevice`
   (`GooBelt_EquipScript.psc`, `RequiresBondageMode`).
-- **Records and gate:** verifier PASS 2443 checks, 36 PEX; FormIDs `0x8AE`-`0x8B6` (next free in the
-  Bondage range `0x8B9` since 0.3.98; overall next free `0x8C0`).
+- **Records and gate:** verifier PASS 2443 checks, 36 PEX; the Soul-Goo binder and binding records (`GooBelt_SoulGoo{Armbinder,Boxbinder,Butterfly,Binding}_*`) and `GooBelt_BondageSpecialMsg`.
 
 #### Event-driven bondage monitor (0.3.98)
 
-- **Records:** SPEL `GooBelt_BondageCombatAbility` `0x8B7` (Ability, constant, self, one effect with
+- **Records:** SPEL `GooBelt_BondageCombatAbility` (Ability, constant, self, one effect with
   exactly one condition `IsInCombat == 1` on the subject) and MGEF `GooBelt_BondageCombatEffect`
-  `0x8B8` (Script archetype, constant, self, hide in UI, script `GooBelt_BondageCombatEffect`, no
+  (Script archetype, constant, self, hide in UI, script `GooBelt_BondageCombatEffect`, no
   properties); built in `tools/GooBelt.Records/Records/BondageCombat.cs`, asserted in
   `BondageVerifier.VerifyCombatAbility`. Mutagen's `IsInCombatConditionData` is the condition
   (`Mutagen.Bethesda.Skyrim` 0.54.4). The monitor quest still sets two properties; the ability is
-  resolved with `GooBelt_Utils.BondageCombatAbility` (old-save safe). Verifier PASS 2452, 37 PEX;
-  next free in the Bondage range `0x8B9`.
+  resolved with `GooBelt_Utils.BondageCombatAbility` (old-save safe). Verifier PASS 2452, 37 PEX.
 - **Cached forms and state:** `GooBelt_BondageMonitorScript.EnsureForms` resolves zadLibs, UD main, both
   monitors, the combat ability and the four restraints (scalar variables only, so an old save's
   instance takes them); the Warded rendered forms are compared through

@@ -9,15 +9,16 @@
 - The tracked manual source is `assets/ck/GooBelt.esp`, with the same ModKey as the output; its
   layout and editing workflow are in `assets/ck/README.md`. It is CK-editable and contains the
   manual world scene, the interior, new CK records, the source-owned house location and map
-  marker, and the three code-visible stubs (`GooBelt_Nicole` 0x811, `GooBelt_Journal` 0x810,
-  `GooBelt_NicoleHouseFaction` 0x854). Nicole's `FaceGeom`/`FaceTint` files are exported from CK
+  marker, and the three code-visible stubs (`GooBelt_Nicole`, `GooBelt_Journal`,
+  `GooBelt_NicoleHouseFaction`). Nicole's `FaceGeom`/`FaceTint` files are exported from CK
   and copied into `assets/` (see `docs/ck-nicole-face.md`); they must match the source NPC.
 - The build copies every source worldspace/cell/placed ref/new record generically. It copies the
   source NPC (appearance, no template) and applies code gameplay fields, skips the source
   journal and faction stubs, and injects the code-owned VMAD and quest bindings. No manual
   coordinates or per-item names live in code.
-- Code-owned FormIDs stay below `0x1000`; new source records use `>= 0x1000`; legacy placed refs
-  `0x82E`-`0x833` keep their IDs for save stability.
+- Code-owned FormIDs stay below `0x1000`; new source records use `>= 0x1000`; the legacy placed refs
+  (`GooBelt_JournalRef`, `GooBelt_NicoleRef`, `GooBeltNicoleHouseInterior`,
+  `GooBelt_NicoleHouseMapMarker`, `GooBelt_Forge`, `GooBelt_Smelter`) keep their IDs for save stability.
 - `HEDR.NumRecords` is computed from the final file as records excluding TES4 plus groups, not
   copied from the source.
 - The package stages `assets/meshes` and `assets/textures` recursively (Nicole's exported face
@@ -64,177 +65,186 @@ Not CK residue:
 
 ## Record and FormID Conventions
 
-Phase 1 records (fixed; do not renumber):
+Phase 1 records (IDs are fixed; never renumber):
 
-| FormID | Record |
+| Record | Description |
 | --- | --- |
-| `000800` | `GooBelt_RemovalToken` |
-| `000801` | `GooBelt_DeviceKeyword` |
-| `000802` | `GooBelt_SoulKey` |
-| `000803` | Goo-Steel belt inventory |
-| `000804` | Goo-Steel belt rendered |
-| `000805` | Warded belt inventory |
-| `000806` | Warded belt rendered |
-| `000807` | Warded bra inventory |
-| `000808` | Warded bra rendered |
-| `000809` | `GooBelt_InitQuest` |
-| `00080A` | belt forge recipe |
-| `00080B` | Soul Key forge recipe (removed in Phase 2) |
-| `00080C` | `GooBelt_LatexBlackTS` |
-| `00080D` | `GooBelt_LatexBlackAA` |
+| `GooBelt_RemovalToken` |  |
+| `GooBelt_DeviceKeyword` |  |
+| `GooBelt_SoulKey` |  |
+| `GooBelt_GooResistant_Inventory` | Goo-Steel belt inventory |
+| `GooBelt_GooResistant_Rendered` | Goo-Steel belt rendered |
+| `GooBelt_WardedBelt_Inventory` | Warded belt inventory |
+| `GooBelt_WardedBelt_Rendered` | Warded belt rendered |
+| `GooBelt_WardedBra_Inventory` | Warded bra inventory |
+| `GooBelt_WardedBra_Rendered` | Warded bra rendered |
+| `GooBelt_InitQuest` |  |
+| `GooBelt_Recipe_Belt` | belt forge recipe |
+| Soul Key forge recipe | removed in Phase 2 |
+| `GooBelt_LatexBlackTS` |  |
+| `GooBelt_LatexBlackAA` |  |
 
 Phase 2 core records (fixed; do not renumber):
 
-| FormID | Record |
+| Record | Description |
 | --- | --- |
-| `00080E` | `GooBelt_VisibleDD` global |
-| `00080F` | `GooBelt_BeltRecipeUnlocked` global |
-| `000810` | `GooBelt_Journal` book |
-| `000811` | `GooBelt_Nicole` NPC |
-| `000812` | `GooProtection` quest |
-| `000813` | `GooBelt_GuardMonitor` quest |
+| `GooBelt_VisibleDD` | global |
+| `GooBelt_BeltRecipeUnlocked` | global |
+| `GooBelt_Journal` | book |
+| `GooBelt_Nicole` | NPC |
+| `GooProtection` | quest |
+| `GooBelt_GuardMonitor` | quest |
 
-Dialogue records `000834`–`000851`, Nicole's class/combat style `000852`/`000853`, and
-`GooBelt_NicoleHouseFaction` `000854` are fixed in `Data/FormIds.cs`; `Data/FormIdManifest.cs` is
-authoritative for code-owned records. The house location is not code-owned:
-`GooBelt_NicoleHouseLocation` is source-authored at a manual FormID (currently `0x002B94`), with
-`GooBelt_NicoleHouseMapMarker` at `0x002630`; the old code-owned `000855` is retired.
+The dialogue records, Nicole's class/combat style and `GooBelt_NicoleHouseFaction` are fixed in
+`Data/FormIds.cs`, which is authoritative for code-owned records. The house
+location is not code-owned: `GooBelt_NicoleHouseLocation` is source-authored at a manual FormID, with
+`GooBelt_NicoleHouseMapMarker`; the old code-owned house-location ID is retired.
 
 Goo-Steel Chastity Bra records (fixed; do not renumber):
 
-| FormID | Record |
+| Record | Description |
 | --- | --- |
-| `000856` | `GooBelt_BraRecipeUnlocked` global |
-| `000857` | Goo-Steel Chastity Bra inventory |
-| `000858` | Goo-Steel Chastity Bra rendered |
-| `000859` | `GooBelt_Recipe_Bra` |
-| `00085A` | `GooBelt_BraLatexBlackTS` |
-| `00085B` | `GooBelt_BraLatexBlackAA` |
-| `00085C` | `GooBelt_NicoleBraTopic` |
-| `00085D` | `GooBelt_NicoleBraBranch` |
-| `00085E` | `GooBelt_NicoleBraInfo` |
+| `GooBelt_BraRecipeUnlocked` | global |
+| `GooBelt_GooSteelBra_Inventory` | Goo-Steel Chastity Bra inventory |
+| `GooBelt_GooSteelBra_Rendered` | Goo-Steel Chastity Bra rendered |
+| `GooBelt_Recipe_Bra` |  |
+| `GooBelt_BraLatexBlackTS` |  |
+| `GooBelt_BraLatexBlackAA` |  |
+| `GooBelt_NicoleBraTopic` |  |
+| `GooBelt_NicoleBraBranch` |  |
+| `GooBelt_NicoleBraInfo` |  |
 
 Nicole AI package records (fixed; do not renumber):
 
-| FormID | Record |
+| Record | Description |
 | --- | --- |
-| `00085F` | `GooBelt_NicoleWorkForgePackage` |
-| `000860` | `GooBelt_NicoleWorkSmelterPackage` |
-| `000861` | `GooBelt_NicoleRelaxPackage` |
-| `000862` | `GooBelt_NicoleSleepPackage` |
+| `GooBelt_NicoleWorkForgePackage` |  |
+| `GooBelt_NicoleWorkSmelterPackage` |  |
+| `GooBelt_NicoleRelaxPackage` |  |
+| `GooBelt_NicoleSleepPackage` |  |
 
-Warded Goo-Steel set records (fixed; `000805`-`000808` are in the first table above):
+Warded Goo-Steel set records (fixed; the Warded belt and bra are in the first table above):
 
-| FormID | Record |
+| Record | Description |
 | --- | --- |
-| `000863` | Warded Goo-Steel Collar inventory |
-| `000864` | Warded Goo-Steel Collar rendered |
-| `000865` | `GooBelt_WardedBeltTS` |
-| `000866` | `GooBelt_WardedBeltAA` |
-| `000867` | `GooBelt_WardedBraTS` |
-| `000868` | `GooBelt_WardedBraAA` |
-| `000869` | `GooBelt_WardedCollarTS` |
-| `00086A` | `GooBelt_WardedCollarAA` |
-| `00086B` | `GooBelt_WardedMonitor` |
-| `00086C` | Warded Goo-Steel Cuffs (Arms) inventory |
-| `00086D` | Warded Goo-Steel Cuffs (Arms) rendered |
-| `00086E` | Warded Goo-Steel Cuffs (Legs) inventory |
-| `00086F` | Warded Goo-Steel Cuffs (Legs) rendered |
-| `000870` | `GooBelt_WardedArmCuffsTS` |
-| `000871` | `GooBelt_WardedArmCuffsAA` |
-| `000872` | `GooBelt_WardedLegCuffsTS` |
-| `000873` | `GooBelt_WardedLegCuffsAA` |
-| `000874` | `GooBelt_WardedRecipesUnlocked` global |
-| `000875` | `GooBelt_Recipe_WardedBelt` |
-| `000876` | `GooBelt_Recipe_WardedBra` |
-| `000877` | `GooBelt_Recipe_WardedCollar` |
-| `000878` | `GooBelt_Recipe_WardedArmCuffs` |
-| `000879` | `GooBelt_Recipe_WardedLegCuffs` |
-| `00087A` | `GooBelt_GooEvolution` quest |
-| `00087B` | `GooBelt_EvolutionThresholdOverride` global |
-| `00087C` | `GooBelt_EvolvingBelt_Inventory` |
-| `00087D` | `GooBelt_EvolvingBelt_Rendered` |
-| `00087E` | `GooBelt_AnalysisEffect` (magic effect) |
-| `00087F` | `GooBelt_AnalysisSpell` |
-| `000880` | retired (was the briefing force-greet package) |
-| `000881` | retired (was the analysis force-greet package) |
-| `000882` | `GooBelt_EvolutionOfferInfo` (second INFO on the research topic) |
-| `000883` | `GooBelt_EvolutionOkayTopic` |
-| `000884` | `GooBelt_EvolutionOkayRestrainedInfo` |
-| `000885` | `GooBelt_EvolutionOkayStartInfo` |
-| `000886` | `GooBelt_EvolutionMaybeLaterTopic` |
-| `000887` | `GooBelt_EvolutionMaybeLaterInfo` |
-| `000888` | `GooBelt_NicoleOtherIdeasTopic` |
-| `000889` | `GooBelt_NicoleOtherIdeasInfo` |
-| `00088A` | `GooBelt_NicoleOtherIdeasBranch` |
-| `00088B` | `GooBelt_EvolutionBriefingTopic` |
-| `00088C` | `GooBelt_EvolutionBriefingInfo` |
-| `00088D` | `GooBelt_EvolutionBriefingBranch` |
-| `00088E` | `GooBelt_EvolutionWeirdTopic` ("Something weird happened...") |
-| `00088F` | `GooBelt_EvolutionWeirdInfo` |
-| `000890` | `GooBelt_EvolutionWeirdBranch` |
-| `000891` | `GooBelt_EvolutionResultTopic` ("What did you find?") |
-| `000892` | `GooBelt_EvolutionResultInfo` |
-| `000893` | `GooBelt_EvolutionResultBranch` |
-| `000894` | `GooBelt_GooEvolutionView` |
-| `000895` | `GooBelt_TrappedInWards` quest |
-| `000896` | `GooBelt_WardedLockUntilPlayer` global (float) |
-| `000897` | `GooBelt_TrappedReleaseTopic` ("I, err... did something I shouldn't have...") |
-| `000898` | `GooBelt_TrappedReleaseInfo` |
-| `000899` | `GooBelt_TrappedReleaseBranch` |
-| `00089A` | `GooBelt_TrappedHowLongTopic` ("How long do you think until the goo relaxes?") |
-| `00089B` | `GooBelt_TrappedHowLongInfo` |
-| `00089C` | `GooBelt_TrappedHowLongBranch` |
-| `00089D` | `GooBelt_TrappedInWardsView` |
+| `GooBelt_WardedCollar_Inventory` | Warded Goo-Steel Collar inventory |
+| `GooBelt_WardedCollar_Rendered` | Warded Goo-Steel Collar rendered |
+| `GooBelt_WardedBeltTS` |  |
+| `GooBelt_WardedBeltAA` |  |
+| `GooBelt_WardedBraTS` |  |
+| `GooBelt_WardedBraAA` |  |
+| `GooBelt_WardedCollarTS` |  |
+| `GooBelt_WardedCollarAA` |  |
+| `GooBelt_WardedMonitor` |  |
+| `GooBelt_WardedArmCuffs_Inventory` | Warded Goo-Steel Cuffs (Arms) inventory |
+| `GooBelt_WardedArmCuffs_Rendered` | Warded Goo-Steel Cuffs (Arms) rendered |
+| `GooBelt_WardedLegCuffs_Inventory` | Warded Goo-Steel Cuffs (Legs) inventory |
+| `GooBelt_WardedLegCuffs_Rendered` | Warded Goo-Steel Cuffs (Legs) rendered |
+| `GooBelt_WardedArmCuffsTS` |  |
+| `GooBelt_WardedArmCuffsAA` |  |
+| `GooBelt_WardedLegCuffsTS` |  |
+| `GooBelt_WardedLegCuffsAA` |  |
+| `GooBelt_WardedRecipesUnlocked` | global |
+| `GooBelt_Recipe_WardedBelt` |  |
+| `GooBelt_Recipe_WardedBra` |  |
+| `GooBelt_Recipe_WardedCollar` |  |
+| `GooBelt_Recipe_WardedArmCuffs` |  |
+| `GooBelt_Recipe_WardedLegCuffs` |  |
+| `GooBelt_GooEvolution` | quest |
+| `GooBelt_EvolutionThresholdOverride` | global |
+| `GooBelt_EvolvingBelt_Inventory` |  |
+| `GooBelt_EvolvingBelt_Rendered` |  |
+| `GooBelt_AnalysisEffect` | (magic effect) |
+| `GooBelt_AnalysisSpell` |  |
+| retired record | was the briefing force-greet package |
+| retired record | was the analysis force-greet package |
+| `GooBelt_EvolutionOfferInfo` | (second INFO on the research topic) |
+| `GooBelt_EvolutionOkayTopic` |  |
+| `GooBelt_EvolutionOkayRestrainedInfo` |  |
+| `GooBelt_EvolutionOkayStartInfo` |  |
+| `GooBelt_EvolutionMaybeLaterTopic` |  |
+| `GooBelt_EvolutionMaybeLaterInfo` |  |
+| `GooBelt_NicoleOtherIdeasTopic` |  |
+| `GooBelt_NicoleOtherIdeasInfo` |  |
+| `GooBelt_NicoleOtherIdeasBranch` |  |
+| `GooBelt_EvolutionBriefingTopic` |  |
+| `GooBelt_EvolutionBriefingInfo` |  |
+| `GooBelt_EvolutionBriefingBranch` |  |
+| `GooBelt_EvolutionWeirdTopic` | ("Something weird happened...") |
+| `GooBelt_EvolutionWeirdInfo` |  |
+| `GooBelt_EvolutionWeirdBranch` |  |
+| `GooBelt_EvolutionResultTopic` | ("What did you find?") |
+| `GooBelt_EvolutionResultInfo` |  |
+| `GooBelt_EvolutionResultBranch` |  |
+| `GooBelt_GooEvolutionView` |  |
+| `GooBelt_TrappedInWards` | quest |
+| `GooBelt_WardedLockUntilPlayer` | global (float) |
+| `GooBelt_TrappedReleaseTopic` | ("I, err... did something I shouldn't have...") |
+| `GooBelt_TrappedReleaseInfo` |  |
+| `GooBelt_TrappedReleaseBranch` |  |
+| `GooBelt_TrappedHowLongTopic` | ("How long do you think until the goo relaxes?") |
+| `GooBelt_TrappedHowLongInfo` |  |
+| `GooBelt_TrappedHowLongBranch` |  |
+| `GooBelt_TrappedInWardsView` |  |
 
 Soul-Goo set records ([Soul-Goo set](devices/soul-goo.md#soul-goo-set); the Black set; fixed once allocated):
 
-| FormID | Record |
+| Record | Description |
 | --- | --- |
-| `00089E` | Black Soul-Goo Chastity Belt inventory |
-| `00089F` | Black Soul-Goo Chastity Belt rendered |
-| `0008A0` | Black Soul-Goo Catsuit inventory |
-| `0008A1` | Black Soul-Goo Catsuit rendered |
-| `0008A2` | Black Soul-Goo Gloves inventory |
-| `0008A3` | Black Soul-Goo Gloves rendered |
-| `0008A4` | Black Soul-Goo Ballet Boots inventory |
-| `0008A5` | Black Soul-Goo Ballet Boots rendered |
-| `0008A6` | Black Soul-Goo Hood inventory |
-| `0008A7` | Black Soul-Goo Hood rendered |
-| `0008A8` | `GooBelt_SoulGooMonitor` quest |
-| `0008A9` | `GooBelt_WardedSpecialMsg` message (Warded Special menu) |
-| `0008AA` | `GooBelt_WardedLockoutMsg` message (lockout extension ranges) |
+| `GooBelt_SoulGooBelt_Inventory` | Black Soul-Goo Chastity Belt inventory |
+| `GooBelt_SoulGooBelt_Rendered` | Black Soul-Goo Chastity Belt rendered |
+| `GooBelt_SoulGooCatsuit_Inventory` | Black Soul-Goo Catsuit inventory |
+| `GooBelt_SoulGooCatsuit_Rendered` | Black Soul-Goo Catsuit rendered |
+| `GooBelt_SoulGooGloves_Inventory` | Black Soul-Goo Gloves inventory |
+| `GooBelt_SoulGooGloves_Rendered` | Black Soul-Goo Gloves rendered |
+| `GooBelt_SoulGooBoots_Inventory` | Black Soul-Goo Ballet Boots inventory |
+| `GooBelt_SoulGooBoots_Rendered` | Black Soul-Goo Ballet Boots rendered |
+| `GooBelt_SoulGooHood_Inventory` | Black Soul-Goo Hood inventory |
+| `GooBelt_SoulGooHood_Rendered` | Black Soul-Goo Hood rendered |
+| `GooBelt_SoulGooMonitor` | quest |
+| `GooBelt_WardedSpecialMsg` | message (Warded Special menu) |
+| `GooBelt_WardedLockoutMsg` | message (lockout extension ranges) |
 
 The Soul-Goo rendered records link DD's ArmorAddons directly (no copies).
 
-Bondage mode records ([panel gag](devices/bondage-mode.md#black-soul-goo-panel-gag-bondage-mode-part-1), [bondage mode](devices/bondage-mode.md#bondage-mode-part-2); range `0008AB`-`0008BF`; the range is full):
+Bondage mode records ([panel gag](devices/bondage-mode.md#black-soul-goo-panel-gag-bondage-mode-part-1), [bondage mode](devices/bondage-mode.md#bondage-mode-part-2)):
 
-| FormID | Record |
+| Record | Description |
 | --- | --- |
-| `0008AB` | Black Soul-Goo Panel Gag inventory |
-| `0008AC` | Black Soul-Goo Panel Gag rendered |
-| `0008AD` | `GooBelt_BondageMonitor` quest |
-| `0008AE` | Black Soul-Goo Armbinder inventory |
-| `0008AF` | Black Soul-Goo Armbinder rendered |
-| `0008B0` | Black Soul-Goo Boxbinder inventory |
-| `0008B1` | Black Soul-Goo Boxbinder rendered |
-| `0008B2` | Black Soul-Goo Butterfly Binder inventory |
-| `0008B3` | Black Soul-Goo Butterfly Binder rendered |
-| `0008B4` | Soul-Goo Binding inventory (nameless) |
-| `0008B5` | Soul-Goo Binding rendered (nameless) |
-| `0008B6` | `GooBelt_BondageSpecialMsg` message (the restraints' Special menu) |
-| `0008B7` | `GooBelt_BondageCombatAbility` ability (hidden; `IsInCombat == 1`) |
-| `0008B8` | `GooBelt_BondageCombatEffect` magic effect (script `GooBelt_BondageCombatEffect`) |
+| `GooBelt_SoulGooGag_Inventory` | Black Soul-Goo Panel Gag inventory |
+| `GooBelt_SoulGooGag_Rendered` | Black Soul-Goo Panel Gag rendered |
+| `GooBelt_BondageMonitor` | quest |
+| `GooBelt_SoulGooArmbinder_Inventory` | Black Soul-Goo Armbinder inventory |
+| `GooBelt_SoulGooArmbinder_Rendered` | Black Soul-Goo Armbinder rendered |
+| `GooBelt_SoulGooBoxbinder_Inventory` | Black Soul-Goo Boxbinder inventory |
+| `GooBelt_SoulGooBoxbinder_Rendered` | Black Soul-Goo Boxbinder rendered |
+| `GooBelt_SoulGooButterfly_Inventory` | Black Soul-Goo Butterfly Binder inventory |
+| `GooBelt_SoulGooButterfly_Rendered` | Black Soul-Goo Butterfly Binder rendered |
+| `GooBelt_SoulGooBinding_Inventory` | Soul-Goo Binding inventory (nameless) |
+| `GooBelt_SoulGooBinding_Rendered` | Soul-Goo Binding rendered (nameless) |
+| `GooBelt_BondageSpecialMsg` | message (the restraints' Special menu) |
+| `GooBelt_BondageCombatAbility` | ability (hidden; `IsInCombat == 1`) |
+| `GooBelt_BondageCombatEffect` | magic effect (script `GooBelt_BondageCombatEffect`) |
 
-Placed references `00082E`–`000833` are manual-source owned but keep their existing FormIDs for
-save stability. Code-owned FormIDs stay below `0x1000`; new records created in Creation Kit use
-`>= 0x1000`. Code-owned ranges, as in `tools/GooBelt.Records/Data/FormIds.cs`:
-Goo-Steel Chastity Belt (Phase 1) `000800`-`00080D`, Goo Protection (Phase 2) `00080E`-`000879`
-(including the Warded recipes), Goo Evolution and Trapped in Wards (Phase 3) `00087A`-`00089D`, Soul-Goo set `00089E`-`0008A8`, Warded Special menu `0008A9`-`0008AA`, Bondage mode `0008AB`-`0008BF`, bondage colours `0008F4`-`000902` (the 12 Red and White arm restraints `0008F4`-`0008FF` in the order Red then White, armbinder, boxbinder, butterfly, each inventory then rendered; then the form lists `000900`, `000901`, `000902`), armoured Soul-Goo sets `0008C0`-`0008F3` (48 armours in the order class Heavy then Light, colour Black, Red, White, piece Catsuit, Gloves, Boots, Hood, each inventory then rendered, then the four form lists `0008F0`-`0008F3`); The Pure Goo Belt quest `000904`-`000924` (the quest, its globals, the prototype belt, the recipe, Nicole's empty
-outfit, the view and the dialogue); the Soul-Goo hood ArmorAddon copies `000925`-`00092A` (Default, Argonian, Khajiit, Orc, Red, White); Nicole gag speak `00092B`-`00092D`
-(the dialogue branch, topic and response) and `00092E` (`GooBelt_NicoleGagQuietUntil`); the next free ID is `00092F`. The Warded
-set's records are numbered within these ranges as listed above. Do not reuse or renumber existing
-records. New records should use stable EditorIDs and the `GooBelt_` prefix where possible.
+The legacy placed references (`GooBelt_JournalRef`, `GooBelt_NicoleRef`, `GooBeltNicoleHouseInterior`,
+`GooBelt_NicoleHouseMapMarker`, `GooBelt_Forge`, `GooBelt_Smelter`) are manual-source owned but keep
+their existing FormIDs for save stability. Code-owned FormIDs stay below `0x1000`; new records created
+in Creation Kit use `>= 0x1000`. Never reuse or renumber an existing ID. New records should use stable
+EditorIDs and the `GooBelt_` prefix where possible.
+
+The single source of truth for IDs is `tools/GooBelt.Records/Data/FormIds.cs` (named `FormKey` fields),
+`Data/ManualIds.cs` (manual/CK-owned) and `Data/GameForms.cs` (other plugins' IDs, never literals);
+`Verify/FormIdAudit.cs` rejects undeclared, ungenerated or duplicate IDs. There are no per-area range constants.
+
+### Allocating a new FormID
+
+1. Add a named `FormKey` field in `Data/FormIds.cs` using the highest existing ID plus one.
+2. Create the record in its `Records/` builder.
+3. Reference it as `FormIds.X` everywhere (builders, verifiers); never type its ID as a literal. IDs from
+   other plugins go in `Data/GameForms.cs`, never as literals.
+4. Only if Papyrus looks it up, add an `Entry` in `Papyrus/PapyrusFormIds.cs` and regenerate
+   `Scripts/Source/GooBelt_FormIds.psc` with
+   `dotnet run --project tools/GooBelt.Records -- --write-papyrus-ids`.
 
 ## Verification Policy
 

@@ -173,7 +173,7 @@ because both bring follower dialogue and behaviour.
   Menu closes, the blocking branch is valid again, so Nicole started the line unprompted right after
   a conversation (the player still gagged). Its fragment then set `canTalk` with no menu left to
   reset it, so the next conversation skipped the line. The fragment therefore also sets the global
-  `GooBelt_NicoleGagQuietUntil` (`00092E`, float, default 0) to the game time plus 5 game minutes
+  `GooBelt_NicoleGagQuietUntil` (float, default 0) to the game time plus 5 game minutes
   (`0.0035` days), and the response needs `GetGlobalValue(GameDaysPassed) >= GooBelt_NicoleGagQuietUntil`.
   Talking to her again inside that window while gagged gives DD's own gag branch instead.
 
@@ -218,7 +218,7 @@ research, not because she is generous.
   manual source. Link both doors with teleport, keep both persistent, and confirm the portal after
   finalizing the navmesh.
 - Move the journal and Nicole inside with CK's FormID-preserving move-paste. Keep
-  `GooBelt_JournalRef` (`00000832`) and `GooBelt_NicoleRef` (`00000833`) persistent, and keep
+  `GooBelt_JournalRef` and `GooBelt_NicoleRef` persistent, and keep
   Nicole initially disabled until the stage-50 return.
 - Include a reachable double bed owned by the faction.
 - The house contains the smelter, forge, enchanting table, desk/table with Nicole's journal,
@@ -230,8 +230,8 @@ research, not because she is generous.
 - The CK-authored worldspace, exterior cell, interior cell, terrain, navmesh, furniture,
   decoration, and final placed references are preserved in the tracked manual source
   `assets/ck/GooBelt.esp`. The source uses the same ModKey as the output and contains only manual
-  scene records plus three code-visible stubs (`GooBelt_Nicole` 0x811, `GooBelt_Journal` 0x810,
-  and `GooBelt_NicoleHouseFaction` 0x854). The build copies the world/cell/ref/new records
+  scene records plus three code-visible stubs (`GooBelt_Nicole`, `GooBelt_Journal`,
+  and `GooBelt_NicoleHouseFaction`). The build copies the world/cell/ref/new records
   generically, copies the source NPC for appearance/template ownership, skips the source journal
   and faction stubs, applies Nicole's gameplay fields, and injects the code-owned scripts and
   quest bindings.

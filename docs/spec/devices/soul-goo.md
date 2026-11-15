@@ -8,13 +8,13 @@ Black, Red and White follow this table ("Armoured sets", 0.3.103), and bondage m
 the worn catsuit ([bondage mode, "Colours"](bondage-mode.md#colours-03104)). Everything below that says "the catsuit", "the gloves", "the boots" or "the hood" applies to
 the Black piece and to every armoured piece of that type, unless it says otherwise.
 
-| Item | DD source (inventory, `Devious Devices - Expansion.esm`) | Blocks by keyword | Blocks by monitor | Inventory / rendered FormID |
+| Item | DD source (inventory, `Devious Devices - Expansion.esm`) | Blocks by keyword | Blocks by monitor | Inventory / rendered EditorID |
 | --- | --- | --- | --- | --- |
-| **Black Soul-Goo Chastity Belt** | `zadNG_beltEboniteBlack_ID` `A2001E` | Same as the Goo-Steel belt: anal and vaginal plugs, vaginal piercings | none | `00089E` / `00089F` |
-| **Black Soul-Goo Catsuit** | `zadNG_CatsuitLatexBlack_ID` `A1001B` | suits, belts, bras, harnesses, corsets (via UD's harness check), anal and vaginal plugs, vaginal and nipple piercings, arm cuffs | heavy bondage (armbinders, yokes, elbow binders, straitjackets) | `0008A0` / `0008A1` |
-| **Black Soul-Goo Gloves** | `zadx_catsuit_gloves_black_Inventory` `03D2C6` | gloves | bondage mittens | `0008A2` / `0008A3` |
-| **Black Soul-Goo Ballet Boots** | `zadx_catsuit_balletboots_black_Inventory` `03D2D4` | boots, leg cuffs | hobble skirts, ankle shackles | `0008A4` / `0008A5` |
-| **Black Soul-Goo Hood** | `zadx_hood_rubber_openeyesmouth_black_Inventory` `03D859` ("Black Ebonite Mask (Open)") | hoods, collars (its mask has a collar-like band) | gags, blindfolds | `0008A6` / `0008A7` |
+| **Black Soul-Goo Chastity Belt** | `zadNG_beltEboniteBlack_ID` `A2001E` | Same as the Goo-Steel belt: anal and vaginal plugs, vaginal piercings | none | `GooBelt_SoulGooBelt_Inventory` / `_Rendered` |
+| **Black Soul-Goo Catsuit** | `zadNG_CatsuitLatexBlack_ID` `A1001B` | suits, belts, bras, harnesses, corsets (via UD's harness check), anal and vaginal plugs, vaginal and nipple piercings, arm cuffs | heavy bondage (armbinders, yokes, elbow binders, straitjackets) | `GooBelt_SoulGooCatsuit_Inventory` / `_Rendered` |
+| **Black Soul-Goo Gloves** | `zadx_catsuit_gloves_black_Inventory` `03D2C6` | gloves | bondage mittens | `GooBelt_SoulGooGloves_Inventory` / `_Rendered` |
+| **Black Soul-Goo Ballet Boots** | `zadx_catsuit_balletboots_black_Inventory` `03D2D4` | boots, leg cuffs | hobble skirts, ankle shackles | `GooBelt_SoulGooBoots_Inventory` / `_Rendered` |
+| **Black Soul-Goo Hood** | `zadx_hood_rubber_openeyesmouth_black_Inventory` `03D859` ("Black Ebonite Mask (Open)") | hoods, collars (its mask has a collar-like band) | gags, blindfolds | `GooBelt_SoulGooHood_Inventory` / `_Rendered` |
 
 ## Enchanting (0.3.105)
 
@@ -57,9 +57,8 @@ not have. The Black Soul-Goo pieces above are unchanged. Obtained only with `pla
   should stop the game counting the rating; verified in game on 0.3.106/0.3.107: the inventory armour total rises with the pieces
   locked on, Heavy/Light Armor skill XP is gained when hit, and Well Fitted, Custom Fit, Juggernaut and Agile Defender raise the
   armour value. Matching Set did not before the material keyword (TESTPLAN AR3, to test on 0.3.108).
-- The monitors recognise the pieces through four form lists (`GooBelt_SoulGooCatsuitsRendered` `0008F0`,
-  `GooBelt_SoulGooGlovesRendered` `0008F1`, `GooBelt_SoulGooBootsRendered` `0008F2`, `GooBelt_SoulGooHoodsRendered`
-  `0008F3`), each holding the Black rendered piece first, then the six armoured ones. Every catsuit in `0008F0` is a
+- The monitors recognise the pieces through four form lists (`GooBelt_SoulGooCatsuitsRendered`,
+  `GooBelt_SoulGooGlovesRendered`, `GooBelt_SoulGooBootsRendered`, `GooBelt_SoulGooHoodsRendered`), each holding the Black rendered piece first, then the six armoured ones. Every catsuit in `GooBelt_SoulGooCatsuitsRendered` is a
   put-back cover and a lock-suppression cover.
 - Red and white hoods have no Argonian, Khajiit or Orc armatures in DD, so those races get the default mesh.
 - **Devious Interests compatibility.** Devious Interests' naked-time handler (`din_PlayerScript.psc:65-73`,
@@ -70,7 +69,7 @@ not have. The Black Soul-Goo pieces above are unchanged. Obtained only with `pla
   it the keyword is never touched), at the start of `OnEquipped`, `OnUnequipped` (DD's re-equip runs from the parent) and
   `LockDevice`, through its `HideOnEquipKeyword` property (set only on those six inventory records), and the
   Soul-Goo monitor puts it back 5 s after the last equip and on every game load (`GooBelt_SoulGooArmouredCatsuits`
-  `000903` lists the six inventory and the six rendered catsuits, both of which carry `ArmorCuirass` since 0.3.106). Both log `GooBelt: hid ...` and `GooBelt: restored ...`. Devious Interests' other check,
+  lists the six inventory and the six rendered catsuits, both of which carry `ArmorCuirass` since 0.3.106). Both log `GooBelt: hid ...` and `GooBelt: restored ...`. Devious Interests' other check,
   `WornHasKeyword` on the worn catsuit for starting its strip events (`din_Main.psc:790`), still sees `ArmorCuirass`,
   so an armoured catsuit counts as clothing for that trigger, by user decision.
 - The rendered record's rating, skill XP and perks other than Matching Set are verified in game (above); the fixed armour
@@ -78,30 +77,30 @@ not have. The Black Soul-Goo pieces above are unchanged. Obtained only with `pla
 
 | Piece | DD source inventory, inventory/armature IDs | Armour | Weight | Inventory / rendered |
 | --- | --- | --- | --- | --- |
-| Heavy Black Soul-Goo Catsuit | Tight Ebonite/Latex, `A1001B/A1001D` | 49 | 50 | `0008C0` / `0008C1` |
-| Heavy Black Soul-Goo Gloves | `zadx_catsuit_gloves`, `03D2C6/03D2C2` | 18 | 6 | `0008C2` / `0008C3` |
-| Heavy Black Soul-Goo Ballet Boots | Tight Ebonite long ballet boots, `A20085/A20084` | 18 | 10 | `0008C4` / `0008C5` |
-| Heavy Black Soul-Goo Hood | `zadx_hood_rubber_openeyesmouth`, `03D859/03D854+20025B+200264+20026C` | 23 | 15 | `0008C6` / `0008C7` |
-| Heavy Red Soul-Goo Catsuit | Tight Ebonite/Latex, `A10023/A10025` | 49 | 50 | `0008C8` / `0008C9` |
-| Heavy Red Soul-Goo Gloves | `zadx_catsuit_gloves`, `03D91A/03D8A7` | 18 | 6 | `0008CA` / `0008CB` |
-| Heavy Red Soul-Goo Ballet Boots | Tight Ebonite long ballet boots, `A200A4/A20096` | 18 | 10 | `0008CC` / `0008CD` |
-| Heavy Red Soul-Goo Hood | `zadx_hood_rubber_openeyesmouth`, `001843/00183E` | 23 | 15 | `0008CE` / `0008CF` |
-| Heavy White Soul-Goo Catsuit | Tight Ebonite/Latex, `A10027/A10029` | 49 | 50 | `0008D0` / `0008D1` |
-| Heavy White Soul-Goo Gloves | `zadx_catsuit_gloves`, `03D91E/03D8A9` | 18 | 6 | `0008D2` / `0008D3` |
-| Heavy White Soul-Goo Ballet Boots | Tight Ebonite long ballet boots, `A200AC/A200A0` | 18 | 10 | `0008D4` / `0008D5` |
-| Heavy White Soul-Goo Hood | `zadx_hood_rubber_openeyesmouth`, `05850A/05850C` | 23 | 15 | `0008D6` / `0008D7` |
-| Light Black Soul-Goo Catsuit | Tight Ebonite/Latex, `A1001B/A1001D` | 41 | 10 | `0008D8` / `0008D9` |
-| Light Black Soul-Goo Gloves | `zadx_catsuit_gloves`, `03D2C6/03D2C2` | 12 | 3 | `0008DA` / `0008DB` |
-| Light Black Soul-Goo Ballet Boots | Tight Ebonite long ballet boots, `A20085/A20084` | 12 | 3 | `0008DC` / `0008DD` |
-| Light Black Soul-Goo Hood | `zadx_hood_rubber_openeyesmouth`, `03D859/03D854+20025B+200264+20026C` | 17 | 4 | `0008DE` / `0008DF` |
-| Light Red Soul-Goo Catsuit | Tight Ebonite/Latex, `A10023/A10025` | 41 | 10 | `0008E0` / `0008E1` |
-| Light Red Soul-Goo Gloves | `zadx_catsuit_gloves`, `03D91A/03D8A7` | 12 | 3 | `0008E2` / `0008E3` |
-| Light Red Soul-Goo Ballet Boots | Tight Ebonite long ballet boots, `A200A4/A20096` | 12 | 3 | `0008E4` / `0008E5` |
-| Light Red Soul-Goo Hood | `zadx_hood_rubber_openeyesmouth`, `001843/00183E` | 17 | 4 | `0008E6` / `0008E7` |
-| Light White Soul-Goo Catsuit | Tight Ebonite/Latex, `A10027/A10029` | 41 | 10 | `0008E8` / `0008E9` |
-| Light White Soul-Goo Gloves | `zadx_catsuit_gloves`, `03D91E/03D8A9` | 12 | 3 | `0008EA` / `0008EB` |
-| Light White Soul-Goo Ballet Boots | Tight Ebonite long ballet boots, `A200AC/A200A0` | 12 | 3 | `0008EC` / `0008ED` |
-| Light White Soul-Goo Hood | `zadx_hood_rubber_openeyesmouth`, `05850A/05850C` | 17 | 4 | `0008EE` / `0008EF` |
+| Heavy Black Soul-Goo Catsuit | Tight Ebonite/Latex, `A1001B/A1001D` | 49 | 50 | `GooBelt_SoulGooHeavyBlackCatsuit_Inventory` / `_Rendered` |
+| Heavy Black Soul-Goo Gloves | `zadx_catsuit_gloves`, `03D2C6/03D2C2` | 18 | 6 | `GooBelt_SoulGooHeavyBlackGloves_Inventory` / `_Rendered` |
+| Heavy Black Soul-Goo Ballet Boots | Tight Ebonite long ballet boots, `A20085/A20084` | 18 | 10 | `GooBelt_SoulGooHeavyBlackBoots_Inventory` / `_Rendered` |
+| Heavy Black Soul-Goo Hood | `zadx_hood_rubber_openeyesmouth`, `03D859/03D854+20025B+200264+20026C` | 23 | 15 | `GooBelt_SoulGooHeavyBlackHood_Inventory` / `_Rendered` |
+| Heavy Red Soul-Goo Catsuit | Tight Ebonite/Latex, `A10023/A10025` | 49 | 50 | `GooBelt_SoulGooHeavyRedCatsuit_Inventory` / `_Rendered` |
+| Heavy Red Soul-Goo Gloves | `zadx_catsuit_gloves`, `03D91A/03D8A7` | 18 | 6 | `GooBelt_SoulGooHeavyRedGloves_Inventory` / `_Rendered` |
+| Heavy Red Soul-Goo Ballet Boots | Tight Ebonite long ballet boots, `A200A4/A20096` | 18 | 10 | `GooBelt_SoulGooHeavyRedBoots_Inventory` / `_Rendered` |
+| Heavy Red Soul-Goo Hood | `zadx_hood_rubber_openeyesmouth`, `001843/00183E` | 23 | 15 | `GooBelt_SoulGooHeavyRedHood_Inventory` / `_Rendered` |
+| Heavy White Soul-Goo Catsuit | Tight Ebonite/Latex, `A10027/A10029` | 49 | 50 | `GooBelt_SoulGooHeavyWhiteCatsuit_Inventory` / `_Rendered` |
+| Heavy White Soul-Goo Gloves | `zadx_catsuit_gloves`, `03D91E/03D8A9` | 18 | 6 | `GooBelt_SoulGooHeavyWhiteGloves_Inventory` / `_Rendered` |
+| Heavy White Soul-Goo Ballet Boots | Tight Ebonite long ballet boots, `A200AC/A200A0` | 18 | 10 | `GooBelt_SoulGooHeavyWhiteBoots_Inventory` / `_Rendered` |
+| Heavy White Soul-Goo Hood | `zadx_hood_rubber_openeyesmouth`, `05850A/05850C` | 23 | 15 | `GooBelt_SoulGooHeavyWhiteHood_Inventory` / `_Rendered` |
+| Light Black Soul-Goo Catsuit | Tight Ebonite/Latex, `A1001B/A1001D` | 41 | 10 | `GooBelt_SoulGooLightBlackCatsuit_Inventory` / `_Rendered` |
+| Light Black Soul-Goo Gloves | `zadx_catsuit_gloves`, `03D2C6/03D2C2` | 12 | 3 | `GooBelt_SoulGooLightBlackGloves_Inventory` / `_Rendered` |
+| Light Black Soul-Goo Ballet Boots | Tight Ebonite long ballet boots, `A20085/A20084` | 12 | 3 | `GooBelt_SoulGooLightBlackBoots_Inventory` / `_Rendered` |
+| Light Black Soul-Goo Hood | `zadx_hood_rubber_openeyesmouth`, `03D859/03D854+20025B+200264+20026C` | 17 | 4 | `GooBelt_SoulGooLightBlackHood_Inventory` / `_Rendered` |
+| Light Red Soul-Goo Catsuit | Tight Ebonite/Latex, `A10023/A10025` | 41 | 10 | `GooBelt_SoulGooLightRedCatsuit_Inventory` / `_Rendered` |
+| Light Red Soul-Goo Gloves | `zadx_catsuit_gloves`, `03D91A/03D8A7` | 12 | 3 | `GooBelt_SoulGooLightRedGloves_Inventory` / `_Rendered` |
+| Light Red Soul-Goo Ballet Boots | Tight Ebonite long ballet boots, `A200A4/A20096` | 12 | 3 | `GooBelt_SoulGooLightRedBoots_Inventory` / `_Rendered` |
+| Light Red Soul-Goo Hood | `zadx_hood_rubber_openeyesmouth`, `001843/00183E` | 17 | 4 | `GooBelt_SoulGooLightRedHood_Inventory` / `_Rendered` |
+| Light White Soul-Goo Catsuit | Tight Ebonite/Latex, `A10027/A10029` | 41 | 10 | `GooBelt_SoulGooLightWhiteCatsuit_Inventory` / `_Rendered` |
+| Light White Soul-Goo Gloves | `zadx_catsuit_gloves`, `03D91E/03D8A9` | 12 | 3 | `GooBelt_SoulGooLightWhiteGloves_Inventory` / `_Rendered` |
+| Light White Soul-Goo Ballet Boots | Tight Ebonite long ballet boots, `A200AC/A200A0` | 12 | 3 | `GooBelt_SoulGooLightWhiteBoots_Inventory` / `_Rendered` |
+| Light White Soul-Goo Hood | `zadx_hood_rubber_openeyesmouth`, `05850A/05850C` | 17 | 4 | `GooBelt_SoulGooLightWhiteHood_Inventory` / `_Rendered` |
 
 Both classes use the same DD sources (the Tight Ebonite catsuit and long ballet boots, the catsuit gloves and the open hood), so
 Heavy and Light look identical and differ only in their stats (user decision, 0.3.107; 0.3.103-0.3.106 used the Tight Leather

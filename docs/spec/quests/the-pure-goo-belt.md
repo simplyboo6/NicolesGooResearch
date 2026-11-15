@@ -159,7 +159,7 @@ The quest completes.
 
 | Item | Ingredients |
 | --- | --- |
-| Black Soul-Goo Chastity Belt (`00089E`) | 1 filled Black Soul Gem (`SoulGemBlackFilled`, `Skyrim.esm` `0002E504`), 1 Concentrated Black Goo (`UD_ConcentratedBlackGoo`) |
+| Black Soul-Goo Chastity Belt | 1 filled Black Soul Gem (`SoulGemBlackFilled`, `Skyrim.esm` `0002E504`), 1 Concentrated Black Goo (`UD_ConcentratedBlackGoo`) |
 
 ## After the quest
 
@@ -199,8 +199,7 @@ conversation.
 
 - **Offer**: a second INFO on the "other ideas" topic, ordered first, conditioned on this quest
   being at stage 0. "Okay" and "Maybe later" are topics on that INFO's quest.
-- **Records**, with the FormIDs allocated from `NextFree` in `tools/GooBelt.Records/Data/FormIds.cs`
-  (`000904` today):
+- **Records**, with the FormIDs allocated in `tools/GooBelt.Records/Data/FormIds.cs` (next free = highest + 1):
   - Quest `GooBelt_PureGooBelt`.
   - Belt `GooBelt_PureGooBelt_Inventory` and `GooBelt_PureGooBelt_Rendered`, named "Prototype
     Soul-Goo Chastity Belt". They copy the Black Soul-Goo belt's keywords, slot 49 and DD ArmorAddon, and

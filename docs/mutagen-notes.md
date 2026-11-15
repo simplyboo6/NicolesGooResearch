@@ -64,7 +64,7 @@ Mutagen projects or reload `Skyrim.esm` for routine checks.
 
 - **MGEF defaults (0.3.98):** a `MagicEffect` added with `AddNew()` and the script-effect fields set has `HitShader`,
   `EnchantShader`, `CastingArt`, `HitEffectArt`, `HitVisuals`, `EnchantVisuals`, `EnchantArt`, `CastingLight`, `Projectile`,
-  `Explosion` and `ImageSpaceModifier` all null (reflection over the properties of `GooBelt_BondageCombatEffect` `0008B8`);
+  `Explosion` and `ImageSpaceModifier` all null (reflection over the properties of `GooBelt_BondageCombatEffect`);
   `--dump` has no MGEF area.
 
 ## Before depending on an API claim

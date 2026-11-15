@@ -58,8 +58,8 @@ checkout, so it always does a full compile.
 
 `assets/ck/GooBelt.esp` is the CK-editable manual source, with the same ModKey
 as the output. It holds the world scene, the interior, decoration, and three
-code-visible stubs (`GooBelt_Nicole` 0x811, `GooBelt_Journal` 0x810,
-`GooBelt_NicoleHouseFaction` 0x854). The build copies the world, cells, placed refs,
+code-visible stubs (`GooBelt_Nicole`, `GooBelt_Journal`,
+`GooBelt_NicoleHouseFaction`). The build copies the world, cells, placed refs,
 and new records generically, copies the source NPC, skips the source journal and
 faction stubs, applies Nicole's gameplay fields, and injects code bindings.
 Set `GOOBELT_CK_SOURCE` to override the source path.

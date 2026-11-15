@@ -9,7 +9,7 @@
 | Farmhouse | Snowy `Farmhouse01Snow` exterior northwest of **Yngol Barrow**, Tamriel grid 37,10 |
 | Interior | `GooBeltNicoleHouseInterior` (**Nicole's House**), based on the Loreius Farm layout |
 | Placement | Manual source `assets/ck/GooBelt.esp`: exterior cell override, interior cell, doors, and placed refs; editable in Creation Kit |
-| Ownership | `GooBelt_NicoleHouseFaction` (code-owned `0x000854`, `Can Be Owner`) with Nicole's rank-0 membership; the player joins at rank 0 when Nicole returns at stage 50. `GooBelt_NicoleHouseLocation` is source-owned (manual FormID, currently `0x002B94`); both cells link it, and `GooBelt_NicoleHouseMapMarker` (`0x002630`) is its fast-travel marker |
+| Ownership | `GooBelt_NicoleHouseFaction` (code-owned, `Can Be Owner`) with Nicole's rank-0 membership; the player joins at rank 0 when Nicole returns at stage 50. `GooBelt_NicoleHouseLocation` is source-owned (manual FormID); both cells link it, and `GooBelt_NicoleHouseMapMarker` is its fast-travel marker |
 | House contents | Smelter, forge, enchanting table, desk, journal, bookshelf, dresser, bed, candles/lighting, then clutter |
 | Guard prompt | Generic guards only, never named guards |
 | Visibility | Devices visible to NPCs; clothing-hidden devices do not count |
@@ -275,8 +275,7 @@ stage 50 so the choice can be retried.
 The FormID table is in [Record and FormID conventions](../conventions.md#record-and-formid-conventions) (the single FormID table; `Data/FormIds.cs` is the code source).
 
 All GooBelt FormIDs are fixed in `tools/GooBelt.Records/Data/FormIds.cs`.
-`tools/GooBelt.Records/Data/FormIdManifest.cs` is the checked-in authoritative snapshot, and
-`Verify/FormIdAudit.cs` fails if an ID moves, is missing, or is duplicated. EditorIDs remain the record
+`Verify/FormIdAudit.cs` fails if an ID is undeclared, not generated, or duplicated. EditorIDs remain the record
 identity, but FormIDs are no longer allocation-dependent. Topic EditorIDs:
 
 - `GooBelt_GuardQuestionTopic`
@@ -318,7 +317,7 @@ Phase 1 and shared device scripts:
   `RemoveDeviceOnce`, `FinishUDRemoval`), the removal-authorization count (`AuthorizeRemoval`,
   `RevokeRemoval`, `ResetRemoval`, `IsRemovalAuthorized`) and `NotifyMinutesLeft`. DD/UD/own form lookups, rendered form IDs,
   `BlockableKeywords` and `HasAnyKeyword`, used by both monitors, `GooBelt_EquipScript` and
-  `GooBelt_InitScript`. `BondageMonitor()` finds quest `0008AD`; `GagPlugged(actor)` is the panel
+  `GooBelt_InitScript`. `BondageMonitor()` finds the monitor quest; `GagPlugged(actor)` is the panel
   gag's plug test (DD's panel faction rank, the same as UD's `isPlugged`). Bondage mode ([bondage mode](../devices/bondage-mode.md#bondage-mode-part-2)):
   `IsBondageActive`, the arm restraints' inventory and rendered records by kind (0 armbinder, 1
   boxbinder, 2 butterfly, 3 the binding), `WornArmRestraintKind` (-1 when none) and
@@ -439,7 +438,7 @@ Dialogue records must carry valid `SNAM` subtype names (`CUST`/`HIT_` as appropr
 - the journal and Nicole by EditorID; functional structural checks cover the interior cell,
   navmesh, doors, and ownership, while the forge/smelter/enchanting table/desk are CK-owned scene
   content rather than verifier-required;
-- the code-owned `GooBelt_NicoleHouseFaction` at `000854` with `Can Be Owner` and one rank;
+- the code-owned `GooBelt_NicoleHouseFaction` with `Can Be Owner` and one rank;
 - no runtime spawner quest or script;
 - no Soul Key recipe;
 - the belt recipe has the unlock condition;

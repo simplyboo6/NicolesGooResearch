@@ -3,7 +3,7 @@
 This guide explains how Nicole's face works and what to do after changing it in Creation Kit
 (CK). It keeps its old filename because other docs link to it.
 
-Nicole is `GooBelt_Nicole` (`0x000811`) in the tracked manual source `assets/ck/GooBelt.esp`.
+Nicole is `GooBelt_Nicole` in the tracked manual source `assets/ck/GooBelt.esp`.
 She has **no template** and no template flags. Her head parts, morphs and tints currently equal
 `NordFemalePreset09` (`Skyrim.esm:0x10AB8D`), but they live on her own record.
 
@@ -48,7 +48,7 @@ Any face, head-part or weight change requires re-copying both files.
 ## Stats and what code owns
 
 **Speed Mult** must be `100` on Nicole's own record (`0` freezes her). Do not delete or recreate
-the NPC (`0x000811`), and keep `GooBelt_NicoleRef` persistent and initially disabled. Code owns
+the NPC, and keep `GooBelt_NicoleRef` persistent and initially disabled. Code owns
 class, combat style, stats other than Speed Mult, AI data and packages, factions, inventory,
 spells/perks, outfit, scripts and her voice (`FemaleSultry`, `Skyrim.esm:0x00013AE0`); CK edits to
 those are overwritten.

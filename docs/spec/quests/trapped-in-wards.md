@@ -28,7 +28,7 @@ Evolution is complete, so Nicole is known to be reachable.
   lockouts.
 - Later lockouts count down from the start as in [Removal lockout](../devices/warded.md#removal-lockout).
 
-Implementation: `GooBelt_TrappedInWards` (`000895`) has no script and is not
+Implementation: `GooBelt_TrappedInWards` has no script and is not
 start-game-enabled; `GooBelt_WardedMonitorScript` starts it (`ExtendLockout` -> `HoldLockout`) when
 Goo Evolution `IsCompleted()` and Trapped in Wards is at stage 0, and drives its stages and
 objectives. Held days live in the player's StorageUtil float `GooBelt_WardedLockHeldDays`;
@@ -38,7 +38,7 @@ objectives. Held days live in the player's StorageUtil float `GooBelt_WardedLock
 `EngageBondage(player, abByNicole = True)` on the bondage monitor (its `Bondage` property, [Engaged by Nicole](../devices/bondage-mode.md#engaged-by-nicole));
 the gag, arm restraint and any removals happen in the monitor's reconcile after the dialogue, not in the
 fragment. The extra lines are further responses of the same release INFO (`TrappedReleaseInfo`). The
-global `GooBelt_WardedLockUntilPlayer` (`000896`) mirrors the player's expiry so the how-long topic can
+global `GooBelt_WardedLockUntilPlayer` mirrors the player's expiry so the how-long topic can
 test `GetGlobalValue(GameDaysPassed) < GooBelt_WardedLockUntilPlayer` (a Mutagen `ConditionGlobal`);
 the message itself reads the StorageUtil value. The how-long topic is gated on stage >= 20, so it also
 works after the quest completes (the first answer at stage 20 completes it).

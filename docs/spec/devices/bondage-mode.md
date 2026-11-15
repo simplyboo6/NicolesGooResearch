@@ -9,9 +9,9 @@ gag, in slot 44 (`0x4000`), so it needs no copied files. Since 0.3.95 it comes o
 ([bondage mode](#bondage-mode-part-2)): it refuses every manual equip (`RequiresBondageMode`), so console `additem` plus equip is
 refused too. Item, rendered form and script details are unchanged.
 
-| Item | Inventory / rendered FormID |
+| Item | Inventory / rendered EditorID |
 | --- | --- |
-| **Black Soul-Goo Panel Gag** | `0008AB` / `0008AC` |
+| **Black Soul-Goo Panel Gag** | `GooBelt_SoulGooGag_Inventory` / `_Rendered` |
 
 - **Keywords.** DD's gag (`7EB8`), panel (`1F306`) and lockable (`3894`) keywords plus our Soul-Goo
   keywords. It is destroy-on-remove (DD `DestroyOnRemove` true on the inventory script).
@@ -31,7 +31,7 @@ refused too. Item, rendered form and script details are unchanged.
 
 ### Bondage monitor
 
-Quest `GooBelt_BondageMonitor` (`0008AD`), player only, with `GooBelt_BondagePlayerAlias` restarting
+Quest `GooBelt_BondageMonitor`, player only, with `GooBelt_BondagePlayerAlias` restarting
 it on load:
 
 - Event-driven since 0.3.98, with no polling loop. It is awake only while the gag is worn or bondage
@@ -44,8 +44,8 @@ it on load:
   5 s after-combat delay, the soon-reconcile after a menu action, backoff retries; a sooner wake is
   never pushed later); and one game-time wake at the earliest manual return, which also fires after
   waiting or sleeping (reasoned, unverified).
-- **Combat detection.** While awake, the hidden ability `GooBelt_BondageCombatAbility` (`0008B7`, a
-  constant self ability, MGEF `GooBelt_BondageCombatEffect` `0008B8` with script
+- **Combat detection.** While awake, the hidden ability `GooBelt_BondageCombatAbility` (a
+  constant self ability, MGEF `GooBelt_BondageCombatEffect` with script
   `GooBelt_BondageCombatEffect`) is on the player. Its one effect carries the condition
   `IsInCombat == 1` on the subject, so the effect starts and finishes with combat and reports to the
   monitor (`OnCombatChanged`). It is removed again when the monitor goes idle. Reasoned, unverified:
@@ -79,14 +79,14 @@ is run by `GooBelt_BondageMonitor` ([panel gag](#black-soul-goo-panel-gag-bondag
 arrays, which an old save's quest instance cannot create): `GooBelt_BondageActive`, the release
 and arms-out states and the return time in game days.
 
-| Item | Inventory / rendered FormID | Used |
+| Item | Inventory / rendered EditorID | Used |
 | --- | --- | --- |
-| **Black Soul-Goo Armbinder** | `0008AE` / `0008AF` | random pick |
-| **Black Soul-Goo Boxbinder** | `0008B0` / `0008B1` | random pick |
-| **Black Soul-Goo Butterfly Binder** | `0008B2` / `0008B3` | random pick |
-| **Soul-Goo Binding** (nameless) | `0008B4` / `0008B5` | the Warded arm cuffs' tie-up |
-| `GooBelt_BondageSpecialMsg` | `0008B6` | the restraints' Special menu |
-| `GooBelt_BondageCombatAbility` / `GooBelt_BondageCombatEffect` | `0008B7` / `0008B8` | combat detection ([panel gag](#black-soul-goo-panel-gag-bondage-mode-part-1)) |
+| **Black Soul-Goo Armbinder** | `GooBelt_SoulGooArmbinder_Inventory` / `_Rendered` | random pick |
+| **Black Soul-Goo Boxbinder** | `GooBelt_SoulGooBoxbinder_Inventory` / `_Rendered` | random pick |
+| **Black Soul-Goo Butterfly Binder** | `GooBelt_SoulGooButterfly_Inventory` / `_Rendered` | random pick |
+| **Soul-Goo Binding** (nameless) | `GooBelt_SoulGooBinding_Inventory` / `_Rendered` | the Warded arm cuffs' tie-up |
+| `GooBelt_BondageSpecialMsg` | the restraints' Special menu |
+| `GooBelt_BondageCombatAbility` / `GooBelt_BondageCombatEffect` | combat detection ([panel gag](#black-soul-goo-panel-gag-bondage-mode-part-1)) |
 
 ### Engaging
 
@@ -174,22 +174,22 @@ restraints, White give white, and the original Black catsuit, the Heavy and Ligh
 black. The colour is read when the goo locks a restraint (the first bind, every re-bind and the swap after the Warded
 cuffs come off); a restraint already on keeps its colour until it is next bound. The reconcile does not swap a worn
 restraint, since a swap means a removal and a lock, so changing the catsuit while bound shows at the next re-bind.
-The monitor reads the colour from two form lists, `GooBelt_SoulGooRedCatsuitsRendered` `000900` and
-`GooBelt_SoulGooWhiteCatsuitsRendered` `000901` (Heavy then Light catsuit of that colour); `GooBelt_BondageRestraints`
-`000902` holds every arm restraint of every colour and the binding (inventory then rendered; the monitor wakes on any of
+The monitor reads the colour from two form lists, `GooBelt_SoulGooRedCatsuitsRendered` and
+`GooBelt_SoulGooWhiteCatsuitsRendered` (Heavy then Light catsuit of that colour); `GooBelt_BondageRestraints`
+holds every arm restraint of every colour and the binding (inventory then rendered; the monitor wakes on any of
 them). Red and White restraints are the Black one with another DD source and armature, and are otherwise identical
 (keywords, scripts, properties, enchantment, `RequiresBondageMode`, `DestroyOnRemove`, no `zad_InventoryDevice` on the
 rendered record):
 
 | Restraint | DD source inventory | DD armature | Inventory / rendered |
 | --- | --- | --- | --- |
-| Black Soul-Goo Armbinder / Boxbinder / Butterfly Binder | `00D4D6` / `A2006E` / `A1009D` | `00D4D4` / `A20071` / `A1009F` | `0008AE`-`0008B3` |
-| Red Soul-Goo Armbinder | `zadx_RDEarmbinderInventory` `0110F2` | `0110EE` | `0008F4` / `0008F5` |
-| Red Soul-Goo Boxbinder | `zadNG_BoxbinderEboniteRed_ID` `A20074` | `A20072` | `0008F6` / `0008F7` |
-| Red Soul-Goo Butterfly Binder | `zadNG_ButterflyRedEbonite_ID` `A100A5` | `A100A3` | `0008F8` / `0008F9` |
-| White Soul-Goo Armbinder | `zadx_WTEarmbinderInventory` `00F016` | `00F014` | `0008FA` / `0008FB` |
-| White Soul-Goo Boxbinder | `zadNG_BoxbinderEboniteWhite_ID` `A20076` | `A20073` | `0008FC` / `0008FD` |
-| White Soul-Goo Butterfly Binder | `zadNG_ButterflyWhiteEbonite_ID` `A100A7` | `A100A4` | `0008FE` / `0008FF` |
+| Black Soul-Goo Armbinder / Boxbinder / Butterfly Binder | `00D4D6` / `A2006E` / `A1009D` | `00D4D4` / `A20071` / `A1009F` | `GooBelt_SoulGooArmbinder_*` / `GooBelt_SoulGooBoxbinder_*` / `GooBelt_SoulGooButterfly_*` |
+| Red Soul-Goo Armbinder | `zadx_RDEarmbinderInventory` `0110F2` | `0110EE` | `GooBelt_SoulGooRedArmbinder_Inventory` / `_Rendered` |
+| Red Soul-Goo Boxbinder | `zadNG_BoxbinderEboniteRed_ID` `A20074` | `A20072` | `GooBelt_SoulGooRedBoxbinder_Inventory` / `_Rendered` |
+| Red Soul-Goo Butterfly Binder | `zadNG_ButterflyRedEbonite_ID` `A100A5` | `A100A3` | `GooBelt_SoulGooRedButterfly_Inventory` / `_Rendered` |
+| White Soul-Goo Armbinder | `zadx_WTEarmbinderInventory` `00F016` | `00F014` | `GooBelt_SoulGooWhiteArmbinder_Inventory` / `_Rendered` |
+| White Soul-Goo Boxbinder | `zadNG_BoxbinderEboniteWhite_ID` `A20076` | `A20073` | `GooBelt_SoulGooWhiteBoxbinder_Inventory` / `_Rendered` |
+| White Soul-Goo Butterfly Binder | `zadNG_ButterflyWhiteEbonite_ID` `A100A7` | `A100A4` | `GooBelt_SoulGooWhiteButterfly_Inventory` / `_Rendered` |
 
 **Missing colour: the panel gag.** DD's red and white panel gags (`zadx_RDEGagEbHarnPanelInventory` `011130`,
 `zadx_WTEGagEbHarnPanelInventory` `00F054`) exist, but their rendered records (`01112E`, `00F052`) have no armature

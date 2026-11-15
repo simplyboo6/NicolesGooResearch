@@ -1,12 +1,12 @@
 # Warded Goo-Steel set
 
-| Item | Blocks | Inventory / rendered FormID |
+| Item | Blocks | Inventory / rendered EditorID |
 | --- | --- | --- |
-| **Warded Goo-Steel Chastity Belt** | Same as the Goo-Steel belt: anal plugs, vaginal plugs, and vaginal/genital piercings | `000805` / `000806` |
-| **Warded Goo-Steel Chastity Bra** | Same as the Goo-Steel bra: other bras and nipple piercings | `000807` / `000808` |
-| **Warded Goo-Steel Collar** | Other collars only, through `zad_DeviousCollar` | `000863` / `000864` |
-| **Warded Goo-Steel Cuffs (Arms)** | Nothing; they carry `zad_DeviousArmCuffs` (slot 59) and obey a lockout without starting one | `00086C` / `00086D` |
-| **Warded Goo-Steel Cuffs (Legs)** | Nothing; they carry `zad_DeviousLegCuffs` (slot 53) and obey a lockout without starting one | `00086E` / `00086F` |
+| **Warded Goo-Steel Chastity Belt** | Same as the Goo-Steel belt: anal plugs, vaginal plugs, and vaginal/genital piercings | `GooBelt_WardedBelt_Inventory` / `_Rendered` |
+| **Warded Goo-Steel Chastity Bra** | Same as the Goo-Steel bra: other bras and nipple piercings | `GooBelt_WardedBra_Inventory` / `_Rendered` |
+| **Warded Goo-Steel Collar** | Other collars only, through `zad_DeviousCollar` | `GooBelt_WardedCollar_Inventory` / `_Rendered` |
+| **Warded Goo-Steel Cuffs (Arms)** | Nothing; they carry `zad_DeviousArmCuffs` (slot 59) and obey a lockout without starting one | `GooBelt_WardedArmCuffs_Inventory` / `_Rendered` |
+| **Warded Goo-Steel Cuffs (Legs)** | Nothing; they carry `zad_DeviousLegCuffs` (slot 53) and obey a lockout without starting one | `GooBelt_WardedLegCuffs_Inventory` / `_Rendered` |
 
 - All five use the Soul Lock, are inescapable, and use the GooBelt scripts. The collar has its
   own render script and both cuffs share `GooBelt_CuffsRenderScript`; like every device script,
@@ -86,7 +86,7 @@ The Warded belt and bra also put back a plug or piercing removed from under them
 ### Warded Special menu (start or extend the lockout)
 
 - The five Warded rendered pieces (belt, bra, collar, arm cuffs, leg cuffs) add a Special entry
-  to Unforgiving Devices' device menu: `GooBelt_WardedSpecialMsg` (`0008A9`). Since 0.3.95 its
+  to Unforgiving Devices' device menu: `GooBelt_WardedSpecialMsg`. Since 0.3.95 its
   buttons are, in this order: "Engage bondage mode" (`currentDeviceMenu_switch1`), "Release bondage
   mode" (`switch2`), "Release your arms for an hour" (`switch4`, the arm cuffs only), "Extend the
   ward lockout" (`switch3`, only while a lockout runs), "Start a ward lockout" (`switch5`, since 0.3.99,
@@ -95,7 +95,7 @@ The Warded belt and bra also put back a plug or piercing removed from under them
   special MESGs do); the scripts resolve buttons by absolute index, so the MESG order is fixed.
   The bondage buttons are described in [bondage mode](bondage-mode.md#bondage-mode-part-2); the pieces and the helper menu share
   `ProcessWardedChoice`.
-- "Extend the ward lockout" and "Start a ward lockout" both open `GooBelt_WardedLockoutMsg` (`0008AA`): up to a day (1 hour to
+- "Extend the ward lockout" and "Start a ward lockout" both open `GooBelt_WardedLockoutMsg`: up to a day (1 hour to
   1 day), 1-3 days, 3-7 days, 7-14 days. The extension is a random roll within the chosen range,
   added after any running lockout (`expiry = max(now, expiry) + days`), with no confirmation. A
   companion using the helper menu can extend it too.
@@ -109,7 +109,7 @@ The Warded belt and bra also put back a plug or piercing removed from under them
   it then, [bondage mode](bondage-mode.md#engaged-by-nicole)). It needs no held-rolls test: `ShouldHold`
   is only true at stage 0 or while held days are stored, and both end at stage 20. "Release bondage mode" and
   "Release your arms for an hour" are unchanged.
-- The pieces find the monitor through `GooBelt_Utils.WardedMonitor()` (quest `00086B`); no ARMO
+- The pieces find the monitor through `GooBelt_Utils.WardedMonitor()` (the monitor quest); no ARMO
   carries a monitor property.
 
 ## Covered devices are put back

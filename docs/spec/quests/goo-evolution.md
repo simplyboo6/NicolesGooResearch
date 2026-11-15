@@ -90,10 +90,10 @@ recovery covers the Warded belt from stage 100 and every worn piece after that.
 | Warded Goo-Steel Cuffs (Legs) | Steel Cuffs (Padded) (Legs), Concentrated Black Goo, filled Black Soul Gem |
 
 The filled gem is `SoulGemBlackFilled` (`Skyrim.esm` `0002E504`). The Goo-Steel recipes are
-unchanged. The unlock global is `GooBelt_WardedRecipesUnlocked` (`000874`, default 0); the Goo Evolution
-quest sets it to 1 when it completes (`Complete`). The recipes are `000875`-`000879` (belt, bra, collar, arms, legs).
+unchanged. The unlock global is `GooBelt_WardedRecipesUnlocked` (default 0); the Goo Evolution
+quest sets it to 1 when it completes (`Complete`). The recipes are the five `GooBelt_Recipe_Warded*` records (belt, bra, collar, arms, legs).
 
-**Implementation.** The quest is `GooBelt_GooEvolution` (`00087A`), not start-game-enabled,
+**Implementation.** The quest is `GooBelt_GooEvolution`, not start-game-enabled,
 with `GooBelt_EvolutionQuestScript` and a player alias script (alias 1) so it sees game loads; alias 0
 is Nicole, the target of the "Talk to Nicole" objectives. There are no force-greet packages: the player
 starts both conversations from the quest objectives.
@@ -125,7 +125,7 @@ starts both conversations from the quest objectives.
   the player (target-actor delivery, no projectile) with a copied vanilla hit visual.
 - The recipe-unlock notification waits for the Dialogue Menu to close, as a notification shown while
   it is open is lost.
-- The evolving belt is `GooBelt_EvolvingBelt_Inventory`/`_Rendered` (`00087C`/`00087D`), sharing the
+- The evolving belt is `GooBelt_EvolvingBelt_Inventory`/`_Rendered`, sharing the
   Goo-Steel belt's texture set and armature. `ObeysEvolutionLock` is set on it and on the Warded belt
   rendered record only; `EvolutionQuest` on the evolving rendered record only.
 - The quest lock is the player int `GooBelt_EvolutionLocked` (set at the start of the fitting, cleared
@@ -135,7 +135,7 @@ starts both conversations from the quest objectives.
   or clears it.
   They call UD's `unlockRestrain(abForceDestroy, True, bEvolution = True)`, whose evolution flag
   suppresses the evolving belt's own unlock modifiers.
-- The threshold override global is `GooBelt_EvolutionThresholdOverride` (`00087B`, default 0).
+- The threshold override global is `GooBelt_EvolutionThresholdOverride` (default 0).
 - Trapped in Wards objective 20 reads "Ask Nicole how long until the goo relaxes".
 - Nicole's set is chosen by `GooBelt_QuestController.EquipNicoleSet`, which swaps in the five Warded
   pieces once `GooBelt_NicoleSetTime` (stored on Nicole, one game day after completion) has passed.

@@ -55,12 +55,14 @@ These are the maintainer's iteration rules for this repo; follow them by default
 
 ## Durable gotchas
 
-- Generator-owned record IDs are explicit in `Data/FormIds.cs` with a `Data/FormIdManifest.cs`
-  snapshot; manual scene IDs live in `Data/ManualIds.cs`. `Verify/FormIdAudit.cs` rejects moved,
-  missing or duplicate IDs. There is no `NextKey`/`AssignKey` allocator.
+- Generator-owned record IDs are explicit in `Data/FormIds.cs` (never renumber; scrutinise it in
+  review); manual scene IDs live in `Data/ManualIds.cs`; other plugins' IDs in `Data/GameForms.cs`.
+  `Verify/FormIdAudit.cs` rejects undeclared, ungenerated or duplicate IDs. There is no `NextKey`/`AssignKey` allocator.
   `Scripts/Source/GooBelt_FormIds.psc` is generated from `Papyrus/PapyrusFormIds.cs`
-  (`--write-papyrus-ids`); the verifier fails when it is stale. Ranges: `docs/spec/conventions.md` "Record and FormID conventions".
-- Manual-source ownership: code IDs stay below `0x1000`; existing placed refs `0x82E`-`0x833`
+  (`--write-papyrus-ids`); the verifier fails when it is stale. There are no range constants: IDs are named fields in `Data/FormIds.cs`; the next free ID is one above the highest there (procedure: `docs/spec/conventions.md` "Record and FormID conventions").
+- Manual-source ownership: code IDs stay below `0x1000`; the legacy placed refs
+  (`GooBelt_JournalRef`, `GooBelt_NicoleRef`, `GooBeltNicoleHouseInterior`,
+  `GooBelt_NicoleHouseMapMarker`, `GooBelt_Forge`, `GooBelt_Smelter`; `Data/ManualIds.cs`)
   keep their IDs but are manual-owned; new CK records use `>= 0x1000`. `GooBelt_NicoleRef` and
   `GooBelt_JournalRef` must be moved (`Ctrl+M`), never deleted/recreated, and both stay
   persistent. See `assets/ck/README.md`, `docs/ck-reference.md`.

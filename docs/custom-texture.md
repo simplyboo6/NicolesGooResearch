@@ -3,7 +3,7 @@
 ## Goo-Steel belt and bra (current shipped base)
 
 The mod ships no copies of DD's Lustrous Black maps, no `latex_2` folder and no ground NIFs.
-`GooBelt_LatexBlackTS` (`00080C`) and `GooBelt_BraLatexBlackTS` (`00085A`) name DD's own files,
+`GooBelt_LatexBlackTS` and `GooBelt_BraLatexBlackTS` name DD's own files,
 exactly as DD's records do (belt TS `000D62`, bra TS `05862A`):
 
 - Belt: `devious\devices\Naaitsab\lustrous\beltPadded_ls_black_d.dds`, `beltPadded_ls_n.dds`,

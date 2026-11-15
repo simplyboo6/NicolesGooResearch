@@ -15,7 +15,7 @@ Source layout, stubs and tooling flags: `assets/ck/README.md`. Nicole's face exp
 - New CK records land at FormIDs `>= 0x1000`. Do not compact or reindex.
 - Do not delete the grid 37,10 cell (`0000B474`), its landscape or all of its navmesh; the verifier
   checks that the cell exists and has both.
-- Do not delete or recreate `GooBelt_JournalRef` (`00000832`) or `GooBelt_NicoleRef` (`00000833`);
+- Do not delete or recreate `GooBelt_JournalRef` or `GooBelt_NicoleRef`;
   move them with `Ctrl+M` (below). Keep both persistent, and keep Nicole initially disabled (the
   verifier fails otherwise; the quest controller enables her at stage 50).
 - Validate: `dotnet run --project tools/GooBelt.Records -- --verify-source`, then build once
@@ -62,7 +62,7 @@ content: freely movable, FormIDs unchanged, not verifier-required.
 
 ## Faction ownership
 
-The house is owned through `GooBelt_NicoleHouseFaction` (`0x000854`, "Nicole's Household") rather than
+The house is owned through `GooBelt_NicoleHouseFaction` ("Nicole's Household") rather than
 by Nicole, so the player can be welcomed by membership. The faction is code-owned so code has a typed
 `FormKey`; the source carries a stub with the same EditorID and FormID that Mutagen overwrites. Do not
 create a new faction in CK (it would get `>= 0x1000`), and do not add Nicole through the CK Factions
@@ -101,7 +101,7 @@ FormID"). Use move-paste:
 1. Select the ref in the exterior cell (`Ctrl+F` finds it by EditorID) and `Ctrl+C`.
 2. Switch to the interior cell and press **`Ctrl+M`** ("move clipboard references, does not create a
    copy"; `Ctrl+Shift+M` keeps the coordinates).
-3. Double-click the moved ref and confirm the FormID reads `00000832` (journal) or `00000833`
+3. Double-click the moved ref and confirm the FormID is unchanged from before the move
    (Nicole). If not, `Ctrl+Z` and do not save.
 4. Tick **Persistent Reference** if it lost the flag; for Nicole keep **Initially Disabled**.
 
@@ -147,7 +147,7 @@ fast-travel destination:
 It sits on flat ground just outside the exterior door, between the forge and the smelter, further
 from the house than the door's arrival point, and not inside a station, the house or a rock (`T` for
 a top-down view, `F` to drop it). The location `GooBelt_NicoleHouseLocation` is source-owned (manual
-FormID `0x002B94`), both cells link it, and its `WorldLocationMarkerRef` is bound to the marker; do not
+FormID), both cells link it, and its `WorldLocationMarkerRef` is bound to the marker; do not
 create a second Location or marker. Do not move the exterior door or change its teleport destination
 when adjusting the marker.
 

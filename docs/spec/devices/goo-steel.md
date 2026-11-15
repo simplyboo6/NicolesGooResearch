@@ -73,10 +73,10 @@ remain under it; the belt's worn keywords then block new ones.
 
 ## Visuals
 
-- Custom texture set `GooBelt_LatexBlackTS` (`00080C`), using DD's **Lustrous Black** maps
+- Custom texture set `GooBelt_LatexBlackTS`, using DD's **Lustrous Black** maps
   referenced by their DD paths (belt source TS `zadx_chastitybelt_ls_blackTS`,
   `000D62:Devious Devices - Expansion.esm`); the mod ships no copies.
-- Custom female-only ArmorAddon `GooBelt_LatexBlackAA` (`00080D`), copied from DD's
+- Custom female-only ArmorAddon `GooBelt_LatexBlackAA`, copied from DD's
   `zadx_chastitybelt_Padded_ls_BlackAA` (`058633:Devious Devices - Expansion.esm`) with the
   source female model and alternate textures.
 - Ground/world model: DD's own `Devious\Devices\beltPadded_go.nif` with the ARMO world-model
@@ -158,7 +158,7 @@ The recipe is gated by `GooBelt_BraRecipeUnlocked == 1` and is unavailable befor
 
 ### Visuals
 
-- Custom `GooBelt_BraLatexBlackTS` (`00085A`) and `GooBelt_BraLatexBlackAA` (`00085B`).
+- Custom `GooBelt_BraLatexBlackTS` and `GooBelt_BraLatexBlackAA`.
 - Female-only ARMA template copied from DD's `zadx_chastitybra_Padded_LS_BlackAA`
   (`0012D3:Devious Devices - Expansion.esm`), preserving its female model and its single
   `braPadded` index-0 alternate texture.

@@ -16,11 +16,11 @@ It contains:
 - `GooBelt_NicoleHouseMapMarker`, a placed reference using the vanilla `MapMarker`
   (`Skyrim.esm:0x00000010`) — bound as the location's `WorldLocationMarkerRef`;
 - new records created in Creation Kit;
-- `GooBelt_Nicole` NPC `0x811` — has no template (her face is
+- `GooBelt_Nicole` NPC — has no template (her face is
   exported from CK and copied into `assets/`); Mutagen applies gameplay fields after the merge;
-- `GooBelt_Journal` BOOK `0x810` (placeholder only; Mutagen owns the real text, model, inventory
+- `GooBelt_Journal` BOOK (placeholder only; Mutagen owns the real text, model, inventory
   art, and recipe gate);
-- `GooBelt_NicoleHouseFaction` FACTION `0x854` (placeholder only; Mutagen owns the faction record
+- `GooBelt_NicoleHouseFaction` FACTION (placeholder only; Mutagen owns the faction record
   including `Can Be Owner`, and code uses its typed FormKey for the stage-50 welcome. Nicole's
   membership is code-owned rather than authored here).
 
@@ -42,7 +42,7 @@ FormID rules:
 
 - code-owned records stay below `0x1000`;
 - new records created in CK use `>= 0x1000`;
-- existing placed refs `0x82E`-`0x833` keep their IDs for save stability.
+- the legacy placed refs (`GooBelt_JournalRef`, `GooBelt_NicoleRef`, `GooBeltNicoleHouseInterior`, `GooBelt_NicoleHouseMapMarker`, `GooBelt_Forge`, `GooBelt_Smelter`) keep their IDs for save stability.
 
 Do not delete and recreate `GooBelt_NicoleRef` or `GooBelt_JournalRef`; move them instead.
 Keep both persistent and keep Nicole initially disabled. Do not run a FormID compaction or
