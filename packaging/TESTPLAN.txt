@@ -38,8 +38,36 @@ Setup
      help "Abadon Appetizer"
      help "Purified goo"
 
-Tests
------
+Contents
+--------
+Section                                 Test IDs               docs/spec file
+Devices
+  Goo-Steel Chastity Belt               T1-T13                 devices/goo-steel.md
+  Goo-Steel Chastity Bra                B1-B5                  devices/goo-steel.md
+  Warded Goo-Steel set                  W1-W5, G1, W10-W12     devices/warded.md
+  Warded ward charm                     W6-W9                  devices/warded.md
+  Ward test rig                         R-A to R-I             devices/warded.md
+  Warded removal lockout                L1-L9                  devices/warded.md
+  Warded Special menu                   WS1-WS8                devices/warded.md
+  Warded put-back                       R1-R10                 devices/warded.md
+  Black Soul-Goo set                    S1-S9                  devices/soul-goo.md
+  Soul-Goo enchanting                   EN1-EN8, DI1           devices/soul-goo.md
+  Armoured Soul-Goo sets                AR1-AR9                devices/soul-goo.md
+  Soul-Goo panel gag, bondage monitor   BG1-BG12               devices/bondage-mode.md
+  Bondage mode                          BM1-BM23               devices/bondage-mode.md
+  Bondage colours                       BC1-BC8                devices/bondage-mode.md
+Quests
+  Goo Protection quest                  P1-P7                  quests/goo-protection.md
+  Goo Evolution quest                   E1-E11                 quests/goo-evolution.md
+  Trapped in Wards quest                TW1-TW8                quests/trapped-in-wards.md
+Refactor smoke (maintainability)      RS1-RS6                (cross-cutting)
+Report
+
+Devices
+=======
+
+Goo-Steel Chastity Belt (T1-T13; docs/spec/devices/goo-steel.md)
+----------------------------------------------------------------
 
 T1 — Load and init
   Do: load the save; check Papyrus.0.log.
@@ -131,116 +159,8 @@ T13 — Soul Key held does not authorise other removal paths
   Expect: every piece is removed and the game does not hang (the override always reaches UD's own
       unlock during "Unlock all"; a "removal token missing" line is only a warning).
 
-Report
-------
-For each failure: test number, exact console/MCM step, what happened, and the
-matching Papyrus.0.log lines. Include the mod list/load order and whether a control
-run (no belt) produced the expected devices.
-
-
-Phase 2 tests
--------------
-
-P1 — Guard prompt and journal visibility
-  Do: load a save with no Goo Protection quest. Equip a visible DD device and
-      approach a generic guard and use the player topic about the goo. Check the
-      journal before and after.
-  Expect: no Goo Protection entry before the guard conversation; the quest then
-      appears at stage 10.
-  Repeat with only a clothing-hidden device (e.g. a plug under armor). Expect no
-      prompt if Devious Curses reports zero visible devices.
-
-P2 — Wylandriah and the farmhouse
-  Do: follow the stage 10 marker to Wylandriah in Riften.
-  Expect: she mentions Nicole and Yngol Barrow; stage 20 points to the wilderness
-      farmhouse cell. Travel to grid 37,10.
-
-P3 — Farmhouse, journal, recipe gates
-  Do: approach the Yngol Barrow wilderness farmhouse. Confirm the house, smelter, forge,
-      enchanting table, desk, and journal appear. Read the journal. Check a forge.
-  Expect: Nicole is absent initially; journal advances to stage 30, unlocks the belt
-      recipe, and shows the recipe notification; the Soul Key recipe remains absent.
-
-P4 — Craft, equip, and three-day return
-  Do: craft and equip the Goo-Steel belt. Check the journal. Wait or sleep three game days.
-  Expect: stage 40 tells you to return in a few days and has no marker; Nicole stays
-      disabled until the delay expires, then enables at stage 50 and is essential
-      and wearing mage robes.
-
-P4b — Goo test choices and the stage-65 talk
-  Do: with Nicole at stage 50, talk to her ("I, err... put on the belt in your journal."), let her
-      finish her six lines, then pick "Maybe later". Talk to her again.
-  Expect: "Suit yourself. I'll be here when you're ready." and the conversation closes; the stage
-      stays at 50, the choices come back and no goo is added.
-  Do: pick "Okay (eat goo)".
-  Expect: "Down the hatch."; exactly one Concentrated Black Goo is eaten without opening the inventory
-      and the goo equips its devices; the quest advances (stage 60, then 65). Only then does the topic
-      "The test worked, can I have the key please?" appear.
-  Do: pick "The test worked, can I have the key please?".
-  Expect: Nicole answers "You really are a very trusting person...", "I'm happy to hear the test was a
-      success." and "If you give me a filled Black Soul Gem and five hundred septims, I'll craft you a key."; the
-      quest reaches stage 70 and the key purchase (P5) unlocks. The stage-65 topic is gone afterwards.
-
-P5 — Confession and repeatable key sale
-  Do: talk to Nicole; select "I, err... put on the belt in your journal." Then buy a key with
-      1 filled Black Soul Gem + 500 septims. Repeat. An EMPTY Black Soul Gem must not
-      be accepted: with only an empty gem and 500 septims, expect the notification "Nicole
-      needs one filled Black Soul Gem and 500 septims." and no key.
-  Expect: Nicole is surprised and annoyed at the snooping; she offers the key.
-      Each purchase removes exactly one gem and 500 septims and adds one Soul
-      Key; no key recipe is added; first purchase completes the quest; later
-      purchases still work.
-
-P5b — Nicole's belt and pickpocket guard
-  Do: at stage 70+, inspect Nicole. Confirm she wears the belt. Try to pickpocket
-      the inventory belt and the rendered belt, including with Perfect Touch.
-      Also test console `removeitem` to move either belt from Nicole to the player.
-  Expect: the belt is returned and Nicole re-equips the complete device; the player
-      keeps no duplicate belt. Save/reload and confirm Nicole still wears it.
-  Do: observe Nicole near the farmhouse and in combat with hostile creatures.
-  Expect: she works around the forge/smelter area (P5c covers the routine), levels with the player,
-      uses Alteration armour/utility, Conjuration summons/undead, and Restoration
-      heals/wards/turn-undead, and does not default to Destruction or melee.
-
-P5d — Nicole's DLC spells
-  Do: fight alongside Nicole against undead, then against living enemies, and watch her casts
-      (Papyrus.0.log or a spell-list mod can confirm what she knows).
-  Expect: besides her vanilla spells she has Sun Fire and Vampire's Bane (Dawnguard), Poison Rune, Ash
-      Shell, Conjure Seeker and Conjure Ash Spawn (Dragonborn). Sun Fire / Vampire's Bane are cast at
-      undead, Ash Shell as a ward, and the Seeker or Ash Spawn summons appear in combat. Poison Rune is
-      a placed rune and AI use of it is unverified; report whether she ever lays one. The game must load
-      without the DLC masters complaining (both are in the load order above).
-
-P5c — Nicole's daily routine
-  Do: wait or advance time to 08:00 and observe Nicole. Repeat at 14:00, 20:00,
-      and 00:00.
-  Expect: 08:00-14:00 she works at the forge; 14:00-20:00 she moves to the
-      smelter; 20:00-00:00 she goes inside to eat/relax; 00:00-08:00 she sleeps
-      inside. She should use the farmhouse door rather than getting stuck
-      outside or inside.
-  Do: check the house door while Nicole is inside and again after she moves.
-  Expect: the door is not locked by her.
-  Do: save and reload while she is mid-routine.
-  Expect: the routine continues from the correct schedule block.
-
-P6 — Persistence and logs
-  Do: save/reload at stages 10, 30, 40, 50, 60, 65, 70, and 100, and after a
-      pickpocket attempt. Use `sqv GooProtection` and `sqv GooBelt_GuardMonitor`.
-      Check Papyrus.0.log.
-  Expect: no quest reset, no duplicate Nicole, no GooBelt errors; expected
-      `GooBelt:` traces only.
-
-P7 — Manual residue
-  Do: the generated `seq/GooBelt.seq` is already packaged. Confirm Nicole shows the
-      exported face (Nord look) with no dark/gray face. Confirm she moves at normal
-      speed (Statistics: speed mult 100); if she does not move, check the base
-      NPC's Stats > Speed Mult and that Use Stats is unticked. If the
-      farmhouse/furniture or Nicole cannot path correctly, adjust placements or
-      check NAVCUT/navmesh.
-  Expect: guard dialogue, exported face, normal movement, and valid NPC pathing.
-
-Goo-Steel Chastity Bra tests
-----------------------------
+Goo-Steel Chastity Bra (B1-B5; docs/spec/devices/goo-steel.md)
+--------------------------------------------------------------
 
 B1 — Unlock dialogue and recipe
   Do: reach stage 70+ and talk to Nicole. Ask "Do you know how to make a
@@ -283,7 +203,7 @@ B5 — Persistence
       Papyrus.0.log shows no GooBelt errors.
 
 Warded Goo-Steel set (console-spawned, or crafted once the recipes are unlocked)
-----------------------------------------------------------------------------
+--------------------------------------------------------------------------------
 
 W1 — Spawn and equip
   Do: `help "Warded Goo-Steel" 4`, then `player.additem <id> 1` for the Warded belt, bra,
@@ -470,6 +390,47 @@ L9 — Goo-Steel obeys a lockout
   Note: items already in an older save keep their old script instance and may not obey; test with
       `player.removeitem` then `player.additem` to get fresh copies.
 
+Warded Special menu and 30-day cap (0.3.93; WS1-WS8; docs/spec/devices/warded.md "Warded Special menu")
+-------------------------------------------------------------------------------------------------------
+Setup: a NEW save or freshly spawned Warded pieces (old script instances lack the new properties).
+
+WS1 — Absent early
+  Do: wear a Warded piece before Goo Evolution is complete, and again after Goo Evolution but before
+      Nicole has released the first held lockout (Trapped in Wards below stage 20). Open its UD menu.
+  Expect: no Special button / no "Extend the ward lockout" or "Start a ward lockout" entry.
+WS2 — Present after release
+  Do: after Nicole's first release (TW stage 20), open the Special menu on each of the five Warded
+      pieces (belt, bra, collar, arm cuffs, leg cuffs).
+  Expect: "Start a ward lockout" (no lockout running) or "Extend the ward lockout" (one running; never
+      both, since 0.3.99) and "(Back)" on each (since 0.3.95 also "Engage bondage mode", see
+      BM1-BM2); "(Back)" returns to the device menu.
+WS3 — Ranges
+  Do: pick each range (up to a day, 1-3, 3-7, 7-14 days) several times, asking Nicole "How long..."
+      or reading the top-left notification after each.
+  Expect: each extension lands roughly within its range and is added after any running lockout; no
+      confirmation prompt.
+WS4 — Starts a lockout
+  Do: with no lockout running, choose "Start a ward lockout"; reopen the menu; then "Extend the ward
+      lockout".
+  Expect: the usual start popup ("The goo fiercely reacts ...") shows; the reopened menu shows Extend
+      instead of Start; extending shows only the top-left notification.
+WS5 — Companion
+  Do: have a companion open the helper menu on your Warded piece and extend.
+  Expect: it works the same.
+WS6 — Cap
+  Do: pick 7-14 days repeatedly until the lockout would pass 30 days.
+  Expect: "The wards can hold you no longer than a month." top-left; the lockout never exceeds 30
+      days (Nicole says about 30 days); device-triggered rolls and Nicole's release are clamped too.
+WS7 — Held rolls hide it
+  Do: while new rolls are held for Nicole (a new Trapped in Wards hold), open the Special menu.
+  Expect: the option is gone until Nicole releases the held days.
+WS8 — Persistence and logs
+  Do: save/reload after extending.
+  Expect: the lockout and menu behave as before; Papyrus.0.log shows no GooBelt errors.
+
+Warded put-back (R1-R10; docs/spec/devices/warded.md)
+-----------------------------------------------------
+
 Covered devices are put back (R1-R7; docs/spec/devices/warded.md "Covered devices are put back"). Needs powerofthree's Papyrus Extender and
 Devious Curses. Console tip for the Devious Curses Magic Key: `player.additem XX000806 1`, where XX
 is the Devious Curses.esp load-order index (confirm with `help DCurses_MagicKey`; local ID 0x806).
@@ -522,50 +483,529 @@ R10 — Quest and generic-blocked devices (0.3.109)
   Expect: the quest/BlockGeneric device is not put back; the log has "is a quest or generic-blocked
       device; not put back". The generic DD plug is still put back (R1 unchanged).
 
-Trapped in Wards quest (needs Goo Evolution complete; set GooBelt_GooEvolution to stage 100 with
-`setstage` only if the full quest is not being played, and see the setup note in Warded removal lockout)
-TW1 — Lockout before Goo Evolution
-  Do: with Goo Evolution not complete, equip the belt over a plug.   Expect: today's behaviour: popup,
-      timer counts down at once, no Trapped in Wards quest, no "held" line in the log.
-TW2 — First lockout after Goo Evolution
-  Do: with Goo Evolution complete and Trapped in Wards never started, equip the belt over a plug.
-  Expect: the popup (always, even if another lockout was already running); the quest "Trapped in Wards" starts with the objective "Talk to
-      Nicole"; the trace shows "lockout on ... held N day(s)" and no "extended" line; every Warded
-      piece worn stays sealed.
-TW3 — Held across time and reload
-  Do: sleep or wait several in-game days, then save and reload.   Expect: still sealed, no "regained
-      its normal state" notification, no countdown (the player value GooBelt_WardedLockHeldDays is
-      unchanged and GooBelt_WardedLockUntil is not advanced).
-TW4 — Extra roll while held
-  Do: equip the bra over a nipple piercing while held.   Expect: no second popup; the trace shows a
-      second "held" line and the held total grows by the new roll.
-TW5 — Release
-  Do: talk to Nicole and choose "I, err... did something I shouldn't have...".   Expect: her three
-      lines; the objective changes to "Ask Nicole how long until the goo relaxes"; the trace shows
-      "extended by N day(s) (released from hold)"; the countdown now runs and the topic is gone.
-TW6 — How long
-  Do: choose "How long do you think until the goo relaxes?" while sealed.   Expect: "Probably about...",
-      then a message box reading "Less than a day" under one day left, "1 day" from 1.0 to
-      1.99 days, otherwise "N days" (2.0 to 2.99 is "2 days"). The first answer completes
-      the quest. The topic does not appear before the release, nor once the lockout has ended; it
-      appears again for a later lockout.
-TW7 — Later lockout
-  Do: after the quest is complete, trigger another lockout.   Expect: the popup, and the timer counts
-      down at once with no hold.
-TW8 — Held days capped at zero
-  Do: with a running lockout already at the 30-day cap and Trapped in Wards never started (Goo Evolution
-      complete), trigger another lockout.   Expect: the popup and the quest starts at stage 10; the trace shows
-      a "held 0" total. Talk to Nicole and choose "I, err... did something I shouldn't have...".   Expect: the
-      objective moves to "Ask Nicole how long until the goo relaxes" (stage 20) with no "extended" line, and the
-      "How long..." answer completes the quest (TW6), as does extending the lockout from the Special menu. If
-      the topic does not show with nothing held, report that: the dialogue condition would need to change.
-Note: ~/projects/skyrim_ae/lockout-remaining.sh reads GooBelt_WardedLockUntil, so it only sees a
-lockout once it has been released from hold; a held lockout shows nothing.
+Black Soul-Goo set (console-spawned only; 0.3.85)
+-------------------------------------------------
+Use freshly added items (old items keep old script instances). Have the Soul Key and a
+console-spawned plug, piercing, gag, blindfold, armbinder, mittens and hobble/shackles ready
+(UD/DD items from `help "<name>" 4`).
 
-Shortening a test: sleep or wait through the days, or lower the day length with the console
-command `set timescale to 1000` (restore it to 20 afterwards). Wearer-independent: an NPC wearing
-a Warded piece is sealed by the same timestamp, with no notification.
+S1 — Spawn and equip
+  Do: `help "Soul-Goo" 4`, then `player.additem <id> 1` for the belt, catsuit, gloves, ballet
+      boots and hood and equip each.
+  Expect: each locks on and looks like DD's Black Ebonite item (the hood is the open eyes and
+      mouth mask); they also render on
+      a male character (DD's male meshes); no missing-script lines in Papyrus.0.log.
 
+S2 — Inescapable, Soul Key, lockout
+  Do: try struggle/lockpick/cut on each, then the Soul Key; repeat during a Warded lockout.
+  Expect: only the Soul Key removes them; during a lockout they are sealed (no Locks button, Soul
+      Key refused); equipping a Soul-Goo piece never starts or extends a lockout.
+
+S3 — Stacking
+  Do: wear all five Soul-Goo pieces, then add the full Warded set except its belt; swap the
+      Soul-Goo belt for the Goo-Steel belt, then the Warded belt, with the catsuit on.
+  Expect: every combination equips, except that the Soul-Goo belt is refused while a Goo-Steel,
+      Warded or evolving belt is worn, and those are refused while the Soul-Goo belt is worn.
+      Log: "CheckConflict allows ..." / "CheckConflict refuses ...".
+
+S4 — Keyword blocking (other mods' devices)
+  Do: with each piece worn alone, try to equip another mod's device of each covered type:
+      catsuit - belt, bra, harness, corset, plug, piercing, arm cuffs, suit; gloves - gloves; boots - boots,
+      leg cuffs; hood - hood, collar. Also try masturbating (DD/SexLab) with only the catsuit worn.
+  Expect: each is refused (a UD corset through UD's harness check, since the catsuit carries no corset
+      keyword; a plain DD corset is unverified); masturbation is blocked. Report any Papyrus "ActorBelted ... doesn't
+      have belt" or zadBQ00 None errors seen with only the catsuit worn.
+
+S4b — Catsuit over a harness or corset
+  Do: lock another mod's harness or corset on, then try to put on the catsuit.
+  Expect: refused with "The Soul-Goo cannot close over the <device>."; the harness/corset stays.
+      The catsuit carries the harness keyword but no corset keyword, so it does not report as a corset.
+      Then remove it and put the catsuit on: with only the catsuit worn, a plug under it has no
+      struggle option and the log has no "ActorBelted ... doesn't have belt" error.
+
+S4c — Hood as collar
+  Do: wear only the Soul-Goo hood; struggle against any device and try another mod's collar.
+  Expect: the collar is refused; a collar-style struggle animation may play (accepted); Papyrus.0.log
+      shows no None errors from DD/UD collar lookups.
+
+S5 — Monitor blocking
+  Do: with the matching piece worn, lock on (console or Abadon goo/trap) a gag and a blindfold
+      (hood), an armbinder and a yoke (catsuit), bondage mittens (gloves), and a
+      hobble skirt and ankle shackles (boots). Also lock one of another mod's quest devices if you
+      have one.
+  Expect: each non-quest device comes off within a few seconds with "The Soul-Goo pushes the
+      <device> off." and stays in your inventory (also for one you locked on yourself), except a
+      destroy-on-remove device such as an Abadon armbinder, which is destroyed (a brief flash on first is expected); the quest device stays; the UD device
+      menu shows no leftover entry for removed devices; without the matching piece nothing is
+      removed.
+
+S6 — Covered devices
+  Do: lock a plug and a piercing, then put on the catsuit (no belt). Open each device's UD menu.
+      Repeat with a Warded belt plus the catsuit. Then remove the catsuit/belt with the Soul Key.
+  Expect: while covered, no Locks/struggle/cut options for the wearer alone (log "GooBelt: cover
+      suppressing ..."); after the cover comes off, the device's original options return (log
+      "cover restored"). Save/reload while covered keeps them inaccessible.
+
+S7 — Put-back with the catsuit
+  Do: wear the Warded belt and the catsuit over a plug, then use the Devious Curses Magic Key or
+      a remove-all.
+  Expect: the plug is put back ("The goo under your belt blocks removing the ..."), is covered
+      again (inaccessible), and the catsuit still blocks plugs afterwards.
+
+S8 — Persistence and logs
+  Do: save/reload with the full Soul-Goo set worn and with the monitor having removed a device.
+  Expect: everything stays locked; Papyrus.0.log shows no GooBelt errors.
+
+S9 — Shared render base (0.3.92)
+  Do: on a NEW save (old items keep old script instances), spawn the Goo-Steel and Warded belt,
+      bra, collar and cuffs and each Soul-Goo piece; try struggle/lockpick/cut on each, then the
+      Soul Key; open each device's info. Then wear the Warded belt, a UD vibrating plug and
+      another UD device that activates (e.g. an activating collar or gag) and activate the other
+      device.
+  Expect: every piece still resists struggle/lockpick/cut and only the Soul Key removes it;
+      Warded and Evolution seals still hide the Locks button; device info shows the right device
+      type (Belt, Chastity bra, Collar, Cuffs); the belt never triggers the plug; Papyrus.0.log
+      has no errors from GooBelt_DeviceRenderScript or GooBelt_Utils and unlock traces name the
+      device.
+
+Enchanting the armoured Soul-Goo pieces (0.3.102, scope changed in 0.3.105; EN1-EN8; docs/spec/devices/soul-goo.md)
+-------------------------------------------------------------------------------------------------------------------
+Setup: a NEW save or freshly spawned pieces (old items keep old keywords and script instances), an arcane
+enchanter with learned armour enchantments, and soul gems. Only the 24 Heavy and Light pieces are enchantable;
+the original Black Soul-Goo pieces are not. (Numbered EN because E1-E11 are the Goo Evolution items.)
+Played on 0.3.102 with the Black catsuit and reported working: EN2 (enchant unworn, then lock on), EN3
+(enchant while worn) and EN5 (re-equip keeps the enchantment); the enchantment showed under Active Effects
+and survived a re-lock. Repeat on the armoured pieces.
+
+EN1 — Enchanter lists the armoured pieces
+  Do: `player.additem` a Heavy and a Light catsuit, gloves, ballet boots and hood (unworn); open the arcane
+      enchanter's Enchant tab.
+  Expect: all eight are listed. Catsuit: Fortify Health/Stamina/Magicka rate, schools, Resist Poison/Disease,
+      Smithing, Light/Heavy Armor. Gloves: One-handed/Two-handed/Block/Smithing/Lockpicking/Pickpocket.
+      Boots: Muffle, Resist Fire/Frost/Shock, Sneak/Carry. Hood: Waterbreathing, Alchemy/Marksman/Magicka and
+      the schools. (Each family only if learned.)
+EN2 — Enchant unworn, then lock on
+  Do: enchant one unworn piece (e.g. the boots with Muffle), equip it so the goo locks on, check Active
+      Effects, save and reload.
+  Expect: it locks on normally, the effect is listed and survives save/load. No Papyrus errors.
+EN3 — Enchant while worn
+  Do: with a piece locked on, open the enchanter and enchant it.
+  Expect: it can be enchanted, stays locked and the effect applies (as seen on the 0.3.102 Black catsuit).
+EN4 — Soul Key keeps the enchanted item
+  Do: remove an enchanted piece with the Soul Key.
+  Expect: the enchanted item returns to your inventory (DestroyOnRemove is false) with its enchantment.
+EN5 — Re-equip keeps the enchantment
+  Do: equip the returned item again; check Active Effects; with a plain duplicate held too, note which is used.
+  Expect: the enchantment is still active and the enchanted instance is used.
+EN6 — Everything else stays not enchantable
+  Do: look for the belt, panel gag, armbinder, boxbinder, butterfly, binding (inventory items), the Goo-Steel
+      and Warded devices and any rendered item in the enchanter.
+  Expect: none is listed.
+EN7 — The original Black Soul-Goo pieces are not enchantable
+  Do: `player.additem` the original Black Soul-Goo catsuit, gloves, ballet boots and hood; open the enchanter.
+  Expect: none of the four is listed. They lock and behave like the other restraints.
+EN8 — Enchantment text and magnitude shown (PROBE)
+  Do: enchant an armoured piece; look at its item card in the inventory and at the enchanter's preview.
+  Expect: unknown, record it. Hoped: the card shows the enchantment text and magnitude; the armoured records
+      have no description (reasoned, unverified: a DESC may replace the enchantment text). If the text still
+      is not shown, the cause is something else.
+DI1 — Devious Interests naked time (0.3.105)
+  Do: with Devious Interests installed and naked time active, lock on, take off and re-equip a Heavy and a Light
+      catsuit (every colour at least once), also quickly twice in a row.
+  Expect: no "Attempt to remove quest item" / OnUnequipped loop in Papyrus.0.log (for the inventory item and, since
+      0.3.106, for the rendered catsuit, which also carries ArmorCuirass; the hide lines name both forms); lines "GooBelt: hid ...
+      ArmorCuirass ... for the equip" at the equip and "GooBelt: restored ... ArmorCuirass" about 5 s after the
+      last one (and on load, only when missing); Matching Set / Well Fitted works again after the restore. Pieces
+      spawned before 0.3.105 may lack the property; test freshly spawned ones. Without Devious Interests
+      installed (no DeviousInterests.esp): no hide/restore lines at all, one "Devious Interests not detected"
+      line per load, and ArmorCuirass stays on the item. Note: DI's strip-event trigger
+      (WornHasKeyword) still sees the catsuit as clothing, by decision.
+
+Armoured Soul-Goo sets (0.3.103; AR1-AR9; docs/spec/devices/soul-goo.md "Armoured sets")
+----------------------------------------------------------------------------------------
+Setup: a NEW save or freshly spawned pieces. Heavy and Light in Black, Red and White, each a catsuit,
+gloves, ballet boots and hood (24 pieces). Obtained with `player.additem`; list the item IDs from the
+CHANGELOG or the table in docs/spec/devices/soul-goo.md (inventory records 0008C0, 0008C2, ... step 2).
+
+AR1 — Spawn and look
+  Do: `player.additem` every class/colour piece and look at each in the inventory (name, 3D preview,
+      description), then equip it and look at the worn model. Try a red and a white hood on an
+      Argonian, Khajiit or Orc character.
+  Expect: names like "Heavy Red Soul-Goo Catsuit"; Heavy and Light of one colour look identical (the Tight Ebonite
+      models, 0.3.107); correct colour and model on the ground, in the
+      inventory and worn. Red and white hoods show the default mesh on the three beast races (no
+      Argonian/Khajiit/Orc mesh exists for them in DD); black hoods use the race meshes.
+AR2 — Armour rating and skill XP. PASSED (user: the armour total rises on 0.3.106; Heavy/Light Armor XP gained when hit on
+      0.3.106/0.3.107).
+  Note: test skill XP with god mode (tgm) OFF; the first XP test was in god mode and gained nothing.
+  Do: lock on one armoured piece at a time and read the armour rating on the character/inventory armour total; take
+      hits with tgm off and check Heavy Armor (heavy) or Light Armor (light) skill gains.
+  Expect: the total rises by the table rating (Heavy 49/18/18/23, Light 41/12/12/17 for catsuit/gloves/boots/hood) and
+      the matching skill rises. Nothing is counted twice (the inventory record's rating is ignored).
+AR3 — Perks (0.3.108). Well Fitted, Custom Fit, Juggernaut and Agile Defender PASSED on 0.3.106 (user); Matching Set is
+      still to test on 0.3.108 (the rendered records now carry ArmorMaterialDaedric / ArmorMaterialDragonscale).
+  Do: wear all four pieces of one class and one colour. Note `player.getav damageresist`, then add each perk through the
+      console (`player.addperk <id>`) and compare after each:
+        Well Fitted 00058F6F (light) / Custom Fit 00051B1B (+25% with all four pieces of one class);
+        Matching Set 00107832 (heavy) / 00051B17 (light) (+25% more);
+        Juggernaut 000BCD2A (heavy) / Agile Defender 000BE123 (light), rank 1 (+20%).
+      Devious Interests' keyword window lasts about 5 s after an equip (the catsuit's ArmorCuirass is hidden then), so
+      read the value after waiting 10 s.
+  Expect: each perk raises the value as above; Matching Set only with all four pieces worn.
+AR4 — Carry weight
+  Do: note your carry weight, lock on an armoured piece, and compare.
+  Expect: the total weight of the worn piece equals the vanilla class weight (Heavy catsuit 50,
+      gloves 6, boots 10, hood 15; Light 10, 3, 3, 4), not that plus 5.
+AR5 — Blocking like the black pieces
+  Do: with a coloured catsuit, gloves, boots and hood each worn, try to lock heavy bondage, bondage
+      mittens, hobble skirts or ankle shackles, and gags or blindfolds.
+  Expect: the same as S5: heavy bondage is pushed off under any catsuit, mittens under any gloves,
+      hobbles and shackles under any boots, gags and blindfolds under any hood.
+AR6 — Put-back and inaccessible locks under a coloured catsuit
+  Do: wear a Heavy and then a Light catsuit (any colour), lock a plug and a nipple/vaginal piercing,
+      then remove them with a debug path, and also try to struggle or pick them.
+  Expect: they are put back and the message says "The goo under your catsuit blocks removing ...";
+      the locks stay inaccessible while the catsuit is worn and are restored when it comes off.
+AR7 — Enchanting an armoured piece
+  Do: at an arcane enchanter, enchant a Heavy and a Light piece (unworn), then lock it on.
+  Expect: listed with armour enchantments (Fortify Heavy/Light Armor on the catsuit and gloves, as for
+      vanilla armour); the effect is active while worn. Enchanting while worn: see EN3.
+AR8 — Soul Key
+  Do: remove each class/colour with the Soul Key.
+  Expect: it comes off and goes back to the inventory; nothing else is left behind.
+AR9 — Black pieces unchanged
+  Do: repeat S1, S4-S7 and EN1 with the original Black Soul-Goo catsuit, gloves, boots and hood.
+  Expect: they behave exactly as before, including the "catsuit" put-back message and blocking.
+
+Black Soul-Goo Panel Gag and bondage monitor (reached through bondage mode since 0.3.95; 0.3.94; BG1-BG12; docs/spec/devices/bondage-mode.md "Black Soul-Goo Panel Gag")
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+Setup: a NEW save (old items keep old script instances); the gag now comes from bondage mode (BM1). Have the Soul Key, a lockpick, a Soul-Goo
+hood (S1), bondage mittens, an armbinder, a companion and something to fight ready.
+
+BG1 — Spawn and equip
+  Do: engage bondage mode (BM1; since 0.3.95 the gag comes only from it and refuses a manual equip: a
+      console `player.additem <ModIndex>0008AB 1` plus equip is refused, see BM7). Repeat with the
+      Soul-Goo hood worn first, and with the hood put on after the gag.
+  Expect: it locks on and looks like a black ebonite harness panel gag; the hood and gag coexist (if
+      DD refuses the gag with the hood, note the log line: the hood's ZadPermitOral is unverified);
+      no missing-script lines in Papyrus.0.log.
+BG2 — No key route
+  Do: open its device menu; try struggle, lockpick, cut and the Soul Key; open the Locks entry.
+  Expect: no Soul Key, lockpick or repair entries and no Locks entries; struggle and cut never remove
+      it; the Soul Key does nothing; the log shows "blocked unauthorized unlockRestrain" if tried.
+BG3 — Plug menu with free hands
+  Do: open the Special menu, Remove plug, then Insert plug.
+  Expect: both work and the gag shows the plug state; the menu is UD's panel-gag Insert/Remove one.
+BG4 — Plug menu without free hands
+  Do: with bondage mittens on, then an armbinder on, open the Special menu and try Insert/Remove.
+      Then have a companion open the helper menu on your gag and do the same.
+  Expect: refused for you in both cases; the companion can insert and remove it.
+BG5 — Warded lockout
+  Do: start a Warded lockout (S2) with the gag worn; remove the plug from the Special menu.
+  Expect: plug removal works during the lockout; the gag itself still cannot be removed.
+BG6 — Manual removal returns
+  Do: remove the plug yourself, then wait 1 hour (`Wait` menu); then repeat and sleep past the hour.
+  Expect: the plug returns right after the hour (about an hour of game time); a
+      notification may show; the gag shows plugged again.
+BG7 — Minutes left
+  Do: remove the plug, then open the gag's menu a few minutes of game time later.
+  Expect: "The goo will seal your gag again in about N minutes." top-left, N counting down.
+BG8 — Combat pulls the plug
+  Do: with the plug in, get into combat (a hostile bandit or a training dummy fight).
+  Expect: the plug comes out at once on entering combat (unless the goo is mid-way through fitting or removing a device, in which case right after); about 5 real seconds after combat ends it
+      goes back in.
+BG9 — Manual removal during combat
+  Do: remove the plug yourself, then start and end a fight well within the hour.
+  Expect: the plug is not returned when combat ends; it returns only after the hour (and only once
+      combat is over if the hour passes mid-fight).
+BG10 — Removed by anything else
+  Do: have another mod or console script unlock the plug (not your own removal from the menu).
+  Expect: treated as a manual removal: it returns after an hour.
+BG11 — Save/load mid-timer
+  Do: remove the plug, save, reload, wait out the hour; also save/reload with the plug out in combat.
+  Expect: the monitor wakes after the load; the plug still returns on time.
+BG12 — Logs
+  Do: read Papyrus.0.log after the above.
+  Expect: no errors from GooBelt_SoulGooGagRenderScript, GooBelt_BondageMonitorScript,
+      GooBelt_BondagePlayerAlias, GooBelt_DeviceRenderScript or GooBelt_Utils.
+
+Bondage mode (0.3.95; BM1-BM23; docs/spec/devices/bondage-mode.md "Bondage mode (part 2)")
+------------------------------------------------------------------------------------------
+Setup: a NEW save (old items keep old script instances). Have a Warded belt, bra, collar, arm cuffs and
+leg cuffs (`help "Warded Goo-Steel" 4`), another mod's armbinder and gag, a Soul Key, a lockpick, a
+companion and something to fight. Use the five Warded pieces' Special menu in UD's device menu.
+
+BM1 — Engage without the arm cuffs
+  Do: wear only the Warded belt (no arm cuffs), open its Special menu, "Engage bondage mode".
+  Expect: "The goo thickens around you and takes hold."; within a few seconds the panel gag locks on
+      and then a Soul-Goo armbinder, boxbinder or butterfly binder (black ebonite) binds the arms; no
+      "The goo closes around your arms again." on this first fit (0.3.99).
+BM2 — Engage from each piece
+  Do: repeat from the bra, collar, arm cuffs and leg cuffs (release bondage mode between runs, outside
+      a lockout).
+  Expect: each piece's Special menu offers "Engage bondage mode" while it is off, and it works.
+BM3 — Engage with the arm cuffs
+  Do: wear the Warded arm cuffs, engage.
+  Expect: the gag locks on and the arms are tied by the cuffs' tie-up (bound idle, no restraint model).
+BM4 — Binding hidden, randomness
+  Do: with the cuffs tie-up on, open the inventory; then, without the cuffs, use "Release your arms for
+      an hour" and wait out the hour several times (BM9).
+  Expect: no Soul-Goo Binding entry (or any other entry) in the inventory or UD's lists; with no cuffs,
+      the restraint kind varies over a few re-binds (armbinder, boxbinder, butterfly); with the cuffs
+      it is always the tie-up.
+BM5 — UD's inventory-disabled popup
+  Do: bound, enable UD's inventory-disabled mode (the one that opens the heavy-bondage device's menu
+      directly) and open the popup, for a Soul-Goo restraint and for the cuffs' tie-up.
+  Expect: the restraint's menu opens with a Special button offering "Release your arms for an hour".
+BM6 — Refusals
+  Do: wear another mod's armbinder (or other heavy bondage) and try to engage; remove it, wear another
+      mod's gag and try again; then remove it.
+  Expect: "The goo cannot take hold while another restraint binds your arms." / "...another gag fills
+      your mouth."; bondage mode stays off each time; with both removed it engages.
+BM7 — No manual equip
+  Do: while bondage mode is off, `help "Soul-Goo" 4` and `player.additem` the gag (0008AB) and each
+      restraint (0008AE, 0008B0, 0008B2, 0008B4), then equip each from the inventory.
+  Expect: each is refused and unequipped with "The goo answers only to the wards."; the log shows
+      "OnEquippedFilter refuses ... not equipped by bondage mode".
+BM8 — No key route
+  Do: bound, try the Soul Key, a lockpick, struggle and cut on the gag and the restraint.
+  Expect: none removes them (no key, lockpick or repair entries); both are destroyed on removal (none
+      left in the inventory after a release).
+BM9 — Release your arms for an hour
+  Do: from the restraint's Special menu choose "Release your arms for an hour"; then wait about an
+      hour (Wait menu) with no enemies; repeat while sleeping past the hour.
+  Expect: "The goo lets go of your arms. It will take hold again in an hour."; the restraint is
+      destroyed and the arms are free; after the hour a new random restraint binds the arms on the
+      first moment ("The goo closes around your arms again."); the gag stays on throughout. Also open
+      the Wait menu straight after releasing, while the restraint is still coming off: the arms are
+      bound again within about a second of the wait ending, with nothing else done (0.3.99 fix; the
+      log shows "return already due" or "game-time wake in ... h").
+BM10 — Release arms from the cuffs
+  Do: with the Warded arm cuffs worn and tying the arms, open the cuffs' Special menu, choose "Release
+      your arms for an hour"; open the cuffs' menu again a few minutes later.
+  Expect: the arms are freed, the cuffs stay on; the cuffs' menu shows "The goo will bind your arms
+      again in about N minutes." with N counting down; the cuffs' tie-up returns after the hour. The
+      button is absent when a Soul-Goo restraint (not the tie-up) is worn.
+BM11 — Combat frees and re-binds
+  Do: bound, start a fight; end it.
+  Expect: the arms are freed at once, unless the goo is mid-way through fitting or removing a device, in which case right after ("The goo lets go of your arms so you can fight."; the plug comes
+      out as in BG8); about 5 real seconds after combat ends they are bound again.
+BM12 — Manual release vs combat
+  Do: release your arms for an hour, then fight and end it well within the hour.
+  Expect: the arms stay free after the fight; they are bound only after the hour (and only once combat
+      is over if the hour passes mid-fight).
+BM13 — Release bondage mode and the lockout
+  Do: start a Warded lockout (S2) with bondage mode on; open the Special menu of a Warded piece.
+      Release the arms (BM9/BM10) during the lockout. After the lockout expires, open it again.
+  Expect: during the lockout "Release bondage mode" is not offered (if forced, "The wards hold the goo
+      fast until the lockout ends."), but releasing the arms still works; after it, "Release bondage
+      mode" is offered and removes the gag and the arm restraint ("The goo loosens its hold and falls
+      away.") and bondage mode is off.
+BM14 — Companion
+  Do: have a companion open the helper menu on your Warded piece and on your restraint; engage,
+      release the arms, release bondage mode (outside a lockout) and, where it applies, extend.
+  Expect: each works exactly as for you, under the same rules (including the lockout refusal).
+BM15 — Last Warded piece removed
+  Do: with bondage mode on, remove every Warded piece (outside a lockout, via the Soul Key).
+  Expect: when the last piece is off, "With the wards gone, the goo falls away."; the gag and the
+      restraint are gone and bondage mode is off.
+BM16 — Cuffs mid-mode
+  Do: tied by the Warded arm cuffs, remove the cuffs; then, with a Soul-Goo restraint worn, put the
+      cuffs on.
+  Expect: the cuffs removed: at the next reconcile (a moment later) the goo swaps to a random Soul-Goo restraint. Cuffs put
+      on: the restraint stays until the next re-bind (BM9), which then uses the cuffs' tie-up.
+BM17 — Save/load and wait
+  Do: save and reload bound, with the arms released and an hour running, and in combat; wait or sleep
+      past the hour after a reload.
+  Expect: the monitor wakes after the load; bondage mode, the release timer and the plug state carry
+      over; arms are bound again right after the hour passes.
+BM18 — Logs
+  Do: read Papyrus.0.log after the above.
+  Expect: no errors from GooBelt_BondageMonitorScript, GooBelt_BondageRenderScript,
+      GooBelt_BondagePlayerAlias, GooBelt_DeviceRenderScript, GooBelt_EquipScript or GooBelt_Utils; only
+      "GooBelt: bondage mode ..." trace lines (fitted/timed out/removing). Note any "timed out fitting"
+      (the nameless-item LockDevice unknown) and pauses of up to about 15 s in a pass.
+BM19 — Another mod's arm restraint at the re-bind (0.3.97)
+  Do: with bondage mode on, release your arms (BM9), then equip another mod's armbinder (not a quest
+      device) and wait the hour out of combat. Repeat with another mod's quest armbinder, and take
+      it off by its own means once the message has shown.
+  Expect: the other armbinder is pushed off at the re-bind ("The Soul-Goo pushes the ... off.";
+      destroyed when destroy-on-remove, otherwise back in the inventory) and ours is bound with "The
+      goo closes around your arms again.". With the quest armbinder: "The goo cannot reach your arms
+      through that." shows once, nothing is fitted, and ours is bound a moment after the
+      quest armbinder comes off (its removal wakes the monitor). No repeating messages, and the log shows no repeating "timed out
+      fitting" lines.
+BM20 — Combat effect (0.3.98)
+  Do: with bondage mode on, the plug in and the arms bound, enter combat (a hostile or a training
+      dummy), then end it. Read Papyrus.0.log.
+  Expect: the plug and the arms react within about 1-2 s of combat starting ("The goo lets go of your
+      arms so you can fight."), and the arms are bound and the plug back about 5-7 s after combat ends.
+      The log shows "GooBelt: bondage combat effect started" and "... finished" at those moments. Also
+      check that the ability shows nowhere in the Magic menu or the active effects. If the effect lines
+      never appear, the engine does not re-evaluate the ability's condition as assumed: report it (a finish
+      that never arrives is covered by a 5 s recheck while in combat; a start that never arrives is only
+      noticed at the next event). "At once" means: unless the goo is mid-way through fitting or removing a
+      device, in which case right after it.
+BM21 — No polling, backoff (0.3.98)
+  Do: with bondage mode on and the arms released (BM9), equip another mod's quest armbinder that the
+      goo cannot remove and wait out the hour; also leave a foreign armbinder that fails to come off.
+      Read Papyrus.0.log for a few minutes.
+  Expect: no "GooBelt: bondage mode ..." attempt line repeating every second. A quest device is
+      attempted at most once per wake (then waited out by events); a device that will not come off is
+      retried about 60 s later, then 120 s, doubling to 10 minutes. With bondage mode off and no gag,
+      the log shows no monitor activity at all.
+BM22 — Binding release with Devious Interests (0.3.100)
+  Do: with Devious Interests installed and its bondage addiction at level 3, wear the Warded arm cuffs
+      (so the nameless Soul-Goo Binding ties the arms), engage bondage mode, then use "Release your arms
+      for an hour".
+  Expect: the binding comes off and stays off for the hour, then binds again; the log shows no "Aborting
+      Init ... because no inventory device is present" and no repeating failed attempts.
+BM23 — Already-stuck binding recovers (0.3.100)
+  Do: on a save where the binding is stuck (the rendered record worn with no inventory item, as in the
+      01:52:03 log), let the next bondage pass run (release your arms, or any inventory event).
+  Expect: the log shows "found orphaned ... with no inventory item; removing it directly", the arms are
+      released and the next bind works normally. (Reasoned, unverified in-game.)
+
+Bondage colours (0.3.104; BC1-BC8; docs/spec/devices/bondage-mode.md "Colours")
+-------------------------------------------------------------------------------
+Setup: a NEW save (or freshly spawned pieces), a Warded piece for bondage mode, and the armoured Soul-Goo
+catsuits from AR1 (`player.additem` the Heavy or Light Red and White catsuits). The panel gag is black in
+every colour (DD has no red or white panel gag model).
+
+BC1 — Red catsuit gives red restraints
+  Do: lock on a Heavy (then a Light) Red Soul-Goo catsuit, then engage bondage mode from the Warded piece.
+  Expect: after the bondage pass the arm restraint is the RED Soul-Goo armbinder, boxbinder or butterfly
+      (random), looks red, and the gag is the usual black panel gag. Each re-bind (release your arms,
+      wait an hour) rolls the type again but stays red.
+BC2 — White catsuit gives white restraints
+  Do: as BC1 with a White catsuit.
+  Expect: the arm restraint is white; the gag is black.
+BC3 — Black or no catsuit gives black
+  Do: engage with the original Black Soul-Goo catsuit, a Heavy/Light Black one, and with no Soul-Goo catsuit.
+  Expect: black restraints each time, exactly as before 0.3.104.
+BC4 — Change the catsuit colour while bound
+  Do: with a red restraint on, take the red catsuit off with the Soul Key and put a white one on.
+  Expect: the red restraint stays until the next re-bind (release your arms, wait an hour, or combat then
+      rebind); the next restraint is white. The reconcile does not swap a worn restraint.
+BC5 — Warded cuffs tie-up
+  Do: wear the Warded arm cuffs and a red catsuit and engage bondage mode; then remove the cuffs.
+  Expect: while the cuffs are worn the arms are tied by the invisible binding (no colour). When the cuffs come
+      off the goo swaps to a red restraint at the next reconcile; with a white catsuit, white.
+BC6 — Release and destroy are clean
+  Do: for a red and a white restraint, use "Release your arms for an hour", then release bondage mode and
+      remove the Warded pieces; check the inventory afterwards.
+  Expect: the coloured restraint is destroyed on release, no coloured restraint or gag is left in the
+      inventory or worn, no stuck item (as BM23), and bondage mode ends. Papyrus.0.log has no errors.
+BC7 — Devious Interests
+  Do: with Devious Interests installed and bondage addiction at level 3, release a red and a white restraint.
+  Expect: they do not re-lock alone (no "Aborting Init ... because no inventory device is present" in the log).
+BC8 — Black restraints unchanged
+  Do: repeat BM1-BM10 with no or a Black catsuit.
+  Expect: the same behaviour as 0.3.103.
+
+Quests
+======
+
+Goo Protection quest (P1-P7; docs/spec/quests/goo-protection.md)
+----------------------------------------------------------------
+
+P1 — Guard prompt and journal visibility
+  Do: load a save with no Goo Protection quest. Equip a visible DD device and
+      approach a generic guard and use the player topic about the goo. Check the
+      journal before and after.
+  Expect: no Goo Protection entry before the guard conversation; the quest then
+      appears at stage 10.
+  Repeat with only a clothing-hidden device (e.g. a plug under armor). Expect no
+      prompt if Devious Curses reports zero visible devices.
+
+P2 — Wylandriah and the farmhouse
+  Do: follow the stage 10 marker to Wylandriah in Riften.
+  Expect: she mentions Nicole and Yngol Barrow; stage 20 points to the wilderness
+      farmhouse cell. Travel to grid 37,10.
+
+P3 — Farmhouse, journal, recipe gates
+  Do: approach the Yngol Barrow wilderness farmhouse. Confirm the house, smelter, forge,
+      enchanting table, desk, and journal appear. Read the journal. Check a forge.
+  Expect: Nicole is absent initially; journal advances to stage 30, unlocks the belt
+      recipe, and shows the recipe notification; the Soul Key recipe remains absent.
+
+P4 — Craft, equip, and three-day return
+  Do: craft and equip the Goo-Steel belt. Check the journal. Wait or sleep three game days.
+  Expect: stage 40 tells you to return in a few days and has no marker; Nicole stays
+      disabled until the delay expires, then enables at stage 50 and is essential
+      and wearing mage robes.
+
+P4b — Goo test choices and the stage-65 talk
+  Do: with Nicole at stage 50, talk to her ("I, err... put on the belt in your journal."), let her
+      finish her six lines, then pick "Maybe later". Talk to her again.
+  Expect: "Suit yourself. I'll be here when you're ready." and the conversation closes; the stage
+      stays at 50, the choices come back and no goo is added.
+  Do: pick "Okay (eat goo)".
+  Expect: "Down the hatch."; exactly one Concentrated Black Goo is eaten without opening the inventory
+      and the goo equips its devices; the quest advances (stage 60, then 65). Only then does the topic
+      "The test worked, can I have the key please?" appear.
+  Do: pick "The test worked, can I have the key please?".
+  Expect: Nicole answers "You really are a very trusting person...", "I'm happy to hear the test was a
+      success." and "If you give me a filled Black Soul Gem and five hundred septims, I'll craft you a key."; the
+      quest reaches stage 70 and the key purchase (P5) unlocks. The stage-65 topic is gone afterwards.
+
+P5 — Confession and repeatable key sale
+  Do: talk to Nicole; select "I, err... put on the belt in your journal." Then buy a key with
+      1 filled Black Soul Gem + 500 septims. Repeat. An EMPTY Black Soul Gem must not
+      be accepted: with only an empty gem and 500 septims, expect the notification "Nicole
+      needs one filled Black Soul Gem and 500 septims." and no key.
+  Expect: Nicole is surprised and annoyed at the snooping; she offers the key.
+      Each purchase removes exactly one gem and 500 septims and adds one Soul
+      Key; no key recipe is added; first purchase completes the quest; later
+      purchases still work.
+
+P5b — Nicole's belt and pickpocket guard
+  Do: at stage 70+, inspect Nicole. Confirm she wears the belt. Try to pickpocket
+      the inventory belt and the rendered belt, including with Perfect Touch.
+      Also test console `removeitem` to move either belt from Nicole to the player.
+  Expect: the belt is returned and Nicole re-equips the complete device; the player
+      keeps no duplicate belt. Save/reload and confirm Nicole still wears it.
+  Do: observe Nicole near the farmhouse and in combat with hostile creatures.
+  Expect: she works around the forge/smelter area (P5c covers the routine), levels with the player,
+      uses Alteration armour/utility, Conjuration summons/undead, and Restoration
+      heals/wards/turn-undead, and does not default to Destruction or melee.
+
+P5d — Nicole's DLC spells
+  Do: fight alongside Nicole against undead, then against living enemies, and watch her casts
+      (Papyrus.0.log or a spell-list mod can confirm what she knows).
+  Expect: besides her vanilla spells she has Sun Fire and Vampire's Bane (Dawnguard), Poison Rune, Ash
+      Shell, Conjure Seeker and Conjure Ash Spawn (Dragonborn). Sun Fire / Vampire's Bane are cast at
+      undead, Ash Shell as a ward, and the Seeker or Ash Spawn summons appear in combat. Poison Rune is
+      a placed rune and AI use of it is unverified; report whether she ever lays one. The game must load
+      without the DLC masters complaining (both are in the load order above).
+
+P5c — Nicole's daily routine
+  Do: wait or advance time to 08:00 and observe Nicole. Repeat at 14:00, 20:00,
+      and 00:00.
+  Expect: 08:00-14:00 she works at the forge; 14:00-20:00 she moves to the
+      smelter; 20:00-00:00 she goes inside to eat/relax; 00:00-08:00 she sleeps
+      inside. She should use the farmhouse door rather than getting stuck
+      outside or inside.
+  Do: check the house door while Nicole is inside and again after she moves.
+  Expect: the door is not locked by her.
+  Do: save and reload while she is mid-routine.
+  Expect: the routine continues from the correct schedule block.
+
+P6 — Persistence and logs
+  Do: save/reload at stages 10, 30, 40, 50, 60, 65, 70, and 100, and after a
+      pickpocket attempt. Use `sqv GooProtection` and `sqv GooBelt_GuardMonitor`.
+      Check Papyrus.0.log.
+  Expect: no quest reset, no duplicate Nicole, no GooBelt errors; expected
+      `GooBelt:` traces only.
+
+P7 — Manual residue
+  Do: the generated `seq/GooBelt.seq` is already packaged. Confirm Nicole shows the
+      exported face (Nord look) with no dark/gray face. Confirm she moves at normal
+      speed (Statistics: speed mult 100); if she does not move, check the base
+      NPC's Stats > Speed Mult and that Use Stats is unticked. If the
+      farmhouse/furniture or Nicole cannot path correctly, adjust placements or
+      check NAVCUT/navmesh.
+  Expect: guard dialogue, exported face, normal movement, and valid NPC pathing.
 
 Goo Evolution quest
 -------------------
@@ -663,234 +1103,92 @@ E11 — Regression smoke (0.3.96 shared fit/remove code)
       lockout starts, and Papyrus.0.log has no errors from GooBelt_Utils, GooBelt_EvolutionQuestScript or
       GooBelt_BondageMonitorScript; only the "GooBelt: Goo Evolution ..." trace lines.
 
-Black Soul-Goo set (console-spawned only; 0.3.85)
--------------------------------------------------
-Use freshly added items (old items keep old script instances). Have the Soul Key and a
-console-spawned plug, piercing, gag, blindfold, armbinder, mittens and hobble/shackles ready
-(UD/DD items from `help "<name>" 4`).
+Trapped in Wards quest (TW1-TW8; docs/spec/quests/trapped-in-wards.md)
+----------------------------------------------------------------------
 
-S1 — Spawn and equip
-  Do: `help "Soul-Goo" 4`, then `player.additem <id> 1` for the belt, catsuit, gloves, ballet
-      boots and hood and equip each.
-  Expect: each locks on and looks like DD's Black Ebonite item (the hood is the open eyes and
-      mouth mask); they also render on
-      a male character (DD's male meshes); no missing-script lines in Papyrus.0.log.
+Trapped in Wards quest (needs Goo Evolution complete; set GooBelt_GooEvolution to stage 100 with
+`setstage` only if the full quest is not being played, and see the setup note in Warded removal lockout)
+TW1 — Lockout before Goo Evolution
+  Do: with Goo Evolution not complete, equip the belt over a plug.   Expect: today's behaviour: popup,
+      timer counts down at once, no Trapped in Wards quest, no "held" line in the log.
+TW2 — First lockout after Goo Evolution
+  Do: with Goo Evolution complete and Trapped in Wards never started, equip the belt over a plug.
+  Expect: the popup (always, even if another lockout was already running); the quest "Trapped in Wards" starts with the objective "Talk to
+      Nicole"; the trace shows "lockout on ... held N day(s)" and no "extended" line; every Warded
+      piece worn stays sealed.
+TW3 — Held across time and reload
+  Do: sleep or wait several in-game days, then save and reload.   Expect: still sealed, no "regained
+      its normal state" notification, no countdown (the player value GooBelt_WardedLockHeldDays is
+      unchanged and GooBelt_WardedLockUntil is not advanced).
+TW4 — Extra roll while held
+  Do: equip the bra over a nipple piercing while held.   Expect: no second popup; the trace shows a
+      second "held" line and the held total grows by the new roll.
+TW5 — Release
+  Do: talk to Nicole and choose "I, err... did something I shouldn't have...".   Expect: her three
+      lines; the objective changes to "Ask Nicole how long until the goo relaxes"; the trace shows
+      "extended by N day(s) (released from hold)"; the countdown now runs and the topic is gone.
+TW6 — How long
+  Do: choose "How long do you think until the goo relaxes?" while sealed.   Expect: "Probably about...",
+      then a message box reading "Less than a day" under one day left, "1 day" from 1.0 to
+      1.99 days, otherwise "N days" (2.0 to 2.99 is "2 days"). The first answer completes
+      the quest. The topic does not appear before the release, nor once the lockout has ended; it
+      appears again for a later lockout.
+TW7 — Later lockout
+  Do: after the quest is complete, trigger another lockout.   Expect: the popup, and the timer counts
+      down at once with no hold.
+TW8 — Held days capped at zero
+  Do: with a running lockout already at the 30-day cap and Trapped in Wards never started (Goo Evolution
+      complete), trigger another lockout.   Expect: the popup and the quest starts at stage 10; the trace shows
+      a "held 0" total. Talk to Nicole and choose "I, err... did something I shouldn't have...".   Expect: the
+      objective moves to "Ask Nicole how long until the goo relaxes" (stage 20) with no "extended" line, and the
+      "How long..." answer completes the quest (TW6), as does extending the lockout from the Special menu. If
+      the topic does not show with nothing held, report that: the dialogue condition would need to change.
+Note: ~/projects/skyrim_ae/lockout-remaining.sh reads GooBelt_WardedLockUntil, so it only sees a
+lockout once it has been released from hold; a held lockout shows nothing.
 
-S2 — Inescapable, Soul Key, lockout
-  Do: try struggle/lockpick/cut on each, then the Soul Key; repeat during a Warded lockout.
-  Expect: only the Soul Key removes them; during a lockout they are sealed (no Locks button, Soul
-      Key refused); equipping a Soul-Goo piece never starts or extends a lockout.
+Shortening a test: sleep or wait through the days, or lower the day length with the console
+command `set timescale to 1000` (restore it to 20 afterwards). Wearer-independent: an NPC wearing
+a Warded piece is sealed by the same timestamp, with no notification.
 
-S3 — Stacking
-  Do: wear all five Soul-Goo pieces, then add the full Warded set except its belt; swap the
-      Soul-Goo belt for the Goo-Steel belt, then the Warded belt, with the catsuit on.
-  Expect: every combination equips, except that the Soul-Goo belt is refused while a Goo-Steel,
-      Warded or evolving belt is worn, and those are refused while the Soul-Goo belt is worn.
-      Log: "CheckConflict allows ..." / "CheckConflict refuses ...".
+Refactor smoke (maintainability branch)
+---------------------------------------
+Setup: a save made on 0.3.109 for RS6, otherwise a NEW save or freshly spawned pieces. Run these once after
+installing the refactor build; they cover the shared Papyrus code paths (GooBelt_Utils fit/remove, the
+bondage and Warded monitors, the Soul-Goo cover) that changed without a dedicated in-game test. Detailed
+steps are in the referenced tests. Throughout, search Papyrus.0.log for `GooBelt:` lines containing
+"retry", "retrying after a backoff" or "no UD device-locked event"; one or two retry lines are fine, a
+loop of them is a failure.
 
-S4 — Keyword blocking (other mods' devices)
-  Do: with each piece worn alone, try to equip another mod's device of each covered type:
-      catsuit - belt, bra, harness, corset, plug, piercing, arm cuffs, suit; gloves - gloves; boots - boots,
-      leg cuffs; hood - hood, collar. Also try masturbating (DD/SexLab) with only the catsuit worn.
-  Expect: each is refused (a UD corset through UD's harness check, since the catsuit carries no corset
-      keyword; a plain DD corset is unverified); masturbation is blocked. Report any Papyrus "ActorBelted ... doesn't
-      have belt" or zadBQ00 None errors seen with only the catsuit worn.
+RS1 — Bondage mode engage and release
+  Do: engage bondage mode as in BM1 (belt only) and BM3 (with the arm cuffs), wait for the bondage pass,
+      then release the arms as in BM9 and release bondage mode as in BM13 (no lockout running).
+  Expect: the arm restraint is fitted and the UD menu reports it as bound; after the release it is
+      removed cleanly (not in the inventory, nothing stuck on); no repeating "retry" or "no UD
+      device-locked event" lines.
+RS2 — Goo Evolution fitting and removal
+  Do: play E2 (fitting) through E8 (completion), or at least the fitting and the Warded belt removal.
+  Expect: the plugs, piercing and belt are fitted in order with no "timed out"; at completion the Warded
+      belt is gone and the other devices remain; no "retry" lines beyond one or two removal retries.
+RS3 — Warded put-back re-lock
+  Do: as R1 (and R8 for the Goo-Steel belt): wear a plug and a vaginal piercing under the Warded belt,
+      remove them with the Devious Curses Magic Key.
+  Expect: each device is put back and re-locked with the "blocks removing" message; the belt stays; no
+      "Aborting" for them.
+RS4 — Bondage colours still map
+  Do: BC1 with a Red Soul-Goo catsuit, then BC2 with a White one.
+  Expect: red restraints with the red catsuit, white with the white one; the gag is black.
+RS5 — Soul-Goo suppression cover
+  Do: S6: lock a plug and a piercing, then put on the Soul-Goo catsuit.
+  Expect: the covered devices lose their Locks/struggle/cut options ("GooBelt: cover suppressing ...")
+      and regain them when the catsuit comes off ("cover restored").
+RS6 — Existing save
+  Do: load a save made on 0.3.109 with bondage mode active and a Warded lockout running. Wait a minute,
+      then check the lockout (`GooBelt_WardedLockUntil`) and the bondage state in the Special menu.
+  Expect: both resume with their timers and state intact (the StorageUtil keys were moved but kept
+      byte-identical); no "GooBelt:" errors in the log on load.
 
-S4b — Catsuit over a harness or corset
-  Do: lock another mod's harness or corset on, then try to put on the catsuit.
-  Expect: refused with "The Soul-Goo cannot close over the <device>."; the harness/corset stays.
-      The catsuit carries the harness keyword but no corset keyword, so it does not report as a corset.
-      Then remove it and put the catsuit on: with only the catsuit worn, a plug under it has no
-      struggle option and the log has no "ActorBelted ... doesn't have belt" error.
-
-S4c — Hood as collar
-  Do: wear only the Soul-Goo hood; struggle against any device and try another mod's collar.
-  Expect: the collar is refused; a collar-style struggle animation may play (accepted); Papyrus.0.log
-      shows no None errors from DD/UD collar lookups.
-
-S5 — Monitor blocking
-  Do: with the matching piece worn, lock on (console or Abadon goo/trap) a gag and a blindfold
-      (hood), an armbinder and a yoke (catsuit), bondage mittens (gloves), and a
-      hobble skirt and ankle shackles (boots). Also lock one of another mod's quest devices if you
-      have one.
-  Expect: each non-quest device comes off within a few seconds with "The Soul-Goo pushes the
-      <device> off." and stays in your inventory (also for one you locked on yourself), except a
-      destroy-on-remove device such as an Abadon armbinder, which is destroyed (a brief flash on first is expected); the quest device stays; the UD device
-      menu shows no leftover entry for removed devices; without the matching piece nothing is
-      removed.
-
-S6 — Covered devices
-  Do: lock a plug and a piercing, then put on the catsuit (no belt). Open each device's UD menu.
-      Repeat with a Warded belt plus the catsuit. Then remove the catsuit/belt with the Soul Key.
-  Expect: while covered, no Locks/struggle/cut options for the wearer alone (log "GooBelt: cover
-      suppressing ..."); after the cover comes off, the device's original options return (log
-      "cover restored"). Save/reload while covered keeps them inaccessible.
-
-S7 — Put-back with the catsuit
-  Do: wear the Warded belt and the catsuit over a plug, then use the Devious Curses Magic Key or
-      a remove-all.
-  Expect: the plug is put back ("The goo under your belt blocks removing the ..."), is covered
-      again (inaccessible), and the catsuit still blocks plugs afterwards.
-
-S8 — Persistence and logs
-  Do: save/reload with the full Soul-Goo set worn and with the monitor having removed a device.
-  Expect: everything stays locked; Papyrus.0.log shows no GooBelt errors.
-
-S9 — Shared render base (0.3.92)
-  Do: on a NEW save (old items keep old script instances), spawn the Goo-Steel and Warded belt,
-      bra, collar and cuffs and each Soul-Goo piece; try struggle/lockpick/cut on each, then the
-      Soul Key; open each device's info. Then wear the Warded belt, a UD vibrating plug and
-      another UD device that activates (e.g. an activating collar or gag) and activate the other
-      device.
-  Expect: every piece still resists struggle/lockpick/cut and only the Soul Key removes it;
-      Warded and Evolution seals still hide the Locks button; device info shows the right device
-      type (Belt, Chastity bra, Collar, Cuffs); the belt never triggers the plug; Papyrus.0.log
-      has no errors from GooBelt_DeviceRenderScript or GooBelt_Utils and unlock traces name the
-      device.
-
-Enchanting the armoured Soul-Goo pieces (0.3.102, scope changed in 0.3.105; EN1-EN8; docs/spec/devices/soul-goo.md)
------------------------------------------------------------------------------------------------------
-Setup: a NEW save or freshly spawned pieces (old items keep old keywords and script instances), an arcane
-enchanter with learned armour enchantments, and soul gems. Only the 24 Heavy and Light pieces are enchantable;
-the original Black Soul-Goo pieces are not. (Numbered EN because E1-E11 are the Goo Evolution items.)
-Played on 0.3.102 with the Black catsuit and reported working: EN2 (enchant unworn, then lock on), EN3
-(enchant while worn) and EN5 (re-equip keeps the enchantment); the enchantment showed under Active Effects
-and survived a re-lock. Repeat on the armoured pieces.
-
-EN1 — Enchanter lists the armoured pieces
-  Do: `player.additem` a Heavy and a Light catsuit, gloves, ballet boots and hood (unworn); open the arcane
-      enchanter's Enchant tab.
-  Expect: all eight are listed. Catsuit: Fortify Health/Stamina/Magicka rate, schools, Resist Poison/Disease,
-      Smithing, Light/Heavy Armor. Gloves: One-handed/Two-handed/Block/Smithing/Lockpicking/Pickpocket.
-      Boots: Muffle, Resist Fire/Frost/Shock, Sneak/Carry. Hood: Waterbreathing, Alchemy/Marksman/Magicka and
-      the schools. (Each family only if learned.)
-EN2 — Enchant unworn, then lock on
-  Do: enchant one unworn piece (e.g. the boots with Muffle), equip it so the goo locks on, check Active
-      Effects, save and reload.
-  Expect: it locks on normally, the effect is listed and survives save/load. No Papyrus errors.
-EN3 — Enchant while worn
-  Do: with a piece locked on, open the enchanter and enchant it.
-  Expect: it can be enchanted, stays locked and the effect applies (as seen on the 0.3.102 Black catsuit).
-EN4 — Soul Key keeps the enchanted item
-  Do: remove an enchanted piece with the Soul Key.
-  Expect: the enchanted item returns to your inventory (DestroyOnRemove is false) with its enchantment.
-EN5 — Re-equip keeps the enchantment
-  Do: equip the returned item again; check Active Effects; with a plain duplicate held too, note which is used.
-  Expect: the enchantment is still active and the enchanted instance is used.
-EN6 — Everything else stays not enchantable
-  Do: look for the belt, panel gag, armbinder, boxbinder, butterfly, binding (inventory items), the Goo-Steel
-      and Warded devices and any rendered item in the enchanter.
-  Expect: none is listed.
-EN7 — The original Black Soul-Goo pieces are not enchantable
-  Do: `player.additem` the original Black Soul-Goo catsuit, gloves, ballet boots and hood; open the enchanter.
-  Expect: none of the four is listed. They lock and behave like the other restraints.
-EN8 — Enchantment text and magnitude shown (PROBE)
-  Do: enchant an armoured piece; look at its item card in the inventory and at the enchanter's preview.
-  Expect: unknown, record it. Hoped: the card shows the enchantment text and magnitude; the armoured records
-      have no description (reasoned, unverified: a DESC may replace the enchantment text). If the text still
-      is not shown, the cause is something else.
-DI1 — Devious Interests naked time (0.3.105)
-  Do: with Devious Interests installed and naked time active, lock on, take off and re-equip a Heavy and a Light
-      catsuit (every colour at least once), also quickly twice in a row.
-  Expect: no "Attempt to remove quest item" / OnUnequipped loop in Papyrus.0.log (for the inventory item and, since
-      0.3.106, for the rendered catsuit, which also carries ArmorCuirass; the hide lines name both forms); lines "GooBelt: hid ...
-      ArmorCuirass ... for the equip" at the equip and "GooBelt: restored ... ArmorCuirass" about 5 s after the
-      last one (and on load, only when missing); Matching Set / Well Fitted works again after the restore. Pieces
-      spawned before 0.3.105 may lack the property; test freshly spawned ones. Without Devious Interests
-      installed (no DeviousInterests.esp): no hide/restore lines at all, one "Devious Interests not detected"
-      line per load, and ArmorCuirass stays on the item. Note: DI's strip-event trigger
-      (WornHasKeyword) still sees the catsuit as clothing, by decision.
-
-Armoured Soul-Goo sets (0.3.103; AR1-AR9; docs/spec/devices/soul-goo.md "Armoured sets")
----------------------------------------------------------------------------
-Setup: a NEW save or freshly spawned pieces. Heavy and Light in Black, Red and White, each a catsuit,
-gloves, ballet boots and hood (24 pieces). Obtained with `player.additem`; list the item IDs from the
-CHANGELOG or the table in docs/spec/devices/soul-goo.md (inventory records 0008C0, 0008C2, ... step 2).
-
-AR1 — Spawn and look
-  Do: `player.additem` every class/colour piece and look at each in the inventory (name, 3D preview,
-      description), then equip it and look at the worn model. Try a red and a white hood on an
-      Argonian, Khajiit or Orc character.
-  Expect: names like "Heavy Red Soul-Goo Catsuit"; Heavy and Light of one colour look identical (the Tight Ebonite
-      models, 0.3.107); correct colour and model on the ground, in the
-      inventory and worn. Red and white hoods show the default mesh on the three beast races (no
-      Argonian/Khajiit/Orc mesh exists for them in DD); black hoods use the race meshes.
-AR2 — Armour rating and skill XP. PASSED (user: the armour total rises on 0.3.106; Heavy/Light Armor XP gained when hit on
-      0.3.106/0.3.107).
-  Note: test skill XP with god mode (tgm) OFF; the first XP test was in god mode and gained nothing.
-  Do: lock on one armoured piece at a time and read the armour rating on the character/inventory armour total; take
-      hits with tgm off and check Heavy Armor (heavy) or Light Armor (light) skill gains.
-  Expect: the total rises by the table rating (Heavy 49/18/18/23, Light 41/12/12/17 for catsuit/gloves/boots/hood) and
-      the matching skill rises. Nothing is counted twice (the inventory record's rating is ignored).
-AR3 — Perks (0.3.108). Well Fitted, Custom Fit, Juggernaut and Agile Defender PASSED on 0.3.106 (user); Matching Set is
-      still to test on 0.3.108 (the rendered records now carry ArmorMaterialDaedric / ArmorMaterialDragonscale).
-  Do: wear all four pieces of one class and one colour. Note `player.getav damageresist`, then add each perk through the
-      console (`player.addperk <id>`) and compare after each:
-        Well Fitted 00058F6F (light) / Custom Fit 00051B1B (+25% with all four pieces of one class);
-        Matching Set 00107832 (heavy) / 00051B17 (light) (+25% more);
-        Juggernaut 000BCD2A (heavy) / Agile Defender 000BE123 (light), rank 1 (+20%).
-      Devious Interests' keyword window lasts about 5 s after an equip (the catsuit's ArmorCuirass is hidden then), so
-      read the value after waiting 10 s.
-  Expect: each perk raises the value as above; Matching Set only with all four pieces worn.
-AR4 — Carry weight
-  Do: note your carry weight, lock on an armoured piece, and compare.
-  Expect: the total weight of the worn piece equals the vanilla class weight (Heavy catsuit 50,
-      gloves 6, boots 10, hood 15; Light 10, 3, 3, 4), not that plus 5.
-AR5 — Blocking like the black pieces
-  Do: with a coloured catsuit, gloves, boots and hood each worn, try to lock heavy bondage, bondage
-      mittens, hobble skirts or ankle shackles, and gags or blindfolds.
-  Expect: the same as S5: heavy bondage is pushed off under any catsuit, mittens under any gloves,
-      hobbles and shackles under any boots, gags and blindfolds under any hood.
-AR6 — Put-back and inaccessible locks under a coloured catsuit
-  Do: wear a Heavy and then a Light catsuit (any colour), lock a plug and a nipple/vaginal piercing,
-      then remove them with a debug path, and also try to struggle or pick them.
-  Expect: they are put back and the message says "The goo under your catsuit blocks removing ...";
-      the locks stay inaccessible while the catsuit is worn and are restored when it comes off.
-AR7 — Enchanting an armoured piece
-  Do: at an arcane enchanter, enchant a Heavy and a Light piece (unworn), then lock it on.
-  Expect: listed with armour enchantments (Fortify Heavy/Light Armor on the catsuit and gloves, as for
-      vanilla armour); the effect is active while worn. Enchanting while worn: see EN3.
-AR8 — Soul Key
-  Do: remove each class/colour with the Soul Key.
-  Expect: it comes off and goes back to the inventory; nothing else is left behind.
-AR9 — Black pieces unchanged
-  Do: repeat S1, S4-S7 and EN1 with the original Black Soul-Goo catsuit, gloves, boots and hood.
-  Expect: they behave exactly as before, including the "catsuit" put-back message and blocking.
-
-Bondage colours (0.3.104; BC1-BC7; docs/spec/devices/bondage-mode.md "Colours")
-------------------------------------------------------------------
-Setup: a NEW save (or freshly spawned pieces), a Warded piece for bondage mode, and the armoured Soul-Goo
-catsuits from AR1 (`player.additem` the Heavy or Light Red and White catsuits). The panel gag is black in
-every colour (DD has no red or white panel gag model).
-
-BC1 — Red catsuit gives red restraints
-  Do: lock on a Heavy (then a Light) Red Soul-Goo catsuit, then engage bondage mode from the Warded piece.
-  Expect: after the bondage pass the arm restraint is the RED Soul-Goo armbinder, boxbinder or butterfly
-      (random), looks red, and the gag is the usual black panel gag. Each re-bind (release your arms,
-      wait an hour) rolls the type again but stays red.
-BC2 — White catsuit gives white restraints
-  Do: as BC1 with a White catsuit.
-  Expect: the arm restraint is white; the gag is black.
-BC3 — Black or no catsuit gives black
-  Do: engage with the original Black Soul-Goo catsuit, a Heavy/Light Black one, and with no Soul-Goo catsuit.
-  Expect: black restraints each time, exactly as before 0.3.104.
-BC4 — Change the catsuit colour while bound
-  Do: with a red restraint on, take the red catsuit off with the Soul Key and put a white one on.
-  Expect: the red restraint stays until the next re-bind (release your arms, wait an hour, or combat then
-      rebind); the next restraint is white. The reconcile does not swap a worn restraint.
-BC5 — Warded cuffs tie-up
-  Do: wear the Warded arm cuffs and a red catsuit and engage bondage mode; then remove the cuffs.
-  Expect: while the cuffs are worn the arms are tied by the invisible binding (no colour). When the cuffs come
-      off the goo swaps to a red restraint at the next reconcile; with a white catsuit, white.
-BC6 — Release and destroy are clean
-  Do: for a red and a white restraint, use "Release your arms for an hour", then release bondage mode and
-      remove the Warded pieces; check the inventory afterwards.
-  Expect: the coloured restraint is destroyed on release, no coloured restraint or gag is left in the
-      inventory or worn, no stuck item (as BM23), and bondage mode ends. Papyrus.0.log has no errors.
-BC7 — Devious Interests
-  Do: with Devious Interests installed and bondage addiction at level 3, release a red and a white restraint.
-  Expect: they do not re-lock alone (no "Aborting Init ... because no inventory device is present" in the log).
-BC8 — Black restraints unchanged
-  Do: repeat BM1-BM10 with no or a Black catsuit.
-  Expect: the same behaviour as 0.3.103.
-
+Report
+------
+For each failure: test number, exact console/MCM step, what happened, and the
+matching Papyrus.0.log lines. Include the mod list/load order and whether a control
+run (no belt) produced the expected devices.
