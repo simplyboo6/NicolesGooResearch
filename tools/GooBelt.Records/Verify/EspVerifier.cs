@@ -50,7 +50,7 @@ internal sealed class VerificationContext(SkyrimMod mod)
     public bool HasItem(ConstructibleObject recipe, FormKey item, short count) =>
         recipe.Items?.Any(entry => entry.Item.Item.FormKey == item && entry.Item.Count == count) == true;
 
-    // Checks the response count and that no line is empty, not the wording (docs/SPEC.md owns the text).
+    // Checks the response count and that no line is empty, not the wording (docs/spec/ owns the text).
     public bool HasResponseLines(IDialogTopicGetter? topic, int expectedCount) =>
         HasResponseLines(topic?.Responses.SingleOrDefault(), expectedCount);
 
@@ -94,6 +94,7 @@ internal static class EspVerifier
         BondageVerifier.Verify(context);
         WardedMenuVerifier.Verify(context);
         ScriptPropertyVerifier.Verify(context, ContentVerifier.RepoRoot());
+        PapyrusFormIdsVerifier.Verify(context, ContentVerifier.RepoRoot());
         VerifySeq(context, path);
         context.Check(
             "HEDR record count matches the file",

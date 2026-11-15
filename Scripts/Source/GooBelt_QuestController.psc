@@ -238,7 +238,7 @@ Function EquipNicoleSet()
     ; RemoveItem (and the unequip it triggers) fires OnItemRemoved on Nicole's script;
     ; AddItem fires OnItemAdded. This counter stops the recovery handler from re-entering
     ; while the set is restored. A counter, not a flag: overlapping threads each hold one count.
-    StorageUtil.AdjustIntValue(nicole, "GooBelt_NicoleBeltRecovery", 1)
+    StorageUtil.AdjustIntValue(nicole, GooBelt_Utils.NicoleBeltRecoveryKey(), 1)
 
     if IsWardedSetDue()
         ; The Goo-Steel belt must be gone first: while it is on, its keywords would make the Warded
@@ -249,7 +249,7 @@ Function EquipNicoleSet()
         WearNicolePiece(nicole, GooBeltInventory, GooBeltRendered, True)
     endif
 
-    StorageUtil.AdjustIntValue(nicole, "GooBelt_NicoleBeltRecovery", -1)
+    StorageUtil.AdjustIntValue(nicole, GooBelt_Utils.NicoleBeltRecoveryKey(), -1)
     _equippingNicoleSet = False
 EndFunction
 

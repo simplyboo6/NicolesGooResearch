@@ -46,8 +46,6 @@ String Property PlugReturnAtKey = "GooBelt_GagPlugReturnAt" AutoReadOnly
 Int Property PlugOutNone = 0 AutoReadOnly
 Int Property PlugOutManual = 1 AutoReadOnly
 Int Property PlugOutCombat = 2 AutoReadOnly
-; Bondage mode is on. The literal must match GooBelt_Utils.IsBondageActive.
-String Property ActiveKey = "GooBelt_BondageActive" AutoReadOnly
 ; Set by ReleaseBondage; the next reconcile removes the devices and then ends bondage mode.
 String Property ReleasePendingKey = "GooBelt_BondageReleasePending" AutoReadOnly
 ; Set once EndBondage has told the wearer a device would not come off, so the retries stay quiet.
@@ -64,9 +62,6 @@ Int Property ArmsOutCombat = 2 AutoReadOnly
 ; told about; each is told once per device. Both are forgotten once no other restraint is worn.
 String Property ForeignExemptKey = "GooBelt_BondageForeignExempt" AutoReadOnly
 String Property ForeignNotifiedKey = "GooBelt_BondageForeignNotified" AutoReadOnly
-; Set around the monitor's own LockDevice calls; GooBelt_EquipScript refuses the bondage items without it. Must match
-; GooBelt_EquipScript.BondageEquipAuthorizedKey.
-String Property EquipAuthorizedKey = "GooBelt_BondageEquipAuthorized" AutoReadOnly
 
 ; Rendered devices UD has finished setting up (UDEvent_DeviceLocked) on the player. A StorageUtil form list on this
 ; quest.
@@ -158,15 +153,15 @@ Function EnsureForms()
         _combatAbility = GooBelt_Utils.BondageCombatAbility()
     endif
     if !RedCatsuitList
-        RedCatsuitList = GooBelt_Utils.GooBeltFormList(GooBelt_Utils.BondageCatsuitRedListId())
+        RedCatsuitList = GooBelt_Utils.GooBeltFormList(GooBelt_FormIds.BondageCatsuitRedListId())
         Debug.Trace("GooBelt: healed RedCatsuitList=" + RedCatsuitList)
     endif
     if !WhiteCatsuitList
-        WhiteCatsuitList = GooBelt_Utils.GooBeltFormList(GooBelt_Utils.BondageCatsuitWhiteListId())
+        WhiteCatsuitList = GooBelt_Utils.GooBeltFormList(GooBelt_FormIds.BondageCatsuitWhiteListId())
         Debug.Trace("GooBelt: healed WhiteCatsuitList=" + WhiteCatsuitList)
     endif
     if !RestraintList
-        RestraintList = GooBelt_Utils.GooBeltFormList(GooBelt_Utils.BondageRestraintListId())
+        RestraintList = GooBelt_Utils.GooBeltFormList(GooBelt_FormIds.BondageRestraintListId())
         Debug.Trace("GooBelt: healed RestraintList=" + RestraintList)
     endif
 EndFunction
@@ -228,7 +223,7 @@ Function Setup()
     _retryAt = 0.0
     _holdUntil = 0.0
     _waitingForeign = False
-    StorageUtil.SetIntValue(loc_player, EquipAuthorizedKey, 0)
+    StorageUtil.SetIntValue(loc_player, GooBelt_Utils.BondageEquipAuthorizedKey(), 0)
     UnregisterForUpdate()
     UnregisterForUpdateGameTime()
     EnsureForms()
@@ -454,7 +449,7 @@ Bool Function EngageBondage(Actor akActor)
         return False
     endif
 
-    StorageUtil.SetIntValue(loc_player, ActiveKey, 1)
+    StorageUtil.SetIntValue(loc_player, GooBelt_Utils.BondageActiveKey(), 1)
     StorageUtil.SetIntValue(loc_player, ReleasePendingKey, 0)
     StorageUtil.SetIntValue(loc_player, ArmsOutKey, ArmsBound)
     Debug.Notification(EngageMessage)
@@ -748,7 +743,7 @@ Function ReconcileArms(Actor akPlayer, zadLibs akLibs, Bool abInCombat, Bool abC
         return
     endif
     Bool loc_cuffs = WearsCuffs(akPlayer)
-    if loc_worn == GooBelt_Utils.BondageBindingKind() && !loc_cuffs
+    if loc_worn == GooBelt_FormIds.BondageBindingKind() && !loc_cuffs
         ; The cuffs that tied the arms came off: the goo takes over with a restraint of its own.
         if !CanTry()
             return
@@ -776,7 +771,7 @@ Function ReconcileArms(Actor akPlayer, zadLibs akLibs, Bool abInCombat, Bool abC
         else
             _failed = True
             Debug.Trace( \
-                "GooBelt: bondage mode could not bind the arms; retrying after a backoff or on the next device event")
+            "GooBelt: bondage mode could not bind the arms; retrying after a backoff or on the next device event")
         endif
     endif
 EndFunction
@@ -839,9 +834,9 @@ EndFunction
 ; is
 ; worn afterwards.
 Bool Function BindArms(Actor akPlayer, zadLibs akLibs, Bool abCuffs)
-    Int loc_kind = GooBelt_Utils.BondageBindingKind()
+    Int loc_kind = GooBelt_FormIds.BondageBindingKind()
     if !abCuffs
-        loc_kind = Utility.RandomInt(0, GooBelt_Utils.BondageBindingKind() - 1)
+        loc_kind = Utility.RandomInt(0, GooBelt_FormIds.BondageBindingKind() - 1)
     endif
     ; The invisible binding has no colour; the other restraints take the catsuit's.
     Int loc_colour = CatsuitColour(akPlayer)
@@ -864,8 +859,8 @@ Function EndBondage(Actor akPlayer, zadLibs akLibs, String asMessage)
     if WearsGag() || WornArmKind(akPlayer) >= 0
         _failed = True
         StorageUtil.SetIntValue(akPlayer, ReleasePendingKey, 1)
-        Debug.Trace("GooBelt: bondage mode could not take every device off; retrying after a backoff or on the next" \
-            + " device event")
+        Debug.Trace("GooBelt: bondage mode could not take every device off; " \
+            + "retrying after a backoff or on the next device event")
         if StorageUtil.GetIntValue(akPlayer, RemoveFailedShownKey, 0) == 0
             StorageUtil.SetIntValue(akPlayer, RemoveFailedShownKey, 1)
             Debug.Notification(RemoveFailedMessage)
@@ -873,7 +868,7 @@ Function EndBondage(Actor akPlayer, zadLibs akLibs, String asMessage)
         return
     endif
     StorageUtil.UnsetIntValue(akPlayer, RemoveFailedShownKey)
-    StorageUtil.UnsetIntValue(akPlayer, ActiveKey)
+    StorageUtil.UnsetIntValue(akPlayer, GooBelt_Utils.BondageActiveKey())
     StorageUtil.UnsetIntValue(akPlayer, ReleasePendingKey)
     StorageUtil.UnsetIntValue(akPlayer, ArmsOutKey)
     StorageUtil.UnsetFloatValue(akPlayer, ArmsReturnAtKey)
@@ -886,17 +881,17 @@ EndFunction
 ; sources here, so this does not rely on it (reasoned, unverified).
 Function RemoveArmRestraints(Actor akPlayer, zadLibs akLibs)
     Int loc_kind = 0
-    while loc_kind < GooBelt_Utils.BondageRestraintCount()
+    while loc_kind < GooBelt_FormIds.BondageRestraintCount()
         Int loc_colour = 0
-        while loc_colour < GooBelt_Utils.BondageColourCount()
+        while loc_colour < GooBelt_FormIds.BondageColourCount()
             Armor loc_rendered = GooBelt_Utils.BondageRestraintRendered(loc_kind, loc_colour)
             if loc_rendered && akPlayer.GetItemCount(loc_rendered) > 0
                 RemoveDevice(akPlayer, akLibs, GooBelt_Utils.BondageRestraintInventory(loc_kind, loc_colour), \
                     loc_rendered)
             endif
             ; The binding has one colour only.
-            if loc_kind == GooBelt_Utils.BondageBindingKind()
-                loc_colour = GooBelt_Utils.BondageColourCount()
+            if loc_kind == GooBelt_FormIds.BondageBindingKind()
+                loc_colour = GooBelt_FormIds.BondageColourCount()
             else
                 loc_colour += 1
             endif
@@ -920,16 +915,8 @@ Bool Function FitDevice(Actor akPlayer, zadLibs akLibs, Armor akInventory, Armor
         return True
     endif
 
-    Bool loc_event = GooBelt_Utils.LockDeviceAndWait(self, LockedDevicesKey, akPlayer, akLibs, akInventory, \
-        akRendered, EquipAuthorizedKey, DeviceTimeoutSeconds, DevicePollSeconds, "bondage mode")
-    if loc_event
-        Debug.Trace("GooBelt: bondage mode fitted " + akInventory + " (UD finished setting it up)")
-    elseif akPlayer.GetItemCount(akRendered) > 0
-        Debug.Trace("GooBelt: bondage mode got no UD " + LockedEventName + " event for " + akInventory + "; it is worn")
-    else
-        Debug.Trace("GooBelt: bondage mode timed out fitting " + akInventory)
-    endif
-    return akPlayer.GetItemCount(akRendered) > 0
+    return GooBelt_Utils.FitDeviceAndWait(self, LockedDevicesKey, akPlayer, akLibs, akInventory, akRendered, None, \
+        GooBelt_Utils.BondageEquipAuthorizedKey(), DeviceTimeoutSeconds, DevicePollSeconds, "bondage mode")
 EndFunction
 
 ; True while the device is still on the player: rendered devices are in the inventory exactly while they are locked, and
@@ -942,21 +929,10 @@ EndFunction
 ; gone;
 ; retries up to MaxRemoveAttempts times.
 Function RemoveDevice(Actor akPlayer, zadLibs akLibs, Armor akInventory, Armor akRendered)
-    if !akInventory || !akRendered || !IsDevicePresent(akPlayer, akInventory, akRendered)
+    if !akInventory || !akRendered
         return
     endif
 
-    GooBelt_Utils.AuthorizeRemoval(akPlayer)
-    Int loc_attempt = 0
-    while loc_attempt < MaxRemoveAttempts && IsDevicePresent(akPlayer, akInventory, akRendered)
-        loc_attempt += 1
-        GooBelt_Utils.RemoveDeviceOnce(akPlayer, _udMain, akInventory, akRendered, None, True, DeviceTimeoutSeconds, \
-            DevicePollSeconds, RemoveSettleSeconds, "bondage mode")
-    endwhile
-    GooBelt_Utils.RevokeRemoval(akPlayer)
-
-    if IsDevicePresent(akPlayer, akInventory, akRendered)
-        Debug.Trace("GooBelt: bondage mode could not remove " + akInventory + " after " + MaxRemoveAttempts \
-            + " attempts")
-    endif
+    GooBelt_Utils.RemoveDeviceWithRetries(akPlayer, _udMain, akInventory, akRendered, None, True, True, \
+        MaxRemoveAttempts, DeviceTimeoutSeconds, DevicePollSeconds, RemoveSettleSeconds, "bondage mode", True)
 EndFunction

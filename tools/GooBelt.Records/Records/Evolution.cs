@@ -6,7 +6,7 @@ using Noggog;
 namespace GooBelt.Records;
 
 /// <summary>
-/// Records for the Goo Evolution analysis scene (docs/SPEC.md 5.1.1): the spell Nicole casts at the
+/// Records for the Goo Evolution analysis scene (docs/spec/quests/goo-evolution.md "Goo Evolution quest"): the spell Nicole casts at the
 /// player while she studies the evolved belt.
 /// </summary>
 internal static class Evolution

@@ -19,13 +19,13 @@ Event OnItemRemoved(Form akBaseItem, int aiItemCount, ObjectReference akItemRefe
 
     ; A counter shared with GooBelt_QuestController.EquipNicoleSet: above zero means a recovery or
     ; an equip is in progress on some thread.
-    if StorageUtil.GetIntValue(Self, "GooBelt_NicoleBeltRecovery") > 0
+    if StorageUtil.GetIntValue(Self, GooBelt_Utils.NicoleBeltRecoveryKey()) > 0
         return
     endif
 
     ; Pull the stolen piece back before re-equipping the set. The count stops the
     ; RemoveItem/AddItem calls below from triggering another recovery.
-    StorageUtil.AdjustIntValue(Self, "GooBelt_NicoleBeltRecovery", 1)
+    StorageUtil.AdjustIntValue(Self, GooBelt_Utils.NicoleBeltRecoveryKey(), 1)
 
     if akDestContainer
         akDestContainer.RemoveItem(akBaseItem, aiItemCount, true, Self)
@@ -35,7 +35,7 @@ Event OnItemRemoved(Form akBaseItem, int aiItemCount, ObjectReference akItemRefe
 
     controller.EquipNicoleSet()
 
-    StorageUtil.AdjustIntValue(Self, "GooBelt_NicoleBeltRecovery", -1)
+    StorageUtil.AdjustIntValue(Self, GooBelt_Utils.NicoleBeltRecoveryKey(), -1)
     Debug.Trace("GooBelt: recovered Nicole's set piece " + akBaseItem + " after it was removed")
 EndEvent
 

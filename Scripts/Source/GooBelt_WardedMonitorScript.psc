@@ -7,8 +7,8 @@ Armor Property WardedBraRendered Auto
 Armor Property WardedCollarRendered Auto
 Armor Property WardedArmCuffsRendered Auto
 Armor Property WardedLegCuffsRendered Auto
-; Covered devices are put back (docs/SPEC.md 5.1.4): the Goo Evolution belt, the Goo-Steel belt and bra, the Soul-Goo
-; belt and the Soul-Goo catsuits are covers too.
+; Covered devices are put back (docs/spec/devices/warded.md "Covered devices are put back"): the Goo Evolution belt,
+; the Goo-Steel belt and bra, the Soul-Goo belt and the Soul-Goo catsuits are covers too.
 zadLibs Property libs Auto
 Armor Property EvolvingBeltRendered Auto
 Armor Property GooSteelBeltRendered Auto
@@ -18,11 +18,11 @@ Armor Property SoulGooBeltRendered Auto
 FormList Property SoulGooCatsuitList Auto
 ; On every rendered and inventory record of ours, so our own devices are never treated as removed plugs.
 Keyword Property GooBeltDeviceKeyword Auto
-; Trapped in Wards (docs/SPEC.md 5.1.1.1): once Goo Evolution is complete, the player's first lockout is
-; held until Nicole is asked about it.
+; Trapped in Wards (docs/spec/quests/trapped-in-wards.md "Trapped in Wards quest"): once Goo Evolution is complete,
+; the player's first lockout is held until Nicole is asked about it.
 Quest Property GooEvolution Auto
 Quest Property TrappedInWards Auto
-; Mirrors the player's LockUntilKey for dialogue conditions, which cannot read StorageUtil.
+; Mirrors the player's WardedLockUntilKey for dialogue conditions, which cannot read StorageUtil.
 GlobalVariable Property LockUntilPlayer Auto
 
 ; Devious Curses' native activation check looks for exactly this form, so a real charm has to be
@@ -30,11 +30,6 @@ GlobalVariable Property LockUntilPlayer Auto
 String Property DcPlugin = "Devious Curses.esp" AutoReadOnly
 Int Property DcCharmFormId = 0x845 AutoReadOnly
 
-; Game days, per wearer, after which the Warded pieces stop refusing removal minigames.
-String Property LockUntilKey = "GooBelt_WardedLockUntil" AutoReadOnly
-; Game days of lockout rolled but not yet counting down, per wearer (the player only). The literal must
-; match IsSealed, which is global.
-String Property HeldDaysKey = "GooBelt_WardedLockHeldDays" AutoReadOnly
 ; Per-device lockout roll, in game days. Only four devices can ever count (belt: anal plug, vaginal
 ; plug, vaginal piercing; bra: nipple piercing), so the longest possible lockout is 4 x 3.5 = 14
 ; days without needing a hard limit.
@@ -66,8 +61,6 @@ String Property UnlockedRenderedKey = "GooBelt_RelockUnlocked" AutoReadOnly
 Int Property MaxUnlockedTracked = 16 AutoReadOnly
 String Property UnlockedEventName = "UDEvent_DeviceUnlocked" AutoReadOnly
 String Property Po3Plugin = "po3_PapyrusExtender.dll" AutoReadOnly
-; UD sets this around its own debug "Unlock all"; read at removal time, not at re-lock time.
-String Property BlockSlotUpdateKey = "UD_blockSlotUpdate" AutoReadOnly
 
 ; Persisted with the save: the player's expiry notification has not been shown yet.
 Bool _expiryPending = False
@@ -240,18 +233,17 @@ Function OnCharmRemoved(ObjectReference akItemRef, ObjectReference akDestContain
     Debug.Notification("The runes flare, and the charm reforms.")
 EndFunction
 
-; Global so the render scripts can call it without a quest reference. The literal must match
-; LockUntilKey, which a global cannot read.
+; Global so the render scripts can call it without a quest reference.
 Bool Function IsSealed(Actor akActor) Global
     ; Held days keep everything sealed until the player has talked to Nicole.
-    return akActor && (StorageUtil.GetFloatValue(akActor, "GooBelt_WardedLockUntil", 0.0) \
+    return akActor && (StorageUtil.GetFloatValue(akActor, GooBelt_Utils.WardedLockUntilKey(), 0.0) \
         > Utility.GetCurrentGameTime() \
-        || StorageUtil.GetFloatValue(akActor, "GooBelt_WardedLockHeldDays", 0.0) > 0.0)
+        || StorageUtil.GetFloatValue(akActor, GooBelt_Utils.WardedLockHeldDaysKey(), 0.0) > 0.0)
 EndFunction
 
 ; Stores the lockout expiry, and mirrors it for the player so dialogue conditions can read it.
 Function SetLockUntil(Actor akActor, Float afUntil)
-    StorageUtil.SetFloatValue(akActor, LockUntilKey, afUntil)
+    StorageUtil.SetFloatValue(akActor, GooBelt_Utils.WardedLockUntilKey(), afUntil)
     if akActor == Game.GetPlayer() && LockUntilPlayer
         LockUntilPlayer.SetValue(afUntil)
     endif
@@ -262,7 +254,7 @@ EndFunction
 ; For the player, once Goo Evolution is complete, the days are held instead (see HoldLockout).
 Function ExtendLockout(Actor akActor, Int aiCount)
     Float loc_now = Utility.GetCurrentGameTime()
-    Float loc_until = StorageUtil.GetFloatValue(akActor, LockUntilKey, 0.0)
+    Float loc_until = StorageUtil.GetFloatValue(akActor, GooBelt_Utils.WardedLockUntilKey(), 0.0)
     Float loc_roll = Utility.RandomFloat(LockoutMinDaysPerDevice, LockoutMaxDaysPerDevice)
     Bool loc_player = akActor == Game.GetPlayer()
 
@@ -298,7 +290,7 @@ Function ExtendLockoutManually(Actor akActor, Float afMinDays, Float afMaxDays)
     endif
 
     Float loc_now = Utility.GetCurrentGameTime()
-    Float loc_until = StorageUtil.GetFloatValue(akActor, LockUntilKey, 0.0)
+    Float loc_until = StorageUtil.GetFloatValue(akActor, GooBelt_Utils.WardedLockUntilKey(), 0.0)
     Bool loc_began = loc_until <= loc_now
     if loc_until < loc_now
         loc_until = loc_now
@@ -372,7 +364,7 @@ EndFunction
 ; True while the player's rolls are held: Trapped in Wards is waiting for Nicole (held days already
 ; stored), or Goo Evolution is complete and Trapped in Wards has never started.
 Bool Function ShouldHold()
-    if StorageUtil.GetFloatValue(Game.GetPlayer(), HeldDaysKey, 0.0) > 0.0
+    if StorageUtil.GetFloatValue(Game.GetPlayer(), GooBelt_Utils.WardedLockHeldDaysKey(), 0.0) > 0.0
         return True
     endif
     return GooEvolution && TrappedInWards && GooEvolution.IsCompleted() && TrappedInWards.GetStage() == 0
@@ -381,12 +373,13 @@ EndFunction
 ; Adds the rolled days to the held total without touching the expiry or arming the timer, and starts
 ; Trapped in Wards on the first one.
 Function HoldLockout(Actor akActor, Float afRoll, Int aiCount)
-    Float loc_held = StorageUtil.GetFloatValue(akActor, HeldDaysKey, 0.0)
+    Float loc_held = StorageUtil.GetFloatValue(akActor, GooBelt_Utils.WardedLockHeldDaysKey(), 0.0)
     ; A lockout only begins when nothing was sealing the player, running or held. Starting Trapped in
     ; Wards always shows the popup too, even when another lockout was already running.
     Bool loc_began = !IsSealed(akActor)
     ; The running lockout and the held days together stay within the cap.
-    Float loc_remaining = StorageUtil.GetFloatValue(akActor, LockUntilKey, 0.0) - Utility.GetCurrentGameTime()
+    Float loc_remaining = StorageUtil.GetFloatValue(akActor, GooBelt_Utils.WardedLockUntilKey(), 0.0) \
+        - Utility.GetCurrentGameTime()
     if loc_remaining < 0.0
         loc_remaining = 0.0
     endif
@@ -399,7 +392,7 @@ Function HoldLockout(Actor akActor, Float afRoll, Int aiCount)
         NotifyCapped(akActor, loc_held - loc_room)
         loc_held = loc_room
     endif
-    StorageUtil.SetFloatValue(akActor, HeldDaysKey, loc_held)
+    StorageUtil.SetFloatValue(akActor, GooBelt_Utils.WardedLockHeldDaysKey(), loc_held)
     Debug.Trace("GooBelt: lockout on " + akActor + " held " + (afRoll * aiCount) + " day(s) (roll " + afRoll + " x " \
         + aiCount + "), held total " + loc_held)
 
@@ -417,7 +410,7 @@ EndFunction
 ; Nicole's reply to "I, err... did something I shouldn't have...": the held days start counting down now.
 Function ReleaseHeldLockout()
     Actor loc_player = Game.GetPlayer()
-    Float loc_held = StorageUtil.GetFloatValue(loc_player, HeldDaysKey, 0.0)
+    Float loc_held = StorageUtil.GetFloatValue(loc_player, GooBelt_Utils.WardedLockHeldDaysKey(), 0.0)
     ; HoldLockout stores 0 days when the cap left no room but still starts Trapped in Wards at stage 10; that quest
     ; must still move on to stage 20, so only the lockout arithmetic is skipped.
     if loc_held <= 0.0 && TrappedInWards.GetStage() != 10
@@ -426,14 +419,14 @@ Function ReleaseHeldLockout()
 
     if loc_held > 0.0
         Float loc_now = Utility.GetCurrentGameTime()
-        Float loc_until = StorageUtil.GetFloatValue(loc_player, LockUntilKey, 0.0)
+        Float loc_until = StorageUtil.GetFloatValue(loc_player, GooBelt_Utils.WardedLockUntilKey(), 0.0)
         if loc_until < loc_now
             loc_until = loc_now
         endif
 
         loc_until = CapUntil(loc_player, loc_until + loc_held, loc_now)
         SetLockUntil(loc_player, loc_until)
-        StorageUtil.UnsetFloatValue(loc_player, HeldDaysKey)
+        StorageUtil.UnsetFloatValue(loc_player, GooBelt_Utils.WardedLockHeldDaysKey())
         Debug.Trace("GooBelt: lockout on " + loc_player + " extended by " + loc_held \
             + " day(s) (released from hold), until " + loc_until)
         _expiryPending = True
@@ -450,7 +443,8 @@ EndFunction
 ; Nicole's answer to "How long do you think until the goo relaxes?". Read from the stored expiry, which
 ; is authoritative; the dialogue condition only uses its mirror.
 Function ShowRemainingTime()
-    Float loc_remaining = StorageUtil.GetFloatValue(Game.GetPlayer(), LockUntilKey, 0.0) - Utility.GetCurrentGameTime()
+    Float loc_remaining = StorageUtil.GetFloatValue(Game.GetPlayer(), GooBelt_Utils.WardedLockUntilKey(), 0.0) \
+        - Utility.GetCurrentGameTime()
     if loc_remaining < 1.0
         Debug.MessageBox("Less than a day")
     else
@@ -491,11 +485,11 @@ EndEvent
 
 Function CheckExpiry()
     ; Held days are not counting down; ReleaseHeldLockout re-arms this.
-    if StorageUtil.GetFloatValue(Game.GetPlayer(), HeldDaysKey, 0.0) > 0.0
+    if StorageUtil.GetFloatValue(Game.GetPlayer(), GooBelt_Utils.WardedLockHeldDaysKey(), 0.0) > 0.0
         return
     endif
 
-    Float loc_until = StorageUtil.GetFloatValue(Game.GetPlayer(), LockUntilKey, 0.0)
+    Float loc_until = StorageUtil.GetFloatValue(Game.GetPlayer(), GooBelt_Utils.WardedLockUntilKey(), 0.0)
     if loc_until > Utility.GetCurrentGameTime()
         ArmExpiry(loc_until)
         return
@@ -510,7 +504,7 @@ Function CheckExpiry()
     endif
 EndFunction
 
-; ---- Covered devices are put back (docs/SPEC.md 5.1.4) ----
+; ---- Covered devices are put back (docs/spec/devices/warded.md "Covered devices are put back") ----
 ; A plug or piercing under a worn cover (the Warded belt and bra, the Goo Evolution belt, the Goo-Steel belt and bra,
 ; the Soul-Goo belt and the Soul-Goo catsuit) that anything but a debug path removes (e.g. the Devious Curses Magic
 ; Key) is locked back on as a fresh copy of the same inventory item. UD aborts a
@@ -522,31 +516,31 @@ EndFunction
 ; cheap, so it is called from the load path and before every cover lookup.
 Function EnsureCoverForms()
     if !WardedBeltRendered
-        WardedBeltRendered = GooBelt_Utils.GooBeltArmor(GooBelt_Utils.WardedBeltRenderedId())
+        WardedBeltRendered = GooBelt_Utils.GooBeltArmor(GooBelt_FormIds.WardedBeltRenderedId())
         Debug.Trace("GooBelt: healed WardedBeltRendered=" + WardedBeltRendered)
     endif
     if !WardedBraRendered
-        WardedBraRendered = GooBelt_Utils.GooBeltArmor(GooBelt_Utils.WardedBraRenderedId())
+        WardedBraRendered = GooBelt_Utils.GooBeltArmor(GooBelt_FormIds.WardedBraRenderedId())
         Debug.Trace("GooBelt: healed WardedBraRendered=" + WardedBraRendered)
     endif
     if !EvolvingBeltRendered
-        EvolvingBeltRendered = GooBelt_Utils.GooBeltArmor(GooBelt_Utils.EvolvingBeltRenderedId())
+        EvolvingBeltRendered = GooBelt_Utils.GooBeltArmor(GooBelt_FormIds.EvolvingBeltRenderedId())
         Debug.Trace("GooBelt: healed EvolvingBeltRendered=" + EvolvingBeltRendered)
     endif
     if !SoulGooCatsuitList
-        SoulGooCatsuitList = GooBelt_Utils.GooBeltFormList(GooBelt_Utils.SoulGooCatsuitListId())
+        SoulGooCatsuitList = GooBelt_Utils.GooBeltFormList(GooBelt_FormIds.SoulGooCatsuitListId())
         Debug.Trace("GooBelt: healed SoulGooCatsuitList=" + SoulGooCatsuitList)
     endif
     if !GooSteelBeltRendered
-        GooSteelBeltRendered = GooBelt_Utils.GooBeltArmor(GooBelt_Utils.GooSteelBeltRenderedId())
+        GooSteelBeltRendered = GooBelt_Utils.GooBeltArmor(GooBelt_FormIds.GooSteelBeltRenderedId())
         Debug.Trace("GooBelt: healed GooSteelBeltRendered=" + GooSteelBeltRendered)
     endif
     if !GooSteelBraRendered
-        GooSteelBraRendered = GooBelt_Utils.GooBeltArmor(GooBelt_Utils.GooSteelBraRenderedId())
+        GooSteelBraRendered = GooBelt_Utils.GooBeltArmor(GooBelt_FormIds.GooSteelBraRenderedId())
         Debug.Trace("GooBelt: healed GooSteelBraRendered=" + GooSteelBraRendered)
     endif
     if !SoulGooBeltRendered
-        SoulGooBeltRendered = GooBelt_Utils.GooBeltArmor(GooBelt_Utils.SoulGooBeltRenderedId())
+        SoulGooBeltRendered = GooBelt_Utils.GooBeltArmor(GooBelt_FormIds.SoulGooBeltRenderedId())
         Debug.Trace("GooBelt: healed SoulGooBeltRendered=" + SoulGooBeltRendered)
     endif
     if !GooBeltDeviceKeyword
@@ -559,10 +553,13 @@ Function EnsureCoverForms()
     endif
 EndFunction
 
-; The i-th put-back cover (WardedBelt, EvolvingBelt, GooSteelBelt, SoulGooBelt, WardedBra, GooSteelBra, then every
-; Soul-Goo
-; catsuit in the list), or None past the end.
-Armor Function CoverAt(Int aiIndex)
+; PUT-BACK COVERS: the covers whose worn state makes a removed plug or piercing be put back. The members are the Warded
+; belt, Goo Evolution belt, Goo-Steel belt, Soul-Goo belt, Warded bra, Goo-Steel bra and every Soul-Goo catsuit.
+; GooBelt_SoulGooMonitorScript has a separate lock-suppression cover list (IsSuppressionCover) that differs on purpose:
+; it has no Goo-Steel pieces or Soul-Goo belt. See docs/spec/devices/warded.md "Covered devices are put back" and
+; docs/spec/devices/soul-goo.md "Covered devices".
+; The i-th put-back cover, or None past the end.
+Armor Function PutBackCoverAt(Int aiIndex)
     if aiIndex == 0
         return WardedBeltRendered
     elseif aiIndex == 1
@@ -581,7 +578,7 @@ Armor Function CoverAt(Int aiIndex)
     return None
 EndFunction
 
-Int Function CoverCount()
+Int Function PutBackCoverCount()
     if !SoulGooCatsuitList
         return 6
     endif
@@ -589,16 +586,16 @@ Int Function CoverCount()
 EndFunction
 
 ; True when the cover is worn (rendered devices are in the inventory exactly while locked) and carries the keyword.
-Bool Function CoverBlocks(Armor akCover, Keyword akKeyword)
+Bool Function PutBackCoverBlocks(Armor akCover, Keyword akKeyword)
     return akCover && akCover.HasKeyword(akKeyword) && Game.GetPlayer().GetItemCount(akCover) > 0
 EndFunction
 
 ; The first worn cover that blocks the keyword, or None.
-Armor Function FindCover(Keyword akKeyword)
+Armor Function FindPutBackCover(Keyword akKeyword)
     Int loc_index = 0
-    while loc_index < CoverCount()
-        Armor loc_cover = CoverAt(loc_index)
-        if CoverBlocks(loc_cover, akKeyword)
+    while loc_index < PutBackCoverCount()
+        Armor loc_cover = PutBackCoverAt(loc_index)
+        if PutBackCoverBlocks(loc_cover, akKeyword)
             return loc_cover
         endif
         loc_index += 1
@@ -607,11 +604,11 @@ Armor Function FindCover(Keyword akKeyword)
 EndFunction
 
 ; True when the removed rendered device carries a keyword that some worn cover blocks.
-Bool Function IsCovered(Armor akRendered)
+Bool Function IsPutBackCovered(Armor akRendered)
     Keyword[] loc_keywords = GooBelt_Utils.BlockableKeywords(libs)
     Int loc_index = 0
     while loc_index < loc_keywords.Length
-        if akRendered.HasKeyword(loc_keywords[loc_index]) && FindCover(loc_keywords[loc_index])
+        if akRendered.HasKeyword(loc_keywords[loc_index]) && FindPutBackCover(loc_keywords[loc_index])
             return True
         endif
         loc_index += 1
@@ -679,7 +676,7 @@ Function OnRestraintRemoved(Form akBaseItem)
     if !loc_blockable
         return
     endif
-    if !IsCovered(loc_rendered)
+    if !IsPutBackCovered(loc_rendered)
         Debug.Trace("GooBelt: removed " + loc_rendered + " is not under a worn cover; not put back")
         return
     endif
@@ -689,7 +686,7 @@ Function OnRestraintRemoved(Form akBaseItem)
     endif
 
     Actor loc_player = Game.GetPlayer()
-    if StorageUtil.GetIntValue(loc_player, BlockSlotUpdateKey, 0) == 1
+    if StorageUtil.GetIntValue(loc_player, GooBelt_Utils.UdBlockSlotUpdateKey(), 0) == 1
         Debug.Trace("GooBelt: covered device " + loc_rendered + " removed by UD Unlock all; not put back")
         return
     endif
@@ -791,7 +788,7 @@ Function RelockOne(Armor akRendered, Armor akInventory, Int aiGeneration)
         return
     endif
     ; Something already put it back (UD maintenance), or the cover was legitimately removed meanwhile.
-    if loc_player.GetItemCount(akRendered) > 0 || !IsCovered(akRendered)
+    if loc_player.GetItemCount(akRendered) > 0 || !IsPutBackCovered(akRendered)
         Debug.Trace("GooBelt: covered device " + akInventory + " no longer needs putting back")
         return
     endif
@@ -809,9 +806,9 @@ Function RelockOne(Armor akRendered, Armor akInventory, Int aiGeneration)
         Keyword loc_keyword = loc_keywords[loc_index]
         if akRendered.HasKeyword(loc_keyword)
             Int loc_coverIndex = 0
-            while loc_coverIndex < CoverCount() && loc_count < loc_covers.Length
-                Armor loc_cover = CoverAt(loc_coverIndex)
-                if CoverBlocks(loc_cover, loc_keyword)
+            while loc_coverIndex < PutBackCoverCount() && loc_count < loc_covers.Length
+                Armor loc_cover = PutBackCoverAt(loc_coverIndex)
+                if PutBackCoverBlocks(loc_cover, loc_keyword)
                     PO3_SKSEFunctions.RemoveKeywordOnForm(loc_cover, loc_keyword)
                     loc_covers[loc_count] = loc_cover
                     loc_stripped[loc_count] = loc_keyword

@@ -45,7 +45,7 @@ Int Property PickThreeToSevenDays = 2 AutoReadOnly
 Int Property PickOneToTwoWeeks = 3 AutoReadOnly
 
 ; Set only on the evolving belt and the Warded belt. While the Goo Evolution quest runs the
-; wearer's "GooBelt_EvolutionLocked" flag seals them exactly like a Warded lockout.
+; wearer's EvolutionLockedKey flag seals them exactly like a Warded lockout.
 Bool Property ObeysEvolutionLock = False Auto
 
 Function InitPost()
@@ -139,7 +139,7 @@ EndFunction
 ; it was added, so the Warded arm cuffs are also recognised by their record.
 Bool Function OffersArmRelease()
     return TiesArms || (deviceRendered && deviceRendered \
-        == GooBelt_Utils.GooBeltArmor(GooBelt_Utils.WardedArmCuffsRenderedId()))
+        == GooBelt_Utils.GooBeltArmor(GooBelt_FormIds.WardedArmCuffsRenderedId()))
 EndFunction
 
 ; UD resets the switches before the menu init hooks run, so they are set here. Only the player's own devices
@@ -161,7 +161,7 @@ Function AddWardedMenu()
             UDCDmain.currentDeviceMenu_allowSpecialMenu = True
         endif
         if OffersArmRelease()
-            if GooBelt_Utils.WornArmRestraintKind(loc_player) == GooBelt_Utils.BondageBindingKind()
+            if GooBelt_Utils.WornArmRestraintKind(loc_player) == GooBelt_FormIds.BondageBindingKind()
                 UDCDmain.currentDeviceMenu_switch4 = True
                 UDCDmain.currentDeviceMenu_allowSpecialMenu = True
             endif
@@ -207,7 +207,7 @@ Bool Function ProcessWardedChoice(Int aiChoice)
         ; Refused while sealed, whatever the menu showed.
         loc_bondage.ReleaseBondage(loc_player, False)
     elseif aiChoice == MenuReleaseArms
-        if GooBelt_Utils.WornArmRestraintKind(loc_player) == GooBelt_Utils.BondageBindingKind()
+        if GooBelt_Utils.WornArmRestraintKind(loc_player) == GooBelt_FormIds.BondageBindingKind()
             loc_bondage.ReleaseArmsManually()
         endif
     else
@@ -292,7 +292,7 @@ Function unlockRestrain(bool abForceDestroy = false, bool abWaitForRemove = True
     Actor loc_wearer = GetWearer()
     Bool loc_scripted = loc_wearer && IsScriptedRemoval(loc_wearer)
     ; UD sets this wearer flag around its own debug "Unlock all".
-    Bool loc_force = loc_wearer && StorageUtil.GetIntValue(loc_wearer, "UD_blockSlotUpdate") == 1
+    Bool loc_force = loc_wearer && StorageUtil.GetIntValue(loc_wearer, GooBelt_Utils.UdBlockSlotUpdateKey()) == 1
 
     ; A device without a key route (KeyUnlockable false) ignores _keyUnlockActive.
     Bool loc_keyAllowed = _keyUnlockActive && KeyUnlockable

@@ -6,14 +6,9 @@ GooBelt_QuestController Property GooProtectionQuest Auto
 GooBelt_WardedMonitorScript Property WardedMonitor Auto
 Keyword[] Property WardedLockoutKeywords Auto
 
-; Player form flag set by Goo Evolution to the Warded belt's inventory item just before it locks the
-; belt over the plugs and piercing. Keyed to the device so no other LockDevice can consume it.
-String Property SkipLockoutKey = "GooBelt_SkipLockoutCount" AutoReadOnly
-
 ; Set only on the bondage mode items (the panel gag and the arm restraints): they equip only while the monitor
-; authorizes it, so they cannot be worn by hand. Must match GooBelt_BondageMonitorScript.EquipAuthorizedKey.
+; authorizes it, so they cannot be worn by hand.
 Bool Property RequiresBondageMode = False Auto
-String Property BondageEquipAuthorizedKey = "GooBelt_BondageEquipAuthorized" AutoReadOnly
 
 ; DEVIOUS INTERESTS COMPATIBILITY. Set only on the armoured Soul-Goo catsuit inventory records, to ArmorCuirass (the
 ; inventory
@@ -103,11 +98,11 @@ Event LockDevice(Actor akActor, Bool abUseMutex = True)
     ; Only this device consumes the flag, and only when the parent will really equip it (rendered device
     ; absent). A LockDevice that aborts, or one for another device (DD re-equipping the evolving belt
     ; during its removal), leaves it for the real lock.
-    if deviceInventory && StorageUtil.GetFormValue(akActor, SkipLockoutKey) == deviceInventory \
+    if deviceInventory && StorageUtil.GetFormValue(akActor, GooBelt_Utils.SkipLockoutCountKey()) == deviceInventory \
         && akActor.GetItemCount(deviceRendered) == 0
         ; Set by Goo Evolution while it locks the Warded belt over the plugs and piercing; never a lockout.
         Debug.Trace("GooBelt: LockDevice " + deviceName + " on " + akActor + " skips lockout counting (evolution lock)")
-        StorageUtil.UnSetFormValue(akActor, SkipLockoutKey)
+        StorageUtil.UnSetFormValue(akActor, GooBelt_Utils.SkipLockoutCountKey())
     elseif WardedMonitor && WardedLockoutKeywords && akActor.GetItemCount(deviceRendered) == 0
         loc_blocked = CountBlockedDevices(akActor)
     endif
@@ -182,7 +177,7 @@ EndFunction
 ; alike (UD_CustomDevice_EquipScript.psc:715-725), so 2 refuses both.
 int Function OnEquippedFilter(actor akActor, bool silent=false)
     ; 2 refuses and unequips, for silent and non-silent locks alike (see below).
-    if RequiresBondageMode && StorageUtil.GetIntValue(akActor, BondageEquipAuthorizedKey, 0) != 1
+    if RequiresBondageMode && StorageUtil.GetIntValue(akActor, GooBelt_Utils.BondageEquipAuthorizedKey(), 0) != 1
         if !silent
             Debug.Notification("The goo answers only to the wards.")
         endif

@@ -14,19 +14,19 @@ internal static class FormIds
     public const uint Phase2End = 0x000879;
     public const uint Phase3Start = 0x00087A;
     public const uint Phase3End = 0x00089D;
-    // Black Soul-Goo set (docs/SPEC.md 5.3).
+    // Black Soul-Goo set (docs/spec/devices/soul-goo.md "Soul-Goo set").
     public const uint SoulGooStart = 0x00089E;
     public const uint SoulGooEnd = 0x0008A8;
-    // Warded special menu (docs/SPEC.md 5.1.5): the two MESG records.
+    // Warded special menu (docs/spec/devices/warded.md "Warded Special menu (start or extend the lockout)"): the two MESG records.
     public const uint WardedMenuStart = 0x0008A9;
     public const uint WardedMenuEnd = 0x0008AA;
     // Bondage mode (batch A: the Soul-Goo panel gag and its monitor; batch B: the arm restraints and their menu).
     public const uint BondageStart = 0x0008AB;
     public const uint BondageEnd = 0x0008BF;
-    // Armoured Soul-Goo sets (docs/SPEC.md 5.3, Armoured sets): 48 armours, then the four rendered-piece form lists.
+    // Armoured Soul-Goo sets (docs/spec/devices/soul-goo.md "Armoured sets (0.3.103)"): 48 armours, then the four rendered-piece form lists.
     public const uint ArmouredStart = 0x0008C0;
     public const uint ArmouredEnd = 0x0008F3;
-    // Bondage mode colours (docs/SPEC.md 5.3.2, Colours): the Red and White arm restraints, then three form lists.
+    // Bondage mode colours (docs/spec/devices/bondage-mode.md "Colours (0.3.104)"): the Red and White arm restraints, then three form lists.
     public const uint BondageColourStart = 0x0008F4;
     public const uint BondageColourEnd = 0x000903;
     public const uint NextFree = 0x000904;
@@ -130,7 +130,7 @@ internal static class FormIds
     public static readonly FormKey WardedArmCuffsRecipe = Id(0x000878);
     public static readonly FormKey WardedLegCuffsRecipe = Id(0x000879);
 
-    // Goo Evolution quest (docs/SPEC.md 5.1.1).
+    // Goo Evolution quest (docs/spec/quests/goo-evolution.md "Goo Evolution quest").
     public static readonly FormKey GooEvolutionQuest = Id(0x00087A);
     public static readonly FormKey EvolutionThresholdOverride = Id(0x00087B);
     public static readonly FormKey EvolvingBeltInventory = Id(0x00087C);
@@ -159,7 +159,7 @@ internal static class FormIds
     public static readonly FormKey EvolutionResultBranch = Id(0x000893);
     public static readonly FormKey GooEvolutionView = Id(0x000894);
 
-    // Trapped in Wards quest (docs/SPEC.md 5.1.1.1).
+    // Trapped in Wards quest (docs/spec/quests/trapped-in-wards.md "Trapped in Wards quest").
     public static readonly FormKey TrappedInWardsQuest = Id(0x000895);
     public static readonly FormKey WardedLockUntilPlayer = Id(0x000896);
     public static readonly FormKey TrappedReleaseTopic = Id(0x000897);
@@ -170,7 +170,7 @@ internal static class FormIds
     public static readonly FormKey TrappedHowLongBranch = Id(0x00089C);
     public static readonly FormKey TrappedInWardsView = Id(0x00089D);
 
-    // Black Soul-Goo set (docs/SPEC.md 5.3).
+    // Black Soul-Goo set (docs/spec/devices/soul-goo.md "Soul-Goo set").
     public static readonly FormKey SoulGooMonitor = Id(0x0008A8);
     public static readonly FormKey SoulGooBeltInventory = Id(0x00089E);
     public static readonly FormKey SoulGooBeltRendered = Id(0x00089F);
@@ -183,7 +183,7 @@ internal static class FormIds
     public static readonly FormKey SoulGooHoodInventory = Id(0x0008A6);
     public static readonly FormKey SoulGooHoodRendered = Id(0x0008A7);
 
-    // Warded special menu (docs/SPEC.md 5.1.5).
+    // Warded special menu (docs/spec/devices/warded.md "Warded Special menu (start or extend the lockout)").
     public static readonly FormKey WardedSpecialMsg = Id(0x0008A9);
     public static readonly FormKey WardedLockoutMsg = Id(0x0008AA);
 
@@ -207,7 +207,7 @@ internal static class FormIds
     public static readonly FormKey BondageCombatAbility = Id(0x0008B7);
     public static readonly FormKey BondageCombatEffect = Id(0x0008B8);
 
-    // Armoured Soul-Goo sets (docs/SPEC.md 5.3, Armoured sets): per piece an inventory armour then its rendered armour, in the order
+    // Armoured Soul-Goo sets (docs/spec/devices/soul-goo.md "Armoured sets (0.3.103)"): per piece an inventory armour then its rendered armour, in the order
     // class (Heavy, Light), colour (Black, Red, White), piece (Catsuit, Gloves, Boots, Hood), from 0x0008C0.
     public static FormKey ArmouredInventory(ArmourClass armourClass, ArmourColour colour, ArmourPiece piece) =>
         Id(ArmouredStart + 2u * ArmouredIndex(armourClass, colour, piece));
@@ -224,7 +224,7 @@ internal static class FormIds
     public static readonly FormKey SoulGooBootsRenderedList = Id(0x0008F2);
     public static readonly FormKey SoulGooHoodsRenderedList = Id(0x0008F3);
 
-    // Bondage mode colours (docs/SPEC.md 5.3.2, Colours): per restraint an inventory armour then its rendered armour, in the
+    // Bondage mode colours (docs/spec/devices/bondage-mode.md "Colours (0.3.104)"): per restraint an inventory armour then its rendered armour, in the
     // order colour (Red, White), kind (Armbinder, Boxbinder, Butterfly), from 0x0008F4 (12 armours to 0x0008FF).
     public static FormKey BondageColourInventory(ArmourColour colour, BondageKind kind) =>
         Id(BondageColourStart + 2u * BondageColourIndex(colour, kind));

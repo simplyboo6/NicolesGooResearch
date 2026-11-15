@@ -3,7 +3,7 @@ using Mutagen.Bethesda.Skyrim;
 
 namespace GooBelt.Records;
 
-// Goo Evolution records other than dialogue (docs/SPEC.md 5.1.1): the quest, the evolving belt and
+// Goo Evolution records other than dialogue (docs/spec/quests/goo-evolution.md "Goo Evolution quest"): the quest, the evolving belt and
 // the quest lock wiring, the analysis spell and the threshold global.
 // Expectations are written out independently of the builder.
 internal static class EvolutionVerifier

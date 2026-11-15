@@ -3,7 +3,7 @@ using Mutagen.Bethesda.Skyrim;
 
 namespace GooBelt.Records;
 
-// The Warded devices' UD Special menu and its lockout duration picker (docs/SPEC.md 5.1.5).
+// The Warded devices' UD Special menu and its lockout duration picker (docs/spec/devices/warded.md "Warded Special menu (start or extend the lockout)").
 internal static class WardedMenu
 {
     // UD hides a conditional button while the matching UDCustomDeviceMain.currentDeviceMenu_switchN flag is false.

@@ -3,7 +3,7 @@ using Mutagen.Bethesda.Skyrim;
 
 namespace GooBelt.Records;
 
-// Trapped in Wards records (docs/SPEC.md 5.1.1.1): the quest, the mirror global, Nicole's two topics and
+// Trapped in Wards records (docs/spec/quests/trapped-in-wards.md "Trapped in Wards quest"): the quest, the mirror global, Nicole's two topics and
 // the monitor wiring. Expectations are written out independently of the builder.
 internal static class TrappedVerifier
 {

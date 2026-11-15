@@ -171,7 +171,7 @@ internal static class Quests
         return quest;
     }
 
-    // Goo Evolution (docs/SPEC.md 5.1.1). Not start-game-enabled: the Okay dialogue starts it. Alias 0
+    // Goo Evolution (docs/spec/quests/goo-evolution.md "Goo Evolution quest"). Not start-game-enabled: the Okay dialogue starts it. Alias 0
     // is Nicole; alias 1 is the player, only so the quest sees game loads.
     public static Quest BuildEvolutionQuest(SkyrimMod mod, Globals globals)
     {
@@ -254,7 +254,7 @@ internal static class Quests
         return quest;
     }
 
-    // Trapped in Wards (docs/SPEC.md 5.1.1.1). Not start-game-enabled and has no script: the Warded monitor
+    // Trapped in Wards (docs/spec/quests/trapped-in-wards.md "Trapped in Wards quest"). Not start-game-enabled and has no script: the Warded monitor
     // starts it, drives its stages and objectives, and its dialogue only runs once it is started. Alias 0
     // is Nicole, the target of both objectives.
     public static Quest BuildTrappedInWardsQuest(SkyrimMod mod)
@@ -358,7 +358,7 @@ internal static class Quests
         return quest;
     }
 
-    // Covered devices (docs/SPEC.md 5.3): makes plugs and piercings under a cover inaccessible. Runs from the
+    // Covered devices (docs/spec/devices/soul-goo.md "Covered devices"): makes plugs and piercings under a cover inaccessible. Runs from the
     // start of the game; its player alias script re-registers the UD mod events on every load.
     public static Quest BuildSoulGooMonitor(SkyrimMod mod)
     {

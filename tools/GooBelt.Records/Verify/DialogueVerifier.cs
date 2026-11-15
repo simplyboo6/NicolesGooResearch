@@ -186,7 +186,7 @@ internal static class DialogueVerifier
             .All(response => (response.Text.String?.Length ?? 0) <= 150));
     }
 
-    // Goo Evolution dialogue (docs/SPEC.md 5.1.1): the offer, its two replies, the briefing and the
+    // Goo Evolution dialogue (docs/spec/quests/goo-evolution.md "Goo Evolution quest"): the offer, its two replies, the briefing and the
     // analysis; the player starts each talk from a quest objective.
     private static void VerifyEvolutionDialogue(VerificationContext context, Quest? main, Npc? nicole)
     {

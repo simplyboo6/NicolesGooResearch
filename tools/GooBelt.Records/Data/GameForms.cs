@@ -92,7 +92,7 @@ internal static class GameForms
     public static readonly FormKey ZadDeviousBoots = Key(DeviousAssets, 0x00027F29);
     public static readonly FormKey ZadDeviousHood = Key(DeviousAssets, 0x0002AFA2);
     // The Soul-Goo catsuit carries both keywords because it occupies slot 58, which UD's ActorBelted looks in
-    // whenever the harness keyword is worn (docs/SPEC.md 5.3).
+    // whenever the harness keyword is worn (docs/spec/devices/soul-goo.md "Soul-Goo set").
     public static readonly FormKey ZadDeviousHarness = Key(DeviousAssets, 0x00017C43);
     public static readonly FormKey ZadDeviousCorset = Key(DeviousAssets, 0x00027F28);
     public static readonly FormKey ZadPermitOral = Key(DeviousAssets, 0x0000FAC9);
@@ -130,7 +130,7 @@ internal static class GameForms
     public static readonly FormKey ArmCuffsLatexBlackInventory = Key(DeviousExpansion, 0x001862);
     public static readonly FormKey LegCuffsLatexBlackInventory = Key(DeviousExpansion, 0x00185C);
 
-    // DD's Black Ebonite / black latex devices behind the Black Soul-Goo set (docs/SPEC.md 5.3).
+    // DD's Black Ebonite / black latex devices behind the Black Soul-Goo set (docs/spec/devices/soul-goo.md "Soul-Goo set").
     // The inventory ARMOs are build-time sources for the world model; the ARMAs are linked directly by the rendered ARMOs.
     public static readonly FormKey SoulGooBeltInventorySource = Key(DeviousExpansion, 0xA2001E); // zadNG_beltEboniteBlack_ID
     public static readonly FormKey SoulGooCatsuitInventorySource = Key(DeviousExpansion, 0xA1001B); // zadNG_CatsuitLatexBlack_ID

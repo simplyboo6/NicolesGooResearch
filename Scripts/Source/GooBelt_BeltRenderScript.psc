@@ -23,7 +23,7 @@ Function unlockRestrain(bool abForceDestroy = false, bool abWaitForRemove = True
     ; UD can leave this script marked unlocked while the belt is still worn, after which its unlockRestrain aborts
     ; forever and "Unlock all" loops on it. Seen after a Goo Evolution removal; the cause is not yet known.
     if IsUnlocked && loc_wearer && deviceRendered && loc_wearer.IsEquipped(deviceRendered)
-        Bool loc_force = StorageUtil.GetIntValue(loc_wearer, "UD_blockSlotUpdate") == 1
+        Bool loc_force = StorageUtil.GetIntValue(loc_wearer, GooBelt_Utils.UdBlockSlotUpdateKey()) == 1
         RecoverStaleUnlock(loc_wearer, IsScriptedRemoval(loc_wearer) || loc_force, abForceDestroy)
         return
     endif

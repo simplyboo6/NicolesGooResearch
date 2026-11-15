@@ -372,7 +372,7 @@ internal static class Dialogue
         return [briefing, weird, result];
     }
 
-    // Trapped in Wards (docs/SPEC.md 5.1.1.1). Both topics are Nicole's, on the Trapped quest, which the Warded
+    // Trapped in Wards (docs/spec/quests/trapped-in-wards.md "Trapped in Wards quest"). Both topics are Nicole's, on the Trapped quest, which the Warded
     // monitor starts at the first held lockout. The scripts reach the monitor through a property because the
     // quest itself has no script.
     private static IReadOnlyList<DialogBranch> BuildTrappedDialogue(SkyrimMod mod, Quest trapped, Npc nicole)

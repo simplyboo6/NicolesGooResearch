@@ -81,7 +81,7 @@ internal sealed class SourceMods
     public Armor DeviousExpansionCollarInventory { get; }
     public Armor DeviousExpansionArmCuffsInventory { get; }
     public Armor DeviousExpansionLegCuffsInventory { get; }
-    // Black Soul-Goo set (docs/SPEC.md 5.3): inventory ARMOs for the world model.
+    // Black Soul-Goo set (docs/spec/devices/soul-goo.md "Soul-Goo set"): inventory ARMOs for the world model.
     public Armor SoulGooBeltInventory { get; }
     public Armor SoulGooCatsuitInventory { get; }
     public Armor SoulGooGlovesInventory { get; }

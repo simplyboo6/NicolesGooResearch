@@ -119,6 +119,20 @@ if (args.Length >= 1 && args[0] == "--verify-source")
     }
 }
 
+if (args.Length >= 1 && args[0] == "--write-papyrus-ids")
+{
+    if (args.Length > 2)
+    {
+        PrintUsage(Console.Error);
+        return 2;
+    }
+
+    var idsPath = args.Length == 2 ? Path.GetFullPath(args[1]) : DefaultPapyrusIdsPath();
+    File.WriteAllText(idsPath, PapyrusFormIds.Render());
+    Console.WriteLine($"Wrote Papyrus FormIDs: {idsPath}");
+    return 0;
+}
+
 if (args.Length >= 1 && args[0] == "--dump")
 {
     if (args.Length > 2)
@@ -248,6 +262,9 @@ static int VerifyAndReport(string output)
 static string DefaultOutputPath() =>
     Path.GetFullPath(Path.Combine(Directory.GetCurrentDirectory(), "build", "GooBelt.esp"));
 
+static string DefaultPapyrusIdsPath() =>
+    Path.GetFullPath(Path.Combine(ContentVerifier.RepoRoot(), PapyrusFormIds.RelativePath));
+
 static string DefaultManualSourcePath() =>
     Path.GetFullPath(Path.Combine(Directory.GetCurrentDirectory(), "assets", "ck", "GooBelt.esp"));
 
@@ -265,5 +282,7 @@ static void PrintUsage(TextWriter writer)
     writer.WriteLine("  dotnet run --project tools/GooBelt.Records -- --prune-test-overrides [<source>]");
     writer.WriteLine("  dotnet run --project tools/GooBelt.Records -- --repair-house-marker [<source>]");
     writer.WriteLine("  dotnet run --project tools/GooBelt.Records -- --verify-source [<source>]");
+    writer.WriteLine("  dotnet run --project tools/GooBelt.Records -- --write-papyrus-ids [<path>]");
+    writer.WriteLine("    writes Scripts/Source/GooBelt_FormIds.psc (default) from Papyrus/PapyrusFormIds.cs");
     writer.WriteLine("  dotnet run --project tools/GooBelt.Records -- --help");
 }

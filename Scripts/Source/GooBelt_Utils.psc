@@ -1,31 +1,37 @@
 Scriptname GooBelt_Utils Hidden
-; Global helpers and form lookups shared by our scripts. Form IDs must match tools/GooBelt.Records/Data/FormIds.cs.
+; Global helpers and form lookups shared by our scripts. The form IDs and plugin names come from the generated
+; GooBelt_FormIds (tools/GooBelt.Records/Papyrus/PapyrusFormIds.cs), never hard-coded here.
 ; Globals cannot read AutoReadOnly properties, so the constants are functions. Lookups are resolved at runtime
 ; rather than held in properties: a property added after a save was made is not filled on that save's instance.
 
 zadLibs Function DdLibs() Global
-    return Game.GetFormFromFile(0xF624, "Devious Devices - Integration.esm") as zadLibs
+    return Game.GetFormFromFile(GooBelt_FormIds.DdLibsId(), GooBelt_FormIds.DeviousIntegrationPlugin()) as zadLibs
 EndFunction
 
 UDCustomDeviceMain Function UdMain() Global
-    return Game.GetFormFromFile(0x15E73C, "UnforgivingDevices.esp") as UDCustomDeviceMain
+    return Game.GetFormFromFile(GooBelt_FormIds.UdMainId(), GooBelt_FormIds.UnforgivingDevicesPlugin()) \
+        as UDCustomDeviceMain
 EndFunction
 
 GooBelt_WardedMonitorScript Function WardedMonitor() Global
-    return Game.GetFormFromFile(0x86B, "GooBelt.esp") as GooBelt_WardedMonitorScript
+    return Game.GetFormFromFile(GooBelt_FormIds.WardedMonitorId(), GooBelt_FormIds.GooBeltPlugin()) \
+        as GooBelt_WardedMonitorScript
 EndFunction
 
 GooBelt_BondageMonitorScript Function BondageMonitor() Global
-    return Game.GetFormFromFile(0x8AD, "GooBelt.esp") as GooBelt_BondageMonitorScript
+    return Game.GetFormFromFile(GooBelt_FormIds.BondageMonitorId(), GooBelt_FormIds.GooBeltPlugin()) \
+        as GooBelt_BondageMonitorScript
 EndFunction
 
 ; The hidden ability the bondage monitor adds to the player to learn when combat starts and ends.
 Spell Function BondageCombatAbility() Global
-    return Game.GetFormFromFile(0x8B7, "GooBelt.esp") as Spell
+    return Game.GetFormFromFile(GooBelt_FormIds.BondageCombatAbilityId(), \
+        GooBelt_FormIds.GooBeltPlugin()) as Spell
 EndFunction
 
 GooBelt_SoulGooMonitorScript Function SoulGooMonitor() Global
-    return Game.GetFormFromFile(0x8A8, "GooBelt.esp") as GooBelt_SoulGooMonitorScript
+    return Game.GetFormFromFile(GooBelt_FormIds.SoulGooMonitorId(), GooBelt_FormIds.GooBeltPlugin()) \
+        as GooBelt_SoulGooMonitorScript
 EndFunction
 
 ; The panel gag's plug test, the same as UD's isPlugged: a faction rank of 0 means the plug is out.
@@ -34,49 +40,13 @@ Bool Function GagPlugged(Actor akActor) Global
     return loc_main && akActor.GetFactionRank(loc_main.zadGagPanelFaction) != 0
 EndFunction
 
-; True while the player's bondage mode is on. The literal must match GooBelt_BondageMonitorScript.ActiveKey.
+; True while the player's bondage mode is on.
 Bool Function IsBondageActive(Actor akActor) Global
-    return akActor && StorageUtil.GetIntValue(akActor, "GooBelt_BondageActive", 0) == 1
-EndFunction
-
-; The arm restraints of bondage mode by kind: 0 armbinder, 1 boxbinder, 2 butterfly, 3 the invisible binding.
-Int Function BondageRestraintCount() Global
-    return 4
-EndFunction
-
-Int Function BondageBindingKind() Global
-    return 3
-EndFunction
-
-; The colours of the arm restraints, taken from the worn Soul-Goo catsuit: 0 black (also with no catsuit), 1 red, 2
-; white.
-; The binding has no colour and the panel gag exists in black only.
-Int Function BondageColourCount() Global
-    return 3
-EndFunction
-
-; The restraint's FormID: black is the original record, red and white follow from 0x8F4 in the order red armbinder,
-; boxbinder, butterfly, white armbinder, boxbinder, butterfly (inventory, then rendered). Add 1 for the rendered record.
-Int Function BondageRestraintId(Int aiKind, Int aiColour, Bool abRendered) Global
-    Int loc_rendered = 0
-    if abRendered
-        loc_rendered = 1
-    endif
-    if aiKind < 0 || aiKind > BondageBindingKind()
-        return 0
-    endif
-    if aiKind == BondageBindingKind()
-        return 0x8B4 + loc_rendered
-    endif
-    if aiColour == 0
-        ; Armbinder 0x8AE, boxbinder 0x8B0, butterfly 0x8B2.
-        return 0x8AE + aiKind * 2 + loc_rendered
-    endif
-    return 0x8F4 + (aiColour - 1) * 6 + aiKind * 2 + loc_rendered
+    return akActor && StorageUtil.GetIntValue(akActor, BondageActiveKey(), 0) == 1
 EndFunction
 
 Armor Function BondageRestraintRendered(Int aiKind, Int aiColour = 0) Global
-    Int loc_id = BondageRestraintId(aiKind, aiColour, True)
+    Int loc_id = GooBelt_FormIds.BondageRestraint(aiKind, aiColour, True)
     if loc_id == 0
         return None
     endif
@@ -84,7 +54,7 @@ Armor Function BondageRestraintRendered(Int aiKind, Int aiColour = 0) Global
 EndFunction
 
 Armor Function BondageRestraintInventory(Int aiKind, Int aiColour = 0) Global
-    Int loc_id = BondageRestraintId(aiKind, aiColour, False)
+    Int loc_id = GooBelt_FormIds.BondageRestraint(aiKind, aiColour, False)
     if loc_id == 0
         return None
     endif
@@ -94,16 +64,16 @@ EndFunction
 ; The kind of the arm restraint the actor wears in any colour, or -1 when none.
 Int Function WornArmRestraintKind(Actor akActor) Global
     Int loc_kind = 0
-    while loc_kind < BondageRestraintCount()
+    while loc_kind < GooBelt_FormIds.BondageRestraintCount()
         Int loc_colour = 0
-        while loc_colour < BondageColourCount()
+        while loc_colour < GooBelt_FormIds.BondageColourCount()
             Armor loc_rendered = BondageRestraintRendered(loc_kind, loc_colour)
             if loc_rendered && akActor.GetItemCount(loc_rendered) > 0
                 return loc_kind
             endif
             ; The binding has one colour only.
-            if loc_kind == BondageBindingKind()
-                loc_colour = BondageColourCount()
+            if loc_kind == GooBelt_FormIds.BondageBindingKind()
+                loc_colour = GooBelt_FormIds.BondageColourCount()
             else
                 loc_colour += 1
             endif
@@ -131,18 +101,6 @@ Bool Function WearsAnyOf(Actor akActor, FormList akForms) Global
     return False
 EndFunction
 
-Int Function BondageCatsuitRedListId() Global
-    return 0x900
-EndFunction
-
-Int Function BondageCatsuitWhiteListId() Global
-    return 0x901
-EndFunction
-
-Int Function BondageRestraintListId() Global
-    return 0x902
-EndFunction
-
 ; The inventory form of the heavy bondage the actor wears, or None. UD's own record first (a stale entry is ignored),
 ; then
 ; DD's worn-device lookup for devices UD does not manage.
@@ -162,78 +120,28 @@ Armor Function WornHeavyBondageInventory(Actor akActor) Global
     return zadNativeFunctions.GetWornDevice(akActor, loc_libs.zad_DeviousHeavyBondage)
 EndFunction
 
-; The Warded arm cuffs' rendered record (GooBelt_WardedArmCuffs_Rendered).
-Int Function WardedArmCuffsRenderedId() Global
-    return 0x86D
-EndFunction
-
 Bool Function WearsWardedArmCuffs(Actor akActor) Global
-    Armor loc_cuffs = GooBeltArmor(WardedArmCuffsRenderedId())
+    Armor loc_cuffs = GooBeltArmor(GooBelt_FormIds.WardedArmCuffsRenderedId())
     return loc_cuffs && akActor.GetItemCount(loc_cuffs) > 0
 EndFunction
 
 ; On every rendered and inventory record of ours, so our own devices can be told apart from other mods'.
 Keyword Function DeviceKeyword() Global
-    return Game.GetFormFromFile(0x801, "GooBelt.esp") as Keyword
+    return Game.GetFormFromFile(GooBelt_FormIds.DeviceKeywordId(), GooBelt_FormIds.GooBeltPlugin()) as Keyword
 EndFunction
 
 Armor Function GooBeltArmor(Int aiFormId) Global
-    return Game.GetFormFromFile(aiFormId, "GooBelt.esp") as Armor
-EndFunction
-
-Int Function WardedBeltRenderedId() Global
-    return 0x806
-EndFunction
-
-Int Function WardedBraRenderedId() Global
-    return 0x808
-EndFunction
-
-Int Function EvolvingBeltRenderedId() Global
-    return 0x87D
-EndFunction
-
-Int Function GooSteelBeltRenderedId() Global
-    return 0x804
-EndFunction
-
-Int Function GooSteelBraRenderedId() Global
-    return 0x858
-EndFunction
-
-Int Function SoulGooBeltRenderedId() Global
-    return 0x89F
+    return Game.GetFormFromFile(aiFormId, GooBelt_FormIds.GooBeltPlugin()) as Armor
 EndFunction
 
 ; The form lists of every rendered Soul-Goo piece of a type: the Black piece first, then the armoured ones.
 FormList Function GooBeltFormList(Int aiFormId) Global
-    return Game.GetFormFromFile(aiFormId, "GooBelt.esp") as FormList
-EndFunction
-
-; The six armoured catsuit inventory records, whose ArmorCuirass keyword is hidden around equips.
-Int Function SoulGooArmouredCatsuitListId() Global
-    return 0x903
+    return Game.GetFormFromFile(aiFormId, GooBelt_FormIds.GooBeltPlugin()) as FormList
 EndFunction
 
 ; Skyrim.esm ArmorCuirass: Devious Interests unequips an item that carries it at its naked time.
 Keyword Function ArmorCuirassKeyword() Global
-    return Game.GetFormFromFile(0x6C0EC, "Skyrim.esm") as Keyword
-EndFunction
-
-Int Function SoulGooCatsuitListId() Global
-    return 0x8F0
-EndFunction
-
-Int Function SoulGooGlovesListId() Global
-    return 0x8F1
-EndFunction
-
-Int Function SoulGooBootsListId() Global
-    return 0x8F2
-EndFunction
-
-Int Function SoulGooHoodListId() Global
-    return 0x8F3
+    return Game.GetFormFromFile(GooBelt_FormIds.ArmorCuirassId(), GooBelt_FormIds.SkyrimPlugin()) as Keyword
 EndFunction
 
 ; The plugs and piercings a cover makes inaccessible.
@@ -438,6 +346,63 @@ Bool Function LockDeviceAndWait(Form akOwner, String asKey, Actor akActor, zadLi
     return loc_event
 EndFunction
 
+; Locks a device through LockDeviceAndWait and, when UD sent no event, falls back to the worn check (the keyword when
+; given, else the rendered device in the inventory). True when the device is worn afterwards. The caller guards on an
+; already worn device and a missing inventory item, rendered device or zadLibs.
+Bool Function FitDeviceAndWait(Form akOwner, String asKey, Actor akActor, zadLibs akLibs, Armor akInventory, \
+    Armor akRendered, Keyword akKeyword, String asEquipFlagKey, Float afTimeoutSeconds, Float afPollSeconds, \
+    String asLabel) Global
+    if LockDeviceAndWait(akOwner, asKey, akActor, akLibs, akInventory, akRendered, asEquipFlagKey, afTimeoutSeconds, \
+        afPollSeconds, asLabel)
+        Debug.Trace("GooBelt: " + asLabel + " fitted " + akInventory + " (UD finished setting it up)")
+        ; Still checked: a lock DD refuses after the event leaves the device off.
+        return IsDeviceWorn(akActor, akRendered, akKeyword)
+    endif
+
+    Bool loc_worn = IsDeviceWorn(akActor, akRendered, akKeyword)
+    if loc_worn
+        Debug.Trace("GooBelt: " + asLabel + " got no UD device-locked event for " + akInventory + "; it is worn")
+    else
+        Debug.Trace("GooBelt: " + asLabel + " timed out fitting " + akInventory)
+    endif
+    return loc_worn
+EndFunction
+
+; Removes a device through RemoveDeviceOnce, up to aiAttempts passes while it is still present (see IsDevicePresent for
+; abCountInventory), and returns True once it is gone. With abAuthorize the whole loop holds the player's removal
+; authorization. Traces each pass beyond the first and the final failure.
+Bool Function RemoveDeviceWithRetries(Actor akActor, UDCustomDeviceMain akMain, Armor akInventory, Armor akRendered, \
+    Keyword akKeyword, Bool abDestroy, Bool abCountInventory, Int aiAttempts, Float afTimeoutSeconds, \
+    Float afPollSeconds, Float afSettleSeconds, String asLabel, Bool abAuthorize) Global
+    if !IsDevicePresent(akActor, akInventory, akRendered, akKeyword, abCountInventory)
+        return True
+    endif
+
+    if abAuthorize
+        AuthorizeRemoval(akActor)
+    endif
+    Int loc_attempt = 0
+    while loc_attempt < aiAttempts && IsDevicePresent(akActor, akInventory, akRendered, akKeyword, abCountInventory)
+        loc_attempt += 1
+        if loc_attempt > 1
+            Debug.Trace("GooBelt: " + asLabel + " retry " + loc_attempt + "/" + aiAttempts + " removing " \
+                + akInventory)
+        endif
+        RemoveDeviceOnce(akActor, akMain, akInventory, akRendered, akKeyword, abDestroy, afTimeoutSeconds, \
+            afPollSeconds, afSettleSeconds, asLabel)
+    endwhile
+    if abAuthorize
+        RevokeRemoval(akActor)
+    endif
+
+    if IsDevicePresent(akActor, akInventory, akRendered, akKeyword, abCountInventory)
+        Debug.Trace("GooBelt: " + asLabel + " could not remove " + akInventory + " after " + aiAttempts \
+            + " attempt(s)")
+        return False
+    endif
+    return True
+EndFunction
+
 ; Shows asPrefix, the minutes until afUntilDays (game days) rounded up, and " minutes."; nothing once it has passed.
 Function NotifyMinutesLeft(String asPrefix, Float afUntilDays) Global
     Float loc_remaining = afUntilDays - Utility.GetCurrentGameTime()
@@ -445,4 +410,51 @@ Function NotifyMinutesLeft(String asPrefix, Float afUntilDays) Global
         Int loc_minutes = Math.Ceiling(loc_remaining * 24.0 * 60.0)
         Debug.Notification(asPrefix + loc_minutes + " minutes.")
     endif
+EndFunction
+
+; Shared StorageUtil keys: each is used by more than one script, or by a global function and a property of its script
+; (globals cannot read AutoReadOnly properties). The strings are in existing saves and must never change.
+
+; Set on the player (1) while bondage mode is on.
+String Function BondageActiveKey() Global
+    return "GooBelt_BondageActive"
+EndFunction
+
+; Set on the player (1) around the bondage monitor's own LockDevice calls; GooBelt_EquipScript refuses the bondage
+; items without it.
+String Function BondageEquipAuthorizedKey() Global
+    return "GooBelt_BondageEquipAuthorized"
+EndFunction
+
+; Player flag (1) while the Goo Evolution quest runs, read by the belt render scripts.
+String Function EvolutionLockedKey() Global
+    return "GooBelt_EvolutionLocked"
+EndFunction
+
+; Player form flag set by Goo Evolution to the Warded belt's inventory item just before it locks the belt over the
+; plugs and piercing, read by GooBelt_EquipScript.LockDevice so that device's lock does not count blocked devices.
+; Keyed to the device so no other LockDevice can consume it.
+String Function SkipLockoutCountKey() Global
+    return "GooBelt_SkipLockoutCount"
+EndFunction
+
+; Game days, per wearer, after which the Warded pieces stop refusing removal minigames.
+String Function WardedLockUntilKey() Global
+    return "GooBelt_WardedLockUntil"
+EndFunction
+
+; Game days of lockout rolled but not yet counting down, per wearer (the player only).
+String Function WardedLockHeldDaysKey() Global
+    return "GooBelt_WardedLockHeldDays"
+EndFunction
+
+; A counter on Nicole: above zero means a belt recovery or a set equip is in progress on some thread.
+String Function NicoleBeltRecoveryKey() Global
+    return "GooBelt_NicoleBeltRecovery"
+EndFunction
+
+; UD's own flag: while set on an actor, UD's slot maintenance (removeLostRenderDevices etc.) does not run. UD sets it
+; around its own "Unlock all" (UD_CustomDevice_NPCSlot.removeAllDevices).
+String Function UdBlockSlotUpdateKey() Global
+    return "UD_blockSlotUpdate"
 EndFunction
