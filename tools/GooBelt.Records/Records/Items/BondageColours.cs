@@ -5,7 +5,7 @@ using Mutagen.Bethesda.Skyrim;
 namespace GooBelt.Records;
 
 /// <summary>
-/// The Red and White arm restraints of bondage mode (docs/SPEC.md 5.3.2, Colours): bondage mode locks the colour of the
+/// The Red and White arm restraints of bondage mode (docs/spec/devices/bondage-mode.md "Colours (0.3.104)"): bondage mode locks the colour of the
 /// worn Soul-Goo catsuit. Each is the Black restraint of its kind with another DD source and armature; behaviour,
 /// keywords, scripts, properties and enchantment are the Black one's. The panel gag has no Red or White version
 /// (DD's red and white panel gag rendered records have no armature), and the invisible binding has no colour.

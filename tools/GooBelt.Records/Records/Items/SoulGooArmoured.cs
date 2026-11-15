@@ -34,7 +34,7 @@ internal enum BondageKind
 }
 
 /// <summary>
-/// The six armoured Soul-Goo sets (docs/SPEC.md 5.3, Armoured sets): Heavy and Light in Black, Red and White, each a catsuit, gloves,
+/// The six armoured Soul-Goo sets (docs/spec/devices/soul-goo.md "Armoured sets (0.3.103)"): Heavy and Light in Black, Red and White, each a catsuit, gloves,
 /// ballet boots and hood. Every piece behaves like the Black Soul-Goo piece of its type; only the DD source, the armour
 /// class and the armour stats differ.
 /// </summary>

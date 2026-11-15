@@ -3,7 +3,7 @@ using Mutagen.Bethesda.Skyrim;
 
 namespace GooBelt.Records;
 
-// Black Soul-Goo set and armoured Soul-Goo sets (docs/SPEC.md 5.3, 5.3.1). Slots, keywords, names and FormIDs are written out here
+// Black Soul-Goo set and armoured Soul-Goo sets (docs/spec/devices/soul-goo.md "Soul-Goo set" and docs/spec/devices/bondage-mode.md "Black Soul-Goo Panel Gag"). Slots, keywords, names and FormIDs are written out here
 // independently of the builder. The world model paths are read from the DD source records the world models are
 // copied from, and the ArmorAddons are linked, not copied: the set ships no art of its own.
 internal static class SoulGooVerifier
@@ -337,7 +337,7 @@ internal static class SoulGooVerifier
 
         var list = mod.FormLists.SingleOrDefault(candidate => candidate.EditorID == "GooBelt_SoulGooArmouredCatsuits");
         context.Check("GooBelt_SoulGooArmouredCatsuits exists at 000903 and holds the six armoured catsuit inventory records then the six rendered ones, in order",
-            list?.FormKey == new FormKey(GameForms.GooBelt, 0x000903)
+            list?.FormKey == FormIds.SoulGooArmouredCatsuitsList
             && list.Items?.Select(item => item.FormKey).SequenceEqual(
                 catsuits.Select(expectation => expectation.InventoryId).Concat(catsuits.Select(expectation => expectation.RenderedId))) == true);
     }
@@ -369,7 +369,7 @@ internal static class SoulGooVerifier
     private static void VerifyMonitor(VerificationContext context)
     {
         var quest = context.Mod.Quests.SingleOrDefault(candidate => candidate.EditorID == "GooBelt_SoulGooMonitor");
-        context.Check("Soul-Goo monitor quest exists at 0008A8", quest?.FormKey == new FormKey(GameForms.GooBelt, 0x0008A8));
+        context.Check("Soul-Goo monitor quest exists at 0008A8", quest?.FormKey == FormIds.SoulGooMonitor);
         if (quest is null)
         {
             return;
@@ -393,15 +393,15 @@ internal static class SoulGooVerifier
             {
                 ("libs", GameForms.DdLibsQuest),
                 ("UDCDmain", new FormKey(GameForms.UnforgivingDevices, 0x15E73C)),
-                ("GooBeltDeviceKeyword", new FormKey(GameForms.GooBelt, 0x000801)),
-                ("WardedBeltRendered", new FormKey(GameForms.GooBelt, 0x000806)),
-                ("WardedBraRendered", new FormKey(GameForms.GooBelt, 0x000808)),
-                ("EvolvingBeltRendered", new FormKey(GameForms.GooBelt, 0x00087D)),
-                ("SoulGooCatsuitList", new FormKey(GameForms.GooBelt, 0x0008F0)),
-                ("SoulGooGlovesList", new FormKey(GameForms.GooBelt, 0x0008F1)),
-                ("SoulGooBootsList", new FormKey(GameForms.GooBelt, 0x0008F2)),
-                ("SoulGooHoodList", new FormKey(GameForms.GooBelt, 0x0008F3)),
-                ("ArmouredCatsuitList", new FormKey(GameForms.GooBelt, 0x000903)),
+                ("GooBeltDeviceKeyword", FormIds.DeviceKeyword),
+                ("WardedBeltRendered", FormIds.WardedBeltRendered),
+                ("WardedBraRendered", FormIds.WardedBraRendered),
+                ("EvolvingBeltRendered", FormIds.EvolvingBeltRendered),
+                ("SoulGooCatsuitList", FormIds.SoulGooCatsuitsRenderedList),
+                ("SoulGooGlovesList", FormIds.SoulGooGlovesRenderedList),
+                ("SoulGooBootsList", FormIds.SoulGooBootsRenderedList),
+                ("SoulGooHoodList", FormIds.SoulGooHoodsRenderedList),
+                ("ArmouredCatsuitList", FormIds.SoulGooArmouredCatsuitsList),
             };
             foreach (var (name, target) in links)
             {

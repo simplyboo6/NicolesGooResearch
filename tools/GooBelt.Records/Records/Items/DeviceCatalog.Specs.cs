@@ -1,0 +1,237 @@
+namespace GooBelt.Records;
+
+internal static partial class DeviceCatalog
+{
+    public static readonly DeviceSpec GooSteelBelt = new(
+        "GooBelt_GooResistant",
+        "Goo-Steel Chastity Belt",
+        "Goo worked into the steel makes it soft and skin-tight, stopping any goo from entering under the belt and blocking plugs and piercings.",
+        FormIds.GooResistantInventory,
+        FormIds.GooResistantRendered,
+        FormIds.LatexTextureSet,
+        HasGooProtectionQuest: true,
+        ObeysWardedLockout: true);
+
+    // The Goo Evolution quest's belt: named, described and drawn like the Goo-Steel belt (shared
+    // texture set and armature), but a separate record so only it totals magic exposure. It does not
+    // advance Goo Protection and has no recipe.
+    public static readonly DeviceSpec EvolvingBelt = new(
+        "GooBelt_EvolvingBelt",
+        "Goo-Steel Chastity Belt",
+        GooSteelBelt.Description,
+        FormIds.EvolvingBeltInventory,
+        FormIds.EvolvingBeltRendered,
+        FormIds.LatexTextureSet,
+        HasGooProtectionQuest: false,
+        ObeysEvolutionLock: true,
+        EvolutionQuest: FormIds.GooEvolutionQuest,
+        ObeysWardedLockout: true);
+
+    public static readonly DeviceSpec GooSteelBra = new(
+        "GooBelt_GooSteelBra",
+        "Goo-Steel Chastity Bra",
+        "Goo worked into the steel makes it soft and skin-tight, stopping any goo from entering under it and blocking nipple piercings.",
+        FormIds.GooSteelBraInventory,
+        FormIds.GooSteelBraRendered,
+        FormIds.BraLatexTextureSet,
+        HasGooProtectionQuest: false,
+        ObeysWardedLockout: true);
+
+    // The Warded set is crafted through the forge recipes gated by GooBelt_WardedRecipesUnlocked,
+    // and deliberately does not count as the quest belt, so none of its inventory scripts carry
+    // GooProtectionQuest.
+    public static readonly DeviceSpec WardedBelt = new(
+        "GooBelt_WardedBelt",
+        "Warded Goo-Steel Chastity Belt",
+        "Engraved with fire-orange runes that ward against cursed chests and locks. Goo worked into the steel makes it soft and skin-tight, stopping any goo from entering under the belt and blocking plugs and piercings.",
+        FormIds.WardedBeltInventory,
+        FormIds.WardedBeltRendered,
+        FormIds.WardedBeltTextureSet,
+        HasGooProtectionQuest: false,
+        IsWarded: true,
+        ObeysEvolutionLock: true,
+        ObeysWardedLockout: true);
+
+    public static readonly DeviceSpec WardedBra = new(
+        "GooBelt_WardedBra",
+        "Warded Goo-Steel Chastity Bra",
+        "Engraved with fire-orange runes that ward against cursed chests and locks. Goo worked into the steel makes it soft and skin-tight, stopping any goo from entering under it and blocking nipple piercings.",
+        FormIds.WardedBraInventory,
+        FormIds.WardedBraRendered,
+        FormIds.WardedBraTextureSet,
+        HasGooProtectionQuest: false,
+        IsWarded: true,
+        ObeysWardedLockout: true);
+
+    public static readonly DeviceSpec WardedCollar = new(
+        "GooBelt_WardedCollar",
+        "Warded Goo-Steel Collar",
+        "A goo-steel collar engraved with fire-orange runes that ward against cursed chests and locks. Its metal is soft and skin-tight.",
+        FormIds.WardedCollarInventory,
+        FormIds.WardedCollarRendered,
+        FormIds.WardedCollarTextureSet,
+        HasGooProtectionQuest: false,
+        IsWarded: true,
+        ObeysWardedLockout: true);
+
+    public static readonly DeviceSpec WardedArmCuffs = new(
+        "GooBelt_WardedArmCuffs",
+        "Warded Goo-Steel Cuffs (Arms)",
+        "Goo-steel cuffs engraved with fire-orange runes that ward against cursed chests and locks. Their metal is soft and skin-tight.",
+        FormIds.WardedArmCuffsInventory,
+        FormIds.WardedArmCuffsRendered,
+        FormIds.WardedArmCuffsTextureSet,
+        HasGooProtectionQuest: false,
+        IsWarded: true,
+        ObeysWardedLockout: true,
+        TiesArms: true);
+
+    public static readonly DeviceSpec WardedLegCuffs = new(
+        "GooBelt_WardedLegCuffs",
+        "Warded Goo-Steel Cuffs (Legs)",
+        "Goo-steel cuffs engraved with fire-orange runes that ward against cursed chests and locks. Their metal is soft and skin-tight.",
+        FormIds.WardedLegCuffsInventory,
+        FormIds.WardedLegCuffsRendered,
+        FormIds.WardedLegCuffsTextureSet,
+        HasGooProtectionQuest: false,
+        IsWarded: true,
+        ObeysWardedLockout: true);
+
+    // The Black Soul-Goo set: no recipes, obtained with player.additem. They obey the Warded lockout
+    // but never start or extend one.
+    public static readonly DeviceSpec SoulGooBelt = new(
+        "GooBelt_SoulGooBelt",
+        "Black Soul-Goo Chastity Belt",
+        "Black goo charged with soul energy sets into a seamless belt, stopping any goo from entering under it and blocking plugs and piercings.",
+        FormIds.SoulGooBeltInventory,
+        FormIds.SoulGooBeltRendered,
+        null,
+        HasGooProtectionQuest: false,
+        ObeysWardedLockout: true);
+
+    public static readonly DeviceSpec SoulGooCatsuit = new(
+        "GooBelt_SoulGooCatsuit",
+        "Black Soul-Goo Catsuit",
+        "A skin of soul-charged black goo that seals the wearer like a chastity belt and bra and keeps other restraints from closing on the body and arms.",
+        FormIds.SoulGooCatsuitInventory,
+        FormIds.SoulGooCatsuitRendered,
+        null,
+        HasGooProtectionQuest: false,
+        ObeysWardedLockout: true);
+
+    public static readonly DeviceSpec SoulGooGloves = new(
+        "GooBelt_SoulGooGloves",
+        "Black Soul-Goo Gloves",
+        "Soul-charged black goo gloves that keep other gloves and mittens off the wearer's hands.",
+        FormIds.SoulGooGlovesInventory,
+        FormIds.SoulGooGlovesRendered,
+        null,
+        HasGooProtectionQuest: false,
+        ObeysWardedLockout: true);
+
+    public static readonly DeviceSpec SoulGooBoots = new(
+        "GooBelt_SoulGooBoots",
+        "Black Soul-Goo Ballet Boots",
+        "Soul-charged black goo ballet boots that keep other boots, cuffs, hobbles and shackles off the wearer's legs.",
+        FormIds.SoulGooBootsInventory,
+        FormIds.SoulGooBootsRendered,
+        null,
+        HasGooProtectionQuest: false,
+        ObeysWardedLockout: true);
+
+    public static readonly DeviceSpec SoulGooHood = new(
+        "GooBelt_SoulGooHood",
+        "Black Soul-Goo Hood",
+        "A soul-charged black goo mask, open at the eyes and mouth, that keeps hoods, gags and blindfolds off.",
+        FormIds.SoulGooHoodInventory,
+        FormIds.SoulGooHoodRendered,
+        null,
+        HasGooProtectionQuest: false,
+        ObeysWardedLockout: true);
+
+    // Worn only through bondage mode; never sold or crafted. Like the rest of the set it obeys the Warded lockout
+    // without starting one, but its plug may still be removed during one.
+    public static readonly DeviceSpec SoulGooGag = new(
+        "GooBelt_SoulGooGag",
+        "Black Soul-Goo Panel Gag",
+        "A panel gag of soul-charged black goo that can be worn with the Soul-Goo hood. The goo draws the plug out when a fight breaks out and presses it back in once the danger has passed, or an hour after the wearer takes it out by hand.",
+        FormIds.SoulGooGagInventory,
+        FormIds.SoulGooGagRendered,
+        null,
+        HasGooProtectionQuest: false,
+        ObeysWardedLockout: true,
+        DestroyOnRemove: true,
+        KeyUnlockable: false,
+        SpecialMenu: GameForms.UdPanelGagSpecialMsg,
+        Enchantment: GameForms.SoulGooGagEnchantment,
+        RequiresBondageMode: true);
+
+    // The arm restraints of bondage mode: worn only through it, destroyed on removal, no key route, and released only
+    // from their own Special menu for an hour (GooBelt_BondageSpecialMsg). Never sold or crafted.
+    public static readonly DeviceSpec SoulGooArmbinder = new(
+        "GooBelt_SoulGooArmbinder",
+        "Black Soul-Goo Armbinder",
+        "A soul-charged black goo armbinder that holds the wearer's arms behind their back while bondage mode is engaged. It cannot be taken off, only released for an hour.",
+        FormIds.SoulGooArmbinderInventory,
+        FormIds.SoulGooArmbinderRendered,
+        null,
+        HasGooProtectionQuest: false,
+        ObeysWardedLockout: true,
+        DestroyOnRemove: true,
+        KeyUnlockable: false,
+        SpecialMenu: FormIds.BondageSpecialMsg,
+        Enchantment: GameForms.HeavyBondageEnchantment,
+        RequiresBondageMode: true,
+        BondageType: "Armbinder");
+
+    public static readonly DeviceSpec SoulGooBoxbinder = new(
+        "GooBelt_SoulGooBoxbinder",
+        "Black Soul-Goo Boxbinder",
+        "A soul-charged black goo boxbinder that seals the wearer's arms while bondage mode is engaged. It cannot be taken off, only released for an hour.",
+        FormIds.SoulGooBoxbinderInventory,
+        FormIds.SoulGooBoxbinderRendered,
+        null,
+        HasGooProtectionQuest: false,
+        ObeysWardedLockout: true,
+        DestroyOnRemove: true,
+        KeyUnlockable: false,
+        SpecialMenu: FormIds.BondageSpecialMsg,
+        Enchantment: GameForms.HeavyBondageEnchantment,
+        RequiresBondageMode: true,
+        BondageType: "Boxbinder");
+
+    public static readonly DeviceSpec SoulGooButterfly = new(
+        "GooBelt_SoulGooButterfly",
+        "Black Soul-Goo Butterfly Binder",
+        "A soul-charged black goo butterfly binder that pins the wearer's arms out of reach while bondage mode is engaged. It cannot be taken off, only released for an hour.",
+        FormIds.SoulGooButterflyInventory,
+        FormIds.SoulGooButterflyRendered,
+        null,
+        HasGooProtectionQuest: false,
+        ObeysWardedLockout: true,
+        DestroyOnRemove: true,
+        KeyUnlockable: false,
+        SpecialMenu: FormIds.BondageSpecialMsg,
+        Enchantment: GameForms.SoulGooButterflyEnchantment,
+        RequiresBondageMode: true,
+        BondageType: "Butterfly binder");
+
+    // The goo tie-up used while the Warded arm cuffs are worn: an invisible binding, like UD's cuffs tie-up. Both records
+    // are nameless so it never shows in the inventory; the name here is only the DD script's deviceName.
+    public static readonly DeviceSpec SoulGooBinding = new(
+        "GooBelt_SoulGooBinding",
+        "Soul-Goo Binding",
+        "",
+        FormIds.SoulGooBindingInventory,
+        FormIds.SoulGooBindingRendered,
+        null,
+        HasGooProtectionQuest: false,
+        ObeysWardedLockout: true,
+        DestroyOnRemove: true,
+        KeyUnlockable: false,
+        SpecialMenu: FormIds.BondageSpecialMsg,
+        Enchantment: GameForms.HeavyBondageEnchantment,
+        RequiresBondageMode: true,
+        BondageType: "Binding",
+        Nameless: true);
+}

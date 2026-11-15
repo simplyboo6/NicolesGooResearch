@@ -8,9 +8,9 @@ namespace GooBelt.Records;
 // models are read from the DD source records they are copied from.
 internal static class BondageVerifier
 {
-    private static readonly FormKey GagInventoryId = new(GameForms.GooBelt, 0x0008AB);
-    private static readonly FormKey GagRenderedId = new(GameForms.GooBelt, 0x0008AC);
-    private static readonly FormKey MonitorId = new(GameForms.GooBelt, 0x0008AD);
+    private static readonly FormKey GagInventoryId = FormIds.SoulGooGagInventory;
+    private static readonly FormKey GagRenderedId = FormIds.SoulGooGagRendered;
+    private static readonly FormKey MonitorId = FormIds.BondageMonitor;
     private static readonly FormKey GagKeyword = new(GameForms.DeviousAssets, 0x007EB8);
     private static readonly FormKey PanelKeyword = new(GameForms.DeviousAssets, 0x01F306);
     private static readonly FormKey LockableKeyword = new(GameForms.DeviousAssets, 0x003894);
@@ -30,10 +30,10 @@ internal static class BondageVerifier
     private static readonly FormKey UdInvisibleHeavyBondageKeyword = new(GameForms.UnforgivingDevices, 0x156EEE);
     private static readonly FormKey HeavyBondageEnchantment = new(GameForms.DeviousIntegration, 0x068BDB);
     private static readonly FormKey ButterflyEnchantment = new(GameForms.DeviousExpansion, 0x04A21D);
-    private static readonly FormKey RestraintMenuId = new(GameForms.GooBelt, 0x0008B6);
-    private static readonly FormKey RedCatsuitsId = new(GameForms.GooBelt, 0x000900);
-    private static readonly FormKey WhiteCatsuitsId = new(GameForms.GooBelt, 0x000901);
-    private static readonly FormKey RestraintListId = new(GameForms.GooBelt, 0x000902);
+    private static readonly FormKey RestraintMenuId = FormIds.BondageSpecialMsg;
+    private static readonly FormKey RedCatsuitsId = FormIds.SoulGooRedCatsuitsRenderedList;
+    private static readonly FormKey WhiteCatsuitsId = FormIds.SoulGooWhiteCatsuitsRenderedList;
+    private static readonly FormKey RestraintListId = FormIds.BondageRestraintsList;
 
     // One entry per arm restraint: editor ID prefix, inventory and rendered IDs, DD source inventory (null for the binding),
     // ARMA (null for the binding), enchantment, extra keywords beyond heavy bondage and armbinder, and the device type.
@@ -350,8 +350,8 @@ internal static class BondageVerifier
     private static void VerifyCombatAbility(VerificationContext context)
     {
         var mod = context.Mod;
-        var abilityId = new FormKey(GameForms.GooBelt, 0x0008B7);
-        var effectId = new FormKey(GameForms.GooBelt, 0x0008B8);
+        var abilityId = FormIds.BondageCombatAbility;
+        var effectId = FormIds.BondageCombatEffect;
         var effect = mod.MagicEffects.SingleOrDefault(candidate => candidate.EditorID == "GooBelt_BondageCombatEffect");
         var spell = mod.Spells.SingleOrDefault(candidate => candidate.EditorID == "GooBelt_BondageCombatAbility");
         context.Check("combat ability SPEL at 0008B7 and MGEF at 0008B8", spell?.FormKey == abilityId && effect?.FormKey == effectId);

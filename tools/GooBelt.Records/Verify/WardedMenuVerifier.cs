@@ -3,7 +3,7 @@ using Mutagen.Bethesda.Skyrim;
 
 namespace GooBelt.Records;
 
-// The Warded Special menu (docs/SPEC.md 5.1.5). Expectations are written out independently of the builder.
+// The Warded Special menu (docs/spec/devices/warded.md "Warded Special menu (start or extend the lockout)"). Expectations are written out independently of the builder.
 internal static class WardedMenuVerifier
 {
     private static readonly string[] WardedRendered =
@@ -19,7 +19,7 @@ internal static class WardedMenuVerifier
     {
         var mod = context.Mod;
         var special = mod.Messages.SingleOrDefault(message => message.EditorID == "GooBelt_WardedSpecialMsg");
-        context.Check("Warded special MESG exists at 0008A9", special?.FormKey == new FormKey(GameForms.GooBelt, 0x0008A9));
+        context.Check("Warded special MESG exists at 0008A9", special?.FormKey == FormIds.WardedSpecialMsg);
         if (special is not null)
         {
             context.Check("Warded special MESG is a message box with six buttons",
@@ -58,7 +58,7 @@ internal static class WardedMenuVerifier
         }
 
         var lockout = mod.Messages.SingleOrDefault(message => message.EditorID == "GooBelt_WardedLockoutMsg");
-        context.Check("Warded lockout MESG exists at 0008AA", lockout?.FormKey == new FormKey(GameForms.GooBelt, 0x0008AA));
+        context.Check("Warded lockout MESG exists at 0008AA", lockout?.FormKey == FormIds.WardedLockoutMsg);
         if (lockout is not null)
         {
             context.Check("Warded lockout MESG is a message box with text",
@@ -91,9 +91,9 @@ internal static class WardedMenuVerifier
             context.Check($"{armor.EditorID} has the Warded menu",
                 script is not null
                 && context.BoolProperty(script, "HasWardedMenu") == true
-                && context.ObjectProperty(script, "UD_SpecialMenuInteraction") == new FormKey(GameForms.GooBelt, 0x0008A9)
-                && context.ObjectProperty(script, "UD_SpecialMenuInteractionWH") == new FormKey(GameForms.GooBelt, 0x0008A9)
-                && context.ObjectProperty(script, "WardedLockoutMsg") == new FormKey(GameForms.GooBelt, 0x0008AA));
+                && context.ObjectProperty(script, "UD_SpecialMenuInteraction") == FormIds.WardedSpecialMsg
+                && context.ObjectProperty(script, "UD_SpecialMenuInteractionWH") == FormIds.WardedSpecialMsg
+                && context.ObjectProperty(script, "WardedLockoutMsg") == FormIds.WardedLockoutMsg);
         }
     }
 }

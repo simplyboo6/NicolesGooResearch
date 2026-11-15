@@ -25,18 +25,56 @@ internal static class ContentVerifier
         }
 
         var latexTextureSet = mod.TextureSets.SingleOrDefault(textureSet => textureSet.EditorID == "GooBelt_LatexBlackTS");
-        VerifyLatexAssets(context, latexTextureSet);
+        VerifyLatexAssets(
+            context,
+            latexTextureSet,
+            prefix: "",
+            expectedFormKey: FormIds.LatexTextureSet,
+            editorId: "GooBelt_LatexBlackTS",
+            diffusePath: @"devious\devices\Naaitsab\lustrous\beltPadded_ls_black_d.dds",
+            normalPath: @"devious\devices\Naaitsab\lustrous\beltPadded_ls_n.dds",
+            environmentMaskPath: @"devious\devices\Naaitsab\lustrous\beltPadded_ls_em.dds",
+            checkNotDdOverride: true);
         var latexArmature = mod.ArmorAddons.SingleOrDefault(addon => addon.EditorID == "GooBelt_LatexBlackAA");
-        VerifyLatexArmature(context, latexArmature, latexTextureSet);
+        VerifyLatexArmature(
+            context,
+            latexArmature,
+            latexTextureSet,
+            kind: "latex",
+            meshNoun: "belt",
+            expectedFormKey: FormIds.LatexArmature,
+            editorId: "GooBelt_LatexBlackAA",
+            meshPath: GameForms.LatexBeltModel,
+            firstPersonFlags: (BipedObjectFlag)0x480000,
+            verifyAlternateTextures: (addon, textureSet) => VerifyBeltAlternateTextures(context, addon, textureSet));
         context.Check("serialized ARMA model path includes Meshes/",
             File.ReadAllBytes(path).AsSpan().IndexOf(Encoding.UTF8.GetBytes(GameForms.LatexBeltModel)) >= 0);
 
         VerifyVariant(context, "GooResistant", latexArmature?.FormKey, removalToken.FormKey, deviceKeyword.FormKey, soulKey.FormKey, 0x00080C);
 
         var braTextureSet = mod.TextureSets.SingleOrDefault(textureSet => textureSet.EditorID == "GooBelt_BraLatexBlackTS");
-        VerifyBraLatexAssets(context, braTextureSet);
+        VerifyLatexAssets(
+            context,
+            braTextureSet,
+            prefix: "bra ",
+            expectedFormKey: FormIds.BraLatexTextureSet,
+            editorId: "GooBelt_BraLatexBlackTS",
+            diffusePath: @"devious\devices\Naaitsab\lustrous\braPadded_ls_black_d.dds",
+            normalPath: @"devious\devices\Naaitsab\lustrous\braPadded_ls_n.dds",
+            environmentMaskPath: @"devious\devices\Naaitsab\lustrous\braPadded_ls_em.dds",
+            checkNotDdOverride: false);
         var braArmature = mod.ArmorAddons.SingleOrDefault(addon => addon.EditorID == "GooBelt_BraLatexBlackAA");
-        VerifyBraLatexArmature(context, braArmature, braTextureSet);
+        VerifyLatexArmature(
+            context,
+            braArmature,
+            braTextureSet,
+            kind: "bra",
+            meshNoun: "bra",
+            expectedFormKey: FormIds.BraLatexArmature,
+            editorId: "GooBelt_BraLatexBlackAA",
+            meshPath: GameForms.LatexBraModel,
+            firstPersonFlags: (BipedObjectFlag)0x4200000,
+            verifyAlternateTextures: (addon, textureSet) => VerifyBraAlternateTextures(context, addon, textureSet));
         context.Check("serialized bra ARMA model path includes Meshes/",
             File.ReadAllBytes(path).AsSpan().IndexOf(Encoding.UTF8.GetBytes(GameForms.LatexBraModel)) >= 0);
         VerifyDevice(context, GooSteelBra, braArmature?.FormKey, removalToken.FormKey, deviceKeyword.FormKey, soulKey.FormKey);
@@ -361,22 +399,39 @@ internal static class ContentVerifier
     private static bool? BoolData(Package package, int index) =>
         package.Data.TryGetValue((sbyte)index, out var data) ? (data as PackageDataBool)?.Data : null;
 
-    private static void VerifyLatexAssets(VerificationContext context, TextureSet? textureSet)
+    /// <summary>
+    /// Shared texture-set checks for the belt and bra latex assets. <paramref name="prefix"/> is "" for the belt and
+    /// "bra " for the bra so every check label stays distinct.
+    /// </summary>
+    private static void VerifyLatexAssets(
+        VerificationContext context,
+        TextureSet? textureSet,
+        string prefix,
+        FormKey expectedFormKey,
+        string editorId,
+        string diffusePath,
+        string normalPath,
+        string environmentMaskPath,
+        bool checkNotDdOverride)
     {
-        context.Check("texture set exists", textureSet is not null);
-        context.Check("texture set uses fixed 00080C FormID", textureSet?.FormKey == new FormKey(GameForms.GooBelt, 0x00080C));
+        context.Check($"{prefix}texture set exists", textureSet is not null);
+        context.Check($"{prefix}texture set uses fixed {expectedFormKey.ID:X6} FormID", textureSet?.FormKey == expectedFormKey);
         if (textureSet is null)
         {
             return;
         }
 
-        context.Check("texture set is not the DD 000D62 override", textureSet.FormKey != new FormKey(GameForms.DeviousExpansion, 0x000D62));
-        context.Check("texture set editor id", textureSet.EditorID == "GooBelt_LatexBlackTS");
-        context.Check("latex texture-set flags", textureSet.Flags == (TextureSet.Flag)0);
-        context.Check("latex diffuse path", string.Equals(textureSet.Diffuse?.GivenPath, @"devious\devices\Naaitsab\lustrous\beltPadded_ls_black_d.dds", StringComparison.Ordinal));
-        context.Check("latex normal path", string.Equals(textureSet.NormalOrGloss?.GivenPath, @"devious\devices\Naaitsab\lustrous\beltPadded_ls_n.dds", StringComparison.Ordinal));
-        context.Check("latex environment mask path", string.Equals(textureSet.EnvironmentMaskOrSubsurfaceTint?.GivenPath, @"devious\devices\Naaitsab\lustrous\beltPadded_ls_em.dds", StringComparison.Ordinal));
-        context.Check("latex environment path", string.Equals(textureSet.Environment?.GivenPath, @"devious\cubemaps\zad_chitin_e.dds", StringComparison.Ordinal));
+        if (checkNotDdOverride)
+        {
+            context.Check("texture set is not the DD 000D62 override", textureSet.FormKey != new FormKey(GameForms.DeviousExpansion, 0x000D62));
+        }
+
+        context.Check($"{prefix}texture set editor id", textureSet.EditorID == editorId);
+        context.Check($"{prefix}texture-set flags", textureSet.Flags == (TextureSet.Flag)0);
+        context.Check($"{prefix}latex diffuse path", string.Equals(textureSet.Diffuse?.GivenPath, diffusePath, StringComparison.Ordinal));
+        context.Check($"{prefix}latex normal path", string.Equals(textureSet.NormalOrGloss?.GivenPath, normalPath, StringComparison.Ordinal));
+        context.Check($"{prefix}latex environment mask path", string.Equals(textureSet.EnvironmentMaskOrSubsurfaceTint?.GivenPath, environmentMaskPath, StringComparison.Ordinal));
+        context.Check($"{prefix}latex environment path", string.Equals(textureSet.Environment?.GivenPath, @"devious\cubemaps\zad_chitin_e.dds", StringComparison.Ordinal));
         foreach (var (label, assetPath) in new[]
         {
             ("diffuse", textureSet.Diffuse?.GivenPath),
@@ -385,36 +440,55 @@ internal static class ContentVerifier
             ("environment", textureSet.Environment?.GivenPath),
         })
         {
-            context.Check($"latex {label} is relative to Textures (no textures\\ prefix, no forward slashes)",
+            context.Check($"{prefix}latex {label} is relative to Textures (no textures\\ prefix, no forward slashes)",
                 assetPath is not null
                 && !assetPath.StartsWith("textures", StringComparison.OrdinalIgnoreCase)
                 && !assetPath.Contains('/'));
         }
     }
 
-    private static void VerifyLatexArmature(VerificationContext context, ArmorAddon? armature, TextureSet? textureSet)
+    /// <summary>
+    /// Shared armature checks for the belt and bra latex assets. <paramref name="kind"/> is "latex" or "bra" and
+    /// <paramref name="meshNoun"/> is "belt" or "bra" (both only feed the check labels). The alternate-texture checks
+    /// differ in wording and count between the two, so each variant passes its own <paramref name="verifyAlternateTextures"/>.
+    /// </summary>
+    private static void VerifyLatexArmature(
+        VerificationContext context,
+        ArmorAddon? armature,
+        TextureSet? textureSet,
+        string kind,
+        string meshNoun,
+        FormKey expectedFormKey,
+        string editorId,
+        string meshPath,
+        BipedObjectFlag firstPersonFlags,
+        Action<ArmorAddon, TextureSet> verifyAlternateTextures)
     {
-        context.Check("custom latex armature exists", armature is not null);
+        context.Check($"custom {kind} armature exists", armature is not null);
         if (armature is null || textureSet is null)
         {
             return;
         }
 
-        context.Check("custom latex armature editor id", armature.EditorID == "GooBelt_LatexBlackAA");
-        context.Check("custom latex armature uses fixed 00080D FormID", armature.FormKey == new FormKey(GameForms.GooBelt, 0x00080D));
-        context.Check("custom latex armature uses DD padded belt mesh", armature.WorldModel?.Female?.File?.GivenPath == GameForms.LatexBeltModel);
-        context.Check("custom latex armature is female-only", armature.WorldModel?.Male?.File is null);
-        context.Check("custom latex armature has no SkinTexture", armature.SkinTexture?.Female is null && armature.SkinTexture?.Male is null);
-        context.Check("custom latex armature race", armature.Race.FormKey == GameForms.DefaultRace);
-        context.Check("custom latex armature additional races stay within known masters",
+        context.Check($"custom {kind} armature editor id", armature.EditorID == editorId);
+        context.Check($"custom {kind} armature uses fixed {expectedFormKey.ID:X6} FormID", armature.FormKey == expectedFormKey);
+        context.Check($"custom {kind} armature uses DD padded {meshNoun} mesh", armature.WorldModel?.Female?.File?.GivenPath == meshPath);
+        context.Check($"custom {kind} armature is female-only", armature.WorldModel?.Male?.File is null);
+        context.Check($"custom {kind} armature has no SkinTexture", armature.SkinTexture?.Female is null && armature.SkinTexture?.Male is null);
+        context.Check($"custom {kind} armature race", armature.Race.FormKey == GameForms.DefaultRace);
+        context.Check($"custom {kind} armature additional races stay within known masters",
             armature.AdditionalRaces.All(race => GameForms.Masters.Contains(race.FormKey.ModKey)));
-        context.Check("custom latex armature keeps the source additional races",
-            armature.AdditionalRaces.Count > 0);
-        context.Check("custom latex armature slots", armature.BodyTemplate?.FirstPersonFlags == (BipedObjectFlag)0x480000);
-        context.Check("custom latex armature copies source Model.Data",
+        context.Check($"custom {kind} armature keeps the source additional races", armature.AdditionalRaces.Count > 0);
+        context.Check($"custom {kind} armature slots", armature.BodyTemplate?.FirstPersonFlags == firstPersonFlags);
+        context.Check($"custom {kind} armature copies source Model.Data",
             armature.WorldModel?.Female?.Data is { Length: 12 } data
             && data.SequenceEqual(new byte[] { 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }));
 
+        verifyAlternateTextures(armature, textureSet);
+    }
+
+    private static void VerifyBeltAlternateTextures(VerificationContext context, ArmorAddon armature, TextureSet textureSet)
+    {
         var alternateTextures = armature.WorldModel?.Female?.AlternateTextures;
         context.Check("custom latex armature has two alternate textures", alternateTextures is { Count: 2 });
         if (alternateTextures is { Count: 2 })
@@ -428,57 +502,8 @@ internal static class ContentVerifier
         }
     }
 
-    private static void VerifyBraLatexAssets(VerificationContext context, TextureSet? textureSet)
+    private static void VerifyBraAlternateTextures(VerificationContext context, ArmorAddon armature, TextureSet textureSet)
     {
-        context.Check("bra texture set exists", textureSet is not null);
-        context.Check("bra texture set uses fixed 00085A FormID", textureSet?.FormKey == new FormKey(GameForms.GooBelt, 0x00085A));
-        if (textureSet is null)
-        {
-            return;
-        }
-
-        context.Check("bra texture set editor id", textureSet.EditorID == "GooBelt_BraLatexBlackTS");
-        context.Check("bra texture-set flags", textureSet.Flags == (TextureSet.Flag)0);
-        context.Check("bra latex diffuse path", string.Equals(textureSet.Diffuse?.GivenPath, @"devious\devices\Naaitsab\lustrous\braPadded_ls_black_d.dds", StringComparison.Ordinal));
-        context.Check("bra latex normal path", string.Equals(textureSet.NormalOrGloss?.GivenPath, @"devious\devices\Naaitsab\lustrous\braPadded_ls_n.dds", StringComparison.Ordinal));
-        context.Check("bra latex environment mask path", string.Equals(textureSet.EnvironmentMaskOrSubsurfaceTint?.GivenPath, @"devious\devices\Naaitsab\lustrous\braPadded_ls_em.dds", StringComparison.Ordinal));
-        context.Check("bra latex environment path", string.Equals(textureSet.Environment?.GivenPath, @"devious\cubemaps\zad_chitin_e.dds", StringComparison.Ordinal));
-        foreach (var (label, assetPath) in new[]
-        {
-            ("diffuse", textureSet.Diffuse?.GivenPath),
-            ("normal", textureSet.NormalOrGloss?.GivenPath),
-            ("environment mask", textureSet.EnvironmentMaskOrSubsurfaceTint?.GivenPath),
-            ("environment", textureSet.Environment?.GivenPath),
-        })
-        {
-            context.Check($"bra latex {label} is relative to Textures (no textures\\ prefix, no forward slashes)",
-                assetPath is not null
-                && !assetPath.StartsWith("textures", StringComparison.OrdinalIgnoreCase)
-                && !assetPath.Contains('/'));
-        }
-    }
-
-    private static void VerifyBraLatexArmature(VerificationContext context, ArmorAddon? armature, TextureSet? textureSet)
-    {
-        context.Check("custom bra armature exists", armature is not null);
-        if (armature is null || textureSet is null)
-        {
-            return;
-        }
-
-        context.Check("custom bra armature editor id", armature.EditorID == "GooBelt_BraLatexBlackAA");
-        context.Check("custom bra armature uses fixed 00085B FormID", armature.FormKey == new FormKey(GameForms.GooBelt, 0x00085B));
-        context.Check("custom bra armature uses DD padded bra mesh", armature.WorldModel?.Female?.File?.GivenPath == GameForms.LatexBraModel);
-        context.Check("custom bra armature is female-only", armature.WorldModel?.Male?.File is null);
-        context.Check("custom bra armature has no SkinTexture", armature.SkinTexture?.Female is null && armature.SkinTexture?.Male is null);
-        context.Check("custom bra armature race", armature.Race.FormKey == GameForms.DefaultRace);
-        context.Check("custom bra armature additional races stay within known masters",
-            armature.AdditionalRaces.All(race => GameForms.Masters.Contains(race.FormKey.ModKey)));
-        context.Check("custom bra armature keeps the source additional races", armature.AdditionalRaces.Count > 0);
-        context.Check("custom bra armature slots", armature.BodyTemplate?.FirstPersonFlags == (BipedObjectFlag)0x4200000);
-        context.Check("custom bra armature copies source Model.Data",
-            armature.WorldModel?.Female?.Data is { Length: 12 } data && data.SequenceEqual(new byte[] { 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }));
-
         var alternateTextures = armature.WorldModel?.Female?.AlternateTextures;
         context.Check("custom bra armature has one alternate texture", alternateTextures is { Count: 1 });
         if (alternateTextures is { Count: 1 })
