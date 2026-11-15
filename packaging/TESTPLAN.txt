@@ -1196,9 +1196,10 @@ PG7 — Briefing and 10% notifications
       magicka." and so on in steps of 10, only the highest step a hit crossed.
 PG8 — 100% and Nicole's outfit
   Do: reach 100%.   Expect: "The belt has absorbed 100% of the magicka."; the objective "Return to
-      Nicole"; the belt does not evolve and no lockout starts. Nicole changes into the nine pieces (Black
-      Soul-Goo hood, catsuit, gloves and ballet boots, Warded collar, both cuffs, belt and bra) and the
-      mage robes are gone.
+      Nicole"; the belt does not evolve and no lockout starts. Nicole changes into the seven pieces (Black
+      Soul-Goo catsuit, gloves and ballet boots, Warded collar, both cuffs and belt); she wears no
+      Soul-Goo hood and no Warded bra, the bra she wore under her robes comes off, and the mage robes
+      are gone.
 PG9 — Release and recipe
   Do: choose "I've finished the test, and it didn't evolve. Can you please let me out now?".
   Expect: the belt is removed and gone from the inventory; the plugs and piercing stay on; the quest
@@ -1207,7 +1208,9 @@ PG9 — Release and recipe
   Do: at a forge with 1 filled Black Soul Gem and 1 Concentrated Black Goo, craft.   Expect: the Black
       Soul-Goo Chastity Belt (`help "Soul-Goo" 4`, 00089E).
 PG10 — After the quest
-  Do: ask Nicole "What are you wearing, by the way?".   Expect: her two lines. The research topic "Do you
+  Do: ask Nicole "What are you wearing, by the way?".   Expect: her four lines in order ("I had a
+      feeling the goo belt might not evolve...", "I left off the bra and hood...", "Technically I only
+      need one Warded piece...", "It still needs testing..."). The research topic "Do you
       have any other ideas for your research?" no longer offers the belt.
 PG11 — Save/reload at each stage
   Do: save and reload during the fitting, after the belt is fitted, during the goo wait, at the result

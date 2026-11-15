@@ -105,6 +105,10 @@ The Warded belt and bra also put back a plug or piercing removed from under them
   held lockout (Trapped in Wards at stage 20 or later), and never while new rolls are held for
   her. It is therefore unavailable before Goo Evolution and until the first Trapped in Wards
   release (`CanExtendManually`).
+- "Engage bondage mode" has the same quest gate (Trapped in Wards at stage 20 or later; Nicole engages
+  it then, [bondage mode](bondage-mode.md#engaged-by-nicole)). It needs no held-rolls test: `ShouldHold`
+  is only true at stage 0 or while held days are stored, and both end at stage 20. "Release bondage mode" and
+  "Release your arms for an hour" are unchanged.
 - The pieces find the monitor through `GooBelt_Utils.WardedMonitor()` (quest `00086B`); no ARMO
   carries a monitor property.
 

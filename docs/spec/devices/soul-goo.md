@@ -132,7 +132,7 @@ occupy most spare slots, another device in that slot would knock ours off, and D
 - **Primary keyword and slots.** Each rendered device's primary (UD/DD type) keyword and worn slots
   are those of its DD source: belt `zad_DeviousBelt` slot 49; catsuit `zad_DeviousSuit` slots 32, 34
   and 38 plus slot 58 (below); gloves `zad_DeviousGloves` slot 33; boots `zad_DeviousBoots` slot 37; hood `zad_DeviousHood`
-  slots 31 and 42 (the hood keeps DD's `zad_PermitOral`). No two of our devices share a primary
+  slots 31 and 41 (the hood keeps DD's `zad_PermitOral`; slot 41, Long Hair, is what hides an NPC's FaceGen hair, so the hoods link our own copies of DD's hood ArmorAddons with it added and the Circlet slot 42 removed, so circlets can be worn with the hood). No two of our devices share a primary
   keyword or a slot, except the Soul-Goo belt and the other belts (slot 49), which never coexist.
 - **Keyword blocking** works as for the belt: UD and DD refuse to lock a device whose primary
   keyword the wearer already wears (`UD_CustomDevice_EquipScript.psc:678`; DD `zadEquipScript.psc:181`),

@@ -697,6 +697,12 @@ Evidence is `file:line` into `Scripts/Source` and the pinned `tools/deps` source
 
 ### Soul-Goo set, armoured sets and enchanting
 
+- A hood hides an NPC's FaceGen hair only with slot 41 (Long Hair); the player's hair hides with slot 31 alone. Evidence
+  (records): UD's Abadon hood ARMA `zadNG_ExtremeHoodEboniteBlack_AA` is 0x02004802, the vanilla hood ARMAs
+  (MageApprenticeHood*, MonkHood*) are 0x2802, and DD's `03D854` is 0x1002 (our hood hid only the player's hair in 0.3.110).
+  Since 0.3.112 the hoods take 31 and 41 (not Circlet, so circlets can be worn) via our `GooBelt_SoulGooHood_*AA` copies
+  (`000925`-`00092A`). Reasoned from records; in-game confirmation pending.
+
 #### Black Soul-Goo set sources (2026-11-13)
 
 - **DD sources and keywords** (probe of `Devious Devices NG` ESMs): rendered `zadNG_beltEboniteBlack_RD`

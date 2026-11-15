@@ -86,14 +86,39 @@ and arms-out states and the return time in game days.
 
 ### Engaging
 
-- Engaged from the Special menu of any of the five Warded pieces, the "intelligent" pieces: "Engage
+- Unavailable until Nicole has released the first held lockout (Trapped in Wards at stage 20 or later,
+  [Trapped in Wards quest](../quests/trapped-in-wards.md#trapped-in-wards-quest)), the same gate as
+  "Extend / Start a ward lockout"; she engages it herself at that point ([Engaged by Nicole](#engaged-by-nicole)).
+  Before then the "Engage bondage mode" button is hidden and `EngageBondage` refuses (so there is no
+  way in before Goo Evolution either).
+- From then on it is also engaged from the Special menu of any of the five Warded pieces, the "intelligent" pieces: "Engage
   bondage mode" ([Removal lockout](warded.md#removal-lockout)). Only the player can engage it (a companion's helper-menu press on the
   player's piece counts, since the wearer is the player).
-- Refused with a top-left message, and nothing changes, while another mod's heavy bondage
+- A manual engage is refused with a top-left message, and nothing changes, while another mod's heavy bondage
   (`zad_DeviousHeavyBondage`) or gag (`zad_DeviousGag`) is worn. Our own restraint or gag left over
-  from an earlier session does not count.
+  from an earlier session does not count. (Only Nicole removes those devices.)
 - Engaging only sets the state; the next reconcile (0.1 real seconds later) fits the gag and then the arms, and only once
   combat is over (the same rule as every later re-bind).
+
+#### Engaged by Nicole
+
+- Nicole's Trapped in Wards release reply ends by engaging bondage mode for the player, during the
+  lockout she has just released ([Trapped in Wards quest](../quests/trapped-in-wards.md#trapped-in-wards-quest)).
+  It is not refused by another mod's devices: before fitting anything, the goo first removes another
+  mod's gag (`zad_DeviousGag`, not our panel gag) and another mod's arm restraint
+  (`zad_DeviousHeavyBondage`, not our restraints or binding). The Warded arm cuffs and any other
+  mod's arm cuffs stay on (they are not heavy bondage).
+- Removal follows the push-off rule of "Another mod's restraint" ([The restraints](#the-restraints)):
+  through the Soul-Goo monitor's blocking removal, destroy-on-remove devices are destroyed and others
+  go back to the inventory. It runs in the reconcile after the dialogue, out of combat, gag first.
+- A quest or generic-blocked device is never removed. Bondage mode is engaged anyway and the goo waits
+  for that device to come off (its inventory or unlock event wakes the monitor), then fits the gag or
+  the arms. This adds a foreign-gag wait alongside the existing foreign-restraint wait, with its own
+  one-time "The goo cannot reach your mouth through that." notice; the arms keep "The goo cannot reach
+  your arms through that."
+- Only this engage removes devices. A later manual engage still refuses while another mod's gag or
+  heavy bondage is worn.
+- If bondage mode is already on (not reachable on a supported save before stage 20), nothing changes.
 
 ### The restraints
 

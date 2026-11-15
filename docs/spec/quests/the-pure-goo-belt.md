@@ -127,13 +127,17 @@ notification reads "The belt has absorbed 100% of the magicka." and the objectiv
 At 100%, Nicole changes from her Warded set under her mage robes into this outfit. The robes are
 gone:
 
-- Black Soul-Goo Hood, Catsuit, Gloves and Ballet Boots (the unarmoured pieces).
-- Warded Goo-Steel Collar, Cuffs (Arms), Cuffs (Legs) Chastity Belt and Chastity Bra.
+- Black Soul-Goo Catsuit, Gloves and Ballet Boots (the unarmoured pieces).
+- Warded Goo-Steel Collar, Cuffs (Arms), Cuffs (Legs) and Chastity Belt.
+
+She does not wear the Black Soul-Goo Hood or the Warded Goo-Steel Chastity Bra, and the bra she wore
+under her robes comes off (user decision 2026-11-15). She explains why in
+[After the quest](#after-the-quest): they are the most uncomfortable pieces, and she feels safe
+enough without them at home.
 
 She keeps this outfit from now on. `EquipNicoleSet` puts her into it, and pickpocket recovery
-covers every worn piece. The hood carries `zad_DeviousCollar` but sits outside slot 45, so she wears
-it together with the Warded collar; any mesh clipping between them is accepted (user decision
-2026-11-15).
+covers every worn piece. The Warded bra is no longer one of her pieces, so a stolen bra is not
+pulled back.
 
 ## Release
 
@@ -163,8 +167,12 @@ A new topic appears once the quest is complete:
 
 **"What are you wearing, by the way?"**
 
-> I had a feeling the goo belt might not evolve, so I made this suit. It covers me fully and blocks
-> any goo from outside.
+> I had a feeling the goo belt might not evolve, so I made this suit. It blocks any goo from outside.
+
+> I left off the bra and hood. They are the most uncomfortable parts, and I feel safe enough like
+> this at home.
+
+> Technically I only need one Warded piece for the ward, but I like how I look in the set.
 
 > It still needs testing, and I still need the Warded devices to block the cursed traps.
 
@@ -216,8 +224,8 @@ conversation.
 - **Belt family**: the quest belt is one of the "one belt at a time" belts. It obeys a Warded lockout
   (sealed) but never starts or extends one, and has no ward charm.
 - **Nicole's outfit**: `EquipNicoleSet` gains a third state, "Soul-Goo outfit due", once the quest
-  reaches stage 60. In that state it takes off the robes and wears the nine pieces (four Soul-Goo,
-  five Warded) through `WearNicolePiece`. The outfit change runs straight away, so Nicole changes on
-  screen if the player is nearby.
+  reaches stage 60. In that state it takes off the robes and the Warded bra, and wears the seven
+  pieces (three Soul-Goo, four Warded) through `WearNicolePiece`. The outfit change runs straight
+  away, so Nicole changes on screen if the player is nearby.
 - **Counter**: the absorbed total and the threshold live on the quest script, as plain variables
   (not arrays, see AGENTS.md); the 10% step last shown is stored too, so a reload does not repeat it.
