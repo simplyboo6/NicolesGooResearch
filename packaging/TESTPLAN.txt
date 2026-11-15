@@ -61,6 +61,7 @@ Quests
   Goo Evolution quest                   E1-E11                 quests/goo-evolution.md
   Trapped in Wards quest                TW1-TW8                quests/trapped-in-wards.md
   The Pure Goo Belt quest               PG1-PG12               quests/the-pure-goo-belt.md
+  Nicole gag speak                      GS1-GS3                npcs-and-places.md
 Refactor smoke (maintainability)      RS1-RS6                (cross-cutting)
 Report
 
@@ -1220,6 +1221,21 @@ PG11 — Save/reload at each stage
 PG12 — Pickpocketing Nicole
   Do: pickpocket each worn piece from Nicole (Soul-Goo and Warded) after stage 60.   Expect: the
       piece is not taken, or comes back to her at once.
+
+Nicole gag speak (GS1-GS3; docs/spec/npcs-and-places.md "Gag speak")
+--------------------------------------------------------------------
+Setup: a DD gag (not a quest gag) worn by the player, Nicole not a follower.
+
+GS1 — "Mmph!" with a gag
+  Do: talk to Nicole while gagged.   Expect: "Mmph!" is offered (not DD's random gag outcomes); she says
+      "I've heard enough people gagged from traps to follow you. Go on.", then her normal topics show.
+      Papyrus.0.log has no errors from TIF_GooBelt_NicoleGagTalk.
+GS2 — Reopening the conversation
+  Do: close the conversation and talk to Nicole again, still gagged.   Expect: "Mmph!" is offered again
+      (DD's canTalk reset when the menu closed).
+GS3 — Devious Interests stays silent
+  Do: with Devious Interests installed and the gag worn, talk to Nicole and to another NPC.   Expect:
+      Nicole never starts DI's restraints, bondage-offer or help dialogue; other NPCs still do.
 
 Refactor smoke (maintainability branch)
 ---------------------------------------

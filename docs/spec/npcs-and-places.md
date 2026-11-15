@@ -148,6 +148,31 @@ both goo-test choices must no longer be available after stage 50.
 Nicole is not a vendor-faction merchant for this transaction; the sale is dialogue/script
 driven.
 
+### Gag speak
+
+Nicole always understands a gagged player, as companions do, without being a follower (user
+decision 2026-11-15). She must not join `CurrentFollowerFaction` or become a player teammate,
+because both bring follower dialogue and behaviour.
+
+- **Devious Interests.** Nicole is in DD's `zadDisableDialogueFaction` (`Devious Devices -
+  Integration.esm` `04653B`) at rank 0. Devious Interests skips members of that faction in its
+  gag (`din_Restraints_Start`), help, bondage-offer and prostitution dialogue.
+- **Devious Devices.** DD's gag dialogue is the blocking branch `zadGag` on `zadGagQuest`
+  (priority 0). Only followers get its automatic "I understand you." Nicole gets her own blocking
+  branch on the Goo Protection quest (priority 50, so it is chosen before DD's):
+  - **"Mmph!"**
+  - > I've heard enough people gagged from traps to follow you. Go on.
+
+  The response's conditions copy DD's: the speaker is Nicole, the player wears `zad_DeviousGag`
+  but not `zad_DeviousGagQuest`, and `zadGagQuest`'s `::canTalk_var` is 0. Its `OnBegin`
+  fragment calls `zadGagQuestScript.enableTalk()`, as DD's own "I understand you." does
+  (`zadGagTif05`). That sets `canTalk`, which hides both DD's and Devious Interests' gag
+  branches. Nicole's normal topics then show for the rest of the conversation, and DD resets
+  `canTalk` when the Dialogue Menu closes.
+
+Pending in-game confirmation: that the higher-priority blocking branch wins over DD's, and that
+`canTalk` resets on menu close.
+
 ## Nicole's backstory
 
 Nicole was a field researcher attached to the College of Winterhold, studying how the black goo

@@ -6,13 +6,13 @@ environment commands: `BUILDING.md`; live MO2 path and sibling-repo facts: `WORK
 
 ## Status
 
-As of 0.3.110: verifier PASS 5151, 45 PEX, ESP sha256
-`8c9123081940bcad4a828823437fdc19a1afcef164e013d042e490ba8d9bb465`. Saves from before 0.3.110 are not supported
+As of 0.3.113: verifier PASS 5269, 46 PEX, ESP sha256
+`4951295834623d41b2f4e0004ffaf45d24876cdbdbc4695f49c25b6ff3bdc553`. Saves from before 0.3.110 are not supported
 (old-save compatibility code was removed). Implemented: the Goo-Steel belt
 and bra, the Phase 2 quest, Nicole's NPC (exported face, voice, daily routine), the CK farmhouse with
 its map marker, the full Warded set (belt, bra, collar, both cuffs, procedural rune textures,
 non-consuming ward charm, shared removal lockout, five forge recipes), the Goo Evolution and Trapped
-in Wards quests, The Pure Goo Belt quest, the Black Soul-Goo set with its panel gag, bondage mode and event-driven monitor,
+in Wards quests, The Pure Goo Belt quest, Nicole's gag-speak exclusion, the Black Soul-Goo set with its panel gag, bondage mode and event-driven monitor,
 the armoured Heavy/Light sets with enchanting, and the put-back of covered devices. Only part of it
 has been play-tested. Awaiting in-game play-test (`packaging/TESTPLAN.txt`): S1-S9, WS1-WS8, BG1-BG12,
 BM1-BM23, BC1-BC8, AR1-AR9, EN1-EN8, DI1, R6, R8-R10, TW8, E11; the rest is in "Open work" below. Version
@@ -121,6 +121,10 @@ on branch `maintainability`; the ESP is unchanged. Its in-game smoke test, TESTP
 
 In-game, unless stated. Test steps are in "Open work" below and `packaging/TESTPLAN.txt`.
 
+- Nicole's gag branch (0.3.113, TESTPLAN GS1-GS3; reasoned, unverified): that a Blocking branch on a priority-50
+  quest is chosen over DD's priority-0 `zadGag` (if both show, the player gets two choices), and that DD's
+  `canTalk` resets when the Dialogue Menu closes (its PEX registers for "Dialogue Menu" in `enableTalk`; the
+  OnMenuClose body was not decompiled).
 - The Pure Goo Belt (0.3.110, TESTPLAN PG1-PG12; all reasoned, unverified): `Actor.SetOutfit` with the empty outfit may
   strip the mage robes Nicole already wears on a loaded Nicole; the Soul-Goo gloves and boots may overlap the Warded
   cuffs' slots on Nicole; the 5 s goo-settle window (`GooSettleSeconds`) may be too short or long for the goo's devices.
@@ -235,6 +239,11 @@ requires an in-game check.
 
 - [ ] **[test]** Implemented; in-game acceptance pending: start, goo test, refit, 10% notifications, outfit change,
   release, recipe and the after-quest topic (TESTPLAN PG1-PG12). Claims in Active known-unknowns.
+
+### Nicole gag speak (0.3.113; TESTPLAN GS1-GS3)
+
+- [ ] **[test]** Implemented; in-game acceptance pending: "Mmph!" while gagged, the reopened conversation, and
+  Devious Interests staying silent on Nicole (TESTPLAN GS1-GS3). Claims in Active known-unknowns.
 
 ### Warded Goo-Steel set (in-game acceptance)
 
@@ -470,6 +479,14 @@ Evidence is `file:line` into `Scripts/Source` and the pinned `tools/deps` source
   on it (Rising at Dawn VC01 INFO `0x05DB9C`). Our `0x2E504` checks (Soul Key sale, Warded recipes)
   therefore accept player-filled gems.
 
+- **Gag dialogue (2026-11-15):** DD's gag dialogue is Blocking branch `zadGag` (Integration `02B07B`) on
+  `zadGagQuest` (`02B5EF`, priority 0); its INFOs require player `zad_DeviousGag` and not `zad_DeviousGagQuest`
+  (`02B07E`) and `::canTalk_var` == 0, and only `CurrentFollowerFaction` (or IsChild) speakers auto-answer "I
+  understand you." (`zadGagTif05`, which calls `enableTalk`, PEX strings). Devious Interests' blocking
+  `din_Restraints_Start` skips GetPlayerTeammate, `PlayerMarriedFaction`, `zadDisableDialogueFaction` (`04653B`)
+  and canTalk; its help, bondage-offer and prostitution starts also skip that faction. Evidence: CTDA/CIS2 read
+  from the installed plugins (2026-11-15).
+
 ### Goo Evolution and Trapped in Wards
 
 - **Exposure source (read from the pinned UD sources):** a hit on the player's slot goes
@@ -700,7 +717,8 @@ Evidence is `file:line` into `Scripts/Source` and the pinned `tools/deps` source
 - A hood hides an NPC's FaceGen hair only with slot 41 (Long Hair); the player's hair hides with slot 31 alone. Evidence
   (records): UD's Abadon hood ARMA `zadNG_ExtremeHoodEboniteBlack_AA` is 0x02004802, the vanilla hood ARMAs
   (MageApprenticeHood*, MonkHood*) are 0x2802, and DD's `03D854` is 0x1002 (our hood hid only the player's hair in 0.3.110).
-  Since 0.3.112 the hoods take 31 and 41 (not Circlet, so circlets can be worn) via our `GooBelt_SoulGooHood_*AA` copies
+  Since 0.3.113 the hoods take 31, 41 and 43 (0x2802, as the vanilla hoods; since 0.3.112 with 41, not Circlet, so
+  circlets can be worn) via our `GooBelt_SoulGooHood_*AA` copies
   (`000925`-`00092A`). Reasoned from records; in-game confirmation pending.
 
 #### Black Soul-Goo set sources (2026-11-13)
