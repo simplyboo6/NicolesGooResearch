@@ -48,7 +48,7 @@ internal static class WardedMenuVerifier
                     && condition.Flags == 0
                     && condition.Data is GetVMQuestVariableConditionData data
                     && data.RunOnType == Condition.RunOnType.Subject
-                    && data.Quest.Link.FormKey == new FormKey(GameForms.UnforgivingDevices, 0x15E73C)
+                    && data.Quest.Link.FormKey == GameForms.UdCustomDeviceQuest
                     && data.VariableName == $"::currentDeviceMenu_switch{switchNumber}_var");
             }
 

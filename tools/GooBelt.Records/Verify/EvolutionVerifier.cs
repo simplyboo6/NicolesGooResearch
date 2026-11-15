@@ -72,9 +72,9 @@ internal static class EvolutionVerifier
             {
                 ("libs", GameForms.DdLibsQuest),
                 ("UDCDmain", GameForms.UdCustomDeviceQuest),
-                ("PlugAnalInventory", new FormKey(GameForms.UnforgivingDevices, 0x13C471)),
-                ("PlugVaginalInventory", new FormKey(GameForms.UnforgivingDevices, 0x0120CA)),
-                ("PiercingInventory", new FormKey(GameForms.UnforgivingDevices, 0x13FFB7)),
+                ("PlugAnalInventory", GameForms.UdCursedAnalPlugInventory),
+                ("PlugVaginalInventory", GameForms.UdCursedVaginalPlugInventory),
+                ("PiercingInventory", GameForms.UdJeweledClitoralPiercingInventory),
                 ("EvolvingBeltInventory", FormIds.EvolvingBeltInventory),
                 ("WardedBeltInventory", FormIds.WardedBeltInventory),
                 ("PlugAnalKeyword", GameForms.ZadPlugAnal),
@@ -85,7 +85,7 @@ internal static class EvolutionVerifier
                 ("ThresholdOverride", FormIds.EvolutionThresholdOverride),
                 ("WardedRecipesUnlocked", FormIds.WardedRecipesUnlocked),
                 ("AnalysisSpell", FormIds.AnalysisSpell),
-                ("EvolveExplosion", new FormKey(GameForms.UnforgivingDevices, 0x0150E9)),
+                ("EvolveExplosion", GameForms.UdEvolveExplosionSpell),
                 ("GooProtection", FormIds.GooProtectionQuest),
             })
             {

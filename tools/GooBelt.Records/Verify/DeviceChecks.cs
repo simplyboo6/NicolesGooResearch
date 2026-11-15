@@ -12,7 +12,7 @@ internal sealed record DeviceExpectation(
     string EditorIdPrefix,
     string Model,
     string[] WorldAlternates,
-    uint TextureSetId,
+    FormKey TextureSetId,
     FormKey DeviousKeyword,
     BipedObjectFlag RenderedSlot,
     string RenderScript,
@@ -92,7 +92,7 @@ internal static class DeviceChecks
             context.Check($"{label} rendered UD_DeviceKeyword", context.ObjectProperty(renderedScript, "UD_DeviceKeyword") == expected.DeviousKeyword);
             context.Check($"{label} rendered RemovalToken", context.ObjectProperty(renderedScript, "RemovalToken") == removalToken);
             context.Check($"{label} rendered zad_deviceKey", context.ObjectProperty(renderedScript, "zad_deviceKey") == soulKey);
-            context.Check($"{label} one Soul Lock", context.IntListProperty(renderedScript, "UD_LockList")?.SequenceEqual([0x7FE400]) == true);
+            context.Check($"{label} one Soul Lock", context.IntListProperty(renderedScript, "UD_LockList")?.SequenceEqual([Items.SoulLock]) == true);
             context.Check($"{label} Soul Lock name", context.StringListProperty(renderedScript, "UD_LockNameList")?.SequenceEqual(["Soul Lock"]) == true);
             context.Check($"{label} UD_Level", context.IntProperty(renderedScript, "UD_Level") == 1);
             context.Check($"{label} UD_Cooldown", context.IntProperty(renderedScript, "UD_Cooldown") == 0);
@@ -114,7 +114,7 @@ internal static class DeviceChecks
         FormKey removalToken,
         FormKey deviceKeyword,
         FormKey soulKey,
-        uint textureSetId,
+        FormKey textureSetId,
         bool hasGooProtectionQuest = true)
     {
         var mod = context.Mod;
@@ -183,7 +183,7 @@ internal static class DeviceChecks
             context.Check($"{suffix}: rendered UD_DeviceKeyword", context.ObjectProperty(renderedScript, "UD_DeviceKeyword") == GameForms.ZadDeviousBelt);
             context.Check($"{suffix}: rendered RemovalToken", context.ObjectProperty(renderedScript, "RemovalToken") == removalToken);
             context.Check($"{suffix}: rendered zad_deviceKey", context.ObjectProperty(renderedScript, "zad_deviceKey") == soulKey);
-            context.Check($"{suffix}: one Soul Lock", context.IntListProperty(renderedScript, "UD_LockList")?.SequenceEqual([0x7FE400]) == true);
+            context.Check($"{suffix}: one Soul Lock", context.IntListProperty(renderedScript, "UD_LockList")?.SequenceEqual([Items.SoulLock]) == true);
             context.Check($"{suffix}: Soul Lock name", context.StringListProperty(renderedScript, "UD_LockNameList")?.SequenceEqual(["Soul Lock"]) == true);
             context.Check($"{suffix}: UD_Level", context.IntProperty(renderedScript, "UD_Level") == 1);
             context.Check($"{suffix}: UD_Cooldown", context.IntProperty(renderedScript, "UD_Cooldown") == 0);
@@ -210,9 +210,9 @@ internal static class DeviceChecks
         Armor armor,
         string path,
         string[] alternates,
-        uint textureSetId)
+        FormKey textureSetId)
     {
-        var textureSet = new FormKey(GameForms.GooBelt, textureSetId);
+        var textureSet = textureSetId;
         foreach (var (gender, model) in new[] { ("male", armor.WorldModel?.Male?.Model), ("female", armor.WorldModel?.Female?.Model) })
         {
             context.Check($"{label} {gender} world model is DD's {path}", model?.File.GivenPath == path);
@@ -220,7 +220,7 @@ internal static class DeviceChecks
                 model?.AlternateTextures is not null
                 && model.AlternateTextures.Select(texture => $"{texture.Name}@{texture.Index}").OrderBy(entry => entry, StringComparer.Ordinal)
                     .SequenceEqual(alternates.OrderBy(entry => entry, StringComparer.Ordinal)));
-            context.Check($"{label} {gender} world model alternates use texture set {textureSetId:X6}",
+            context.Check($"{label} {gender} world model alternates use texture set {textureSetId.ID:X6}",
                 model?.AlternateTextures is { Count: > 0 } && model.AlternateTextures.All(texture => texture.NewTexture.FormKey == textureSet));
         }
     }

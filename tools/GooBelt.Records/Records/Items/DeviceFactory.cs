@@ -11,7 +11,8 @@ namespace GooBelt.Records;
 internal static partial class Items
 {
     // Difficulty 255 disables lockpicking; accessibility 100 lets the wearer use the Soul Key.
-    private const int SoulLock = 0x7FE400;
+    /// <summary>UD lock-list entry (UD_LockList value, not a FormID) for the Soul Lock.</summary>
+    internal const int SoulLock = 0x7FE400;
 
     private sealed record DevicePair(Armor Inventory, Armor Rendered);
 

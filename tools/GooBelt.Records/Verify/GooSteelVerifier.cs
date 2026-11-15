@@ -41,7 +41,7 @@ internal static class GooSteelVerifier
         context.Check("serialized ARMA model path includes Meshes/",
             File.ReadAllBytes(path).AsSpan().IndexOf(Encoding.UTF8.GetBytes(GameForms.LatexBeltModel)) >= 0);
 
-        DeviceChecks.VerifyVariant(context, "GooResistant", latexArmature?.FormKey, removalToken, deviceKeyword, soulKey, 0x00080C);
+        DeviceChecks.VerifyVariant(context, "GooResistant", latexArmature?.FormKey, removalToken, deviceKeyword, soulKey, FormIds.LatexTextureSet);
 
         var braTextureSet = mod.TextureSets.SingleOrDefault(textureSet => textureSet.EditorID == "GooBelt_BraLatexBlackTS");
         VerifyLatexAssets(
@@ -129,7 +129,7 @@ internal static class GooSteelVerifier
 
         if (checkNotDdOverride)
         {
-            context.Check("texture set is not the DD 000D62 override", textureSet.FormKey != new FormKey(GameForms.DeviousExpansion, 0x000D62));
+            context.Check("texture set is not the DD 000D62 override", textureSet.FormKey != GameForms.DdBeltTextureSetOverride);
         }
 
         context.Check($"{prefix}texture set editor id", textureSet.EditorID == editorId);
@@ -228,7 +228,7 @@ internal static class GooSteelVerifier
         "GooBelt_GooSteelBra",
         @"Devious\Devices\braPadded_go.nif",
         ["braPadded002@0"],
-        0x00085A,
+        FormIds.BraLatexTextureSet,
         GameForms.ZadDeviousBra,
         (BipedObjectFlag)0x04000000,
         "GooBelt_BraRenderScript",

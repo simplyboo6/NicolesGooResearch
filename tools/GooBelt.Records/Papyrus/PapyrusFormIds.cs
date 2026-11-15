@@ -21,6 +21,7 @@ internal static class PapyrusFormIds
         ("DeviousIntegrationPlugin", GameForms.DeviousIntegration),
         ("UnforgivingDevicesPlugin", GameForms.UnforgivingDevices),
         ("SkyrimPlugin", GameForms.Skyrim),
+        ("DeviousCursesPlugin", GameForms.DeviousCurses),
     ];
 
     // The explicit export list: add an entry here and regenerate to expose another ID to Papyrus.
@@ -35,6 +36,7 @@ internal static class PapyrusFormIds
         new("DeviceKeywordId", FormIds.DeviceKeyword, "On every rendered and inventory record of ours."),
         new("ArmorCuirassId", GameForms.ArmorCuirass, "Skyrim.esm ArmorCuirass keyword."),
         new("WardedArmCuffsRenderedId", FormIds.WardedArmCuffsRendered, "The Warded arm cuffs' rendered record."),
+        new("DcWardCharmId", GameForms.DcWardCharm, "Devious Curses' ward charm; resolved at runtime, never a master."),
     ];
 
     // Kind order of BondageRestraint's aiKind: the BondageKind values, then the invisible binding.

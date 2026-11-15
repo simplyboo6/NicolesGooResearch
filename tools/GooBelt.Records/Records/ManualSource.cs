@@ -279,7 +279,7 @@ internal static class ManualSource
         locations[0].WorldLocationMarkerRef =
             new FormLinkNullable<IPlacedSimpleGetter>(mapMarkers[0].FormKey);
 
-        var vanillaXMarker = GameForms.Key(GameForms.Skyrim, 0x000FB1D0);
+        var vanillaXMarker = GameForms.VanillaXMarker;
         var removed = 0;
         foreach (var cell in AllMutableCells(source))
         {
@@ -399,13 +399,11 @@ internal static class ManualSource
 
     public static uint NextFormId(SkyrimMod source, SkyrimMod target) =>
         Math.Max(
-            FormIds.NextFree,
-            Math.Max(
-                ((IModGetter)source).NextFormID,
-                target.EnumerateMajorRecords()
-                    .Where(record => record.FormKey.ModKey == GameForms.GooBelt)
-                    .Select(record => record.FormKey.ID & 0x00FFFFFFu)
-                    .Aggregate(0u, Math.Max) + 1u));
+            ((IModGetter)source).NextFormID,
+            target.EnumerateMajorRecords()
+                .Where(record => record.FormKey.ModKey == GameForms.GooBelt)
+                .Select(record => record.FormKey.ID & 0x00FFFFFFu)
+                .Aggregate(0u, Math.Max) + 1u);
 
     public static void Write(SkyrimMod mod, IEnumerable<ModKey> masters, string path)
     {

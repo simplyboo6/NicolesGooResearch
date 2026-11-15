@@ -1,49 +1,17 @@
+using System.Reflection;
 using Mutagen.Bethesda.Plugins;
 
 namespace GooBelt.Records;
 
 /// <summary>
-/// Stable FormIDs owned by the generator. Manual scene refs are tracked in
-/// <see cref="ManualIds"/>; keep these values in sync with <see cref="FormIdManifest"/>.
+/// Stable FormIDs owned by the generator. The named <see cref="FormKey"/> fields (and the two computed
+/// tables below) are the single source: every ID is declared exactly once here. The next free ID is one above
+/// the highest in <see cref="All"/>. IDs must never be renumbered (saves reference them), so this is the file to
+/// scrutinise in review; <c>FormIdAudit</c> checks every entry is generated exactly once.
+/// Manual scene refs are tracked in <see cref="ManualIds"/>; other plugins' IDs live in <see cref="GameForms"/>.
 /// </summary>
 internal static class FormIds
 {
-    // Goo-Steel Chastity Belt records and the first Warded belt/bra items (originally "Phase 1" in the spec).
-    public const uint GooSteelStart = 0x000800;
-    public const uint GooSteelEnd = 0x00080D;
-    // Goo Protection quest, Nicole and places, Goo-Steel bra, Warded recipes (originally "Phase 2" in the spec).
-    public const uint GooProtectionStart = 0x00080E;
-    public const uint GooProtectionEnd = 0x000879;
-    // Goo Evolution and Trapped in Wards quests, the Warded set (originally "Phase 3" in the spec).
-    public const uint EvolutionStart = 0x00087A;
-    public const uint EvolutionEnd = 0x00089D;
-    // Black Soul-Goo set (docs/spec/devices/soul-goo.md "Soul-Goo set").
-    public const uint SoulGooStart = 0x00089E;
-    public const uint SoulGooEnd = 0x0008A8;
-    // Warded special menu (docs/spec/devices/warded.md "Warded Special menu (start or extend the lockout)"): the two MESG records.
-    public const uint WardedMenuStart = 0x0008A9;
-    public const uint WardedMenuEnd = 0x0008AA;
-    // Bondage mode (batch A: the Soul-Goo panel gag and its monitor; batch B: the arm restraints and their menu).
-    public const uint BondageStart = 0x0008AB;
-    public const uint BondageEnd = 0x0008BF;
-    // Armoured Soul-Goo sets (docs/spec/devices/soul-goo.md "Armoured sets (0.3.103)"): 48 armours, then the four rendered-piece form lists.
-    public const uint ArmouredStart = 0x0008C0;
-    public const uint ArmouredEnd = 0x0008F3;
-    // Bondage mode colours (docs/spec/devices/bondage-mode.md "Colours (0.3.104)"): the Red and White arm restraints, then three form lists.
-    public const uint BondageColourStart = 0x0008F4;
-    public const uint BondageColourEnd = 0x000903;
-    // The Pure Goo Belt quest (docs/spec/quests/the-pure-goo-belt.md): the quest, its two globals, the prototype belt, the
-    // Black Soul-Goo belt recipe, Nicole's empty outfit, the view and every dialogue record.
-    public const uint PureGooStart = 0x000904;
-    public const uint PureGooEnd = 0x000924;
-    // The Soul-Goo hood ArmorAddon copies (slot 41 added): one per distinct DD hood ArmorAddon the six armoured and the Black hoods link.
-    public const uint HoodArmatureStart = 0x000925;
-    public const uint HoodArmatureEnd = 0x00092A;
-    // Nicole's gag speak (docs/spec/npcs-and-places.md "Gag speak"): the topic, its INFO and the blocking branch.
-    public const uint GagSpeakStart = 0x00092B;
-    public const uint GagSpeakEnd = 0x00092E;
-    public const uint NextFree = 0x00092F;
-
     public static readonly FormKey RemovalToken = Id(0x000800);
     public static readonly FormKey DeviceKeyword = Id(0x000801);
     public static readonly FormKey SoulKey = Id(0x000802);
@@ -220,13 +188,15 @@ internal static class FormIds
     public static readonly FormKey BondageCombatAbility = Id(0x0008B7);
     public static readonly FormKey BondageCombatEffect = Id(0x0008B8);
 
+    private const uint ArmouredBase = 0x0008C0;
+
     // Armoured Soul-Goo sets (docs/spec/devices/soul-goo.md "Armoured sets (0.3.103)"): per piece an inventory armour then its rendered armour, in the order
     // class (Heavy, Light), colour (Black, Red, White), piece (Catsuit, Gloves, Boots, Hood), from 0x0008C0.
     public static FormKey ArmouredInventory(ArmourClass armourClass, ArmourColour colour, ArmourPiece piece) =>
-        Id(ArmouredStart + 2u * ArmouredIndex(armourClass, colour, piece));
+        Id(ArmouredBase + 2u * ArmouredIndex(armourClass, colour, piece));
 
     public static FormKey ArmouredRendered(ArmourClass armourClass, ArmourColour colour, ArmourPiece piece) =>
-        Id(ArmouredStart + 2u * ArmouredIndex(armourClass, colour, piece) + 1u);
+        Id(ArmouredBase + 2u * ArmouredIndex(armourClass, colour, piece) + 1u);
 
     private static uint ArmouredIndex(ArmourClass armourClass, ArmourColour colour, ArmourPiece piece) =>
         (uint)(((int)armourClass * 3 + (int)colour) * 4 + (int)piece);
@@ -237,13 +207,15 @@ internal static class FormIds
     public static readonly FormKey SoulGooBootsRenderedList = Id(0x0008F2);
     public static readonly FormKey SoulGooHoodsRenderedList = Id(0x0008F3);
 
+    private const uint BondageColourBase = 0x0008F4;
+
     // Bondage mode colours (docs/spec/devices/bondage-mode.md "Colours (0.3.104)"): per restraint an inventory armour then its rendered armour, in the
     // order colour (Red, White), kind (Armbinder, Boxbinder, Butterfly), from 0x0008F4 (12 armours to 0x0008FF).
     public static FormKey BondageColourInventory(ArmourColour colour, BondageKind kind) =>
-        Id(BondageColourStart + 2u * BondageColourIndex(colour, kind));
+        Id(BondageColourBase + 2u * BondageColourIndex(colour, kind));
 
     public static FormKey BondageColourRendered(ArmourColour colour, BondageKind kind) =>
-        Id(BondageColourStart + 2u * BondageColourIndex(colour, kind) + 1u);
+        Id(BondageColourBase + 2u * BondageColourIndex(colour, kind) + 1u);
 
     private static uint BondageColourIndex(ArmourColour colour, BondageKind kind) =>
         colour == ArmourColour.Black
@@ -304,6 +276,44 @@ internal static class FormIds
     public static readonly FormKey NicoleGagInfo = Id(0x00092C);
     public static readonly FormKey NicoleGagBranch = Id(0x00092D);
     public static readonly FormKey NicoleGagQuietUntil = Id(0x00092E);
+
+    /// <summary>Every FormKey declared above, named fields and computed tables alike.</summary>
+    internal static IReadOnlyList<FormKey> All { get; } = BuildAll();
+
+    private static List<FormKey> BuildAll()
+    {
+        var keys = typeof(FormIds)
+            .GetFields(BindingFlags.Public | BindingFlags.Static)
+            .Where(field => field.FieldType == typeof(FormKey))
+            .Select(field => (FormKey)field.GetValue(null)!)
+            .Where(key => key.ModKey == GameForms.GooBelt)
+            .ToList();
+        foreach (var colour in Enum.GetValues<ArmourColour>())
+        {
+            foreach (var armourClass in Enum.GetValues<ArmourClass>())
+            {
+                foreach (var piece in Enum.GetValues<ArmourPiece>())
+                {
+                    keys.Add(ArmouredInventory(armourClass, colour, piece));
+                    keys.Add(ArmouredRendered(armourClass, colour, piece));
+                }
+            }
+
+            // Black restraints are the original named records.
+            if (colour == ArmourColour.Black)
+            {
+                continue;
+            }
+
+            foreach (var kind in Enum.GetValues<BondageKind>())
+            {
+                keys.Add(BondageColourInventory(colour, kind));
+                keys.Add(BondageColourRendered(colour, kind));
+            }
+        }
+
+        return keys;
+    }
 
     private static FormKey Id(uint id) => new(GameForms.GooBelt, id);
 }

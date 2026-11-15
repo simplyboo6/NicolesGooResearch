@@ -171,6 +171,44 @@ internal static class GameForms
     public static readonly FormKey HeavyBondageEnchantment = Key(DeviousIntegration, 0x00068BDB);
     public static readonly FormKey SoulGooButterflyEnchantment = Key(DeviousExpansion, 0x04A21D);
 
+    // DD Expansion's red and white sources of the armoured Soul-Goo sets (Black reuses the SoulGoo* fields above, except the
+    // boots): the inventory record the world model is copied from and the armature the rendered record links.
+    public static readonly FormKey ArmouredBlackBootsInventorySource = Key(DeviousExpansion, 0xA20085);
+    public static readonly FormKey ArmouredBlackBootsArmature = Key(DeviousExpansion, 0xA20084);
+    public static readonly FormKey SoulCatsuitRedInventorySource = Key(DeviousExpansion, 0xA10023);
+    public static readonly FormKey SoulCatsuitRedArmature = Key(DeviousExpansion, 0xA10025);
+    public static readonly FormKey SoulCatsuitWhiteInventorySource = Key(DeviousExpansion, 0xA10027);
+    public static readonly FormKey SoulCatsuitWhiteArmature = Key(DeviousExpansion, 0xA10029);
+    public static readonly FormKey SoulGlovesRedInventorySource = Key(DeviousExpansion, 0x03D91A);
+    public static readonly FormKey SoulGlovesRedArmature = Key(DeviousExpansion, 0x03D8A7);
+    public static readonly FormKey SoulGlovesWhiteInventorySource = Key(DeviousExpansion, 0x03D91E);
+    public static readonly FormKey SoulGlovesWhiteArmature = Key(DeviousExpansion, 0x03D8A9);
+    public static readonly FormKey SoulHoodRedInventorySource = Key(DeviousExpansion, 0x001843);
+    public static readonly FormKey SoulHoodRedArmature = Key(DeviousExpansion, 0x00183E);
+    public static readonly FormKey SoulHoodWhiteInventorySource = Key(DeviousExpansion, 0x05850A);
+    public static readonly FormKey SoulHoodWhiteArmature = Key(DeviousExpansion, 0x05850C);
+    public static readonly FormKey SoulBootsRedInventorySource = Key(DeviousExpansion, 0xA200A4);
+    public static readonly FormKey SoulBootsRedArmature = Key(DeviousExpansion, 0xA20096);
+    public static readonly FormKey SoulBootsWhiteInventorySource = Key(DeviousExpansion, 0xA200AC);
+    public static readonly FormKey SoulBootsWhiteArmature = Key(DeviousExpansion, 0xA200A0);
+
+    // DD Expansion's red and white arm restraints (bondage mode), per colour and kind, like the black ones above.
+    public static readonly FormKey SoulArmbinderRedInventorySource = Key(DeviousExpansion, 0x0110F2);
+    public static readonly FormKey SoulArmbinderRedArmature = Key(DeviousExpansion, 0x0110EE);
+    public static readonly FormKey SoulBoxbinderRedInventorySource = Key(DeviousExpansion, 0xA20074);
+    public static readonly FormKey SoulBoxbinderRedArmature = Key(DeviousExpansion, 0xA20072);
+    public static readonly FormKey SoulButterflyRedInventorySource = Key(DeviousExpansion, 0xA100A5);
+    public static readonly FormKey SoulButterflyRedArmature = Key(DeviousExpansion, 0xA100A3);
+    public static readonly FormKey SoulArmbinderWhiteInventorySource = Key(DeviousExpansion, 0x00F016);
+    public static readonly FormKey SoulArmbinderWhiteArmature = Key(DeviousExpansion, 0x00F014);
+    public static readonly FormKey SoulBoxbinderWhiteInventorySource = Key(DeviousExpansion, 0xA20076);
+    public static readonly FormKey SoulBoxbinderWhiteArmature = Key(DeviousExpansion, 0xA20073);
+    public static readonly FormKey SoulButterflyWhiteInventorySource = Key(DeviousExpansion, 0xA100A7);
+    public static readonly FormKey SoulButterflyWhiteArmature = Key(DeviousExpansion, 0xA100A4);
+
+    // DD Expansion's stray texture set 0x000D62, which the Goo-Steel and Warded textures must never override.
+    public static readonly FormKey DdBeltTextureSetOverride = Key(DeviousExpansion, 0x000D62);
+
     public static readonly FormKey ZadInventoryDevice = Key(DeviousIntegration, 0x0002B5F0);
     public static readonly FormKey ZadBlockGeneric = Key(DeviousIntegration, 0x000429FB);
     public static readonly FormKey ZadQuestItem = Key(DeviousIntegration, 0x0005AEA8);
@@ -193,6 +231,7 @@ internal static class GameForms
     // EvolveExplosion property (VMAD of the MISC record UD_ModOutcome_Evolution, 0x014FBF), cast on the
     // wearer when a device evolves.
     public static readonly FormKey UdEvolveExplosionSpell = Key(UnforgivingDevices, 0x0150E9);
+    public static readonly FormKey DcWardCharm = Key(DeviousCurses, 0x000845);
     public static readonly FormKey UdCursedAnalPlugInventory = Key(UnforgivingDevices, 0x0013C471);
     public static readonly FormKey UdCursedVaginalPlugInventory = Key(UnforgivingDevices, 0x000120CA);
     public static readonly FormKey UdJeweledClitoralPiercingInventory = Key(UnforgivingDevices, 0x0013FFB7);
@@ -275,5 +314,70 @@ internal static class GameForms
     public const string WardedLegCuffsEnvironmentMaskPath = @"goobelt\warded1\legcuffs_ward_em.dds";
     public const string WardedLegCuffsEnvironmentPath = DdEnvironmentPath;
 
+    // Vanilla spells and perks Nicole's profile gives her (Npcs.Spells and Npcs.Perks); the DLC ones come from Dawnguard and Dragonborn.
+    // Spells:
+    public static readonly FormKey SpellOakflesh = Key(Skyrim, 0x0005AD5C); // Oakflesh
+    public static readonly FormKey SpellStoneflesh = Key(Skyrim, 0x0005AD5D); // Stoneflesh
+    public static readonly FormKey SpellIronflesh = Key(Skyrim, 0x00051B16); // Ironflesh
+    public static readonly FormKey SpellEbonyflesh = Key(Skyrim, 0x0005AD5E); // Ebonyflesh
+    public static readonly FormKey SpellParalyze = Key(Skyrim, 0x0005AD5F); // Paralyze
+    public static readonly FormKey SpellConjureFamiliar = Key(Skyrim, 0x000640B6); // Conjure Familiar
+    public static readonly FormKey SpellConjureFlameAtronach = Key(Skyrim, 0x000204C3); // Conjure Flame Atronach
+    public static readonly FormKey SpellConjureFrostAtronach = Key(Skyrim, 0x000204C4); // Conjure Frost Atronach
+    public static readonly FormKey SpellConjureStormAtronach = Key(Skyrim, 0x000204C5); // Conjure Storm Atronach
+    public static readonly FormKey SpellConjureDremoraLord = Key(Skyrim, 0x0010DDEC); // Conjure Dremora Lord
+    public static readonly FormKey SpellRaiseZombie = Key(Skyrim, 0x0007E8E1); // Raise Zombie
+    public static readonly FormKey SpellReanimateCorpse = Key(Skyrim, 0x00065BD7); // Reanimate Corpse
+    public static readonly FormKey SpellRevenant = Key(Skyrim, 0x00096D94); // Revenant
+    public static readonly FormKey SpellDreadZombie = Key(Skyrim, 0x00096D95); // Dread Zombie
+    public static readonly FormKey SpellHealing = Key(Skyrim, 0x00012FCC); // Healing
+    public static readonly FormKey SpellFastHealing = Key(Skyrim, 0x0002F3B8); // Fast Healing
+    public static readonly FormKey SpellCloseWounds = Key(Skyrim, 0x000B62EF); // Close Wounds
+    public static readonly FormKey SpellGrandHealing = Key(Skyrim, 0x000B62EE); // Grand Healing
+    public static readonly FormKey SpellLesserWard = Key(Skyrim, 0x00013018); // Lesser Ward
+    public static readonly FormKey SpellSteadfastWard = Key(Skyrim, 0x000211F1); // Steadfast Ward
+    public static readonly FormKey SpellGreaterWard = Key(Skyrim, 0x000211F0); // Greater Ward
+    public static readonly FormKey SpellTurnUndead = Key(Skyrim, 0x0005DD5D); // Turn Undead
+    public static readonly FormKey SpellTurnGreaterUndead = Key(Skyrim, 0x0005DD5E); // Turn Greater Undead
+    public static readonly FormKey SpellRepelUndead = Key(Skyrim, 0x0005DD60); // Repel Undead
+    public static readonly FormKey SpellSunFire = Key(Dawnguard, 0x00003F52); // Sun Fire (DLC1SunFire)
+    public static readonly FormKey SpellVampiresBane = Key(Dawnguard, 0x000038B6); // Vampire's Bane (DLC1VampiresBane)
+    public static readonly FormKey SpellPoisonRune = Key(Dragonborn, 0x0001D74B); // Poison Rune (DLC2PoisonRune)
+    public static readonly FormKey SpellAshShell = Key(Dragonborn, 0x00017731); // Ash Shell (DLC2AshShell)
+    public static readonly FormKey SpellConjureSeeker = Key(Dragonborn, 0x00033C66); // Conjure Seeker (DLC2ConjureSeeker)
+    public static readonly FormKey SpellConjureAshSpawn = Key(Dragonborn, 0x0001CDF6); // Conjure Ash Spawn (DLC2ConjureAshSpawn)
+    // Perks:
+    public static readonly FormKey PerkAlterationNovice = Key(Skyrim, 0x000F2CA6); // Alteration Novice
+    public static readonly FormKey PerkAlterationApprentice = Key(Skyrim, 0x000C44B7); // Alteration Apprentice
+    public static readonly FormKey PerkAlterationAdept = Key(Skyrim, 0x000C44B8); // Alteration Adept
+    public static readonly FormKey PerkAlterationExpert = Key(Skyrim, 0x000C44B9); // Alteration Expert
+    public static readonly FormKey PerkAlterationDualCasting = Key(Skyrim, 0x000153CD); // Alteration Dual Casting
+    public static readonly FormKey PerkMageArmor30 = Key(Skyrim, 0x000D7999); // Mage Armor 30
+    public static readonly FormKey PerkMageArmor50 = Key(Skyrim, 0x000D799A); // Mage Armor 50
+    public static readonly FormKey PerkMagicResistance30 = Key(Skyrim, 0x00053128); // Magic Resistance 30
+    public static readonly FormKey PerkMagicResistance50 = Key(Skyrim, 0x00053129); // Magic Resistance 50
+    public static readonly FormKey PerkStability = Key(Skyrim, 0x000581FC); // Stability
+    public static readonly FormKey PerkConjurationNovice = Key(Skyrim, 0x000F2CA7); // Conjuration Novice
+    public static readonly FormKey PerkConjurationApprentice = Key(Skyrim, 0x000C44BB); // Conjuration Apprentice
+    public static readonly FormKey PerkConjurationAdept = Key(Skyrim, 0x000C44BC); // Conjuration Adept
+    public static readonly FormKey PerkConjurationExpert = Key(Skyrim, 0x000C44BD); // Conjuration Expert
+    public static readonly FormKey PerkConjurationDualCasting = Key(Skyrim, 0x000153CE); // Conjuration Dual Casting
+    public static readonly FormKey PerkAtromancy = Key(Skyrim, 0x000CB419); // Atromancy
+    public static readonly FormKey PerkElementalPotency = Key(Skyrim, 0x000CB41A); // Elemental Potency
+    public static readonly FormKey PerkNecromancy = Key(Skyrim, 0x000581DD); // Necromancy
+    public static readonly FormKey PerkDarkSouls = Key(Skyrim, 0x000581DE); // Dark Souls
+    public static readonly FormKey PerkRestorationNovice = Key(Skyrim, 0x000F2CAA); // Restoration Novice
+    public static readonly FormKey PerkRestorationApprentice = Key(Skyrim, 0x000C44C7); // Restoration Apprentice
+    public static readonly FormKey PerkRestorationAdept = Key(Skyrim, 0x000C44C8); // Restoration Adept
+    public static readonly FormKey PerkRestorationExpert = Key(Skyrim, 0x000C44C9); // Restoration Expert
+    public static readonly FormKey PerkRestorationDualCasting = Key(Skyrim, 0x000153D1); // Restoration Dual Casting
+    public static readonly FormKey PerkRecovery30 = Key(Skyrim, 0x000581F4); // Recovery 30
+    public static readonly FormKey PerkRecovery50 = Key(Skyrim, 0x000581F5); // Recovery 50
+    public static readonly FormKey PerkRegeneration = Key(Skyrim, 0x000581F8); // Regeneration
+    public static readonly FormKey PerkRespite = Key(Skyrim, 0x000581F9); // Respite
+    public static readonly FormKey PerkWardAbsorb = Key(Skyrim, 0x00068BCC); // Ward Absorb
+
+    // The vanilla XMarker base record, removed from the manual source's placed references.
+    public static readonly FormKey VanillaXMarker = Key(Skyrim, 0x000FB1D0);
     public static FormKey Key(ModKey mod, uint id) => new(mod, id);
 }

@@ -26,11 +26,6 @@ Quest Property TrappedInWards Auto
 ; Mirrors the player's WardedLockUntilKey for dialogue conditions, which cannot read StorageUtil.
 GlobalVariable Property LockUntilPlayer Auto
 
-; Devious Curses' native activation check looks for exactly this form, so a real charm has to be
-; in the player's inventory. We resolve it at runtime so the plugin never depends on Devious Curses.
-String Property DcPlugin = "Devious Curses.esp" AutoReadOnly
-Int Property DcCharmFormId = 0x845 AutoReadOnly
-
 ; Per-device lockout roll, in game days. Only four devices can ever count (belt: anal plug, vaginal
 ; plug, vaginal piercing; bra: nipple piercing), so the longest possible lockout is 4 x 3.5 = 14
 ; days without needing a hard limit.
@@ -87,7 +82,7 @@ Int _generation = 0
 Armor _activeRendered = None
 
 MiscObject Function GetCharm()
-    if Game.GetModByName(DcPlugin) == 255
+    if Game.GetModByName(GooBelt_FormIds.DeviousCursesPlugin()) == 255
         if !_loggedNoDc
             _loggedNoDc = True
             Debug.Trace("GooBelt: Devious Curses not loaded; Warded charm is disabled")
@@ -95,10 +90,12 @@ MiscObject Function GetCharm()
         return None
     endif
 
-    MiscObject loc_charm = Game.GetFormFromFile(DcCharmFormId, DcPlugin) as MiscObject
+    ; Devious Curses' native activation check looks for exactly this form, so a real charm has to be in the
+    ; player's inventory. It is resolved at runtime so the plugin never depends on Devious Curses.
+    MiscObject loc_charm = Game.GetFormFromFile(GooBelt_FormIds.DcWardCharmId(), GooBelt_FormIds.DeviousCursesPlugin()) as MiscObject
     if !loc_charm && !_loggedNoDc
         _loggedNoDc = True
-        Debug.Trace("GooBelt: Warding Charm form not found in " + DcPlugin)
+        Debug.Trace("GooBelt: Warding Charm form not found in " + GooBelt_FormIds.DeviousCursesPlugin())
     endif
     return loc_charm
 EndFunction

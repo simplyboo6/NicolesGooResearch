@@ -251,7 +251,7 @@ internal static class DialogueVerifier
                 && (condition as IConditionFloatGetter)?.ComparisonValue == 0f) == true);
         var quietGlobal = mod.Globals.SingleOrDefault(candidate => candidate.EditorID == "GooBelt_NicoleGagQuietUntil");
         context.Check("Nicole gag quiet-until global is a float at 0x00092E defaulting to 0",
-            quietGlobal is IGlobalFloatGetter { Data: 0f } && quietGlobal.FormKey.ID == 0x00092Eu);
+            quietGlobal is IGlobalFloatGetter { Data: 0f } && quietGlobal.FormKey == FormIds.NicoleGagQuietUntil);
         context.Check("Nicole gag INFO quiet-window condition",
             conditions?.Any(condition => condition is IConditionGlobalGetter global
                 && global.Data is GetGlobalValueConditionData value

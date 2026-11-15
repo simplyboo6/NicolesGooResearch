@@ -8,7 +8,6 @@ namespace GooBelt.Records;
 // copied from. The ArmorAddons are DD's own, linked, except the hoods': those link our copies of DD's with slot 41 added.
 internal static class SoulGooVerifier
 {
-    private const int SoulLock = 0x7FE400;
 
     private static readonly FormKey[] BaseRenderedKeywords =
     [
@@ -59,8 +58,6 @@ internal static class SoulGooVerifier
     // carry one (their own class's), never an inventory record or any other device.
     private static readonly FormKey[] MaterialKeywords = [GameForms.ArmorMaterialDaedric, GameForms.ArmorMaterialDragonscale];
 
-    private static FormKey Dd(uint id) => new(GameForms.DeviousExpansion, id);
-
     private static readonly string[] Colours = ["Black", "Red", "White"];
     private static readonly string[] Pieces = ["Catsuit", "Gloves", "Boots", "Hood"];
 
@@ -74,17 +71,6 @@ internal static class SoulGooVerifier
 
     private static readonly string[] VanillaSuffixes = ["Cuirass", "Gauntlets", "Boots", "Helmet"];
 
-    // DD Expansion inventory record and armatures per colour (Black, Red, White), per piece (Catsuit, Gloves, Boots,
-    // Hood), written out here independently of ArmouredSoulGoo. Both classes use the same sources (the Tight Ebonite catsuit
-    // and long ballet boots, the catsuit gloves and the open hood), so Heavy and Light look identical.
-    private static readonly (uint Inventory, uint[] Armatures)[][] Sources =
-    [
-        [(0xA1001B, [0xA1001D]), (0xA10023, [0xA10025]), (0xA10027, [0xA10029])],
-        [(0x03D2C6, [0x03D2C2]), (0x03D91A, [0x03D8A7]), (0x03D91E, [0x03D8A9])],
-        [(0xA20085, [0xA20084]), (0xA200A4, [0xA20096]), (0xA200AC, [0xA200A0])],
-        [(0x03D859, [0x03D854, 0x20025B, 0x200264, 0x20026C]), (0x001843, [0x00183E]), (0x05850A, [0x05850C])],
-    ];
-
     private static readonly FormKey[] SlotKeywordByPiece = [GameForms.ArmorCuirass, GameForms.ArmorGauntlets, GameForms.ArmorBoots, GameForms.ArmorHelmet];
 
     private static readonly Expectation[] BlackExpectations =
@@ -94,7 +80,7 @@ internal static class SoulGooVerifier
             "Black Soul-Goo Chastity Belt",
             "Black goo charged with soul energy sets into a seamless belt, stopping any goo from entering under it and blocking plugs and piercings.",
             GameForms.SoulGooBeltInventorySource,
-            [new(GameForms.DeviousExpansion, 0xA20020)],
+            [GameForms.SoulGooBeltArmature],
             GameForms.ZadDeviousBelt, (BipedObjectFlag)0x80000, "GooBelt_BeltRenderScript",
             [
                 GameForms.ZadDeviousBelt, GameForms.ZadLockable, GameForms.ZadQuestItem, GameForms.UdUnforgivingDevice,
@@ -106,7 +92,7 @@ internal static class SoulGooVerifier
             "Black Soul-Goo Catsuit",
             "A skin of soul-charged black goo that seals the wearer like a chastity belt and bra and keeps other restraints from closing on the body and arms.",
             GameForms.SoulGooCatsuitInventorySource,
-            [new(GameForms.DeviousExpansion, 0xA1001D)],
+            [GameForms.SoulGooCatsuitArmature],
             GameForms.ZadDeviousSuit, (BipedObjectFlag)0x10000114, "GooBelt_SoulGooRenderScript",
             [
                 GameForms.ZadDeviousSuit, GameForms.ZadDeviousBelt, GameForms.ZadDeviousBra, GameForms.ZadPlugAnal,
@@ -120,7 +106,7 @@ internal static class SoulGooVerifier
             "Black Soul-Goo Gloves",
             "Soul-charged black goo gloves that keep other gloves and mittens off the wearer's hands.",
             GameForms.SoulGooGlovesInventorySource,
-            [new(GameForms.DeviousExpansion, 0x03D2C2)],
+            [GameForms.SoulGooGlovesArmature],
             GameForms.ZadDeviousGloves, (BipedObjectFlag)0x8, "GooBelt_SoulGooRenderScript",
             [GameForms.ZadDeviousGloves, GameForms.ZadLockable, GameForms.ZadQuestItem, GameForms.UdUnforgivingDevice],
             null),
@@ -129,7 +115,7 @@ internal static class SoulGooVerifier
             "Black Soul-Goo Ballet Boots",
             "Soul-charged black goo ballet boots that keep other boots, cuffs, hobbles and shackles off the wearer's legs.",
             GameForms.SoulGooBootsInventorySource,
-            [new(GameForms.DeviousExpansion, 0x03D2D3)],
+            [GameForms.SoulGooBootsArmature],
             GameForms.ZadDeviousBoots, (BipedObjectFlag)0x80, "GooBelt_SoulGooRenderScript",
             [
                 GameForms.ZadDeviousBoots, GameForms.ZadDeviousLegCuffs, GameForms.ZadLockable, GameForms.ZadQuestItem,
@@ -141,7 +127,7 @@ internal static class SoulGooVerifier
             "Black Soul-Goo Hood",
             "A soul-charged black goo mask, open at the eyes and mouth, that keeps hoods, gags and blindfolds off.",
             GameForms.SoulGooHoodInventorySource,
-            [new(GameForms.DeviousExpansion, 0x03D854), new(GameForms.DeviousExpansion, 0x20025B), new(GameForms.DeviousExpansion, 0x200264), new(GameForms.DeviousExpansion, 0x20026C)],
+            [GameForms.SoulGooHoodArmature, GameForms.SoulGooHoodArgonianArmature, GameForms.SoulGooHoodKhajiitArmature, GameForms.SoulGooHoodOrcArmature],
             GameForms.ZadDeviousHood, (BipedObjectFlag)0x2802, "GooBelt_SoulGooRenderScript",
             [
                 GameForms.ZadDeviousHood, GameForms.ZadPermitOral, GameForms.ZadDeviousCollar, GameForms.ZadLockable, GameForms.ZadQuestItem,
@@ -169,19 +155,19 @@ internal static class SoulGooVerifier
         var colour = Colours[colourIndex];
         var lowerColour = colour.ToLowerInvariant();
         var black = BlackExpectations[pieceIndex + 1];
-        var (inventoryId, armatureIds) = Sources[pieceIndex][colourIndex];
-        var pieceName = pieceIndex switch { 0 => "Catsuit", 1 => "Gloves", 2 => "Ballet Boots", _ => "Hood" };
-        var index = (uint)((classIndex * 3 + colourIndex) * 4 + pieceIndex);
+                var pieceName = pieceIndex switch { 0 => "Catsuit", 1 => "Gloves", 2 => "Ballet Boots", _ => "Hood" };
         return new Expectation(
             $"{className.ToLowerInvariant()} {lowerColour} soul-goo {Pieces[pieceIndex].ToLowerInvariant()}",
             $"GooBelt_SoulGoo{className}{colour}{Pieces[pieceIndex]}",
-            new FormKey(GameForms.GooBelt, 0x8C0 + 2 * index),
-            new FormKey(GameForms.GooBelt, 0x8C0 + 2 * index + 1),
+            FormIds.ArmouredInventory((ArmourClass)classIndex, (ArmourColour)colourIndex, (ArmourPiece)pieceIndex),
+            FormIds.ArmouredRendered((ArmourClass)classIndex, (ArmourColour)colourIndex, (ArmourPiece)pieceIndex),
             $"{className} {colour} Soul-Goo {pieceName}",
             // No description at all (a DESC may replace the enchantment text on the item card; reasoned, unverified).
             "",
-            Dd(inventoryId),
-            [.. armatureIds.Select(Dd)],
+            // Both classes use the same DD sources (the Tight Ebonite catsuit and long ballet boots, the catsuit gloves and
+            // the open hood), so Heavy and Light look identical; the table is the builder's own.
+            ArmouredSoulGoo.SourceInventory((ArmourColour)colourIndex, (ArmourPiece)pieceIndex),
+            ArmouredSoulGoo.Armatures((ArmourColour)colourIndex, (ArmourPiece)pieceIndex),
             black.DeviousKeyword,
             black.RenderedSlot,
             black.RenderScript,
@@ -348,17 +334,17 @@ internal static class SoulGooVerifier
     // The four lists of rendered pieces: the Black Soul-Goo piece first, then the armoured ones in FormID order.
     private static void VerifyRenderedLists(VerificationContext context)
     {
-        var lists = new (string EditorId, uint Id, int PieceIndex)[]
+        var lists = new (string EditorId, FormKey Id, int PieceIndex)[]
         {
-            ("GooBelt_SoulGooCatsuitsRendered", 0x8F0, 0),
-            ("GooBelt_SoulGooGlovesRendered", 0x8F1, 1),
-            ("GooBelt_SoulGooBootsRendered", 0x8F2, 2),
-            ("GooBelt_SoulGooHoodsRendered", 0x8F3, 3),
+            ("GooBelt_SoulGooCatsuitsRendered", FormIds.SoulGooCatsuitsRenderedList, 0),
+            ("GooBelt_SoulGooGlovesRendered", FormIds.SoulGooGlovesRenderedList, 1),
+            ("GooBelt_SoulGooBootsRendered", FormIds.SoulGooBootsRenderedList, 2),
+            ("GooBelt_SoulGooHoodsRendered", FormIds.SoulGooHoodsRenderedList, 3),
         };
         foreach (var (editorId, id, pieceIndex) in lists)
         {
             var list = context.Mod.FormLists.SingleOrDefault(candidate => candidate.EditorID == editorId);
-            context.Check($"{editorId} exists at {id:X6}", list?.FormKey == new FormKey(GameForms.GooBelt, id));
+            context.Check($"{editorId} exists at {id.ID:X6}", list?.FormKey == id);
             FormKey[] expected =
             [
                 BlackExpectations[pieceIndex + 1].RenderedId,
@@ -395,7 +381,7 @@ internal static class SoulGooVerifier
             var links = new (string Name, FormKey Target)[]
             {
                 ("libs", GameForms.DdLibsQuest),
-                ("UDCDmain", new FormKey(GameForms.UnforgivingDevices, 0x15E73C)),
+                ("UDCDmain", GameForms.UdCustomDeviceQuest),
                 ("GooBeltDeviceKeyword", FormIds.DeviceKeyword),
                 ("WardedBeltRendered", FormIds.WardedBeltRendered),
                 ("WardedBraRendered", FormIds.WardedBraRendered),
@@ -523,7 +509,7 @@ internal static class SoulGooVerifier
             context.Check($"{label} rendered UD_DeviceKeyword", context.ObjectProperty(renderedScript, "UD_DeviceKeyword") == expected.DeviousKeyword);
             context.Check($"{label} rendered RemovalToken", context.ObjectProperty(renderedScript, "RemovalToken") == removalToken);
             context.Check($"{label} rendered zad_deviceKey is the Soul Key", context.ObjectProperty(renderedScript, "zad_deviceKey") == FormIds.SoulKey);
-            context.Check($"{label} one Soul Lock", context.IntListProperty(renderedScript, "UD_LockList")?.SequenceEqual([SoulLock]) == true);
+            context.Check($"{label} one Soul Lock", context.IntListProperty(renderedScript, "UD_LockList")?.SequenceEqual([Items.SoulLock]) == true);
             context.Check($"{label} Soul Lock name", context.StringListProperty(renderedScript, "UD_LockNameList")?.SequenceEqual(["Soul Lock"]) == true);
             context.Check($"{label} ObeysWardedLockout", context.BoolProperty(renderedScript, "ObeysWardedLockout") == true);
             context.Check($"{label} rendered has no WardedMonitor, WardedLockoutKeywords or evolution properties",

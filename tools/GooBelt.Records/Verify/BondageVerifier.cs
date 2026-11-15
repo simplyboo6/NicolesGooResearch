@@ -11,25 +11,25 @@ internal static class BondageVerifier
     private static readonly FormKey GagInventoryId = FormIds.SoulGooGagInventory;
     private static readonly FormKey GagRenderedId = FormIds.SoulGooGagRendered;
     private static readonly FormKey MonitorId = FormIds.BondageMonitor;
-    private static readonly FormKey GagKeyword = new(GameForms.DeviousAssets, 0x007EB8);
-    private static readonly FormKey PanelKeyword = new(GameForms.DeviousAssets, 0x01F306);
-    private static readonly FormKey LockableKeyword = new(GameForms.DeviousAssets, 0x003894);
-    private static readonly FormKey GagArmature = new(GameForms.DeviousExpansion, 0x0116DE);
-    private static readonly FormKey GagEnchantment = new(GameForms.DeviousExpansion, 0x00DFD3);
-    private static readonly FormKey PanelGagMenu = new(GameForms.UnforgivingDevices, 0x15289C);
-    private static readonly FormKey GagSource = new(GameForms.DeviousExpansion, 0x00D4F3);
+    private static readonly FormKey GagKeyword = GameForms.ZadDeviousGag;
+    private static readonly FormKey PanelKeyword = GameForms.ZadDeviousGagPanel;
+    private static readonly FormKey LockableKeyword = GameForms.ZadLockable;
+    private static readonly FormKey GagArmature = GameForms.SoulGooGagArmature;
+    private static readonly FormKey GagEnchantment = GameForms.SoulGooGagEnchantment;
+    private static readonly FormKey PanelGagMenu = GameForms.UdPanelGagSpecialMsg;
+    private static readonly FormKey GagSource = GameForms.SoulGooGagInventorySource;
 
-    private static readonly FormKey HeavyBondageKeyword = new(GameForms.DeviousIntegration, 0x05226C);
-    private static readonly FormKey ArmbinderKeyword = new(GameForms.DeviousAssets, 0x00CA3A);
-    private static readonly FormKey BoxbinderKeyword = new(GameForms.DeviousExpansion, 0xA20070);
-    private static readonly FormKey ButterflyKeyword = new(GameForms.DeviousExpansion, 0xA100A9);
-    private static readonly FormKey HideHandsKeyword = new(GameForms.DeviousIntegration, 0xA200BB);
-    private static readonly FormKey HideArmsKeyword = new(GameForms.DeviousExpansion, 0xA10036);
-    private static readonly FormKey NoHideKeyword = new(GameForms.DeviousIntegration, 0x043F84);
-    private static readonly FormKey InventoryDeviceKeyword = new(GameForms.DeviousIntegration, 0x02B5F0);
-    private static readonly FormKey UdInvisibleHeavyBondageKeyword = new(GameForms.UnforgivingDevices, 0x156EEE);
-    private static readonly FormKey HeavyBondageEnchantment = new(GameForms.DeviousIntegration, 0x068BDB);
-    private static readonly FormKey ButterflyEnchantment = new(GameForms.DeviousExpansion, 0x04A21D);
+    private static readonly FormKey HeavyBondageKeyword = GameForms.ZadDeviousHeavyBondage;
+    private static readonly FormKey ArmbinderKeyword = GameForms.ZadDeviousArmbinder;
+    private static readonly FormKey BoxbinderKeyword = GameForms.ZadDeviousBoxbinder;
+    private static readonly FormKey ButterflyKeyword = GameForms.ZadDeviousButterfly;
+    private static readonly FormKey HideHandsKeyword = GameForms.ZadHideHands;
+    private static readonly FormKey HideArmsKeyword = GameForms.ZadHideArms;
+    private static readonly FormKey NoHideKeyword = GameForms.ZadNoHide;
+    private static readonly FormKey InventoryDeviceKeyword = GameForms.ZadInventoryDevice;
+    private static readonly FormKey UdInvisibleHeavyBondageKeyword = GameForms.UdInvisibleHeavyBondage;
+    private static readonly FormKey HeavyBondageEnchantment = GameForms.HeavyBondageEnchantment;
+    private static readonly FormKey ButterflyEnchantment = GameForms.SoulGooButterflyEnchantment;
     private static readonly FormKey RestraintMenuId = FormIds.BondageSpecialMsg;
     private static readonly FormKey RedCatsuitsId = FormIds.SoulGooRedCatsuitsRenderedList;
     private static readonly FormKey WhiteCatsuitsId = FormIds.SoulGooWhiteCatsuitsRenderedList;
@@ -39,8 +39,8 @@ internal static class BondageVerifier
     // ARMA (null for the binding), enchantment, extra keywords beyond heavy bondage and armbinder, and the device type.
     private sealed record Restraint(
         string Prefix,
-        uint InventoryId,
-        uint RenderedId,
+        FormKey InventoryId,
+        FormKey RenderedId,
         FormKey? Source,
         FormKey? Armature,
         FormKey Enchantment,
@@ -49,26 +49,26 @@ internal static class BondageVerifier
 
     private static readonly Restraint[] Restraints =
     [
-        new("GooBelt_SoulGooArmbinder", 0x8AE, 0x8AF, new(GameForms.DeviousExpansion, 0x00D4D6), new(GameForms.DeviousExpansion, 0x00D4D4),
+        new("GooBelt_SoulGooArmbinder", FormIds.SoulGooArmbinderInventory, FormIds.SoulGooArmbinderRendered, GameForms.SoulGooArmbinderInventorySource, GameForms.SoulGooArmbinderArmature,
             HeavyBondageEnchantment, [HideHandsKeyword], "Armbinder"),
-        new("GooBelt_SoulGooBoxbinder", 0x8B0, 0x8B1, new(GameForms.DeviousExpansion, 0xA2006E), new(GameForms.DeviousExpansion, 0xA20071),
+        new("GooBelt_SoulGooBoxbinder", FormIds.SoulGooBoxbinderInventory, FormIds.SoulGooBoxbinderRendered, GameForms.SoulGooBoxbinderInventorySource, GameForms.SoulGooBoxbinderArmature,
             HeavyBondageEnchantment, [BoxbinderKeyword, HideHandsKeyword], "Boxbinder"),
-        new("GooBelt_SoulGooButterfly", 0x8B2, 0x8B3, new(GameForms.DeviousExpansion, 0xA1009D), new(GameForms.DeviousExpansion, 0xA1009F),
+        new("GooBelt_SoulGooButterfly", FormIds.SoulGooButterflyInventory, FormIds.SoulGooButterflyRendered, GameForms.SoulGooButterflyInventorySource, GameForms.SoulGooButterflyArmature,
             ButterflyEnchantment, [ButterflyKeyword, HideArmsKeyword], "Butterfly binder"),
-        new("GooBelt_SoulGooBinding", 0x8B4, 0x8B5, null, null,
+        new("GooBelt_SoulGooBinding", FormIds.SoulGooBindingInventory, FormIds.SoulGooBindingRendered, null, null,
             HeavyBondageEnchantment, [UdInvisibleHeavyBondageKeyword, NoHideKeyword], "Binding"),
-        // The Red and White restraints (0.3.104): written out per colour, with DD's own red and white source and armature.
-        new("GooBelt_SoulGooRedArmbinder", 0x8F4, 0x8F5, new(GameForms.DeviousExpansion, 0x0110F2), new(GameForms.DeviousExpansion, 0x0110EE),
+        // The Red and White restraints (0.3.104): with DD's own red and white source and armature from the builder's BondageColours table.
+        new("GooBelt_SoulGooRedArmbinder", FormIds.BondageColourInventory(ArmourColour.Red, BondageKind.Armbinder), FormIds.BondageColourRendered(ArmourColour.Red, BondageKind.Armbinder), BondageColours.SourceInventory(ArmourColour.Red, BondageKind.Armbinder), BondageColours.Armature(ArmourColour.Red, BondageKind.Armbinder),
             HeavyBondageEnchantment, [HideHandsKeyword], "Armbinder"),
-        new("GooBelt_SoulGooRedBoxbinder", 0x8F6, 0x8F7, new(GameForms.DeviousExpansion, 0xA20074), new(GameForms.DeviousExpansion, 0xA20072),
+        new("GooBelt_SoulGooRedBoxbinder", FormIds.BondageColourInventory(ArmourColour.Red, BondageKind.Boxbinder), FormIds.BondageColourRendered(ArmourColour.Red, BondageKind.Boxbinder), BondageColours.SourceInventory(ArmourColour.Red, BondageKind.Boxbinder), BondageColours.Armature(ArmourColour.Red, BondageKind.Boxbinder),
             HeavyBondageEnchantment, [BoxbinderKeyword, HideHandsKeyword], "Boxbinder"),
-        new("GooBelt_SoulGooRedButterfly", 0x8F8, 0x8F9, new(GameForms.DeviousExpansion, 0xA100A5), new(GameForms.DeviousExpansion, 0xA100A3),
+        new("GooBelt_SoulGooRedButterfly", FormIds.BondageColourInventory(ArmourColour.Red, BondageKind.Butterfly), FormIds.BondageColourRendered(ArmourColour.Red, BondageKind.Butterfly), BondageColours.SourceInventory(ArmourColour.Red, BondageKind.Butterfly), BondageColours.Armature(ArmourColour.Red, BondageKind.Butterfly),
             ButterflyEnchantment, [ButterflyKeyword, HideArmsKeyword], "Butterfly binder"),
-        new("GooBelt_SoulGooWhiteArmbinder", 0x8FA, 0x8FB, new(GameForms.DeviousExpansion, 0x00F016), new(GameForms.DeviousExpansion, 0x00F014),
+        new("GooBelt_SoulGooWhiteArmbinder", FormIds.BondageColourInventory(ArmourColour.White, BondageKind.Armbinder), FormIds.BondageColourRendered(ArmourColour.White, BondageKind.Armbinder), BondageColours.SourceInventory(ArmourColour.White, BondageKind.Armbinder), BondageColours.Armature(ArmourColour.White, BondageKind.Armbinder),
             HeavyBondageEnchantment, [HideHandsKeyword], "Armbinder"),
-        new("GooBelt_SoulGooWhiteBoxbinder", 0x8FC, 0x8FD, new(GameForms.DeviousExpansion, 0xA20076), new(GameForms.DeviousExpansion, 0xA20073),
+        new("GooBelt_SoulGooWhiteBoxbinder", FormIds.BondageColourInventory(ArmourColour.White, BondageKind.Boxbinder), FormIds.BondageColourRendered(ArmourColour.White, BondageKind.Boxbinder), BondageColours.SourceInventory(ArmourColour.White, BondageKind.Boxbinder), BondageColours.Armature(ArmourColour.White, BondageKind.Boxbinder),
             HeavyBondageEnchantment, [BoxbinderKeyword, HideHandsKeyword], "Boxbinder"),
-        new("GooBelt_SoulGooWhiteButterfly", 0x8FE, 0x8FF, new(GameForms.DeviousExpansion, 0xA100A7), new(GameForms.DeviousExpansion, 0xA100A4),
+        new("GooBelt_SoulGooWhiteButterfly", FormIds.BondageColourInventory(ArmourColour.White, BondageKind.Butterfly), FormIds.BondageColourRendered(ArmourColour.White, BondageKind.Butterfly), BondageColours.SourceInventory(ArmourColour.White, BondageKind.Butterfly), BondageColours.Armature(ArmourColour.White, BondageKind.Butterfly),
             ButterflyEnchantment, [ButterflyKeyword, HideArmsKeyword], "Butterfly binder"),
     ];
 
@@ -138,11 +138,11 @@ internal static class BondageVerifier
     {
         var mod = context.Mod;
         // Rendered catsuits of the armoured sets: class (Heavy 0, Light 1), colour (Black 0, Red 1, White 2), piece 0.
-        FormKey Catsuit(int armourClass, int colour) => new(GameForms.GooBelt, (uint)(0x8C0 + 2 * ((armourClass * 3 + colour) * 4) + 1));
+        FormKey Catsuit(ArmourClass armourClass, ArmourColour colour) => FormIds.ArmouredRendered(armourClass, colour, ArmourPiece.Catsuit);
         var catsuitLists = new (string EditorId, FormKey Id, FormKey[] Members)[]
         {
-            ("GooBelt_SoulGooRedCatsuitsRendered", RedCatsuitsId, [Catsuit(0, 1), Catsuit(1, 1)]),
-            ("GooBelt_SoulGooWhiteCatsuitsRendered", WhiteCatsuitsId, [Catsuit(0, 2), Catsuit(1, 2)]),
+            ("GooBelt_SoulGooRedCatsuitsRendered", RedCatsuitsId, [Catsuit(ArmourClass.Heavy, ArmourColour.Red), Catsuit(ArmourClass.Light, ArmourColour.Red)]),
+            ("GooBelt_SoulGooWhiteCatsuitsRendered", WhiteCatsuitsId, [Catsuit(ArmourClass.Heavy, ArmourColour.White), Catsuit(ArmourClass.Light, ArmourColour.White)]),
         };
         foreach (var (editorId, id, members) in catsuitLists)
         {
@@ -183,8 +183,8 @@ internal static class BondageVerifier
             var name = restraint.Prefix;
             var inventory = mod.Armors.SingleOrDefault(armor => armor.EditorID == $"{name}_Inventory");
             var rendered = mod.Armors.SingleOrDefault(armor => armor.EditorID == $"{name}_Rendered");
-            context.Check($"{name} inventory exists at {restraint.InventoryId:X6}", inventory?.FormKey == new FormKey(GameForms.GooBelt, restraint.InventoryId));
-            context.Check($"{name} rendered exists at {restraint.RenderedId:X6}", rendered?.FormKey == new FormKey(GameForms.GooBelt, restraint.RenderedId));
+            context.Check($"{name} inventory exists at {restraint.InventoryId.ID:X6}", inventory?.FormKey == restraint.InventoryId);
+            context.Check($"{name} rendered exists at {restraint.RenderedId.ID:X6}", rendered?.FormKey == restraint.RenderedId);
             if (inventory is null || rendered is null)
             {
                 continue;
@@ -283,7 +283,7 @@ internal static class BondageVerifier
                 && condition.Flags == 0
                 && condition.Data is GetVMQuestVariableConditionData data
                 && data.RunOnType == Condition.RunOnType.Subject
-                && data.Quest.Link.FormKey == new FormKey(GameForms.UnforgivingDevices, 0x15E73C)
+                && data.Quest.Link.FormKey == GameForms.UdCustomDeviceQuest
                 && data.VariableName == "::currentDeviceMenu_switch1_var");
             var back = menu.MenuButtons.ElementAtOrDefault(1);
             context.Check("bondage special MESG last button is (Back) with no conditions",

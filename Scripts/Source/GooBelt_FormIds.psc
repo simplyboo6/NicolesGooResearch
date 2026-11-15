@@ -17,6 +17,10 @@ String Function SkyrimPlugin() Global
     return "Skyrim.esm"
 EndFunction
 
+String Function DeviousCursesPlugin() Global
+    return "Devious Curses.esp"
+EndFunction
+
 ; Devious Devices' zadLibs quest. [Devious Devices - Integration.esm]
 Int Function DdLibsId() Global
     return 0xF624
@@ -60,6 +64,11 @@ EndFunction
 ; The Warded arm cuffs' rendered record. [GooBelt.esp]
 Int Function WardedArmCuffsRenderedId() Global
     return 0x86D
+EndFunction
+
+; Devious Curses' ward charm; resolved at runtime, never a master. [Devious Curses.esp]
+Int Function DcWardCharmId() Global
+    return 0x845
 EndFunction
 
 ; The arm restraints of bondage mode by kind: 0 armbinder, 1 boxbinder, 2 butterfly, 3 the invisible binding.

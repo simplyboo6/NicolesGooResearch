@@ -14,38 +14,54 @@ internal static class FormIdAudit
             .GroupBy(record => record.EditorID!, StringComparer.Ordinal)
             .ToDictionary(group => group.Key, group => group.ToList(), StringComparer.Ordinal);
 
-        foreach (var (editorId, expectedId) in FormIdManifest.Expected)
-        {
-            context.Check(
-                $"FormID persisted for {editorId}",
-                namedRecords.TryGetValue(editorId, out var matches)
-                && matches.Count == 1
-                && matches[0].FormKey.ID == expectedId);
-        }
-
         var codeRecords = records
             .Where(record => record.FormKey.ModKey == GameForms.GooBelt)
             .Where(record => ManualIds.IsCodeOwnedId(record.FormKey.ID))
             .ToList();
-        var codeEditorIds = codeRecords
+        var duplicateEditorIds = codeRecords
             .Where(record => record.EditorID is not null)
-            .Select(record => record.EditorID!)
-            .Distinct(StringComparer.Ordinal)
+            .GroupBy(record => record.EditorID!, StringComparer.Ordinal)
+            .Where(group => group.Count() > 1)
+            .Select(group => group.Key)
             .ToList();
-        context.Check("FormID manifest covers every code-owned record", codeEditorIds.Count == FormIdManifest.Expected.Count);
-        foreach (var editorId in codeEditorIds.Where(editorId => !FormIdManifest.Expected.ContainsKey(editorId)))
+        context.Check("code-owned EditorIDs are unique", duplicateEditorIds.Count == 0);
+        foreach (var editorId in duplicateEditorIds)
         {
-            context.Check($"FormID manifest missing {editorId}", false);
+            context.Check($"code-owned EditorID {editorId} is used by more than one record", false);
         }
 
-        var outOfRange = codeRecords
-            .Where(record => !IsDeclaredFormId(record.FormKey.ID))
+        var generatedCounts = records
+            .GroupBy(record => record.FormKey)
+            .ToDictionary(group => group.Key, group => group.Count());
+        var notGenerated = FormIds.All
+            .Where(key => !generatedCounts.TryGetValue(key, out var count) || count != 1)
+            .ToList();
+        context.Check("every FormIds entry is generated exactly once", notGenerated.Count == 0);
+        foreach (var key in notGenerated)
+        {
+            context.Check($"FormIds entry {key} is not generated exactly once", false);
+        }
+
+        var declared = FormIds.All.ToHashSet();
+        var undeclared = codeRecords
+            .Where(record => !declared.Contains(record.FormKey))
             .Select(record => record.EditorID)
             .ToList();
-        context.Check("code-owned FormIDs are in declared ranges", outOfRange.Count == 0);
-        foreach (var editorId in outOfRange)
+        context.Check("code-owned FormIDs are declared in FormIds", undeclared.Count == 0);
+        foreach (var editorId in undeclared)
         {
-            context.Check($"code-owned FormID out of range for {editorId}", false);
+            context.Check($"code-owned FormID not declared in FormIds for {editorId}", false);
+        }
+
+        var duplicateDeclared = FormIds.All
+            .GroupBy(key => key)
+            .Where(group => group.Count() > 1)
+            .Select(group => group.Key)
+            .ToList();
+        context.Check("FormIds declares each FormID once", duplicateDeclared.Count == 0);
+        foreach (var duplicate in duplicateDeclared)
+        {
+            context.Check($"FormIds declares {duplicate} more than once", false);
         }
 
         var duplicateFormKeys = records
@@ -80,19 +96,4 @@ internal static class FormIdAudit
         context.Check("NextFormID is above every used FormID", nextFormId > maxUsed);
         context.Check("NextFormID reserves the manual range", nextFormId >= ManualIds.NewRecordStart);
     }
-
-    private static bool IsDeclaredFormId(uint id) =>
-        id is >= FormIds.GooSteelStart and <= FormIds.GooSteelEnd
-        || id is >= FormIds.GooProtectionStart and <= FormIds.GooProtectionEnd
-        || id is >= FormIds.EvolutionStart and <= FormIds.EvolutionEnd
-        || id is >= FormIds.SoulGooStart and <= FormIds.SoulGooEnd
-        || id is >= FormIds.WardedMenuStart and <= FormIds.WardedMenuEnd
-        || id is >= FormIds.BondageStart and <= FormIds.BondageEnd
-        || id is >= FormIds.ArmouredStart and <= FormIds.ArmouredEnd
-        || id is >= FormIds.BondageColourStart and <= FormIds.BondageColourEnd
-        || id is >= FormIds.PureGooStart and <= FormIds.PureGooEnd
-        || id is >= FormIds.HoodArmatureStart and <= FormIds.HoodArmatureEnd
-        || id is >= FormIds.GagSpeakStart and <= FormIds.GagSpeakEnd
-        || id == FormIds.NicoleClass.ID
-        || id == FormIds.NicoleCombatStyle.ID;
 }

@@ -78,7 +78,7 @@ internal static class GooProtectionVerifier
         context.Check("main quest script exists", mainScript is not null);
         context.Check("main quest SoulKey link", mainScript is not null && context.ObjectProperty(mainScript, "SoulKey") == soulKey.FormKey);
         context.Check("main quest BlackSoulGem is the filled Black Soul Gem (Skyrim 02E504)",
-            mainScript is not null && context.ObjectProperty(mainScript, "BlackSoulGem") == new FormKey(GameForms.Skyrim, 0x02E504));
+            mainScript is not null && context.ObjectProperty(mainScript, "BlackSoulGem") == GameForms.BlackSoulGemFilled);
         context.Check("main quest ConcentratedGoo link", mainScript is not null && context.ObjectProperty(mainScript, "ConcentratedGoo") == GameForms.ConcentratedGoo);
         var gooResistantInventory = mod.Armors.SingleOrDefault(armor => armor.EditorID == "GooBelt_GooResistant_Inventory");
         var gooResistantRendered = mod.Armors.SingleOrDefault(armor => armor.EditorID == "GooBelt_GooResistant_Rendered");

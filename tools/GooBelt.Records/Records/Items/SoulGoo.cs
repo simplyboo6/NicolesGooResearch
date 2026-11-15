@@ -14,8 +14,8 @@ internal static partial class Items
         (GameForms.SoulGooHoodKhajiitArmature, FormIds.SoulGooHoodKhajiitArmature, "GooBelt_SoulGooHood_KhajiitAA"),
         (GameForms.SoulGooHoodOrcArmature, FormIds.SoulGooHoodOrcArmature, "GooBelt_SoulGooHood_OrcAA"),
         // The red and white hoods' DD armatures (ArmouredSoulGoo.Hoods).
-        (new FormKey(GameForms.DeviousExpansion, 0x00183E), FormIds.SoulGooHoodRedArmature, "GooBelt_SoulGooHood_RedAA"),
-        (new FormKey(GameForms.DeviousExpansion, 0x05850C), FormIds.SoulGooHoodWhiteArmature, "GooBelt_SoulGooHood_WhiteAA"),
+        (GameForms.SoulHoodRedArmature, FormIds.SoulGooHoodRedArmature, "GooBelt_SoulGooHood_RedAA"),
+        (GameForms.SoulHoodWhiteArmature, FormIds.SoulGooHoodWhiteArmature, "GooBelt_SoulGooHood_WhiteAA"),
     ];
 
     // Must run before BuildSoulGooSet and BuildArmouredSoulGoo, which link the copies.

@@ -12,7 +12,7 @@ internal static class WardedVerifier
         "GooBelt_WardedBra",
         @"Devious\Devices\braPadded_go.nif",
         ["braPadded002@0"],
-        0x000867,
+        FormIds.WardedBraTextureSet,
         GameForms.ZadDeviousBra,
         (BipedObjectFlag)0x04000000,
         "GooBelt_BraRenderScript",
@@ -23,7 +23,7 @@ internal static class WardedVerifier
         "GooBelt_WardedCollar",
         @"Devious\Devices\cuffsPaddedCollar_go.nif",
         ["cuffsPaddedCollar002@0"],
-        0x000869,
+        FormIds.WardedCollarTextureSet,
         GameForms.ZadDeviousCollar,
         (BipedObjectFlag)0x8000,
         "GooBelt_CollarRenderScript",
@@ -34,7 +34,7 @@ internal static class WardedVerifier
         "GooBelt_WardedArmCuffs",
         @"Devious\Devices\cuffsPaddedArms_go.nif",
         ["cuffsPaddedArms002@0"],
-        0x000870,
+        FormIds.WardedArmCuffsTextureSet,
         GameForms.ZadDeviousArmCuffs,
         (BipedObjectFlag)0x20000000,
         "GooBelt_CuffsRenderScript",
@@ -45,7 +45,7 @@ internal static class WardedVerifier
         "GooBelt_WardedLegCuffs",
         @"Devious\Devices\cuffsPaddedLegs_go.nif",
         ["cuffsPaddedLegs002@0"],
-        0x000872,
+        FormIds.WardedLegCuffsTextureSet,
         GameForms.ZadDeviousLegCuffs,
         (BipedObjectFlag)0x00800000,
         "GooBelt_CuffsRenderScript",
@@ -54,9 +54,9 @@ internal static class WardedVerifier
     private sealed record WardedArt(
         string Label,
         string TextureSetEditorId,
-        uint TextureSetId,
+        FormKey TextureSetId,
         string ArmatureEditorId,
-        uint ArmatureId,
+        FormKey ArmatureId,
         string[] TexturePaths,
         string ArmatureModel,
         string[] AlternateTextures);
@@ -67,24 +67,24 @@ internal static class WardedVerifier
 
         // Texture paths in the order diffuse, normal, environment mask, environment.
         var beltArt = new WardedArt(
-            "warded belt", "GooBelt_WardedBeltTS", 0x000865, "GooBelt_WardedBeltAA", 0x000866,
+            "warded belt", "GooBelt_WardedBeltTS", FormIds.WardedBeltTextureSet, "GooBelt_WardedBeltAA", FormIds.WardedBeltArmature,
             [@"goobelt\warded1\belt_wards_d.dds", @"goobelt\warded1\belt_wards_n.dds", @"goobelt\warded1\belt_wards_em.dds", @"devious\cubemaps\zad_chitin_e.dds"],
             GameForms.LatexBeltModel, ["beltPadded:1@1", "beltPadded:2@0"]);
         var braArt = new WardedArt(
-            "warded bra", "GooBelt_WardedBraTS", 0x000867, "GooBelt_WardedBraAA", 0x000868,
+            "warded bra", "GooBelt_WardedBraTS", FormIds.WardedBraTextureSet, "GooBelt_WardedBraAA", FormIds.WardedBraArmature,
             [@"goobelt\warded1\bra_wards_d.dds", @"goobelt\warded1\bra_wards_n.dds", @"goobelt\warded1\bra_wards_em.dds", @"devious\cubemaps\zad_chitin_e.dds"],
             GameForms.LatexBraModel, ["braPadded@0"]);
         var collarArt = new WardedArt(
-            "warded collar", "GooBelt_WardedCollarTS", 0x000869, "GooBelt_WardedCollarAA", 0x00086A,
+            "warded collar", "GooBelt_WardedCollarTS", FormIds.WardedCollarTextureSet, "GooBelt_WardedCollarAA", FormIds.WardedCollarArmature,
             [@"goobelt\warded1\collar_ward_d.dds", @"goobelt\warded1\collar_ward_n.dds", @"goobelt\warded1\collar_ward_em.dds", @"devious\cubemaps\zad_chitin_e.dds"],
             GameForms.LatexCollarModel, ["cuffsPaddedCollar@0"]);
 
         var armCuffsArt = new WardedArt(
-            "warded arm cuffs", "GooBelt_WardedArmCuffsTS", 0x000870, "GooBelt_WardedArmCuffsAA", 0x000871,
+            "warded arm cuffs", "GooBelt_WardedArmCuffsTS", FormIds.WardedArmCuffsTextureSet, "GooBelt_WardedArmCuffsAA", FormIds.WardedArmCuffsArmature,
             [@"goobelt\warded1\armcuffs_ward_d.dds", @"goobelt\warded1\armcuffs_ward_n.dds", @"goobelt\warded1\armcuffs_ward_em.dds", @"devious\cubemaps\zad_chitin_e.dds"],
             GameForms.LatexArmCuffsModel, ["cuffsPaddedArms@0"]);
         var legCuffsArt = new WardedArt(
-            "warded leg cuffs", "GooBelt_WardedLegCuffsTS", 0x000872, "GooBelt_WardedLegCuffsAA", 0x000873,
+            "warded leg cuffs", "GooBelt_WardedLegCuffsTS", FormIds.WardedLegCuffsTextureSet, "GooBelt_WardedLegCuffsAA", FormIds.WardedLegCuffsArmature,
             [@"goobelt\warded1\legcuffs_ward_d.dds", @"goobelt\warded1\legcuffs_ward_n.dds", @"goobelt\warded1\legcuffs_ward_em.dds", @"devious\cubemaps\zad_chitin_e.dds"],
             GameForms.LatexLegCuffsModel, ["cuffsPaddedLegs@0"]);
 
@@ -96,7 +96,7 @@ internal static class WardedVerifier
 
         var gooSteelBeltArmature = mod.ArmorAddons.SingleOrDefault(addon => addon.EditorID == "GooBelt_LatexBlackAA");
         // The belt reuses the Goo-Steel belt checks; it differs only in the missing GooProtectionQuest.
-        DeviceChecks.VerifyVariant(context, "WardedBelt", beltArmature?.FormKey, removalToken, deviceKeyword, soulKey, 0x000865, hasGooProtectionQuest: false);
+        DeviceChecks.VerifyVariant(context, "WardedBelt", beltArmature?.FormKey, removalToken, deviceKeyword, soulKey, FormIds.WardedBeltTextureSet, hasGooProtectionQuest: false);
         DeviceChecks.VerifyDevice(context, WardedBra, braArmature?.FormKey, removalToken, deviceKeyword, soulKey);
         DeviceChecks.VerifyDevice(context, WardedCollar, collarArmature?.FormKey, removalToken, deviceKeyword, soulKey);
         DeviceChecks.VerifyDevice(context, WardedArmCuffs, armCuffsArmature?.FormKey, removalToken, deviceKeyword, soulKey);
@@ -172,15 +172,14 @@ internal static class WardedVerifier
     private static void VerifyWardedRecipes(VerificationContext context)
     {
         var mod = context.Mod;
-        var filledGem = new FormKey(GameForms.Skyrim, 0x02E504);
-        var integration = GameForms.DeviousIntegration;
+        var filledGem = GameForms.BlackSoulGemFilled;
         var expected = new (string RecipeId, string CreatedId, FormKey Base)[]
         {
-            ("GooBelt_Recipe_WardedBelt", "GooBelt_WardedBelt_Inventory", new FormKey(integration, 0x009A7B)),
-            ("GooBelt_Recipe_WardedBra", "GooBelt_WardedBra_Inventory", new FormKey(integration, 0x01775A)),
-            ("GooBelt_Recipe_WardedCollar", "GooBelt_WardedCollar_Inventory", new FormKey(integration, 0x01775C)),
-            ("GooBelt_Recipe_WardedArmCuffs", "GooBelt_WardedArmCuffs_Inventory", new FormKey(integration, 0x01775B)),
-            ("GooBelt_Recipe_WardedLegCuffs", "GooBelt_WardedLegCuffs_Inventory", new FormKey(integration, 0x01775D)),
+            ("GooBelt_Recipe_WardedBelt", "GooBelt_WardedBelt_Inventory", GameForms.SteelBeltInventory),
+            ("GooBelt_Recipe_WardedBra", "GooBelt_WardedBra_Inventory", GameForms.SteelBraInventory),
+            ("GooBelt_Recipe_WardedCollar", "GooBelt_WardedCollar_Inventory", GameForms.SteelCollarInventory),
+            ("GooBelt_Recipe_WardedArmCuffs", "GooBelt_WardedArmCuffs_Inventory", GameForms.SteelArmCuffsInventory),
+            ("GooBelt_Recipe_WardedLegCuffs", "GooBelt_WardedLegCuffs_Inventory", GameForms.SteelLegCuffsInventory),
         };
 
         var unlocked = mod.Globals.SingleOrDefault(global => global.EditorID == "GooBelt_WardedRecipesUnlocked");
@@ -231,7 +230,7 @@ internal static class WardedVerifier
         context.Check($"{art.Label} armature exists", armature is not null);
         if (textureSet is not null)
         {
-            context.Check($"{art.Label} texture set uses fixed FormID", textureSet.FormKey == new FormKey(GameForms.GooBelt, art.TextureSetId));
+            context.Check($"{art.Label} texture set uses fixed FormID", textureSet.FormKey == art.TextureSetId);
             context.Check($"{art.Label} texture-set flags", textureSet.Flags == (TextureSet.Flag)0);
             var actualPaths = new[]
             {
@@ -253,7 +252,7 @@ internal static class WardedVerifier
 
         if (armature is not null)
         {
-            context.Check($"{art.Label} armature uses fixed FormID", armature.FormKey == new FormKey(GameForms.GooBelt, art.ArmatureId));
+            context.Check($"{art.Label} armature uses fixed FormID", armature.FormKey == art.ArmatureId);
             context.Check($"{art.Label} armature uses the DD mesh", armature.WorldModel?.Female?.File?.GivenPath == art.ArmatureModel);
             context.Check($"{art.Label} armature is female-only", armature.WorldModel?.Male?.File is null);
             context.Check($"{art.Label} armature has no SkinTexture", armature.SkinTexture?.Female is null && armature.SkinTexture?.Male is null);

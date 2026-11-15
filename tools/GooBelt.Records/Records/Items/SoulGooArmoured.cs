@@ -40,19 +40,36 @@ internal enum BondageKind
 /// </summary>
 internal static class ArmouredSoulGoo
 {
-    private sealed record Source(uint Inventory, uint[] Armatures);
+    private sealed record Source(FormKey Inventory, FormKey[] Armatures);
 
-    // Indexed by ArmourColour. DD Expansion local IDs: the inventory record the world model is copied from and the
-    // armatures the rendered record links.
-    private static readonly Source[] Catsuits = [new(0xA1001B, [0xA1001D]), new(0xA10023, [0xA10025]), new(0xA10027, [0xA10029])];
-    private static readonly Source[] Boots = [new(0xA20085, [0xA20084]), new(0xA200A4, [0xA20096]), new(0xA200AC, [0xA200A0])];
-    private static readonly Source[] Gloves = [new(0x03D2C6, [0x03D2C2]), new(0x03D91A, [0x03D8A7]), new(0x03D91E, [0x03D8A9])];
+    // Indexed by ArmourColour: the DD Expansion inventory record the world model is copied from and the armatures the
+    // rendered record links.
+    private static readonly Source[] Catsuits =
+    [
+        new(GameForms.SoulGooCatsuitInventorySource, [GameForms.SoulGooCatsuitArmature]),
+        new(GameForms.SoulCatsuitRedInventorySource, [GameForms.SoulCatsuitRedArmature]),
+        new(GameForms.SoulCatsuitWhiteInventorySource, [GameForms.SoulCatsuitWhiteArmature]),
+    ];
+    private static readonly Source[] Boots =
+    [
+        new(GameForms.ArmouredBlackBootsInventorySource, [GameForms.ArmouredBlackBootsArmature]),
+        new(GameForms.SoulBootsRedInventorySource, [GameForms.SoulBootsRedArmature]),
+        new(GameForms.SoulBootsWhiteInventorySource, [GameForms.SoulBootsWhiteArmature]),
+    ];
+    private static readonly Source[] Gloves =
+    [
+        new(GameForms.SoulGooGlovesInventorySource, [GameForms.SoulGooGlovesArmature]),
+        new(GameForms.SoulGlovesRedInventorySource, [GameForms.SoulGlovesRedArmature]),
+        new(GameForms.SoulGlovesWhiteInventorySource, [GameForms.SoulGlovesWhiteArmature]),
+    ];
     // DD has Argonian, Khajiit and Orc hood armatures for the black hood only; red and white use the default mesh there.
     private static readonly Source[] Hoods =
     [
-        new(0x03D859, [0x03D854, 0x20025B, 0x200264, 0x20026C]),
-        new(0x001843, [0x00183E]),
-        new(0x05850A, [0x05850C]),
+        new(
+            GameForms.SoulGooHoodInventorySource,
+            [GameForms.SoulGooHoodArmature, GameForms.SoulGooHoodArgonianArmature, GameForms.SoulGooHoodKhajiitArmature, GameForms.SoulGooHoodOrcArmature]),
+        new(GameForms.SoulHoodRedInventorySource, [GameForms.SoulHoodRedArmature]),
+        new(GameForms.SoulHoodWhiteInventorySource, [GameForms.SoulHoodWhiteArmature]),
     ];
 
     // Vanilla Daedric (heavy) and Dragonscale (light) armour rating and weight, indexed by ArmourPiece.
@@ -71,10 +88,10 @@ internal static class ArmouredSoulGoo
         $"GooBelt_SoulGoo{armourClass}{colour}{piece}";
 
     public static FormKey SourceInventory(ArmourColour colour, ArmourPiece piece) =>
-        new(GameForms.DeviousExpansion, SourceFor(colour, piece).Inventory);
+        SourceFor(colour, piece).Inventory;
 
     public static FormKey[] Armatures(ArmourColour colour, ArmourPiece piece) =>
-        [.. SourceFor(colour, piece).Armatures.Select(id => new FormKey(GameForms.DeviousExpansion, id))];
+        [.. SourceFor(colour, piece).Armatures];
 
     public static DeviceKind Kind(ArmourPiece piece) => piece switch
     {

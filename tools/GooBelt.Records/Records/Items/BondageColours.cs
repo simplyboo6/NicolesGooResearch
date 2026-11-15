@@ -14,18 +14,30 @@ internal static class BondageColours
 {
     // DD Expansion local IDs per colour (Red, White): the inventory record the world model is copied from and the
     // armature the rendered record links.
-    private static readonly (uint Inventory, uint Armature)[] Armbinders = [(0x0110F2, 0x0110EE), (0x00F016, 0x00F014)];
-    private static readonly (uint Inventory, uint Armature)[] Boxbinders = [(0xA20074, 0xA20072), (0xA20076, 0xA20073)];
-    private static readonly (uint Inventory, uint Armature)[] Butterflies = [(0xA100A5, 0xA100A3), (0xA100A7, 0xA100A4)];
+    private static readonly (FormKey Inventory, FormKey Armature)[] Armbinders =
+    [
+        (GameForms.SoulArmbinderRedInventorySource, GameForms.SoulArmbinderRedArmature),
+        (GameForms.SoulArmbinderWhiteInventorySource, GameForms.SoulArmbinderWhiteArmature),
+    ];
+    private static readonly (FormKey Inventory, FormKey Armature)[] Boxbinders =
+    [
+        (GameForms.SoulBoxbinderRedInventorySource, GameForms.SoulBoxbinderRedArmature),
+        (GameForms.SoulBoxbinderWhiteInventorySource, GameForms.SoulBoxbinderWhiteArmature),
+    ];
+    private static readonly (FormKey Inventory, FormKey Armature)[] Butterflies =
+    [
+        (GameForms.SoulButterflyRedInventorySource, GameForms.SoulButterflyRedArmature),
+        (GameForms.SoulButterflyWhiteInventorySource, GameForms.SoulButterflyWhiteArmature),
+    ];
 
     public static IEnumerable<(ArmourColour Colour, BondageKind Kind)> All() =>
         from colour in new[] { ArmourColour.Red, ArmourColour.White }
         from kind in Enum.GetValues<BondageKind>()
         select (colour, kind);
 
-    public static FormKey SourceInventory(ArmourColour colour, BondageKind kind) => new(GameForms.DeviousExpansion, SourceFor(colour, kind).Inventory);
+    public static FormKey SourceInventory(ArmourColour colour, BondageKind kind) => SourceFor(colour, kind).Inventory;
 
-    public static FormKey Armature(ArmourColour colour, BondageKind kind) => new(GameForms.DeviousExpansion, SourceFor(colour, kind).Armature);
+    public static FormKey Armature(ArmourColour colour, BondageKind kind) => SourceFor(colour, kind).Armature;
 
     public static DeviceKind Kind(BondageKind kind) => kind switch
     {
@@ -55,7 +67,7 @@ internal static class BondageColours
         };
     }
 
-    private static (uint Inventory, uint Armature) SourceFor(ArmourColour colour, BondageKind kind)
+    private static (FormKey Inventory, FormKey Armature) SourceFor(ArmourColour colour, BondageKind kind)
     {
         var table = kind switch
         {

@@ -103,9 +103,9 @@ internal static class PureGooBeltVerifier
         {
             ("libs", GameForms.DdLibsQuest),
             ("UDCDmain", GameForms.UdCustomDeviceQuest),
-            ("PlugAnalInventory", new FormKey(GameForms.UnforgivingDevices, 0x13C471)),
-            ("PlugVaginalInventory", new FormKey(GameForms.UnforgivingDevices, 0x0120CA)),
-            ("PiercingInventory", new FormKey(GameForms.UnforgivingDevices, 0x13FFB7)),
+            ("PlugAnalInventory", GameForms.UdCursedAnalPlugInventory),
+            ("PlugVaginalInventory", GameForms.UdCursedVaginalPlugInventory),
+            ("PiercingInventory", GameForms.UdJeweledClitoralPiercingInventory),
             ("PureGooBeltInventory", FormIds.PureGooBeltInventory),
             ("PlugAnalKeyword", GameForms.ZadPlugAnal),
             ("PlugVaginalKeyword", GameForms.ZadPlugVaginal),
