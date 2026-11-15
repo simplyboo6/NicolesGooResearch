@@ -17,6 +17,9 @@ has been play-tested. Awaiting in-game play-test (`packaging/TESTPLAN.txt`): S1-
 BM1-BM23, BC1-BC8, AR1-AR9, EN1-EN8, DI1, R6, R8-R10, TW8, E11; the rest is in "Open work" below. Version
 history, per-build gates and ESP hashes: `CHANGELOG.md`.
 
+The maintainability refactor (Papyrus wrapping, shared helpers, generated FormIds, verifier splits) is
+on branch `maintainability`; the ESP is unchanged. Its in-game smoke test, TESTPLAN RS1-RS6, is pending.
+
 ## Phase status
 
 - [x] **Phase 0 — tooling spike:** Mutagen generation/read-back, Mono+Wine Papyrus compile,
@@ -209,9 +212,14 @@ In-game, unless stated. Test steps are in "Open work" below and `packaging/TESTP
 
 ## Open work
 
-Test labels (T, P, B, W, G, R, L, TW, E, S, WS, BG, BM) are sections of `packaging/TESTPLAN.txt`. Tags:
+Test labels (T, P, B, W, G, R, L, TW, E, S, WS, BG, BM, BC, AR, EN, RS) are sections of `packaging/TESTPLAN.txt`. Tags:
 **[code]** Papyrus/Mutagen/verifier work. **[CK]** Creation Kit or manual-source work. **[test]**
 requires an in-game check.
+
+- [ ] **[test]** Maintainability refactor smoke test (branch `maintainability`, ESP unchanged; the Papyrus
+  changes are reasoned, unverified in game): TESTPLAN RS1-RS6.
+- [ ] **[decision]** Whether to regenerate the committed Warded DDS files with the now-deterministic
+  generator (user's decision). The differences from a fresh run are tiny DXT block-fit noise.
 
 ### Warded Goo-Steel set (in-game acceptance)
 
@@ -577,6 +585,12 @@ Evidence is `file:line` into `Scripts/Source` and the pinned `tools/deps` source
   slot stays `0x04000000` only (a slot clash would displace worn items, not refuse them). It must not
   carry `zad_DeviousPlugAnal`, `zad_DeviousPlugVaginal`, `zad_DeviousPiercingsVaginal` or
   `zad_BraNoBlockPiercings`; the belt never carries the nipple keyword.
+
+- **Warded DDS encoding is deterministic only single-threaded (2026-11):** ImageMagick 7.1.1-43's DDS
+  encoder (`dds:cluster-fit`) is nondeterministic when multithreaded and byte-stable with
+  `-limit thread 1` (`tools/textures/generate-warded-textures.py` `write_dds`). Probed by encoding the
+  same 2048x2048 RGBA buffer three times each way: 3 distinct md5s multithreaded against 1 with the
+  limit.
 
 ### Put-back and covered devices
 
