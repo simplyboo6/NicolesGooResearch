@@ -200,7 +200,8 @@ Function TakeBackCharm(MiscObject akCharm)
 
     WardCharmAlias.Clear()
     _charmGranted = False
-    Debug.Trace("GooBelt: took back ward charm, charms " + loc_before + " -> " + loc_player.GetItemCount(akCharm) + ", ignoring=" + _ignoreRemovals)
+    Debug.Trace("GooBelt: took back ward charm, charms " + loc_before + " -> " + loc_player.GetItemCount(akCharm) \
+        + ", ignoring=" + _ignoreRemovals)
 EndFunction
 
 ; Devious Curses consumes a charm with an engine RemoveItem that has no destination; there is
@@ -226,7 +227,8 @@ Function OnCharmRemoved(ObjectReference akItemRef, ObjectReference akDestContain
 
     if akDestContainer || (akItemRef && akItemRef != WardCharmAlias.GetReference())
         ; Something moved a charm somewhere; the player's own charm was dropped or traded.
-        Debug.Trace("GooBelt: charm transferred to " + akDestContainer + ", ref " + akItemRef + "; resyncing; " + loc_state)
+        Debug.Trace("GooBelt: charm transferred to " + akDestContainer + ", ref " + akItemRef + "; resyncing; " \
+            + loc_state)
         Refresh()
         return
     endif
@@ -242,7 +244,8 @@ EndFunction
 ; LockUntilKey, which a global cannot read.
 Bool Function IsSealed(Actor akActor) Global
     ; Held days keep everything sealed until the player has talked to Nicole.
-    return akActor && (StorageUtil.GetFloatValue(akActor, "GooBelt_WardedLockUntil", 0.0) > Utility.GetCurrentGameTime() \
+    return akActor && (StorageUtil.GetFloatValue(akActor, "GooBelt_WardedLockUntil", 0.0) \
+        > Utility.GetCurrentGameTime() \
         || StorageUtil.GetFloatValue(akActor, "GooBelt_WardedLockHeldDays", 0.0) > 0.0)
 EndFunction
 
@@ -275,7 +278,8 @@ Function ExtendLockout(Actor akActor, Int aiCount)
     endif
 
     loc_until = CapUntil(akActor, loc_until + loc_roll * aiCount, loc_now)
-    Debug.Trace("GooBelt: lockout on " + akActor + " extended by " + (loc_roll * aiCount) + " day(s) (roll " + loc_roll + " x " + aiCount + "), until " + loc_until)
+    Debug.Trace("GooBelt: lockout on " + akActor + " extended by " + (loc_roll * aiCount) + " day(s) (roll " \
+        + loc_roll + " x " + aiCount + "), until " + loc_until)
     CommitLockout(akActor, loc_until, loc_began)
 EndFunction
 
@@ -303,12 +307,14 @@ Function ExtendLockoutManually(Actor akActor, Float afMinDays, Float afMaxDays)
     Float loc_base = loc_until
     Float loc_roll = Utility.RandomFloat(afMinDays, afMaxDays)
     loc_until = CapUntil(akActor, loc_until + loc_roll, loc_now)
-    Debug.Trace("GooBelt: lockout on " + akActor + " extended manually by " + (loc_until - loc_base) + " day(s) (roll " + loc_roll + " from " + afMinDays + " to " + afMaxDays + "), until " + loc_until)
+    Debug.Trace("GooBelt: lockout on " + akActor + " extended manually by " + (loc_until - loc_base) \
+        + " day(s) (roll " + loc_roll + " from " + afMinDays + " to " + afMaxDays + "), until " + loc_until)
     CommitLockout(akActor, loc_until, loc_began)
 
     ; The popup covers a lockout that just began.
     if !loc_began && loc_until > loc_base
-        Debug.Notification("The runes tighten; the wards will hold you for about " + DescribeDays(loc_until - loc_base) + " more.")
+        Debug.Notification("The runes tighten; the wards will hold you for about " \
+            + DescribeDays(loc_until - loc_base) + " more.")
     endif
 EndFunction
 
@@ -336,7 +342,8 @@ Float Function CapUntil(Actor akActor, Float afUntil, Float afNow)
 EndFunction
 
 Function NotifyCapped(Actor akActor, Float afCutDays)
-    Debug.Trace("GooBelt: lockout on " + akActor + " capped at " + MaxLockoutDays + " day(s), cut " + afCutDays + " day(s)")
+    Debug.Trace("GooBelt: lockout on " + akActor + " capped at " + MaxLockoutDays + " day(s), cut " + afCutDays \
+        + " day(s)")
     if akActor == Game.GetPlayer()
         Debug.Notification(LockoutCappedMessage)
     endif
@@ -393,7 +400,8 @@ Function HoldLockout(Actor akActor, Float afRoll, Int aiCount)
         loc_held = loc_room
     endif
     StorageUtil.SetFloatValue(akActor, HeldDaysKey, loc_held)
-    Debug.Trace("GooBelt: lockout on " + akActor + " held " + (afRoll * aiCount) + " day(s) (roll " + afRoll + " x " + aiCount + "), held total " + loc_held)
+    Debug.Trace("GooBelt: lockout on " + akActor + " held " + (afRoll * aiCount) + " day(s) (roll " + afRoll + " x " \
+        + aiCount + "), held total " + loc_held)
 
     if TrappedInWards.GetStage() == 0
         TrappedInWards.Start()
@@ -426,7 +434,8 @@ Function ReleaseHeldLockout()
         loc_until = CapUntil(loc_player, loc_until + loc_held, loc_now)
         SetLockUntil(loc_player, loc_until)
         StorageUtil.UnsetFloatValue(loc_player, HeldDaysKey)
-        Debug.Trace("GooBelt: lockout on " + loc_player + " extended by " + loc_held + " day(s) (released from hold), until " + loc_until)
+        Debug.Trace("GooBelt: lockout on " + loc_player + " extended by " + loc_held \
+            + " day(s) (released from hold), until " + loc_until)
         _expiryPending = True
         ArmExpiry(loc_until)
     endif
@@ -550,7 +559,8 @@ Function EnsureCoverForms()
     endif
 EndFunction
 
-; The i-th put-back cover (WardedBelt, EvolvingBelt, GooSteelBelt, SoulGooBelt, WardedBra, GooSteelBra, then every Soul-Goo
+; The i-th put-back cover (WardedBelt, EvolvingBelt, GooSteelBelt, SoulGooBelt, WardedBra, GooSteelBra, then every
+; Soul-Goo
 ; catsuit in the list), or None past the end.
 Armor Function CoverAt(Int aiIndex)
     if aiIndex == 0
@@ -690,7 +700,8 @@ Function OnRestraintRemoved(Form akBaseItem)
     ; Heuristic: the MCM's single-device debug unlock runs with the Journal Menu open, and no event tells
     ; us it was a debug removal. A Magic Key or remove-all cast from the Journal Menu would be missed.
     if UI.IsMenuOpen("Journal Menu")
-        Debug.Trace("GooBelt: covered device " + loc_rendered + " removed with the Journal Menu open; treated as debug, not put back")
+        Debug.Trace("GooBelt: covered device " + loc_rendered \
+            + " removed with the Journal Menu open; treated as debug, not put back")
         return
     endif
 
@@ -702,9 +713,11 @@ Function OnRestraintRemoved(Form akBaseItem)
         Debug.Trace("GooBelt: no inventory item found for removed covered device " + loc_rendered)
         return
     endif
-    ; A quest or generic-blocked device (the DD keywords GooBelt_SoulGooMonitorScript.IsExempt checks; its UD quest-keyword
+    ; A quest or generic-blocked device (the DD keywords GooBelt_SoulGooMonitorScript.IsExempt checks; its UD
+    ; quest-keyword
     ; list is not needed here) is only removed by the mod that owns it: the DC Magic Key and DD's generic removals skip
-    ; both keywords. That mod then stops tracking it, so a fresh copy would be an orphan that only its finished quest could
+    ; both keywords. That mod then stops tracking it, so a fresh copy would be an orphan that only its finished quest
+    ; could
     ; take off again.
     if loc_inventory.HasKeyword(libs.zad_QuestItem) || loc_rendered.HasKeyword(libs.zad_QuestItem) \
         || loc_inventory.HasKeyword(libs.zad_BlockGeneric) || loc_rendered.HasKeyword(libs.zad_BlockGeneric)
@@ -762,7 +775,8 @@ Function RelockOne(Armor akRendered, Armor akInventory, Int aiGeneration)
     endwhile
     ; The event may already have arrived (it can precede the queueing), in which case this does not wait.
     loc_waited = 0.0
-    while StorageUtil.FormListFind(self, UnlockedRenderedKey, akRendered) < 0 && loc_waited < RelockUnlockedTimeoutSeconds && aiGeneration == _generation
+    while StorageUtil.FormListFind(self, UnlockedRenderedKey, akRendered) < 0 && loc_waited \
+        < RelockUnlockedTimeoutSeconds && aiGeneration == _generation
         Utility.Wait(RelockPollSeconds)
         loc_waited += RelockPollSeconds
     endwhile
@@ -784,7 +798,8 @@ Function RelockOne(Armor akRendered, Armor akInventory, Int aiGeneration)
 
     Keyword[] loc_keywords = GooBelt_Utils.BlockableKeywords(libs)
     ; Every worn cover that carries a keyword the device has loses it, or UD refuses the lock. Fourteen covers (seven
-    ; catsuits) at four keywords each is at most 56 pairs in theory, but a device carries one or two blockable keywords and
+    ; catsuits) at four keywords each is at most 56 pairs in theory, but a device carries one or two blockable keywords
+    ; and
     ; the player wears one catsuit and few other covers together, so 16 is ample.
     Armor[] loc_covers = new Armor[16]
     Keyword[] loc_stripped = new Keyword[16]
@@ -830,7 +845,8 @@ Function RelockOne(Armor akRendered, Armor akInventory, Int aiGeneration)
         elseif SoulGooCatsuitList && SoulGooCatsuitList.HasForm(loc_covers[0])
             loc_coverName = "catsuit"
         endif
-        Debug.Notification("The goo under your " + loc_coverName + " blocks removing the " + akInventory.GetName() + ".")
+        Debug.Notification("The goo under your " + loc_coverName + " blocks removing the " + akInventory.GetName() \
+            + ".")
     else
         Debug.Trace("GooBelt: could not put back " + akInventory)
     endif

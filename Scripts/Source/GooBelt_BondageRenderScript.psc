@@ -52,7 +52,8 @@ Function onDeviceMenuInitPostWH(bool[] aControl)
     SetReleaseSwitch()
 EndFunction
 
-; Releasing takes the restraint off on the monitor's next tick, not here: this runs inside the restraint's own menu. True
+; Releasing takes the restraint off on the monitor's next tick, not here: this runs inside the restraint's own menu.
+; True
 ; closes the menu.
 Bool Function ReleaseArms()
     GooBelt_BondageMonitorScript loc_monitor = GooBelt_Utils.BondageMonitor()

@@ -48,7 +48,8 @@ Int Function BondageBindingKind() Global
     return 3
 EndFunction
 
-; The colours of the arm restraints, taken from the worn Soul-Goo catsuit: 0 black (also with no catsuit), 1 red, 2 white.
+; The colours of the arm restraints, taken from the worn Soul-Goo catsuit: 0 black (also with no catsuit), 1 red, 2
+; white.
 ; The binding has no colour and the panel gag exists in black only.
 Int Function BondageColourCount() Global
     return 3
@@ -112,7 +113,8 @@ Int Function WornArmRestraintKind(Actor akActor) Global
     return -1
 EndFunction
 
-; True when the actor holds any form of the list (rendered devices are in the inventory exactly while locked). A loop over
+; True when the actor holds any form of the list (rendered devices are in the inventory exactly while locked). A loop
+; over
 ; the entries, not GetItemCount on the list itself.
 Bool Function WearsAnyOf(Actor akActor, FormList akForms) Global
     if !akForms
@@ -141,7 +143,8 @@ Int Function BondageRestraintListId() Global
     return 0x902
 EndFunction
 
-; The inventory form of the heavy bondage the actor wears, or None. UD's own record first (a stale entry is ignored), then
+; The inventory form of the heavy bondage the actor wears, or None. UD's own record first (a stale entry is ignored),
+; then
 ; DD's worn-device lookup for devices UD does not manage.
 Armor Function WornHeavyBondageInventory(Actor akActor) Global
     UDCustomDeviceMain loc_main = UdMain()
@@ -151,7 +154,8 @@ Armor Function WornHeavyBondageInventory(Actor akActor) Global
     endif
     if loc_main
         UD_CustomDevice_RenderScript loc_device = loc_main.getHeavyBondageDevice(akActor)
-        if loc_device && loc_device.deviceInventory && loc_device.deviceRendered && akActor.GetItemCount(loc_device.deviceRendered) > 0
+        if loc_device && loc_device.deviceInventory && loc_device.deviceRendered \
+            && akActor.GetItemCount(loc_device.deviceRendered) > 0
             return loc_device.deviceInventory
         endif
     endif
@@ -270,9 +274,11 @@ Function TrackLockedDevice(Form akOwner, String asKey, Form akWearer, Form akRen
 EndFunction
 
 ; Waits for akRendered to appear in the owner's list, consumes the entry and returns True; returns False on timeout
-; (plain DD devices that UD does not manage never send the event). The list is cleared by the caller before the call that
+; (plain DD devices that UD does not manage never send the event). The list is cleared by the caller before the call
+; that
 ; triggers the event, never between that call and this wait, so a stale event cannot satisfy it.
-Bool Function WaitForLockedEvent(Form akOwner, String asKey, Armor akRendered, Float afTimeoutSeconds, Float afPollSeconds) Global
+Bool Function WaitForLockedEvent(Form akOwner, String asKey, Armor akRendered, Float afTimeoutSeconds, \
+    Float afPollSeconds) Global
     Float loc_waited = 0.0
     while StorageUtil.FormListFind(akOwner, asKey, akRendered) < 0 && loc_waited < afTimeoutSeconds
         Utility.Wait(afPollSeconds)
@@ -286,7 +292,8 @@ Bool Function WaitForLockedEvent(Form akOwner, String asKey, Armor akRendered, F
     return True
 EndFunction
 
-; Whether the device is worn. With a keyword that is the worn-keyword test (the keyword is only meaningful while no other
+; Whether the device is worn. With a keyword that is the worn-keyword test (the keyword is only meaningful while no
+; other
 ; device carries it); without one, the rendered device being in the inventory, which is exactly while it is locked.
 Bool Function IsDeviceWorn(Actor akActor, Armor akRendered, Keyword akKeyword) Global
     if akKeyword
@@ -297,13 +304,15 @@ EndFunction
 
 ; True while the device is still on the actor. The inventory item only counts when abCountInventory: a destroyed device
 ; leaves none, while a kept one is expected to stay in the inventory.
-Bool Function IsDevicePresent(Actor akActor, Armor akInventory, Armor akRendered, Keyword akKeyword, Bool abCountInventory) Global
+Bool Function IsDevicePresent(Actor akActor, Armor akInventory, Armor akRendered, Keyword akKeyword, \
+    Bool abCountInventory) Global
     return IsDeviceWorn(akActor, akRendered, akKeyword) || (abCountInventory && akActor.GetItemCount(akInventory) > 0)
 EndFunction
 
 ; UD often never runs removeDevice after scripted removals, leaving an entry marked unlocked that a later re-lock sits
 ; behind (getDeviceByInventory returns the first match). Finish UD's cleanup here. No-op when UD already finished.
-Function FinishUDRemoval(Actor akActor, UDCustomDeviceMain akMain, UD_CustomDevice_RenderScript akDevice, String asLabel) Global
+Function FinishUDRemoval(Actor akActor, UDCustomDeviceMain akMain, UD_CustomDevice_RenderScript akDevice, \
+    String asLabel) Global
     if !akMain || !akDevice.IsUnlocked || akDevice._isRemoved
         return
     endif
@@ -323,20 +332,24 @@ Function FinishUDRemoval(Actor akActor, UDCustomDeviceMain akMain, UD_CustomDevi
 EndFunction
 
 ; One removal pass: unlocks a worn device through UD (so the render script runs its own removal) and waits until it is
-; gone, then finishes UD's cleanup. The caller guards on IsDevicePresent and owns the authorization flag and any retries.
+; gone, then finishes UD's cleanup. The caller guards on IsDevicePresent and owns the authorization flag and any
+; retries.
 ; abDestroy is passed to unlockRestrain and decides whether the inventory item counts as present. The evolution flag
 ; tells UD to skip the device's unlock rewards. DD can re-equip a device that an earlier removal unequipped as a side
 ; effect, which lands a moment after, hence the settle pause. A rendered device worn with no inventory item is orphaned
 ; (UD cannot unlock it, e.g. after another mod re-locked the render alone), so it is unequipped and removed directly;
 ; what UD and DD do on a directly removed render is reasoned, unverified.
-Function RemoveDeviceOnce(Actor akActor, UDCustomDeviceMain akMain, Armor akInventory, Armor akRendered, Keyword akKeyword, Bool abDestroy, Float afTimeoutSeconds, Float afPollSeconds, Float afSettleSeconds, String asLabel) Global
+Function RemoveDeviceOnce(Actor akActor, UDCustomDeviceMain akMain, Armor akInventory, Armor akRendered, \
+    Keyword akKeyword, Bool abDestroy, Float afTimeoutSeconds, Float afPollSeconds, Float afSettleSeconds, \
+    String asLabel) Global
     UD_CustomDevice_RenderScript loc_device = None
     if akActor.GetItemCount(akRendered) > 0 && akActor.GetItemCount(akInventory) == 0
         ; A stale UD entry may still exist; FinishUDRemoval cleans it up once the device is gone.
         if akMain
             loc_device = akMain.getDeviceByInventory(akActor, akInventory)
         endif
-        Debug.Trace("GooBelt: " + asLabel + " found orphaned " + akRendered + " with no inventory item; removing it directly")
+        Debug.Trace("GooBelt: " + asLabel + " found orphaned " + akRendered \
+            + " with no inventory item; removing it directly")
         akActor.UnequipItem(akRendered, False, True)
         akActor.RemoveItem(akRendered, akActor.GetItemCount(akRendered), True)
     elseif IsDeviceWorn(akActor, akRendered, akKeyword)
@@ -354,7 +367,8 @@ Function RemoveDeviceOnce(Actor akActor, UDCustomDeviceMain akMain, Armor akInve
     else
         ; Not worn, but the inventory item is left over.
         Int loc_left = akActor.GetItemCount(akInventory)
-        Debug.Trace("GooBelt: " + asLabel + " removing " + loc_left + " leftover " + akInventory + " from the inventory")
+        Debug.Trace("GooBelt: " + asLabel + " removing " + loc_left + " leftover " + akInventory \
+            + " from the inventory")
         akActor.RemoveItem(akInventory, loc_left, True)
     endif
 
@@ -404,7 +418,8 @@ EndFunction
 ; the event, so the caller checks the worn state. The owner's list is cleared before the lock and never between it and
 ; the wait, so a stale event cannot satisfy it. A non-empty asEquipFlagKey names a player flag set across the lock, and
 ; cleared only after the wait: the equip event that the lock triggers arrives after LockDevice returns.
-Bool Function LockDeviceAndWait(Form akOwner, String asKey, Actor akActor, zadLibs akLibs, Armor akInventory, Armor akRendered, String asEquipFlagKey, Float afTimeoutSeconds, Float afPollSeconds, String asLabel) Global
+Bool Function LockDeviceAndWait(Form akOwner, String asKey, Actor akActor, zadLibs akLibs, Armor akInventory, \
+    Armor akRendered, String asEquipFlagKey, Float afTimeoutSeconds, Float afPollSeconds, String asLabel) Global
     StorageUtil.FormListClear(akOwner, asKey)
     if asEquipFlagKey != ""
         StorageUtil.SetIntValue(akActor, asEquipFlagKey, 1)

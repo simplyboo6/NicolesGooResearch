@@ -1,5 +1,10 @@
 Scriptname GooBelt_SoulGooMonitorScript extends Quest
-{Soul-Goo monitor (docs/SPEC.md 5.3). Covered devices: while a Soul-Goo piece, Warded belt/bra or the Goo Evolution belt covers a plug or piercing that is not ours, that device's locks are made inaccessible and it cannot be struggled or cut; the original values are restored when the cover is removed. Blocking: a device in a category a worn Soul-Goo piece blocks (heavy bondage for the catsuit; harnesses are refused by keyword, since the catsuit carries the harness keyword, and corsets through UD's harness check; mittens, hobbles and shackles, gags and blindfolds) that locks onto the player is removed again, unless it is ours or a quest device.}
+{Soul-Goo monitor (docs/SPEC.md 5.3). Covered devices: while a Soul-Goo piece, Warded belt/bra or the Goo Evolution belt
+ covers a plug or piercing that is not ours, that device's locks are made inaccessible and it cannot be struggled or
+ cut; the original values are restored when the cover is removed. Blocking: a device in a category a worn Soul-Goo piece
+ blocks (heavy bondage for the catsuit; harnesses are refused by keyword, since the catsuit carries the harness keyword,
+ and corsets through UD's harness check; mittens, hobbles and shackles, gags and blindfolds) that locks onto the player
+ is removed again, unless it is ours or a quest device.}
 
 zadLibs Property libs Auto
 UDCustomDeviceMain Property UDCDmain Auto
@@ -14,7 +19,8 @@ FormList Property SoulGooCatsuitList Auto
 FormList Property SoulGooGlovesList Auto
 FormList Property SoulGooBootsList Auto
 FormList Property SoulGooHoodList Auto
-; DEVIOUS INTERESTS COMPATIBILITY: the six armoured catsuit inventory records then the six rendered ones, whose ArmorCuirass keyword GooBelt_EquipScript
+; DEVIOUS INTERESTS COMPATIBILITY: the six armoured catsuit inventory records then the six rendered ones, whose
+; ArmorCuirass keyword GooBelt_EquipScript
 ; removes around every equip while Devious Interests is installed (its naked-time handler, din_PlayerScript.psc:65-73,
 ; unequips body clothing and armour 0.5 s after an equip, and DD re-equips our quest item, which loops).
 FormList Property ArmouredCatsuitList Auto
@@ -138,7 +144,8 @@ Bool Function DeviousInterestsInstalled()
     return _diInstalled
 EndFunction
 
-; Devious Interests compatibility: called by GooBelt_EquipScript after it hides ArmorCuirass; a later call moves the restore back, so the keyword returns only
+; Devious Interests compatibility: called by GooBelt_EquipScript after it hides ArmorCuirass; a later call moves the
+; restore back, so the keyword returns only
 ; KeywordRestoreSeconds after the last equip.
 Function ScheduleKeywordRestore()
     RegisterForSingleUpdate(KeywordRestoreSeconds)
@@ -148,7 +155,8 @@ Event OnUpdate()
     RestoreCuirassKeyword()
 EndEvent
 
-; Devious Interests compatibility: puts ArmorCuirass back on every armoured catsuit record (inventory and rendered) that lost it.
+; Devious Interests compatibility: puts ArmorCuirass back on every armoured catsuit record (inventory and rendered) that
+; lost it.
 ; Idempotent, and a no-op when nothing was hidden.
 Function RestoreCuirassKeyword()
     EnsureForms()
@@ -187,7 +195,8 @@ Event OnUDDeviceLocked(String asSource, Form akActor, Form akInventory, Form akR
     Bool loc_block = False
     if !loc_ours
         if StorageUtil.FormListFind(self, SuppressedKey, loc_rendered) >= 0
-            ; A fresh device instance replaced the old one (for example a put-back re-lock), so the saved originals are stale.
+            ; A fresh device instance replaced the old one (for example a put-back re-lock), so the saved originals are
+            ; stale.
             Debug.Trace("GooBelt: cover forgetting stale state of re-locked " + loc_rendered)
             Forget(loc_rendered)
         endif
@@ -208,7 +217,8 @@ Event OnUDDeviceLocked(String asSource, Form akActor, Form akInventory, Form akR
 EndEvent
 
 ; DD's own event, for devices UD does not manage. It also fires for UD devices, before UD registers them, so the
-; processor checks whether UD knows the device. Push order: inventory device, device keyword, actor (zadLibs.psc 1393-1395).
+; processor checks whether UD knows the device. Push order: inventory device, device keyword, actor (zadLibs.psc
+; 1393-1395).
 Event OnDDDeviceEquipped(Form akInventory, Form akKeyword, Form akActor)
     if akActor != Game.GetPlayer()
         return
@@ -222,7 +232,8 @@ Event OnDDDeviceEquipped(Form akInventory, Form akKeyword, Form akActor)
         return
     endif
     Armor loc_rendered = zadNativeFunctions.GetRenderDevice(loc_inventory)
-    if loc_rendered && !loc_rendered.HasKeyword(GooBeltDeviceKeyword) && IsBlockedBySoulGoo(loc_rendered) && !IsExempt(loc_inventory, loc_rendered)
+    if loc_rendered && !loc_rendered.HasKeyword(GooBeltDeviceKeyword) && IsBlockedBySoulGoo(loc_rendered) \
+        && !IsExempt(loc_inventory, loc_rendered)
         if EnqueueBlock(loc_inventory, loc_rendered, True)
             ProcessBlocks()
         endif
@@ -375,11 +386,14 @@ Function SweepDevice(UD_CustomDevice_RenderScript akDevice, Keyword[] akKeywords
         Int loc_locks = akDevice.GetLockNumber()
         Int loc_lock = 0
         while loc_lock < loc_saved && loc_lock < loc_locks
-            ; A delta from the current value (0 after the suppression clamp), so a lock another mod changed is still restored exactly.
-            akDevice.UpdateLockAccessibility(loc_lock, StorageUtil.IntListGet(loc_rendered, AccessKey, loc_lock) - akDevice.GetNthLockAccessibility(loc_lock))
+            ; A delta from the current value (0 after the suppression clamp), so a lock another mod changed is still
+            ; restored exactly.
+            akDevice.UpdateLockAccessibility(loc_lock, StorageUtil.IntListGet(loc_rendered, AccessKey, loc_lock) \
+                - akDevice.GetNthLockAccessibility(loc_lock))
             loc_lock += 1
         endwhile
-        akDevice.UD_durability_damage_base = StorageUtil.GetFloatValue(loc_rendered, DurabilityKey, akDevice.UD_durability_damage_base)
+        akDevice.UD_durability_damage_base = StorageUtil.GetFloatValue(loc_rendered, DurabilityKey, \
+            akDevice.UD_durability_damage_base)
         akDevice.UD_CutChance = StorageUtil.GetFloatValue(loc_rendered, CutKey, akDevice.UD_CutChance)
         Debug.Trace("GooBelt: cover restored " + loc_rendered)
         Forget(loc_rendered)
@@ -409,7 +423,8 @@ EndFunction
 
 ; ---- Blocking (docs/SPEC.md 5.3, "Monitor") ----
 
-; True when the player wears any rendered piece of the list. A loop over the entries, not GetItemCount on the list itself.
+; True when the player wears any rendered piece of the list. A loop over the entries, not GetItemCount on the list
+; itself.
 Bool Function WearsAny(FormList akPieces)
     if !akPieces
         return False
@@ -434,7 +449,8 @@ Bool Function IsBlockedBySoulGoo(Armor akRendered)
 
     if WearsAny(SoulGooCatsuitList)
         ; Harnesses and corsets are not listed: the catsuit carries the harness keyword, so UD refuses a harness as a
-        ; worn device of the same type and a corset through its harness check (and GooBelt_EquipScript.OnEquippedFilter guards slot 58 the other way round).
+        ; worn device of the same type and a corset through its harness check (and GooBelt_EquipScript.OnEquippedFilter
+        ; guards slot 58 the other way round).
         Keyword[] loc_catsuit = new Keyword[5]
         loc_catsuit[0] = libs.zad_DeviousHeavyBondage
         loc_catsuit[1] = libs.zad_DeviousStraitJacket
@@ -593,7 +609,8 @@ Bool Function RemoveBlocked(Armor akInventory, Armor akRendered, Bool abFromDD, 
     elseif abFromDD
         Keyword loc_keyword = libs.GetDeviceKeyword(akInventory)
         Bool loc_destroy = zadNativeFunctions.GetPropertyBool(akInventory, "DestroyOnRemove")
-        Debug.Trace("GooBelt: Soul-Goo removing DD device " + akInventory + " keyword " + loc_keyword + " destroy=" + loc_destroy)
+        Debug.Trace("GooBelt: Soul-Goo removing DD device " + akInventory + " keyword " + loc_keyword + " destroy=" \
+            + loc_destroy)
         libs.UnlockDevice(loc_player, akInventory, akRendered, loc_keyword, loc_destroy)
     else
         Debug.Trace("GooBelt: blocking found no UD device for " + akInventory + " and no DD marker; not removed")

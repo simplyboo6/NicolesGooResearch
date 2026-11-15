@@ -15,9 +15,11 @@ String Property SkipLockoutKey = "GooBelt_SkipLockoutCount" AutoReadOnly
 Bool Property RequiresBondageMode = False Auto
 String Property BondageEquipAuthorizedKey = "GooBelt_BondageEquipAuthorized" AutoReadOnly
 
-; DEVIOUS INTERESTS COMPATIBILITY. Set only on the armoured Soul-Goo catsuit inventory records, to ArmorCuirass (the inventory
+; DEVIOUS INTERESTS COMPATIBILITY. Set only on the armoured Soul-Goo catsuit inventory records, to ArmorCuirass (the
+; inventory
 ; record and its rendered record both carry that keyword). Devious
-; Interests' naked-time handler (din_PlayerScript.psc:65-73, OnObjectEquipped) waits 0.5 s after an equip and unequips the
+; Interests' naked-time handler (din_PlayerScript.psc:65-73, OnObjectEquipped) waits 0.5 s after an equip and unequips
+; the
 ; item if its base form carries ArmorCuirass, and DD re-equips a quest item, so that loops. When Devious Interests is
 ; installed the keyword is therefore removed from the base form before every equip and restored by the Soul-Goo monitor
 ; 5 s after the last one; without it nothing is removed.
@@ -27,8 +29,10 @@ String Property Po3Plugin = "po3_PapyrusExtender.dll" AutoReadOnly
 Actor _lastUnequipActor = None
 
 ; DEVIOUS INTERESTS COMPATIBILITY (see HideOnEquipKeyword). Only with Devious Interests installed: removes
-; HideOnEquipKeyword from the inventory record (PO3 form edits last for the session) and (re)starts the monitor's restore
-; timer, so it is restored only 5 s after the last of several overlapping equips. Called first in every event that equips
+; HideOnEquipKeyword from the inventory record (PO3 form edits last for the session) and (re)starts the monitor's
+; restore
+; timer, so it is restored only 5 s after the last of several overlapping equips. Called first in every event that
+; equips
 ; or lets DD re-equip this device, before any wait: Devious Interests checks 0.5 s after the equip.
 Function HideKeywordForEquip()
     if !HideOnEquipKeyword || !deviceInventory
@@ -42,7 +46,8 @@ Function HideKeywordForEquip()
         PO3_SKSEFunctions.RemoveKeywordOnForm(deviceInventory, HideOnEquipKeyword)
         Debug.Trace("GooBelt: hid " + HideOnEquipKeyword + " on " + deviceInventory + " for the equip")
     endif
-    ; The rendered record carries the keyword too (it holds the counted armour rating), and DD equips it as well, so Devious
+    ; The rendered record carries the keyword too (it holds the counted armour rating), and DD equips it as well, so
+    ; Devious
     ; Interests' handler sees it on that equip.
     if deviceRendered && deviceRendered.HasKeyword(HideOnEquipKeyword)
         PO3_SKSEFunctions.RemoveKeywordOnForm(deviceRendered, HideOnEquipKeyword)
@@ -89,7 +94,8 @@ Event LockDevice(Actor akActor, Bool abUseMutex = True)
     endif
     ; The parent's LockDevice equips the inventory and rendered devices.
     HideKeywordForEquip()
-    Debug.Trace("GooBelt: LockDevice " + deviceName + " on " + akActor + " monitor=" + WardedMonitor + " keywords=" + loc_keywordCount + " rendered=" + akActor.GetItemCount(deviceRendered))
+    Debug.Trace("GooBelt: LockDevice " + deviceName + " on " + akActor + " monitor=" + WardedMonitor + " keywords=" \
+        + loc_keywordCount + " rendered=" + akActor.GetItemCount(deviceRendered))
 
     ; Count before the parent equips the rendered device: the Warded belt and bra carry the very
     ; keywords being counted. A rendered device already present means the parent will abort.
@@ -97,7 +103,8 @@ Event LockDevice(Actor akActor, Bool abUseMutex = True)
     ; Only this device consumes the flag, and only when the parent will really equip it (rendered device
     ; absent). A LockDevice that aborts, or one for another device (DD re-equipping the evolving belt
     ; during its removal), leaves it for the real lock.
-    if deviceInventory && StorageUtil.GetFormValue(akActor, SkipLockoutKey) == deviceInventory && akActor.GetItemCount(deviceRendered) == 0
+    if deviceInventory && StorageUtil.GetFormValue(akActor, SkipLockoutKey) == deviceInventory \
+        && akActor.GetItemCount(deviceRendered) == 0
         ; Set by Goo Evolution while it locks the Warded belt over the plugs and piercing; never a lockout.
         Debug.Trace("GooBelt: LockDevice " + deviceName + " on " + akActor + " skips lockout counting (evolution lock)")
         StorageUtil.UnSetFormValue(akActor, SkipLockoutKey)
@@ -157,7 +164,8 @@ Bool Function CheckConflict(Actor akActor)
             ; Slot 49: one of our belts is already worn, so a second belt (Soul-Goo against
             ; Goo-Steel, Warded or evolving) is refused. The catsuit has the belt keyword but not the slot.
             if loc_isBelt && Math.LogicalAnd(loc_armor.GetSlotMask(), 0x80000) != 0
-                Debug.Trace("GooBelt: CheckConflict refuses " + deviceName + ": our belt " + loc_armor + " is already worn")
+                Debug.Trace("GooBelt: CheckConflict refuses " + deviceName + ": our belt " + loc_armor \
+                    + " is already worn")
                 return True
             endif
         endif
@@ -183,7 +191,8 @@ int Function OnEquippedFilter(actor akActor, bool silent=false)
     endif
 
     Keyword loc_ours = GetOurKeyword()
-    if loc_ours && deviceRendered && deviceRendered.HasKeyword(loc_ours) && Math.LogicalAnd(deviceRendered.GetSlotMask(), 0x10000000) != 0
+    if loc_ours && deviceRendered && deviceRendered.HasKeyword(loc_ours) \
+        && Math.LogicalAnd(deviceRendered.GetSlotMask(), 0x10000000) != 0
         Armor loc_worn = akActor.GetWornForm(0x10000000) as Armor
         if loc_worn && !loc_worn.HasKeyword(loc_ours)
             String loc_name = loc_worn.GetName()
@@ -212,7 +221,8 @@ Int Function CountBlockedDevices(Actor akActor)
         loc_index += 1
     endwhile
     if !loc_any
-        Debug.Trace("GooBelt: " + deviceName + " on " + akActor + " covers 0 blocked device(s): no lockout keyword worn")
+        Debug.Trace("GooBelt: " + deviceName + " on " + akActor \
+            + " covers 0 blocked device(s): no lockout keyword worn")
         return 0
     endif
 
@@ -239,7 +249,8 @@ Int Function CountBlockedDevices(Actor akActor)
             Bool loc_blocked = False
             Int loc_keywordIndex = 0
             while !loc_blocked && loc_keywordIndex < WardedLockoutKeywords.Length && loc_keywordIndex < loc_worn.Length
-                loc_blocked = loc_worn[loc_keywordIndex] && loc_armor.HasKeyword(WardedLockoutKeywords[loc_keywordIndex])
+                loc_blocked = loc_worn[loc_keywordIndex] \
+                    && loc_armor.HasKeyword(WardedLockoutKeywords[loc_keywordIndex])
                 loc_keywordIndex += 1
             endwhile
             if loc_blocked && !(loc_ours && loc_armor.HasKeyword(loc_ours))
@@ -249,6 +260,7 @@ Int Function CountBlockedDevices(Actor akActor)
         endif
         loc_slotIndex += 1
     endwhile
-    Debug.Trace("GooBelt: " + deviceName + " on " + akActor + " covers " + loc_count + " blocked device(s):" + loc_counted)
+    Debug.Trace("GooBelt: " + deviceName + " on " + akActor + " covers " + loc_count + " blocked device(s):" \
+        + loc_counted)
     return loc_count
 EndFunction

@@ -1,5 +1,6 @@
 Scriptname GooBelt_EvolutionQuestScript extends Quest
-{Goo Evolution: fits the evolving belt, totals its magic exposure, evolves it into the Warded belt and hands that to Nicole.}
+{Goo Evolution: fits the evolving belt, totals its magic exposure, evolves it into the Warded belt and hands that to
+ Nicole.}
 
 zadLibs Property libs Auto
 UDCustomDeviceMain Property UDCDmain Auto
@@ -205,7 +206,8 @@ Function Evolve()
 
     if IsDevicePresent(loc_player, EvolvingBeltInventory, BeltKeyword, True)
         ; Stage and exposure stay, so a later hit calls Evolve again.
-        Debug.Trace("GooBelt: Goo Evolution could not remove the evolving belt; staying at stage " + GetStage() + " to retry on the next hit")
+        Debug.Trace("GooBelt: Goo Evolution could not remove the evolving belt; staying at stage " + GetStage() \
+            + " to retry on the next hit")
         _evolving = False
         return
     endif
@@ -337,7 +339,8 @@ Event OnUpdate()
     endwhile
 
     _recipesNotificationPending = False
-    Debug.Trace("GooBelt: Goo Evolution recipe notification shown after waiting " + loc_waited + "s for the dialogue menu")
+    Debug.Trace("GooBelt: Goo Evolution recipe notification shown after waiting " + loc_waited \
+        + "s for the dialogue menu")
     Debug.Notification("Nicole's findings have unlocked the Warded Goo-Steel recipes.")
 EndEvent
 
@@ -393,7 +396,8 @@ EndEvent
 Function OnGameLoaded()
     Actor loc_player = Game.GetPlayer()
     RegisterUDEvents()
-    ; The removal-authorization resets below are recovery from a thread the load lost (a thread that is still in flight is
+    ; The removal-authorization resets below are recovery from a thread the load lost (a thread that is still in flight
+    ; is
     ; skipped by its guard); GooBelt_Utils.ResetRemoval clears the count for every holder, and any revoke that arrives
     ; later floors at 0.
     ; Events from before the load cannot satisfy a wait that starts after it.
@@ -454,7 +458,8 @@ Function FitDevice(Actor akActor, Armor akInventory, Keyword akKeyword)
 
     ; Waits for UD's UDEvent_DeviceLocked, so the next device is not locked while UD is still initialising this one.
     Armor loc_rendered = libs.GetRenderedDevice(akInventory)
-    if GooBelt_Utils.LockDeviceAndWait(self, LockedDevicesKey, akActor, libs, akInventory, loc_rendered, "", DeviceTimeoutSeconds, DevicePollSeconds, "Goo Evolution")
+    if GooBelt_Utils.LockDeviceAndWait(self, LockedDevicesKey, akActor, libs, akInventory, loc_rendered, "", \
+        DeviceTimeoutSeconds, DevicePollSeconds, "Goo Evolution")
         Debug.Trace("GooBelt: Goo Evolution fitted " + akInventory + " (UD finished setting it up)")
         return
     endif
@@ -464,12 +469,14 @@ EndFunction
 ; Waits until UD reports the device fully set up (UDEvent_DeviceLocked), so the next device is not locked while UD is
 ; still initialising this one. Falls back to the worn check, bounded by DeviceTimeoutSeconds, for plain DD devices.
 Function WaitForDevice(Actor akActor, Armor akInventory, Keyword akKeyword)
-    ; Plain DD devices that UD does not manage never send the event, and a device without a rendered form cannot be waited on.
+    ; Plain DD devices that UD does not manage never send the event, and a device without a rendered form cannot be
+    ; waited on.
     Armor loc_rendered = None
     if libs && akInventory
         loc_rendered = libs.GetRenderedDevice(akInventory)
     endif
-    if loc_rendered && GooBelt_Utils.WaitForLockedEvent(self, LockedDevicesKey, loc_rendered, DeviceTimeoutSeconds, DevicePollSeconds)
+    if loc_rendered && GooBelt_Utils.WaitForLockedEvent(self, LockedDevicesKey, loc_rendered, DeviceTimeoutSeconds, \
+        DevicePollSeconds)
         Debug.Trace("GooBelt: Goo Evolution fitted " + akInventory + " (UD finished setting it up)")
         return
     endif
@@ -478,7 +485,8 @@ EndFunction
 
 ; The fallback after no UD event arrived.
 Function CheckWorn(Actor akActor, Armor akInventory, Keyword akKeyword)
-    Debug.Trace("GooBelt: Goo Evolution got no UD " + LockedEventName + " event for " + akInventory + "; checking the worn state")
+    Debug.Trace("GooBelt: Goo Evolution got no UD " + LockedEventName + " event for " + akInventory \
+        + "; checking the worn state")
     if akActor.WornHasKeyword(akKeyword)
         Debug.Trace("GooBelt: Goo Evolution fitted " + akInventory)
     else
@@ -500,7 +508,8 @@ Function RemoveDevice(Actor akActor, Armor akInventory, Keyword akKeyword, Bool 
         return
     endif
 
-    GooBelt_Utils.RemoveDeviceOnce(akActor, UDCDmain, akInventory, None, akKeyword, abDestroy, DeviceTimeoutSeconds, DevicePollSeconds, RemoveSettleSeconds, "Goo Evolution")
+    GooBelt_Utils.RemoveDeviceOnce(akActor, UDCDmain, akInventory, None, akKeyword, abDestroy, DeviceTimeoutSeconds, \
+        DevicePollSeconds, RemoveSettleSeconds, "Goo Evolution")
     if IsDevicePresent(akActor, akInventory, akKeyword, abDestroy)
         Debug.Trace("GooBelt: Goo Evolution timed out removing " + akInventory)
     endif
@@ -515,12 +524,14 @@ Function EnsureRemoved(Actor akActor, Armor akInventory, Keyword akKeyword)
     Int loc_attempt = 0
     while loc_attempt < MaxRemoveAttempts && IsDevicePresent(akActor, akInventory, akKeyword, True)
         loc_attempt += 1
-        Debug.Trace("GooBelt: Goo Evolution retry " + loc_attempt + "/" + MaxRemoveAttempts + " removing " + akInventory)
+        Debug.Trace("GooBelt: Goo Evolution retry " + loc_attempt + "/" + MaxRemoveAttempts + " removing " \
+            + akInventory)
         RemoveDevice(akActor, akInventory, akKeyword, True)
     endwhile
 
     if IsDevicePresent(akActor, akInventory, akKeyword, True)
-        Debug.Trace("GooBelt: Goo Evolution could not remove " + akInventory + " after " + MaxRemoveAttempts + " attempts")
+        Debug.Trace("GooBelt: Goo Evolution could not remove " + akInventory + " after " + MaxRemoveAttempts \
+            + " attempts")
     else
         Debug.Trace("GooBelt: Goo Evolution verified " + akInventory + " removed")
     endif

@@ -97,7 +97,8 @@ Function NotifyBeltEquipped(Actor akActor)
     Debug.Trace("GooBelt: belt equipped; Nicole returns after three game days")
 EndFunction
 
-; Nicole's return is waited for on game time: one wake at the return time, not a poll. A time change (or a wake that lands
+; Nicole's return is waited for on game time: one wake at the return time, not a poll. A time change (or a wake that
+; lands
 ; early) arms the wake again for what is left.
 Function CheckNicoleReturn()
     if GetStage() != 40

@@ -41,5 +41,6 @@ Function RecoverStaleUnlock(Actor akWearer, Bool abAuthorized, Bool abForceDestr
     endif
 
     Debug.Trace("GooBelt: finishing the removal of a belt UD already marked unlocked")
-    libs.RemoveQuestDevice(akWearer, deviceInventory, deviceRendered, UD_DeviceKeyword, RemovalToken, zad_DestroyOnRemove || hasModifier("DOR") || abForceDestroy)
+    libs.RemoveQuestDevice(akWearer, deviceInventory, deviceRendered, UD_DeviceKeyword, RemovalToken, \
+        zad_DestroyOnRemove || hasModifier("DOR") || abForceDestroy)
 EndFunction

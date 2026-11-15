@@ -25,7 +25,8 @@ Bool Property ObeysWardedLockout = False Auto
 ; carry no monitor property.
 Bool Property HasWardedMenu = False Auto
 Message Property WardedLockoutMsg Auto
-; Set only on the Warded arm cuffs: while bondage mode ties the arms with the invisible binding (the cuffs' tie-up) their
+; Set only on the Warded arm cuffs: while bondage mode ties the arms with the invisible binding (the cuffs' tie-up)
+; their
 ; menu offers to release the arms.
 Bool Property TiesArms = False Auto
 
@@ -137,7 +138,8 @@ EndFunction
 ; Whether this piece's menu offers to release the arms. The property is not filled on a cuffs item that existed before
 ; it was added, so the Warded arm cuffs are also recognised by their record.
 Bool Function OffersArmRelease()
-    return TiesArms || (deviceRendered && deviceRendered == GooBelt_Utils.GooBeltArmor(GooBelt_Utils.WardedArmCuffsRenderedId()))
+    return TiesArms || (deviceRendered && deviceRendered \
+        == GooBelt_Utils.GooBeltArmor(GooBelt_Utils.WardedArmCuffsRenderedId()))
 EndFunction
 
 ; UD resets the switches before the menu init hooks run, so they are set here. Only the player's own devices
@@ -303,7 +305,8 @@ Function unlockRestrain(bool abForceDestroy = false, bool abWaitForRemove = True
     ; Refuse even during a key unlock while sealed (Warded lockout or the Goo Evolution quest lock).
     ; UD's own maintenance (UD_blockSlotUpdate) and our scripted removals stay allowed.
     if !loc_scripted && loc_wearer && IsLockoutSealed() && !loc_force
-        Debug.Trace("GooBelt: refused unlockRestrain of " + getDeviceName() + " while a lockout or the Goo Evolution quest lock is active")
+        Debug.Trace("GooBelt: refused unlockRestrain of " + getDeviceName() \
+            + " while a lockout or the Goo Evolution quest lock is active")
         return
     endif
 

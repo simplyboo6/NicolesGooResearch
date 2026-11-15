@@ -1,5 +1,6 @@
 Scriptname GooBelt_SoulGooGagRenderScript extends GooBelt_DeviceRenderScript
-; The Soul-Goo panel gag (bondage mode). Reproduces UD's panel gag plug insert and remove (UD_CustomPanelGag_RenderScript)
+; The Soul-Goo panel gag (bondage mode). Reproduces UD's panel gag plug insert and remove
+; (UD_CustomPanelGag_RenderScript)
 ; on our inescapable base, without its remove-plug minigame, AI priority or activation. The plug's timer and combat
 ; handling live in GooBelt_BondageMonitorScript; this script only reports manual plug changes to it. Removing the plug
 ; is deliberately allowed during a Warded lockout.
