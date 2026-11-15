@@ -70,6 +70,8 @@ internal sealed class SourceMods
 
     // An inventory ARMO of DD Expansion, read at build time for its world model; never linked.
     public Armor ExpansionArmor(FormKey key) => _expansion.Armors.Single(armor => armor.FormKey == key);
+    // An ArmorAddon of DD Expansion, read at build time to be copied; never linked.
+    public ArmorAddon ExpansionArmature(FormKey key) => _expansion.ArmorAddons.Single(addon => addon.FormKey == key);
     public ArmorAddon DeviousExpansionArmature { get; }
     public ArmorAddon DeviousExpansionBraArmature { get; }
     public ArmorAddon DeviousExpansionCollarArmature { get; }
@@ -132,6 +134,7 @@ internal static class GooBeltBuilder
         Items.BuildLatexAssets(context.Mod, context.Sources.DeviousExpansionArmature, belts);
         Items.BuildBraLatexAssets(context.Mod, context.Sources.DeviousExpansionBraArmature, bra);
         Items.BuildWardedSet(context.Mod, keywords, soulKey, context.Sources);
+        Items.BuildSoulGooHoodArmatures(context.Mod, context.Sources);
         Items.BuildSoulGooSet(context.Mod, keywords, soulKey, context.Sources);
         Items.BuildArmouredSoulGoo(context.Mod, keywords, soulKey, context.Sources);
         Items.BuildSoulGooGag(context.Mod, keywords, soulKey, context.Sources);

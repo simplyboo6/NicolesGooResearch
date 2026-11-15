@@ -143,6 +143,25 @@ internal static partial class Items
         return armature;
     }
 
+    // Deep-copies the DD source ARMA unchanged except for its biped flags: the extra slots are added and the removed ones cleared.
+    private static ArmorAddon CopyArmature(
+        SkyrimMod mod,
+        ArmorAddon source,
+        FormKey formKey,
+        string editorId,
+        BipedObjectFlag extraSlots,
+        BipedObjectFlag removedSlots)
+    {
+        var armature = source.DeepCopy();
+        armature.WithFormKey(formKey);
+        armature.EditorID = editorId;
+        var bodyTemplate = armature.BodyTemplate
+            ?? throw new InvalidOperationException($"DD source ARMA for {editorId} has no body template");
+        bodyTemplate.FirstPersonFlags = (bodyTemplate.FirstPersonFlags | extraSlots) & ~removedSlots;
+        mod.ArmorAddons.Add(armature);
+        return armature;
+    }
+
     private static void BuildInventory(
         DeviceSpec spec,
         DeviceKind kind,

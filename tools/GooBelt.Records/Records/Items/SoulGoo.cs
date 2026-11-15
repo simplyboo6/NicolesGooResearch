@@ -5,9 +5,35 @@ namespace GooBelt.Records;
 
 internal static partial class Items
 {
+    // DD's hood ArmorAddons (0x1002) lack slot 41, which is what hides an NPC's FaceGen hair, so the hoods link these copies
+    // with 0x800 added and the Circlet slot (0x1000) removed, so circlets can be worn with the hood. One copy per distinct DD ArmorAddon, shared by the Black hood and the armoured hoods that link it.
+    private static readonly (FormKey Source, FormKey Copy, string EditorId)[] SoulGooHoodArmatures =
+    [
+        (GameForms.SoulGooHoodArmature, FormIds.SoulGooHoodDefaultArmature, "GooBelt_SoulGooHood_DefaultAA"),
+        (GameForms.SoulGooHoodArgonianArmature, FormIds.SoulGooHoodArgonianArmature, "GooBelt_SoulGooHood_ArgonianAA"),
+        (GameForms.SoulGooHoodKhajiitArmature, FormIds.SoulGooHoodKhajiitArmature, "GooBelt_SoulGooHood_KhajiitAA"),
+        (GameForms.SoulGooHoodOrcArmature, FormIds.SoulGooHoodOrcArmature, "GooBelt_SoulGooHood_OrcAA"),
+        // The red and white hoods' DD armatures (ArmouredSoulGoo.Hoods).
+        (new FormKey(GameForms.DeviousExpansion, 0x00183E), FormIds.SoulGooHoodRedArmature, "GooBelt_SoulGooHood_RedAA"),
+        (new FormKey(GameForms.DeviousExpansion, 0x05850C), FormIds.SoulGooHoodWhiteArmature, "GooBelt_SoulGooHood_WhiteAA"),
+    ];
+
+    // Must run before BuildSoulGooSet and BuildArmouredSoulGoo, which link the copies.
+    public static void BuildSoulGooHoodArmatures(SkyrimMod mod, SourceMods sources)
+    {
+        foreach (var (source, copy, editorId) in SoulGooHoodArmatures)
+        {
+            CopyArmature(mod, sources.ExpansionArmature(source), copy, editorId, (BipedObjectFlag)0x800, (BipedObjectFlag)0x1000);
+        }
+    }
+
+    // The copy of a DD hood ArmorAddon, which every Soul-Goo hood links instead of DD's own.
+    private static FormKey SoulGooHoodArmature(FormKey source) =>
+        SoulGooHoodArmatures.Single(entry => entry.Source == source).Copy;
+
     public static void BuildSoulGooSet(SkyrimMod mod, KeywordSet keywords, Key soulKey, SourceMods sources)
     {
-        // The rendered ARMOs link DD Expansion's own ARMAs directly (it is a master).
+        // The rendered ARMOs link DD Expansion's own ARMAs directly (it is a master), except the hoods' own copies.
         var pieces = new (DeviceSpec Spec, DeviceKind Kind, IArmorGetter Source, FormKey[] Armatures)[]
         {
             (DeviceCatalog.SoulGooBelt, DeviceCatalog.Belt, sources.SoulGooBeltInventory, [GameForms.SoulGooBeltArmature]),
@@ -25,7 +51,8 @@ internal static partial class Items
             var device = BuildDevice(mod, spec, kind, keywords, soulKey, source);
             foreach (var armature in armatures)
             {
-                device.Rendered.Armature.Add(new FormLink<IArmorAddonGetter>(armature));
+                var linked = kind == DeviceCatalog.SoulGooHoodKind ? SoulGooHoodArmature(armature) : armature;
+                device.Rendered.Armature.Add(new FormLink<IArmorAddonGetter>(linked));
             }
         }
     }

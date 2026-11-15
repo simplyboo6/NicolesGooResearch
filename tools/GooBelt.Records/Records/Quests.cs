@@ -102,8 +102,6 @@ internal static class Quests
         // The Pure Goo Belt quest moves Nicole into a Soul-Goo outfit once it reaches stage 60.
         script.Properties.Add(BuildHelpers.ObjectProperty("PureGoo", FormIds.PureGooBeltQuest));
         script.Properties.Add(BuildHelpers.ObjectProperty("NicoleEmptyOutfit", FormIds.NicoleEmptyOutfit));
-        script.Properties.Add(BuildHelpers.ObjectProperty("SoulGooHoodInventory", FormIds.SoulGooHoodInventory));
-        script.Properties.Add(BuildHelpers.ObjectProperty("SoulGooHoodRendered", FormIds.SoulGooHoodRendered));
         script.Properties.Add(BuildHelpers.ObjectProperty("SoulGooCatsuitInventory", FormIds.SoulGooCatsuitInventory));
         script.Properties.Add(BuildHelpers.ObjectProperty("SoulGooCatsuitRendered", FormIds.SoulGooCatsuitRendered));
         script.Properties.Add(BuildHelpers.ObjectProperty("SoulGooGlovesInventory", FormIds.SoulGooGlovesInventory));

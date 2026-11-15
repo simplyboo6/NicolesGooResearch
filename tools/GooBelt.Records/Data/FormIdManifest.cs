@@ -258,5 +258,11 @@ internal static class FormIdManifest
         ["GooBelt_NicoleWearingTopic"] = 0x000922,
         ["GooBelt_NicoleWearingInfo"] = 0x000923,
         ["GooBelt_NicoleWearingBranch"] = 0x000924,
+        ["GooBelt_SoulGooHood_DefaultAA"] = 0x000925,
+        ["GooBelt_SoulGooHood_ArgonianAA"] = 0x000926,
+        ["GooBelt_SoulGooHood_KhajiitAA"] = 0x000927,
+        ["GooBelt_SoulGooHood_OrcAA"] = 0x000928,
+        ["GooBelt_SoulGooHood_RedAA"] = 0x000929,
+        ["GooBelt_SoulGooHood_WhiteAA"] = 0x00092A,
     };
 }

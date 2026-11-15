@@ -239,8 +239,6 @@ internal static class PureGooBeltVerifier
             controller is not null && context.ObjectProperty(controller, "NicoleEmptyOutfit") == FormIds.NicoleEmptyOutfit);
         foreach (var (name, expected) in new (string, FormKey)[]
         {
-            ("SoulGooHoodInventory", FormIds.SoulGooHoodInventory),
-            ("SoulGooHoodRendered", FormIds.SoulGooHoodRendered),
             ("SoulGooCatsuitInventory", FormIds.SoulGooCatsuitInventory),
             ("SoulGooCatsuitRendered", FormIds.SoulGooCatsuitRendered),
             ("SoulGooGlovesInventory", FormIds.SoulGooGlovesInventory),
@@ -251,6 +249,9 @@ internal static class PureGooBeltVerifier
         {
             context.Check($"quest controller {name} link", controller is not null && context.ObjectProperty(controller, name) == expected);
         }
+
+        context.Check("the quest controller has no Soul-Goo hood links (Nicole does not wear the hood)",
+            controller is not null && controller.Properties.All(property => !property.Name.StartsWith("SoulGooHood", StringComparison.Ordinal)));
     }
 
     private static void VerifyDialogue(VerificationContext context, Quest quest)
@@ -405,7 +406,9 @@ internal static class PureGooBeltVerifier
         context.Check("the lore topic prompt and lines",
             wearing?.Name?.String == "What are you wearing, by the way?"
             && Lines(wearingInfo,
-                "I had a feeling the goo belt might not evolve, so I made this suit. It covers me fully and blocks any goo from outside.",
+                "I had a feeling the goo belt might not evolve, so I made this suit. It blocks any goo from outside.",
+                "I left off the bra and hood. They are the most uncomfortable parts, and I feel safe enough like this at home.",
+                "Technically I only need one Warded piece for the ward, but I like how I look in the set.",
                 "It still needs testing, and I still need the Warded devices to block the cursed traps."));
         context.Check("the lore topic is on GooProtection, shown once The Pure Goo Belt is complete (stage 100 or more)",
             wearing?.Quest.FormKey == main?.FormKey && HasStage(wearingInfo, quest.FormKey, CompareOperator.GreaterThanOrEqualTo, 100) && IsSpokenBy(wearingInfo));

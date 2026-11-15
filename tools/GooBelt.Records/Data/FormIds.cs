@@ -36,7 +36,10 @@ internal static class FormIds
     // Black Soul-Goo belt recipe, Nicole's empty outfit, the view and every dialogue record.
     public const uint PureGooStart = 0x000904;
     public const uint PureGooEnd = 0x000924;
-    public const uint NextFree = 0x000925;
+    // The Soul-Goo hood ArmorAddon copies (slot 41 added): one per distinct DD hood ArmorAddon the six armoured and the Black hoods link.
+    public const uint HoodArmatureStart = 0x000925;
+    public const uint HoodArmatureEnd = 0x00092A;
+    public const uint NextFree = 0x00092B;
 
     public static readonly FormKey RemovalToken = Id(0x000800);
     public static readonly FormKey DeviceKeyword = Id(0x000801);
@@ -288,6 +291,12 @@ internal static class FormIds
     public static readonly FormKey NicoleWearingTopic = Id(0x000922);
     public static readonly FormKey NicoleWearingInfo = Id(0x000923);
     public static readonly FormKey NicoleWearingBranch = Id(0x000924);
+    public static readonly FormKey SoulGooHoodDefaultArmature = Id(0x000925);
+    public static readonly FormKey SoulGooHoodArgonianArmature = Id(0x000926);
+    public static readonly FormKey SoulGooHoodKhajiitArmature = Id(0x000927);
+    public static readonly FormKey SoulGooHoodOrcArmature = Id(0x000928);
+    public static readonly FormKey SoulGooHoodRedArmature = Id(0x000929);
+    public static readonly FormKey SoulGooHoodWhiteArmature = Id(0x00092A);
 
     private static FormKey Id(uint id) => new(GameForms.GooBelt, id);
 }

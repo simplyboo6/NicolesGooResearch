@@ -156,7 +156,8 @@ internal static partial class Items
             var device = BuildDevice(mod, spec, ArmouredSoulGoo.Kind(piece), keywords, soulKey, source);
             foreach (var armature in ArmouredSoulGoo.Armatures(colour, piece))
             {
-                device.Rendered.Armature.Add(new FormLink<IArmorAddonGetter>(armature));
+                var linked = piece == ArmourPiece.Hood ? SoulGooHoodArmature(armature) : armature;
+                device.Rendered.Armature.Add(new FormLink<IArmorAddonGetter>(linked));
             }
 
             lists[piece].Items!.Add(new FormLink<ISkyrimMajorRecordGetter>(spec.RenderedKey));

@@ -313,7 +313,9 @@ internal static class Dialogue
             FormIds.NicoleWearingTopic,
             FormIds.NicoleWearingInfo,
             "What are you wearing, by the way?",
-            "I had a feeling the goo belt might not evolve, so I made this suit. It covers me fully and blocks any goo from outside.",
+            "I had a feeling the goo belt might not evolve, so I made this suit. It blocks any goo from outside.",
+            "I left off the bra and hood. They are the most uncomfortable parts, and I feel safe enough like this at home.",
+            "Technically I only need one Warded piece for the ward, but I like how I look in the set.",
             "It still needs testing, and I still need the Warded devices to block the cursed traps.");
         // Only once The Pure Goo Belt is complete: Nicole wears the suit from stage 60 but explains it afterwards.
         wearing.Responses.Single().Conditions.Add(StageCondition(FormIds.PureGooBeltQuest, CompareOperator.GreaterThanOrEqualTo, 100));
