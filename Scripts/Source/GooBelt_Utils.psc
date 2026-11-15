@@ -192,6 +192,18 @@ Bool Function WaitForLockedEvent(Form akOwner, String asKey, Armor akRendered, F
     return True
 EndFunction
 
+; Copy of zadLibs.PlugPanelGag (Devious Devices NG f521932, dist/scripts/source/zadLibs.psc:2502-2510) whose RemoveItem is
+; silent: DD's shows a "removed" notice for the plug every time the goo puts it back.
+Function PlugPanelGagQuietly(zadLibs akLibs, Actor akActor) Global
+    if akActor.GetFactionRank(akLibs.zadGagPanelFaction) <= -1
+        Debug.Trace("GooBelt: " + akActor + " has no panel gag; not plugging it")
+        return
+    endif
+    akLibs.SendModEvent("GagPanelStateChange", akActor.GetLeveledActorBase().GetName(), 1.0)
+    akActor.RemoveItem(akLibs.zad_gagPanelPlug, 1, True)
+    akActor.SetFactionRank(akLibs.zadGagPanelFaction, 1)
+EndFunction
+
 ; Whether the device is worn. With a keyword that is the worn-keyword test (the keyword is only meaningful while no
 ; other device carries it); without one, the rendered device being in the inventory, which is exactly while it is
 ; locked.
@@ -243,7 +255,8 @@ Function RemoveDeviceOnce(Actor akActor, UDCustomDeviceMain akMain, Armor akInve
     Keyword akKeyword, Bool abDestroy, Float afTimeoutSeconds, Float afPollSeconds, Float afSettleSeconds, \
     String asLabel) Global
     UD_CustomDevice_RenderScript loc_device = None
-    if akActor.GetItemCount(akRendered) > 0 && akActor.GetItemCount(akInventory) == 0
+    ; akRendered is None for devices without a rendered item (Goo Evolution, The Pure Goo Belt); they have no orphan case.
+    if akRendered && akActor.GetItemCount(akRendered) > 0 && akActor.GetItemCount(akInventory) == 0
         ; A stale UD entry may still exist; FinishUDRemoval cleans it up once the device is gone.
         if akMain
             loc_device = akMain.getDeviceByInventory(akActor, akInventory)

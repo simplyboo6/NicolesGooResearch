@@ -276,10 +276,16 @@ Function ExtendLockout(Actor akActor, Int aiCount)
     CommitLockout(akActor, loc_until, loc_began)
 EndFunction
 
+; Whether Nicole has released the first held lockout (Trapped in Wards stage 20). Her release reply is what unlocks
+; bondage mode (the Special menu's "Engage bondage mode" and EngageBondage) and the manual lockout.
+Bool Function NicoleReleasedFirstLockout()
+    return TrappedInWards && TrappedInWards.GetStage() >= 20
+EndFunction
+
 ; Whether the Special menu may offer the wearer a manual extension. It is earned: hidden until Nicole has
-; released the first held lockout (Trapped in Wards stage 20), and again whenever new rolls are held for her.
+; released the first held lockout, and again whenever new rolls are held for her.
 Bool Function CanExtendManually()
-    return TrappedInWards && TrappedInWards.GetStage() >= 20 && !ShouldHold()
+    return NicoleReleasedFirstLockout() && !ShouldHold()
 EndFunction
 
 ; The player's own choice from the Special menu: rolls between the given days and adds them after any lockout

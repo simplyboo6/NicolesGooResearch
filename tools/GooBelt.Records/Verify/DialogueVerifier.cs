@@ -221,7 +221,7 @@ internal static class DialogueVerifier
             info?.Responses.Count == 1
             && info.Responses[0].Text.String == "I've heard enough people gagged from traps to follow you. Go on.");
         var conditions = info?.Conditions;
-        context.Check("Nicole gag INFO has exactly four conditions", conditions?.Count == 4);
+        context.Check("Nicole gag INFO has exactly five conditions", conditions?.Count == 5);
         context.Check("Nicole gag INFO speaker condition",
             conditions?.Any(condition => condition.Data is GetIsIDConditionData id
                 && id.Object.Link.FormKey == nicole?.FormKey
@@ -249,6 +249,15 @@ internal static class DialogueVerifier
                 && variable.RunOnType == Condition.RunOnType.Subject
                 && condition.CompareOperator == CompareOperator.EqualTo
                 && (condition as IConditionFloatGetter)?.ComparisonValue == 0f) == true);
+        var quietGlobal = mod.Globals.SingleOrDefault(candidate => candidate.EditorID == "GooBelt_NicoleGagQuietUntil");
+        context.Check("Nicole gag quiet-until global is a float at 0x00092E defaulting to 0",
+            quietGlobal is IGlobalFloatGetter { Data: 0f } && quietGlobal.FormKey.ID == 0x00092Eu);
+        context.Check("Nicole gag INFO quiet-window condition",
+            conditions?.Any(condition => condition is IConditionGlobalGetter global
+                && global.Data is GetGlobalValueConditionData value
+                && value.Global.Link.FormKey == GameForms.GameDaysPassed
+                && global.CompareOperator == CompareOperator.GreaterThanOrEqualTo
+                && global.ComparisonValue.FormKey == quietGlobal?.FormKey) == true);
         var fragments = info?.VirtualMachineAdapter?.ScriptFragments;
         context.Check("Nicole gag INFO runs the script on begin",
             fragments?.OnBegin?.ScriptName == "TIF_GooBelt_NicoleGagTalk"
@@ -257,6 +266,8 @@ internal static class DialogueVerifier
         var gagScript = info?.VirtualMachineAdapter?.Scripts.SingleOrDefault(script => script.Name == "TIF_GooBelt_NicoleGagTalk");
         context.Check("Nicole gag script Gag property is zadGagQuest",
             gagScript?.Properties.OfType<ScriptObjectProperty>().SingleOrDefault(property => property.Name == "Gag")?.Object.FormKey == GameForms.ZadGagQuest);
+        context.Check("Nicole gag script QuietUntil property is the quiet-until global",
+            gagScript?.Properties.OfType<ScriptObjectProperty>().SingleOrDefault(property => property.Name == "QuietUntil")?.Object.FormKey == quietGlobal?.FormKey);
         return topic;
     }
 
@@ -290,9 +301,12 @@ internal static class DialogueVerifier
             HasStage(offer, main?.FormKey, CompareOperator.GreaterThanOrEqualTo, 70)
             && HasStage(offer, evolution?.FormKey, CompareOperator.EqualTo, 0)
             && IsSpokenBy(offer));
-        context.Check("original research INFO shows only while Goo Evolution is running",
-            HasStage(original, evolution?.FormKey, CompareOperator.GreaterThan, 0)
-            && HasStage(original, evolution?.FormKey, CompareOperator.LessThan, 100));
+        context.Check("every research topic INFO requires Goo Evolution stage 0 (the topic is gone once it starts)",
+            research is not null
+            && research.Responses.Count > 0
+            && research.Responses.All(info => HasStage(info, evolution?.FormKey, CompareOperator.EqualTo, 0)));
+        context.Check("original research INFO has no other Goo Evolution stage condition",
+            original?.Conditions.Count(condition => condition.Data is GetStageConditionData stage && stage.Quest.Link.FormKey == evolution?.FormKey) == 1);
 
         var okay = mod.DialogTopics.SingleOrDefault(topic => topic.EditorID == "GooBelt_EvolutionOkayTopic");
         var later = mod.DialogTopics.SingleOrDefault(topic => topic.EditorID == "GooBelt_EvolutionMaybeLaterTopic");

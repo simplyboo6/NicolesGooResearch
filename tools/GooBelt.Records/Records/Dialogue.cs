@@ -425,14 +425,14 @@ internal static class Dialogue
         return [test, result, briefing, release];
     }
 
-    // The research topic gains an offer INFO ordered ahead of the original lines. Both are gated
-    // on the Goo Evolution quest: the offer until it starts, the original lines while it runs, and
-    // neither once it is complete (the "other ideas" topic takes over).
+    // The research topic gains an offer INFO ordered ahead of the original lines. Both are gated on the
+    // Goo Evolution quest being at stage 0, so the topic exists only before the quest starts (the "other
+    // ideas" topic takes over after). The original INFO is kept so its FormID stays; at stage 0 it never
+    // outranks the offer, which is ordered first.
     private static void BuildEvolutionOffer(SkyrimMod mod, Quest main, Npc nicole, DialogTopic research, DialogBranch researchBranch)
     {
         var original = research.Responses.Single();
-        original.Conditions.Add(StageCondition(FormIds.GooEvolutionQuest, CompareOperator.GreaterThan, 0));
-        original.Conditions.Add(StageCondition(FormIds.GooEvolutionQuest, CompareOperator.LessThan, 100));
+        original.Conditions.Add(StageCondition(FormIds.GooEvolutionQuest, CompareOperator.EqualTo, 0));
 
         var offer = NewInfo(mod, research, FormIds.EvolutionOfferInfo, "GooBelt_EvolutionOfferInfo");
         offer.Conditions.Add(StageCondition(main.FormKey, CompareOperator.GreaterThanOrEqualTo, 70));
@@ -510,8 +510,18 @@ internal static class Dialogue
             "GooBelt_TrappedRelease", "I, err... did something I shouldn't have...", stage: 10, TrappedReleaseScript, goodbye: false,
             "The goo still retains some level of awareness after evolving, it seems.",
             "It's likely it got agitated by the devices it's meant to protect against and blocked the locks to protect you.",
-            "I can probably guess how long it'll take to relax.");
+            "I can probably guess how long it'll take to relax.",
+            "I've also figured out how to get the warded devices to keep you bound.",
+            "Since you're feeling devious I've turned it on.",
+            "You should be able to turn it off yourself when the lockout ends.",
+            "You can ask the goo to temporarily remove your arm restraints or the plug in your gag.",
+            "They'll do it automatically during combat so you stay safe.",
+            "I don't want you to get hurt. You remind me a lot of Amelia.");
         AttachMonitorProperty(release, mod);
+        // Only the release engages bondage mode, so the property is not part of AttachMonitorProperty.
+        var releaseInfo = mod.DialogTopics.Single(topic => topic.FormKey == FormIds.TrappedReleaseTopic).Responses.Single();
+        releaseInfo.VirtualMachineAdapter!.Scripts.Single().Properties.Add(
+            BuildHelpers.ObjectProperty("Bondage", FormIds.BondageMonitor));
 
         var howLong = AddEvolutionTopic(
             mod, trapped, nicole, FormIds.TrappedHowLongTopic, FormIds.TrappedHowLongInfo, FormIds.TrappedHowLongBranch,
@@ -650,7 +660,14 @@ internal static class Dialogue
         info.Conditions.Add(SimpleCondition(canTalk, CompareOperator.EqualTo, 0));
         info.Flags = new DialogResponseFlags { Flags = 0 };
         AddResponses(info, "I've heard enough people gagged from traps to follow you. Go on.");
-        AttachFragment(info, NicoleGagTalkScript, onBegin: true, BuildHelpers.ObjectProperty("Gag", GameForms.ZadGagQuest));
+        // Quiet window set by the fragment: see TIF_GooBelt_NicoleGagTalk.
+        info.Conditions.Add(GameDaysGlobalCondition(FormIds.NicoleGagQuietUntil, CompareOperator.GreaterThanOrEqualTo));
+        AttachFragment(
+            info,
+            NicoleGagTalkScript,
+            onBegin: true,
+            BuildHelpers.ObjectProperty("Gag", GameForms.ZadGagQuest),
+            BuildHelpers.ObjectProperty("QuietUntil", FormIds.NicoleGagQuietUntil));
         topic.Responses.Add(info);
 
         return branch;
@@ -772,14 +789,18 @@ internal static class Dialogue
     }
 
     // GetGlobalValue(GameDaysPassed) < <global>, with the right-hand side a global rather than a literal.
-    private static ConditionGlobal GameDaysBeforeGlobalCondition(FormKey global)
+    private static ConditionGlobal GameDaysBeforeGlobalCondition(FormKey global) =>
+        GameDaysGlobalCondition(global, CompareOperator.LessThan);
+
+    // GetGlobalValue(GameDaysPassed) compared with another global.
+    private static ConditionGlobal GameDaysGlobalCondition(FormKey global, CompareOperator op)
     {
         var data = new GetGlobalValueConditionData();
         data.Global = new FormLinkOrIndex<IGlobalGetter>(data, GameForms.GameDaysPassed);
         return new ConditionGlobal
         {
             Data = data,
-            CompareOperator = CompareOperator.LessThan,
+            CompareOperator = op,
             ComparisonValue = new FormLink<IGlobalGetter>(global),
         };
     }

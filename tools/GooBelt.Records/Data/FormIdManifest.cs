@@ -267,5 +267,6 @@ internal static class FormIdManifest
         ["GooBelt_NicoleGagTopic"] = 0x00092B,
         ["GooBelt_NicoleGagInfo"] = 0x00092C,
         ["GooBelt_NicoleGagBranch"] = 0x00092D,
+        ["GooBelt_NicoleGagQuietUntil"] = 0x00092E,
     };
 }

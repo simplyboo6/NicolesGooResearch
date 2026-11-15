@@ -59,6 +59,9 @@ Int Property ArmsOutCombat = 2 AutoReadOnly
 ; last told about; each is told once per device. Both are forgotten once no other restraint is worn.
 String Property ForeignExemptKey = "GooBelt_BondageForeignExempt" AutoReadOnly
 String Property ForeignNotifiedKey = "GooBelt_BondageForeignNotified" AutoReadOnly
+; The same pair for another mod's gag (ClearForeignDevice).
+String Property ForeignGagExemptKey = "GooBelt_BondageForeignGagExempt" AutoReadOnly
+String Property ForeignGagNotifiedKey = "GooBelt_BondageForeignGagNotified" AutoReadOnly
 
 ; Rendered devices UD has finished setting up (UDEvent_DeviceLocked) on the player. A StorageUtil form list on this
 ; quest.
@@ -75,7 +78,10 @@ Float Property RemoveSettleSeconds = 1.0 AutoReadOnly
 Int Property MaxRemoveAttempts = 3 AutoReadOnly
 ; A pass that has held _busy this long (real seconds) is taken to have lost its thread. The longest pass is EndBondage
 ; removing two devices (the gag and an arm restraint), each up to MaxRemoveAttempts attempts of DeviceTimeoutSeconds
-; plus RemoveSettleSeconds: 2 * 3 * (15 + 1) = 96 s; 150 s leaves margin so a slow pass is not mistaken for a dead one.
+; plus RemoveSettleSeconds: 2 * 3 * (15 + 1) = 96 s. The first pass after Nicole engages is shorter: pushing off a
+; foreign gag and a foreign heavy bondage waits at most 5 s each (the Soul-Goo monitor's RemoveBlocked), then fitting
+; the gag and the arms waits at most DeviceTimeoutSeconds each: 2 * 5 + 2 * 15 = 40 s. 150 s leaves margin so a slow
+; pass is not mistaken for a dead one.
 Float Property StaleBusySeconds = 150.0 AutoReadOnly
 
 String Property EngageMessage = "The goo thickens around you and takes hold." AutoReadOnly
@@ -89,6 +95,7 @@ String Property ArmsReleasedMessage = "The goo lets go of your arms. It will tak
 String Property ArmsFreedMessage = "The goo lets go of your arms so you can fight." AutoReadOnly
 String Property ArmsBoundMessage = "The goo closes around your arms again." AutoReadOnly
 String Property ForeignArmsMessage = "The goo cannot reach your arms through that." AutoReadOnly
+String Property ForeignGagMessage = "The goo cannot reach your mouth through that." AutoReadOnly
 
 ; True from Wake until the monitor goes idle (bondage mode off and no gag): the combat ability is on the player and
 ; change events are acted on. Setup clears it, and so every other flag below: none of them survives a load.
@@ -119,8 +126,10 @@ Float _backoff = 0.0
 Float _retryAt = 0.0
 Float _holdUntil = 0.0
 ; True while the player wears another mod's heavy bondage that keeps the arms from being bound; the foreign device's own
-; inventory and unlock events are then relevant.
+; inventory and unlock events are then relevant. Setup and GoIdle clear both waiting flags.
 Bool _waitingForeign = False
+; The same for another mod's gag that keeps the goo's gag from being fitted.
+Bool _waitingForeignGag = False
 
 ; Resolved once (EnsureForms) rather than on every pass.
 zadLibs _libs = None
@@ -203,6 +212,7 @@ Function Setup()
     _retryAt = 0.0
     _holdUntil = 0.0
     _waitingForeign = False
+    _waitingForeignGag = False
     StorageUtil.SetIntValue(loc_player, GooBelt_Utils.BondageEquipAuthorizedKey(), 0)
     UnregisterForUpdate()
     UnregisterForUpdateGameTime()
@@ -257,6 +267,7 @@ Function GoIdle()
     _retryAt = 0.0
     _backoff = 0.0
     _waitingForeign = False
+    _waitingForeignGag = False
     if _combatAbility && loc_player.HasSpell(_combatAbility)
         loc_player.RemoveSpell(_combatAbility)
     endif
@@ -277,13 +288,13 @@ Event OnUDDeviceLocked(String asSource, Form akWearer, Form akInventory, Form ak
     GooBelt_Utils.TrackLockedDevice(self, LockedDevicesKey, akWearer, akRendered, MaxTrackedDevices)
 EndEvent
 
-; A device UD unlocked on the player: acted on when it is one of ours, or when the other mod's restraint the goo is
-; waiting on may be the one that came off.
+; A device UD unlocked on the player: acted on when it is one of ours, or when the other mod's restraint or gag the goo
+; is waiting on may be the one that came off.
 Event OnUDDeviceUnlocked(String asSource, Form akWearer, Form akInventory, Form akRendered)
     if !_ready || !_awake || akWearer != Game.GetPlayer()
         return
     endif
-    if _waitingForeign || IsRelevantForm(akRendered) || IsRelevantForm(akInventory)
+    if _waitingForeign || _waitingForeignGag || IsRelevantForm(akRendered) || IsRelevantForm(akInventory)
         ScheduleReal(SoonSeconds)
     endif
 EndEvent
@@ -328,7 +339,7 @@ EndFunction
 
 ; Called by GooBelt_WardedPlayerAlias for every inventory change of the player. Cheap: it only compares identities, and
 ; only schedules a reconcile for a relevant form; any other form is looked at (keyword) only while the monitor waits on
-; another mod's restraint.
+; another mod's restraint or gag.
 Function NotifyItemChanged(Form akItem)
     if !_ready || !_awake || !akItem
         return
@@ -336,6 +347,8 @@ Function NotifyItemChanged(Form akItem)
     if IsRelevantForm(akItem)
         ScheduleReal(SoonSeconds)
     elseif _waitingForeign && _libs && akItem.HasKeyword(_libs.zad_DeviousHeavyBondage)
+        ScheduleReal(SoonSeconds)
+    elseif _waitingForeignGag && _libs && akItem.HasKeyword(_libs.zad_DeviousGag)
         ScheduleReal(SoonSeconds)
     endif
 EndFunction
@@ -393,9 +406,12 @@ Float Function ArmsReturnAt()
     return StorageUtil.GetFloatValue(loc_player, ArmsReturnAtKey, 0.0)
 EndFunction
 
-; Turns bondage mode on for the player, after refusing while another mod's heavy bondage or gag is worn. The devices
-; are fitted by the next tick, once combat is over. True when it is on.
-Bool Function EngageBondage(Actor akActor)
+; Turns bondage mode on for the player. It is refused (silently, with a trace) until Nicole has released the first
+; lockout (Trapped in Wards stage 20), so only her release reply (abByNicole) and, afterwards, the Special menu engage
+; it. A manual engage is also refused while another mod's heavy bondage or gag is worn; Nicole's engage skips those
+; two refusals, as the reconcile pushes the foreign devices off (ClearForeignDevice). The devices are fitted by the
+; next tick, once combat is over. True when it is on.
+Bool Function EngageBondage(Actor akActor, Bool abByNicole = False)
     Actor loc_player = Game.GetPlayer()
     if akActor != loc_player
         return False
@@ -404,19 +420,28 @@ Bool Function EngageBondage(Actor akActor)
         return True
     endif
 
+    GooBelt_WardedMonitorScript loc_warded = GooBelt_Utils.WardedMonitor()
+    if !loc_warded || !loc_warded.NicoleReleasedFirstLockout()
+        Debug.Trace("GooBelt: bondage mode not engaged: Nicole has not released the first lockout")
+        return False
+    endif
+
     zadLibs loc_libs = GooBelt_Utils.DdLibs()
     if !loc_libs
         Debug.Trace("GooBelt: bondage mode not engaged: zadLibs unavailable")
         return False
     endif
     ; Our own restraint or gag left from an earlier session does not count: only another mod's does.
-    if loc_player.WornHasKeyword(loc_libs.zad_DeviousHeavyBondage) && GooBelt_Utils.WornArmRestraintKind(loc_player) < 0
-        Debug.Notification(RefuseArmsMessage)
-        return False
-    endif
-    if loc_player.WornHasKeyword(loc_libs.zad_DeviousGag) && !WearsGag()
-        Debug.Notification(RefuseGagMessage)
-        return False
+    if !abByNicole
+        if loc_player.WornHasKeyword(loc_libs.zad_DeviousHeavyBondage) \
+            && GooBelt_Utils.WornArmRestraintKind(loc_player) < 0
+            Debug.Notification(RefuseArmsMessage)
+            return False
+        endif
+        if loc_player.WornHasKeyword(loc_libs.zad_DeviousGag) && !WearsGag()
+            Debug.Notification(RefuseGagMessage)
+            return False
+        endif
     endif
 
     StorageUtil.SetIntValue(loc_player, GooBelt_Utils.BondageActiveKey(), 1)
@@ -619,6 +644,8 @@ Function ReconcileSteps()
 
     ; The plug first: it is quick, and pulling it for a fight must not wait behind a removal.
     if WearsGag()
+        ; Our gag is on, so no other mod's gag can be in the way; stop waking on gag-keyword events.
+        _waitingForeignGag = False
         ReconcilePlug(loc_player, loc_libs, loc_inCombat, loc_combatOver)
     endif
     if !loc_active || !loc_libs
@@ -626,7 +653,8 @@ Function ReconcileSteps()
     endif
 
     ; The gag before the arms, as on engaging; both only out of combat.
-    if loc_combatOver && !WearsGag() && GagInventory && CanTry()
+    ; Another mod's gag is pushed off first; a blocked gag only holds the goo's gag back, the arms carry on.
+    if loc_combatOver && !WearsGag() && GagInventory && ClearForeignDevice(loc_player, loc_libs, True) && CanTry()
         if !FitDevice(loc_player, loc_libs, GagInventory, GagRendered)
             _failed = True
         endif
@@ -661,7 +689,8 @@ Function ReconcilePlug(Actor akPlayer, zadLibs akLibs, Bool abInCombat, Bool abC
         Bool loc_hourPassed = Utility.GetCurrentGameTime() >= StorageUtil.GetFloatValue(akPlayer, PlugReturnAtKey, 0.0)
         ; Sleeping or waiting past the hour puts it back on the first reconcile after.
         if abCombatOver && (loc_state == PlugOutCombat || loc_hourPassed)
-            akLibs.PlugPanelgag(akPlayer)
+            ; The silent copy, so the goo putting the plug back shows no "removed" notice.
+            GooBelt_Utils.PlugPanelGagQuietly(akLibs, akPlayer)
             ClearPlugState()
         endif
     endif
@@ -725,7 +754,7 @@ Function ReconcileArms(Actor akPlayer, zadLibs akLibs, Bool abInCombat, Bool abC
     endif
     if loc_worn < 0
         ; Another mod's restraint is pushed off first; while it stays on, the arms are not bound.
-        if !ClearForeignRestraint(akPlayer, akLibs)
+        if !ClearForeignDevice(akPlayer, akLibs, False)
             return
         endif
         if !CanTry()
@@ -743,33 +772,49 @@ Function ReconcileArms(Actor akPlayer, zadLibs akLibs, Bool abInCombat, Bool abC
     endif
 EndFunction
 
-; Makes room for the arm restraint when the player wears another mod's heavy bondage, by having the Soul-Goo monitor
-; push it off (destroy-on-remove devices are destroyed, others stay in the inventory). True when nothing blocks the
-; binding. A quest device is never removed: it is waited out, and a restraint that would not come off is retried after a
-; backoff. Either way the wearer is told once per device.
-Bool Function ClearForeignRestraint(Actor akPlayer, zadLibs akLibs)
-    if !akPlayer.WornHasKeyword(akLibs.zad_DeviousHeavyBondage)
-        _waitingForeign = False
-        StorageUtil.UnsetFormValue(akPlayer, ForeignExemptKey)
-        StorageUtil.UnsetFormValue(akPlayer, ForeignNotifiedKey)
+; Makes room for the goo's arm restraint (abGag False: another mod's heavy bondage) or gag (abGag True: another mod's
+; gag) by having the Soul-Goo monitor push the foreign device off (destroy-on-remove devices are destroyed, others stay
+; in the inventory). True when nothing blocks the fitting. A quest device is never removed: it is waited out, and a
+; device that would not come off is retried after a backoff. Either way the wearer is told once per device.
+Bool Function ClearForeignDevice(Actor akPlayer, zadLibs akLibs, Bool abGag)
+    Keyword loc_keyword = akLibs.zad_DeviousHeavyBondage
+    String loc_exemptKey = ForeignExemptKey
+    String loc_notifiedKey = ForeignNotifiedKey
+    String loc_message = ForeignArmsMessage
+    if abGag
+        loc_keyword = akLibs.zad_DeviousGag
+        loc_exemptKey = ForeignGagExemptKey
+        loc_notifiedKey = ForeignGagNotifiedKey
+        loc_message = ForeignGagMessage
+    endif
+
+    if !akPlayer.WornHasKeyword(loc_keyword)
+        SetWaitingForeign(abGag, False)
+        StorageUtil.UnsetFormValue(akPlayer, loc_exemptKey)
+        StorageUtil.UnsetFormValue(akPlayer, loc_notifiedKey)
         return True
     endif
 
     ; Until that device is gone, its inventory and unlock events wake the monitor (NotifyItemChanged,
     ; OnUDDeviceUnlocked).
-    _waitingForeign = True
+    SetWaitingForeign(abGag, True)
     GooBelt_SoulGooMonitorScript loc_monitor = _soulGooMonitor
-    Armor loc_foreign = GooBelt_Utils.WornHeavyBondageInventory(akPlayer)
+    Armor loc_foreign = None
+    if abGag
+        loc_foreign = zadNativeFunctions.GetWornDevice(akPlayer, akLibs.zad_DeviousGag)
+    else
+        loc_foreign = GooBelt_Utils.WornHeavyBondageInventory(akPlayer)
+    endif
     if !loc_monitor || !loc_foreign
         ; The keyword stands in for the device nothing could name, so this is traced once too.
-        if StorageUtil.GetFormValue(akPlayer, ForeignNotifiedKey, None) != akLibs.zad_DeviousHeavyBondage
-            StorageUtil.SetFormValue(akPlayer, ForeignNotifiedKey, akLibs.zad_DeviousHeavyBondage)
-            Debug.Trace("GooBelt: bondage mode cannot name the worn heavy bondage (monitor " + loc_monitor \
-                + "); waiting")
+        if StorageUtil.GetFormValue(akPlayer, loc_notifiedKey, None) != loc_keyword
+            StorageUtil.SetFormValue(akPlayer, loc_notifiedKey, loc_keyword)
+            Debug.Trace("GooBelt: bondage mode cannot name the worn foreign device (keyword " + loc_keyword \
+                + ", monitor " + loc_monitor + "); waiting")
         endif
         return False
     endif
-    if StorageUtil.GetFormValue(akPlayer, ForeignExemptKey, None) == loc_foreign
+    if StorageUtil.GetFormValue(akPlayer, loc_exemptKey, None) == loc_foreign
         return False
     endif
 
@@ -778,22 +823,30 @@ Bool Function ClearForeignRestraint(Actor akPlayer, zadLibs akLibs)
     endif
     Int loc_result = loc_monitor.PushOffDevice(loc_foreign)
     if loc_result == loc_monitor.PushOffDone
-        _waitingForeign = False
-        StorageUtil.UnsetFormValue(akPlayer, ForeignNotifiedKey)
+        SetWaitingForeign(abGag, False)
+        StorageUtil.UnsetFormValue(akPlayer, loc_notifiedKey)
         return True
     endif
     if loc_result == loc_monitor.PushOffExempt
         ; Waited out by events only: no backoff for a device that cannot be removed at all.
-        StorageUtil.SetFormValue(akPlayer, ForeignExemptKey, loc_foreign)
+        StorageUtil.SetFormValue(akPlayer, loc_exemptKey, loc_foreign)
     else
         _failed = True
     endif
-    if StorageUtil.GetFormValue(akPlayer, ForeignNotifiedKey, None) != loc_foreign
-        StorageUtil.SetFormValue(akPlayer, ForeignNotifiedKey, loc_foreign)
+    if StorageUtil.GetFormValue(akPlayer, loc_notifiedKey, None) != loc_foreign
+        StorageUtil.SetFormValue(akPlayer, loc_notifiedKey, loc_foreign)
         Debug.Trace("GooBelt: bondage mode could not push off " + loc_foreign + " (result " + loc_result + ")")
-        Debug.Notification(ForeignArmsMessage)
+        Debug.Notification(loc_message)
     endif
     return False
+EndFunction
+
+Function SetWaitingForeign(Bool abGag, Bool abWaiting)
+    if abGag
+        _waitingForeignGag = abWaiting
+    else
+        _waitingForeign = abWaiting
+    endif
 EndFunction
 
 ; The cuffs' tie-up while the Warded arm cuffs are worn, otherwise one of the three restraints at random. True when it

@@ -41,8 +41,8 @@ internal static class FormIds
     public const uint HoodArmatureEnd = 0x00092A;
     // Nicole's gag speak (docs/spec/npcs-and-places.md "Gag speak"): the topic, its INFO and the blocking branch.
     public const uint GagSpeakStart = 0x00092B;
-    public const uint GagSpeakEnd = 0x00092D;
-    public const uint NextFree = 0x00092E;
+    public const uint GagSpeakEnd = 0x00092E;
+    public const uint NextFree = 0x00092F;
 
     public static readonly FormKey RemovalToken = Id(0x000800);
     public static readonly FormKey DeviceKeyword = Id(0x000801);
@@ -303,6 +303,7 @@ internal static class FormIds
     public static readonly FormKey NicoleGagTopic = Id(0x00092B);
     public static readonly FormKey NicoleGagInfo = Id(0x00092C);
     public static readonly FormKey NicoleGagBranch = Id(0x00092D);
+    public static readonly FormKey NicoleGagQuietUntil = Id(0x00092E);
 
     private static FormKey Id(uint id) => new(GameForms.GooBelt, id);
 }

@@ -48,6 +48,11 @@ internal static class Quests
         soulGooBeltRecipeUnlocked.WithFormKey(FormIds.SoulGooBeltRecipeUnlocked);
         mod.Globals.Add(soulGooBeltRecipeUnlocked);
 
+        // Game day until which Nicole's gag line stays quiet; TIF_GooBelt_NicoleGagTalk sets it a few game minutes ahead.
+        var nicoleGagQuietUntil = new GlobalFloat(mod) { EditorID = "GooBelt_NicoleGagQuietUntil", Data = 0f };
+        nicoleGagQuietUntil.WithFormKey(FormIds.NicoleGagQuietUntil);
+        mod.Globals.Add(nicoleGagQuietUntil);
+
         return new Globals(visibleDd, beltRecipeUnlocked, braRecipeUnlocked, wardedRecipesUnlocked, evolutionThresholdOverride, wardedLockUntilPlayer, pureGooThresholdOverride, soulGooBeltRecipeUnlocked);
     }
 

@@ -141,18 +141,22 @@ Function SealMenu()
 EndFunction
 
 ; UD resets the switches before the menu init hooks run, so they are set here. Only the player's own devices
-; offer them. Bondage mode is engaged when it is off; when it is on it can be released outside a lockout, and the
-; cuffs can release the arms they tie. A lockout can be started while none runs and extended while one does; both are
-; hidden while Nicole holds the rolls.
+; offer them. Bondage mode can be engaged when it is off, but only once Nicole has released the first lockout (Trapped
+; in Wards stage 20; before that she engages it herself in her release reply). When it is on it can be released
+; outside a lockout, and the cuffs can release the arms they tie. A lockout can be started while none runs and
+; extended while one does; both are hidden while Nicole holds the rolls.
 Function AddWardedMenu()
     Actor loc_player = Game.GetPlayer()
     if !HasWardedMenu || GetWearer() != loc_player
         return
     endif
 
+    GooBelt_WardedMonitorScript loc_monitor = GooBelt_Utils.WardedMonitor()
     if !GooBelt_Utils.IsBondageActive(loc_player)
-        UDCDmain.currentDeviceMenu_switch1 = True
-        UDCDmain.currentDeviceMenu_allowSpecialMenu = True
+        if loc_monitor && loc_monitor.NicoleReleasedFirstLockout()
+            UDCDmain.currentDeviceMenu_switch1 = True
+            UDCDmain.currentDeviceMenu_allowSpecialMenu = True
+        endif
     else
         if !GooBelt_WardedMonitorScript.IsSealed(loc_player)
             UDCDmain.currentDeviceMenu_switch2 = True
@@ -167,7 +171,6 @@ Function AddWardedMenu()
         endif
     endif
 
-    GooBelt_WardedMonitorScript loc_monitor = GooBelt_Utils.WardedMonitor()
     if loc_monitor && loc_monitor.CanExtendManually()
         if GooBelt_WardedMonitorScript.IsSealed(loc_player)
             UDCDmain.currentDeviceMenu_switch3 = True

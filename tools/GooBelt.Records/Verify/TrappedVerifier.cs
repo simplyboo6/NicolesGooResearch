@@ -43,10 +43,24 @@ internal static class TrappedVerifier
         var releaseInfo = release?.Responses.SingleOrDefault();
         var howLongInfo = howLong?.Responses.SingleOrDefault();
         context.Check("release topic is on Trapped in Wards", release?.Quest.FormKey == quest.FormKey);
-        context.Check("release topic has three non-empty response lines", context.HasResponseLines(releaseInfo, 3));
+        context.Check("release topic has nine non-empty response lines", context.HasResponseLines(releaseInfo, 9));
+        string[] bondageLines =
+        [
+            "I've also figured out how to get the warded devices to keep you bound.",
+            "Since you're feeling devious I've turned it on.",
+            "You should be able to turn it off yourself when the lockout ends.",
+            "You can ask the goo to temporarily remove your arm restraints or the plug in your gag.",
+            "They'll do it automatically during combat so you stay safe.",
+            "I don't want you to get hurt. You remind me a lot of Amelia.",
+        ];
+        context.Check("release topic responses 4-9 are the bondage mode lines, in order",
+            releaseInfo is not null && releaseInfo.Responses.Skip(3).Select(response => response.Text.String).SequenceEqual(bondageLines));
         context.Check("release topic shows only at stage 10, spoken by Nicole",
             Conditions(releaseInfo).Count == 2 && HasStage(releaseInfo, quest.FormKey, CompareOperator.EqualTo, 10) && IsSpokenBy(releaseInfo, nicole));
         context.Check("release topic fragment", FragmentIs(releaseInfo, "TIF_GooBelt_TrappedRelease", FormIds.WardedMonitor, context));
+        context.Check("release fragment links the bondage monitor",
+            releaseInfo?.VirtualMachineAdapter?.Scripts.SingleOrDefault()?.Properties.OfType<ScriptObjectProperty>()
+                .SingleOrDefault(property => property.Name == "Bondage")?.Object.FormKey == FormIds.BondageMonitor);
 
         context.Check("how-long topic is on Trapped in Wards", howLong?.Quest.FormKey == quest.FormKey);
         context.Check("how-long topic has one non-empty response line", context.HasResponseLines(howLongInfo, 1));
