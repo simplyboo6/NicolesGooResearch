@@ -222,7 +222,7 @@ Function Evolve()
     else
         Debug.Trace("GooBelt: Goo Evolution has no Warded belt to fit (already worn or properties missing)")
     endif
-    Debug.Notification("The Goo-Steel Chastity Belt has evolved into the Warded Goo-Steel Chastity Belt!")
+    Debug.Notification("The Prototype Goo-Steel Chastity Belt has evolved into the Warded Goo-Steel Chastity Belt!")
 
     SetStage(40)
     ; Exposure only counts from stage 30; objective 20 is still completed here for saves that evolved before 0.3.83.

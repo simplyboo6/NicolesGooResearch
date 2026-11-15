@@ -12,12 +12,12 @@ internal static partial class DeviceCatalog
         HasGooProtectionQuest: true,
         ObeysWardedLockout: true);
 
-    // The Goo Evolution quest's belt: named, described and drawn like the Goo-Steel belt (shared
-    // texture set and armature), but a separate record so only it totals magic exposure. It does not
-    // advance Goo Protection and has no recipe.
+    // The Goo Evolution quest's belt, "Prototype Goo-Steel Chastity Belt": described and drawn like
+    // the Goo-Steel belt (shared texture set and armature), but a separate record so only it totals
+    // magic exposure. It does not advance Goo Protection and has no recipe.
     public static readonly DeviceSpec EvolvingBelt = new(
         "GooBelt_EvolvingBelt",
-        "Goo-Steel Chastity Belt",
+        "Prototype Goo-Steel Chastity Belt",
         GooSteelBelt.Description,
         FormIds.EvolvingBeltInventory,
         FormIds.EvolvingBeltRendered,

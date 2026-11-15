@@ -22,8 +22,8 @@ shaping the heated goo using a soul gem without metal to make something more com
 3. Abadon Jeweled Piercings (Clitoral), `0x13FFB7`.
 4. The quest's special Goo-Steel Chastity Belt.
 
-The special belt is its own record, named and drawn like the normal Goo-Steel belt; only it can
-evolve, and it does not advance Goo Protection. It cannot be removed during the quest: no Locks
+The special belt is its own record, the **Prototype Goo-Steel Chastity Belt**, drawn like the normal
+Goo-Steel belt; only it can evolve, and it does not advance Goo Protection. It cannot be removed during the quest: no Locks
 section, and the Soul Key is refused.
 
 Fitting is sequential: each device is locked only after Unforgiving Devices has finished setting up
@@ -112,7 +112,7 @@ starts both conversations from the quest objectives.
   until the belt is off, settles for one second because DD can re-equip a device, then finishes UD's
   cleanup itself (`removeDevice` and unregistering the slot entry) because UD often does not, then checks it is neither worn nor in the inventory, re-checks and retries the removal up to 3 times, then casts UD's EvolveExplosion
   spell (`UD_ModEvolveHitEffect_SPELL`, `UnforgivingDevices.esp` `0150E9`) on the player and shows
-  "The Goo-Steel Chastity Belt has evolved into the Warded Goo-Steel Chastity Belt!". The player int
+  "The Prototype Goo-Steel Chastity Belt has evolved into the Warded Goo-Steel Chastity Belt!". The player int
   `UD_blockSlotUpdate` is set while the removal runs (as UD's "Unlock all" does) and cleared before
   the Warded belt is locked on. The plugs and piercing are never touched. The evolving belt must be
   verifiably gone before the Warded belt is locked and stage 40 is set; otherwise the attempt is traced,

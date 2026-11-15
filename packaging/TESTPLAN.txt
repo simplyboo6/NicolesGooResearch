@@ -1051,7 +1051,7 @@ E5 — Exposure notifications
 E6 — Evolution
   Do: reach the threshold.   Expect: the special belt disappears (no gold or loot from it), an
       explosion effect (Unforgiving Devices' own evolve spell) plays on you, the notification
-      "The Goo-Steel Chastity Belt has evolved into the Warded Goo-Steel Chastity Belt!" shows, and
+      "The Prototype Goo-Steel Chastity Belt has evolved into the Warded Goo-Steel Chastity Belt!" shows, and
       the player ends up locked into a Warded Goo-Steel Chastity Belt over both plugs and the
       piercing, which are NOT removed. No lockout popup, "lockout ... extended" never appears in
       the log (it shows "skips lockout counting" for the Warded belt), no Trapped in Wards quest
