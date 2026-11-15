@@ -140,9 +140,9 @@ internal static class DialogueVerifier
             }
         }
         context.Check("lore topics have distinct branches", loreBranchKeys.Count == 4 && loreBranchKeys.Distinct().Count() == 4);
-        context.Check("fifteen player dialogue branches", mod.DialogBranches.Count == 15 && mod.DialogBranches.All(branch => branch.Category == DialogBranch.CategoryType.Player && branch.Flags?.HasFlag(DialogBranch.Flag.TopLevel) == true));
+        context.Check("twenty player dialogue branches", mod.DialogBranches.Count == 20 && mod.DialogBranches.All(branch => branch.Category == DialogBranch.CategoryType.Player && branch.Flags?.HasFlag(DialogBranch.Flag.TopLevel) == true));
         context.Check("GooProtection dialogue view", mainView is not null && mainView.Quest.FormKey == main?.FormKey);
-        context.Check("GooProtection view has eight branches", mainView?.Branches.Count == 8);
+        context.Check("GooProtection view has nine branches", mainView?.Branches.Count == 9);
         FormKey?[] expectedMainBranchKeys =
         [
             nicoleTopic?.Branch.FormKeyNullable,
@@ -150,8 +150,10 @@ internal static class DialogueVerifier
             gooDoneTopic?.Branch.FormKeyNullable,
             braTopic?.Branch.FormKeyNullable,
             .. loreBranchKeys.Select(key => (FormKey?)key),
+            // The Pure Goo Belt's "What are you wearing, by the way?" topic.
+            mod.DialogTopics.SingleOrDefault(topic => topic.EditorID == "GooBelt_NicoleWearingTopic")?.Branch.FormKeyNullable,
         ];
-        context.Check("GooProtection view has exactly the eight expected branches",
+        context.Check("GooProtection view has exactly the nine expected branches",
             mainView is not null
             && expectedMainBranchKeys.All(key => key.HasValue)
             && context.SameBranches(mainView.Branches.Select(link => link.FormKey), expectedMainBranchKeys.Select(key => key!.Value).ToArray()));
@@ -252,7 +254,8 @@ internal static class DialogueVerifier
             && context.ObjectProperty(startScript, "GooEvolution") == evolution?.FormKey);
 
         var otherIdeas = mod.DialogTopics.SingleOrDefault(topic => topic.EditorID == "GooBelt_NicoleOtherIdeasTopic");
-        var otherIdeasInfo = otherIdeas?.Responses.SingleOrDefault();
+        // The topic also has The Pure Goo Belt's offer INFO (PureGooBeltVerifier checks it), so pick the original by ID.
+        var otherIdeasInfo = otherIdeas?.Responses.SingleOrDefault(info => info.EditorID == "GooBelt_NicoleOtherIdeasInfo");
         context.Check("other-ideas topic needs Goo Protection stage 70 and a complete Goo Evolution",
             HasStage(otherIdeasInfo, main?.FormKey, CompareOperator.GreaterThanOrEqualTo, 70)
             && HasStage(otherIdeasInfo, evolution?.FormKey, CompareOperator.GreaterThanOrEqualTo, 100)

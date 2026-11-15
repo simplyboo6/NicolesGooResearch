@@ -332,6 +332,16 @@ internal static partial class Items
             script.Properties.Add(BuildHelpers.ObjectProperty("EvolutionQuest", evolutionQuest));
         }
 
+        if (spec.ObeysPureGooLock)
+        {
+            script.Properties.Add(BuildHelpers.BoolProperty("ObeysPureGooLock", true));
+        }
+
+        if (spec.PureGooQuest is { } pureGooQuest)
+        {
+            script.Properties.Add(BuildHelpers.ObjectProperty("PureGooQuest", pureGooQuest));
+        }
+
         rendered.VirtualMachineAdapter = BuildHelpers.Adapter(script);
     }
 

@@ -31,7 +31,6 @@ Function Setup()
 
     RemoveAllInventoryEventFilters()
     loc_monitor.RegisterUnlockEvent()
-    loc_monitor.EnsureCoverForms()
     loc_monitor.Refresh()
     loc_monitor.ResumePending()
 EndFunction

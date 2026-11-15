@@ -109,6 +109,21 @@ internal static partial class DeviceCatalog
         HasGooProtectionQuest: false,
         ObeysWardedLockout: true);
 
+    // The Pure Goo Belt quest's belt, "Prototype Soul-Goo Chastity Belt": the Black Soul-Goo belt under its own records, so
+    // only it totals magic exposure and the quest lock seals it. Not in any Soul-Goo list, recipe or merchant list, and it
+    // never starts a Warded lockout.
+    public static readonly DeviceSpec PureGooBelt = new(
+        "GooBelt_PureGooBelt",
+        "Prototype Soul-Goo Chastity Belt",
+        "A prototype belt of pure goo, shaped with a soul gem. It holds its form without any metal.",
+        FormIds.PureGooBeltInventory,
+        FormIds.PureGooBeltRendered,
+        null,
+        HasGooProtectionQuest: false,
+        ObeysWardedLockout: true,
+        ObeysPureGooLock: true,
+        PureGooQuest: FormIds.PureGooBeltQuest);
+
     public static readonly DeviceSpec SoulGooCatsuit = new(
         "GooBelt_SoulGooCatsuit",
         "Black Soul-Goo Catsuit",

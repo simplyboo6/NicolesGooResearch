@@ -53,6 +53,23 @@ internal static partial class Items
         AddUnlockCondition(recipe, FormIds.BeltRecipeUnlocked);
     }
 
+    // Taught by The Pure Goo Belt quest (GooBelt_SoulGooBeltRecipeUnlocked): the Black Soul-Goo belt from a filled Black Soul
+    // Gem and Concentrated Black Goo.
+    public static void BuildSoulGooBeltRecipe(SkyrimMod mod)
+    {
+        var recipe = mod.ConstructibleObjects.AddNew().WithFormKey(FormIds.SoulGooBeltRecipe);
+        recipe.EditorID = "GooBelt_Recipe_SoulGooBelt";
+        recipe.WorkbenchKeyword = new FormLinkNullable<IKeywordGetter>(GameForms.CraftingSmithingForge);
+        recipe.CreatedObject = new FormLinkNullable<IConstructibleGetter>(FormIds.SoulGooBeltInventory);
+        recipe.CreatedObjectCount = 1;
+        recipe.Items = new ExtendedList<ContainerEntry>
+        {
+            BuildHelpers.ContainerEntry(GameForms.BlackSoulGemFilled, 1),
+            BuildHelpers.ContainerEntry(GameForms.ConcentratedGoo, 1),
+        };
+        AddUnlockCondition(recipe, FormIds.SoulGooBeltRecipeUnlocked);
+    }
+
     private static void AddUnlockCondition(ConstructibleObject recipe, FormKey global)
     {
         var data = new GetGlobalValueConditionData();

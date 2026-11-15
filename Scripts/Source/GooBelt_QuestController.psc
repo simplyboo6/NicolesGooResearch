@@ -23,6 +23,21 @@ Armor Property WardedArmCuffsInventory Auto
 Armor Property WardedArmCuffsRendered Auto
 Armor Property WardedLegCuffsInventory Auto
 Armor Property WardedLegCuffsRendered Auto
+; The Pure Goo Belt quest changes Nicole from stage 60: her mage robes go (the empty outfit) and she wears the Warded
+; set with the unarmoured Black Soul-Goo pieces.
+GooBelt_PureGooBeltQuestScript Property PureGoo Auto
+Outfit Property NicoleEmptyOutfit Auto
+Armor Property SoulGooHoodInventory Auto
+Armor Property SoulGooHoodRendered Auto
+Armor Property SoulGooCatsuitInventory Auto
+Armor Property SoulGooCatsuitRendered Auto
+Armor Property SoulGooGlovesInventory Auto
+Armor Property SoulGooGlovesRendered Auto
+Armor Property SoulGooBootsInventory Auto
+Armor Property SoulGooBootsRendered Auto
+
+; Set on Nicole once her outfit is the empty one, so SetOutfit is not repeated on every EquipNicoleSet.
+String Property NicoleSoulGooOutfitKey = "GooBelt_NicoleSoulGooOutfit" AutoReadOnly
 
 ; True while EquipNicoleSet runs, so overlapping callers do not race over the same equips.
 Bool _equippingNicoleSet = False
@@ -132,12 +147,6 @@ Event OnUpdateGameTime()
     CheckNicoleReturn()
 EndEvent
 
-; A save made before 0.3.98 at stage 40 still carries the 30 s real-time registration, which fires once more: it hands
-; over to the game-time wake (or completes the return if the time has come).
-Event OnUpdate()
-    CheckNicoleReturn()
-EndEvent
-
 Function NicoleFeedGoo()
     if GetStage() != 50
         return
@@ -199,9 +208,25 @@ Bool Function IsWardedSetDue()
     return GooEvolution && GooEvolution.WardedSetDue()
 EndFunction
 
+; True once The Pure Goo Belt has reached stage 60 and Nicole wears the Soul-Goo outfit.
+Bool Function IsSoulGooOutfitDue()
+    return PureGoo && PureGoo.GetStage() >= 60
+EndFunction
+
 ; True for the pieces Nicole should be wearing now, so a stolen one is pulled back and the Goo-Steel
 ; belt she has swapped out is not.
 Bool Function IsNicoleSetPiece(Form akItem)
+    if IsSoulGooOutfitDue()
+        return akItem == WardedBeltInventory || akItem == WardedBeltRendered \
+            || akItem == WardedBraInventory || akItem == WardedBraRendered \
+            || akItem == WardedCollarInventory || akItem == WardedCollarRendered \
+            || akItem == WardedArmCuffsInventory || akItem == WardedArmCuffsRendered \
+            || akItem == WardedLegCuffsInventory || akItem == WardedLegCuffsRendered \
+            || akItem == SoulGooHoodInventory || akItem == SoulGooHoodRendered \
+            || akItem == SoulGooCatsuitInventory || akItem == SoulGooCatsuitRendered \
+            || akItem == SoulGooGlovesInventory || akItem == SoulGooGlovesRendered \
+            || akItem == SoulGooBootsInventory || akItem == SoulGooBootsRendered
+    endif
     if IsWardedSetDue()
         return akItem == WardedBeltInventory || akItem == WardedBeltRendered \
             || akItem == WardedBraInventory || akItem == WardedBraRendered \
@@ -209,16 +234,12 @@ Bool Function IsNicoleSetPiece(Form akItem)
             || akItem == WardedArmCuffsInventory || akItem == WardedArmCuffsRendered \
             || akItem == WardedLegCuffsInventory || akItem == WardedLegCuffsRendered
     endif
-    ; Saves already inside the day between Goo Evolution and the swap hold the Warded belt in her inventory,
-    ; unequipped; it is pulled back too (the Goo-Steel belt stays on until the set is due).
-    if GooEvolution && GooEvolution.GetStage() >= 100 && akItem == WardedBeltInventory
-        return True
-    endif
     return akItem == GooBeltInventory || akItem == GooBeltRendered
 EndFunction
 
 ; Puts Nicole in whichever set she should wear: the Goo-Steel belt from stage 70, then the five
-; Warded pieces once the Goo Evolution quest says so. Safe to call repeatedly.
+; Warded pieces once the Goo Evolution quest says so, then the Warded pieces with the four Soul-Goo pieces once The Pure
+; Goo Belt reaches stage 60. Safe to call repeatedly.
 Function EquipNicoleSet()
     Actor nicole = NicoleRef as Actor
     if !nicole || !GooBeltInventory
@@ -239,7 +260,20 @@ Function EquipNicoleSet()
     ; while the set is restored. A counter, not a flag: overlapping threads each hold one count.
     StorageUtil.AdjustIntValue(nicole, GooBelt_Utils.NicoleBeltRecoveryKey(), 1)
 
-    if IsWardedSetDue()
+    if IsSoulGooOutfitDue()
+        ; The robes are the NPC's default outfit, which Skyrim re-equips, so an empty outfit replaces it (once).
+        if NicoleEmptyOutfit && StorageUtil.GetIntValue(nicole, NicoleSoulGooOutfitKey, 0) == 0
+            nicole.SetOutfit(NicoleEmptyOutfit, False)
+            StorageUtil.SetIntValue(nicole, NicoleSoulGooOutfitKey, 1)
+        endif
+        ; The Goo-Steel belt must be gone first, as below.
+        WearNicolePiece(nicole, GooBeltInventory, GooBeltRendered, False)
+        EquipNicoleWardedSet(nicole)
+        WearNicolePiece(nicole, SoulGooHoodInventory, SoulGooHoodRendered, True)
+        WearNicolePiece(nicole, SoulGooCatsuitInventory, SoulGooCatsuitRendered, True)
+        WearNicolePiece(nicole, SoulGooGlovesInventory, SoulGooGlovesRendered, True)
+        WearNicolePiece(nicole, SoulGooBootsInventory, SoulGooBootsRendered, True)
+    elseif IsWardedSetDue()
         ; The Goo-Steel belt must be gone first: while it is on, its keywords would make the Warded
         ; belt count it as a blocked device and start a lockout on Nicole.
         WearNicolePiece(nicole, GooBeltInventory, GooBeltRendered, False)

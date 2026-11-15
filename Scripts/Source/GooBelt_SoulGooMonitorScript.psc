@@ -1,7 +1,8 @@
 Scriptname GooBelt_SoulGooMonitorScript extends Quest
 {Soul-Goo monitor (docs/spec/devices/soul-goo.md "Soul-Goo set"). Covered devices: while a Soul-Goo piece, Warded
- belt/bra or the Goo Evolution belt covers a plug or piercing that is not ours, that device's locks are made
- inaccessible and it cannot be struggled or cut; the original values are restored when the cover is removed. Blocking:
+ belt/bra, the Goo Evolution belt or the prototype Soul-Goo belt covers a plug or piercing that is not ours, that
+ device's locks are made inaccessible and it cannot be struggled or cut; the original values are restored when the
+ cover is removed. Blocking:
  a device in a category a worn Soul-Goo piece blocks (heavy bondage for the catsuit; harnesses are refused by keyword,
  since the catsuit carries the harness keyword, and corsets through UD's harness check; mittens, hobbles and shackles,
  gags and blindfolds) that locks onto the player is removed again, unless it is ours or a quest device.}
@@ -13,6 +14,7 @@ Keyword Property GooBeltDeviceKeyword Auto
 Armor Property WardedBeltRendered Auto
 Armor Property WardedBraRendered Auto
 Armor Property EvolvingBeltRendered Auto
+Armor Property PureGooBeltRendered Auto
 ; Every rendered Soul-Goo piece of a type: the Black piece and the armoured Heavy/Light ones. A piece of the list is
 ; "worn" while the player holds it (rendered devices are in the inventory exactly while locked).
 FormList Property SoulGooCatsuitList Auto
@@ -61,56 +63,11 @@ Bool _diInstalled = False
 ; Which covers the player wears, read once per sweep (one GetItemCount each) rather than once per keyword per device.
 Bool _hasWardedBelt = False
 Bool _hasEvolvingBelt = False
+Bool _hasPureGooBelt = False
 Bool _hasWardedBra = False
 Bool _hasCatsuit = False
 ; The inventory form being removed now, so a second event for it is not queued again.
 Armor _activeBlock = None
-
-; Properties added after a save was made are not filled on that save's existing script instance, so this resolves them
-; itself.
-Function EnsureForms()
-    if !GooBeltDeviceKeyword
-        GooBeltDeviceKeyword = GooBelt_Utils.DeviceKeyword()
-        Debug.Trace("GooBelt: healed GooBeltDeviceKeyword=" + GooBeltDeviceKeyword)
-    endif
-    if !WardedBeltRendered
-        WardedBeltRendered = GooBelt_Utils.GooBeltArmor(GooBelt_FormIds.WardedBeltRenderedId())
-        Debug.Trace("GooBelt: healed WardedBeltRendered=" + WardedBeltRendered)
-    endif
-    if !WardedBraRendered
-        WardedBraRendered = GooBelt_Utils.GooBeltArmor(GooBelt_FormIds.WardedBraRenderedId())
-        Debug.Trace("GooBelt: healed WardedBraRendered=" + WardedBraRendered)
-    endif
-    if !EvolvingBeltRendered
-        EvolvingBeltRendered = GooBelt_Utils.GooBeltArmor(GooBelt_FormIds.EvolvingBeltRenderedId())
-        Debug.Trace("GooBelt: healed EvolvingBeltRendered=" + EvolvingBeltRendered)
-    endif
-    if !SoulGooCatsuitList
-        SoulGooCatsuitList = GooBelt_Utils.GooBeltFormList(GooBelt_FormIds.SoulGooCatsuitListId())
-        Debug.Trace("GooBelt: healed SoulGooCatsuitList=" + SoulGooCatsuitList)
-    endif
-    if !SoulGooGlovesList
-        SoulGooGlovesList = GooBelt_Utils.GooBeltFormList(GooBelt_FormIds.SoulGooGlovesListId())
-    endif
-    if !SoulGooBootsList
-        SoulGooBootsList = GooBelt_Utils.GooBeltFormList(GooBelt_FormIds.SoulGooBootsListId())
-    endif
-    if !SoulGooHoodList
-        SoulGooHoodList = GooBelt_Utils.GooBeltFormList(GooBelt_FormIds.SoulGooHoodListId())
-    endif
-    if !ArmouredCatsuitList
-        ArmouredCatsuitList = GooBelt_Utils.GooBeltFormList(GooBelt_FormIds.SoulGooArmouredCatsuitListId())
-        Debug.Trace("GooBelt: healed ArmouredCatsuitList=" + ArmouredCatsuitList)
-    endif
-    if !libs
-        libs = GooBelt_Utils.DdLibs()
-        Debug.Trace("GooBelt: healed libs=" + libs)
-    endif
-    if !UDCDmain
-        UDCDmain = GooBelt_Utils.UdMain()
-        Debug.Trace("GooBelt: healed UDCDmain=" + UDCDmain)
-    endif
-EndFunction
 
 ; Runs at startup and on every game load (from the alias).
 Function Setup()
@@ -120,7 +77,6 @@ Function Setup()
     _blocking = False
     _activeBlock = None
     ClearBlockQueue()
-    EnsureForms()
     ; Devious Interests compatibility: PO3 form edits last for the session, so a reload in the same session could keep
     ; ArmorCuirass hidden. A no-op when it is present, so it runs without Devious Interests too.
     _diChecked = False
@@ -157,7 +113,6 @@ EndEvent
 ; Devious Interests compatibility: puts ArmorCuirass back on every armoured catsuit record (inventory and rendered) that
 ; lost it. Idempotent, and a no-op when nothing was hidden.
 Function RestoreCuirassKeyword()
-    EnsureForms()
     Keyword loc_keyword = GooBelt_Utils.ArmorCuirassKeyword()
     if !loc_keyword || !ArmouredCatsuitList || !zadNativeFunctions.PluginInstalled(Po3Plugin)
         return
@@ -181,7 +136,6 @@ Event OnUDDeviceLocked(String asSource, Form akActor, Form akInventory, Form akR
     if !loc_rendered
         return
     endif
-    EnsureForms()
     if !libs || !UDCDmain
         return
     endif
@@ -225,7 +179,6 @@ Event OnDDDeviceEquipped(Form akInventory, Form akKeyword, Form akActor)
     if !loc_inventory
         return
     endif
-    EnsureForms()
     if !libs || !UDCDmain || loc_inventory.HasKeyword(GooBeltDeviceKeyword)
         return
     endif
@@ -246,7 +199,6 @@ Event OnUDDeviceUnlocked(String asSource, Form akActor, Form akInventory, Form a
     if !loc_rendered
         return
     endif
-    EnsureForms()
     if IsSuppressionCover(loc_rendered)
         ; Removing a cover restores what it covered.
         Sweep()
@@ -257,14 +209,14 @@ Event OnUDDeviceUnlocked(String asSource, Form akActor, Form akInventory, Form a
     endif
 EndEvent
 
-; SUPPRESSION COVERS: the lock-suppression list. The members are the Warded belt and bra, the Goo Evolution belt and any
-; Soul-Goo catsuit. GooBelt_WardedMonitorScript has a separate put-back cover list (PutBackCoverAt) that differs on
-; purpose: it also holds the Goo-Steel belt and bra and the Soul-Goo belt. See docs/spec/devices/soul-goo.md "Covered
-; devices" and docs/spec/devices/warded.md "Covered devices are put back".
+; SUPPRESSION COVERS: the lock-suppression list. The members are the Warded belt and bra, the Goo Evolution belt, the
+; prototype Soul-Goo belt and any Soul-Goo catsuit. GooBelt_WardedMonitorScript has a separate put-back cover list
+; (PutBackCoverAt) that differs on purpose: it also holds the Goo-Steel belt and bra and the Soul-Goo belt. See
+; docs/spec/devices/soul-goo.md "Covered devices" and docs/spec/devices/warded.md "Covered devices are put back".
 ; True for one of the suppression covers.
 Bool Function IsSuppressionCover(Armor akRendered)
-    return akRendered == WardedBeltRendered || akRendered == EvolvingBeltRendered || akRendered == WardedBraRendered \
-        || (SoulGooCatsuitList && SoulGooCatsuitList.HasForm(akRendered))
+    return akRendered == WardedBeltRendered || akRendered == EvolvingBeltRendered || akRendered == PureGooBeltRendered \
+        || akRendered == WardedBraRendered || (SoulGooCatsuitList && SoulGooCatsuitList.HasForm(akRendered))
 EndFunction
 
 ; True when a worn cover blocks the keyword, from the state SweepOnce read. A fixed list per cover rather than
@@ -277,12 +229,12 @@ Bool Function SuppressionCoverBlocks(Keyword akKeyword)
     if akKeyword == libs.zad_DeviousPiercingsNipple
         return _hasWardedBra
     endif
-    return _hasWardedBelt || _hasEvolvingBelt
+    return _hasWardedBelt || _hasEvolvingBelt || _hasPureGooBelt
 EndFunction
 
 ; Callers have already excluded our own devices.
 Bool Function IsSuppressionCovered(Armor akRendered, Keyword[] akKeywords)
-    if !(_hasWardedBelt || _hasEvolvingBelt || _hasWardedBra || _hasCatsuit)
+    if !(_hasWardedBelt || _hasEvolvingBelt || _hasPureGooBelt || _hasWardedBra || _hasCatsuit)
         return False
     endif
     Int loc_index = 0
@@ -318,7 +270,6 @@ Function Sweep()
 EndFunction
 
 Function SweepOnce()
-    EnsureForms()
     if !libs || !UDCDmain
         Debug.Trace("GooBelt: cover sweep skipped; libs=" + libs + " UDCDmain=" + UDCDmain)
         return
@@ -327,6 +278,7 @@ Function SweepOnce()
     Actor loc_player = Game.GetPlayer()
     _hasWardedBelt = WardedBeltRendered && loc_player.GetItemCount(WardedBeltRendered) > 0
     _hasEvolvingBelt = EvolvingBeltRendered && loc_player.GetItemCount(EvolvingBeltRendered) > 0
+    _hasPureGooBelt = PureGooBeltRendered && loc_player.GetItemCount(PureGooBeltRendered) > 0
     _hasWardedBra = WardedBraRendered && loc_player.GetItemCount(WardedBraRendered) > 0
     _hasCatsuit = WearsAny(SoulGooCatsuitList)
     Keyword[] loc_keywords = GooBelt_Utils.BlockableKeywords(libs)
@@ -653,7 +605,6 @@ Int Property PushOffFailed = 2 AutoReadOnly
 ; with BlockOne's removal: destroy-on-remove devices are destroyed, others stay in the inventory. Exempt devices (quest
 ; and generic-blocked ones) are never removed. May block for several seconds.
 Int Function PushOffDevice(Armor akInventory)
-    EnsureForms()
     Armor loc_rendered = None
     if akInventory
         loc_rendered = zadNativeFunctions.GetRenderDevice(akInventory)

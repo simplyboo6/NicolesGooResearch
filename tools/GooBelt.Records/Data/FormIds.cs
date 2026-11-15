@@ -32,7 +32,11 @@ internal static class FormIds
     // Bondage mode colours (docs/spec/devices/bondage-mode.md "Colours (0.3.104)"): the Red and White arm restraints, then three form lists.
     public const uint BondageColourStart = 0x0008F4;
     public const uint BondageColourEnd = 0x000903;
-    public const uint NextFree = 0x000904;
+    // The Pure Goo Belt quest (docs/spec/quests/the-pure-goo-belt.md): the quest, its two globals, the prototype belt, the
+    // Black Soul-Goo belt recipe, Nicole's empty outfit, the view and every dialogue record.
+    public const uint PureGooStart = 0x000904;
+    public const uint PureGooEnd = 0x000924;
+    public const uint NextFree = 0x000925;
 
     public static readonly FormKey RemovalToken = Id(0x000800);
     public static readonly FormKey DeviceKeyword = Id(0x000801);
@@ -249,6 +253,41 @@ internal static class FormIds
     // Devious Interests compatibility: the six armoured catsuit inventory records then the six rendered ones (Heavy then Light,
     // Black, Red, White each), whose ArmorCuirass keyword the equip script hides around equips.
     public static readonly FormKey SoulGooArmouredCatsuitsList = Id(0x000903);
+
+    // The Pure Goo Belt quest, from 0x000904.
+    public static readonly FormKey PureGooBeltQuest = Id(0x000904);
+    public static readonly FormKey PureGooThresholdOverride = Id(0x000905);
+    public static readonly FormKey SoulGooBeltRecipeUnlocked = Id(0x000906);
+    public static readonly FormKey PureGooBeltInventory = Id(0x000907);
+    public static readonly FormKey PureGooBeltRendered = Id(0x000908);
+    public static readonly FormKey SoulGooBeltRecipe = Id(0x000909);
+    public static readonly FormKey NicoleEmptyOutfit = Id(0x00090A);
+    public static readonly FormKey PureGooBeltView = Id(0x00090B);
+    public static readonly FormKey PureGooOfferInfo = Id(0x00090C);
+    public static readonly FormKey PureGooOkayTopic = Id(0x00090D);
+    public static readonly FormKey PureGooMaybeLaterTopic = Id(0x00090E);
+    public static readonly FormKey PureGooMaybeLaterInfo = Id(0x00090F);
+    public static readonly FormKey PureGooOkayRestrainedInfo = Id(0x000910);
+    public static readonly FormKey PureGooOkayStartInfo = Id(0x000911);
+    public static readonly FormKey PureGooTestTopic = Id(0x000912);
+    public static readonly FormKey PureGooTestInfo = Id(0x000913);
+    public static readonly FormKey PureGooTestBranch = Id(0x000914);
+    public static readonly FormKey PureGooEatGooTopic = Id(0x000915);
+    public static readonly FormKey PureGooEatGooInfo = Id(0x000916);
+    public static readonly FormKey PureGooTestLaterTopic = Id(0x000917);
+    public static readonly FormKey PureGooTestLaterInfo = Id(0x000918);
+    public static readonly FormKey PureGooResultTopic = Id(0x000919);
+    public static readonly FormKey PureGooResultInfo = Id(0x00091A);
+    public static readonly FormKey PureGooResultBranch = Id(0x00091B);
+    public static readonly FormKey PureGooBriefingTopic = Id(0x00091C);
+    public static readonly FormKey PureGooBriefingInfo = Id(0x00091D);
+    public static readonly FormKey PureGooBriefingBranch = Id(0x00091E);
+    public static readonly FormKey PureGooReleaseTopic = Id(0x00091F);
+    public static readonly FormKey PureGooReleaseInfo = Id(0x000920);
+    public static readonly FormKey PureGooReleaseBranch = Id(0x000921);
+    public static readonly FormKey NicoleWearingTopic = Id(0x000922);
+    public static readonly FormKey NicoleWearingInfo = Id(0x000923);
+    public static readonly FormKey NicoleWearingBranch = Id(0x000924);
 
     private static FormKey Id(uint id) => new(GameForms.GooBelt, id);
 }

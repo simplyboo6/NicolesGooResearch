@@ -35,20 +35,6 @@ internal static class PapyrusFormIds
         new("DeviceKeywordId", FormIds.DeviceKeyword, "On every rendered and inventory record of ours."),
         new("ArmorCuirassId", GameForms.ArmorCuirass, "Skyrim.esm ArmorCuirass keyword."),
         new("WardedArmCuffsRenderedId", FormIds.WardedArmCuffsRendered, "The Warded arm cuffs' rendered record."),
-        new("WardedBeltRenderedId", FormIds.WardedBeltRendered, "The Warded belt's rendered record."),
-        new("WardedBraRenderedId", FormIds.WardedBraRendered, "The Warded bra's rendered record."),
-        new("EvolvingBeltRenderedId", FormIds.EvolvingBeltRendered, "The evolving belt's rendered record."),
-        new("GooSteelBeltRenderedId", FormIds.GooResistantRendered, "The Goo-Steel belt's rendered record."),
-        new("GooSteelBraRenderedId", FormIds.GooSteelBraRendered, "The Goo-Steel bra's rendered record."),
-        new("SoulGooBeltRenderedId", FormIds.SoulGooBeltRendered, "The Soul-Goo belt's rendered record."),
-        new("BondageCatsuitRedListId", FormIds.SoulGooRedCatsuitsRenderedList, "The Red Soul-Goo catsuits, rendered."),
-        new("BondageCatsuitWhiteListId", FormIds.SoulGooWhiteCatsuitsRenderedList, "The White Soul-Goo catsuits, rendered."),
-        new("BondageRestraintListId", FormIds.BondageRestraintsList, "Every arm restraint of every colour, with the binding."),
-        new("SoulGooArmouredCatsuitListId", FormIds.SoulGooArmouredCatsuitsList, "The six armoured catsuit inventory records."),
-        new("SoulGooCatsuitListId", FormIds.SoulGooCatsuitsRenderedList, "Every rendered Soul-Goo catsuit."),
-        new("SoulGooGlovesListId", FormIds.SoulGooGlovesRenderedList, "Every rendered Soul-Goo glove pair."),
-        new("SoulGooBootsListId", FormIds.SoulGooBootsRenderedList, "Every rendered Soul-Goo boot pair."),
-        new("SoulGooHoodListId", FormIds.SoulGooHoodsRenderedList, "Every rendered Soul-Goo hood."),
     ];
 
     // Kind order of BondageRestraint's aiKind: the BondageKind values, then the invisible binding.

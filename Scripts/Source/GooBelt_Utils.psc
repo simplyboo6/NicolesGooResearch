@@ -2,7 +2,7 @@ Scriptname GooBelt_Utils Hidden
 ; Global helpers and form lookups shared by our scripts. The form IDs and plugin names come from the generated
 ; GooBelt_FormIds (tools/GooBelt.Records/Papyrus/PapyrusFormIds.cs), never hard-coded here.
 ; Globals cannot read AutoReadOnly properties, so the constants are functions. Lookups are resolved at runtime
-; rather than held in properties: a property added after a save was made is not filled on that save's instance.
+; rather than held in properties.
 
 zadLibs Function DdLibs() Global
     return Game.GetFormFromFile(GooBelt_FormIds.DdLibsId(), GooBelt_FormIds.DeviousIntegrationPlugin()) as zadLibs
@@ -130,11 +130,6 @@ EndFunction
 
 Armor Function GooBeltArmor(Int aiFormId) Global
     return Game.GetFormFromFile(aiFormId, GooBelt_FormIds.GooBeltPlugin()) as Armor
-EndFunction
-
-; The form lists of every rendered Soul-Goo piece of a type: the Black piece first, then the armoured ones.
-FormList Function GooBeltFormList(Int aiFormId) Global
-    return Game.GetFormFromFile(aiFormId, GooBelt_FormIds.GooBeltPlugin()) as FormList
 EndFunction
 
 ; Skyrim.esm ArmorCuirass: Devious Interests unequips an item that carries it at its naked time.
@@ -426,6 +421,11 @@ EndFunction
 ; Player flag (1) while the Goo Evolution quest runs, read by the belt render scripts.
 String Function EvolutionLockedKey() Global
     return "GooBelt_EvolutionLocked"
+EndFunction
+
+; Player flag (1) while The Pure Goo Belt quest runs, read by the prototype belt's render script.
+String Function PureGooLockedKey() Global
+    return "GooBelt_PureGooLocked"
 EndFunction
 
 ; Player form flag set by Goo Evolution to the Warded belt's inventory item just before it locks the belt over the

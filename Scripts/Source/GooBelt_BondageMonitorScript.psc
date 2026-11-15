@@ -122,7 +122,7 @@ Float _holdUntil = 0.0
 ; inventory and unlock events are then relevant.
 Bool _waitingForeign = False
 
-; Resolved once (EnsureForms) rather than on every pass. Scalars only, so they exist on an old save's instance.
+; Resolved once (EnsureForms) rather than on every pass.
 zadLibs _libs = None
 UDCustomDeviceMain _udMain = None
 GooBelt_WardedMonitorScript _wardedMonitor = None
@@ -144,18 +144,6 @@ Function EnsureForms()
     endif
     if !_combatAbility
         _combatAbility = GooBelt_Utils.BondageCombatAbility()
-    endif
-    if !RedCatsuitList
-        RedCatsuitList = GooBelt_Utils.GooBeltFormList(GooBelt_FormIds.BondageCatsuitRedListId())
-        Debug.Trace("GooBelt: healed RedCatsuitList=" + RedCatsuitList)
-    endif
-    if !WhiteCatsuitList
-        WhiteCatsuitList = GooBelt_Utils.GooBeltFormList(GooBelt_FormIds.BondageCatsuitWhiteListId())
-        Debug.Trace("GooBelt: healed WhiteCatsuitList=" + WhiteCatsuitList)
-    endif
-    if !RestraintList
-        RestraintList = GooBelt_Utils.GooBeltFormList(GooBelt_FormIds.BondageRestraintListId())
-        Debug.Trace("GooBelt: healed RestraintList=" + RestraintList)
     endif
 EndFunction
 

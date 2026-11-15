@@ -18,6 +18,11 @@ internal static class Dialogue
     private const string EvolutionBriefingScript = "TIF_GooBelt_EvolutionBriefing";
     private const string EvolutionAnalyseScript = "TIF_GooBelt_EvolutionAnalyse";
     private const string EvolutionResultScript = "TIF_GooBelt_EvolutionResult";
+    private const string PureGooStartScript = "TIF_GooBelt_PureGooStart";
+    private const string PureGooEatGooScript = "TIF_GooBelt_PureGooEatGoo";
+    private const string PureGooResultScript = "TIF_GooBelt_PureGooResult";
+    private const string PureGooBriefingScript = "TIF_GooBelt_PureGooBriefing";
+    private const string PureGooReleaseScript = "TIF_GooBelt_PureGooRelease";
     private const string TrappedReleaseScript = "TIF_GooBelt_TrappedRelease";
     private const string TrappedHowLongScript = "TIF_GooBelt_TrappedHowLong";
 
@@ -26,6 +31,7 @@ internal static class Dialogue
         Quest monitor,
         Quest main,
         Quest evolution,
+        Quest pureGoo,
         Quest trapped,
         Npc nicole,
         GlobalInt visibleDd,
@@ -43,6 +49,9 @@ internal static class Dialogue
 
         var evolutionBranches = BuildEvolutionDialogue(mod, evolution, nicole);
         CreateView(mod, evolution, FormIds.GooEvolutionView, "GooBelt_GooEvolutionView", [.. evolutionBranches]);
+
+        var pureGooBranches = BuildPureGooDialogue(mod, pureGoo, nicole);
+        CreateView(mod, pureGoo, FormIds.PureGooBeltView, "GooBelt_PureGooBeltView", [.. pureGooBranches]);
 
         var trappedBranches = BuildTrappedDialogue(mod, trapped, nicole);
         CreateView(mod, trapped, FormIds.TrappedInWardsView, "GooBelt_TrappedInWardsView", [.. trappedBranches]);
@@ -293,8 +302,123 @@ internal static class Dialogue
         otherIdeas.Responses.Single().Conditions.Add(StageCondition(FormIds.GooEvolutionQuest, CompareOperator.GreaterThanOrEqualTo, 100));
         var otherIdeasBranch = AddBranch(mod, main, otherIdeas, FormIds.NicoleOtherIdeasBranch, "GooBelt_NicoleOtherIdeasBranch");
         otherIdeas.Branch = new FormLinkNullable<IDialogBranchGetter>(otherIdeasBranch.FormKey);
+        BuildPureGooOffer(mod, main, nicole, otherIdeas, otherIdeasBranch);
 
-        return [checkInBranch, researchBranch, keyLoreBranch, otherIdeasBranch];
+        var wearing = AddNicoleLoreTopic(
+            mod,
+            main,
+            nicole,
+            "GooBelt_NicoleWearingTopic",
+            "GooBelt_NicoleWearingInfo",
+            FormIds.NicoleWearingTopic,
+            FormIds.NicoleWearingInfo,
+            "What are you wearing, by the way?",
+            "I had a feeling the goo belt might not evolve, so I made this suit. It covers me fully and blocks any goo from outside.",
+            "It still needs testing, and I still need the Warded devices to block the cursed traps.");
+        // Only once The Pure Goo Belt is complete: Nicole wears the suit from stage 60 but explains it afterwards.
+        wearing.Responses.Single().Conditions.Add(StageCondition(FormIds.PureGooBeltQuest, CompareOperator.GreaterThanOrEqualTo, 100));
+        var wearingBranch = AddBranch(mod, main, wearing, FormIds.NicoleWearingBranch, "GooBelt_NicoleWearingBranch");
+        wearing.Branch = new FormLinkNullable<IDialogBranchGetter>(wearingBranch.FormKey);
+
+        return [checkInBranch, researchBranch, keyLoreBranch, otherIdeasBranch, wearingBranch];
+    }
+
+    // The "other ideas" topic gains an offer INFO ordered ahead of its original line. The offer shows until The Pure Goo Belt
+    // starts, the original line while it runs, and neither once it is complete (the research question is retired).
+    private static void BuildPureGooOffer(SkyrimMod mod, Quest main, Npc nicole, DialogTopic otherIdeas, DialogBranch otherIdeasBranch)
+    {
+        var original = otherIdeas.Responses.Single();
+        original.Conditions.Add(StageCondition(FormIds.PureGooBeltQuest, CompareOperator.GreaterThan, 0));
+        original.Conditions.Add(StageCondition(FormIds.PureGooBeltQuest, CompareOperator.LessThan, 100));
+
+        var offer = NewInfo(mod, otherIdeas, FormIds.PureGooOfferInfo, "GooBelt_PureGooOfferInfo");
+        offer.Conditions.Add(StageCondition(FormIds.GooEvolutionQuest, CompareOperator.GreaterThanOrEqualTo, 100));
+        offer.Conditions.Add(SubjectIsCondition(nicole.FormKey));
+        offer.Conditions.Add(StageCondition(FormIds.PureGooBeltQuest, CompareOperator.EqualTo, 0));
+        offer.Flags = new DialogResponseFlags { Flags = 0 };
+        AddResponses(offer, [.. original.Responses.Select(response => response.Text.String ?? string.Empty), "I actually have a prototype belt that needs testing, if you're interested?"]);
+        otherIdeas.Responses.Insert(0, offer);
+
+        var okay = NewChoiceTopic(mod, main, otherIdeasBranch, FormIds.PureGooOkayTopic, "GooBelt_PureGooOkayTopic", "Okay");
+        var later = NewChoiceTopic(mod, main, otherIdeasBranch, FormIds.PureGooMaybeLaterTopic, "GooBelt_PureGooMaybeLaterTopic", "Maybe later");
+        offer.LinkTo.Add(new FormLink<IDialogTopicGetter>(okay.FormKey));
+        offer.LinkTo.Add(new FormLink<IDialogTopicGetter>(later.FormKey));
+
+        var laterInfo = NewInfo(mod, later, FormIds.PureGooMaybeLaterInfo, "GooBelt_PureGooMaybeLaterInfo");
+        laterInfo.Conditions.Add(SubjectIsCondition(nicole.FormKey));
+        laterInfo.Conditions.Add(StageCondition(FormIds.PureGooBeltQuest, CompareOperator.EqualTo, 0));
+        laterInfo.Flags = new DialogResponseFlags { Flags = DialogResponses.Flag.Goodbye };
+        AddResponses(laterInfo, "Suit yourself. I'll be here when you're ready.");
+        later.Responses.Add(laterInfo);
+
+        // Ordered refusal first, as in BuildEvolutionOffer: the first INFO whose conditions pass is spoken.
+        var refused = NewInfo(mod, okay, FormIds.PureGooOkayRestrainedInfo, "GooBelt_PureGooOkayRestrainedInfo");
+        refused.Conditions.Add(SubjectIsCondition(nicole.FormKey));
+        refused.Conditions.Add(StageCondition(FormIds.PureGooBeltQuest, CompareOperator.EqualTo, 0));
+        refused.Conditions.Add(PlayerWearsKeywordCondition(GameForms.ZadLockable, CompareOperator.EqualTo, 1));
+        refused.Flags = new DialogResponseFlags { Flags = DialogResponses.Flag.Goodbye };
+        AddResponses(refused, "I can't start the test while you're wearing any restraints.");
+        okay.Responses.Add(refused);
+
+        var start = NewInfo(mod, okay, FormIds.PureGooOkayStartInfo, "GooBelt_PureGooOkayStartInfo");
+        start.Conditions.Add(SubjectIsCondition(nicole.FormKey));
+        start.Conditions.Add(StageCondition(FormIds.PureGooBeltQuest, CompareOperator.EqualTo, 0));
+        start.Conditions.Add(PlayerWearsKeywordCondition(GameForms.ZadLockable, CompareOperator.EqualTo, 0));
+        start.Flags = new DialogResponseFlags { Flags = DialogResponses.Flag.Goodbye };
+        AddResponses(start, "Hold still, this won't take long.");
+        AttachFragment(start, PureGooStartScript, BuildHelpers.ObjectProperty("PureGoo", FormIds.PureGooBeltQuest));
+        okay.Responses.Add(start);
+    }
+
+    // The player starts each of these talks from the quest objective that points at Nicole. The test topic's two replies
+    // live in its branch, on this quest.
+    private static IReadOnlyList<DialogBranch> BuildPureGooDialogue(SkyrimMod mod, Quest pureGoo, Npc nicole)
+    {
+        var test = AddEvolutionTopic(
+            mod, pureGoo, nicole, FormIds.PureGooTestTopic, FormIds.PureGooTestInfo, FormIds.PureGooTestBranch,
+            "GooBelt_PureGooTest", "What's the test?", stage: 20, fragmentScript: null, goodbye: false,
+            "This belt is made purely of goo, shaped with a soul gem. First, I want to check that it blocks concentrated goo as expected.");
+        var testInfo = mod.DialogTopics.Single(topic => topic.FormKey == FormIds.PureGooTestTopic).Responses.Single();
+
+        var eatGoo = NewChoiceTopic(mod, pureGoo, test, FormIds.PureGooEatGooTopic, "GooBelt_PureGooEatGooTopic", "Okay (eat goo)");
+        var later = NewChoiceTopic(mod, pureGoo, test, FormIds.PureGooTestLaterTopic, "GooBelt_PureGooTestLaterTopic", "Maybe later");
+        testInfo.LinkTo.Add(new FormLink<IDialogTopicGetter>(eatGoo.FormKey));
+        testInfo.LinkTo.Add(new FormLink<IDialogTopicGetter>(later.FormKey));
+
+        var eatInfo = NewInfo(mod, eatGoo, FormIds.PureGooEatGooInfo, "GooBelt_PureGooEatGooInfo");
+        eatInfo.Conditions.Add(StageCondition(pureGoo.FormKey, CompareOperator.EqualTo, 20));
+        eatInfo.Conditions.Add(SubjectIsCondition(nicole.FormKey));
+        eatInfo.Flags = new DialogResponseFlags { Flags = DialogResponses.Flag.Goodbye };
+        AddResponses(eatInfo, "Down the hatch.");
+        AttachFragment(eatInfo, PureGooEatGooScript);
+        eatGoo.Responses.Add(eatInfo);
+
+        var laterInfo = NewInfo(mod, later, FormIds.PureGooTestLaterInfo, "GooBelt_PureGooTestLaterInfo");
+        laterInfo.Conditions.Add(StageCondition(pureGoo.FormKey, CompareOperator.EqualTo, 20));
+        laterInfo.Conditions.Add(SubjectIsCondition(nicole.FormKey));
+        laterInfo.Flags = new DialogResponseFlags { Flags = DialogResponses.Flag.Goodbye };
+        AddResponses(laterInfo, "Suit yourself. I'll be here when you're ready.");
+        later.Responses.Add(laterInfo);
+
+        var result = AddEvolutionTopic(
+            mod, pureGoo, nicole, FormIds.PureGooResultTopic, FormIds.PureGooResultInfo, FormIds.PureGooResultBranch,
+            "GooBelt_PureGooResult", "The test worked. The belt protected me, even if I'm now annoyingly bound.", stage: 35,
+            PureGooResultScript, goodbye: true,
+            "Better you than me. Let's move on to the next part of the test.");
+        var briefing = AddEvolutionTopic(
+            mod, pureGoo, nicole, FormIds.PureGooBriefingTopic, FormIds.PureGooBriefingInfo, FormIds.PureGooBriefingBranch,
+            "GooBelt_PureGooBriefing", "You've locked cursed devices onto and into me. What do you want me to do?", stage: 45,
+            PureGooBriefingScript, goodbye: false,
+            "I'm hoping that, like the Goo-Steel belt, we can force it to evolve and gain the warding effect.",
+            "Though I'm not optimistic. The methods I used to force it to evolve manually didn't work here.",
+            "Go ahead and do the same thing you did last time, but absorb twice as much magicka damage.");
+        var release = AddEvolutionTopic(
+            mod, pureGoo, nicole, FormIds.PureGooReleaseTopic, FormIds.PureGooReleaseInfo, FormIds.PureGooReleaseBranch,
+            "GooBelt_PureGooRelease", "I've finished the test, and it didn't evolve. Can you please let me out now?", stage: 60,
+            PureGooReleaseScript, goodbye: false,
+            "Maybe we should let it absorb more to be sure? No. I think this is its limit. I'll let you out and tell you how to craft it.",
+            "Thank you for helping with my latest test. I really appreciate all you've done for me.");
+        return [test, result, briefing, release];
     }
 
     // The research topic gains an offer INFO ordered ahead of the original lines. Both are gated
@@ -417,7 +541,7 @@ internal static class Dialogue
         string editorIdPrefix,
         string name,
         ushort stage,
-        string fragmentScript,
+        string? fragmentScript,
         bool goodbye,
         params string[] responses)
     {
@@ -436,7 +560,11 @@ internal static class Dialogue
         info.Conditions.Add(SubjectIsCondition(nicole.FormKey));
         info.Flags = new DialogResponseFlags { Flags = goodbye ? DialogResponses.Flag.Goodbye : 0 };
         AddResponses(info, responses);
-        AttachFragment(info, fragmentScript);
+        if (fragmentScript is not null)
+        {
+            AttachFragment(info, fragmentScript);
+        }
+
         topic.Responses.Add(info);
 
         var branch = AddBranch(mod, evolution, topic, branchKey, $"{editorIdPrefix}Branch");

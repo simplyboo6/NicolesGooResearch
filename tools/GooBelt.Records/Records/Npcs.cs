@@ -7,6 +7,16 @@ namespace GooBelt.Records;
 
 internal static class Npcs
 {
+    // An outfit with no items: The Pure Goo Belt quest sets it on Nicole to take her mage robes away (the outfit's items
+    // are what Skyrim re-equips on a reload, so the robes cannot return).
+    public static Outfit BuildEmptyOutfit(SkyrimMod mod)
+    {
+        var outfit = mod.Outfits.AddNew().WithFormKey(FormIds.NicoleEmptyOutfit);
+        outfit.EditorID = "GooBelt_NicoleEmptyOutfit";
+        outfit.Items = new ExtendedList<IFormLinkGetter<IOutfitTargetGetter>>();
+        return outfit;
+    }
+
     public static readonly FormKey[] Spells =
     [
         GameForms.Key(GameForms.Skyrim, 0x0005AD5C), // Oakflesh

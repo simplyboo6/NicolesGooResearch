@@ -7,8 +7,8 @@ namespace GooBelt.Records;
 
 internal static class WardedLockoutVerifier
 {
-    // Only the Warded records start the removal lockout (monitor and counting keywords). The Goo-Steel belt, bra
-    // and evolving belt, like the collar and cuffs, obey it but carry none of that wiring.
+    // Only the Warded records start the removal lockout (monitor and counting keywords). The Goo-Steel belt, bra,
+    // evolving belt and prototype Soul-Goo belt, like the collar and cuffs, obey it but carry none of that wiring.
     public static void VerifyLockoutWiring(VerificationContext context)
     {
         var mod = context.Mod;
@@ -47,7 +47,7 @@ internal static class WardedLockoutVerifier
             context.Check($"{editorId} lockout keywords", Keywords(script, "WardedLockoutKeywords")?.SequenceEqual(expected) == true);
         }
 
-        var gooSteelInventories = new[] { "GooBelt_GooResistant_Inventory", "GooBelt_GooSteelBra_Inventory", "GooBelt_EvolvingBelt_Inventory" };
+        var gooSteelInventories = new[] { "GooBelt_GooResistant_Inventory", "GooBelt_GooSteelBra_Inventory", "GooBelt_EvolvingBelt_Inventory", "GooBelt_PureGooBelt_Inventory" };
         foreach (var editorId in gooSteelInventories)
         {
             var script = mod.Armors.SingleOrDefault(armor => armor.EditorID == editorId)?.VirtualMachineAdapter?.Scripts
@@ -61,7 +61,10 @@ internal static class WardedLockoutVerifier
             "GooBelt_WardedBelt_Rendered", "GooBelt_WardedBra_Rendered", "GooBelt_WardedCollar_Rendered",
             "GooBelt_WardedArmCuffs_Rendered", "GooBelt_WardedLegCuffs_Rendered",
         };
-        var obeyOnlyRendered = new[] { "GooBelt_GooResistant_Rendered", "GooBelt_GooSteelBra_Rendered", "GooBelt_EvolvingBelt_Rendered" };
+        var obeyOnlyRendered = new[]
+        {
+            "GooBelt_GooResistant_Rendered", "GooBelt_GooSteelBra_Rendered", "GooBelt_EvolvingBelt_Rendered", "GooBelt_PureGooBelt_Rendered",
+        };
         var renderScripts = new[] { "GooBelt_BeltRenderScript", "GooBelt_BraRenderScript", "GooBelt_CollarRenderScript", "GooBelt_CuffsRenderScript" };
         foreach (var armor in mod.Armors.Where(armor => armor.EditorID is not null && armor.EditorID.EndsWith("_Rendered", StringComparison.Ordinal)))
         {
@@ -77,8 +80,8 @@ internal static class WardedLockoutVerifier
             }
         }
 
-        context.Check("ObeysWardedLockout is true on exactly the five Warded, three obey-only, five Black Soul-Goo, 24 armoured Soul-Goo, Soul-Goo gag, nine coloured restraint and binding rendered records",
-            mod.Armors.Count(armor => armor.VirtualMachineAdapter?.Scripts.Any(script => context.BoolProperty(script, "ObeysWardedLockout") == true) == true) == 48);
+        context.Check("ObeysWardedLockout is true on exactly the five Warded, four obey-only, five Black Soul-Goo, 24 armoured Soul-Goo, Soul-Goo gag, nine coloured restraint and binding rendered records",
+            mod.Armors.Count(armor => armor.VirtualMachineAdapter?.Scripts.Any(script => context.BoolProperty(script, "ObeysWardedLockout") == true) == true) == 49);
     }
 
     public static void VerifyWardedMonitor(VerificationContext context)
@@ -122,6 +125,7 @@ internal static class WardedLockoutVerifier
             context.Check("warded monitor WardedLegCuffsRendered link", context.ObjectProperty(script, "WardedLegCuffsRendered") == FormIds.WardedLegCuffsRendered);
             context.Check("warded monitor libs link", context.ObjectProperty(script, "libs") == GameForms.DdLibsQuest);
             context.Check("warded monitor EvolvingBeltRendered link", context.ObjectProperty(script, "EvolvingBeltRendered") == FormIds.EvolvingBeltRendered);
+            context.Check("warded monitor PureGooBeltRendered link", context.ObjectProperty(script, "PureGooBeltRendered") == FormIds.PureGooBeltRendered);
             context.Check("warded monitor GooBeltDeviceKeyword link", context.ObjectProperty(script, "GooBeltDeviceKeyword") == FormIds.DeviceKeyword);
             context.Check("warded monitor GooSteelBeltRendered link", context.ObjectProperty(script, "GooSteelBeltRendered") == FormIds.GooResistantRendered);
             context.Check("warded monitor GooSteelBraRendered link", context.ObjectProperty(script, "GooSteelBraRendered") == FormIds.GooSteelBraRendered);

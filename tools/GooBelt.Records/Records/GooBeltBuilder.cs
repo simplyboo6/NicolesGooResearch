@@ -138,10 +138,12 @@ internal static class GooBeltBuilder
         Items.BuildSoulGooRestraints(context.Mod, keywords, soulKey, context.Sources);
         Items.BuildBondageColours(context.Mod, keywords, soulKey, context.Sources);
         Items.BuildWardedRecipes(context.Mod);
+        Items.BuildSoulGooBeltRecipe(context.Mod);
         Items.BuildJournal(context.Mod);
         Factions.BuildNicoleHouseFaction(context.Mod);
         var main = Quests.BuildMainQuest(context.Mod, belts, soulKey);
         var evolution = Quests.BuildEvolutionQuest(context.Mod, globals);
+        var pureGoo = Quests.BuildPureGooBeltQuest(context.Mod, globals);
         var trapped = Quests.BuildTrappedInWardsQuest(context.Mod);
         Evolution.BuildAnalysisSpell(context.Mod, context.Sources.Skyrim);
         var monitor = Quests.BuildGuardMonitor(context.Mod, globals, main);
@@ -155,11 +157,12 @@ internal static class GooBeltBuilder
         ManualSource.Apply(context.Mod, manual);
         var nicole = context.Mod.Npcs.Single(npc => npc.FormKey == FormIds.Nicole);
         Npcs.ApplyProfile(context.Mod, context.Sources.Skyrim, nicole);
-        Dialogue.Build(context.Mod, monitor, main, evolution, trapped, nicole, globals.VisibleDd, globals.BraRecipeUnlocked);
+        Npcs.BuildEmptyOutfit(context.Mod);
+        Dialogue.Build(context.Mod, monitor, main, evolution, pureGoo, trapped, nicole, globals.VisibleDd, globals.BraRecipeUnlocked);
 
         var refs = ManualSource.ResolveRequiredRefs(context.Mod);
         ManualSource.InjectBindings(context.Mod, main);
-        Quests.BindShackRefs(main, evolution, trapped, refs.JournalRef, refs.NicoleRef);
+        Quests.BindShackRefs(main, evolution, pureGoo, trapped, refs.JournalRef, refs.NicoleRef);
 
         // TES4's record FormID is always 0.  ModHeader.FormID is not the next
         // form ID; setting it to 0x80E made CK report a header/form-count mismatch.

@@ -1,9 +1,9 @@
 Scriptname GooBelt_DeviceRenderScript extends UD_CustomDevice_RenderScript
-; Base for all our rendered devices: inescapable, sealed by the Warded lockout or the Goo Evolution lock, and
-; removed only by the Soul Key (UD's key unlock), UD's own maintenance or our scripted removals. It extends the
-; generic UD base rather than UD's typed scripts, whose tie-up or hood behaviour these devices must not have, so
-; every device is inert (no activation). Relies on the explicit properties below rather than the UD boilerplate
-; overrides.
+; Base for all our rendered devices: inescapable, sealed by the Warded lockout, the Goo Evolution lock or The Pure Goo
+; Belt lock, and removed only by the Soul Key (UD's key unlock), UD's own maintenance or our scripted removals. It
+; extends the generic UD base rather than UD's typed scripts, whose tie-up or hood behaviour these devices must not
+; have, so every device is inert (no activation). Relies on the explicit properties below rather than the UD
+; boilerplate overrides.
 
 Keyword Property RemovalToken Auto
 
@@ -45,6 +45,10 @@ Int Property PickOneToTwoWeeks = 3 AutoReadOnly
 ; Set only on the evolving belt and the Warded belt. While the Goo Evolution quest runs the
 ; wearer's EvolutionLockedKey flag seals them exactly like a Warded lockout.
 Bool Property ObeysEvolutionLock = False Auto
+
+; Set only on the prototype Soul-Goo belt (The Pure Goo Belt quest). While the quest runs the wearer's PureGooLockedKey
+; flag seals it exactly like a Warded lockout.
+Bool Property ObeysPureGooLock = False Auto
 
 Function InitPost()
     parent.InitPost()
@@ -122,7 +126,10 @@ Bool Function IsLockoutSealed()
     if ObeysWardedLockout && GooBelt_WardedMonitorScript.IsSealed(loc_wearer)
         return True
     endif
-    return ObeysEvolutionLock && GooBelt_EvolutionQuestScript.IsLocked(loc_wearer)
+    if ObeysEvolutionLock && GooBelt_EvolutionQuestScript.IsLocked(loc_wearer)
+        return True
+    endif
+    return ObeysPureGooLock && GooBelt_PureGooBeltQuestScript.IsLocked(loc_wearer)
 EndFunction
 
 Function SealMenu()
@@ -131,13 +138,6 @@ Function SealMenu()
     UDCDmain.currentDeviceMenu_allowkey = False
     UDCDmain.currentDeviceMenu_allowlockpick = False
     UDCDmain.currentDeviceMenu_allowlockrepair = False
-EndFunction
-
-; Whether this piece's menu offers to release the arms. The property is not filled on a cuffs item that existed before
-; it was added, so the Warded arm cuffs are also recognised by their record.
-Bool Function OffersArmRelease()
-    return TiesArms || (deviceRendered && deviceRendered \
-        == GooBelt_Utils.GooBeltArmor(GooBelt_FormIds.WardedArmCuffsRenderedId()))
 EndFunction
 
 ; UD resets the switches before the menu init hooks run, so they are set here. Only the player's own devices
@@ -158,7 +158,7 @@ Function AddWardedMenu()
             UDCDmain.currentDeviceMenu_switch2 = True
             UDCDmain.currentDeviceMenu_allowSpecialMenu = True
         endif
-        if OffersArmRelease()
+        if TiesArms
             if GooBelt_Utils.WornArmRestraintKind(loc_player) == GooBelt_FormIds.BondageBindingKind()
                 UDCDmain.currentDeviceMenu_switch4 = True
                 UDCDmain.currentDeviceMenu_allowSpecialMenu = True

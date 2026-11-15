@@ -8,12 +8,13 @@ Armor Property WardedCollarRendered Auto
 Armor Property WardedArmCuffsRendered Auto
 Armor Property WardedLegCuffsRendered Auto
 ; Covered devices are put back (docs/spec/devices/warded.md "Covered devices are put back"): the Goo Evolution belt,
-; the Goo-Steel belt and bra, the Soul-Goo belt and the Soul-Goo catsuits are covers too.
+; the Goo-Steel belt and bra, the Soul-Goo belt, the prototype Soul-Goo belt and the Soul-Goo catsuits are covers too.
 zadLibs Property libs Auto
 Armor Property EvolvingBeltRendered Auto
 Armor Property GooSteelBeltRendered Auto
 Armor Property GooSteelBraRendered Auto
 Armor Property SoulGooBeltRendered Auto
+Armor Property PureGooBeltRendered Auto
 ; Every rendered Soul-Goo catsuit: the Black one first, then the armoured Heavy and Light ones.
 FormList Property SoulGooCatsuitList Auto
 ; On every rendered and inventory record of ours, so our own devices are never treated as removed plugs.
@@ -506,58 +507,17 @@ EndFunction
 
 ; ---- Covered devices are put back (docs/spec/devices/warded.md "Covered devices are put back") ----
 ; A plug or piercing under a worn cover (the Warded belt and bra, the Goo Evolution belt, the Goo-Steel belt and bra,
-; the Soul-Goo belt and the Soul-Goo catsuit) that anything but a debug path removes (e.g. the Devious Curses Magic
-; Key) is locked back on as a fresh copy of the same inventory item. UD aborts a
+; the Soul-Goo belt, the prototype Soul-Goo belt and the Soul-Goo catsuit) that anything but a debug path removes (e.g.
+; the Devious Curses Magic Key) is locked back on as a fresh copy of the same inventory item. UD aborts a
 ; lock when the wearer already wears a device with the new device's keyword (UD_CustomDevice_EquipScript
 ; LockDevice, CheckConflict), and our covers carry those keywords, so the conflicting keyword is stripped from the
 ; cover for the duration of the lock and always restored. This never touches the Warded lockout or the charm.
 
-; Fills any cover property that is None (a save from before 0.3.67 keeps the old property set). Idempotent and
-; cheap, so it is called from the load path and before every cover lookup.
-Function EnsureCoverForms()
-    if !WardedBeltRendered
-        WardedBeltRendered = GooBelt_Utils.GooBeltArmor(GooBelt_FormIds.WardedBeltRenderedId())
-        Debug.Trace("GooBelt: healed WardedBeltRendered=" + WardedBeltRendered)
-    endif
-    if !WardedBraRendered
-        WardedBraRendered = GooBelt_Utils.GooBeltArmor(GooBelt_FormIds.WardedBraRenderedId())
-        Debug.Trace("GooBelt: healed WardedBraRendered=" + WardedBraRendered)
-    endif
-    if !EvolvingBeltRendered
-        EvolvingBeltRendered = GooBelt_Utils.GooBeltArmor(GooBelt_FormIds.EvolvingBeltRenderedId())
-        Debug.Trace("GooBelt: healed EvolvingBeltRendered=" + EvolvingBeltRendered)
-    endif
-    if !SoulGooCatsuitList
-        SoulGooCatsuitList = GooBelt_Utils.GooBeltFormList(GooBelt_FormIds.SoulGooCatsuitListId())
-        Debug.Trace("GooBelt: healed SoulGooCatsuitList=" + SoulGooCatsuitList)
-    endif
-    if !GooSteelBeltRendered
-        GooSteelBeltRendered = GooBelt_Utils.GooBeltArmor(GooBelt_FormIds.GooSteelBeltRenderedId())
-        Debug.Trace("GooBelt: healed GooSteelBeltRendered=" + GooSteelBeltRendered)
-    endif
-    if !GooSteelBraRendered
-        GooSteelBraRendered = GooBelt_Utils.GooBeltArmor(GooBelt_FormIds.GooSteelBraRenderedId())
-        Debug.Trace("GooBelt: healed GooSteelBraRendered=" + GooSteelBraRendered)
-    endif
-    if !SoulGooBeltRendered
-        SoulGooBeltRendered = GooBelt_Utils.GooBeltArmor(GooBelt_FormIds.SoulGooBeltRenderedId())
-        Debug.Trace("GooBelt: healed SoulGooBeltRendered=" + SoulGooBeltRendered)
-    endif
-    if !GooBeltDeviceKeyword
-        GooBeltDeviceKeyword = GooBelt_Utils.DeviceKeyword()
-        Debug.Trace("GooBelt: healed GooBeltDeviceKeyword=" + GooBeltDeviceKeyword)
-    endif
-    if !libs
-        libs = GooBelt_Utils.DdLibs()
-        Debug.Trace("GooBelt: healed libs=" + libs)
-    endif
-EndFunction
-
 ; PUT-BACK COVERS: the covers whose worn state makes a removed plug or piercing be put back. The members are the Warded
-; belt, Goo Evolution belt, Goo-Steel belt, Soul-Goo belt, Warded bra, Goo-Steel bra and every Soul-Goo catsuit.
-; GooBelt_SoulGooMonitorScript has a separate lock-suppression cover list (IsSuppressionCover) that differs on purpose:
-; it has no Goo-Steel pieces or Soul-Goo belt. See docs/spec/devices/warded.md "Covered devices are put back" and
-; docs/spec/devices/soul-goo.md "Covered devices".
+; belt, Goo Evolution belt, Goo-Steel belt, Soul-Goo belt, prototype Soul-Goo belt, Warded bra, Goo-Steel bra and every
+; Soul-Goo catsuit. GooBelt_SoulGooMonitorScript has a separate lock-suppression cover list (IsSuppressionCover) that
+; differs on purpose: it has no Goo-Steel pieces or Soul-Goo belt, but has the prototype Soul-Goo belt. See
+; docs/spec/devices/warded.md "Covered devices are put back" and docs/spec/devices/soul-goo.md "Covered devices".
 ; The i-th put-back cover, or None past the end.
 Armor Function PutBackCoverAt(Int aiIndex)
     if aiIndex == 0
@@ -569,20 +529,22 @@ Armor Function PutBackCoverAt(Int aiIndex)
     elseif aiIndex == 3
         return SoulGooBeltRendered
     elseif aiIndex == 4
-        return WardedBraRendered
+        return PureGooBeltRendered
     elseif aiIndex == 5
+        return WardedBraRendered
+    elseif aiIndex == 6
         return GooSteelBraRendered
-    elseif aiIndex >= 6 && SoulGooCatsuitList
-        return SoulGooCatsuitList.GetAt(aiIndex - 6) as Armor
+    elseif aiIndex >= 7 && SoulGooCatsuitList
+        return SoulGooCatsuitList.GetAt(aiIndex - 7) as Armor
     endif
     return None
 EndFunction
 
 Int Function PutBackCoverCount()
     if !SoulGooCatsuitList
-        return 6
+        return 7
     endif
-    return 6 + SoulGooCatsuitList.GetSize()
+    return 7 + SoulGooCatsuitList.GetSize()
 EndFunction
 
 ; True when the cover is worn (rendered devices are in the inventory exactly while locked) and carries the keyword.
@@ -655,7 +617,6 @@ Function OnRestraintRemoved(Form akBaseItem)
     if GooBeltDeviceKeyword && loc_rendered.HasKeyword(GooBeltDeviceKeyword)
         return
     endif
-    EnsureCoverForms()
     if !libs
         Debug.Trace("GooBelt: zadLibs unavailable; covered devices are not put back")
         return
@@ -856,7 +817,6 @@ EndFunction
 ; cover could have lost. Form edits made through the extender last for the session, so a save made mid-lock and
 ; loaded in the same session would otherwise keep the cover stripped (reasoned, unverified).
 Function ResetRelockState()
-    EnsureCoverForms()
     _generation += 1
     _relocking = False
     _activeRendered = None
@@ -879,6 +839,9 @@ Function ResetRelockState()
     RestoreKeyword(SoulGooBeltRendered, libs.zad_DeviousPlugAnal)
     RestoreKeyword(SoulGooBeltRendered, libs.zad_DeviousPlugVaginal)
     RestoreKeyword(SoulGooBeltRendered, libs.zad_DeviousPiercingsVaginal)
+    RestoreKeyword(PureGooBeltRendered, libs.zad_DeviousPlugAnal)
+    RestoreKeyword(PureGooBeltRendered, libs.zad_DeviousPlugVaginal)
+    RestoreKeyword(PureGooBeltRendered, libs.zad_DeviousPiercingsVaginal)
     RestoreKeyword(WardedBraRendered, libs.zad_DeviousPiercingsNipple)
     RestoreKeyword(GooSteelBraRendered, libs.zad_DeviousPiercingsNipple)
     Int loc_catsuit = 0

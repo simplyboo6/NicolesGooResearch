@@ -6,7 +6,7 @@ namespace GooBelt.Records;
 
 internal static class Quests
 {
-    internal sealed record Globals(GlobalInt VisibleDd, GlobalInt BeltRecipeUnlocked, GlobalInt BraRecipeUnlocked, GlobalInt WardedRecipesUnlocked, GlobalInt EvolutionThresholdOverride, GlobalFloat WardedLockUntilPlayer);
+    internal sealed record Globals(GlobalInt VisibleDd, GlobalInt BeltRecipeUnlocked, GlobalInt BraRecipeUnlocked, GlobalInt WardedRecipesUnlocked, GlobalInt EvolutionThresholdOverride, GlobalFloat WardedLockUntilPlayer, GlobalInt PureGooThresholdOverride, GlobalInt SoulGooBeltRecipeUnlocked);
 
     public static Globals BuildGlobals(SkyrimMod mod)
     {
@@ -38,7 +38,17 @@ internal static class Quests
         wardedLockUntilPlayer.WithFormKey(FormIds.WardedLockUntilPlayer);
         mod.Globals.Add(wardedLockUntilPlayer);
 
-        return new Globals(visibleDd, beltRecipeUnlocked, braRecipeUnlocked, wardedRecipesUnlocked, evolutionThresholdOverride, wardedLockUntilPlayer);
+        // Like the Goo Evolution override: 0 means "use 2 x (250 + 25 x level)"; any positive value replaces the threshold.
+        var pureGooThresholdOverride = new GlobalInt(mod) { EditorID = "GooBelt_PureGooThresholdOverride", Data = 0 };
+        pureGooThresholdOverride.WithFormKey(FormIds.PureGooThresholdOverride);
+        mod.Globals.Add(pureGooThresholdOverride);
+
+        // Set to 1 by The Pure Goo Belt quest when it completes; gates the Black Soul-Goo belt recipe.
+        var soulGooBeltRecipeUnlocked = new GlobalInt(mod) { EditorID = "GooBelt_SoulGooBeltRecipeUnlocked", Data = 0 };
+        soulGooBeltRecipeUnlocked.WithFormKey(FormIds.SoulGooBeltRecipeUnlocked);
+        mod.Globals.Add(soulGooBeltRecipeUnlocked);
+
+        return new Globals(visibleDd, beltRecipeUnlocked, braRecipeUnlocked, wardedRecipesUnlocked, evolutionThresholdOverride, wardedLockUntilPlayer, pureGooThresholdOverride, soulGooBeltRecipeUnlocked);
     }
 
     public static Quest BuildInitQuest(SkyrimMod mod, FormKey removalToken)
@@ -89,6 +99,17 @@ internal static class Quests
         script.Properties.Add(BuildHelpers.ObjectProperty("WardedArmCuffsRendered", FormIds.WardedArmCuffsRendered));
         script.Properties.Add(BuildHelpers.ObjectProperty("WardedLegCuffsInventory", FormIds.WardedLegCuffsInventory));
         script.Properties.Add(BuildHelpers.ObjectProperty("WardedLegCuffsRendered", FormIds.WardedLegCuffsRendered));
+        // The Pure Goo Belt quest moves Nicole into a Soul-Goo outfit once it reaches stage 60.
+        script.Properties.Add(BuildHelpers.ObjectProperty("PureGoo", FormIds.PureGooBeltQuest));
+        script.Properties.Add(BuildHelpers.ObjectProperty("NicoleEmptyOutfit", FormIds.NicoleEmptyOutfit));
+        script.Properties.Add(BuildHelpers.ObjectProperty("SoulGooHoodInventory", FormIds.SoulGooHoodInventory));
+        script.Properties.Add(BuildHelpers.ObjectProperty("SoulGooHoodRendered", FormIds.SoulGooHoodRendered));
+        script.Properties.Add(BuildHelpers.ObjectProperty("SoulGooCatsuitInventory", FormIds.SoulGooCatsuitInventory));
+        script.Properties.Add(BuildHelpers.ObjectProperty("SoulGooCatsuitRendered", FormIds.SoulGooCatsuitRendered));
+        script.Properties.Add(BuildHelpers.ObjectProperty("SoulGooGlovesInventory", FormIds.SoulGooGlovesInventory));
+        script.Properties.Add(BuildHelpers.ObjectProperty("SoulGooGlovesRendered", FormIds.SoulGooGlovesRendered));
+        script.Properties.Add(BuildHelpers.ObjectProperty("SoulGooBootsInventory", FormIds.SoulGooBootsInventory));
+        script.Properties.Add(BuildHelpers.ObjectProperty("SoulGooBootsRendered", FormIds.SoulGooBootsRendered));
         quest.VirtualMachineAdapter = BuildHelpers.QuestAdapter(script);
 
         quest.Stages.Add(Stage(10, "A guard mentioned that Wylandriah, the court wizard in Riften, researches all manner of strange things. She might know something about the goo traps in the ruins."));
@@ -254,6 +275,91 @@ internal static class Quests
         return quest;
     }
 
+    // The Pure Goo Belt (docs/spec/quests/the-pure-goo-belt.md). Not start-game-enabled: the Okay dialogue starts it. Alias 0
+    // is Nicole; alias 1 is the player, only so the quest sees game loads.
+    public static Quest BuildPureGooBeltQuest(SkyrimMod mod, Globals globals)
+    {
+        var quest = mod.Quests.AddNew().WithFormKey(FormIds.PureGooBeltQuest);
+        quest.EditorID = "GooBelt_PureGooBelt";
+        quest.QuestFormVersion = 0;
+        quest.Name = "The Pure Goo Belt";
+        quest.Description = "Nicole has a prototype belt made only of goo, and wants me to test it.";
+        quest.Type = Quest.TypeEnum.SideQuest;
+        quest.Flags = 0;
+        quest.Priority = 50;
+        quest.NextAliasID = 2;
+
+        var script = BuildHelpers.Script("GooBelt_PureGooBeltQuestScript");
+        script.Properties.Add(BuildHelpers.ObjectProperty("libs", GameForms.DdLibsQuest));
+        script.Properties.Add(BuildHelpers.ObjectProperty("UDCDmain", GameForms.UdCustomDeviceQuest));
+        script.Properties.Add(BuildHelpers.ObjectProperty("PlugAnalInventory", GameForms.UdCursedAnalPlugInventory));
+        script.Properties.Add(BuildHelpers.ObjectProperty("PlugVaginalInventory", GameForms.UdCursedVaginalPlugInventory));
+        script.Properties.Add(BuildHelpers.ObjectProperty("PiercingInventory", GameForms.UdJeweledClitoralPiercingInventory));
+        script.Properties.Add(BuildHelpers.ObjectProperty("PureGooBeltInventory", FormIds.PureGooBeltInventory));
+        script.Properties.Add(BuildHelpers.ObjectProperty("PlugAnalKeyword", GameForms.ZadPlugAnal));
+        script.Properties.Add(BuildHelpers.ObjectProperty("PlugVaginalKeyword", GameForms.ZadPlugVaginal));
+        script.Properties.Add(BuildHelpers.ObjectProperty("PiercingKeyword", GameForms.ZadPiercingsVaginal));
+        script.Properties.Add(BuildHelpers.ObjectProperty("BeltKeyword", GameForms.ZadDeviousBelt));
+        script.Properties.Add(BuildHelpers.ObjectProperty("LockableKeyword", GameForms.ZadLockable));
+        script.Properties.Add(BuildHelpers.ObjectProperty("ConcentratedGoo", GameForms.ConcentratedGoo));
+        script.Properties.Add(BuildHelpers.ObjectProperty("ThresholdOverride", globals.PureGooThresholdOverride.FormKey));
+        script.Properties.Add(BuildHelpers.ObjectProperty("RecipeUnlocked", globals.SoulGooBeltRecipeUnlocked.FormKey));
+        script.Properties.Add(BuildHelpers.ObjectProperty("GooProtection", FormIds.GooProtectionQuest));
+        script.Properties.Add(new ScriptObjectProperty
+        {
+            Name = "NicoleAlias",
+            Object = new FormLink<ISkyrimMajorRecordGetter>(FormIds.PureGooBeltQuest),
+            Alias = 0,
+        });
+        var adapter = BuildHelpers.QuestAdapter(script);
+        adapter.Aliases.Add(new QuestFragmentAlias
+        {
+            Property = new ScriptObjectProperty
+            {
+                Name = "Player",
+                Object = new FormLink<ISkyrimMajorRecordGetter>(FormIds.PureGooBeltQuest),
+                Alias = 1,
+            },
+            Version = 5,
+            ObjectFormat = 2,
+            Scripts = { BuildHelpers.Script("GooBelt_PureGooBeltPlayerAlias") },
+        });
+        quest.VirtualMachineAdapter = adapter;
+
+        // Stages 10 (belt being fitted), 30 (goo equipping) and 40 (refitting) are hidden: they have no log entry.
+        quest.Stages.Add(Stage(10, ""));
+        quest.Stages.Add(Stage(20, "Nicole has a prototype belt made purely of goo, shaped with a soul gem. She locked it on me and wants to test it."));
+        quest.Stages.Add(Stage(30, ""));
+        quest.Stages.Add(Stage(35, "Nicole fed me concentrated goo to test the belt. The belt held, but the goo has left me bound. I should tell Nicole how the test went."));
+        quest.Stages.Add(Stage(40, ""));
+        quest.Stages.Add(Stage(45, "Nicole locked cursed plugs and a piercing on me under the prototype belt, and wants to explain the next part of the test."));
+        quest.Stages.Add(Stage(50, "Nicole hopes the belt will evolve like the Goo-Steel belt did if it absorbs twice as much magicka. I should let hostile Destruction magic hit me."));
+        quest.Stages.Add(Stage(60, "The belt has absorbed all the magicka it can, but it has not evolved. I should return to Nicole."));
+        quest.Stages.Add(Stage(100, "The belt never evolved, but Nicole let me out and taught me how to craft the Black Soul-Goo Chastity Belt at a forge.", complete: true));
+
+        quest.Objectives.Add(Objective(20, "Ask Nicole about the test", 0));
+        quest.Objectives.Add(Objective(35, "Tell Nicole how the test went", 0));
+        quest.Objectives.Add(Objective(45, "Talk to Nicole", 0));
+        quest.Objectives.Add(Objective(50, "Let the belt absorb twice as much magicka as the Goo-Steel belt"));
+        quest.Objectives.Add(Objective(60, "Return to Nicole", 0));
+
+        quest.Aliases.Add(new QuestAlias
+        {
+            ID = 0,
+            Name = "Nicole",
+            Type = QuestAlias.TypeEnum.Reference,
+            Flags = QuestAlias.Flag.AllowDisabled | QuestAlias.Flag.Optional,
+        });
+        quest.Aliases.Add(new QuestAlias
+        {
+            ID = 1,
+            Name = "Player",
+            Type = QuestAlias.TypeEnum.Reference,
+            ForcedReference = new FormLinkNullable<IPlacedGetter>(GameForms.PlayerRef),
+        });
+        return quest;
+    }
+
     // Trapped in Wards (docs/spec/quests/trapped-in-wards.md "Trapped in Wards quest"). Not start-game-enabled and has no script: the Warded monitor
     // starts it, drives its stages and objectives, and its dialogue only runs once it is started. Alias 0
     // is Nicole, the target of both objectives.
@@ -316,11 +422,12 @@ internal static class Quests
         script.Properties.Add(BuildHelpers.ObjectProperty("libs", GameForms.DdLibsQuest));
         script.Properties.Add(BuildHelpers.ObjectProperty("EvolvingBeltRendered", FormIds.EvolvingBeltRendered));
         script.Properties.Add(BuildHelpers.ObjectProperty("GooBeltDeviceKeyword", FormIds.DeviceKeyword));
-        // Healed at runtime too (EnsureCoverForms). The Goo-Steel and Soul-Goo belts, the Goo-Steel bra and the Soul-Goo
+        // The Goo-Steel and Soul-Goo belts, the Goo-Steel bra and the Soul-Goo
         // catsuits (the Black one and the armoured ones, as a form list) are put-back covers like the Warded belt and bra.
         script.Properties.Add(BuildHelpers.ObjectProperty("GooSteelBeltRendered", FormIds.GooResistantRendered));
         script.Properties.Add(BuildHelpers.ObjectProperty("GooSteelBraRendered", FormIds.GooSteelBraRendered));
         script.Properties.Add(BuildHelpers.ObjectProperty("SoulGooBeltRendered", FormIds.SoulGooBeltRendered));
+        script.Properties.Add(BuildHelpers.ObjectProperty("PureGooBeltRendered", FormIds.PureGooBeltRendered));
         script.Properties.Add(BuildHelpers.ObjectProperty("SoulGooCatsuitList", FormIds.SoulGooCatsuitsRenderedList));
         var adapter = BuildHelpers.QuestAdapter(script);
 
@@ -377,7 +484,8 @@ internal static class Quests
         script.Properties.Add(BuildHelpers.ObjectProperty("WardedBeltRendered", FormIds.WardedBeltRendered));
         script.Properties.Add(BuildHelpers.ObjectProperty("WardedBraRendered", FormIds.WardedBraRendered));
         script.Properties.Add(BuildHelpers.ObjectProperty("EvolvingBeltRendered", FormIds.EvolvingBeltRendered));
-        // Form lists of every rendered Soul-Goo piece of a type (the Black one and the armoured ones), healed at runtime too.
+        script.Properties.Add(BuildHelpers.ObjectProperty("PureGooBeltRendered", FormIds.PureGooBeltRendered));
+        // Form lists of every rendered Soul-Goo piece of a type (the Black one and the armoured ones).
         script.Properties.Add(BuildHelpers.ObjectProperty("SoulGooCatsuitList", FormIds.SoulGooCatsuitsRenderedList));
         script.Properties.Add(BuildHelpers.ObjectProperty("SoulGooGlovesList", FormIds.SoulGooGlovesRenderedList));
         script.Properties.Add(BuildHelpers.ObjectProperty("SoulGooBootsList", FormIds.SoulGooBootsRenderedList));
@@ -426,7 +534,7 @@ internal static class Quests
         script.Properties.Add(BuildHelpers.ObjectProperty("GagRendered", FormIds.SoulGooGagRendered));
         script.Properties.Add(BuildHelpers.ObjectProperty("GagInventory", FormIds.SoulGooGagInventory));
         // Bondage mode locks restraints in the colour of the worn Soul-Goo catsuit: Black unless a Red or White catsuit is
-        // worn. Healed at runtime too (EnsureForms).
+        // worn.
         script.Properties.Add(BuildHelpers.ObjectProperty("RedCatsuitList", FormIds.SoulGooRedCatsuitsRenderedList));
         script.Properties.Add(BuildHelpers.ObjectProperty("WhiteCatsuitList", FormIds.SoulGooWhiteCatsuitsRenderedList));
         script.Properties.Add(BuildHelpers.ObjectProperty("RestraintList", FormIds.BondageRestraintsList));
@@ -456,10 +564,11 @@ internal static class Quests
         return quest;
     }
 
-    public static void BindShackRefs(Quest main, Quest evolution, Quest trapped, FormKey journalRef, FormKey nicoleRef)
+    public static void BindShackRefs(Quest main, Quest evolution, Quest pureGoo, Quest trapped, FormKey journalRef, FormKey nicoleRef)
     {
         trapped.Aliases.Single(alias => alias.ID == 0).ForcedReference = new FormLinkNullable<IPlacedGetter>(nicoleRef);
         evolution.Aliases.Single(alias => alias.ID == 0).ForcedReference = new FormLinkNullable<IPlacedGetter>(nicoleRef);
+        pureGoo.Aliases.Single(alias => alias.ID == 0).ForcedReference = new FormLinkNullable<IPlacedGetter>(nicoleRef);
         var nicoleAlias = main.Aliases.Single(alias => alias.ID == 2);
         nicoleAlias.ForcedReference = new FormLinkNullable<IPlacedGetter>(nicoleRef);
         var journalAlias = main.Aliases.Single(alias => alias.ID == 3);

@@ -25,6 +25,10 @@ internal sealed record DeviceSpec(
     bool ObeysEvolutionLock = false,
     // Set only on the evolving belt's rendered record: the quest that totals its magic exposure.
     FormKey? EvolutionQuest = null,
+    // The quest lock seals the rendered belt while The Pure Goo Belt runs (the prototype Soul-Goo belt only).
+    bool ObeysPureGooLock = false,
+    // Set only on the prototype Soul-Goo belt's rendered record: the quest that totals its magic exposure.
+    FormKey? PureGooQuest = null,
     // Set only on the Soul-Goo panel gag: the inventory script destroys the item when it is removed (UD reads
     // DestroyOnRemove from it).
     bool DestroyOnRemove = false,

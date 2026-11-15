@@ -89,6 +89,7 @@ internal static class EspVerifier
         ContentVerifier.Verify(context, path);
         DialogueVerifier.Verify(context);
         EvolutionVerifier.Verify(context);
+        PureGooBeltVerifier.Verify(context);
         TrappedVerifier.Verify(context);
         SoulGooVerifier.Verify(context);
         BondageVerifier.Verify(context);
@@ -119,23 +120,24 @@ internal static class EspVerifier
     private static void VerifyRecordCounts(VerificationContext context)
     {
         var mod = context.Mod;
-        context.Check("ninety-six armor records", mod.Armors.Count == 96);
+        context.Check("ninety-eight armor records", mod.Armors.Count == 98);
         context.Check("eight form lists (four rendered-piece lists, two catsuit colour lists, the restraint list, the armoured catsuit inventories)", mod.FormLists.Count == 8);
         context.Check("seven armor addon records", mod.ArmorAddons.Count == 7);
         context.Check("seven texture set records", mod.TextureSets.Count == 7);
         context.Check("no DD 000D62 override", mod.TextureSets.All(textureSet => textureSet.FormKey != new FormKey(GameForms.DeviousExpansion, 0x000D62)));
         context.Check("two keyword records", mod.Keywords.Count == 2);
         context.Check("one key record", mod.Keys.Count == 1);
-        context.Check("eight quest records", mod.Quests.Count == 8);
-        context.Check("seven constructible object records", mod.ConstructibleObjects.Count == 7);
+        context.Check("nine quest records", mod.Quests.Count == 9);
+        context.Check("eight constructible object records", mod.ConstructibleObjects.Count == 8);
         context.Check("one journal book", mod.Books.Count == 1);
         context.Check("Nicole NPC record appears once", mod.Npcs.Count(npc => npc.EditorID == "GooBelt_Nicole") == 1);
         context.Check("Nicole is the only NPC record, with no vanilla NPC overrides", mod.Npcs.Count == 1);
-        context.Check("six globals", mod.Globals.Count == 6);
-        context.Check("nineteen dialogue topics", mod.DialogTopics.Count == 19);
+        context.Check("eight globals", mod.Globals.Count == 8);
+        context.Check("twenty-eight dialogue topics", mod.DialogTopics.Count == 28);
         context.Check("two spell records (the analysis spell and the bondage combat ability)", mod.Spells.Count == 2);
         context.Check("two magic effect records (the analysis effect and the bondage combat effect)", mod.MagicEffects.Count == 2);
         context.Check("four package records (Nicole's routines, no force-greets)", mod.Packages.Count == 4);
+        context.Check("one outfit record (Nicole's empty outfit)", mod.Outfits.Count == 1);
         context.Check("one worldspace override", mod.Worldspaces.Count == 1);
         context.Check("Devious Curses is not a master", !mod.ModHeader.MasterReferences.Select(reference => reference.Master).Contains(GameForms.DeviousCurses));
         context.Check("header form version is 1.71", mod.ModHeader.Stats.Version == 1.71f);

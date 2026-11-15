@@ -1,8 +1,11 @@
 Scriptname GooBelt_BeltRenderScript extends GooBelt_DeviceRenderScript
-; Serves the Warded belt and the evolving belt, the only devices with scripted removals and spell-damage tracking.
+; Serves the Warded belt, the evolving belt and the prototype Soul-Goo belt, the only devices with scripted removals and
+; spell-damage tracking.
 
 ; Set only on the evolving belt's rendered record. The quest totals the magic damage UD reports.
 GooBelt_EvolutionQuestScript Property EvolutionQuest Auto
+; Set only on the prototype Soul-Goo belt's rendered record. The Pure Goo Belt quest totals the same damage.
+GooBelt_PureGooBeltQuestScript Property PureGooQuest Auto
 
 Function InitPost()
     parent.InitPost()
@@ -14,6 +17,9 @@ Function onSpellHitPost(Form source, Float afDamage = -1.0)
     ; UD only reports hostile Destruction spells and enchantments with afDamage > 0.
     if EvolutionQuest && !IsUnlocked && afDamage > 0.0 && GetWearer() == Game.GetPlayer()
         EvolutionQuest.AddExposure(afDamage)
+    endif
+    if PureGooQuest && !IsUnlocked && afDamage > 0.0 && GetWearer() == Game.GetPlayer()
+        PureGooQuest.AddExposure(afDamage)
     endif
 EndFunction
 
