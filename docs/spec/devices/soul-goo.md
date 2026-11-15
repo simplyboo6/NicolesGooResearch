@@ -127,8 +127,8 @@ occupy most spare slots, another device in that slot would knock ours off, and D
   Soul Lock and are removed only with the Soul Key, like the Goo-Steel belt. They obey a Warded removal lockout (sealed) but
   never start or extend one, carry no ward charm (`ObeysWardedLockout` only). The belt and every Soul-Goo catsuit (the Black
   one and the Heavy and Light ones in all colours, the entries of `GooBelt_SoulGooCatsuitsRendered`) are put-back covers
-  ([put-back](warded.md#covered-devices-are-put-back)); lock-suppression (Covered devices, below) covers the Warded belt and bra, the Goo Evolution belt and every
-  Soul-Goo catsuit.
+  ([put-back](warded.md#covered-devices-are-put-back)); lock-suppression (Covered devices, below) covers the Warded belt and bra, the Goo Evolution belt, the Prototype
+  Soul-Goo Chastity Belt ([The Pure Goo Belt](../quests/the-pure-goo-belt.md)) and every Soul-Goo catsuit.
 - **Primary keyword and slots.** Each rendered device's primary (UD/DD type) keyword and worn slots
   are those of its DD source: belt `zad_DeviousBelt` slot 49; catsuit `zad_DeviousSuit` slots 32, 34
   and 38 plus slot 58 (below); gloves `zad_DeviousGloves` slot 33; boots `zad_DeviousBoots` slot 37; hood `zad_DeviousHood`
@@ -186,7 +186,8 @@ that locks onto the player while the covering Soul-Goo piece (the Black piece or
 
 ## Covered devices
 
-- A plug or piercing worn under any Soul-Goo catsuit, or under the Warded belt or bra or the Goo Evolution belt ([put-back](warded.md#covered-devices-are-put-back)), has every
+- A plug or piercing worn under any Soul-Goo catsuit, or under the Warded belt or bra, the Goo Evolution belt or the Prototype Soul-Goo Chastity Belt
+  ([put-back](warded.md#covered-devices-are-put-back)), has every
   lock's accessibility set to 0 and its struggle and cut disabled (`UD_durability_damage_base` and
   `UD_CutChance` 0) while covered. The original values are stored and restored when the last cover
   over it is removed, and re-applied after a re-lock (a new device instance starts fresh).

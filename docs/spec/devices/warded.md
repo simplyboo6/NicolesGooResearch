@@ -110,7 +110,8 @@ The Warded belt and bra also put back a plug or piercing removed from under them
 
 ## Covered devices are put back
 
-The Warded belt, the Warded bra, the Goo Evolution belt (the "special belt", [Goo Evolution quest](../quests/goo-evolution.md#goo-evolution-quest)), the Goo-Steel
+The Warded belt, the Warded bra, the Goo Evolution belt (the "special belt", [Goo Evolution quest](../quests/goo-evolution.md#goo-evolution-quest)), the
+Prototype Soul-Goo Chastity Belt ([The Pure Goo Belt](../quests/the-pure-goo-belt.md)), the Goo-Steel
 belt and bra, the Soul-Goo belt and every Soul-Goo catsuit (the Black one and the armoured Heavy and Light ones, [Soul-Goo set](soul-goo.md#soul-goo-set)) cover the devices they block: the
 belts cover anal and vaginal plugs and vaginal piercings, the bras cover nipple piercings, and the
 catsuit covers all of them (it carries all four keywords).

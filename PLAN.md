@@ -6,12 +6,13 @@ environment commands: `BUILDING.md`; live MO2 path and sibling-repo facts: `WORK
 
 ## Status
 
-As of 0.3.109: verifier PASS 4885, 37 PEX, ESP unchanged from 0.3.108
-(`ac1b333e47983ef0219867e520ef2b129c5b74caa53a8e98c9da2d3a8e779b77`). Implemented: the Goo-Steel belt
+As of 0.3.110: verifier PASS 5151, 45 PEX, ESP sha256
+`8c9123081940bcad4a828823437fdc19a1afcef164e013d042e490ba8d9bb465`. Saves from before 0.3.110 are not supported
+(old-save compatibility code was removed). Implemented: the Goo-Steel belt
 and bra, the Phase 2 quest, Nicole's NPC (exported face, voice, daily routine), the CK farmhouse with
 its map marker, the full Warded set (belt, bra, collar, both cuffs, procedural rune textures,
 non-consuming ward charm, shared removal lockout, five forge recipes), the Goo Evolution and Trapped
-in Wards quests, the Black Soul-Goo set with its panel gag, bondage mode and event-driven monitor,
+in Wards quests, The Pure Goo Belt quest, the Black Soul-Goo set with its panel gag, bondage mode and event-driven monitor,
 the armoured Heavy/Light sets with enchanting, and the put-back of covered devices. Only part of it
 has been play-tested. Awaiting in-game play-test (`packaging/TESTPLAN.txt`): S1-S9, WS1-WS8, BG1-BG12,
 BM1-BM23, BC1-BC8, AR1-AR9, EN1-EN8, DI1, R6, R8-R10, TW8, E11; the rest is in "Open work" below. Version
@@ -56,6 +57,9 @@ on branch `maintainability`; the ESP is unchanged. Its in-game smoke test, TESTP
     re-lock) and the put-back re-lock stripping the catsuit's keywords.
   - [x] Batch C: `GooBelt_SoulGooMonitor` (remove monitor-blocked devices, quest items exempt).
   - [ ] In-game acceptance (Open work, "Black Soul-Goo set").
+- [ ] **Phase 3c — The Pure Goo Belt (`docs/spec/quests/the-pure-goo-belt.md`):** implemented in 0.3.110
+  (quest, prototype belt, goo test, refit, doubled threshold, release and recipe, Nicole's Soul-Goo outfit,
+  cover lists). In-game acceptance pending (TESTPLAN PG1-PG12).
 - [ ] **Phase 4 — packaging and walkthrough:** FOMOD, release workflow, and walkthrough.
 
 ## Locked decisions
@@ -63,6 +67,8 @@ on branch `maintainability`; the ESP is unchanged. Its in-game smoke test, TESTP
 - The Goo-Steel belt, Goo-Steel bra and evolving belt obey a Warded removal lockout (sealed, like the
   collar and cuffs) but never start or extend one: no `WardedMonitor` or lockout keywords on their
   inventory scripts and no charm (user decision 2026-11-10, 0.3.84). Driven by `DeviceSpec.ObeysWardedLockout`.
+- Old saves are not supported from 0.3.110 (user decision): new script properties and form lists no longer need
+  runtime healing for saves from before that build.
 - Black Soul-Goo set (user decisions 2026-11-13, `docs/spec/devices/soul-goo.md`): belt, catsuit, gloves, ballet
   boots and hood from DD NG's Black Ebonite devices, linking DD's ArmorAddons directly (any gender), additem only,
   Goo-Steel rules (Soul Key, sealed by a lockout, never starts one, no charm). Blocking split by
@@ -114,6 +120,10 @@ on branch `maintainability`; the ESP is unchanged. Its in-game smoke test, TESTP
 ## Active known-unknowns
 
 In-game, unless stated. Test steps are in "Open work" below and `packaging/TESTPLAN.txt`.
+
+- The Pure Goo Belt (0.3.110, TESTPLAN PG1-PG12; all reasoned, unverified): `Actor.SetOutfit` with the empty outfit may
+  strip the mage robes Nicole already wears on a loaded Nicole; the Soul-Goo gloves and boots may overlap the Warded
+  cuffs' slots on Nicole; the 5 s goo-settle window (`GooSettleSeconds`) may be too short or long for the goo's devices.
 
 - Armoured Soul-Goo sets (TESTPLAN AR3; 0.3.108): whether Matching Set (heavy 00107832 / light 00051B17) applies now that the
   rendered records carry ArmorMaterialDaedric / ArmorMaterialDragonscale (the armour total, skill XP and the other perks are
@@ -220,6 +230,11 @@ requires an in-game check.
   changes are reasoned, unverified in game): TESTPLAN RS1-RS6.
 - [ ] **[decision]** Whether to regenerate the committed Warded DDS files with the now-deterministic
   generator (user's decision). The differences from a fresh run are tiny DXT block-fit noise.
+
+### The Pure Goo Belt (0.3.110; TESTPLAN PG1-PG12)
+
+- [ ] **[test]** Implemented; in-game acceptance pending: start, goo test, refit, 10% notifications, outfit change,
+  release, recipe and the after-quest topic (TESTPLAN PG1-PG12). Claims in Active known-unknowns.
 
 ### Warded Goo-Steel set (in-game acceptance)
 
@@ -668,6 +683,17 @@ Evidence is `file:line` into `Scripts/Source` and the pinned `tools/deps` source
   devices under the catsuit and the Soul-Goo belt "not under a worn cover; not put back". Lock-suppression
   (zero accessibility) is unchanged and covers only the Warded belt and bra, the Goo Evolution belt and
   the catsuit.
+
+### The Pure Goo Belt (0.3.110)
+
+- `Actor.SetOutfit(Outfit akOutfit, Bool abSleepOutfit = False)` is native: `tools/deps/PAPYRUS/SRC/Actor.psc:170`.
+- `zadNativeFunctions.GetWornDevice(Actor, Keyword, Bool fuzzy = False)` returns the worn inventory device for a
+  keyword: `tools/deps/PAPYRUS/SRC_DD/zadNativeFunctions.psc:78`.
+- UD's `LockDevice` adds the inventory item back when it is missing, so a destroyed quest belt can be refitted from the
+  inventory item: `tools/deps/UnforgivingDevices/Scripts/Source/zadlibs_UDPatch.psc:121-122,210-211`.
+- Concentrated black goo locks a UD Abadon outfit: `UD_ConcBlackGoo_AME.psc:15` calls
+  `UD_AbadonQuest_script.AbadonEquipSuit` (`UD_AbadonQuest_script.psc:147-151`), which calls
+  `UDOTM.LockAbadonOutfit`; the suit chosen is `final_finisher_pref`.
 
 ### Soul-Goo set, armoured sets and enchanting
 

@@ -86,11 +86,13 @@ These are the maintainer's iteration rules for this repo; follow them by default
   without permission. Do not add DD files to the package. Git history before 0.3.55 contains DD
   textures and meshes, so publish a clean history. Warded textures are made to fit DD's UV
   layout, so check with the DD team first.
-- A Warded item that existed in a save before a script property was added keeps a script instance
-  without it (0.3.60: old belt `monitor=None keywords=-1`, fresh one `keywords=3`). Test property
-  changes on a freshly spawned item (`removeitem`/`additem`), not on an old one.
+- Old saves are not supported from 0.3.110, so new script properties no longer need runtime healing. A Warded
+  item that existed in a save before a script property was added keeps a script instance without it (0.3.60: old
+  belt `monitor=None keywords=-1`, fresh one `keywords=3`); test property changes on a freshly spawned item
+  (`removeitem`/`additem`).
 - Script-level array members added after a save was made cannot be created on that save's existing quest
-  instance (0.3.69: "Cannot create an array into a non-array variable"). Use locals or StorageUtil lists.
+  instance (0.3.69: "Cannot create an array into a non-array variable"). Use locals or StorageUtil lists;
+  saves from before 0.3.110 are no longer supported, so this only matters for a save made on a current build.
 - Live MO2/game instance, SSEEdit, the game's `Skyrim.esm` and the Papyrus log path: `WORKSPACE.local.md` (untracked, machine-local) — read it if present; never inspect drives it marks off-limits.
 
 ## Current status

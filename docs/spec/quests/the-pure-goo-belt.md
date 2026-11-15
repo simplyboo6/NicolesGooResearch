@@ -1,7 +1,7 @@
 # The Pure Goo Belt quest
 
-Not built yet. Implementation notes are in the last subsection ("Implementation"). All open points
-were settled with the user on 2026-11-15.
+Implemented in 0.3.110; in-game acceptance is pending. Implementation notes are in the last subsection
+("Implementation"). All open points were settled with the user on 2026-11-15.
 
 Nicole's next experiment after [Goo Evolution](goo-evolution.md#goo-evolution-quest): a belt made
 only of goo shaped with a soul gem, with no metal. The player tests that it blocks goo, then wears it

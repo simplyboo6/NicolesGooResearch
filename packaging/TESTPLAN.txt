@@ -60,6 +60,7 @@ Quests
   Goo Protection quest                  P1-P7                  quests/goo-protection.md
   Goo Evolution quest                   E1-E11                 quests/goo-evolution.md
   Trapped in Wards quest                TW1-TW8                quests/trapped-in-wards.md
+  The Pure Goo Belt quest               PG1-PG12               quests/the-pure-goo-belt.md
 Refactor smoke (maintainability)      RS1-RS6                (cross-cutting)
 Report
 
@@ -1149,6 +1150,73 @@ lockout once it has been released from hold; a held lockout shows nothing.
 Shortening a test: sleep or wait through the days, or lower the day length with the console
 command `set timescale to 1000` (restore it to 20 afterwards). Wearer-independent: an NPC wearing
 a Warded piece is sealed by the same timestamp, with no notification.
+
+The Pure Goo Belt quest (PG1-PG12; docs/spec/quests/the-pure-goo-belt.md)
+------------------------------------------------------------------------
+
+Setup: needs Goo Evolution complete (`getstage GooBelt_GooEvolution` is 100) and Unforgiving Devices.
+Use freshly spawned items. Handy console commands: `getstage GooBelt_PureGooBelt`,
+`setstage GooBelt_PureGooBelt <n>`, `set GooBelt_PureGooThresholdOverride to 100` (before the briefing),
+`help "Prototype Soul-Goo" 4` (the belt; use the ID it prints). Read the `GooBelt:` lines in Papyrus.0.log.
+
+PG1 — Offer and refusal
+  Do: with Goo Evolution complete, ask Nicole "Do you have any other ideas for your research?".
+  Expect: her original answer, then "I actually have a prototype belt that needs testing, if you're
+      interested?" with the replies "Okay" and "Maybe later".
+  Do: choose "Maybe later".   Expect: "Suit yourself. I'll be here when you're ready."; nothing changes.
+  Do: wear any Devious Devices item (a gag is enough) and choose "Okay".   Expect: "I can't start the
+      test while you're wearing any restraints."; nothing is removed and the quest does not start.
+PG2 — Start fits the belt
+  Do: wear nothing, choose "Okay".   Expect: "Hold still, this won't take long."; the quest "The Pure Goo
+      Belt" starts, the Prototype Soul-Goo Chastity Belt is fitted, the objective is "Ask Nicole about
+      the test" (stage 20).
+PG3 — The belt is sealed
+  Do: open the belt's menu and try the Soul Key.   Expect: there is no Locks entry and the Soul Key is
+      refused; the belt cannot be removed.
+PG4 — Goo test
+  Do: ask "What's the test?", choose "Maybe later".   Expect: "Suit yourself..."; stage stays 20.
+  Do: ask again and choose "Okay (eat goo)".   Expect: "Down the hatch."; the player is force-fed one
+      Concentrated Black Goo and the goo's devices lock; the belt blocks the plugs and piercings as the
+      Black Soul-Goo belt does. The topic "The test worked..." appears only after the devices have finished
+      locking (the log shows "goo settled after ...s", stage 35), not while they are still going on.
+PG5 — Refit
+  Do: choose "The test worked. The belt protected me, even if I'm now annoyingly bound."
+  Expect: the belt comes off, then the anal plug, vaginal plug, clitoral piercing and the belt are locked
+      on in that order; only goo devices that conflict with a piece are removed, every other goo device
+      stays on; the objective is "Talk to Nicole" (stage 45).
+PG6 — Plugs and piercing are covered
+  Do: try to struggle, cut or remove a plug or the piercing from the UD menu while the belt is on.
+  Expect: no Locks, struggle or cut options. Remove one with the Devious Curses Magic Key.   Expect: it is
+      locked back on with the "blocks removing" message.
+PG7 — Briefing and 10% notifications
+  Do: `set GooBelt_PureGooThresholdOverride to 100`, then ask "You've locked cursed devices onto and into
+      me. What do you want me to do?".   Expect: three response lines; the objective "Let the belt absorb
+      twice as much magicka as the Goo-Steel belt"; the log shows "briefed, threshold=100".
+  Do: take Destruction spell hits (fire, frost, shock).   Expect: "The belt has absorbed 10% of the
+      magicka." and so on in steps of 10, only the highest step a hit crossed.
+PG8 — 100% and Nicole's outfit
+  Do: reach 100%.   Expect: "The belt has absorbed 100% of the magicka."; the objective "Return to
+      Nicole"; the belt does not evolve and no lockout starts. Nicole changes into the nine pieces (Black
+      Soul-Goo hood, catsuit, gloves and ballet boots, Warded collar, both cuffs, belt and bra) and the
+      mage robes are gone.
+PG9 — Release and recipe
+  Do: choose "I've finished the test, and it didn't evolve. Can you please let me out now?".
+  Expect: the belt is removed and gone from the inventory; the plugs and piercing stay on; the quest
+      completes (stage 100). After the dialogue menu closes the notification "Nicole's findings have
+      unlocked the Black Soul-Goo Chastity Belt recipe." appears.
+  Do: at a forge with 1 filled Black Soul Gem and 1 Concentrated Black Goo, craft.   Expect: the Black
+      Soul-Goo Chastity Belt (`help "Soul-Goo" 4`, 00089E).
+PG10 — After the quest
+  Do: ask Nicole "What are you wearing, by the way?".   Expect: her two lines. The research topic "Do you
+      have any other ideas for your research?" no longer offers the belt.
+PG11 — Save/reload at each stage
+  Do: save and reload during the fitting, after the belt is fitted, during the goo wait, at the result
+      topic, during the refit, after the refit, mid-exposure (check the percentage does not repeat), at
+      100% and after the release.   Expect: each step resumes (the stage and objective match), no
+      repeated notification, and no "GooBelt: Pure Goo" errors in the log.
+PG12 — Pickpocketing Nicole
+  Do: pickpocket each worn piece from Nicole (Soul-Goo and Warded) after stage 60.   Expect: the
+      piece is not taken, or comes back to her at once.
 
 Refactor smoke (maintainability branch)
 ---------------------------------------

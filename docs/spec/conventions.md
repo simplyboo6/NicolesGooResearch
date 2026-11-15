@@ -230,8 +230,9 @@ Placed references `00082E`–`000833` are manual-source owned but keep their exi
 save stability. Code-owned FormIDs stay below `0x1000`; new records created in Creation Kit use
 `>= 0x1000`. Code-owned ranges, as in `tools/GooBelt.Records/Data/FormIds.cs`:
 Goo-Steel Chastity Belt (Phase 1) `000800`-`00080D`, Goo Protection (Phase 2) `00080E`-`000879`
-(including the Warded recipes), Goo Evolution and Trapped in Wards (Phase 3) `00087A`-`00089D`, Soul-Goo set `00089E`-`0008A8`, Warded Special menu `0008A9`-`0008AA`, Bondage mode `0008AB`-`0008BF`, bondage colours `0008F4`-`000902` (the 12 Red and White arm restraints `0008F4`-`0008FF` in the order Red then White, armbinder, boxbinder, butterfly, each inventory then rendered; then the form lists `000900`, `000901`, `000902`), armoured Soul-Goo sets `0008C0`-`0008F3` (48 armours in the order class Heavy then Light, colour Black, Red, White, piece Catsuit, Gloves, Boots, Hood, each inventory then rendered, then the four form lists `0008F0`-`0008F3`); the next
-free ID is `000903`. The Warded
+(including the Warded recipes), Goo Evolution and Trapped in Wards (Phase 3) `00087A`-`00089D`, Soul-Goo set `00089E`-`0008A8`, Warded Special menu `0008A9`-`0008AA`, Bondage mode `0008AB`-`0008BF`, bondage colours `0008F4`-`000902` (the 12 Red and White arm restraints `0008F4`-`0008FF` in the order Red then White, armbinder, boxbinder, butterfly, each inventory then rendered; then the form lists `000900`, `000901`, `000902`), armoured Soul-Goo sets `0008C0`-`0008F3` (48 armours in the order class Heavy then Light, colour Black, Red, White, piece Catsuit, Gloves, Boots, Hood, each inventory then rendered, then the four form lists `0008F0`-`0008F3`); The Pure Goo Belt quest `000904`-`000924` (the quest, its globals, the prototype belt, the recipe, Nicole's empty
+outfit, the view and the dialogue); the next
+free ID is `000925`. The Warded
 set's records are numbered within these ranges as listed above. Do not reuse or renumber existing
 records. New records should use stable EditorIDs and the `GooBelt_` prefix where possible.
 

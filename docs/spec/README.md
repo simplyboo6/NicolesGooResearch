@@ -21,7 +21,7 @@ sources.
 | [quests/goo-protection.md](quests/goo-protection.md) | The Goo Protection quest (Phase 2): decisions, stages, dialogue style, journal, key sale, contract and acceptance. |
 | [quests/goo-evolution.md](quests/goo-evolution.md) | The Goo Evolution quest (Phase 3). |
 | [quests/trapped-in-wards.md](quests/trapped-in-wards.md) | The Trapped in Wards quest (Phase 3). |
-| [quests/the-pure-goo-belt.md](quests/the-pure-goo-belt.md) | The Pure Goo Belt quest (planned): the Soul-Goo belt test, the doubled magic threshold, the Black Soul-Goo belt recipe and Nicole's Soul-Goo outfit. |
+| [quests/the-pure-goo-belt.md](quests/the-pure-goo-belt.md) | The Pure Goo Belt quest (implemented, acceptance pending): the Soul-Goo belt test, the doubled magic threshold, the Black Soul-Goo belt recipe and Nicole's Soul-Goo outfit. |
 
 ## Phases
 
@@ -58,8 +58,8 @@ Implemented; in-game acceptance is pending.
   Curses checkouts, or any other external mod. The only intended fallback that would
   touch another mod is a PR into Unforgiving Devices, and only with explicit user approval.
 - The belt is **female-only**. The worn model has no male variant by user decision.
-- Existing saves with Phase 1 belts and Soul Keys must continue to work. Phase 2 disables the
-  key forge recipe but does not invalidate already-owned keys.
+- Saves from before 0.3.110 are not supported (old-save compatibility code was removed). Phase 2
+  disables the key forge recipe but does not invalidate already-owned keys.
 
 ## Open questions
 
