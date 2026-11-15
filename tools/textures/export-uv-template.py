@@ -5,7 +5,7 @@ Rune placement needs to know where each mesh piece sits on the texture atlas, wh
 mirrored, and which atlas direction points up on the body. Only skinned or unskinned Skyrim SE
 BSTriShape blocks are supported, because those are what the Devious Devices meshes use.
 
-Usage: tools/export-uv-template.py --nif <mesh.nif> --ppm <out.ppm> --json <out.json> [--size 2048]
+Usage: tools/textures/export-uv-template.py --nif <mesh.nif> --ppm <out.ppm> --json <out.json> [--size 2048]
 """
 import argparse
 import json

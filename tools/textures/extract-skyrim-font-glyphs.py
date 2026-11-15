@@ -4,8 +4,8 @@
 The Warded runes use the game's own script rather than shapes redrawn from memory. Run against the
 player's own copy of "Skyrim - Interface.bsa", which stores interface/fonts_en.swf uncompressed.
 
-Usage: tools/extract-skyrim-font-glyphs.py --bsa <Skyrim - Interface.bsa> --font Daedric --output <out.json>
-       tools/extract-skyrim-font-glyphs.py --bsa <Skyrim - Interface.bsa> --list
+Usage: tools/textures/extract-skyrim-font-glyphs.py --bsa <Skyrim - Interface.bsa> --font Daedric --output <out.json>
+       tools/textures/extract-skyrim-font-glyphs.py --bsa <Skyrim - Interface.bsa> --list
 """
 import argparse
 import json

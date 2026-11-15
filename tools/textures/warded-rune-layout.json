@@ -1,5 +1,5 @@
 {
-  "_comment": "Atlas pixel coordinates on a 2048 grid, from tools/export-uv-template.py. Only the outer shell islands carry runes; the large textured panels are the inner padding facing the body. 'up' is the on-body up direction of each letter in atlas space, 'start' is the baseline centre of the first letter, and a space in 'text' leaves a gap.",
+  "_comment": "Atlas pixel coordinates on a 2048 grid, from tools/textures/export-uv-template.py. Only the outer shell islands carry runes; the large textured panels are the inner padding facing the body. 'up' is the on-body up direction of each letter in atlas space, 'start' is the baseline centre of the first letter, and a space in 'text' leaves a gap.",
   "items": [
     {
       "name": "belt",

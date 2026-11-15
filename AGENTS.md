@@ -14,7 +14,7 @@ Nicole's Goo Research is an independent Skyrim SE/AE mod (this folder is the mod
 ## Environment
 
 - Host: **Debian 13 (trixie), no Windows toolchain here.** `mono` runs the managed `PapyrusCompiler.exe` and `wine` runs the native `PapyrusAssembler.exe`; `tools/compile-papyrus.sh` wraps both and uses the pinned checkouts in `tools/deps` (`tools/deps.lock`). CI (UD and DDNG compile on push to `main`; UDN has no CI) remains the authoritative gate. Commands, env vars and SDK versions: `BUILDING.md`, `docs/mutagen-notes.md`.
-- Record editing via **Mutagen** (C#/.NET, runs natively on Linux). Spike at `tools/mutagen-spike/`.
+- Record editing via **Mutagen** (C#/.NET, runs natively on Linux).
 - 7-Zip installed (binary is `7z` on this Debian 13 box; `7zz` elsewhere; needed for `../DeviousCurses_0.9.0.1.7z` in the parent folder).
 - The user runs the game themselves via MO2 (Proton) — play-testing is a user task; generate play-test checklists for that. Reading `Papyrus.log` from the Proton prefix is fair game for smoke-testing.
 
@@ -75,7 +75,7 @@ These are the maintainer's iteration rules for this repo; follow them by default
 - ARMO `WorldModel` needs its own alternate textures (ArmorAddon ones do not carry): see
   `docs/mutagen-notes.md`. The Goo-Steel texture sets name DD's own Lustrous files, so the mod
   needs an installed Devious Devices that has them and ships no DD files.
-- Warded textures are procedural (`tools/generate-warded-textures.py`); runes go on the outer
+- Warded textures are procedural (`tools/textures/generate-warded-textures.py`); runes go on the outer
   shell islands only. Regenerating rewrites all nine DDS files; the committed DDS files are the
   authoritative copies. Details: `PLAN.md`, `docs/custom-texture.md`.
 - The Warded ward charm is Devious Curses `0x845`, resolved at runtime and never a master. Charm

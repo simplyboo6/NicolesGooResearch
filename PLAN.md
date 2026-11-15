@@ -548,13 +548,13 @@ Evidence is `file:line` into `Scripts/Source` and the pinned `tools/deps` source
   direction is correct.
 - **Warded textures:** DD padded UVs have outer-shell islands and inner-padding islands; the large
   textured atlas panels face the body (inner padding), the sparse black islands are the visible
-  outer shell. Found with `tools/export-uv-template.py`; runes go on the outer shell only.
+  outer shell. Found with `tools/textures/export-uv-template.py`; runes go on the outer shell only.
 - **Daedric letters:** the game's `Daedric` font (`$DaedricFont`) is in `interface/fonts_en.swf`
   (uncompressed in `Skyrim - Interface.bsa`) with vector outlines in a DefineFont3 tag; the same SWF
   has `Dragon_script`, `Dwemer`, `Falmer` and `Mage Script`.
 - **Lustrous materials:** on DD's atlases the outer shell is a constant: diffuse 0, specular 255,
   environment about 74, flat normal. Inner padding: diffuse about 16, specular 33, environment about
-  12. Metal parts: diffuse above about 25. `tools/warded-materials.json` records the levels per
+  12. Metal parts: diffuse above about 25. `tools/textures/warded-materials.json` records the levels per
   island; the generator rasterises in Python because ImageMagick's policy here blocks `@file` input.
 - **UV layouts:** DD's `_go` ground meshes have the same islands as the worn belt, bra and collar, so
   the generator reads `_go` meshes for UVs. They ship in DD 5.2 but not in the DD NG mod alone.

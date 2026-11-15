@@ -18,9 +18,10 @@ copies DD's alternate-texture entries (`docs/mutagen-notes.md`).
 
 ## Warded set
 
-Entirely procedural, from `tools/generate-warded-textures.py` (rune layout `tools/warded-rune-layout.json`,
-island materials `tools/warded-materials.json`, Daedric outlines `tools/daedric-glyphs.json`, extracted
-by `tools/extract-skyrim-font-glyphs.py`; UVs from DD's `_go` meshes via `tools/export-uv-template.py`).
+Entirely procedural, from `tools/textures/generate-warded-textures.py` (rune layout
+`tools/textures/warded-rune-layout.json`, island materials `tools/textures/warded-materials.json`, Daedric
+outlines `tools/textures/daedric-glyphs.json`, extracted by `tools/textures/extract-skyrim-font-glyphs.py`; UVs
+from DD's `_go` meshes via `tools/textures/export-uv-template.py`; see `tools/textures/README.md`).
 The nine DDS files under `goobelt\warded1\` are committed and authoritative; regenerating rewrites
 all of them. Runes go on the outer shell islands only. Island and material facts: `PLAN.md`.
 

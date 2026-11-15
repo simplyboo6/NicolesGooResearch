@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """Generate the Warded set's textures procedurally, with no pixels from any other mod.
 
-Each island of DD's UV layout gets a flat material from tools/warded-materials.json: glossy shell,
+Each island of DD's UV layout gets a flat material from tools/textures/warded-materials.json: glossy shell,
 matte padding or brushed hardware. The engravings then spell words in the game's own Daedric
-letters, using the outlines that tools/extract-skyrim-font-glyphs.py saved to
-tools/daedric-glyphs.json. The script is deterministic: the same inputs give the same pixels before
+letters, using the outlines that tools/textures/extract-skyrim-font-glyphs.py saved to
+tools/textures/daedric-glyphs.json. The script is deterministic: the same inputs give the same pixels before
 DDS compression, so the committed DDS files are the authoritative copies.
 
-Usage: tools/generate-warded-textures.py --dd-meshes <DD's meshes/devious/devices> [--output-dir <dir>]
+Usage: tools/textures/generate-warded-textures.py --dd-meshes <DD's meshes/devious/devices> [--output-dir <dir>]
            [--preview-dir <dir>] [--only belt|bra|collar|armcuffs|legcuffs]
 Requires ImageMagick 7 (`magick`) for DDS writing. DD's meshes are read for their UV layout only.
 """
@@ -22,15 +22,16 @@ import sys
 import tempfile
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
-LAYOUT = ROOT / "tools" / "warded-rune-layout.json"
-MATERIALS = ROOT / "tools" / "warded-materials.json"
-GLYPHS = ROOT / "tools" / "daedric-glyphs.json"
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parent.parent
+LAYOUT = HERE / "warded-rune-layout.json"
+MATERIALS = HERE / "warded-materials.json"
+GLYPHS = HERE / "daedric-glyphs.json"
 OUTPUT_DIR = ROOT / "assets" / "textures" / "goobelt" / "warded1"
 
 # Loading the hyphenated sibling tool should not leave a __pycache__ in the repo.
 sys.dont_write_bytecode = True
-_spec = importlib.util.spec_from_file_location("export_uv_template", ROOT / "tools" / "export-uv-template.py")
+_spec = importlib.util.spec_from_file_location("export_uv_template", HERE / "export-uv-template.py")
 uv_template = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(uv_template)
 
