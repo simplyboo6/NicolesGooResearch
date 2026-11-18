@@ -50,6 +50,16 @@ Bool Property ObeysEvolutionLock = False Auto
 ; flag seals it exactly like a Warded lockout.
 Bool Property ObeysPureGooLock = False Auto
 
+; Set only on the player's spare suit (The Pure Goo Suit quest). While the quest runs, or until Nicole removes the suit, the
+; wearer's PureGooSuitLockedKey flag seals it exactly like a Warded lockout.
+Bool Property ObeysPureGooSuitLock = False Auto
+
+; Set only on Nicole's own devices: they are sealed against every actor and only our authorized removals take them off. UD's
+; "unlock all" flag (UD_blockSlotUpdate) does not authorize a removal either. UD sets that flag only around its own debug
+; "Unlock all" (UD_CustomDevice_NPCSlot.removeAllDevices) and its slot maintenance skips an actor that has it, so ordinary
+; slot updates, which only re-render, never need it.
+Bool Property NicoleOnly = False Auto
+
 Function InitPost()
     parent.InitPost()
     ; UD treats "none" like "Share" when it activates a device directly (UDCustomDeviceMain.activateDevice), so
@@ -129,7 +139,15 @@ Bool Function IsLockoutSealed()
     if ObeysEvolutionLock && GooBelt_EvolutionQuestScript.IsLocked(loc_wearer)
         return True
     endif
-    return ObeysPureGooLock && GooBelt_PureGooBeltQuestScript.IsLocked(loc_wearer)
+    if ObeysPureGooLock && GooBelt_PureGooBeltQuestScript.IsLocked(loc_wearer)
+        return True
+    endif
+    return ObeysPureGooSuitLock && GooBelt_PureGooSuitQuestScript.IsLocked(loc_wearer)
+EndFunction
+
+; True while UD's own "Unlock all" runs on the wearer, which forces the removal unless the device is Nicole's.
+Bool Function IsUdForcedRemoval(Actor akWearer)
+    return !NicoleOnly && akWearer && StorageUtil.GetIntValue(akWearer, GooBelt_Utils.UdBlockSlotUpdateKey()) == 1
 EndFunction
 
 Function SealMenu()
@@ -293,7 +311,7 @@ Function unlockRestrain(bool abForceDestroy = false, bool abWaitForRemove = True
     Actor loc_wearer = GetWearer()
     Bool loc_scripted = loc_wearer && IsScriptedRemoval(loc_wearer)
     ; UD sets this wearer flag around its own debug "Unlock all".
-    Bool loc_force = loc_wearer && StorageUtil.GetIntValue(loc_wearer, GooBelt_Utils.UdBlockSlotUpdateKey()) == 1
+    Bool loc_force = IsUdForcedRemoval(loc_wearer)
 
     ; A device without a key route (KeyUnlockable false) ignores _keyUnlockActive.
     Bool loc_keyAllowed = _keyUnlockActive && KeyUnlockable

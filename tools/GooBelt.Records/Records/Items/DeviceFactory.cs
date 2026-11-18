@@ -290,8 +290,12 @@ internal static partial class Items
         script.Properties.Add(BuildHelpers.ObjectProperty("UD_DeviceKeyword", kind.DeviousKeyword));
         script.Properties.Add(BuildHelpers.ObjectProperty("RemovalToken", removalToken));
         script.Properties.Add(BuildHelpers.ObjectProperty("zad_deviceKey", soulKey));
-        script.Properties.Add(BuildHelpers.IntListProperty("UD_LockList", SoulLock));
-        script.Properties.Add(BuildHelpers.StringListProperty("UD_LockNameList", "Soul Lock"));
+        if (!spec.NoLocks)
+        {
+            script.Properties.Add(BuildHelpers.IntListProperty("UD_LockList", SoulLock));
+            script.Properties.Add(BuildHelpers.StringListProperty("UD_LockNameList", "Soul Lock"));
+        }
+
         script.Properties.Add(BuildHelpers.IntProperty("UD_Level", 1));
         script.Properties.Add(BuildHelpers.IntProperty("UD_Cooldown", 0));
         script.Properties.Add(BuildHelpers.FloatProperty("UD_CutChance", 0f));
@@ -360,6 +364,16 @@ internal static partial class Items
         if (spec.PureGooQuest is { } pureGooQuest)
         {
             script.Properties.Add(BuildHelpers.ObjectProperty("PureGooQuest", pureGooQuest));
+        }
+
+        if (spec.ObeysPureGooSuitLock)
+        {
+            script.Properties.Add(BuildHelpers.BoolProperty("ObeysPureGooSuitLock", true));
+        }
+
+        if (spec.NicoleOnly)
+        {
+            script.Properties.Add(BuildHelpers.BoolProperty("NicoleOnly", true));
         }
 
         rendered.VirtualMachineAdapter = BuildHelpers.Adapter(script);

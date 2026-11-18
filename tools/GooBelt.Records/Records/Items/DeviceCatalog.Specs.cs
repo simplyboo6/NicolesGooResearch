@@ -1,3 +1,5 @@
+using Mutagen.Bethesda.Plugins;
+
 namespace GooBelt.Records;
 
 internal static partial class DeviceCatalog
@@ -163,6 +165,29 @@ internal static partial class DeviceCatalog
         null,
         HasGooProtectionQuest: false,
         ObeysWardedLockout: true);
+
+    // The Pure Goo Suit quest's spare suit for the player, "Nicole's Spare Soul-Goo Catsuit, Gloves, Ballet Boots and Hood": the Black
+    // pieces under their own records, with no Locks section and no key route, sealed by the quest lock while the quest runs and removed
+    // only by Nicole's authorized removal. Not in any recipe or merchant list; they obey a Warded lockout but never start one.
+    private const string SpareDescription = "Nicole's spare suit of pure goo, shaped with a soul gem. Only she can open it.";
+
+    public static readonly DeviceSpec SpareCatsuit = SpareOf(SoulGooCatsuit, "GooBelt_SpareCatsuit", "Nicole's Spare Soul-Goo Catsuit", FormIds.SpareCatsuitInventory, FormIds.SpareCatsuitRendered);
+    public static readonly DeviceSpec SpareGloves = SpareOf(SoulGooGloves, "GooBelt_SpareGloves", "Nicole's Spare Soul-Goo Gloves", FormIds.SpareGlovesInventory, FormIds.SpareGlovesRendered);
+    public static readonly DeviceSpec SpareBoots = SpareOf(SoulGooBoots, "GooBelt_SpareBoots", "Nicole's Spare Soul-Goo Ballet Boots", FormIds.SpareBootsInventory, FormIds.SpareBootsRendered);
+    public static readonly DeviceSpec SpareHood = SpareOf(SoulGooHood, "GooBelt_SpareHood", "Nicole's Spare Soul-Goo Hood", FormIds.SpareHoodInventory, FormIds.SpareHoodRendered);
+
+    private static DeviceSpec SpareOf(DeviceSpec black, string editorIdPrefix, string name, FormKey inventory, FormKey rendered) =>
+        black with
+        {
+            EditorIdPrefix = editorIdPrefix,
+            Name = name,
+            Description = SpareDescription,
+            InventoryKey = inventory,
+            RenderedKey = rendered,
+            KeyUnlockable = false,
+            NoLocks = true,
+            ObeysPureGooSuitLock = true,
+        };
 
     // Worn only through bondage mode; never sold or crafted. Like the rest of the set it obeys the Warded lockout
     // without starting one, but its plug may still be removed during one.

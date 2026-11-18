@@ -6,16 +6,16 @@ environment commands: `BUILDING.md`; live MO2 path and sibling-repo facts: `WORK
 
 ## Status
 
-As of 0.3.117: verifier PASS 5280, 55 PEX, ESP sha256
-`fb3cc72c3096afc8c11bfed958e0e96f8cc0ae7f5a0c94050593caf312c4fb73`. Saves from before 0.3.110 are not supported
+As of 0.3.119: verifier PASS 6071, 56 PEX, ESP sha256
+`baedfe319cacf588755e068fb27f8dc27f564442367b8237f149815edf4f1010`. Saves from before 0.3.110 are not supported
 (old-save compatibility code was removed). Implemented: the Goo-Steel belt
 and bra, the Phase 2 quest, Nicole's NPC (exported face, voice, daily routine), the CK farmhouse with
 its map marker, the full Warded set (belt, bra, collar, both cuffs, procedural rune textures,
 non-consuming ward charm, shared removal lockout, five forge recipes), the Goo Evolution and Trapped
-in Wards quests, The Pure Goo Belt quest, The Pure Goo Suit quest (built 0.3.117) with the 24 armored Soul-Goo recipes (0.3.116), Nicole's gag-speak exclusion, the Black Soul-Goo set with its panel gag, bondage mode and event-driven monitor,
+in Wards quests, The Pure Goo Belt quest, The Pure Goo Suit quest (built 0.3.117, play-test fixes 0.3.118) with the 24 armored Soul-Goo recipes (0.3.116), Nicole's gag-speak exclusion, the Black Soul-Goo set with its panel gag, bondage mode and event-driven monitor,
 the armored Heavy/Light sets with enchanting, and the put-back of covered devices. Only part of it
 has been play-tested. Awaiting in-game play-test (`docs/testplan-full.txt`): S1-S9, WS1-WS8, BG1-BG12,
-BM1-BM23, BC1-BC8, AR1-AR9, EN1-EN8, DI1, R6, R8-R10, TW8-TW12, E11, E12, PG13, PS1-PS16; the rest is in "Open work" below. Version
+BM1-BM23, BC1-BC8, AR1-AR9, EN1-EN8, DI1, R6, R8-R10, TW8-TW12, E11, E12, PG13, PS1-PS24; the rest is in "Open work" below. Version
 history, per-build gates and ESP hashes: `CHANGELOG.md`.
 
 The maintainability refactor (Papyrus wrapping, shared helpers, generated FormIds, verifier splits) is
@@ -65,7 +65,10 @@ on branch `maintainability`; the ESP is unchanged. Its in-game smoke test, TESTP
   Soul-Goo outfit, 24 armored Soul-Goo forge recipes, Nicole as a vanilla follower.
   - [x] Probes in the spec ("Probe results"); the claims that remain unverified are in Active known-unknowns.
   - [x] Build: quest, ruin aliases, companion packages and timers, dialogue, outfit state, recipes, follower.
-  - [ ] In-game acceptance (TESTPLAN PS1-PS16).
+  - [x] 0.3.118 play-test fixes: ruin name in the objective (`StoresText`), no marker on the Visit objective, "Let's go.",
+    the player's spare suit (Nicole's Spare Soul-Goo set, `0x000965`-`0x000970`), her hood only while companion state > 0,
+    and her own quest-unique devices (`0x000971`-`0x00098A`) so UD's help menu can no longer unlock them.
+  - [ ] In-game acceptance (TESTPLAN PS1-PS24).
 - [ ] **Phase 4 — packaging and walkthrough:** FOMOD, release workflow, and walkthrough.
 
 ## Locked decisions
@@ -128,13 +131,19 @@ on branch `maintainability`; the ESP is unchanged. Its in-game smoke test, TESTP
 
 In-game, unless stated. Test steps are in "Open work" below and `docs/testplan-full.txt`.
 
-- The Pure Goo Suit (0.3.117, TESTPLAN PS1-PS16; all reasoned, unverified): quest stages and objectives reset on `Start()`
+- The Pure Goo Suit (0.3.117, TESTPLAN PS1-PS24; all reasoned, unverified): quest stages and objectives reset on `Start()`
   after `Stop()`; `IsInLocation` includes child locations, and the timing of `OnLocationChange`; a teammate with an alias
   follow package comes along on fast travel; the wait package keeps Nicole at the marker; the dismiss override's missing
   FULL merges with the master; the override INFO is ordered ahead of `07A1EA` with no PNAM; swapping the Black pieces for
   the Red ones does not trip the Soul-Goo monitor; a completed-but-running quest answers `GetQuestRunning` == 1;
   `Cell.Reset` respawns the boss; `GetInCurrentLocFormList` and `GetIsEditorLocation` match through the parent chain;
   `GetRelationshipRank` with a null target compares against the player.
+- The Pure Goo Suit, 0.3.118 (TESTPLAN PS17-PS24; all reasoned, unverified): UD's debug "Unlock all" on Nicole sets
+  `UD_blockSlotUpdate` and loops `unlockRestrain` until she is empty, so her sealed devices refuse and that UD thread may
+  spin; UD with no Locks section on these devices (Nicole's
+  copies and the spare suit); the spare suit's fitting after `Start()` and its retry on load; the `OnItemRemoved` guard
+  signals (`UDLockOperations`, `UD_blockSlotUpdate`, the event container); a piece the player takes in trade is returned to
+  Nicole. Saves from before 0.3.118 are not supported for Nicole's devices (no swap of earlier-build devices).
 
 - Nicole's gag quiet window (0.3.115, TESTPLAN GS1-GS2; reasoned, unverified): that Nicole's unprompted gag line
   after a conversation came from DD resetting `canTalk` on menu close, and that the 5-game-minute
@@ -262,11 +271,18 @@ requires an in-game check.
 - [ ] **[test]** Implemented; in-game acceptance pending: start, goo test, refit, 10% notifications, outfit change,
   release, recipe and the after-quest topic (TESTPLAN PG1-PG13). Claims in Active known-unknowns.
 
-### The Pure Goo Suit (0.3.117; TESTPLAN PS1-PS16)
+### The Pure Goo Suit (0.3.117, fixes 0.3.118; TESTPLAN PS1-PS24)
 
 - [ ] **[test]** Implemented; in-game acceptance pending: offer, ruin pick and boss reset, companion follow, wait and
   resume, timeouts, the research wait, Red outfit, recipes at the forge, follower recruit and dismiss, UD menu refusals
-  and save/reload (TESTPLAN PS1-PS16). Claims in Active known-unknowns.
+  and save/reload (TESTPLAN PS1-PS16), plus the 0.3.118 fixes: the objective text, the spare suit and its
+  refusals and removal, Nicole's hood, and her own devices in the UD menu and trade inventory (PS17-PS24). Claims in
+  Active known-unknowns.
+
+- [ ] **[test]** 0.3.118 fixes (TESTPLAN PS17-PS24): the ruin name in the objective, the spare suit (fitted, refused by every
+  key and struggle route, removed after the test and by the fallback topic), Nicole's hood on and off, her own devices
+  visible in her trade inventory but not takeable, with no unlock, struggle or cut in UD's help menu and no animation loop
+  (a save from 0.3.118 or a new game is required; PS24 is a note only).
 
 ### Nicole gag speak (0.3.113; TESTPLAN GS1-GS3)
 
@@ -764,6 +780,12 @@ Evidence is `file:line` into `Scripts/Source` and the pinned `tools/deps` source
   (`ActorIsFollower`, `isInFaction(UDCDmain.FollowerFaction)` at line 1500; `UDCustomDeviceMain.psc:123`).
 - Mutagen's `DialogTopic.DeepCopy` carries the master's INFOs/Responses, so the override clears `Responses` first
   (`Records/DialoguePureGooSuit.cs:127-129`).
+
+- UD's help menu lists every device registered on the actor and has no flag that hides one
+  (`UD_CustomDevice_NPCSlot.psc:222-286`, `GetUserSelectedDevice`). Its key route counts the helper's inventory as well as the
+  wearer's (`UD_CustomDevice_RenderScript.psc:4135-4136`, in `NthLockMinigamesAllowed`, line 4113).
+- `zadlibs_UDPatch.psc` counts lock operations per actor in the StorageUtil key `UDLockOperations` (`+1` at lines 74, 240, 374;
+  `-1` at lines 181, 340, 450); `GooBelt_NicoleScript.psc:49-58` reads it.
 
 ### Soul-Goo set, armored sets and enchanting
 

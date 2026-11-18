@@ -13,6 +13,7 @@ internal static partial class Dialogue
     private const string PureGooSuitTestScript = "TIF_GooBelt_PureGooSuitTest";
     private const string PureGooSuitCompleteScript = "TIF_GooBelt_PureGooSuitComplete";
     private const string PureGooSuitFollowScript = "TIF_GooBelt_PureGooSuitFollow";
+    private const string PureGooSuitRemoveScript = "TIF_GooBelt_PureGooSuitRemove";
     private const string PureGooSuitDismissScript = "TIF_GooBelt_NicoleDismiss";
 
     // The wearing topic gains the offer as its first INFO (the four existing lines plus a fifth). The original INFO, kept so its FormID
@@ -38,12 +39,27 @@ internal static partial class Dialogue
         offer.LinkTo.Add(new FormLink<IDialogTopicGetter>(okay.FormKey));
         offer.LinkTo.Add(new FormLink<IDialogTopicGetter>(later.FormKey));
 
+        // Ordered refusal first, as in BuildPureGooOffer: the first INFO whose conditions pass is spoken. The spare suit locks on only when
+        // nothing the player wears carries zad_Lockable, so any restraint (the check The Pure Goo Belt uses) refuses the start.
+        var refused = NewInfo(mod, okay, FormIds.PureGooSuitOkayRestrainedInfo, "GooBelt_PureGooSuitOkayRestrainedInfo");
+        refused.Conditions.Add(SubjectIsCondition(nicole.FormKey));
+        refused.Conditions.Add(QuestRunningCondition(FormIds.PureGooSuitQuest, 0));
+        refused.Conditions.Add(PlayerWearsKeywordCondition(GameForms.ZadLockable, CompareOperator.EqualTo, 1));
+        refused.Flags = new DialogResponseFlags { Flags = DialogResponses.Flag.Goodbye };
+        AddResponses(refused, "I can't start the test while you're wearing any restraints.");
+        okay.Responses.Add(refused);
+
         var okayInfo = NewInfo(mod, okay, FormIds.PureGooSuitOkayInfo, "GooBelt_PureGooSuitOkayInfo");
         okayInfo.Conditions.Add(SubjectIsCondition(nicole.FormKey));
         okayInfo.Conditions.Add(QuestRunningCondition(FormIds.PureGooSuitQuest, 0));
+        okayInfo.Conditions.Add(PlayerWearsKeywordCondition(GameForms.ZadLockable, CompareOperator.EqualTo, 0));
         okayInfo.Flags = new DialogResponseFlags { Flags = DialogResponses.Flag.Goodbye };
-        AddResponses(okayInfo, "Let's see what this suit can do.");
-        // The line is spoken before the quest tries to start; the fragment shows the notification when no ruin can be picked.
+        AddResponses(
+            okayInfo,
+            "Wonderful. You'll need protecting too, so I made you a suit of your own.",
+            "Hold still while I seal you in. Only I can take it off, so don't lose me in there.");
+        // The lines are spoken before the quest tries to start; the fragment shows the notification when no ruin can be picked, and
+        // locks the spare suit on only once the quest has started.
         AttachFragment(okayInfo, PureGooSuitStartScript, BuildHelpers.ObjectProperty("PureGooSuit", FormIds.PureGooSuitQuest));
         okay.Responses.Add(okayInfo);
 
@@ -70,7 +86,8 @@ internal static partial class Dialogue
         var test = AddEvolutionTopic(
             mod, suit, nicole, FormIds.PureGooSuitTestTopic, FormIds.PureGooSuitTestInfo, FormIds.PureGooSuitTestBranch,
             "GooBelt_PureGooSuitTest", "How did the test go?", stage: 50, PureGooSuitTestScript, goodbye: true,
-            "Fairly well. It kept me safe from the traps, but without any armor it's no use.",
+            "Fairly well. It kept us both safe from the traps, but without any armor it's no use.",
+            "Hold still and I'll let you out of yours.",
             "I'm going to head home and do some research. Why don't you come visit in a few days?");
 
         var research = AddEvolutionTopic(
@@ -97,7 +114,7 @@ internal static partial class Dialogue
         follow.Conditions.Add(SubjectIsCondition(nicole.FormKey));
         follow.Conditions.Add(GlobalCondition(GameForms.PlayerFollowerCount, CompareOperator.EqualTo, 0));
         follow.Flags = new DialogResponseFlags { Flags = DialogResponses.Flag.Goodbye };
-        AddResponses(follow, "I'd love to. Exploring with you is always a joy.");
+        AddResponses(follow, "Let's go.");
         AttachFragment(follow, PureGooSuitFollowScript, BuildHelpers.ObjectProperty("DialogueFollower", GameForms.DialogueFollowerQuest));
         ofCourse.Responses.Add(follow);
 
@@ -116,6 +133,63 @@ internal static partial class Dialogue
 
         BuildNicoleDismiss(mod, skyrim, nicole);
         return [carryOn, test, research, newSuit];
+    }
+
+    // The fallback for a suit still on the player after the adventure ("Can you get me out of this suit?"). It lives on the Goo
+    // Protection quest, which always runs, so it works while The Pure Goo Suit is stopped (the wait timeout). Offered while the
+    // player holds any spare piece and the adventure is over: the quest is not running, or has reached stage 60.
+    private static DialogBranch BuildPureGooSuitRemoveDialogue(SkyrimMod mod, Quest main, Npc nicole)
+    {
+        var topic = mod.DialogTopics.AddNew().WithFormKey(FormIds.PureGooSuitRemoveTopic);
+        topic.EditorID = "GooBelt_PureGooSuitRemoveTopic";
+        topic.Version2 = 3;
+        topic.Name = "Can you get me out of this suit?";
+        topic.Priority = QuestProgressTopicPriority;
+        topic.Quest = new FormLinkNullable<IQuestGetter>(main.FormKey);
+        topic.Category = DialogTopic.CategoryEnum.Topic;
+        topic.Subtype = DialogTopic.SubtypeEnum.Custom;
+        topic.SubtypeName = "CUST";
+
+        var info = NewInfo(mod, topic, FormIds.PureGooSuitRemoveInfo, "GooBelt_PureGooSuitRemoveInfo");
+        info.Conditions.Add(SubjectIsCondition(nicole.FormKey));
+        // Any spare piece in the player's inventory (a rendered device is there exactly while locked), as one OR group, then the
+        // adventure-over group.
+        FormKey[] pieces = [FormIds.SpareCatsuitRendered, FormIds.SpareGlovesRendered, FormIds.SpareBootsRendered, FormIds.SpareHoodRendered];
+        for (var index = 0; index < pieces.Length; index++)
+        {
+            var condition = PlayerHasItemCondition(pieces[index]);
+            if (index < pieces.Length - 1)
+            {
+                condition.Flags |= Condition.Flag.OR;
+            }
+
+            info.Conditions.Add(condition);
+        }
+
+        var notRunning = QuestRunningCondition(FormIds.PureGooSuitQuest, 0);
+        notRunning.Flags |= Condition.Flag.OR;
+        info.Conditions.Add(notRunning);
+        info.Conditions.Add(StageCondition(FormIds.PureGooSuitQuest, CompareOperator.GreaterThanOrEqualTo, 60));
+        info.Flags = new DialogResponseFlags { Flags = DialogResponses.Flag.Goodbye };
+        AddResponses(info, "Of course. Hold still.");
+        AttachFragment(info, PureGooSuitRemoveScript, BuildHelpers.ObjectProperty("PureGooSuit", FormIds.PureGooSuitQuest));
+        topic.Responses.Add(info);
+
+        var branch = AddBranch(mod, main, topic, FormIds.PureGooSuitRemoveBranch, "GooBelt_PureGooSuitRemoveBranch");
+        topic.Branch = new FormLinkNullable<IDialogBranchGetter>(branch.FormKey);
+        return branch;
+    }
+
+    // GetItemCount on the player, explicitly: in dialogue the default subject is the speaking NPC.
+    private static ConditionFloat PlayerHasItemCondition(FormKey item)
+    {
+        var data = new GetItemCountConditionData
+        {
+            RunOnType = Condition.RunOnType.Reference,
+            Reference = new FormLink<ISkyrimMajorRecordGetter>(GameForms.PlayerRef),
+        };
+        data.ItemOrList = new FormLinkOrIndex<IItemOrListGetter>(data, item);
+        return new ConditionFloat { Data = data, CompareOperator = CompareOperator.GreaterThanOrEqualTo, ComparisonValue = 1 };
     }
 
     // Overrides vanilla's DialogueFollowerDismissTopic with one INFO of ours and none of Skyrim's, Dawnguard's or Dragonborn's.

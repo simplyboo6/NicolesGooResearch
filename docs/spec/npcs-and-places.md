@@ -139,6 +139,10 @@ permanently. Her outfit and rendered equipment must show the belt. This is narra
 the test and must persist across save/reload. The player must not be able to take the belt by
 pickpocketing; any theft of the inventory or rendered belt is reverted and Nicole re-equips it.
 
+Since 0.3.118 every device Nicole wears is her own quest-unique copy ("Nicole's Warded Goo-Steel Collar" and so on) that
+no key, lockpick, struggle or cut can remove, and that shows in her inventory and trade menu but cannot be taken (a piece the
+player takes is returned to her) ([The Pure Goo Suit](quests/the-pure-goo-suit.md#nicoles-worn-pieces-0318)).
+
 ### Key sale
 
 At stage 70+, Nicole offers the key sale. The purchase topic is **"I need a Soul Key."** and the

@@ -1,6 +1,6 @@
 # The Pure Goo Suit quest
 
-Specified 2026-11-18. Implemented in 0.3.117; in-game acceptance pending (TESTPLAN PS1-PS16). Follows [The Pure Goo Belt](the-pure-goo-belt.md).
+Specified 2026-11-18. Implemented in 0.3.117; in-game acceptance pending (TESTPLAN PS1-PS24). Follows [The Pure Goo Belt](the-pure-goo-belt.md).
 
 Nicole wants to field-test the Black Soul-Goo suit she made after the Pure Goo Belt failed to
 evolve. She joins the player as a temporary companion to clear a Nordic ruin. The suit keeps her
@@ -20,10 +20,21 @@ while this quest has not started:
 
 The player answers:
 
-- **"Okay"**: Nicole says "Let's see what this suit can do." and the quest starts, picking a ruin
-  ([Choosing the ruin](#choosing-the-ruin)). The line is chosen before the quest tries to start, so if
-  no ruin can be picked the quest does not start and the notification "Nicole can't think of
-  anywhere to test the suit right now. Ask her again later." is shown instead. The offer stays.
+- **"Okay"** with no restraints: Nicole says (user decision 2026-11-19, replacing "Let's see what
+  this suit can do."):
+
+  > Wonderful. You'll need protecting too, so I made you a suit of your own.
+
+  > Hold still while I seal you in. Only I can take it off, so don't lose me in there.
+
+  The quest starts, picking a ruin ([Choosing the ruin](#choosing-the-ruin)), and she locks
+  [the player's suit](#the-players-suit) on the player. The lines are chosen before the quest tries
+  to start, so if no ruin can be picked the quest does not start, nothing is locked on, and the
+  notification "Nicole can't think of anywhere to test the suit right now. Ask her again later." is
+  shown instead. The offer stays.
+- **"Okay"** while wearing any device that carries `zad_Lockable`: Nicole says "I can't start the
+  test while you're wearing any restraints." Nothing is removed, the quest does not start, and the
+  offer stays. This is the same check The Pure Goo Belt uses.
 - **"Maybe later"**: Nicole says "Suit yourself. I'll be here when you're ready." The offer stays.
 
 Asking the topic again repeats all five lines. The five-line version shows while this quest is not
@@ -65,9 +76,33 @@ alias with its own follow package, the way vanilla quest companions work. She do
 teammate for the adventure only (`SetPlayerTeammate(true, false)`, as the Companions radiant
 partner in `CR12QuestScript.psc:20` does), so she fights alongside the player and travels with
 them; the teammate flag is cleared when she heads home. She is already essential. She keeps her current outfit (Black Soul-Goo
-catsuit, gloves and ballet boots; Warded collar, cuffs and belt).
+catsuit, gloves and ballet boots; Warded collar, cuffs and belt) and puts on the Black Soul-Goo hood
+when the adventure starts. She takes the hood off again when she heads home (companion state 0),
+whichever way that happens.
 
-Objective: "Kill the leader of <ruin>", targeting the ruin's map marker and then the boss.
+Objective: "Clear the draugr in <ruin>" (user decision 2026-11-19), targeting the boss. The ruin
+alias must have the Stores Text flag, or text replacement shows "[...]" (seen in 0.3.117).
+
+### The player's suit
+
+A quest-only set of four pieces, **Nicole's Spare Soul-Goo Catsuit, Gloves, Ballet Boots and Hood**:
+copies of the Black Soul-Goo pieces ([Soul-Goo set](../devices/soul-goo.md)) that look and block
+the same. Only this quest uses them, and nothing else in the game gives them out. Like the
+Prototype Soul-Goo Chastity Belt, they have no Locks section and the Soul Key is refused, so only
+Nicole can remove them. Item description: "Nicole's spare suit of pure goo, shaped with a soul gem.
+Only she can open it."
+
+Nicole removes them in [After the boss](#after-the-boss), or through the fallback topic below, and
+keeps them: they leave the player's inventory (user decision 2026-11-19). Her removals run through
+`GooBelt_RemovalAuthorized`, as The Pure Goo Belt's do.
+
+**Fallback.** If the player still wears any of the spare pieces while the adventure is over (the
+quest is stopped by the wait timeout, or is at stage 60 or later), Nicole has a topic:
+
+**"Can you get me out of this suit?"**
+
+> Of course. Hold still.
+
 
 **Leaving early.** If the player leaves the ruin's location before the boss is dead, Nicole stops
 following, goes to the ruin's map marker and waits there, as vanilla followers do when told to wait.
@@ -91,11 +126,14 @@ if the player never speaks to her.
 
 **"How did the test go?"**
 
-> Fairly well. It kept me safe from the traps, but without any armor it's no use.
+> Fairly well. It kept us both safe from the traps, but without any armor it's no use.
+
+> Hold still and I'll let you out of yours.
 
 > I'm going to head home and do some research. Why don't you come visit in a few days?
 
-She stops following and goes home. Objective: "Visit Nicole in a few days".
+She removes the player's suit, stops following and goes home. Objective: "Visit Nicole in a few
+days", with no quest marker.
 
 ## Research
 
@@ -131,7 +169,8 @@ quest reaches stage 70, and pickpocket recovery covers the new pieces instead of
 The armored Soul-Goo recipes unlock, with the notification "Nicole's findings have unlocked the
 armored Soul-Goo recipes." shown after the Dialogue Menu closes. The player answers:
 
-- **"Of course."**: "I'd love to. Exploring with you is always a joy." She becomes the player's
+- **"Of course."**: "Let's go." (user decision 2026-11-19, replacing "I'd love to. Exploring with
+  you is always a joy."). She becomes the player's
   follower through the vanilla follower system. If the player already has a follower, she says
   instead "You already have someone with you. Come and find me when you're on your own."
 - **"Maybe later."**: "Suit yourself. I'll be here when you're ready."
@@ -176,6 +215,27 @@ the 2026-11-15 rule in [npcs-and-places.md](../npcs-and-places.md#gag-speak) tha
   every unlock and struggle route from that menu (play-test item).
 - **Follower frameworks** may manage her outfit. Her worn devices are quest items and stay on.
 
+## Nicole's worn pieces (0.3.118)
+
+Play-test of 0.3.117: once Nicole was a follower, UD's help menu let the player unlock her Warded
+cuffs with their own Soul Key, and she was left stuck in an animation loop. UD lists every device
+registered on an actor and has no flag that hides one, and UD's trade handler opens the same menu
+when a worn device's inventory item is taken.
+
+So in every outfit state, Nicole wears **her own quest-unique copies** of each device (user decision
+2026-11-19): real DD/UD devices with the source device's look, keywords and effects, plus
+`zad_QuestItem`, named with the prefix "Nicole's " (e.g. "Nicole's Warded Goo-Steel Collar"). They
+have no Locks section and are always sealed: every key, lockpick, struggle, cut and repair route is
+refused for every actor, and only the mod's own authorized swaps remove them. Their inventory
+records are ordinary playable records (user decision 2026-11-19): the pieces are visible in her
+inventory and trade menu but cannot be removed, because a piece the player takes is returned to her
+(`GooBelt_NicoleScript.OnItemRemoved`). The Warded copies never start or extend a lockout and have no ward charm. The copies
+cover the Goo-Steel belt, the five Warded pieces, the Black Soul-Goo catsuit, gloves, ballet boots
+and hood, and the Light Red catsuit, gloves and ballet boots. Saves from before 0.3.118 are not
+supported for Nicole's devices: nothing swaps the real devices an earlier build gave her. The spare
+suit is deleted when Nicole removes it. Her pickpocket recovery ignores UD's own item moves, so it
+cannot race a UD operation again.
+
 ## Recipes
 
 Unlocked by one global, `GooBelt_SoulGooArmorRecipesUnlocked`. Twenty-four forge recipes, one per
@@ -202,9 +262,9 @@ map-marker reference aliases, and the FormList of the nine hold locations.
 
 | Stage | Trigger | Objective |
 | --- | --- | --- |
-| 10 | "Okay" accepted; ruin picked; Nicole follows | Kill the leader of <ruin> |
+| 10 | "Okay" accepted; ruin picked; player's suit locked; Nicole follows in her hood | Clear the draugr in <ruin> |
 | 50 | Boss dead | Talk to Nicole |
-| 60 | "How did the test go?" chosen; start time recorded | Visit Nicole in a few days |
+| 60 | "How did the test go?" chosen; player's suit removed; start time recorded | Visit Nicole in a few days (no marker) |
 | 70 | Four game days after stage 60; outfit change | I wonder how Nicole's doing. I should go and check on her. |
 | 100 | "I like the new suit" chosen; recipes unlocked; `PotentialFollowerFaction` | none (complete) |
 
@@ -226,8 +286,8 @@ map-marker reference aliases, and the FormList of the nine hold locations.
 - **No stage fragments.** Stage logic lives in script functions on the quest script, not in QF stage
   fragments, so a console `setstage` changes the stage but does not run it. Play the dialogue instead.
 - **Journal text.** The quest name, description, stage log entries and objectives are in
-  `Records/PureGooSuit.cs:85-109`. The ruin alias has no `StoresText` flag; the objective and log
-  text use `<Alias=Ruin>`.
+  `Records/PureGooSuit.cs` (objective 10 at line 118, objective 60 at line 123 with no target). The Ruin alias has
+  `StoresText` (line 150), so `<Alias=Ruin>` resolves in the objective and log text.
 - **Ruin alias conditions** (`Records/PureGooSuit.cs`, `Data/GameForms.cs`): `LocationHasKeyword`
   `LocSetNordicRuin` and `LocTypeClearable`, `LocationHasRefType` `Boss`, `GetInCurrentLocFormList`
   `GooBelt_PureGooSuitHolds`, and `GetIsEditorLocation` == 0 for each of nine exclusions. The
@@ -249,9 +309,30 @@ map-marker reference aliases, and the FormList of the nine hold locations.
 - **Outfit.** `GooBelt_QuestController.IsRedOutfitDue` is true from suit stage 70; `EquipNicoleSet`
   and the pickpocket set-piece check use the red Light pieces then.
 - **Dialogue and IDs.** The wearing-topic offer INFO `0x00094E` is ordered ahead of the original
-  `0x000923`; the quest's records run `0x000948`-`0x000964` (`Data/FormIds.cs`), and the next free ID is
-  `0x000965`. The recipes are `0x000930`-`0x000947`, unlocked by `0x00092F`.
-- **Verifier**: `Verify/PureGooSuitVerifier.cs` (quest, aliases, packages, dialogue, conditions) and
+  `0x000923`; the quest's records run `0x000948`-`0x000964` (`Data/FormIds.cs`); 0.3.118 adds `0x000965`-`0x00098A`
+  (above), so the next free ID is `0x00098B`. The recipes are `0x000930`-`0x000947`, unlocked by `0x00092F`.
+- **The player's spare suit.** Four DD/UD pairs `0x000965`-`0x00096C`
+  (`GooBelt_Spare{Catsuit,Gloves,Boots,Hood}_{Inventory,Rendered}`), copies of the Black pieces with `DeviceSpec.NoLocks`
+  (no `UD_LockList`), `KeyUnlockable` false, `ObeysPureGooSuitLock` (sealed while the player StorageUtil
+  `GooBelt_PureGooSuitLocked` is set) and an obey-only Warded lockout (it never starts one). The rendered records are the
+  last entries of the four Soul-Goo rendered form lists. `FitSuit` fits them through `GooBelt_Utils.FitDeviceAndWait`
+  after `Start()` succeeds and again on load at stage 10; `RemoveSuit()` removes them with `GooBelt_RemovalAuthorized`
+  and destroys them. The Okay refusal INFO is `0x00096D`; the fallback topic is `0x00096E`-`0x000970` on `GooProtection`,
+  with `TIF_GooBelt_PureGooSuitRemove.psc`.
+- **Nicole's hood.** `GooBelt_QuestController.IsHoodDue` is true while the companion state is above 0; the hood comes off
+  whenever the state returns to 0.
+- **Nicole's own devices.** Thirteen quest-unique DD/UD pairs `0x000971`-`0x00098A`
+  (`GooBelt_Nicole<Piece>_{Inventory,Rendered}`, `Records/Items/NicoleDevices.cs`): GooSteelBelt, WardedBelt, WardedBra,
+  WardedCollar, WardedArmCuffs, WardedLegCuffs, BlackCatsuit, BlackGloves, BlackBoots, BlackHood, RedCatsuit, RedGloves,
+  RedBoots. Named "Nicole's " + the source name, `zad_QuestItem`, `NicoleOnly`, `NoLocks`, `KeyUnlockable` false,
+  playable inventory records (visible in her inventory and trade menu), no Warded lockout or charm wiring. `IsUdForcedRemoval` ignores `UD_blockSlotUpdate` for
+  `NicoleOnly` devices (`GooBelt_DeviceRenderScript.psc:149-151`, `GooBelt_BeltRenderScript.psc:32`).
+  `GooBelt_QuestController` uses only these pairs; there is no swap of earlier-build devices (saves from before 0.3.118 are not
+  supported for them). `GooBelt_NicoleScript.OnItemRemoved` returns a piece the player takes in trade, and ignores removals while `UDLockOperations` > 0,
+  `UD_blockSlotUpdate` is set, or the destination is `UDCDmain.EventContainer_ObjRef`
+  (`GooBelt_NicoleScript.psc:49-58`).
+- **Verifier**: `Verify/PureGooSuitVerifier.cs` (quest, aliases, packages, dialogue, conditions),
+  `Verify/SuitDevicesVerifier.cs` (the spare suit and Nicole's own devices) and
   `Verify/SoulGooRecipesVerifier.cs` (the 24 recipes).
 
 ## Probe results (2026-11-18)
@@ -259,7 +340,7 @@ map-marker reference aliases, and the FormList of the nine hold locations.
 Verified against `Skyrim.esm`, Dawnguard, Dragonborn and the vanilla and UD script sources, and
 recorded above: follower INFO coverage of `FemaleSultry`, the recruit and dismiss topics and their
 conditions, the dismiss INFO ordering, the ruin conditions, the ingredient FormIDs, and UD's follower
-handling. Still reasoned, unverified, and play-test items (TESTPLAN PS1-PS16):
+handling. Still reasoned, unverified, and play-test items (TESTPLAN PS1-PS24):
 
 - quest stages and objectives reset on `Start()` after `Stop()` (CK wiki: Run Once "prevents the
   Quest from being reset when it starts");

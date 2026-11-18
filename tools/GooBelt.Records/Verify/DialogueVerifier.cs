@@ -142,13 +142,13 @@ internal static class DialogueVerifier
             }
         }
         context.Check("lore topics have distinct branches", loreBranchKeys.Count == 4 && loreBranchKeys.Distinct().Count() == 4);
-        context.Check("twenty-five player dialogue branches",
-            mod.DialogBranches.Count == 25
+        context.Check("twenty-six player dialogue branches",
+            mod.DialogBranches.Count == 26
             && mod.DialogBranches.All(branch => branch.Category == DialogBranch.CategoryType.Player)
             // The gag branch is the one Blocking branch (VerifyNicoleGag); every other branch is top level.
-            && mod.DialogBranches.Count(branch => branch.Flags?.HasFlag(DialogBranch.Flag.TopLevel) == true) == 24);
+            && mod.DialogBranches.Count(branch => branch.Flags?.HasFlag(DialogBranch.Flag.TopLevel) == true) == 25);
         context.Check("GooProtection dialogue view", mainView is not null && mainView.Quest.FormKey == main?.FormKey);
-        context.Check("GooProtection view has ten branches", mainView?.Branches.Count == 10);
+        context.Check("GooProtection view has eleven branches", mainView?.Branches.Count == 11);
         FormKey?[] expectedMainBranchKeys =
         [
             nicoleTopic?.Branch.FormKeyNullable,
@@ -159,8 +159,10 @@ internal static class DialogueVerifier
             .. loreBranchKeys.Select(key => (FormKey?)key),
             // The Pure Goo Belt's "What are you wearing, by the way?" topic.
             mod.DialogTopics.SingleOrDefault(topic => topic.EditorID == "GooBelt_NicoleWearingTopic")?.Branch.FormKeyNullable,
+            // The fallback topic "Can you get me out of this suit?" (0.3.118).
+            mod.DialogTopics.SingleOrDefault(topic => topic.EditorID == "GooBelt_PureGooSuitRemoveTopic")?.Branch.FormKeyNullable,
         ];
-        context.Check("GooProtection view has exactly the ten expected branches",
+        context.Check("GooProtection view has exactly the eleven expected branches",
             mainView is not null
             && expectedMainBranchKeys.All(key => key.HasValue)
             && context.SameBranches(mainView.Branches.Select(link => link.FormKey), expectedMainBranchKeys.Select(key => key!.Value).ToArray()));

@@ -97,6 +97,13 @@ internal static class PureGooSuit
         script.Properties.Add(BuildHelpers.ObjectProperty("RecipeUnlocked", FormIds.SoulGooArmorRecipesUnlocked));
         script.Properties.Add(BuildHelpers.ObjectProperty("PotentialFollowerFaction", GameForms.PotentialFollowerFaction));
         script.Properties.Add(BuildHelpers.ObjectProperty("GooProtection", FormIds.GooProtectionQuest));
+        script.Properties.Add(BuildHelpers.ObjectProperty("libs", GameForms.DdLibsQuest));
+        script.Properties.Add(BuildHelpers.ObjectProperty("UDCDmain", GameForms.UdCustomDeviceQuest));
+        script.Properties.Add(BuildHelpers.ObjectProperty("LockableKeyword", GameForms.ZadLockable));
+        script.Properties.Add(BuildHelpers.ObjectProperty("SpareCatsuitInventory", FormIds.SpareCatsuitInventory));
+        script.Properties.Add(BuildHelpers.ObjectProperty("SpareGlovesInventory", FormIds.SpareGlovesInventory));
+        script.Properties.Add(BuildHelpers.ObjectProperty("SpareBootsInventory", FormIds.SpareBootsInventory));
+        script.Properties.Add(BuildHelpers.ObjectProperty("SpareHoodInventory", FormIds.SpareHoodInventory));
         var adapter = BuildHelpers.QuestAdapter(script);
         adapter.Aliases.Add(AliasScript("Player", PlayerAliasId, "GooBelt_PureGooSuitPlayerAlias"));
         adapter.Aliases.Add(AliasScript("Boss", BossAliasId, "GooBelt_PureGooSuitBossAlias"));
@@ -108,11 +115,12 @@ internal static class PureGooSuit
         quest.Stages.Add(Stage(70, "Nicole should have finished her research by now. I should go and check on her."));
         quest.Stages.Add(Stage(100, "Nicole is wearing a new armored Red Soul-Goo suit, and her findings taught me how to craft the armored Soul-Goo pieces.", complete: true));
 
-        quest.Objectives.Add(Objective(10, "Kill the leader of <Alias=Ruin>", BossAliasId));
+        quest.Objectives.Add(Objective(10, "Clear the draugr in <Alias=Ruin>", BossAliasId));
         // Shown by the quest script while Nicole waits at the ruin; it is a script state, not a stage, because stages only move forward.
         quest.Objectives.Add(Objective(20, "Return to Nicole at <Alias=Ruin>", NicoleAliasId));
         quest.Objectives.Add(Objective(50, "Talk to Nicole", NicoleAliasId));
-        quest.Objectives.Add(Objective(60, "Visit Nicole in a few days", NicoleAliasId));
+        // No marker: she is at home on her normal schedule and the player finds her the way they always do.
+        quest.Objectives.Add(Objective(60, "Visit Nicole in a few days", targetAlias: null));
         quest.Objectives.Add(Objective(70, "I wonder how Nicole's doing. I should go and check on her.", NicoleAliasId));
 
         quest.Aliases.Add(new QuestAlias
@@ -139,7 +147,8 @@ internal static class PureGooSuit
             ID = (uint)RuinAliasId,
             Name = "Ruin",
             Type = QuestAlias.TypeEnum.Location,
-            Flags = QuestAlias.Flag.ReservesLocationOrReference,
+            // StoresText: without it the objective and log text show "[...]" for <Alias=Ruin> (seen in 0.3.117); vanilla CR05 and DLC1RH03 set it.
+            Flags = QuestAlias.Flag.ReservesLocationOrReference | QuestAlias.Flag.StoresText,
         };
         ruinAlias.Conditions.Add(KeywordCondition(GameForms.LocSetNordicRuin));
         ruinAlias.Conditions.Add(KeywordCondition(GameForms.LocTypeClearable));
@@ -263,10 +272,14 @@ internal static class PureGooSuit
         return stage;
     }
 
-    private static QuestObjective Objective(ushort index, string text, int targetAlias)
+    private static QuestObjective Objective(ushort index, string text, int? targetAlias)
     {
         var objective = new QuestObjective { Index = index, DisplayText = text };
-        objective.Targets.Add(new QuestObjectiveTarget { AliasID = targetAlias });
+        if (targetAlias is { } alias)
+        {
+            objective.Targets.Add(new QuestObjectiveTarget { AliasID = alias });
+        }
+
         return objective;
     }
 }

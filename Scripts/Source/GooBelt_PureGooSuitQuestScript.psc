@@ -17,9 +17,31 @@ Faction Property PotentialFollowerFaction Auto
 ; Owns Nicole's outfit; EquipNicoleSet puts her into the Red suit from stage 70.
 GooBelt_QuestController Property GooProtection Auto
 
+; The player's spare suit (Nicole's Spare Soul-Goo Catsuit, Gloves, Ballet Boots and Hood), locked on at the start and removed by
+; Nicole at "How did the test go?" or through the fallback topic. Fitted and removed like The Pure Goo Belt's prototype belt.
+zadLibs Property libs Auto
+UDCustomDeviceMain Property UDCDmain Auto
+Keyword Property LockableKeyword Auto
+Armor Property SpareCatsuitInventory Auto
+Armor Property SpareGlovesInventory Auto
+Armor Property SpareBootsInventory Auto
+Armor Property SpareHoodInventory Auto
+
 Int Property StateNone = 0 AutoReadOnly
 Int Property StateFollow = 1 AutoReadOnly
 Int Property StateWait = 2 AutoReadOnly
+
+; Rendered devices UD has finished setting up (UDEvent_DeviceLocked) on the player, as a StorageUtil form list on this quest.
+String Property LockedDevicesKey = "GooBelt_PureGooSuitUDLocked" AutoReadOnly
+String Property LockedEventName = "UDEvent_DeviceLocked" AutoReadOnly
+; Oldest entries are dropped past this, as events for devices this quest never waits on also arrive.
+Int Property MaxTrackedDevices = 16 AutoReadOnly
+; How long to wait for a device to appear or vanish before carrying on, in real seconds.
+Float Property DeviceTimeoutSeconds = 15.0 AutoReadOnly
+Float Property DevicePollSeconds = 0.5 AutoReadOnly
+; Pause after a removal: DD re-equips a device that an earlier removal unequipped as a side effect and that lands a moment later.
+Float Property RemoveSettleSeconds = 1.0 AutoReadOnly
+Int Property MaxAttempts = 3 AutoReadOnly
 
 ; Objective shown while Nicole waits at the ruin; the others are shown by the stage that owns them.
 Int Property WaitObjective = 20 AutoReadOnly
@@ -43,12 +65,37 @@ Float _backstopStart = 0.0
 Float _researchStart = 0.0
 ; A notification is waiting for the dialogue menu to close.
 Bool _recipeNotificationPending = False
+; Guards so a game load in the middle of a fitting or removal does not start a second thread over the same pieces.
+Bool _fittingSuit = False
+Bool _removingSuit = False
+
+; True while the spare suit is locked on the wearer. Global so the render script can call it without a quest reference.
+Bool Function IsLocked(Actor akActor) Global
+    return akActor && StorageUtil.GetIntValue(akActor, GooBelt_Utils.PureGooSuitLockedKey(), 0) == 1
+EndFunction
+
+; Mod event registrations are not saved, so this runs when the fitting starts and on every game load.
+Function RegisterUDEvents()
+    RegisterForModEvent(LockedEventName, "OnUDDeviceLocked")
+EndFunction
+
+; UD sends this once a device is fully initialized, just before InitPostPost.
+Event OnUDDeviceLocked(String asSource, Form akWearer, Form akInventory, Form akRendered)
+    GooBelt_Utils.TrackLockedDevice(self, LockedDevicesKey, akWearer, akRendered, MaxTrackedDevices)
+EndEvent
 
 ; Called by the "Okay" line (after Nicole has spoken it). Start() picks the ruin through the Ruin alias's conditions and fails
 ; when no ruin, boss or map marker can be found.
 Function StartAdventure()
     if IsRunning()
         Debug.Trace("GooBelt: The Pure Goo Suit start ignored, already running at stage " + GetStage())
+        return
+    endif
+
+    ; Re-checked here because the dialogue condition can be stale by the time the line ends.
+    if Game.GetPlayer().WornHasKeyword(LockableKeyword)
+        Debug.Trace("GooBelt: The Pure Goo Suit start aborted, the player is wearing a restraint")
+        Debug.Notification("Nicole can't seal the suit over your restraints. Ask her again once you're free.")
         return
     endif
 
@@ -86,6 +133,85 @@ Function StartAdventure()
     SetStage(10)
     SetObjectiveDisplayed(10, True)
     Debug.Trace("GooBelt: The Pure Goo Suit started, ruin=" + Ruin.GetLocation())
+    ; Only a quest that has started locks the suit on: a start that finds no ruin returned above and locked nothing.
+    FitSuit()
+EndFunction
+
+; Locks the four pieces on the player in order and waits for UD to finish each. Skips a piece that is already worn, so a load in
+; the middle of the fitting can run this again. A piece that is still not worn after its attempts leaves the rest unfitted; the
+; next load retries.
+Function FitSuit()
+    if _fittingSuit
+        return
+    endif
+    _fittingSuit = True
+    Actor loc_player = Game.GetPlayer()
+    StorageUtil.SetIntValue(loc_player, GooBelt_Utils.PureGooSuitLockedKey(), 1)
+    RegisterUDEvents()
+    if !FitPiece(loc_player, SpareCatsuitInventory) || !FitPiece(loc_player, SpareGlovesInventory) \
+        || !FitPiece(loc_player, SpareBootsInventory) || !FitPiece(loc_player, SpareHoodInventory)
+        Debug.Trace("GooBelt: The Pure Goo Suit fitting stopped at an unworn piece; the next load retries")
+    endif
+    _fittingSuit = False
+EndFunction
+
+; Locks one piece and waits until UD reports it set up, falling back to the worn check when no event arrives. Retries up to
+; MaxAttempts times and returns True when the piece is worn at the end.
+Bool Function FitPiece(Actor akActor, Armor akInventory)
+    if !akInventory || !libs
+        Debug.Trace("GooBelt: The Pure Goo Suit cannot fit a piece (inventory item or zadLibs missing)")
+        return False
+    endif
+
+    Armor loc_rendered = libs.GetRenderedDevice(akInventory)
+    if loc_rendered && akActor.GetItemCount(loc_rendered) > 0
+        return True
+    endif
+
+    Int loc_attempt = 0
+    while loc_attempt < MaxAttempts
+        loc_attempt += 1
+        if GooBelt_Utils.FitDeviceAndWait(self, LockedDevicesKey, akActor, libs, akInventory, loc_rendered, None, "", \
+            DeviceTimeoutSeconds, DevicePollSeconds, "The Pure Goo Suit")
+            return True
+        endif
+        Debug.Trace("GooBelt: The Pure Goo Suit fit attempt " + loc_attempt + "/" + MaxAttempts + " failed for " + akInventory)
+    endwhile
+    return False
+EndFunction
+
+; Nicole takes the spare suit off the player (her authorized removal: the pieces are sealed against every other route). Called at
+; "How did the test go?" and by the fallback topic. The pieces are deleted, which is how she keeps them. The quest lock clears
+; once every piece is gone; one that cannot be removed leaves the lock on and the fallback topic available.
+Function RemoveSuit()
+    if _removingSuit
+        return
+    endif
+    _removingSuit = True
+    Actor loc_player = Game.GetPlayer()
+    ; Reverse of the fitting order.
+    Bool loc_gone = RemovePiece(loc_player, SpareHoodInventory)
+    loc_gone = RemovePiece(loc_player, SpareBootsInventory) && loc_gone
+    loc_gone = RemovePiece(loc_player, SpareGlovesInventory) && loc_gone
+    loc_gone = RemovePiece(loc_player, SpareCatsuitInventory) && loc_gone
+    if loc_gone
+        StorageUtil.SetIntValue(loc_player, GooBelt_Utils.PureGooSuitLockedKey(), 0)
+        ; Nothing waits on UD's device events any more.
+        UnregisterForModEvent(LockedEventName)
+        Debug.Trace("GooBelt: The Pure Goo Suit removed the spare suit")
+    else
+        Debug.Trace("GooBelt: The Pure Goo Suit could not remove every spare piece; the lock stays on")
+    endif
+    _removingSuit = False
+EndFunction
+
+Bool Function RemovePiece(Actor akActor, Armor akInventory)
+    if !akInventory || !libs
+        return True
+    endif
+    Armor loc_rendered = libs.GetRenderedDevice(akInventory)
+    return GooBelt_Utils.RemoveDeviceWithRetries(akActor, UDCDmain, akInventory, loc_rendered, None, True, True, \
+        MaxAttempts, DeviceTimeoutSeconds, DevicePollSeconds, RemoveSettleSeconds, "The Pure Goo Suit", True)
 EndFunction
 
 ; Sets the companion state and has Nicole re-evaluate her packages, which does not happen on its own when a global changes.
@@ -96,6 +222,10 @@ Function SetCompanionState(Int aiState)
     Actor loc_nicole = NicoleAlias.GetActorReference()
     if loc_nicole
         loc_nicole.EvaluatePackage()
+    endif
+    ; Her hood is on for the whole adventure (follow and wait) and off whenever she goes back to state 0, whichever path led there.
+    if GooProtection
+        GooProtection.SetNicoleHood()
     endif
     Debug.Trace("GooBelt: The Pure Goo Suit companion state " + aiState)
 EndFunction
@@ -197,6 +327,8 @@ Function TestDiscussed()
     endif
 
     _backstopStart = 0.0
+    ; She lets the player out of the spare suit while she is still beside them, then heads home.
+    RemoveSuit()
     SendNicoleHome()
     SetObjectiveCompleted(50, True)
     SetStage(60)
@@ -265,7 +397,11 @@ Function WaitExpired()
     SetObjectiveDisplayed(WaitObjective, False)
     SendNicoleHome()
     UnregisterForUpdateGameTime()
-    Debug.Notification("Nicole has returned to the farmhouse.")
+    if IsLocked(Game.GetPlayer())
+        Debug.Notification("Nicole has returned to the farmhouse. She can take your suit off when you visit.")
+    else
+        Debug.Notification("Nicole has returned to the farmhouse.")
+    endif
     Stop()
 EndFunction
 
@@ -338,6 +474,15 @@ Function OnGameLoaded()
     Int loc_stage = GetStage()
     if loc_stage >= 70 && GooProtection
         GooProtection.EquipNicoleSet()
+    endif
+    if IsLocked(Game.GetPlayer())
+        RegisterUDEvents()
+        ; A load in the middle of the fitting suspends its thread, and Papyrus resumes that thread on load (the guard stays set and
+        ; the resumed call finishes the fitting). This retry covers a fitting that never started or stopped early; FitSuit skips
+        ; pieces that are already worn.
+        if loc_stage == 10
+            FitSuit()
+        endif
     endif
     if _recipeNotificationPending
         RegisterForSingleUpdate(NotificationFirstDelaySeconds)

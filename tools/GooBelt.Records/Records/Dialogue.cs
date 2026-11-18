@@ -49,7 +49,8 @@ internal static partial class Dialogue
         var loreBranches = BuildNicoleLoreDialogue(mod, main, nicole);
         var braBranch = BuildNicoleBraDialogue(mod, main, nicole, braRecipeUnlocked);
         var gagBranch = BuildNicoleGagDialogue(mod, main, nicole);
-        CreateView(mod, main, FormIds.GooProtectionView, "GooBelt_GooProtectionView", [keyBranch, beltBranch, gooDoneBranch, braBranch, gagBranch, .. loreBranches]);
+        var suitRemoveBranch = BuildPureGooSuitRemoveDialogue(mod, main, nicole);
+        CreateView(mod, main, FormIds.GooProtectionView, "GooBelt_GooProtectionView", [keyBranch, beltBranch, gooDoneBranch, braBranch, gagBranch, suitRemoveBranch, .. loreBranches]);
 
         var evolutionBranches = BuildEvolutionDialogue(mod, evolution, nicole);
         CreateView(mod, evolution, FormIds.GooEvolutionView, "GooBelt_GooEvolutionView", [.. evolutionBranches]);

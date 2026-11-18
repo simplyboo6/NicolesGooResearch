@@ -91,6 +91,7 @@ internal static class EspVerifier
         EvolutionVerifier.Verify(context);
         PureGooBeltVerifier.Verify(context);
         PureGooSuitVerifier.Verify(context);
+        SuitDevicesVerifier.Verify(context);
         TrappedVerifier.Verify(context);
         SoulGooVerifier.Verify(context);
         SoulGooRecipesVerifier.Verify(context);
@@ -122,7 +123,7 @@ internal static class EspVerifier
     private static void VerifyRecordCounts(VerificationContext context)
     {
         var mod = context.Mod;
-        context.Check("ninety-eight armor records", mod.Armors.Count == 98);
+        context.Check("132 armor records (98, plus the four spare suit pairs and Nicole's thirteen pairs)", mod.Armors.Count == 132);
         context.Check("nine form lists (four rendered-piece lists, two catsuit color lists, the restraint list, the armored catsuit inventories, the hold locations)", mod.FormLists.Count == 9);
         context.Check("thirteen armor addon records (seven, plus six Soul-Goo hood copies)", mod.ArmorAddons.Count == 13);
         context.Check("seven texture set records", mod.TextureSets.Count == 7);
@@ -135,7 +136,7 @@ internal static class EspVerifier
         context.Check("Nicole NPC record appears once", mod.Npcs.Count(npc => npc.EditorID == "GooBelt_Nicole") == 1);
         context.Check("Nicole is the only NPC record, with no vanilla NPC overrides", mod.Npcs.Count == 1);
         context.Check("eleven globals", mod.Globals.Count == 11);
-        context.Check("thirty-eight dialogue topics (29, plus eight for The Pure Goo Suit and the dismiss topic override)", mod.DialogTopics.Count == 38);
+        context.Check("thirty-nine dialogue topics (29, plus eight for The Pure Goo Suit, the dismiss topic override and the fallback topic)", mod.DialogTopics.Count == 39);
         context.Check("two spell records (the analysis spell and the bondage combat ability)", mod.Spells.Count == 2);
         context.Check("two magic effect records (the analysis effect and the bondage combat effect)", mod.MagicEffects.Count == 2);
         context.Check("six package records (Nicole's four routines and The Pure Goo Suit's follow and wait packages)", mod.Packages.Count == 6);

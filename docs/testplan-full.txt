@@ -64,7 +64,7 @@ Quests
   Goo Evolution quest                   E1-E12                 quests/goo-evolution.md
   Trapped in Wards quest                TW1-TW12               quests/trapped-in-wards.md
   The Pure Goo Belt quest               PG1-PG13               quests/the-pure-goo-belt.md
-  The Pure Goo Suit quest               PS1-PS16               quests/the-pure-goo-suit.md
+  The Pure Goo Suit quest               PS1-PS24               quests/the-pure-goo-suit.md
   Nicole gag speak                      GS1-GS3                npcs-and-places.md
 Refactor smoke (maintainability)      RS1-RS6                (cross-cutting)
 Report
@@ -1269,11 +1269,11 @@ PG13 — Threshold override
       at level 30), (b) N = 100, (c) N = the level figure, and the later "exposure N / threshold" lines keep
       that figure: the override is read only at the briefing.
 
-The Pure Goo Suit quest (PS1-PS16; docs/spec/quests/the-pure-goo-suit.md)
+The Pure Goo Suit quest (PS1-PS24; docs/spec/quests/the-pure-goo-suit.md)
 -----------------------------------------------------------------------
 
 Setup: needs The Pure Goo Belt complete (`getstage GooBelt_PureGooBelt` is 100), no restraints on the player
-and no follower. Use a save from before the offer; the quest cannot be replayed without one. Handy console
+and no follower. PS17-PS24 cover the 0.3.118 fixes. Use a save from before the offer; the quest cannot be replayed without one. Handy console
 commands: `getstage GooBelt_PureGooSuit`, `help "Light Red Soul-Goo" 4`, `tgm` and `tcl`/`player.moveto` to
 travel. Do not use `setstage` to advance the quest: its stage logic runs from the quest script, not from stage
 fragments, so a console `setstage` changes the stage without running it. Read the `GooBelt:` lines in
@@ -1292,8 +1292,9 @@ PS2 — No ruin available
       her again later."; the quest does not start (`getstage GooBelt_PureGooSuit` is 0) and the offer stays.
       After a successful start, `stopquest GooBelt_PureGooSuit` is the way to reset between runs; see PS6.
 PS3 — A ruin is picked
-  Do: choose "Okay".   Expect: "Let's see what this suit can do."; the quest "The Pure Goo Suit" starts at
-      stage 10 with the objective "Kill the leader of <ruin>" and a map marker. Repeat from the save a few
+  Do: choose "Okay".   Expect: "Wonderful. You'll need protecting too, so I made you a suit of your own." then "Hold still
+      while I seal you in. Only I can take it off, so don't lose me in there."; the quest "The Pure Goo Suit" starts at
+      stage 10 with the objective "Clear the draugr in <ruin>" (the ruin's name, not "[...]") and a map marker. Repeat from the save a few
       times (or after PS6).
   Expect: the ruin can be anywhere in the nine Skyrim holds, not near the farmhouse; never one on Solstheim and
       never Bleak Falls Barrow, Ustengrav, Labyrinthian, Ysgramor's Tomb, Skuldafn, Forelhost, Saarthal,
@@ -1304,7 +1305,8 @@ PS4 — Nicole follows
   Do: travel to the ruin with Nicole.   Expect: she follows as a teammate and fights alongside you; she goes
       through load doors with you; she comes along on fast travel (reasoned, unverified). She does not count
       as your follower: `getfactionrank` in `CurrentFollowerFaction` is not set and your follower slot is
-      free. She keeps the Black Soul-Goo catsuit, gloves and ballet boots and her Warded collar, cuffs and belt.
+      free. She keeps the Black Soul-Goo catsuit, gloves and ballet boots and her Warded collar, cuffs and belt, and puts
+      on the Black Soul-Goo hood (PS22).
 PS5 — Leaving early and resuming
   Do: enter the ruin, then leave its location before the boss dies. (Leaving the farmhouse on the way there
       must not count.)   Expect: Nicole stops following, walks to the ruin's map marker and stays there; the
@@ -1345,7 +1347,7 @@ PS11 — The new suit and the recipes
       Mountain Flower for Red, Tundra Cotton for White, nothing extra for Black. Craft one and confirm the
       armored inventory item appears.
 PS12 — "Of course."
-  Do: with no follower, choose "Of course.".   Expect: "I'd love to. Exploring with you is always a joy."; she
+  Do: with no follower, choose "Of course.".   Expect: "Let's go."; she
       follows as a vanilla follower; the quest completes (stage 100).
   Do: repeat from the save with an existing follower and choose "Of course.".   Expect: "You already have someone
       with you. Come and find me when you're on your own."; the quest completes and she stays home. The other
@@ -1365,6 +1367,47 @@ PS16 — Save/reload and log
   Do: save and reload at each stage (stage 10, waiting, stage 50, 60, 70, after completion).   Expect: each
       step resumes with its objective and companion state; no repeated notification.
   Do: search Papyrus.0.log.   Expect: no error or "Cannot" line names a GooBelt_ or TIF_GooBelt_ script.
+
+PS17 — Objective text and markers
+  Do: start the quest (PS3), open the journal; later reach stage 60 (PS20).   Expect: objective 10 reads "Clear the
+      draugr in <ruin name>" and the ruin's name also shows in the log entries (never "[...]"); the Visit objective
+      "Visit Nicole in a few days" has no quest marker.
+PS18 — The spare suit is fitted
+  Do: choose "Okay" at PS3.   Expect: after the quest starts, the player wears Nicole's Spare Soul-Goo Catsuit, Gloves,
+      Ballet Boots and Hood (`help "Nicole's Spare" 4` lists the items); they look like the Black Soul-Goo set; the
+      Warded lockout notice does not appear and no ward charm is added.
+  Do: with a restraint on the player, choose "Okay".   Expect: "I can't start the test while you're wearing any
+      restraints."; nothing is fitted and the quest does not start.
+  Do: save at stage 10 with the suit fitted, reload.   Expect: the suit is still worn once, with no duplicates; a save
+      made at stage 10 before the fitting finished gets the rest fitted on load.
+PS19 — The spare suit cannot be removed
+  Do: while it is worn, open the player's own device menu (UD) for each piece and try the Soul Key, other keys, lockpicks,
+      struggle, cut and the repair/unlock options.   Expect: every route is
+      refused or not offered for all four pieces; the Soul Key is refused; no Locks entry shows.
+PS20 — Removal after the test
+  Do: at stage 50, choose "How did the test go?".   Expect: her three lines ("Fairly well...", "Hold still and I'll let
+      you out of yours.", "I'm going to head home..."); the four spare pieces leave the player's equipment and
+      inventory (Nicole keeps them; they are deleted), nothing else of the player's is removed; the objective is
+      "Visit Nicole in a few days" (stage 60).
+PS21 — Fallback topic
+  Do: from a fresh run, let the wait timeout stop the quest (PS6) while wearing the suit.   Expect: the player still
+      wears the suit; Nicole offers "Can you get me out of this suit?" and answers "Of course. Hold still."; the suit
+      comes off. The topic is not offered when the player wears none of the pieces, nor during the adventure.
+PS22 — Nicole's hood
+  Do: during the adventure (companion state 1 or 2) look at Nicole; then end it (PS7, PS8, PS6).   Expect: she wears the
+      Black Soul-Goo hood while following or waiting, and it is gone from her whenever she heads home (state 0), by
+      the wait timeout, "How did the test go?" or the backstop. Check also after the Red outfit (PS9): no hood.
+PS23 — Nicole's own devices
+  Do: with Nicole as a follower (PS12) or not, open her trade menu.   Expect: her worn devices are visible in her
+      inventory, named "Nicole's ..."; try to take one in trade: it is returned to her once (no duplicate) and nothing is unlocked; UD's own menu may open.
+  Do: open the UD help menu on her (device list or Command).   Expect: no Locks, unlock, key, lockpick, struggle or cut
+      entry works on any of her devices (Warded belt, bra, collar, both cuffs, Goo-Steel belt, Soul-Goo pieces); Command
+      still works; no animation loop and no devices re-equipping repeatedly (check Papyrus.0.log). Try the player's own
+      Soul Key and the pickpocket menu on each piece.
+  Do: with the UD debug "Unlock all" on her (optional).   Expect: her devices stay on; note if Papyrus.0.log shows a loop.
+PS24 — Save requirement (note only)
+  Saves from before 0.3.118 are not supported for Nicole's devices: use a new game or a save made on 0.3.118 or later.
+  There is nothing to test here.
 
 Nicole gag speak (GS1-GS3; docs/spec/npcs-and-places.md "Gag speak")
 --------------------------------------------------------------------

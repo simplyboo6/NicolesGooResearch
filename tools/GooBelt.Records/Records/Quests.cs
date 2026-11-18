@@ -95,36 +95,21 @@ internal static class Quests
         script.Properties.Add(BuildHelpers.ObjectProperty("Gold", GameForms.Gold));
         script.Properties.Add(BuildHelpers.ObjectProperty("ConcentratedGoo", GameForms.ConcentratedGoo));
         script.Properties.Add(BuildHelpers.ObjectProperty("GooBeltInventory", belts.GooResistantInventory.FormKey));
-        script.Properties.Add(BuildHelpers.ObjectProperty("GooBeltRendered", belts.GooResistantRendered.FormKey));
         script.Properties.Add(BuildHelpers.ObjectProperty("NicoleHouseFaction", FormIds.NicoleHouseFaction));
         // Nicole's Warded set, worn a game day after Goo Evolution completes.
         script.Properties.Add(BuildHelpers.ObjectProperty("GooEvolution", FormIds.GooEvolutionQuest));
-        script.Properties.Add(BuildHelpers.ObjectProperty("WardedBeltInventory", FormIds.WardedBeltInventory));
-        script.Properties.Add(BuildHelpers.ObjectProperty("WardedBeltRendered", FormIds.WardedBeltRendered));
-        script.Properties.Add(BuildHelpers.ObjectProperty("WardedBraInventory", FormIds.WardedBraInventory));
-        script.Properties.Add(BuildHelpers.ObjectProperty("WardedBraRendered", FormIds.WardedBraRendered));
-        script.Properties.Add(BuildHelpers.ObjectProperty("WardedCollarInventory", FormIds.WardedCollarInventory));
-        script.Properties.Add(BuildHelpers.ObjectProperty("WardedCollarRendered", FormIds.WardedCollarRendered));
-        script.Properties.Add(BuildHelpers.ObjectProperty("WardedArmCuffsInventory", FormIds.WardedArmCuffsInventory));
-        script.Properties.Add(BuildHelpers.ObjectProperty("WardedArmCuffsRendered", FormIds.WardedArmCuffsRendered));
-        script.Properties.Add(BuildHelpers.ObjectProperty("WardedLegCuffsInventory", FormIds.WardedLegCuffsInventory));
-        script.Properties.Add(BuildHelpers.ObjectProperty("WardedLegCuffsRendered", FormIds.WardedLegCuffsRendered));
         // The Pure Goo Belt quest moves Nicole into a Soul-Goo outfit once it reaches stage 60.
         script.Properties.Add(BuildHelpers.ObjectProperty("PureGoo", FormIds.PureGooBeltQuest));
         script.Properties.Add(BuildHelpers.ObjectProperty("NicoleEmptyOutfit", FormIds.NicoleEmptyOutfit));
-        script.Properties.Add(BuildHelpers.ObjectProperty("SoulGooCatsuitInventory", FormIds.SoulGooCatsuitInventory));
-        script.Properties.Add(BuildHelpers.ObjectProperty("SoulGooCatsuitRendered", FormIds.SoulGooCatsuitRendered));
-        script.Properties.Add(BuildHelpers.ObjectProperty("SoulGooGlovesInventory", FormIds.SoulGooGlovesInventory));
-        script.Properties.Add(BuildHelpers.ObjectProperty("SoulGooGlovesRendered", FormIds.SoulGooGlovesRendered));
-        script.Properties.Add(BuildHelpers.ObjectProperty("SoulGooBootsInventory", FormIds.SoulGooBootsInventory));
-        script.Properties.Add(BuildHelpers.ObjectProperty("SoulGooBootsRendered", FormIds.SoulGooBootsRendered));
         // The Pure Goo Suit quest changes her again from its stage 70: the Light Red armored catsuit, gloves and ballet boots.
         script.Properties.Add(BuildHelpers.ObjectProperty("PureGooSuit", FormIds.PureGooSuitQuest));
-        foreach (var (piece, label) in new[] { (ArmourPiece.Catsuit, "Catsuit"), (ArmourPiece.Gloves, "Gloves"), (ArmourPiece.Boots, "Boots") })
+        // Nicole wears her own devices (0.3.118), never the player-facing ones; GooBeltInventory above is the player's own belt.
+        foreach (var piece in Enum.GetValues<NicolePiece>())
         {
-            script.Properties.Add(BuildHelpers.ObjectProperty($"ArmoredRed{label}Inventory", FormIds.ArmouredInventory(ArmourClass.Light, ArmourColour.Red, piece)));
-            script.Properties.Add(BuildHelpers.ObjectProperty($"ArmoredRed{label}Rendered", FormIds.ArmouredRendered(ArmourClass.Light, ArmourColour.Red, piece)));
+            script.Properties.Add(BuildHelpers.ObjectProperty($"Nicole{piece}Inventory", FormIds.NicoleInventory(piece)));
+            script.Properties.Add(BuildHelpers.ObjectProperty($"Nicole{piece}Rendered", FormIds.NicoleRendered(piece)));
         }
+
         quest.VirtualMachineAdapter = BuildHelpers.QuestAdapter(script);
 
         quest.Stages.Add(Stage(10, "A guard mentioned that Wylandriah, the court wizard in Riften, researches all manner of strange things. She might know something about the goo traps in the ruins."));

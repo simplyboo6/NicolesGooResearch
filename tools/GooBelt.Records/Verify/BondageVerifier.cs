@@ -88,14 +88,16 @@ internal static class BondageVerifier
             VerifyArmors(context, inventory, rendered);
         }
 
-        // Key unlocking is disabled on the gag, the nine colored restraints and the binding, and nowhere else.
-        context.Check("KeyUnlockable is set (false) only on the gag, the nine colored restraints and the binding rendered records",
+        // Key unlocking is disabled on the gag, the nine colored restraints and the binding, the four spare suit pieces and Nicole's
+        // thirteen devices (0.3.118), and nowhere else.
+        context.Check("KeyUnlockable is set (false) only on the gag, the nine colored restraints, the binding, the spare suit and Nicole's devices (rendered records)",
             mod.Armors.Where(armor => armor.VirtualMachineAdapter?.Scripts.Any(script => context.BoolProperty(script, "KeyUnlockable") == false) == true)
                 .Select(armor => armor.EditorID ?? "")
                 .Order()
-                .SequenceEqual(new[] { "GooBelt_SoulGooGag_Rendered" }.Concat(RestraintPrefixes.Select(prefix => $"{prefix}_Rendered")).Order()));
-        context.Check("KeyUnlockable is declared on exactly those eleven records",
-            mod.Armors.Count(armor => armor.VirtualMachineAdapter?.Scripts.Any(script => script.Properties.Any(property => property.Name == "KeyUnlockable")) == true) == 11);
+                .SequenceEqual(new[] { "GooBelt_SoulGooGag_Rendered" }.Concat(RestraintPrefixes.Select(prefix => $"{prefix}_Rendered"))
+                    .Concat(SuitDevicesVerifier.SpareRenderedEditorIds).Concat(SuitDevicesVerifier.NicoleRenderedEditorIds).Order()));
+        context.Check("KeyUnlockable is declared on exactly those 28 records",
+            mod.Armors.Count(armor => armor.VirtualMachineAdapter?.Scripts.Any(script => script.Properties.Any(property => property.Name == "KeyUnlockable")) == true) == 28);
         context.Check("gag is in no recipe of ours",
             !mod.ConstructibleObjects.Any(recipe => recipe.CreatedObject.FormKeyNullable == GagInventoryId
                 || recipe.Items?.Any(entry => entry.Item.Item.FormKey == GagInventoryId) == true));

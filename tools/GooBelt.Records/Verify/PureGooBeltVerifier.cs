@@ -237,19 +237,6 @@ internal static class PureGooBeltVerifier
         context.Check("the quest controller links The Pure Goo Belt", controller is not null && context.ObjectProperty(controller, "PureGoo") == quest.FormKey);
         context.Check("the quest controller links Nicole's empty outfit",
             controller is not null && context.ObjectProperty(controller, "NicoleEmptyOutfit") == FormIds.NicoleEmptyOutfit);
-        foreach (var (name, expected) in new (string, FormKey)[]
-        {
-            ("SoulGooCatsuitInventory", FormIds.SoulGooCatsuitInventory),
-            ("SoulGooCatsuitRendered", FormIds.SoulGooCatsuitRendered),
-            ("SoulGooGlovesInventory", FormIds.SoulGooGlovesInventory),
-            ("SoulGooGlovesRendered", FormIds.SoulGooGlovesRendered),
-            ("SoulGooBootsInventory", FormIds.SoulGooBootsInventory),
-            ("SoulGooBootsRendered", FormIds.SoulGooBootsRendered),
-        })
-        {
-            context.Check($"quest controller {name} link", controller is not null && context.ObjectProperty(controller, name) == expected);
-        }
-
         context.Check("the quest controller has no Soul-Goo hood links (Nicole does not wear the hood)",
             controller is not null && controller.Properties.All(property => !property.Name.StartsWith("SoulGooHood", StringComparison.Ordinal)));
     }

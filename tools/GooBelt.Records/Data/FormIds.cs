@@ -320,6 +320,30 @@ internal static class FormIds
     // Nicole's INFO in vanilla's dismiss topic (the topic itself is Skyrim's 05C80C, overridden in our plugin).
     public static readonly FormKey PureGooSuitDismissInfo = Id(0x000964);
 
+    // 0.3.118: the player's quest-only spare suit (Nicole's Spare Soul-Goo Catsuit, Gloves, Ballet Boots and Hood), an inventory armor then
+    // its rendered armor per piece, 0x000965-0x00096C.
+    public static readonly FormKey SpareCatsuitInventory = Id(0x000965);
+    public static readonly FormKey SpareCatsuitRendered = Id(0x000966);
+    public static readonly FormKey SpareGlovesInventory = Id(0x000967);
+    public static readonly FormKey SpareGlovesRendered = Id(0x000968);
+    public static readonly FormKey SpareBootsInventory = Id(0x000969);
+    public static readonly FormKey SpareBootsRendered = Id(0x00096A);
+    public static readonly FormKey SpareHoodInventory = Id(0x00096B);
+    public static readonly FormKey SpareHoodRendered = Id(0x00096C);
+    // The suit quest's new dialogue: the restraint refusal INFO on the Okay topic, and the fallback topic on the Goo Protection quest.
+    public static readonly FormKey PureGooSuitOkayRestrainedInfo = Id(0x00096D);
+    public static readonly FormKey PureGooSuitRemoveTopic = Id(0x00096E);
+    public static readonly FormKey PureGooSuitRemoveInfo = Id(0x00096F);
+    public static readonly FormKey PureGooSuitRemoveBranch = Id(0x000970);
+
+    // Append only; never reorder or insert: FormIDs derive from the NicolePiece order.
+    private const uint NicoleBase = 0x000971;
+
+    // Nicole's own devices (0.3.118): per piece an inventory armor then its rendered armor, in NicolePiece order, 0x000971-0x00098A.
+    public static FormKey NicoleInventory(NicolePiece piece) => Id(NicoleBase + 2u * (uint)piece);
+
+    public static FormKey NicoleRendered(NicolePiece piece) => Id(NicoleBase + 2u * (uint)piece + 1u);
+
     /// <summary>Every FormKey declared above, named fields and computed tables alike.</summary>
     internal static IReadOnlyList<FormKey> All { get; } = BuildAll();
 
@@ -354,6 +378,12 @@ internal static class FormIds
                 keys.Add(BondageColourInventory(colour, kind));
                 keys.Add(BondageColourRendered(colour, kind));
             }
+        }
+
+        foreach (var piece in Enum.GetValues<NicolePiece>())
+        {
+            keys.Add(NicoleInventory(piece));
+            keys.Add(NicoleRendered(piece));
         }
 
         return keys;

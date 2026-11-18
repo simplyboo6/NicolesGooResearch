@@ -156,7 +156,7 @@ internal static class ArmouredSoulGoo
 internal static partial class Items
 {
     // The 24 armored devices, then the four form lists of rendered pieces that the monitors read: each holds the
-    // Black Soul-Goo piece of its type first, then the armored ones in ArmouredSoulGoo.All order.
+    // Black Soul-Goo piece of its type first, then the armored ones in ArmouredSoulGoo.All order, then the player's spare piece.
     public static void BuildArmouredSoulGoo(SkyrimMod mod, KeywordSet keywords, Key soulKey, SourceMods sources)
     {
         var lists = new Dictionary<ArmourPiece, FormList>
@@ -186,6 +186,13 @@ internal static partial class Items
                 catsuitRendered.Add(spec.RenderedKey);
             }
         }
+
+        // The player's spare suit (The Pure Goo Suit quest) behaves like the Black piece of its type, so its rendered records join the
+        // same lists (as the prototype belt joined the Soul-Goo monitor's belt checks): last, after the armored pieces.
+        lists[ArmourPiece.Catsuit].Items!.Add(new FormLink<ISkyrimMajorRecordGetter>(FormIds.SpareCatsuitRendered));
+        lists[ArmourPiece.Gloves].Items!.Add(new FormLink<ISkyrimMajorRecordGetter>(FormIds.SpareGlovesRendered));
+        lists[ArmourPiece.Boots].Items!.Add(new FormLink<ISkyrimMajorRecordGetter>(FormIds.SpareBootsRendered));
+        lists[ArmourPiece.Hood].Items!.Add(new FormLink<ISkyrimMajorRecordGetter>(FormIds.SpareHoodRendered));
 
         // DEVIOUS INTERESTS COMPATIBILITY: the six armored catsuit inventory records, then the six rendered ones. Both carry
         // ArmorCuirass, which DI's naked-time handler unequips on every equip (including DD's equip of the rendered record) and

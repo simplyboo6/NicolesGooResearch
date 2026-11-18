@@ -327,7 +327,7 @@ internal static class SoulGooVerifier
                 catsuits.Select(expectation => expectation.InventoryId).Concat(catsuits.Select(expectation => expectation.RenderedId))) == true);
     }
 
-    // The four lists of rendered pieces: the Black Soul-Goo piece first, then the armored ones in FormID order.
+    // The four lists of rendered pieces: the Black Soul-Goo piece first, then the armored ones in FormID order, then the spare suit's.
     private static void VerifyRenderedLists(VerificationContext context)
     {
         var lists = new (string EditorId, FormKey Id, int PieceIndex)[]
@@ -345,9 +345,11 @@ internal static class SoulGooVerifier
             [
                 BlackExpectations[pieceIndex + 1].RenderedId,
                 .. ArmouredExpectations.Where((_, index) => index % 4 == pieceIndex).Select(expectation => expectation.RenderedId),
+                // The player's spare suit piece of the type (0x000966 + 2 per piece), last.
+                new FormKey(FormIds.SpareCatsuitRendered.ModKey, 0x966u + 2u * (uint)pieceIndex),
             ];
-            context.Check($"{editorId} holds the Black piece then the six armored pieces' rendered records, in order",
-                expected.Length == 7 && list?.Items?.Select(item => item.FormKey).SequenceEqual(expected) == true);
+            context.Check($"{editorId} holds the Black piece, the six armored pieces' rendered records and the spare suit piece, in order",
+                expected.Length == 8 && list?.Items?.Select(item => item.FormKey).SequenceEqual(expected) == true);
         }
     }
 

@@ -30,6 +30,46 @@ internal static class PureGooSuitVerifier
         VerifyOffer(context, quest);
         VerifyQuestDialogue(context, quest);
         VerifyDismissOverride(context);
+        VerifySuitRemoveTopic(context, quest);
+    }
+
+    // The fallback topic "Can you get me out of this suit?": on the Goo Protection quest (always running, so it works while the suit
+    // quest is stopped), shown while the player holds any spare piece and the quest is not running or has reached stage 60.
+    private static void VerifySuitRemoveTopic(VerificationContext context, Quest quest)
+    {
+        var mod = context.Mod;
+        var main = mod.Quests.SingleOrDefault(candidate => candidate.EditorID == "GooProtection");
+        var nicole = mod.Npcs.SingleOrDefault(npc => npc.EditorID == "GooBelt_Nicole")?.FormKey;
+        var topic = mod.DialogTopics.SingleOrDefault(candidate => candidate.EditorID == "GooBelt_PureGooSuitRemoveTopic");
+        var info = topic?.Responses.SingleOrDefault();
+        var branch = mod.DialogBranches.SingleOrDefault(candidate => candidate.FormKey == topic?.Branch.FormKeyNullable);
+        context.Check("the fallback topic is on GooProtection with the prompt, priority and one INFO",
+            topic?.FormKey == new FormKey(GooBelt, 0x96E) && topic.Name?.String == "Can you get me out of this suit?"
+            && topic.Priority == 70 && topic.Quest.FormKey == main?.FormKey && info?.FormKey == new FormKey(GooBelt, 0x96F));
+        context.Check("the fallback INFO says its line as a goodbye, spoken by Nicole, and its fragment removes the suit through the suit quest",
+            Lines(info, "Of course. Hold still.") && IsGoodbye(info) && IsSpokenBy(info, nicole)
+            && Fragment(info) == "TIF_GooBelt_PureGooSuitRemove" && FragmentObject(info, "PureGooSuit") == quest.FormKey);
+
+        // Conditions: Nicole, then (any spare rendered piece held, OR-chained), then (suit quest not running OR stage >= 60).
+        var held = info?.Conditions
+            .Where(condition => condition.Data is IGetItemCountConditionDataGetter)
+            .Select(condition => (Item: ((IGetItemCountConditionDataGetter)condition.Data).ItemOrList.Link.FormKey, Or: condition.Flags.HasFlag(Condition.Flag.OR),
+                OnPlayer: condition.Data.RunOnType == Condition.RunOnType.Reference && condition.Data.Reference.FormKey == GameForms.PlayerRef,
+                Min: condition.CompareOperator == CompareOperator.GreaterThanOrEqualTo && condition is IConditionFloatGetter { ComparisonValue: 1 }))
+            .ToList();
+        FormKey[] spareRendered = [new FormKey(GooBelt, 0x966), new FormKey(GooBelt, 0x968), new FormKey(GooBelt, 0x96A), new FormKey(GooBelt, 0x96C)];
+        context.Check("the fallback INFO needs the player to hold any of the four spare rendered pieces (OR group of four, all on the player)",
+            held is not null && held.Select(entry => entry.Item).SequenceEqual(spareRendered)
+            && held.Take(3).All(entry => entry.Or) && !held[3].Or && held.All(entry => entry.OnPlayer && entry.Min));
+        var running = info?.Conditions.SingleOrDefault(condition => condition.Data is IGetQuestRunningConditionDataGetter);
+        var stage = info?.Conditions.SingleOrDefault(condition => condition.Data is IGetStageConditionDataGetter);
+        context.Check("the fallback INFO is also gated by (suit quest not running OR suit stage >= 60) as an OR group",
+            running is not null && running.Flags.HasFlag(Condition.Flag.OR) && HasRunning(info, quest.FormKey, 0)
+            && stage is not null && !stage.Flags.HasFlag(Condition.Flag.OR) && HasStage(info, quest.FormKey, CompareOperator.GreaterThanOrEqualTo, 60));
+        context.Check("the fallback topic is a top-level player branch on GooProtection in its view",
+            branch is not null && branch.FormKey == new FormKey(GooBelt, 0x970) && branch.Quest.FormKey == main?.FormKey
+            && branch.StartingTopic.FormKeyNullable == topic?.FormKey && branch.Flags?.HasFlag(DialogBranch.Flag.TopLevel) == true
+            && mod.DialogViews.Any(view => view.EditorID == "GooBelt_GooProtectionView" && view.Branches.Any(link => link.FormKey == branch.FormKey)));
     }
 
     private static void VerifyQuest(VerificationContext context, Quest quest)
@@ -61,19 +101,22 @@ internal static class PureGooSuitVerifier
         // Aliases: 0 Player, 1 Nicole, 2 Ruin, 3 Boss, 4 RuinMarker.
         var objectives = quest.Objectives.ToDictionary(objective => (int)objective.Index);
         context.Check("The Pure Goo Suit objectives are 10, 20, 50, 60 and 70", objectives.Keys.OrderBy(index => index).SequenceEqual([10, 20, 50, 60, 70]));
-        foreach (var (index, text, alias) in new (int, string, int)[]
+        // Objective 60 has no target, so it shows no quest marker.
+        foreach (var (index, text, alias) in new (int, string, int?)[]
         {
-            (10, "Kill the leader of <Alias=Ruin>", 3),
+            (10, "Clear the draugr in <Alias=Ruin>", 3),
             (20, "Return to Nicole at <Alias=Ruin>", 1),
             (50, "Talk to Nicole", 1),
-            (60, "Visit Nicole in a few days", 1),
+            (60, "Visit Nicole in a few days", null),
             (70, "I wonder how Nicole's doing. I should go and check on her.", 1),
         })
         {
             var found = objectives.TryGetValue(index, out var objective) ? objective : null;
-            context.Check($"The Pure Goo Suit objective {index} text and target alias {alias}",
-                found?.DisplayText?.String == text && found.Targets.Select(target => (int)target.AliasID).SequenceEqual([alias]));
+            context.Check($"The Pure Goo Suit objective {index} text and {(alias is null ? "no target" : $"target alias {alias}")}",
+                found?.DisplayText?.String == text
+                && found.Targets.Select(target => (int)target.AliasID).SequenceEqual(alias is { } target ? [target] : []));
         }
+        context.Check("The Pure Goo Suit stage 10 log entry names no boss", Log(10)?.Contains("boss", StringComparison.OrdinalIgnoreCase) == false);
 
         var script = quest.VirtualMachineAdapter?.Scripts.SingleOrDefault(candidate => candidate.Name == "GooBelt_PureGooSuitQuestScript");
         context.Check("The Pure Goo Suit has exactly the one quest script", script is not null && quest.VirtualMachineAdapter?.Scripts.Count == 1);
@@ -85,6 +128,13 @@ internal static class PureGooSuitVerifier
                 ("RecipeUnlocked", new FormKey(GooBelt, 0x92F)),
                 ("PotentialFollowerFaction", Vanilla(0x5C84D)),
                 ("GooProtection", new FormKey(GooBelt, 0x812)),
+                ("libs", GameForms.DdLibsQuest),
+                ("UDCDmain", GameForms.UdCustomDeviceQuest),
+                ("LockableKeyword", GameForms.ZadLockable),
+                ("SpareCatsuitInventory", new FormKey(GooBelt, 0x965)),
+                ("SpareGlovesInventory", new FormKey(GooBelt, 0x967)),
+                ("SpareBootsInventory", new FormKey(GooBelt, 0x969)),
+                ("SpareHoodInventory", new FormKey(GooBelt, 0x96B)),
             })
             {
                 context.Check($"The Pure Goo Suit script {name} link", context.ObjectProperty(script, name) == expected);
@@ -141,9 +191,9 @@ internal static class PureGooSuitVerifier
             nicole?.PackageData.Select(package => package.FormKey).SequenceEqual([new FormKey(GooBelt, 0x94B), new FormKey(GooBelt, 0x94C)]) == true);
 
         var ruin = quest.Aliases.SingleOrDefault(alias => alias.ID == 2);
-        context.Check("alias 2 is the Ruin location alias that reserves its location, filled by condition (not forced, not optional)",
+        context.Check("alias 2 is the Ruin location alias that reserves its location and stores text (so <Alias=Ruin> renders), filled by condition (not forced, not optional)",
             ruin?.Name == "Ruin" && ruin.Type == QuestAlias.TypeEnum.Location
-            && ruin.Flags?.HasFlag(QuestAlias.Flag.ReservesLocationOrReference) == true && !(ruin.Flags?.HasFlag(QuestAlias.Flag.Optional) == true)
+            && ruin.Flags?.HasFlag(QuestAlias.Flag.ReservesLocationOrReference) == true && ruin.Flags?.HasFlag(QuestAlias.Flag.StoresText) == true && !(ruin.Flags?.HasFlag(QuestAlias.Flag.Optional) == true)
             && ruin.ForcedReference.FormKeyNullable is null && ruin.Location is null);
         string[] expectedRuinConditions =
         [
@@ -212,22 +262,11 @@ internal static class PureGooSuitVerifier
         var controller = context.Mod.Quests.SingleOrDefault(candidate => candidate.EditorID == "GooProtection")?.VirtualMachineAdapter?.Scripts
             .SingleOrDefault(candidate => candidate.Name == "GooBelt_QuestController");
         context.Check("the quest controller links The Pure Goo Suit", controller is not null && context.ObjectProperty(controller, "PureGooSuit") == quest.FormKey);
-        // Light (second class), Red (second color): inventory then rendered per piece, from 0008C0 in steps of two.
-        // Index = ((class * 3 + color) * 4 + piece), so Light Red is (1 * 3 + 1) * 4 = 16, plus 0 catsuit, 1 gloves, 2 boots.
-        foreach (var (label, piece) in new (string, uint)[] { ("Catsuit", 0), ("Gloves", 1), ("Boots", 2) })
-        {
-            var inventory = 0x8C0u + 2 * (16 + piece);
-            context.Check($"quest controller ArmoredRed{label} links the Light Red inventory ({inventory:X6}) and rendered ({inventory + 1:X6}) records",
-                controller is not null
-                && context.ObjectProperty(controller, $"ArmoredRed{label}Inventory") == new FormKey(GooBelt, inventory)
-                && context.ObjectProperty(controller, $"ArmoredRed{label}Rendered") == new FormKey(GooBelt, inventory + 1));
-        }
-
         var mod = context.Mod;
         foreach (var (label, piece) in new (string, uint)[] { ("catsuit", 0), ("gloves", 1), ("boots", 2) })
         {
             var inventory = mod.Armors.SingleOrDefault(armor => armor.FormKey == new FormKey(GooBelt, 0x8C0u + 2 * (16 + piece)));
-            context.Check($"the linked Light Red {label} inventory record is a Light Red armored one", inventory?.EditorID?.Contains("LightRed", StringComparison.Ordinal) == true);
+            context.Check($"the Light Red {label} armored inventory record is a Light Red armored one", inventory?.EditorID?.Contains("LightRed", StringComparison.Ordinal) == true);
         }
     }
 
@@ -247,6 +286,12 @@ internal static class PureGooSuitVerifier
     private static bool IsSpokenBy(IDialogResponsesGetter? info, FormKey? npc) =>
         info?.Conditions.Any(condition => condition.Data is IGetIsIDConditionDataGetter id && id.Object.Link.FormKey == npc
             && condition.CompareOperator == CompareOperator.EqualTo && condition is IConditionFloatGetter { ComparisonValue: 1 }) == true;
+
+    // WornHasKeyword(zad_Lockable) on the player, compared with the given value.
+    private static bool WearsLockable(IDialogResponsesGetter? info, float value) =>
+        info?.Conditions.Any(condition => condition.Data is IWornHasKeywordConditionDataGetter worn
+            && worn.Keyword.Link.FormKey == GameForms.ZadLockable && worn.Reference.FormKey == GameForms.PlayerRef
+            && condition.CompareOperator == CompareOperator.EqualTo && condition is IConditionFloatGetter { ComparisonValue: var found } && found == value) == true;
 
     private static bool IsGoodbye(IDialogResponsesGetter? info) => info?.Flags?.Flags == DialogResponses.Flag.Goodbye;
 
@@ -296,11 +341,20 @@ internal static class PureGooSuitVerifier
             && okay?.Name?.String == "Okay" && later?.Name?.String == "Maybe later"
             && okay.Quest.FormKey == main.FormKey && later.Quest.FormKey == main.FormKey
             && okay.Branch.FormKeyNullable == wearing?.Branch.FormKeyNullable && later.Branch.FormKeyNullable == wearing?.Branch.FormKeyNullable
-            && okay.Responses.Count == 1 && later.Responses.Count == 1);
-        var okayInfo = okay?.Responses.SingleOrDefault();
+            && okay.Responses.Count == 2 && later.Responses.Count == 1);
+        // Two INFOs on Okay, the restraint refusal first (as The Pure Goo Belt's offer orders them), then the start.
+        var refusedInfo = okay?.Responses.ElementAtOrDefault(0);
+        var okayInfo = okay?.Responses.ElementAtOrDefault(1);
+        context.Check("Okay while wearing any zad_Lockable device refuses, starts nothing and has no fragment",
+            refusedInfo?.FormKey == new FormKey(GooBelt, 0x96D)
+            && Lines(refusedInfo, "I can't start the test while you're wearing any restraints.") && IsGoodbye(refusedInfo)
+            && HasRunning(refusedInfo, quest.FormKey, 0) && IsSpokenBy(refusedInfo, nicole) && refusedInfo?.VirtualMachineAdapter is null
+            && WearsLockable(refusedInfo, 1));
         var laterInfo = later?.Responses.SingleOrDefault();
         context.Check("Okay says its line as a goodbye while the quest is not running, and its fragment starts the quest",
-            Lines(okayInfo, "Let's see what this suit can do.") && IsGoodbye(okayInfo) && HasRunning(okayInfo, quest.FormKey, 0) && IsSpokenBy(okayInfo, nicole)
+            Lines(okayInfo, "Wonderful. You'll need protecting too, so I made you a suit of your own.",
+                "Hold still while I seal you in. Only I can take it off, so don't lose me in there.")
+            && WearsLockable(okayInfo, 0) && IsGoodbye(okayInfo) && HasRunning(okayInfo, quest.FormKey, 0) && IsSpokenBy(okayInfo, nicole)
             && Fragment(okayInfo) == "TIF_GooBelt_PureGooSuitStart" && FragmentObject(okayInfo, "PureGooSuit") == quest.FormKey);
         context.Check("Maybe later says its line as a goodbye with no fragment",
             Lines(laterInfo, "Suit yourself. I'll be here when you're ready.") && IsGoodbye(laterInfo) && HasRunning(laterInfo, quest.FormKey, 0)
@@ -325,7 +379,8 @@ internal static class PureGooSuitVerifier
             ("carry on", carryOn, "Let's carry on.", null, "TIF_GooBelt_PureGooSuitResume", true, ["Lead the way."]),
             ("test", test, "How did the test go?", 50, "TIF_GooBelt_PureGooSuitTest", true,
                 [
-                    "Fairly well. It kept me safe from the traps, but without any armor it's no use.",
+                    "Fairly well. It kept us both safe from the traps, but without any armor it's no use.",
+                    "Hold still and I'll let you out of yours.",
                     "I'm going to head home and do some research. Why don't you come visit in a few days?",
                 ]),
             ("research", research, "How's the research going?", 60, null, false, ["Well, but quicker with fewer interruptions."]),
@@ -378,7 +433,7 @@ internal static class PureGooSuitVerifier
         var busy = ofCourse?.Responses.ElementAtOrDefault(1);
         context.Check("Of course. has two INFOs, split on PlayerFollowerCount", ofCourse?.Responses.Count == 2);
         context.Check("Of course. with no follower says its line and its fragment calls SetFollower through DialogueFollower",
-            Lines(follow, "I'd love to. Exploring with you is always a joy.") && HasGlobal(follow, playerFollowerCount, 0) && IsSpokenBy(follow, nicole) && IsGoodbye(follow)
+            Lines(follow, "Let's go.") && HasGlobal(follow, playerFollowerCount, 0) && IsSpokenBy(follow, nicole) && IsGoodbye(follow)
             && Fragment(follow) == "TIF_GooBelt_PureGooSuitFollow" && FragmentObject(follow, "DialogueFollower") == Vanilla(0x750BA));
         context.Check("Of course. with a follower already says the other line with no fragment",
             Lines(busy, "You already have someone with you. Come and find me when you're on your own.")

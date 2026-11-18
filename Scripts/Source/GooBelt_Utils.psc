@@ -441,6 +441,11 @@ String Function PureGooLockedKey() Global
     return "GooBelt_PureGooLocked"
 EndFunction
 
+; Player flag (1) while The Pure Goo Suit quest has the spare suit locked on the player, read by the spare suit's render scripts.
+String Function PureGooSuitLockedKey() Global
+    return "GooBelt_PureGooSuitLocked"
+EndFunction
+
 ; Player form flag set by Goo Evolution to the Warded belt's inventory item just before it locks the belt over the
 ; plugs and piercing, read by GooBelt_EquipScript.LockDevice so that device's lock does not count blocked devices.
 ; Keyed to the device so no other LockDevice can consume it.

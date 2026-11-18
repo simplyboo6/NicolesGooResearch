@@ -29,6 +29,14 @@ internal sealed record DeviceSpec(
     bool ObeysPureGooLock = false,
     // Set only on the prototype Soul-Goo belt's rendered record: the quest that totals its magic exposure.
     FormKey? PureGooQuest = null,
+    // The quest lock seals the rendered piece while The Pure Goo Suit runs (the player's spare suit only).
+    bool ObeysPureGooSuitLock = false,
+    // No Locks section: UD_LockList and UD_LockNameList are not written (the spare suit and Nicole's own devices).
+    bool NoLocks = false,
+    // Nicole's own devices: the render script refuses every unlock route from every actor and ignores UD's "unlock all" flag.
+    // The inventory record stays playable: the pieces show in her inventory and trade menu, and GooBelt_NicoleScript recovers one the
+    // player takes.
+    bool NicoleOnly = false,
     // Set only on the Soul-Goo panel gag: the inventory script destroys the item when it is removed (UD reads
     // DestroyOnRemove from it).
     bool DestroyOnRemove = false,
@@ -73,3 +81,24 @@ internal sealed record DeviceKind(
     BipedObjectFlag RenderedSlot,
     FormKey[] RenderedKeywords,
     FormKey[] WardedLockoutKeywords);
+
+/// <summary>
+/// The pieces Nicole wears (0.3.118), in FormID order; each has its own inventory and rendered armor so that no player-facing
+/// device is ever registered on her. Append only; never reorder or insert: FormIDs derive from this order.
+/// </summary>
+internal enum NicolePiece
+{
+    GooSteelBelt,
+    WardedBelt,
+    WardedBra,
+    WardedCollar,
+    WardedArmCuffs,
+    WardedLegCuffs,
+    BlackCatsuit,
+    BlackGloves,
+    BlackBoots,
+    BlackHood,
+    RedCatsuit,
+    RedGloves,
+    RedBoots,
+}

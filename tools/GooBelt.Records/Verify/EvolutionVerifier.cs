@@ -195,28 +195,24 @@ internal static class EvolutionVerifier
                 [FormIds.NicoleWorkForgePackage, FormIds.NicoleWorkSmelterPackage, FormIds.NicoleRelaxPackage, FormIds.NicoleSleepPackage]));
     }
 
-    // Nicole's set: the controller knows every Warded piece, and her script no longer names the Goo-Steel belt.
+    // Nicole's set: the controller links her own thirteen pairs, and her script no longer names the Goo-Steel belt.
     private static void VerifyNicoleSet(VerificationContext context)
     {
         var mod = context.Mod;
         var main = mod.Quests.SingleOrDefault(quest => quest.EditorID == "GooProtection");
         var controller = main?.VirtualMachineAdapter?.Scripts.SingleOrDefault(script => script.Name == "GooBelt_QuestController");
         context.Check("the quest controller links Goo Evolution", controller is not null && context.ObjectProperty(controller, "GooEvolution") == FormIds.GooEvolutionQuest);
-        foreach (var (name, expected) in new (string, FormKey)[]
+        // Nicole wears her own devices (0.3.118): the controller links all thirteen pairs, one inventory and one rendered record each.
+        foreach (var (piece, index) in SuitDevicesVerifier.NicolePieceNames.Select((name, index) => (name, index)))
         {
-            ("WardedBeltInventory", FormIds.WardedBeltInventory),
-            ("WardedBeltRendered", FormIds.WardedBeltRendered),
-            ("WardedBraInventory", FormIds.WardedBraInventory),
-            ("WardedBraRendered", FormIds.WardedBraRendered),
-            ("WardedCollarInventory", FormIds.WardedCollarInventory),
-            ("WardedCollarRendered", FormIds.WardedCollarRendered),
-            ("WardedArmCuffsInventory", FormIds.WardedArmCuffsInventory),
-            ("WardedArmCuffsRendered", FormIds.WardedArmCuffsRendered),
-            ("WardedLegCuffsInventory", FormIds.WardedLegCuffsInventory),
-            ("WardedLegCuffsRendered", FormIds.WardedLegCuffsRendered),
-        })
-        {
-            context.Check($"quest controller {name} link", controller is not null && context.ObjectProperty(controller, name) == expected);
+            var inventory = new FormKey(GameForms.GooBelt, 0x971u + 2u * (uint)index);
+            var rendered = new FormKey(GameForms.GooBelt, 0x971u + 2u * (uint)index + 1u);
+            context.Check($"quest controller Nicole{piece} links her own pair ({inventory.ID:X6}, {rendered.ID:X6})",
+                controller is not null
+                && context.ObjectProperty(controller, $"Nicole{piece}Inventory") == inventory
+                && context.ObjectProperty(controller, $"Nicole{piece}Rendered") == rendered
+                && mod.Armors.Any(armor => armor.FormKey == inventory && armor.EditorID == $"GooBelt_Nicole{piece}_Inventory")
+                && mod.Armors.Any(armor => armor.FormKey == rendered && armor.EditorID == $"GooBelt_Nicole{piece}_Rendered"));
         }
 
         var nicoleRef = mod.Cells.SelectMany(block => block.SubBlocks).SelectMany(subBlock => subBlock.Cells)

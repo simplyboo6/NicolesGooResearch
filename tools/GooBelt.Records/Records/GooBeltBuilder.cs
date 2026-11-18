@@ -140,6 +140,7 @@ internal static class GooBeltBuilder
         Items.BuildSoulGooGag(context.Mod, keywords, soulKey, context.Sources);
         Items.BuildSoulGooRestraints(context.Mod, keywords, soulKey, context.Sources);
         Items.BuildBondageColours(context.Mod, keywords, soulKey, context.Sources);
+        Items.BuildNicoleDevices(context.Mod, keywords, soulKey);
         Items.BuildWardedRecipes(context.Mod);
         Items.BuildSoulGooBeltRecipe(context.Mod);
         Items.BuildArmouredSoulGooRecipes(context.Mod);

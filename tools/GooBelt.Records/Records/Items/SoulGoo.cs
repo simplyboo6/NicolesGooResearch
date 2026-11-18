@@ -45,6 +45,12 @@ internal static partial class Items
             // Default races, then Argonian, Khajiit and Orc.
             (DeviceCatalog.SoulGooHood, DeviceCatalog.SoulGooHoodKind, sources.SoulGooHoodInventory,
                 [GameForms.SoulGooHoodArmature, GameForms.SoulGooHoodArgonianArmature, GameForms.SoulGooHoodKhajiitArmature, GameForms.SoulGooHoodOrcArmature]),
+            // The Pure Goo Suit quest's spare suit for the player: the Black pieces' sources and armatures.
+            (DeviceCatalog.SpareCatsuit, DeviceCatalog.SoulGooCatsuitKind, sources.SoulGooCatsuitInventory, [GameForms.SoulGooCatsuitArmature]),
+            (DeviceCatalog.SpareGloves, DeviceCatalog.SoulGooGlovesKind, sources.SoulGooGlovesInventory, [GameForms.SoulGooGlovesArmature]),
+            (DeviceCatalog.SpareBoots, DeviceCatalog.SoulGooBootsKind, sources.SoulGooBootsInventory, [GameForms.SoulGooBootsArmature]),
+            (DeviceCatalog.SpareHood, DeviceCatalog.SoulGooHoodKind, sources.SoulGooHoodInventory,
+                [GameForms.SoulGooHoodArmature, GameForms.SoulGooHoodArgonianArmature, GameForms.SoulGooHoodKhajiitArmature, GameForms.SoulGooHoodOrcArmature]),
         };
         foreach (var (spec, kind, source, armatures) in pieces)
         {

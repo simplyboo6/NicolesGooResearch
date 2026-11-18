@@ -58,7 +58,7 @@ not have. The Black Soul-Goo pieces above are unchanged. Obtained only with `pla
   locked on, Heavy/Light Armor skill XP is gained when hit, and Well Fitted, Custom Fit, Juggernaut and Agile Defender raise the
   armor value. Matching Set did not before the material keyword (TESTPLAN AR3, to test on 0.3.108).
 - The monitors recognize the pieces through four form lists (`GooBelt_SoulGooCatsuitsRendered`,
-  `GooBelt_SoulGooGlovesRendered`, `GooBelt_SoulGooBootsRendered`, `GooBelt_SoulGooHoodsRendered`), each holding the Black rendered piece first, then the six armored ones. Every catsuit in `GooBelt_SoulGooCatsuitsRendered` is a
+  `GooBelt_SoulGooGlovesRendered`, `GooBelt_SoulGooBootsRendered`, `GooBelt_SoulGooHoodsRendered`), each holding the Black rendered piece first, then the six armored ones, then the rendered piece of Nicole's Spare Soul-Goo set from The Pure Goo Suit (0.3.118; the player's quest-only copy of the Black piece). Every catsuit in `GooBelt_SoulGooCatsuitsRendered` is a
   put-back cover and a lock-suppression cover.
 - Red and white hoods have no Argonian, Khajiit or Orc armatures in DD, so those races get the default mesh.
 - **Devious Interests compatibility.** Devious Interests' naked-time handler (`din_PlayerScript.psc:65-73`,
