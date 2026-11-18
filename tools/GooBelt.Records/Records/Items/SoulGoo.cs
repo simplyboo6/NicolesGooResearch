@@ -6,7 +6,7 @@ namespace GooBelt.Records;
 internal static partial class Items
 {
     // DD's hood ArmorAddons (0x1002) lack slot 41, which is what hides an NPC's FaceGen hair, so the hoods link these copies
-    // with 0x2800 (slots 41 and 43) added and the Circlet slot (0x1000) removed, so circlets can be worn with the hood. One copy per distinct DD ArmorAddon, shared by the Black hood and the armoured hoods that link it.
+    // with 0x2800 (slots 41 and 43) added and the Circlet slot (0x1000) removed, so circlets can be worn with the hood. One copy per distinct DD ArmorAddon, shared by the Black hood and the armored hoods that link it.
     private static readonly (FormKey Source, FormKey Copy, string EditorId)[] SoulGooHoodArmatures =
     [
         (GameForms.SoulGooHoodArmature, FormIds.SoulGooHoodDefaultArmature, "GooBelt_SoulGooHood_DefaultAA"),

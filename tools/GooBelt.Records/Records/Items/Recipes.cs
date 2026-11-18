@@ -102,7 +102,7 @@ internal static partial class Items
         "Today I went back in to fetch Amelia's lifeless body. The beautiful person I once knew is gone " +
         "from my life forever, all because of the goo. The containment vessel broke as it fell from her " +
         "shocked hands, splashing the dark substance all over both of our bodies, leaving us both " +
-        "restrained and helpless as the Draugr moved towards us. We'd be too slow to escape with our legs " +
+        "restrained and helpless as the Draugr moved toward us. We'd be too slow to escape with our legs " +
         "bound. Amelia looked at me pleading and gesturing as she could for me to go. She died so that I " +
         "could live.\n\n" +
         "28th of Last Seed, 4E 199\n\n" +

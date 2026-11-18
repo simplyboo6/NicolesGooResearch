@@ -47,7 +47,7 @@ internal static class PapyrusFormIds
         ("butterfly", FormIds.SoulGooButterflyInventory, FormIds.SoulGooButterflyRendered),
     ];
 
-    /// <summary>Every (kind, colour, rendered) of BondageRestraint with the FormKey the builder creates for it.</summary>
+    /// <summary>Every (kind, color, rendered) of BondageRestraint with the FormKey the builder creates for it.</summary>
     internal static IEnumerable<(int Kind, int Colour, bool Rendered, FormKey Key)> RestraintTable()
     {
         var kinds = Enum.GetValues<BondageKind>();
@@ -64,7 +64,7 @@ internal static class PapyrusFormIds
                 }
             }
 
-            // The binding has no colour: the colour argument is ignored.
+            // The binding has no color: the color argument is ignored.
             yield return (kinds.Length, -1, rendered, rendered ? FormIds.SoulGooBindingRendered : FormIds.SoulGooBindingInventory);
         }
     }
@@ -109,13 +109,13 @@ internal static class PapyrusFormIds
         Line($"    return {kinds}");
         Line("EndFunction");
         Line("");
-        Line("; The colours of the arm restraints: 0 black (also with no catsuit), 1 red, 2 white. The binding has no colour.");
+        Line("; The colors of the arm restraints: 0 black (also with no catsuit), 1 red, 2 white. The binding has no color.");
         Line("Int Function BondageColourCount() Global");
         Line($"    return {Enum.GetValues<ArmourColour>().Length}");
         Line("EndFunction");
         Line("");
-        Line("; The restraint's FormID by kind, colour and record (inventory or rendered); 0 when out of range. The binding");
-        Line("; ignores the colour.");
+        Line("; The restraint's FormID by kind, color and record (inventory or rendered); 0 when out of range. The binding");
+        Line("; ignores the color.");
         Line("Int Function BondageRestraint(Int aiKind, Int aiColour, Bool abRendered) Global");
         var first = true;
         foreach (var (kind, colour, rendered, key) in RestraintTable())

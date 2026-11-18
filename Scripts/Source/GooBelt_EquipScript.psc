@@ -10,7 +10,7 @@ Keyword[] Property WardedLockoutKeywords Auto
 ; authorizes it, so they cannot be worn by hand.
 Bool Property RequiresBondageMode = False Auto
 
-; DEVIOUS INTERESTS COMPATIBILITY. Set only on the armoured Soul-Goo catsuit inventory records, to ArmorCuirass (the
+; DEVIOUS INTERESTS COMPATIBILITY. Set only on the armored Soul-Goo catsuit inventory records, to ArmorCuirass (the
 ; inventory record and its rendered record both carry that keyword). Devious Interests' naked-time handler
 ; (din_PlayerScript.psc:65-73, OnObjectEquipped) waits 0.5 s after an equip and unequips the item if its base form
 ; carries ArmorCuirass, and DD re-equips a quest item, so that loops. When Devious Interests is installed the keyword is
@@ -37,7 +37,7 @@ Function HideKeywordForEquip()
         PO3_SKSEFunctions.RemoveKeywordOnForm(deviceInventory, HideOnEquipKeyword)
         Debug.Trace("GooBelt: hid " + HideOnEquipKeyword + " on " + deviceInventory + " for the equip")
     endif
-    ; The rendered record carries the keyword too (it holds the counted armour rating), and DD equips it as well, so
+    ; The rendered record carries the keyword too (it holds the counted armor rating), and DD equips it as well, so
     ; Devious Interests' handler sees it on that equip.
     if deviceRendered && deviceRendered.HasKeyword(HideOnEquipKeyword)
         PO3_SKSEFunctions.RemoveKeywordOnForm(deviceRendered, HideOnEquipKeyword)

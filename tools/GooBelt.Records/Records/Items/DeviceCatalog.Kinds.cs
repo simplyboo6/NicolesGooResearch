@@ -222,7 +222,7 @@ internal static partial class DeviceCatalog
 
     // Mirrors UD's invisible armbinder (UD_InvisibleArmbinder 156EEB) keywords, no model and no name, except
     // zad_InventoryDevice: on a rendered record it makes Devious Interests re-lock the rendered item alone when UD
-    // removes it, with no inventory item for UD to initialise from.
+    // removes it, with no inventory item for UD to initialize from.
     public static readonly DeviceKind SoulGooBindingKind = new(
         "GooBelt_BondageRenderScript",
         GameForms.ZadDeviousHeavyBondage,

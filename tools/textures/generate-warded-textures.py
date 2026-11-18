@@ -60,7 +60,7 @@ RAIL_HALF_WIDTH = 2.5
 # How far the scorched halo extends beyond a stroke edge, in gradient depths.
 HALO = 1.9
 
-# Fire gradient from the stroke centre to its edge.
+# Fire gradient from the stroke center to its edge.
 FIRE_STOPS = [(0.0, (255, 196, 84)), (0.5, (255, 112, 20)), (1.0, (168, 32, 0))]
 HALO_COLOUR = (64, 14, 0)
 
@@ -178,7 +178,7 @@ def build_field(item: dict, glyphs: dict) -> array.array:
             if letter == " ":
                 continue
             angle = 2 * math.pi * number / len(ring["text"])
-            # Angle zero is the top of the ring and letters point outward from its centre.
+            # Angle zero is the top of the ring and letters point outward from its center.
             up = (math.sin(angle), -math.cos(angle))
             base = (centre[0] + up[0] * ring["baseRadius"], centre[1] + up[1] * ring["baseRadius"])
             stamp_letter(field, glyphs[letter], base, up, ring["height"])
@@ -279,7 +279,7 @@ def paint_normal(pixels: bytearray, width: int, field: array.array) -> None:
             pixels[offset] = int((nx / length + 1) * 127.5)
             pixels[offset + 1] = int((ny / length + 1) * 127.5)
             pixels[offset + 2] = int((nz / length + 1) * 127.5)
-            # Normal alpha is the specular mask; dull the runes so highlights do not hide the colour.
+            # Normal alpha is the specular mask; dull the runes so highlights do not hide the color.
             cover = 1.0 - smoothstep(0.9, 1.25, sample_distance(field, x, y, scale))
             pixels[offset + 3] = int(pixels[offset + 3] * (1 - 0.7 * cover))
 
@@ -469,7 +469,7 @@ def generate(item: dict, table: dict, glyphs: dict, meshes_dir: Path, output_dir
 
     diffuse = base.diffuse()
     paint_diffuse(diffuse, GRID, field)
-    # Nothing reads the diffuse alpha, so DXT1 gives the same colour precision at half the size.
+    # Nothing reads the diffuse alpha, so DXT1 gives the same color precision at half the size.
     write_dds(output_dir / f"{stem}_d.dds", GRID, GRID, diffuse, "dxt1")
 
     normal = base.normal(MASK_SIZE)

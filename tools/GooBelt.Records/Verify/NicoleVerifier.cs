@@ -22,7 +22,7 @@ internal static class NicoleVerifier
         var nicoleCombatStyle = mod.CombatStyles.SingleOrDefault(record => record.EditorID == "GooBelt_NicoleCombatStyle");
         context.Check("Nicole combat style exists", nicoleCombatStyle is not null);
         context.Check("Nicole links custom combat style", nicoleCombatStyle is not null && nicole?.CombatStyle.FormKey == nicoleCombatStyle.FormKey);
-        context.Check("Nicole combat style favours magic", nicoleCombatStyle is not null
+        context.Check("Nicole combat style favors magic", nicoleCombatStyle is not null
             && nicoleCombatStyle.EquipmentScoreMultMagic > nicoleCombatStyle.EquipmentScoreMultMelee
             && nicoleCombatStyle.EquipmentScoreMultMagic > nicoleCombatStyle.EquipmentScoreMultRanged);
 

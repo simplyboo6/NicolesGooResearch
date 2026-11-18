@@ -226,7 +226,7 @@ internal static class DeviceChecks
     }
 
     // enchantKeywords is set only for the enchantable Soul-Goo inventory items (slot keyword, plus the class keyword on
-    // armoured pieces), which carry it instead of MagicDisallowEnchanting.
+    // armored pieces), which carry it instead of MagicDisallowEnchanting.
     public static FormKey[] InventoryKeywords(FormKey removalToken, FormKey deviceKeyword, FormKey[]? enchantKeywords = null) =>
     [
         .. enchantKeywords is { Length: > 0 } ? enchantKeywords : [GameForms.MagicDisallowEnchanting],

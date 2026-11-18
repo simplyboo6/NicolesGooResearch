@@ -426,7 +426,7 @@ internal static class Quests
         script.Properties.Add(BuildHelpers.ObjectProperty("EvolvingBeltRendered", FormIds.EvolvingBeltRendered));
         script.Properties.Add(BuildHelpers.ObjectProperty("GooBeltDeviceKeyword", FormIds.DeviceKeyword));
         // The Goo-Steel and Soul-Goo belts, the Goo-Steel bra and the Soul-Goo
-        // catsuits (the Black one and the armoured ones, as a form list) are put-back covers like the Warded belt and bra.
+        // catsuits (the Black one and the armored ones, as a form list) are put-back covers like the Warded belt and bra.
         script.Properties.Add(BuildHelpers.ObjectProperty("GooSteelBeltRendered", FormIds.GooResistantRendered));
         script.Properties.Add(BuildHelpers.ObjectProperty("GooSteelBraRendered", FormIds.GooSteelBraRendered));
         script.Properties.Add(BuildHelpers.ObjectProperty("SoulGooBeltRendered", FormIds.SoulGooBeltRendered));
@@ -488,12 +488,12 @@ internal static class Quests
         script.Properties.Add(BuildHelpers.ObjectProperty("WardedBraRendered", FormIds.WardedBraRendered));
         script.Properties.Add(BuildHelpers.ObjectProperty("EvolvingBeltRendered", FormIds.EvolvingBeltRendered));
         script.Properties.Add(BuildHelpers.ObjectProperty("PureGooBeltRendered", FormIds.PureGooBeltRendered));
-        // Form lists of every rendered Soul-Goo piece of a type (the Black one and the armoured ones).
+        // Form lists of every rendered Soul-Goo piece of a type (the Black one and the armored ones).
         script.Properties.Add(BuildHelpers.ObjectProperty("SoulGooCatsuitList", FormIds.SoulGooCatsuitsRenderedList));
         script.Properties.Add(BuildHelpers.ObjectProperty("SoulGooGlovesList", FormIds.SoulGooGlovesRenderedList));
         script.Properties.Add(BuildHelpers.ObjectProperty("SoulGooBootsList", FormIds.SoulGooBootsRenderedList));
         script.Properties.Add(BuildHelpers.ObjectProperty("SoulGooHoodList", FormIds.SoulGooHoodsRenderedList));
-        // The armoured catsuit inventory records whose ArmorCuirass is restored on load and after an equip.
+        // The armored catsuit inventory records whose ArmorCuirass is restored on load and after an equip.
         script.Properties.Add(BuildHelpers.ObjectProperty("ArmouredCatsuitList", FormIds.SoulGooArmouredCatsuitsList));
         var adapter = BuildHelpers.QuestAdapter(script);
 
@@ -536,7 +536,7 @@ internal static class Quests
         var script = BuildHelpers.Script("GooBelt_BondageMonitorScript");
         script.Properties.Add(BuildHelpers.ObjectProperty("GagRendered", FormIds.SoulGooGagRendered));
         script.Properties.Add(BuildHelpers.ObjectProperty("GagInventory", FormIds.SoulGooGagInventory));
-        // Bondage mode locks restraints in the colour of the worn Soul-Goo catsuit: Black unless a Red or White catsuit is
+        // Bondage mode locks restraints in the color of the worn Soul-Goo catsuit: Black unless a Red or White catsuit is
         // worn.
         script.Properties.Add(BuildHelpers.ObjectProperty("RedCatsuitList", FormIds.SoulGooRedCatsuitsRenderedList));
         script.Properties.Add(BuildHelpers.ObjectProperty("WhiteCatsuitList", FormIds.SoulGooWhiteCatsuitsRenderedList));

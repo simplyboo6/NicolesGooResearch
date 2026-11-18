@@ -13,7 +13,7 @@ its masters, in this order:
   Devious Devices - Assets.esm
   Devious Devices - Integration.esm
   Devious Devices - Expansion.esm   (the Devious Devices NG version: the Black Soul-Goo items use
-                                     its Black Ebonite armour addons and texture sets; it is also a
+                                     its Black Ebonite armor addons and texture sets; it is also a
                                      master of Unforgiving Devices)
   UnforgivingDevices.esp
 Optional:
@@ -101,7 +101,7 @@ Phases 2 and 3 (Goo Protection and the evolution quests):
   re-equips it.
 - The Phase 1 Soul Key forge recipe is removed.
 - Warded Goo-Steel Chastity Belt, Bra, Collar and Cuffs (Arms) and (Legs) (fire-orange runes).
-  Same behaviour as the Goo-Steel belt and bra (Soul Lock, inescapable); the collar blocks only
+  Same behavior as the Goo-Steel belt and bra (Soul Lock, inescapable); the collar blocks only
   collars and the cuffs block nothing. Five forge recipes exist (Steel Chastity Belt, Bra, Collar,
   Cuffs (Arms) or Cuffs (Legs), each from the Steel (Padded) item + 1 Concentrated Black Goo + 1
   filled Black Soul Gem) but stay hidden until the Goo Evolution quest unlocks them. For

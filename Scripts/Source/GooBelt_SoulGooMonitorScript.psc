@@ -15,15 +15,15 @@ Armor Property WardedBeltRendered Auto
 Armor Property WardedBraRendered Auto
 Armor Property EvolvingBeltRendered Auto
 Armor Property PureGooBeltRendered Auto
-; Every rendered Soul-Goo piece of a type: the Black piece and the armoured Heavy/Light ones. A piece of the list is
+; Every rendered Soul-Goo piece of a type: the Black piece and the armored Heavy/Light ones. A piece of the list is
 ; "worn" while the player holds it (rendered devices are in the inventory exactly while locked).
 FormList Property SoulGooCatsuitList Auto
 FormList Property SoulGooGlovesList Auto
 FormList Property SoulGooBootsList Auto
 FormList Property SoulGooHoodList Auto
-; DEVIOUS INTERESTS COMPATIBILITY: the six armoured catsuit inventory records then the six rendered ones, whose
+; DEVIOUS INTERESTS COMPATIBILITY: the six armored catsuit inventory records then the six rendered ones, whose
 ; ArmorCuirass keyword GooBelt_EquipScript removes around every equip while Devious Interests is installed (its
-; naked-time handler, din_PlayerScript.psc:65-73, unequips body clothing and armour 0.5 s after an equip, and DD
+; naked-time handler, din_PlayerScript.psc:65-73, unequips body clothing and armor 0.5 s after an equip, and DD
 ; re-equips our quest item, which loops).
 FormList Property ArmouredCatsuitList Auto
 String Property DeviousInterestsPlugin = "DeviousInterests.esp" AutoReadOnly
@@ -94,7 +94,7 @@ Bool Function DeviousInterestsInstalled()
         _diInstalled = Game.GetModByName(DeviousInterestsPlugin) != 255
         _diChecked = True
         if !_diInstalled
-            Debug.Trace("GooBelt: Devious Interests not detected; ArmorCuirass stays on the armoured catsuits")
+            Debug.Trace("GooBelt: Devious Interests not detected; ArmorCuirass stays on the armored catsuits")
         endif
     endif
     return _diInstalled
@@ -110,7 +110,7 @@ Event OnUpdate()
     RestoreCuirassKeyword()
 EndEvent
 
-; Devious Interests compatibility: puts ArmorCuirass back on every armoured catsuit record (inventory and rendered) that
+; Devious Interests compatibility: puts ArmorCuirass back on every armored catsuit record (inventory and rendered) that
 ; lost it. Idempotent, and a no-op when nothing was hidden.
 Function RestoreCuirassKeyword()
     Keyword loc_keyword = GooBelt_Utils.ArmorCuirassKeyword()

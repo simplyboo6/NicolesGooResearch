@@ -25,7 +25,7 @@ internal enum ArmourPiece
     Hood,
 }
 
-// The coloured arm restraints of bondage mode; the invisible binding has no colour.
+// The colored arm restraints of bondage mode; the invisible binding has no color.
 internal enum BondageKind
 {
     Armbinder,
@@ -34,9 +34,9 @@ internal enum BondageKind
 }
 
 /// <summary>
-/// The six armoured Soul-Goo sets (docs/spec/devices/soul-goo.md "Armoured sets (0.3.103)"): Heavy and Light in Black, Red and White, each a catsuit, gloves,
-/// ballet boots and hood. Every piece behaves like the Black Soul-Goo piece of its type; only the DD source, the armour
-/// class and the armour stats differ.
+/// The six armored Soul-Goo sets (docs/spec/devices/soul-goo.md "Armored sets (0.3.103)"): Heavy and Light in Black, Red and White, each a catsuit, gloves,
+/// ballet boots and hood. Every piece behaves like the Black Soul-Goo piece of its type; only the DD source, the armor
+/// class and the armor stats differ.
 /// </summary>
 internal static class ArmouredSoulGoo
 {
@@ -72,7 +72,7 @@ internal static class ArmouredSoulGoo
         new(GameForms.SoulHoodWhiteInventorySource, [GameForms.SoulHoodWhiteArmature]),
     ];
 
-    // Vanilla Daedric (heavy) and Dragonscale (light) armour rating and weight, indexed by ArmourPiece.
+    // Vanilla Daedric (heavy) and Dragonscale (light) armor rating and weight, indexed by ArmourPiece.
     private static readonly float[] HeavyRating = [49f, 18f, 18f, 23f];
     private static readonly float[] HeavyWeight = [50f, 6f, 10f, 15f];
     private static readonly float[] LightRating = [41f, 12f, 12f, 17f];
@@ -153,8 +153,8 @@ internal static class ArmouredSoulGoo
 
 internal static partial class Items
 {
-    // The 24 armoured devices, then the four form lists of rendered pieces that the monitors read: each holds the
-    // Black Soul-Goo piece of its type first, then the armoured ones in ArmouredSoulGoo.All order.
+    // The 24 armored devices, then the four form lists of rendered pieces that the monitors read: each holds the
+    // Black Soul-Goo piece of its type first, then the armored ones in ArmouredSoulGoo.All order.
     public static void BuildArmouredSoulGoo(SkyrimMod mod, KeywordSet keywords, Key soulKey, SourceMods sources)
     {
         var lists = new Dictionary<ArmourPiece, FormList>
@@ -185,13 +185,13 @@ internal static partial class Items
             }
         }
 
-        // DEVIOUS INTERESTS COMPATIBILITY: the six armoured catsuit inventory records, then the six rendered ones. Both carry
+        // DEVIOUS INTERESTS COMPATIBILITY: the six armored catsuit inventory records, then the six rendered ones. Both carry
         // ArmorCuirass, which DI's naked-time handler unequips on every equip (including DD's equip of the rendered record) and
         // which GooBelt_EquipScript therefore removes around equips; the Soul-Goo monitor restores it from this list on load
         // and after the last equip.
         NewRenderedList(mod, FormIds.SoulGooArmouredCatsuitsList, "GooBelt_SoulGooArmouredCatsuits", [.. catsuitInventories, .. catsuitRendered]);
 
-        // Bondage mode picks the colour of its restraints from the worn catsuit: Black (and no catsuit) is the default, so
+        // Bondage mode picks the color of its restraints from the worn catsuit: Black (and no catsuit) is the default, so
         // only the Red and White catsuits are listed.
         NewRenderedList(mod, FormIds.SoulGooRedCatsuitsRenderedList, "GooBelt_SoulGooRedCatsuitsRendered", CatsuitsOf(ArmourColour.Red));
         NewRenderedList(mod, FormIds.SoulGooWhiteCatsuitsRenderedList, "GooBelt_SoulGooWhiteCatsuitsRendered", CatsuitsOf(ArmourColour.White));

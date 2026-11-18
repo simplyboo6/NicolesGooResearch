@@ -61,7 +61,7 @@ Armor Function BondageRestraintInventory(Int aiKind, Int aiColour = 0) Global
     return GooBeltArmor(loc_id)
 EndFunction
 
-; The kind of the arm restraint the actor wears in any colour, or -1 when none.
+; The kind of the arm restraint the actor wears in any color, or -1 when none.
 Int Function WornArmRestraintKind(Actor akActor) Global
     Int loc_kind = 0
     while loc_kind < GooBelt_FormIds.BondageRestraintCount()
@@ -71,7 +71,7 @@ Int Function WornArmRestraintKind(Actor akActor) Global
             if loc_rendered && akActor.GetItemCount(loc_rendered) > 0
                 return loc_kind
             endif
-            ; The binding has one colour only.
+            ; The binding has one color only.
             if loc_kind == GooBelt_FormIds.BondageBindingKind()
                 loc_colour = GooBelt_FormIds.BondageColourCount()
             else
@@ -352,7 +352,7 @@ Bool Function LockDeviceAndWait(Form akOwner, String asKey, Actor akActor, zadLi
 EndFunction
 
 ; Locks a device through LockDeviceAndWait and, when UD sent no event, falls back to the worn check (the keyword when
-; given, else the rendered device in the inventory). True when the device is worn afterwards. The caller guards on an
+; given, else the rendered device in the inventory). True when the device is worn afterward. The caller guards on an
 ; already worn device and a missing inventory item, rendered device or zadLibs.
 Bool Function FitDeviceAndWait(Form akOwner, String asKey, Actor akActor, zadLibs akLibs, Armor akInventory, \
     Armor akRendered, Keyword akKeyword, String asEquipFlagKey, Float afTimeoutSeconds, Float afPollSeconds, \

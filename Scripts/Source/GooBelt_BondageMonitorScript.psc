@@ -11,12 +11,12 @@ Scriptname GooBelt_BondageMonitorScript extends Quest
 ; The panel gag exists in black only: DD's red and white panel gags have no armature to render.
 Armor Property GagRendered Auto
 Armor Property GagInventory Auto
-; The arm restraints take the colour of the worn Soul-Goo catsuit (black unless one of these lists has a worn piece),
-; picked when bondage mode locks them; a restraint already on keeps its colour until it is next bound (reconcile does
+; The arm restraints take the color of the worn Soul-Goo catsuit (black unless one of these lists has a worn piece),
+; picked when bondage mode locks them; a restraint already on keeps its color until it is next bound (reconcile does
 ; not swap it).
 FormList Property RedCatsuitList Auto
 FormList Property WhiteCatsuitList Auto
-; Every arm restraint of every colour, inventory and rendered, and the invisible binding.
+; Every arm restraint of every color, inventory and rendered, and the invisible binding.
 FormList Property RestraintList Auto
 
 ; Real seconds after a change event or a menu action before the reconcile runs, so menus never wait on a lock or
@@ -156,7 +156,7 @@ Function EnsureForms()
     endif
 EndFunction
 
-; The colour bondage mode locks its devices in: that of the worn Soul-Goo catsuit (the original Black one and the Heavy
+; The color bondage mode locks its devices in: that of the worn Soul-Goo catsuit (the original Black one and the Heavy
 ; and Light Black ones are black), black with no catsuit. 0 black, 1 red, 2 white, as in
 ; GooBelt_Utils.BondageRestraintRendered.
 Int Function CatsuitColour(Actor akPlayer)
@@ -169,7 +169,7 @@ Int Function CatsuitColour(Actor akPlayer)
     return 0
 EndFunction
 
-; The kind of the arm restraint the player wears in any colour, or -1 when none.
+; The kind of the arm restraint the player wears in any color, or -1 when none.
 Int Function WornArmKind(Actor akPlayer)
     return GooBelt_Utils.WornArmRestraintKind(akPlayer)
 EndFunction
@@ -283,7 +283,7 @@ Bool Function WearsGag()
     return GagRendered && Game.GetPlayer().GetItemCount(GagRendered) > 0
 EndFunction
 
-; UD sends this once a device is fully initialised, just before InitPostPost.
+; UD sends this once a device is fully initialized, just before InitPostPost.
 Event OnUDDeviceLocked(String asSource, Form akWearer, Form akInventory, Form akRendered)
     GooBelt_Utils.TrackLockedDevice(self, LockedDevicesKey, akWearer, akRendered, MaxTrackedDevices)
 EndEvent
@@ -323,7 +323,7 @@ Function SetCombat(Bool abInCombat)
 EndFunction
 
 ; True for the forms whose appearing or vanishing on the player can change what the monitor must do: the gag and every
-; colour of arm restraint. Identity and list membership tests only, no lookups by FormID.
+; color of arm restraint. Identity and list membership tests only, no lookups by FormID.
 Bool Function IsRelevantForm(Form akItem)
     if !akItem
         return False
@@ -407,7 +407,7 @@ Float Function ArmsReturnAt()
 EndFunction
 
 ; Turns bondage mode on for the player. It is refused (silently, with a trace) until Nicole has released the first
-; lockout (Trapped in Wards stage 20), so only her release reply (abByNicole) and, afterwards, the Special menu engage
+; lockout (Trapped in Wards stage 20), so only her release reply (abByNicole) and, afterward, the Special menu engage
 ; it. A manual engage is also refused while another mod's heavy bondage or gag is worn; Nicole's engage skips those
 ; two refusals, as the reconcile pushes the foreign devices off (ClearForeignDevice). The devices are fitted by the
 ; next tick, once combat is over. True when it is on.
@@ -850,13 +850,13 @@ Function SetWaitingForeign(Bool abGag, Bool abWaiting)
 EndFunction
 
 ; The cuffs' tie-up while the Warded arm cuffs are worn, otherwise one of the three restraints at random. True when it
-; is worn afterwards.
+; is worn afterward.
 Bool Function BindArms(Actor akPlayer, zadLibs akLibs, Bool abCuffs)
     Int loc_kind = GooBelt_FormIds.BondageBindingKind()
     if !abCuffs
         loc_kind = Utility.RandomInt(0, GooBelt_FormIds.BondageBindingKind() - 1)
     endif
-    ; The invisible binding has no colour; the other restraints take the catsuit's.
+    ; The invisible binding has no color; the other restraints take the catsuit's.
     Int loc_colour = CatsuitColour(akPlayer)
     return FitDevice(akPlayer, akLibs, GooBelt_Utils.BondageRestraintInventory(loc_kind, loc_colour), \
         GooBelt_Utils.BondageRestraintRendered(loc_kind, loc_colour))
@@ -906,7 +906,7 @@ Function RemoveArmRestraints(Actor akPlayer, zadLibs akLibs)
                 RemoveDevice(akPlayer, akLibs, GooBelt_Utils.BondageRestraintInventory(loc_kind, loc_colour), \
                     loc_rendered)
             endif
-            ; The binding has one colour only.
+            ; The binding has one color only.
             if loc_kind == GooBelt_FormIds.BondageBindingKind()
                 loc_colour = GooBelt_FormIds.BondageColourCount()
             else
@@ -921,7 +921,7 @@ Function RemoveArmRestraints(Actor akPlayer, zadLibs akLibs)
 EndFunction
 
 ; Locks a device through DD with the equip authorization set, and waits until UD reports it set up. True when the device
-; is worn afterwards (a lock DD refuses, for another mod's device of the same type, leaves it off).
+; is worn afterward (a lock DD refuses, for another mod's device of the same type, leaves it off).
 Bool Function FitDevice(Actor akPlayer, zadLibs akLibs, Armor akInventory, Armor akRendered)
     if !akInventory || !akRendered || !akLibs
         Debug.Trace("GooBelt: bondage mode cannot fit a device (inventory item, rendered device or zadLibs missing)")

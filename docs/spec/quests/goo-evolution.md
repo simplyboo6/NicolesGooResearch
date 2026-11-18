@@ -73,7 +73,7 @@ the player asks "What did you find?". She says:
 "Bracelet" is deliberate: Nicole sees the cuffs as decorative rather than restraints.
 
 She takes (removes) the player's Warded belt; the plugs and piercing stay on the player and are
-removed through Unforgiving Devices afterwards, a deliberate complication. The Warded recipes
+removed through Unforgiving Devices afterward, a deliberate complication. The Warded recipes
 unlock ("Nicole's findings have unlocked the Warded Goo-Steel recipes.") and the quest completes.
 A day later Nicole gets her own full Warded set (belt, bra, collar and both cuffs) in place of her
 Goo-Steel belt, under her mage robes; the visible collar and cuffs hint at the set. Pickpocket
@@ -100,7 +100,7 @@ starts both conversations from the quest objectives.
 
 - Stages: 10 fitting (hidden), 20 fitted (objective "Talk to Nicole"), 30 briefed (objective
   "Explore until something interesting happens..."), 40 evolved (objective "Return to Nicole"),
-  50 analysed (objective 40 completes when Nicole casts the spell; objective 50 "Talk to Nicole"
+  50 analyzed (objective 40 completes when Nicole casts the spell; objective 50 "Talk to Nicole"
   asks for "What did you find?"), 100 complete. Exposure counts only at
   stage 30, after Nicole's briefing.
 - The offer is a second INFO on the existing research topic, ordered first; "Okay" and "Maybe later"

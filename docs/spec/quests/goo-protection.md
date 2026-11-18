@@ -221,7 +221,7 @@ the expedition is set in 4E 199. There is a deliberate grieving gap between the 
 > Today I went back in to fetch Amelia's lifeless body. The beautiful person I once knew is gone
 > from my life forever, all because of the goo. The containment vessel broke as it fell from her
 > shocked hands, splashing the dark substance all over both of our bodies, leaving us both
-> restrained and helpless as the Draugr moved towards us. We'd be too slow to escape with our legs
+> restrained and helpless as the Draugr moved toward us. We'd be too slow to escape with our legs
 > bound. Amelia looked at me pleading and gesturing as she could for me to go. She died so that I
 > could live.
 >
@@ -309,7 +309,7 @@ Phase 1 and shared device scripts:
   lockpick and repair menu entries are hidden, `LockMinigameAllowed` returns 0 and key unlocks are
   refused. The authorized-removal check (`StorageUtil` `GooBelt_RemovalAuthorized`) is in the base
   for every device (it was belt-only). It also carries the Warded Special menu's bondage buttons
-  ([Removal lockout](../devices/warded.md#removal-lockout), [bondage mode](../devices/bondage-mode.md#bondage-mode-part-2)): `TiesArms` (set on the Warded arm cuffs only; the cuffs are also recognised by
+  ([Removal lockout](../devices/warded.md#removal-lockout), [bondage mode](../devices/bondage-mode.md#bondage-mode-part-2)): `TiesArms` (set on the Warded arm cuffs only; the cuffs are also recognized by
   their record, since an old item lacks the property), `OffersArmRelease`, `ShowArmsReturnNotice` and
   `ProcessWardedChoice`, which the wearer's and the helper's menu paths share.
 - `GooBelt_Utils` (no parent, global functions): since 0.3.96 also the shared device helpers
@@ -421,10 +421,10 @@ Dialogue records must carry valid `SNAM` subtype names (`CUST`/`HIT_` as appropr
 - Nicole's belt remains equipped across save/reload.
 - Console `SetStage` jumps.
 - No key recipe is available at any forge.
-- Belt recipe is unavailable before the journal is read and available afterwards.
+- Belt recipe is unavailable before the journal is read and available afterward.
 - The guard and Wylandriah topics are gone once the quest leaves their stage windows.
 - Clothing-hidden devices do not trigger the guard prompt.
-- Bra recipe is unavailable before the stage-70 dialogue and available afterwards.
+- Bra recipe is unavailable before the stage-70 dialogue and available afterward.
 - The bra topic disappears after it unlocks the recipe and cannot appear before stage 70.
 - The bra blocks a second bra and nipple piercings, but not plugs or genital piercings.
 - The bra remains removable with the reused Soul Key after stage 100.
@@ -476,7 +476,7 @@ Papyrus scripts must compile, and the package build must succeed.
 - Reading the journal before the guard/Wylandriah starts the quest at stage 30, unlocks the
   recipe, and skips objectives 10/20.
 - Speaking to Wylandriah before a guard starts the quest at stage 20 and skips stage 10.
-- Wylandriah directs the player to Nicole's farmhouse and her topic disappears afterwards.
+- Wylandriah directs the player to Nicole's farmhouse and her topic disappears afterward.
 - The guard topic disappears after the quest starts.
 - The house contains the smelter, forge, enchanting table, desk, journal, bookshelf, dresser,
   bed, and candle lighting inside.

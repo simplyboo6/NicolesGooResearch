@@ -53,7 +53,7 @@ alternatives are DD's unisex ebonite belt (`A20020`) or a custom ArmorAddon with
 
 Target 2048x2048 (matches the upscaled setup):
 
-| Map | Format | Colour space | Mipmaps | Notes |
+| Map | Format | Color space | Mipmaps | Notes |
 | --- | --- | --- | --- | --- |
 | Diffuse/albedo | BC1 if opaque, BC3/BC7 for quality | sRGB | 12 | no baked lighting |
 | Normal + gloss | BC3/DXT5 (safe) or BC7 | linear | 12 | DirectX Y-; alpha = gloss/spec |

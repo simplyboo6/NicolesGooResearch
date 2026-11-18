@@ -61,7 +61,7 @@ Contents
  SM8  Trapped in Wards (Nicole engages bondage mode)     (~3 min)
  SM9  Bondage mode, panel gag, save/reload, lockout end  (~3 min)
  SM10 Black Soul-Goo set                                 (~2 min)
- SM11 Armoured sets, enchanter and colours               (~3 min)
+ SM11 Armored sets, enchanter and colors               (~3 min)
  SM12 The Pure Goo Belt                                  (~4 min)
  SM13 Nicole gag speak                                   (~1 min)
  SM14 Log check                                          (~2 min)
@@ -151,7 +151,7 @@ SM6 — Goo Evolution (~4 min)  (save first)
     [ ] The offer ends "Actually, I have an experiment I want to try if you're willing?"; after "Okay":
         "Hold still, this won't take long."; the log shows the anal plug, vaginal plug, clitoral piercing
         and the belt each "fitted" in that order, with no "timed out", and the log has "Goo Evolution
-        started, threshold=10". Afterwards the research topic is gone for good.
+        started, threshold=10". Afterward the research topic is gone for good.
     [ ] The briefing plays four sentences, then the objective is "Explore until something interesting
         happens...". The Soul Key is refused on the special belt (no Locks entry; log "refused unlockRestrain").
     [ ] The hits show the heat notifications ("faintly warm", "hums with a low heat", "throbs with heat";
@@ -238,16 +238,16 @@ SM10 — Black Soul-Goo set (~2 min)
     [ ] The Soul Key removes the hood.
   If it fails: docs/testplan-full.txt S1, S2, S5.
 
-SM11 — Armoured sets, enchanter and colours (~3 min)
+SM11 — Armored sets, enchanter and colors (~3 min)
   Do: unlock the Black catsuit with the Soul Key. `player.additem` the Heavy Red catsuit and a Light Red
       glove (`help "Heavy Red Soul-Goo" 4`, `help "Light Red Soul-Goo" 4`), and equip both; note the
-      armour value before and after. At the farmhouse enchanting table open the Enchant tab. Unlock the
+      armor value before and after. At the farmhouse enchanting table open the Enchant tab. Unlock the
       Warded arm cuffs with the Soul Key, then from a Warded piece's Special menu choose "Engage bondage
       mode"; wait a few seconds. Then "Release bondage mode".
   Check:
-    [ ] The armoured pieces are named "Heavy Red Soul-Goo Catsuit" and so on, lock on, and the armour
+    [ ] The armored pieces are named "Heavy Red Soul-Goo Catsuit" and so on, lock on, and the armor
         value rises.
-    [ ] The Enchant tab lists the armoured pieces and does NOT list the Black catsuit, gloves, boots or
+    [ ] The Enchant tab lists the armored pieces and does NOT list the Black catsuit, gloves, boots or
         hood (if you know an enchantment you may enchant one; skip otherwise).
     [ ] After engaging, the black panel gag and a RED armbinder, boxbinder or butterfly binder are fitted.
     [ ] "Release bondage mode" removes both and nothing is left in the inventory or stuck on.

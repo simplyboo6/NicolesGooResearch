@@ -72,7 +72,7 @@ internal static class BondageVerifier
             ButterflyEnchantment, [ButterflyKeyword, HideArmsKeyword], "Butterfly binder"),
     ];
 
-    // The restraint records of all colours: the Black three, the Red and White three each, and the invisible binding.
+    // The restraint records of all colors: the Black three, the Red and White three each, and the invisible binding.
     private static readonly string[] RestraintPrefixes = [.. Restraints.Select(restraint => restraint.Prefix)];
 
     public static void Verify(VerificationContext context)
@@ -88,8 +88,8 @@ internal static class BondageVerifier
             VerifyArmors(context, inventory, rendered);
         }
 
-        // Key unlocking is disabled on the gag, the nine coloured restraints and the binding, and nowhere else.
-        context.Check("KeyUnlockable is set (false) only on the gag, the nine coloured restraints and the binding rendered records",
+        // Key unlocking is disabled on the gag, the nine colored restraints and the binding, and nowhere else.
+        context.Check("KeyUnlockable is set (false) only on the gag, the nine colored restraints and the binding rendered records",
             mod.Armors.Where(armor => armor.VirtualMachineAdapter?.Scripts.Any(script => context.BoolProperty(script, "KeyUnlockable") == false) == true)
                 .Select(armor => armor.EditorID ?? "")
                 .Order()
@@ -118,7 +118,7 @@ internal static class BondageVerifier
         var flagged = mod.Armors
             .Where(armor => armor.VirtualMachineAdapter?.Scripts.Any(script => script.Properties.Any(property => property.Name == "RequiresBondageMode")) == true)
             .ToList();
-        context.Check("RequiresBondageMode is set only on the gag, the nine coloured restraints and the binding inventories, all true",
+        context.Check("RequiresBondageMode is set only on the gag, the nine colored restraints and the binding inventories, all true",
             flagged.Select(armor => armor.EditorID ?? "").Order().SequenceEqual(expected.Order())
             && flagged.All(armor => armor.VirtualMachineAdapter!.Scripts.All(script => context.BoolProperty(script, "RequiresBondageMode") != false)));
 
@@ -131,13 +131,13 @@ internal static class BondageVerifier
             && context.BoolProperty(context.Script(ties[0], "GooBelt_CuffsRenderScript")!, "TiesArms") == true);
     }
 
-    // The colour of bondage mode comes from the worn catsuit: the Red and White lists hold the Heavy then Light catsuit of
-    // that colour (Black is the default, so it has no list), and the restraint list holds every arm restraint of every
-    // colour and the binding, inventory then rendered, Black then Red then White.
+    // The color of bondage mode comes from the worn catsuit: the Red and White lists hold the Heavy then Light catsuit of
+    // that color (Black is the default, so it has no list), and the restraint list holds every arm restraint of every
+    // color and the binding, inventory then rendered, Black then Red then White.
     private static void VerifyColourLists(VerificationContext context)
     {
         var mod = context.Mod;
-        // Rendered catsuits of the armoured sets: class (Heavy 0, Light 1), colour (Black 0, Red 1, White 2), piece 0.
+        // Rendered catsuits of the armored sets: class (Heavy 0, Light 1), color (Black 0, Red 1, White 2), piece 0.
         FormKey Catsuit(ArmourClass armourClass, ArmourColour colour) => FormIds.ArmouredRendered(armourClass, colour, ArmourPiece.Catsuit);
         var catsuitLists = new (string EditorId, FormKey Id, FormKey[] Members)[]
         {
@@ -147,7 +147,7 @@ internal static class BondageVerifier
         foreach (var (editorId, id, members) in catsuitLists)
         {
             var list = mod.FormLists.SingleOrDefault(candidate => candidate.EditorID == editorId);
-            context.Check($"{editorId} exists at {id.ID:X6} and holds the Heavy then Light catsuit of its colour",
+            context.Check($"{editorId} exists at {id.ID:X6} and holds the Heavy then Light catsuit of its color",
                 list?.FormKey == id && list.Items?.Select(item => item.FormKey).SequenceEqual(members) == true);
         }
 

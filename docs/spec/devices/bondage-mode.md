@@ -3,7 +3,7 @@
 ## Black Soul-Goo Panel Gag (bondage mode, part 1)
 
 A sixth Black Soul-Goo piece: a black ebonite harness panel gag, for any gender. It exists in black only, whatever the
-catsuit colour (DD's red and white panel gags have no armature to render; [bondage mode, "Colours"](#colours-03104)). The rendered record
+catsuit color (DD's red and white panel gags have no armature to render; [bondage mode, "Colors"](#colors-03104)). The rendered record
 links DD Expansion's ArmorAddon `0116DE` (enchantment `00DFD3`), the same mesh as UD's Abadon panel
 gag, in slot 44 (`0x4000`), so it needs no copied files. Since 0.3.95 it comes only from bondage mode
 ([bondage mode](#bondage-mode-part-2)): it refuses every manual equip (`RequiresBondageMode`), so console `additem` plus equip is
@@ -167,16 +167,16 @@ and arms-out states and the return time in game days.
   Soul-Goo restraint at the next reconcile out of combat. Cuffs put on while a Soul-Goo restraint is
   worn: the restraint stays until the next re-bind, which then uses the cuffs' tie-up.
 
-### Colours (0.3.104)
+### Colors (0.3.104)
 
-Bondage mode locks its devices in the colour of the worn Soul-Goo catsuit: Red catsuits (Heavy or Light Red) give red
+Bondage mode locks its devices in the color of the worn Soul-Goo catsuit: Red catsuits (Heavy or Light Red) give red
 restraints, White give white, and the original Black catsuit, the Heavy and Light Black ones and no catsuit at all give
-black. The colour is read when the goo locks a restraint (the first bind, every re-bind and the swap after the Warded
-cuffs come off); a restraint already on keeps its colour until it is next bound. The reconcile does not swap a worn
+black. The color is read when the goo locks a restraint (the first bind, every re-bind and the swap after the Warded
+cuffs come off); a restraint already on keeps its color until it is next bound. The reconcile does not swap a worn
 restraint, since a swap means a removal and a lock, so changing the catsuit while bound shows at the next re-bind.
-The monitor reads the colour from two form lists, `GooBelt_SoulGooRedCatsuitsRendered` and
-`GooBelt_SoulGooWhiteCatsuitsRendered` (Heavy then Light catsuit of that colour); `GooBelt_BondageRestraints`
-holds every arm restraint of every colour and the binding (inventory then rendered; the monitor wakes on any of
+The monitor reads the color from two form lists, `GooBelt_SoulGooRedCatsuitsRendered` and
+`GooBelt_SoulGooWhiteCatsuitsRendered` (Heavy then Light catsuit of that color); `GooBelt_BondageRestraints`
+holds every arm restraint of every color and the binding (inventory then rendered; the monitor wakes on any of
 them). Red and White restraints are the Black one with another DD source and armature, and are otherwise identical
 (keywords, scripts, properties, enchantment, `RequiresBondageMode`, `DestroyOnRemove`, no `zad_InventoryDevice` on the
 rendered record):
@@ -191,10 +191,10 @@ rendered record):
 | White Soul-Goo Boxbinder | `zadNG_BoxbinderEboniteWhite_ID` `A20076` | `A20073` | `GooBelt_SoulGooWhiteBoxbinder_Inventory` / `_Rendered` |
 | White Soul-Goo Butterfly Binder | `zadNG_ButterflyWhiteEbonite_ID` `A100A7` | `A100A4` | `GooBelt_SoulGooWhiteButterfly_Inventory` / `_Rendered` |
 
-**Missing colour: the panel gag.** DD's red and white panel gags (`zadx_RDEGagEbHarnPanelInventory` `011130`,
+**Missing color: the panel gag.** DD's red and white panel gags (`zadx_RDEGagEbHarnPanelInventory` `011130`,
 `zadx_WTEGagEbHarnPanelInventory` `00F054`) exist, but their rendered records (`01112E`, `00F052`) have no armature
-at all, so there is nothing to render when worn. The gag stays black in every colour. The invisible binding has no model
-and no colour.
+at all, so there is nothing to render when worn. The gag stays black in every color. The invisible binding has no model
+and no color.
 
 ### Releasing
 

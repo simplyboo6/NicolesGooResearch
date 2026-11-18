@@ -80,7 +80,7 @@ Function RegisterUDEvents()
     RegisterForModEvent(LockedEventName, "OnUDDeviceLocked")
 EndFunction
 
-; UD sends this once a device is fully initialised, just before InitPostPost.
+; UD sends this once a device is fully initialized, just before InitPostPost.
 Event OnUDDeviceLocked(String asSource, Form akWearer, Form akInventory, Form akRendered)
     GooBelt_Utils.TrackLockedDevice(self, LockedDevicesKey, akWearer, akRendered, MaxTrackedDevices)
     if akWearer == Game.GetPlayer()
@@ -387,7 +387,7 @@ Bool Function FitPiece(Actor akActor, Armor akInventory, Keyword akKeyword)
         loc_attempt += 1
         RemoveConflicting(akActor, akKeyword)
         RemoveConflicting(akActor, BeltKeyword)
-        ; Waits for UD's UDEvent_DeviceLocked, so the next device is not locked while UD is still initialising this one.
+        ; Waits for UD's UDEvent_DeviceLocked, so the next device is not locked while UD is still initializing this one.
         if GooBelt_Utils.FitDeviceAndWait(self, LockedDevicesKey, akActor, libs, akInventory, loc_rendered, \
             akKeyword, "", DeviceTimeoutSeconds, DevicePollSeconds, "The Pure Goo Belt")
             return True

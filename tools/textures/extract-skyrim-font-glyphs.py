@@ -171,7 +171,7 @@ def read_glyphs(tag: bytes) -> dict[str, list]:
 
 
 def normalise(contours: list[list[list[float]]]) -> dict:
-    """Scale a letter so its height is 1, X is centred, and Y runs up from baseline 0."""
+    """Scale a letter so its height is 1, X is centered, and Y runs up from baseline 0."""
     xs = [point[0] for contour in contours for point in contour]
     ys = [point[1] for contour in contours for point in contour]
     height = max(ys) - min(ys)

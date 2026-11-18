@@ -24,7 +24,7 @@ Armor Property WardedArmCuffsRendered Auto
 Armor Property WardedLegCuffsInventory Auto
 Armor Property WardedLegCuffsRendered Auto
 ; The Pure Goo Belt quest changes Nicole from stage 60: her mage robes go (the empty outfit) and she wears the Warded
-; set with the unarmoured Black Soul-Goo pieces.
+; set with the unarmored Black Soul-Goo pieces.
 GooBelt_PureGooBeltQuestScript Property PureGoo Auto
 Outfit Property NicoleEmptyOutfit Auto
 Armor Property SoulGooCatsuitInventory Auto

@@ -3,10 +3,10 @@
 Five Black items (a sixth, the panel gag, is in [panel gag](bondage-mode.md#black-soul-goo-panel-gag-bondage-mode-part-1)) built from Devious Devices NG's Black Ebonite devices, for any gender. Their rendered
 records link DD's own ArmorAddons in `Devious Devices - Expansion.esm` (a master), so meshes,
 textures and footsteps are DD's, with no copies and no shipped files (user decision 2026-11-13). For now they are
-obtained only with `player.additem`: no recipe, quest or vendor (user decision 2026-11-13). Six armoured Heavy and Light sets in
-Black, Red and White follow this table ("Armoured sets", 0.3.103), and bondage mode's arm restraints come in Red and White to match
-the worn catsuit ([bondage mode, "Colours"](bondage-mode.md#colours-03104)). Everything below that says "the catsuit", "the gloves", "the boots" or "the hood" applies to
-the Black piece and to every armoured piece of that type, unless it says otherwise.
+obtained only with `player.additem`: no recipe, quest or vendor (user decision 2026-11-13). Six armored Heavy and Light sets in
+Black, Red and White follow this table ("Armored sets", 0.3.103), and bondage mode's arm restraints come in Red and White to match
+the worn catsuit ([bondage mode, "Colors"](bondage-mode.md#colors-03104)). Everything below that says "the catsuit", "the gloves", "the boots" or "the hood" applies to
+the Black piece and to every armored piece of that type, unless it says otherwise.
 
 | Item | DD source (inventory, `Devious Devices - Expansion.esm`) | Blocks by keyword | Blocks by monitor | Inventory / rendered EditorID |
 | --- | --- | --- | --- | --- |
@@ -18,52 +18,52 @@ the Black piece and to every armoured piece of that type, unless it says otherwi
 
 ## Enchanting (0.3.105)
 
-Only the 24 armoured Heavy and Light pieces (below) are enchantable by the player at an arcane enchanter. The
+Only the 24 armored Heavy and Light pieces (below) are enchantable by the player at an arcane enchanter. The
 original Black Soul-Goo catsuit, gloves, ballet boots and hood are not: since 0.3.105 their inventory records carry
 `MagicDisallowEnchanting` again and no clothing keyword, like every other device (0.3.102 had made them enchantable;
 a play-test showed enchanting works both worn and unworn, the enchantment appears under Active Effects and survives
-a re-lock, and the user then decided the originals "just count as normal restraints"). The armoured inventory records
-drop `MagicDisallowEnchanting` and carry the vanilla armour slot keyword, which the enchanter's worn-restriction lists
+a re-lock, and the user then decided the originals "just count as normal restraints"). The armored inventory records
+drop `MagicDisallowEnchanting` and carry the vanilla armor slot keyword, which the enchanter's worn-restriction lists
 match. DD equips the inventory item as well as the rendered one while the device is locked, so the enchantment applies
-while worn. The rendered records, the belt and every other device keep `MagicDisallowEnchanting`. The armoured
+while worn. The rendered records, the belt and every other device keep `MagicDisallowEnchanting`. The armored
 inventory records carry no description, because a DESC may replace the enchantment text on the item card and in the
 enchanter (reasoned, unverified; TESTPLAN EN8).
 
-## Armoured sets (0.3.103)
+## Armored sets (0.3.103)
 
-Six armoured sets, Heavy and Light in Black, Red and White, each a catsuit, gloves, ballet boots and hood (24
+Six armored sets, Heavy and Light in Black, Red and White, each a catsuit, gloves, ballet boots and hood (24
 devices, 48 ARMO records). Every piece behaves like the Black Soul-Goo piece of its type (same device keywords,
 slots, `GooBelt_SoulGooRenderScript`, Soul Lock and Soul Key, `ObeysWardedLockout`, blocking, put-back cover and
-lock-suppression for the catsuits), and adds armour stats and an enchantable inventory item, which the Black pieces do
+lock-suppression for the catsuits), and adds armor stats and an enchantable inventory item, which the Black pieces do
 not have. The Black Soul-Goo pieces above are unchanged. Obtained only with `player.additem` for now (no recipes).
 
-- **Inventory record** (the one DD keeps equipped while locked, slotless): `HeavyArmor` or `LightArmor`, the armour rating
+- **Inventory record** (the one DD keeps equipped while locked, slotless): `HeavyArmor` or `LightArmor`, the armor rating
   and weight of the vanilla class piece (Heavy: Daedric; Light: Dragonscale; read from Skyrim.esm and asserted by the
   verifier), so the item card shows the rating and the carried weight is the vanilla weight. It carries `ArmorHeavy` `06BBD2`
   or `ArmorLight` `06BBD3` and the vanilla slot keyword (`ArmorCuirass` `06C0EC`, `ArmorGauntlets` `06C0EF`, `ArmorBoots`
   `06C0ED`, `ArmorHelmet` `06C0EE`) in place of `MagicDisallowEnchanting`, which is what makes it enchantable. No `Clothing*`
-  keyword, no material keyword, no `EITM`, no description. The game ignores the armour rating of a slotless record (verified in
-  game on 0.3.105: the item card shows the rating, the inventory armour total stays 0), so the rating here is for the card
+  keyword, no material keyword, no `EITM`, no description. The game ignores the armor rating of a slotless record (verified in
+  game on 0.3.105: the item card shows the rating, the inventory armor total stays 0), so the rating here is for the card
   only and is never counted twice.
 - **Rendered record** (slotted; the Black piece's record plus): the same `HeavyArmor`/`LightArmor` type, the same rating, and
   the class and slot keywords, so the game counts the rating and perks that check item or worn keywords (Juggernaut, Agile
   Defender, Well Fitted, Custom Fit) see it, and (0.3.108) the material keyword of the matching stats: `ArmorMaterialDaedric`
   `06BBD4` on Heavy, `ArmorMaterialDragonscale` `06BBD6` on Light. Vanilla Matching Set needs four worn pieces with one such
   material keyword and the pieces had none; only the rendered record carries it (Matching Set counts worn apparel and the rendered
-  record is the counted armour), so it cannot be double-counted or affect enchanting. The Black originals and every other device
+  record is the counted armor), so it cannot be double-counted or affect enchanting. The Black originals and every other device
   have none. A material keyword may also gate smithing improvement perks when tempering recipes come later. It keeps `MagicDisallowEnchanting` (the enchanter lists only the
   inventory record) and weighs 0, so the worn total equals the vanilla weight (DD puts both records in the inventory). Both
   records are playable (no NonPlayable flag), the rendered one nameless with the default race like DD's own; nothing there
-  should stop the game counting the rating; verified in game on 0.3.106/0.3.107: the inventory armour total rises with the pieces
+  should stop the game counting the rating; verified in game on 0.3.106/0.3.107: the inventory armor total rises with the pieces
   locked on, Heavy/Light Armor skill XP is gained when hit, and Well Fitted, Custom Fit, Juggernaut and Agile Defender raise the
-  armour value. Matching Set did not before the material keyword (TESTPLAN AR3, to test on 0.3.108).
-- The monitors recognise the pieces through four form lists (`GooBelt_SoulGooCatsuitsRendered`,
-  `GooBelt_SoulGooGlovesRendered`, `GooBelt_SoulGooBootsRendered`, `GooBelt_SoulGooHoodsRendered`), each holding the Black rendered piece first, then the six armoured ones. Every catsuit in `GooBelt_SoulGooCatsuitsRendered` is a
+  armor value. Matching Set did not before the material keyword (TESTPLAN AR3, to test on 0.3.108).
+- The monitors recognize the pieces through four form lists (`GooBelt_SoulGooCatsuitsRendered`,
+  `GooBelt_SoulGooGlovesRendered`, `GooBelt_SoulGooBootsRendered`, `GooBelt_SoulGooHoodsRendered`), each holding the Black rendered piece first, then the six armored ones. Every catsuit in `GooBelt_SoulGooCatsuitsRendered` is a
   put-back cover and a lock-suppression cover.
 - Red and white hoods have no Argonian, Khajiit or Orc armatures in DD, so those races get the default mesh.
 - **Devious Interests compatibility.** Devious Interests' naked-time handler (`din_PlayerScript.psc:65-73`,
   `OnObjectEquipped`) waits 0.5 s after an equip and unequips the item when its base form has `ClothingBody` or
-  `ArmorCuirass`, and DD re-equips a quest item, which looped. The armoured catsuits keep `ArmorCuirass` permanently
+  `ArmorCuirass`, and DD re-equips a quest item, which looped. The armored catsuits keep `ArmorCuirass` permanently
   (Matching Set, Well Fitted, enchanting), but `GooBelt_EquipScript` removes it from the base form with PO3
   (`RemoveKeywordOnForm`), only when `DeviousInterests.esp` is loaded (`Game.GetModByName`, looked up once per load; without
   it the keyword is never touched), at the start of `OnEquipped`, `OnUnequipped` (DD's re-equip runs from the parent) and
@@ -71,11 +71,11 @@ not have. The Black Soul-Goo pieces above are unchanged. Obtained only with `pla
   Soul-Goo monitor puts it back 5 s after the last equip and on every game load (`GooBelt_SoulGooArmouredCatsuits`
   lists the six inventory and the six rendered catsuits, both of which carry `ArmorCuirass` since 0.3.106). Both log `GooBelt: hid ...` and `GooBelt: restored ...`. Devious Interests' other check,
   `WornHasKeyword` on the worn catsuit for starting its strip events (`din_Main.psc:790`), still sees `ArmorCuirass`,
-  so an armoured catsuit counts as clothing for that trigger, by user decision.
-- The rendered record's rating, skill XP and perks other than Matching Set are verified in game (above); the fixed armour
+  so an armored catsuit counts as clothing for that trigger, by user decision.
+- The rendered record's rating, skill XP and perks other than Matching Set are verified in game (above); the fixed armor
   enchantment fallback (as Trapped in Rubber) is not needed.
 
-| Piece | DD source inventory, inventory/armature IDs | Armour | Weight | Inventory / rendered |
+| Piece | DD source inventory, inventory/armature IDs | Armor | Weight | Inventory / rendered |
 | --- | --- | --- | --- | --- |
 | Heavy Black Soul-Goo Catsuit | Tight Ebonite/Latex, `A1001B/A1001D` | 49 | 50 | `GooBelt_SoulGooHeavyBlackCatsuit_Inventory` / `_Rendered` |
 | Heavy Black Soul-Goo Gloves | `zadx_catsuit_gloves`, `03D2C6/03D2C2` | 18 | 6 | `GooBelt_SoulGooHeavyBlackGloves_Inventory` / `_Rendered` |
@@ -112,7 +112,7 @@ Not built yet. The user's design: crafted at the forge from several Concentrated
 size), a filled black soul gem and Ebonite ingots, with more ingots for the Heavy variant. Red variants also need a
 Red Mountain Flower, white variants Tundra Cotton.
 
-Improvement (tempering) is deferred to the crafting batch (user decision). With the armour rating on the rendered
+Improvement (tempering) is deferred to the crafting batch (user decision). With the armor rating on the rendered
 copy, a workbench improvement would land on the slotless inventory instance, which the game ignores, and it would not
 carry over: DD replaces the rendered copy on every unlock and relock. Plan: when the forge recipes go in, add temper
 COBJ recipes plus a script that copies the inventory item's improvement onto the worn rendered copy (SKSE
@@ -122,10 +122,10 @@ occupy most spare slots, another device in that slot would knock ours off, and D
 
 ## Mechanics
 
-- All five Black pieces, and the armoured pieces (which share every mechanic in this section), are inescapable, use the
+- All five Black pieces, and the armored pieces (which share every mechanic in this section), are inescapable, use the
   Soul Lock and are removed only with the Soul Key, like the Goo-Steel belt. They obey a Warded removal lockout (sealed) but
   never start or extend one, carry no ward charm (`ObeysWardedLockout` only). The belt and every Soul-Goo catsuit (the Black
-  one and the Heavy and Light ones in all colours, the entries of `GooBelt_SoulGooCatsuitsRendered`) are put-back covers
+  one and the Heavy and Light ones in all colors, the entries of `GooBelt_SoulGooCatsuitsRendered`) are put-back covers
   ([put-back](warded.md#covered-devices-are-put-back)); lock-suppression (Covered devices, below) covers the Warded belt and bra, the Goo Evolution belt, the Prototype
   Soul-Goo Chastity Belt ([The Pure Goo Belt](../quests/the-pure-goo-belt.md)) and every Soul-Goo catsuit.
 - **Primary keyword and slots.** Each rendered device's primary (UD/DD type) keyword and worn slots
@@ -167,7 +167,7 @@ occupy most spare slots, another device in that slot would knock ours off, and D
 ## Monitor
 
 A monitor quest (fallback ladder step 2, `PLAN.md`) removes a device in a monitor-blocked category
-that locks onto the player while the covering Soul-Goo piece (the Black piece or an armoured Heavy or Light piece of that type) is worn:
+that locks onto the player while the covering Soul-Goo piece (the Black piece or an armored Heavy or Light piece of that type) is worn:
 
 - Triggers: UD's `UDEvent_DeviceLocked` (after UD registered the device) for UD devices, DD's
   `DDI_DeviceEquipped` for DD-only devices.
@@ -179,7 +179,7 @@ that locks onto the player while the covering Soul-Goo piece (the Black piece or
   `libs.UnlockDevice(actor, inventory, rendered, keyword)`. The removed item stays in the player's
   inventory (user decision 2026-11-13) unless the device itself is destroy-on-remove (its
   `DestroyOnRemove` property or UD's "DOR" modifier, for example Abadon devices): the monitor
-  unlocks without forcing destruction and leaves that decision to UD/DD's own unlock path. A stale UD entry afterwards is cleaned with `getNPCSlot(actor).removeUnusedDevices`.
+  unlocks without forcing destruction and leaves that decision to UD/DD's own unlock path. A stale UD entry afterward is cleaned with `getNPCSlot(actor).removeUnusedDevices`.
 - The player sees "The Soul-Goo pushes the <device> off." once per removal.
 - A blocked device can be visible for a moment before it comes off.
 

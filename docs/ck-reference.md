@@ -34,7 +34,7 @@ Render Window (default mapping):
 | `G` | toggle gizmo between world and local |
 | `F` | drop selection to the ground |
 | `Q` / `Ctrl+Q` / `Shift+Q` | grid snap / rotation snap / reference snap |
-| `T` / `Shift+F` / `C` | top view / centre camera / cycle views |
+| `T` / `Shift+F` / `C` | top view / center camera / cycle views |
 | `1` / `Alt+1` | cycle visibility (normal, transparent, hidden) / unhide all |
 | `Ctrl+C` / `Ctrl+V` | copy / paste (paste creates a **new** reference and FormID) |
 | `Ctrl+M` / `Ctrl+Shift+M` | move the copied reference keeping its FormID / same, keeping coordinates |
@@ -118,7 +118,7 @@ obstructions. Where an edit is needed (exterior cell under the new building, or 
 
 1. Select the cell, `Ctrl+E`, `Shift+C` to see only navmesh.
 2. Exterior: delete triangles inside the building footprint only (`R`), keeping vertices along the
-   cell borders aligned with the neighbouring cells; add a walkable strip from the existing path to the
+   cell borders aligned with the neighboring cells; add a walkable strip from the existing path to the
    threshold (`V` vertices, select three or four, `A`; `F` drops them). Interior: draw the first quad
    with a right-drag, then `V`/`T`/`G`; cover the whole walkable floor, including the strip in front of
    the bed and the door.

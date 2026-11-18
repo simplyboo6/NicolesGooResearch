@@ -1,6 +1,6 @@
 # Phase 1 — Goo-Steel Chastity Belt
 
-## Core behaviour
+## Core behavior
 
 - Adds the **Goo-Steel Chastity Belt**, a black latex/steel chastity belt.
 - Description: a chastity belt with goo worked into the metal, softening it and making it

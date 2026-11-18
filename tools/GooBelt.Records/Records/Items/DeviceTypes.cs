@@ -38,13 +38,13 @@ internal sealed record DeviceSpec(
     FormKey? SpecialMenu = null,
     // Enchantment copied onto the rendered armor from the DD source.
     FormKey? Enchantment = null,
-    // Set only on the armoured Soul-Goo pieces: the Skyrim slot keyword (ArmorCuirass, ArmorGauntlets, ArmorBoots or
+    // Set only on the armored Soul-Goo pieces: the Skyrim slot keyword (ArmorCuirass, ArmorGauntlets, ArmorBoots or
     // ArmorHelmet) that makes the inventory record enchantable by the player. Null keeps MagicDisallowEnchanting.
     FormKey? EnchantSlotKeyword = null,
-    // Set only on the armoured catsuits: a keyword the inventory item's equip script removes from the base form around
+    // Set only on the armored catsuits: a keyword the inventory item's equip script removes from the base form around
     // every equip (ArmorCuirass: Devious Interests unequips a body item that carries it) and restores shortly after.
     FormKey? HideOnEquipKeyword = null,
-    // Set only on the armoured Soul-Goo pieces: the armour class and stats of the inventory record, which DD keeps
+    // Set only on the armored Soul-Goo pieces: the armor class and stats of the inventory record, which DD keeps
     // equipped while the device is locked. Null keeps the clothing type, rating 0 and the default weights.
     ArmourStats? Armour = null,
     // Set on the bondage mode items (the gag and the arm restraints): the inventory script refuses every equip
@@ -59,7 +59,7 @@ internal sealed record DeviceSpec(
     bool TiesArms = false);
 
 /// <summary>
-/// Armour class and stats of an armoured Soul-Goo inventory record. The weight is the vanilla class weight; the rendered
+/// Armor class and stats of an armored Soul-Goo inventory record. The weight is the vanilla class weight; the rendered
 /// record then weighs nothing, so the worn total is that weight (DD puts both records in the inventory).
 /// </summary>
 internal sealed record ArmourStats(ArmorType Type, FormKey ClassKeyword, FormKey MaterialKeyword, float Rating, float Weight);

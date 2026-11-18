@@ -1,7 +1,7 @@
 Scriptname GooBelt_DeviceRenderScript extends UD_CustomDevice_RenderScript
 ; Base for all our rendered devices: inescapable, sealed by the Warded lockout, the Goo Evolution lock or The Pure Goo
 ; Belt lock, and removed only by the Soul Key (UD's key unlock), UD's own maintenance or our scripted removals. It
-; extends the generic UD base rather than UD's typed scripts, whose tie-up or hood behaviour these devices must not
+; extends the generic UD base rather than UD's typed scripts, whose tie-up or hood behavior these devices must not
 ; have, so every device is inert (no activation). Relies on the explicit properties below rather than the UD
 ; boilerplate overrides.
 
@@ -16,7 +16,7 @@ Bool _keyUnlockActive = False
 Bool Property KeyUnlockable = True Auto
 
 ; Set only on the Warded rendered devices. While the wearer is sealed the Locks button and the key, lockpick and repair
-; minigames are removed. Expiry changes nothing else: the Soul Key is still needed afterwards.
+; minigames are removed. Expiry changes nothing else: the Soul Key is still needed afterward.
 Bool Property ObeysWardedLockout = False Auto
 
 ; Set only on the Warded devices: the Special menu offers to extend the lockout, with the duration picker

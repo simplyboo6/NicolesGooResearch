@@ -73,7 +73,7 @@ The Warded belt and bra also put back a plug or piercing removed from under them
 - While sealed the Locks button is hidden and the key, lockpick and repair minigames (including NPC
   auto-unlock) are unavailable. The Soul Key cannot remove the piece either; UD's own maintenance
   path (`UD_blockSlotUpdate`) is still allowed.
-- Expiry does not authorize removal: the Soul Key is still needed afterwards. The player gets one
+- Expiry does not authorize removal: the Soul Key is still needed afterward. The player gets one
   notification at expiry ("The Warded device has regained its normal state and can be unlocked.");
   there is no time display, because Nicole tells the player in the Trapped in Wards quest
   ([Trapped in Wards quest](../quests/trapped-in-wards.md#trapped-in-wards-quest)).
@@ -116,7 +116,7 @@ The Warded belt and bra also put back a plug or piercing removed from under them
 
 The Warded belt, the Warded bra, the Goo Evolution belt (the "special belt", [Goo Evolution quest](../quests/goo-evolution.md#goo-evolution-quest)), the
 Prototype Soul-Goo Chastity Belt ([The Pure Goo Belt](../quests/the-pure-goo-belt.md)), the Goo-Steel
-belt and bra, the Soul-Goo belt and every Soul-Goo catsuit (the Black one and the armoured Heavy and Light ones, [Soul-Goo set](soul-goo.md#soul-goo-set)) cover the devices they block: the
+belt and bra, the Soul-Goo belt and every Soul-Goo catsuit (the Black one and the armored Heavy and Light ones, [Soul-Goo set](soul-goo.md#soul-goo-set)) cover the devices they block: the
 belts cover anal and vaginal plugs and vaginal piercings, the bras cover nipple piercings, and the
 catsuit covers all of them (it carries all four keywords).
 
@@ -140,7 +140,7 @@ catsuit covers all of them (it carries all four keywords).
   back (a single trace line). The keyword is restored whether or not the lock succeeds, and after a
   game load.
 - Every worn cover carrying the device's blocked keyword (the catsuit included) has it stripped for
-  the re-lock and restored afterwards ([Soul-Goo set](soul-goo.md#soul-goo-set)). Covered devices also have zero lock accessibility and no
+  the re-lock and restored afterward ([Soul-Goo set](soul-goo.md#soul-goo-set)). Covered devices also have zero lock accessibility and no
   struggle or cut while covered ([Soul-Goo set, "Covered devices"](soul-goo.md#covered-devices)).
 - The re-lock never starts, extends or changes the Warded removal lockout or the held lockout, never
   changes the ward charm, and never counts toward Goo Evolution.

@@ -6,7 +6,7 @@ namespace GooBelt.Records;
 
 // Cross-checks every property the ESP sets on a GooBelt_* script against the Papyrus source.
 // A property the script (or an ancestor) no longer declares is silently dropped by the game, so
-// a rename in a .psc would otherwise only show up as dead behaviour in game.
+// a rename in a .psc would otherwise only show up as dead behavior in game.
 internal static partial class ScriptPropertyVerifier
 {
     private const string ScriptPrefix = "GooBelt_";

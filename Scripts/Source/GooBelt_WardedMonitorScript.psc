@@ -15,7 +15,7 @@ Armor Property GooSteelBeltRendered Auto
 Armor Property GooSteelBraRendered Auto
 Armor Property SoulGooBeltRendered Auto
 Armor Property PureGooBeltRendered Auto
-; Every rendered Soul-Goo catsuit: the Black one first, then the armoured Heavy and Light ones.
+; Every rendered Soul-Goo catsuit: the Black one first, then the armored Heavy and Light ones.
 FormList Property SoulGooCatsuitList Auto
 ; On every rendered and inventory record of ours, so our own devices are never treated as removed plugs.
 Keyword Property GooBeltDeviceKeyword Auto

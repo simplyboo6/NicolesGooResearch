@@ -319,7 +319,7 @@ internal static class Dialogue
             "I left off the bra and hood. They are the most uncomfortable parts, and I feel safe enough like this at home.",
             "Technically I only need one Warded piece for the ward, but I like how I look in the set.",
             "It still needs testing, and I still need the Warded devices to block the cursed traps.");
-        // Only once The Pure Goo Belt is complete: Nicole wears the suit from stage 60 but explains it afterwards.
+        // Only once The Pure Goo Belt is complete: Nicole wears the suit from stage 60 but explains it afterward.
         wearing.Responses.Single().Conditions.Add(StageCondition(FormIds.PureGooBeltQuest, CompareOperator.GreaterThanOrEqualTo, 100));
         var wearingBranch = AddBranch(mod, main, wearing, FormIds.NicoleWearingBranch, "GooBelt_NicoleWearingBranch");
         wearing.Branch = new FormLinkNullable<IDialogBranchGetter>(wearingBranch.FormKey);

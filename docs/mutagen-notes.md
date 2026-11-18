@@ -1,7 +1,7 @@
 # Mutagen and record-tool notes
 
 Working notes for the records tool. The purpose is to stop rediscovering the same Mutagen and
-Skyrim record behaviour every session. Add a fact here only after a build, probe, or dump has
+Skyrim record behavior every session. Add a fact here only after a build, probe, or dump has
 confirmed it; label anything else "reasoned, unverified".
 
 ## Environment
@@ -40,7 +40,7 @@ Mutagen projects or reload `Skyrim.esm` for routine checks.
 `quests`, `armors`, `armor-addons`, `textures`, `dialogue`, `npcs`, `factions`,
 `voice-types`, `packages`, `locations`, `cells`, `globals`, `all`.
 
-## Verified record behaviour
+## Verified record behavior
 
 - **ModKey/filename:** Mutagen refuses to write a plugin whose filename does not match its
   `ModKey`. The manual source must be named exactly `GooBelt.esp`.

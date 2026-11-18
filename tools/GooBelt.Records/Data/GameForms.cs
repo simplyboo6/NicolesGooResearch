@@ -68,12 +68,12 @@ internal static class GameForms
     public static readonly FormKey Gold = Key(Skyrim, 0x0000000F);
     public static readonly FormKey MagicDisallowEnchanting = Key(Skyrim, 0x000C27BD);
     public static readonly FormKey VendorNoSale = Key(Skyrim, 0x000FF9FB);
-    // Armour-class and armour-slot keywords of the armoured Soul-Goo sets: they make the inventory record count as heavy
-    // or light armour for perks and as an enchantable cuirass, gauntlets, boots or helmet.
+    // Armor-class and armor-slot keywords of the armored Soul-Goo sets: they make the inventory record count as heavy
+    // or light armor for perks and as an enchantable cuirass, gauntlets, boots or helmet.
     public static readonly FormKey ArmorHeavy = Key(Skyrim, 0x0006BBD2);
     public static readonly FormKey ArmorLight = Key(Skyrim, 0x0006BBD3);
-    // Armour material keywords the vanilla Matching Set perks count on worn apparel (Daedric for heavy, Dragonscale for light);
-    // only the rendered armoured records carry them.
+    // Armor material keywords the vanilla Matching Set perks count on worn apparel (Daedric for heavy, Dragonscale for light);
+    // only the rendered armored records carry them.
     public static readonly FormKey ArmorMaterialDaedric = Key(Skyrim, 0x0006BBD4);
     public static readonly FormKey ArmorMaterialDragonscale = Key(Skyrim, 0x0006BBD6);
     public static readonly FormKey ArmorCuirass = Key(Skyrim, 0x0006C0EC);
@@ -171,7 +171,7 @@ internal static class GameForms
     public static readonly FormKey HeavyBondageEnchantment = Key(DeviousIntegration, 0x00068BDB);
     public static readonly FormKey SoulGooButterflyEnchantment = Key(DeviousExpansion, 0x04A21D);
 
-    // DD Expansion's red and white sources of the armoured Soul-Goo sets (Black reuses the SoulGoo* fields above, except the
+    // DD Expansion's red and white sources of the armored Soul-Goo sets (Black reuses the SoulGoo* fields above, except the
     // boots): the inventory record the world model is copied from and the armature the rendered record links.
     public static readonly FormKey ArmouredBlackBootsInventorySource = Key(DeviousExpansion, 0xA20085);
     public static readonly FormKey ArmouredBlackBootsArmature = Key(DeviousExpansion, 0xA20084);
@@ -192,7 +192,7 @@ internal static class GameForms
     public static readonly FormKey SoulBootsWhiteInventorySource = Key(DeviousExpansion, 0xA200AC);
     public static readonly FormKey SoulBootsWhiteArmature = Key(DeviousExpansion, 0xA200A0);
 
-    // DD Expansion's red and white arm restraints (bondage mode), per colour and kind, like the black ones above.
+    // DD Expansion's red and white arm restraints (bondage mode), per color and kind, like the black ones above.
     public static readonly FormKey SoulArmbinderRedInventorySource = Key(DeviousExpansion, 0x0110F2);
     public static readonly FormKey SoulArmbinderRedArmature = Key(DeviousExpansion, 0x0110EE);
     public static readonly FormKey SoulBoxbinderRedInventorySource = Key(DeviousExpansion, 0xA20074);

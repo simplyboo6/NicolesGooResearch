@@ -16,7 +16,7 @@ sources.
 | [npcs-and-places.md](npcs-and-places.md) | Wylandriah, Nicole, Nicole's backstory and the farmhouse. |
 | [devices/goo-steel.md](devices/goo-steel.md) | The Goo-Steel Chastity Belt (Phase 1), the Goo-Steel Chastity Bra and the Soul Key. |
 | [devices/warded.md](devices/warded.md) | The Warded Goo-Steel set, warding scope, the removal lockout and put-back of covered devices. |
-| [devices/soul-goo.md](devices/soul-goo.md) | The Soul-Goo set: armoured sets, enchanting, mechanics, monitor and covered devices. |
+| [devices/soul-goo.md](devices/soul-goo.md) | The Soul-Goo set: armored sets, enchanting, mechanics, monitor and covered devices. |
 | [devices/bondage-mode.md](devices/bondage-mode.md) | The Black Soul-Goo Panel Gag and bondage mode. |
 | [quests/goo-protection.md](quests/goo-protection.md) | The Goo Protection quest (Phase 2): decisions, stages, dialogue style, journal, key sale, contract and acceptance. |
 | [quests/goo-evolution.md](quests/goo-evolution.md) | The Goo Evolution quest (Phase 3). |

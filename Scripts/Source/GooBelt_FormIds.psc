@@ -80,13 +80,13 @@ Int Function BondageBindingKind() Global
     return 3
 EndFunction
 
-; The colours of the arm restraints: 0 black (also with no catsuit), 1 red, 2 white. The binding has no colour.
+; The colors of the arm restraints: 0 black (also with no catsuit), 1 red, 2 white. The binding has no color.
 Int Function BondageColourCount() Global
     return 3
 EndFunction
 
-; The restraint's FormID by kind, colour and record (inventory or rendered); 0 when out of range. The binding
-; ignores the colour.
+; The restraint's FormID by kind, color and record (inventory or rendered); 0 when out of range. The binding
+; ignores the color.
 Int Function BondageRestraint(Int aiKind, Int aiColour, Bool abRendered) Global
     if aiKind == 0 && aiColour == 0 && !abRendered
         return 0x8AE

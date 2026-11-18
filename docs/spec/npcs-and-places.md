@@ -34,7 +34,7 @@
 - Levels with the player using PC-level scaling, with sensible minimum and maximum levels for a
   researcher rather than a fixed low-level NPC.
 - Her class, combat style, perks, and spell list focus on **Alteration**, **Conjuration** and
-  **Restoration**: Alteration armour/utility spells (including Ash Shell), Conjuration summons
+  **Restoration**: Alteration armor/utility spells (including Ash Shell), Conjuration summons
   (including Conjure Seeker and Conjure Ash Spawn), and Restoration heals and undead damage
   (Dawnguard Sun Fire and Vampire's Bane, Dragonborn Poison Rune). She has no Destruction spells
   and is not a Destruction mage. Her spell list is a static tiered list: she carries all
@@ -152,7 +152,7 @@ driven.
 
 Nicole always understands a gagged player, as companions do, without being a follower (user
 decision 2026-11-15). She must not join `CurrentFollowerFaction` or become a player teammate,
-because both bring follower dialogue and behaviour.
+because both bring follower dialogue and behavior.
 
 - **Devious Interests.** Nicole is in DD's `zadDisableDialogueFaction` (`Devious Devices -
   Integration.esm` `04653B`) at rank 0. Devious Interests skips members of that faction in its
@@ -190,14 +190,14 @@ escape. Nicole has lived with the guilt and a stubborn need to understand what h
 since.
 
 The farmhouse is part laboratory, part forge, part apology. Nicole's journal records failed alloys,
-the corrosive behaviour of raw goo, and the breakthrough: worked into steel while still warm, the
+the corrosive behavior of raw goo, and the breakthrough: worked into steel while still warm, the
 goo softens the metal just enough to make a skin-tight seal without losing its strength. She is
 short with visitors, precise about materials, and uncomfortable being thanked. She keeps a
 smelter, forge, and enchanting table because she refuses to depend on a city she no longer
 trusts.
 
 When the player first arrives she is away gathering concentrated goo and black soul gems. She
-returns after the player has equipped the crafted belt, which is when she realises the player is
+returns after the player has equipped the crafted belt, which is when she realizes the player is
 wearing her unfinished work. She tests the belt on the player because she cannot bear to test it
 on herself yet. She will sell the Soul Key because she needs the Black Soul Gem for her own
 research, not because she is generous.

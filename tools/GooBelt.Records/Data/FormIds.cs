@@ -7,7 +7,7 @@ namespace GooBelt.Records;
 /// Stable FormIDs owned by the generator. The named <see cref="FormKey"/> fields (and the two computed
 /// tables below) are the single source: every ID is declared exactly once here. The next free ID is one above
 /// the highest in <see cref="All"/>. IDs must never be renumbered (saves reference them), so this is the file to
-/// scrutinise in review; <c>FormIdAudit</c> checks every entry is generated exactly once.
+/// scrutinize in review; <c>FormIdAudit</c> checks every entry is generated exactly once.
 /// Manual scene refs are tracked in <see cref="ManualIds"/>; other plugins' IDs live in <see cref="GameForms"/>.
 /// </summary>
 internal static class FormIds
@@ -190,8 +190,8 @@ internal static class FormIds
 
     private const uint ArmouredBase = 0x0008C0;
 
-    // Armoured Soul-Goo sets (docs/spec/devices/soul-goo.md "Armoured sets (0.3.103)"): per piece an inventory armour then its rendered armour, in the order
-    // class (Heavy, Light), colour (Black, Red, White), piece (Catsuit, Gloves, Boots, Hood), from 0x0008C0.
+    // Armored Soul-Goo sets (docs/spec/devices/soul-goo.md "Armored sets (0.3.103)"): per piece an inventory armor then its rendered armor, in the order
+    // class (Heavy, Light), color (Black, Red, White), piece (Catsuit, Gloves, Boots, Hood), from 0x0008C0.
     public static FormKey ArmouredInventory(ArmourClass armourClass, ArmourColour colour, ArmourPiece piece) =>
         Id(ArmouredBase + 2u * ArmouredIndex(armourClass, colour, piece));
 
@@ -201,7 +201,7 @@ internal static class FormIds
     private static uint ArmouredIndex(ArmourClass armourClass, ArmourColour colour, ArmourPiece piece) =>
         (uint)(((int)armourClass * 3 + (int)colour) * 4 + (int)piece);
 
-    // Each holds the Black Soul-Goo rendered piece of its type first, then the six armoured ones.
+    // Each holds the Black Soul-Goo rendered piece of its type first, then the six armored ones.
     public static readonly FormKey SoulGooCatsuitsRenderedList = Id(0x0008F0);
     public static readonly FormKey SoulGooGlovesRenderedList = Id(0x0008F1);
     public static readonly FormKey SoulGooBootsRenderedList = Id(0x0008F2);
@@ -209,8 +209,8 @@ internal static class FormIds
 
     private const uint BondageColourBase = 0x0008F4;
 
-    // Bondage mode colours (docs/spec/devices/bondage-mode.md "Colours (0.3.104)"): per restraint an inventory armour then its rendered armour, in the
-    // order colour (Red, White), kind (Armbinder, Boxbinder, Butterfly), from 0x0008F4 (12 armours to 0x0008FF).
+    // Bondage mode colors (docs/spec/devices/bondage-mode.md "Colors (0.3.104)"): per restraint an inventory armor then its rendered armor, in the
+    // order color (Red, White), kind (Armbinder, Boxbinder, Butterfly), from 0x0008F4 (12 armors to 0x0008FF).
     public static FormKey BondageColourInventory(ArmourColour colour, BondageKind kind) =>
         Id(BondageColourBase + 2u * BondageColourIndex(colour, kind));
 
@@ -222,13 +222,13 @@ internal static class FormIds
             ? throw new ArgumentOutOfRangeException(nameof(colour), "Black restraints are the original records")
             : (uint)(((int)colour - 1) * 3 + (int)kind);
 
-    // The Heavy and Light catsuits of one colour (bondage mode takes its colour from the worn catsuit), and every
-    // arm restraint of every colour (Black, Red, White; inventory and rendered) with the invisible binding.
+    // The Heavy and Light catsuits of one color (bondage mode takes its color from the worn catsuit), and every
+    // arm restraint of every color (Black, Red, White; inventory and rendered) with the invisible binding.
     public static readonly FormKey SoulGooRedCatsuitsRenderedList = Id(0x000900);
     public static readonly FormKey SoulGooWhiteCatsuitsRenderedList = Id(0x000901);
     public static readonly FormKey BondageRestraintsList = Id(0x000902);
 
-    // Devious Interests compatibility: the six armoured catsuit inventory records then the six rendered ones (Heavy then Light,
+    // Devious Interests compatibility: the six armored catsuit inventory records then the six rendered ones (Heavy then Light,
     // Black, Red, White each), whose ArmorCuirass keyword the equip script hides around equips.
     public static readonly FormKey SoulGooArmouredCatsuitsList = Id(0x000903);
 

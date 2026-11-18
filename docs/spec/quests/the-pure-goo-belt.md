@@ -127,7 +127,7 @@ notification reads "The belt has absorbed 100% of the magicka." and the objectiv
 At 100%, Nicole changes from her Warded set under her mage robes into this outfit. The robes are
 gone:
 
-- Black Soul-Goo Catsuit, Gloves and Ballet Boots (the unarmoured pieces).
+- Black Soul-Goo Catsuit, Gloves and Ballet Boots (the unarmored pieces).
 - Warded Goo-Steel Collar, Cuffs (Arms), Cuffs (Legs) and Chastity Belt.
 
 She does not wear the Black Soul-Goo Hood or the Warded Goo-Steel Chastity Bra, and the bra she wore

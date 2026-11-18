@@ -216,7 +216,7 @@ check_dep() {
             fail "$name has local changes; commit/stash them or use a clean DEPS_DIR"
         fi
         # The sparse scope must be set before the first checkout: the clone has no
-        # worktree, and checking out first would materialise every path. --no-cone
+        # worktree, and checking out first would materialize every path. --no-cone
         # keeps the lock's patterns literal instead of cone directory expansion.
         git -C "$dest" sparse-checkout set --no-cone "${patterns[@]}"
         # Some servers refuse fetching a bare SHA, so fall back to a full ref fetch.

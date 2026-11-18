@@ -78,7 +78,7 @@ Function RegisterUDEvents()
     RegisterForModEvent(LockedEventName, "OnUDDeviceLocked")
 EndFunction
 
-; UD sends this once a device is fully initialised, just before InitPostPost.
+; UD sends this once a device is fully initialized, just before InitPostPost.
 Event OnUDDeviceLocked(String asSource, Form akWearer, Form akInventory, Form akRendered)
     GooBelt_Utils.TrackLockedDevice(self, LockedDevicesKey, akWearer, akRendered, MaxTrackedDevices)
 EndEvent
@@ -442,13 +442,13 @@ Function FitDevice(Actor akActor, Armor akInventory, Keyword akKeyword)
         return
     endif
 
-    ; Waits for UD's UDEvent_DeviceLocked, so the next device is not locked while UD is still initialising this one.
+    ; Waits for UD's UDEvent_DeviceLocked, so the next device is not locked while UD is still initializing this one.
     GooBelt_Utils.FitDeviceAndWait(self, LockedDevicesKey, akActor, libs, akInventory, \
         libs.GetRenderedDevice(akInventory), akKeyword, "", DeviceTimeoutSeconds, DevicePollSeconds, "Goo Evolution")
 EndFunction
 
 ; Waits until UD reports the device fully set up (UDEvent_DeviceLocked), so the next device is not locked while UD is
-; still initialising this one. Falls back to the worn check, bounded by DeviceTimeoutSeconds, for plain DD devices.
+; still initializing this one. Falls back to the worn check, bounded by DeviceTimeoutSeconds, for plain DD devices.
 Function WaitForDevice(Actor akActor, Armor akInventory, Keyword akKeyword)
     ; Plain DD devices that UD does not manage never send the event, and a device without a rendered form cannot be
     ; waited on.

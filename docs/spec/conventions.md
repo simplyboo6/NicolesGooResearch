@@ -39,7 +39,7 @@ Expected residue:
 
 1. **Worldspace/cell/object placement and navmesh** — author the farmhouse exterior, house
    interior, doors, furniture, lighting, clutter, and navmesh in the tracked manual source
-   `assets/ck/GooBelt.esp`. Creation Kit is the practical generator/finaliser; xEdit fixes
+   `assets/ck/GooBelt.esp`. Creation Kit is the practical generator/finalizer; xEdit fixes
    deleted navmesh, not generates it.
 2. **Nicole source appearance/template** — authored on the source `GooBelt_Nicole` NPC as the
    no template and an exported face (copy the `FaceGeom`/`FaceTint` files into `assets/` after any

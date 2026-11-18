@@ -133,7 +133,7 @@ internal static class GooSteelVerifier
         }
 
         context.Check($"{prefix}texture set editor id", textureSet.EditorID == editorId);
-        // The belt (empty prefix) historically labelled this check "latex texture-set flags"; keep both labels stable.
+        // The belt (empty prefix) historically labeled this check "latex texture-set flags"; keep both labels stable.
         var flagsPrefix = prefix.Length == 0 ? "latex " : prefix;
         context.Check($"{flagsPrefix}texture-set flags", textureSet.Flags == (TextureSet.Flag)0);
         context.Check($"{prefix}latex diffuse path", string.Equals(textureSet.Diffuse?.GivenPath, diffusePath, StringComparison.Ordinal));

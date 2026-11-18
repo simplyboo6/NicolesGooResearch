@@ -7,7 +7,7 @@ Nicole's Goo Research is an independent Skyrim SE/AE mod (this folder is the mod
 1. `docs/spec/README.md` — the consolidated requirements (phases 1–4), split into a `docs/spec/` folder (overview and index, `devices/`, `quests/`, NPCs, conventions); `docs/spec/conventions.md` holds the FormID tables and ranges (Record and FormID conventions).
 2. `PLAN.md` — current status, phase checklist, decisions, active known-unknowns, open work (in-game tests and unfinished code), and load-bearing verified facts. Follow it; keep its checkboxes/status current and append newly verified facts you learn (with `file:line` evidence).
 3. `BUILDING.md` — build, bootstrap and environment commands. `WORKSPACE.md` — in-repo snapshot of the workspace-level AGENTS.md: sibling-repo build/CI/release facts and the live MO2 path. Keep it in sync when the workspace layout changes.
-4. `docs/mutagen-notes.md` — records-tool commands (`--dump`, `--verify`), versions and verified Mutagen behaviour. `assets/ck/README.md` — the manual CK source. `docs/ck-reference.md` — CK how-to. `docs/ck-nicole-face.md` — Nicole's face export.
+4. `docs/mutagen-notes.md` — records-tool commands (`--dump`, `--verify`), versions and verified Mutagen behavior. `assets/ck/README.md` — the manual CK source. `docs/ck-reference.md` — CK how-to. `docs/ck-nicole-face.md` — Nicole's face export.
 5. `CHANGELOG.md` — version and build history; keep history out of the status docs.
 6. `WORKSPACE.local.md` (optional, untracked) — machine-local absolute paths (parent folder, game, MO2 instance, SSEEdit, Papyrus log); read it if present.
 
@@ -38,6 +38,7 @@ Nicole's Goo Research is an independent Skyrim SE/AE mod (this folder is the mod
 - Each phase round ends with: plan checkboxes updated, verification evidence recorded, and manual residue listed for the user (CK polish, in-game testing).
 - **Review mode is manual in this repo; this overrides the workspace auto-review default.** Do not spawn a reviewer on routine iterations or after each fix. When the user asks for a review, run one reviewer pass over the named diff → apply findings → one re-review only if the user asks for "full" or "to completion"; anything unresolved gets surfaced as an open finding and snapshotted into `PLAN.md`'s "Active known-unknowns".
 - **Stop rules:** if a batch needs more than roughly two generator runs to go green, stop and re-plan or ask instead of adding assertions one at a time. Do not edit the verifier after every generator run to discover what to assert next; specify the assertions for the batch up front.
+- **Spelling: American English** in player-facing text, docs and comments (color, armor, armored, toward). Existing identifiers and EditorIDs that use British spelling (e.g. `ArmouredCatsuitList`, `aiColour`) keep their names, because renaming script properties breaks saves; new identifiers use American spelling.
 
 ## Build and iteration workflow
 
@@ -47,7 +48,7 @@ These are the maintainer's iteration rules for this repo; follow them by default
 - **Fast check inside the batch.** `tools/quick-check.sh` builds the records tool, regenerates the ESP, and runs the verifier without compiling Papyrus or packaging; `--verify-only` when only verifier code changed. Run it once per batch; re-run only after a fix. If the batch is not green after roughly two fix rounds, stop and re-plan or ask.
 - **One package build per batch, at the end.** `tools/build-package.sh <version>` runs the full gate; `NO_PACKAGE=1` does generate + Papyrus compile + verify without staging or zipping. Do not run `tools/compile-papyrus.sh` or the Mutagen generator separately unless a gate fails. Do not bump the version or build for a single record field, a doc-only edit, or when `quick-check.sh` answers the question.
 - **Never rebuild for docs.** Update `PLAN.md`, `docs/spec/` and `CHANGELOG.md` after the gate, batched at the end; they do not affect the ESP/PEX. Commit code, verifier and tests as one change; the docs/version update may be a separate commit.
-- **Trust the build manifest.** `build-package.sh` prints the verifier result, packaged PEX count/list, ESP hash and ZIP hash. Use that as the iteration report; do not run `sha256sum`, `7z l`, or extract the archive afterwards.
+- **Trust the build manifest.** `build-package.sh` prints the verifier result, packaged PEX count/list, ESP hash and ZIP hash. Use that as the iteration report; do not run `sha256sum`, `7z l`, or extract the archive afterward.
 - **The archive PEX list is derived from `Scripts/Source/*.psc`.** Adding a script automatically requires its PEX; a missing PEX fails the build.
 - **Inspect records with `--dump`/`--dump-area`/`--verify`** (`docs/mutagen-notes.md`) only when debugging or when the user asks for record-level detail; do not create ad-hoc Mutagen projects or reload `Skyrim.esm` for routine checks.
 - **Batch tool calls and reads.** Prefer one larger read/grep over repeated small slices, and avoid overlapping reads.
@@ -55,7 +56,7 @@ These are the maintainer's iteration rules for this repo; follow them by default
 
 ## Durable gotchas
 
-- Generator-owned record IDs are explicit in `Data/FormIds.cs` (never renumber; scrutinise it in
+- Generator-owned record IDs are explicit in `Data/FormIds.cs` (never renumber; scrutinize it in
   review); manual scene IDs live in `Data/ManualIds.cs`; other plugins' IDs in `Data/GameForms.cs`.
   `Verify/FormIdAudit.cs` rejects undeclared, ungenerated or duplicate IDs. There is no `NextKey`/`AssignKey` allocator.
   `Scripts/Source/GooBelt_FormIds.psc` is generated from `Papyrus/PapyrusFormIds.cs`

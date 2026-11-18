@@ -3,7 +3,7 @@ using Mutagen.Bethesda.Skyrim;
 
 namespace GooBelt.Records;
 
-// Black Soul-Goo set and armoured Soul-Goo sets (docs/spec/devices/soul-goo.md "Soul-Goo set" and docs/spec/devices/bondage-mode.md "Black Soul-Goo Panel Gag"). Slots, keywords, names and FormIDs are written out here
+// Black Soul-Goo set and armored Soul-Goo sets (docs/spec/devices/soul-goo.md "Soul-Goo set" and docs/spec/devices/bondage-mode.md "Black Soul-Goo Panel Gag"). Slots, keywords, names and FormIDs are written out here
 // independently of the builder. The world model paths are read from the DD source records the world models are
 // copied from. The ArmorAddons are DD's own, linked, except the hoods': those link our copies of DD's with slot 41 added.
 internal static class SoulGooVerifier
@@ -30,19 +30,19 @@ internal static class SoulGooVerifier
         string RenderScript,
         FormKey[] RenderedKeywords,
         FormKey? EnchantSlotKeyword,
-        // The armoured pieces only; the defaults are the Black Soul-Goo pieces' clothing type, rating and weights.
+        // The armored pieces only; the defaults are the Black Soul-Goo pieces' clothing type, rating and weights.
         FormKey? ClassKeyword = null,
         ArmorType Type = ArmorType.Clothing,
         float Rating = 0f,
         float InventoryWeight = 1.5f,
         float RenderedWeight = 5f)
     {
-        // The inventory record's enchant keywords: the slot keyword, plus the class keyword on armoured pieces.
+        // The inventory record's enchant keywords: the slot keyword, plus the class keyword on armored pieces.
         public FormKey[] EnchantKeywords =>
             EnchantSlotKeyword is { } slot ? (ClassKeyword is { } classKeyword ? [slot, classKeyword] : [slot]) : [];
     }
 
-    // The keywords that make an inventory item enchantable or give it an armour class. Only the enchantable inventory
+    // The keywords that make an inventory item enchantable or give it an armor class. Only the enchantable inventory
     // items carry them (and not MagicDisallowEnchanting); every other device record has none.
     private static readonly FormKey[] EnchantSlotKeywords =
     [
@@ -54,7 +54,7 @@ internal static class SoulGooVerifier
 
     private static readonly FormKey[] ClassKeywords = [GameForms.ArmorHeavy, GameForms.ArmorLight];
 
-    // Material keywords of the vanilla Matching Set perks, indexed like ClassKeywords: only the 24 armoured rendered records
+    // Material keywords of the vanilla Matching Set perks, indexed like ClassKeywords: only the 24 armored rendered records
     // carry one (their own class's), never an inventory record or any other device.
     private static readonly FormKey[] MaterialKeywords = [GameForms.ArmorMaterialDaedric, GameForms.ArmorMaterialDragonscale];
 
@@ -136,9 +136,9 @@ internal static class SoulGooVerifier
             null),
     ];
 
-    // Class (Heavy, Light), colour (Black, Red, White), piece (Catsuit, Gloves, Boots, Hood), in FormID order from 0x8C0.
-    // Each armoured piece is the Black Soul-Goo piece of its type (devious keyword, slot, render script and rendered
-    // keywords) with its own names, sources, armatures and armour stats.
+    // Class (Heavy, Light), color (Black, Red, White), piece (Catsuit, Gloves, Boots, Hood), in FormID order from 0x8C0.
+    // Each armored piece is the Black Soul-Goo piece of its type (devious keyword, slot, render script and rendered
+    // keywords) with its own names, sources, armatures and armor stats.
     private static readonly Expectation[] ArmouredExpectations =
     [
         .. from classIndex in Enumerable.Range(0, 2)
@@ -213,13 +213,13 @@ internal static class SoulGooVerifier
                 && (expected.Description.Length == 0 ? inventory.Description is null : inventory.Description?.String == expected.Description));
             context.Check($"{label} rendered has no name or description", rendered.Name is null && rendered.Description is null);
             context.Check($"{label} inventory value and weight", inventory.Value == 250 && inventory.Weight == expected.InventoryWeight);
-            // The armoured rendered pieces weigh nothing: DD puts both records in the inventory, so the worn total is
+            // The armored rendered pieces weigh nothing: DD puts both records in the inventory, so the worn total is
             // the inventory record's (vanilla class) weight.
             context.Check($"{label} rendered value and weight", rendered.Value == 275 && rendered.Weight == expected.RenderedWeight);
             context.Check($"{label} inventory armor type and rating",
                 inventory.BodyTemplate?.ArmorType == expected.Type && inventory.ArmorRating == expected.Rating);
-            // The armoured rendered record carries the counted rating (the slotless inventory rating is ignored by the game).
-            context.Check($"{label} rendered armor type and rating ({(expected.ClassKeyword is null ? "Clothing, 0" : "armour stats")})",
+            // The armored rendered record carries the counted rating (the slotless inventory rating is ignored by the game).
+            context.Check($"{label} rendered armor type and rating ({(expected.ClassKeyword is null ? "Clothing, 0" : "armor stats")})",
                 rendered.BodyTemplate?.ArmorType == expected.Type && rendered.ArmorRating == expected.Rating);
             context.Check($"{label} inventory body slot", inventory.BodyTemplate?.FirstPersonFlags == (BipedObjectFlag)0);
             context.Check($"{label} rendered body slot", rendered.BodyTemplate?.FirstPersonFlags == expected.RenderedSlot);
@@ -247,7 +247,7 @@ internal static class SoulGooVerifier
                 .Select(recipe => recipe.EditorID).SequenceEqual(["GooBelt_Recipe_SoulGooBelt"]));
     }
 
-    // Every device record outside the 24 armoured pieces (their inventory records are enchantable, their rendered records carry the armour keywords) must stay un-enchantable, and the Skyrim.esm keywords the enchantability rests on must be the ones their
+    // Every device record outside the 24 armored pieces (their inventory records are enchantable, their rendered records carry the armor keywords) must stay un-enchantable, and the Skyrim.esm keywords the enchantability rests on must be the ones their
     // names claim.
     private static void VerifyEnchantKeywords(VerificationContext context)
     {
@@ -259,7 +259,7 @@ internal static class SoulGooVerifier
         context.Check("device armors found for the enchantability check", devices.Count > 0);
         foreach (var armor in devices.Where(armor => !armouredRecords.Contains(armor.FormKey)))
         {
-            context.Check($"{armor.EditorID} keeps MagicDisallowEnchanting and has no slot or armour class keyword",
+            context.Check($"{armor.EditorID} keeps MagicDisallowEnchanting and has no slot or armor class keyword",
                 context.HasKeyword(armor, GameForms.MagicDisallowEnchanting)
                 && !EnchantSlotKeywords.Concat(ClassKeywords).Concat(MaterialKeywords).Any(keyword => context.HasKeyword(armor, keyword)));
         }
@@ -291,7 +291,7 @@ internal static class SoulGooVerifier
                 skyrim.Keywords.Any(keyword => keyword.FormKey == key && keyword.EditorID == editorId));
         }
 
-        // The armoured pieces' rating and weight are the vanilla class pieces' (Daedric heavy, Dragonscale light).
+        // The armored pieces' rating and weight are the vanilla class pieces' (Daedric heavy, Dragonscale light).
         foreach (var (className, vanillaPrefix, rating, weight) in ArmourClasses)
         {
             for (var piece = 0; piece < VanillaSuffixes.Length; piece++)
@@ -305,7 +305,7 @@ internal static class SoulGooVerifier
     }
 
     // HideOnEquipKeyword (the equip script removes ArmorCuirass from the base form around equips so Devious Interests'
-    // naked-time handler does not unequip the catsuit) is set exactly on the six armoured catsuit inventory records, to
+    // naked-time handler does not unequip the catsuit) is set exactly on the six armored catsuit inventory records, to
     // ArmorCuirass, and the list of those records the monitor restores from holds them in order.
     private static void VerifyHideOnEquip(VerificationContext context)
     {
@@ -314,7 +314,7 @@ internal static class SoulGooVerifier
         var withProperty = mod.Armors
             .Where(armor => armor.VirtualMachineAdapter?.Scripts.Any(script => script.Properties.Any(property => property.Name == "HideOnEquipKeyword")) == true)
             .ToList();
-        context.Check("HideOnEquipKeyword is set only on the six armoured catsuit inventory records",
+        context.Check("HideOnEquipKeyword is set only on the six armored catsuit inventory records",
             withProperty.Select(armor => armor.FormKey).Order().SequenceEqual(catsuits.Select(expectation => expectation.InventoryId).Order()));
         foreach (var armor in withProperty)
         {
@@ -325,13 +325,13 @@ internal static class SoulGooVerifier
         }
 
         var list = mod.FormLists.SingleOrDefault(candidate => candidate.EditorID == "GooBelt_SoulGooArmouredCatsuits");
-        context.Check("GooBelt_SoulGooArmouredCatsuits exists at 000903 and holds the six armoured catsuit inventory records then the six rendered ones, in order",
+        context.Check("GooBelt_SoulGooArmouredCatsuits exists at 000903 and holds the six armored catsuit inventory records then the six rendered ones, in order",
             list?.FormKey == FormIds.SoulGooArmouredCatsuitsList
             && list.Items?.Select(item => item.FormKey).SequenceEqual(
                 catsuits.Select(expectation => expectation.InventoryId).Concat(catsuits.Select(expectation => expectation.RenderedId))) == true);
     }
 
-    // The four lists of rendered pieces: the Black Soul-Goo piece first, then the armoured ones in FormID order.
+    // The four lists of rendered pieces: the Black Soul-Goo piece first, then the armored ones in FormID order.
     private static void VerifyRenderedLists(VerificationContext context)
     {
         var lists = new (string EditorId, FormKey Id, int PieceIndex)[]
@@ -350,7 +350,7 @@ internal static class SoulGooVerifier
                 BlackExpectations[pieceIndex + 1].RenderedId,
                 .. ArmouredExpectations.Where((_, index) => index % 4 == pieceIndex).Select(expectation => expectation.RenderedId),
             ];
-            context.Check($"{editorId} holds the Black piece then the six armoured pieces' rendered records, in order",
+            context.Check($"{editorId} holds the Black piece then the six armored pieces' rendered records, in order",
                 expected.Length == 7 && list?.Items?.Select(item => item.FormKey).SequenceEqual(expected) == true);
         }
     }
@@ -424,7 +424,7 @@ internal static class SoulGooVerifier
             inventory.Keywords is not null
             && inventory.Keywords.Count == inventoryKeywords.Length
             && inventory.Keywords.Select(keyword => keyword.FormKey).ToHashSet().SetEquals(inventoryKeywords));
-        // The armoured rendered record also carries the class keyword, the slot keyword and the material keyword (perks), and still MagicDisallowEnchanting.
+        // The armored rendered record also carries the class keyword, the slot keyword and the material keyword (perks), and still MagicDisallowEnchanting.
         var expectedMaterial = expected.ClassKeyword is { } classKeyword ? MaterialKeywords[Array.IndexOf(ClassKeywords, classKeyword)] : (FormKey?)null;
         FormKey[] materialKeywords = expectedMaterial is { } material ? [material] : [];
         var renderedKeywords = BaseRenderedKeywords.Concat(expected.EnchantKeywords).Concat(materialKeywords).Concat(expected.RenderedKeywords).Append(deviceKeyword).ToArray();
@@ -432,9 +432,9 @@ internal static class SoulGooVerifier
             rendered.Keywords is not null
             && rendered.Keywords.Count == renderedKeywords.Length
             && rendered.Keywords.Select(keyword => keyword.FormKey).ToHashSet().SetEquals(renderedKeywords));
-        // Only the 24 armoured pieces are enchantable (the original Black Soul-Goo pieces are not, since 0.3.105), and only on the
+        // Only the 24 armored pieces are enchantable (the original Black Soul-Goo pieces are not, since 0.3.105), and only on the
         // inventory record: the rendered record and every other piece keep MagicDisallowEnchanting and no slot or class keyword. An enchantable
-        // inventory item carries exactly one slot keyword and, if armoured, exactly its class keyword.
+        // inventory item carries exactly one slot keyword and, if armored, exactly its class keyword.
         var enchantable = expected.EnchantSlotKeyword is not null;
         context.Check($"{label} inventory is {(enchantable ? "" : "not ")}enchantable (carries {(enchantable ? "its slot keyword and not " : "")}MagicDisallowEnchanting)",
             enchantable
@@ -444,7 +444,7 @@ internal static class SoulGooVerifier
                     && ClassKeywords.Count(keyword => context.HasKeyword(inventory, keyword)) == (expected.ClassKeyword is null ? 0 : 1)
                 : context.HasKeyword(inventory, GameForms.MagicDisallowEnchanting)
                     && !EnchantSlotKeywords.Concat(ClassKeywords).Any(keyword => context.HasKeyword(inventory, keyword)));
-        context.Check($"{label} rendered keeps MagicDisallowEnchanting and has {(enchantable ? "its slot and class keywords" : "no slot or armour class keyword")}",
+        context.Check($"{label} rendered keeps MagicDisallowEnchanting and has {(enchantable ? "its slot and class keywords" : "no slot or armor class keyword")}",
             context.HasKeyword(rendered, GameForms.MagicDisallowEnchanting)
             && (enchantable
                 ? expected.EnchantKeywords.All(keyword => context.HasKeyword(rendered, keyword))

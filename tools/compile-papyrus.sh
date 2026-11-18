@@ -256,7 +256,7 @@ fi
 # prefix (fresh CI runner) the first call creates the prefix and starts the
 # wineserver, and concurrent first calls race on that. A serial first call is
 # simpler than "wineboot -i" or a persistent "wineserver -p", and leaves no
-# wineserver of ours to stop afterwards (so we never touch unrelated Wine).
+# wineserver of ours to stop afterward (so we never touch unrelated Wine).
 echo "Assembling ${#STALE[@]} script(s)"
 assemble_one "${STALE[0]}"
 if (( ${#STALE[@]} > 1 )); then

@@ -176,7 +176,7 @@ internal static partial class Items
             inventory,
             $"{spec.EditorIdPrefix}_Inventory",
             spec.Nameless ? null : spec.Name,
-            // The armoured pieces have no description: a DESC may replace the enchantment text on the item card (reasoned,
+            // The armored pieces have no description: a DESC may replace the enchantment text on the item card (reasoned,
             // unverified).
             spec.Nameless || string.IsNullOrEmpty(spec.Description) ? null : spec.Description,
             value: 250,
@@ -253,8 +253,8 @@ internal static partial class Items
         FormKey deviceKeyword,
         FormKey soulKey)
     {
-        // The armoured pieces carry their armour stats here: the game ignores the rating of the slotless inventory record
-        // (verified in game on 0.3.105), and only slotted worn armour counts. The class and slot keywords let perks that test
+        // The armored pieces carry their armor stats here: the game ignores the rating of the slotless inventory record
+        // (verified in game on 0.3.105), and only slotted worn armor counts. The class and slot keywords let perks that test
         // item keywords or worn keywords (Juggernaut, Agile Defender, Matching Set, Well Fitted, Custom Fit) see the piece. It
         // keeps MagicDisallowEnchanting, so the enchanter lists only the inventory record, and weighs nothing (the inventory
         // record carries the vanilla weight).
@@ -271,7 +271,7 @@ internal static partial class Items
 
         FormKey[] armourKeywords = spec.Armour is { } armour && spec.EnchantSlotKeyword is { } slotKeyword
             // The vanilla Matching Set perks count a material keyword on worn apparel, and the rendered record is the counted
-            // armour. The inventory record has none, so the material cannot be double-counted or affect enchanting.
+            // armor. The inventory record has none, so the material cannot be double-counted or affect enchanting.
             ? [armour.ClassKeyword, armour.MaterialKeyword, slotKeyword]
             : [];
         SetKeywords(

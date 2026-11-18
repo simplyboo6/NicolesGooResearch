@@ -5,14 +5,14 @@ using Mutagen.Bethesda.Skyrim;
 namespace GooBelt.Records;
 
 /// <summary>
-/// The Red and White arm restraints of bondage mode (docs/spec/devices/bondage-mode.md "Colours (0.3.104)"): bondage mode locks the colour of the
-/// worn Soul-Goo catsuit. Each is the Black restraint of its kind with another DD source and armature; behaviour,
+/// The Red and White arm restraints of bondage mode (docs/spec/devices/bondage-mode.md "Colors (0.3.104)"): bondage mode locks the color of the
+/// worn Soul-Goo catsuit. Each is the Black restraint of its kind with another DD source and armature; behavior,
 /// keywords, scripts, properties and enchantment are the Black one's. The panel gag has no Red or White version
-/// (DD's red and white panel gag rendered records have no armature), and the invisible binding has no colour.
+/// (DD's red and white panel gag rendered records have no armature), and the invisible binding has no color.
 /// </summary>
 internal static class BondageColours
 {
-    // DD Expansion local IDs per colour (Red, White): the inventory record the world model is copied from and the
+    // DD Expansion local IDs per color (Red, White): the inventory record the world model is copied from and the
     // armature the rendered record links.
     private static readonly (FormKey Inventory, FormKey Armature)[] Armbinders =
     [
@@ -82,8 +82,8 @@ internal static class BondageColours
 
 internal static partial class Items
 {
-    // The six coloured restraints, then the list of every arm restraint (all colours and the binding) that the bondage
-    // monitor uses to recognise its devices.
+    // The six colored restraints, then the list of every arm restraint (all colors and the binding) that the bondage
+    // monitor uses to recognize its devices.
     public static void BuildBondageColours(SkyrimMod mod, KeywordSet keywords, Key soulKey, SourceMods sources)
     {
         var devices = new List<FormKey>();

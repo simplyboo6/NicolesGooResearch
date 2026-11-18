@@ -13,7 +13,7 @@ and bra, the Phase 2 quest, Nicole's NPC (exported face, voice, daily routine), 
 its map marker, the full Warded set (belt, bra, collar, both cuffs, procedural rune textures,
 non-consuming ward charm, shared removal lockout, five forge recipes), the Goo Evolution and Trapped
 in Wards quests, The Pure Goo Belt quest, Nicole's gag-speak exclusion, the Black Soul-Goo set with its panel gag, bondage mode and event-driven monitor,
-the armoured Heavy/Light sets with enchanting, and the put-back of covered devices. Only part of it
+the armored Heavy/Light sets with enchanting, and the put-back of covered devices. Only part of it
 has been play-tested. Awaiting in-game play-test (`docs/testplan-full.txt`): S1-S9, WS1-WS8, BG1-BG12,
 BM1-BM23, BC1-BC8, AR1-AR9, EN1-EN8, DI1, R6, R8-R10, TW8-TW12, E11, E12, PG13; the rest is in "Open work" below. Version
 history, per-build gates and ESP hashes: `CHANGELOG.md`.
@@ -50,7 +50,7 @@ on branch `maintainability`; the ESP is unchanged. Its in-game smoke test, TESTP
     each arm restraint's own Special menu (Soul-Goo armbinder/boxbinder/butterfly, or the nameless
     binding when the Warded cuffs tie the arms; UD opens it directly in inventory-disabled mode) and
     also on the Warded arm cuffs' menu while they tie the arms.
-- [ ] **Phase 3b — Soul-Goo set (`docs/spec/devices/soul-goo.md`):** the Black set built in 0.3.85 (2026-11-13); the armoured Heavy/Light sets in Black, Red and White (0.3.103-0.3.106) and the Red/White bondage restraints (0.3.104) are built; in-game acceptance open (TESTPLAN S1-S9, EN1-EN8, AR1-AR9, BC1-BC8, DI1).
+- [ ] **Phase 3b — Soul-Goo set (`docs/spec/devices/soul-goo.md`):** the Black set built in 0.3.85 (2026-11-13); the armored Heavy/Light sets in Black, Red and White (0.3.103-0.3.106) and the Red/White bondage restraints (0.3.104) are built; in-game acceptance open (TESTPLAN S1-S9, EN1-EN8, AR1-AR9, BC1-BC8, DI1).
   - [x] Batch A: five items (DD Black Ebonite sources, keyword blocking), `CheckConflict` override
     across our families (Soul-Goo belt vs other belts refused), verifier assertions.
   - [x] Batch B: covered devices (zero lock accessibility, no struggle/cut, restore, re-apply on
@@ -135,9 +135,9 @@ In-game, unless stated. Test steps are in "Open work" below and `docs/testplan-f
   strip the mage robes Nicole already wears on a loaded Nicole; the Soul-Goo gloves and boots may overlap the Warded
   cuffs' slots on Nicole; the 5 s goo-settle window (`GooSettleSeconds`) may be too short or long for the goo's devices.
 
-- Armoured Soul-Goo sets (TESTPLAN AR3; 0.3.108): whether Matching Set (heavy 00107832 / light 00051B17) applies now that the
-  rendered records carry ArmorMaterialDaedric / ArmorMaterialDragonscale (the armour total, skill XP and the other perks are
-  verified, see "Armour rating needs a slotted record").
+- Armored Soul-Goo sets (TESTPLAN AR3; 0.3.108): whether Matching Set (heavy 00107832 / light 00051B17) applies now that the
+  rendered records carry ArmorMaterialDaedric / ArmorMaterialDragonscale (the armor total, skill XP and the other perks are
+  verified, see "Armor rating needs a slotted record").
 - Farmhouse: placement, exterior/interior navmesh and portals, follower traversal, trespass and
   container-ownership checks after the stage-50 welcome. The `REL` record is not authored.
 - Nicole: exported face (no dark/gray face), normal speed, routine (door pathing, forge 08:00-14:00,
@@ -187,7 +187,7 @@ In-game, unless stated. Test steps are in "Open work" below and `docs/testplan-f
     alone (`zadEventStruggle.psc:33,124`); a DD/UD caller that dereferences the slot-45 collar
     without a None check would error (none found; unverified).
   - The monitor removing a device from the `UDEvent_DeviceLocked` handler while UD's `InitPostPost`
-    may still run, and no stale UD slot entry afterwards (reasoned: separate lock/unlock mutexes,
+    may still run, and no stale UD slot entry afterward (reasoned: separate lock/unlock mutexes,
     `UD_CustomDevice_NPCSlot.psc:1994-2045`).
   - Zero lock accessibility surviving save/load (script properties on the device instance,
     reasoned) and its effect via `isEscapable()` on UD's AI and menus (unchecked).
@@ -204,7 +204,7 @@ In-game, unless stated. Test steps are in "Open work" below and `docs/testplan-f
 
 - 0.3.89 destroy-on-remove: UD's `unlockRestrain` passes `zad_DestroyOnRemove || hasModifier("DOR") ||
   abForceDestroy` (`UD_CustomDevice_RenderScript.psc:1461,1466`); DD's `UnlockDevice` destroys only through
-  its parameter (`zadLibs.psc:448-450`), its `DestroyOnRemove` is honoured only in `zadEquipScript.RemoveDevice`
+  its parameter (`zadLibs.psc:448-450`), its `DestroyOnRemove` is honored only in `zadEquipScript.RemoveDevice`
   (`zadEquipScript.psc:525`), so the DD-only path reads it with `GetPropertyBool` (reasoned from UD `:1116`).
 
 - Soul-Goo panel gag with the Soul-Goo hood: DD's own equip-time hood/gag conflict code could not be
@@ -575,7 +575,7 @@ Evidence is `file:line` into `Scripts/Source` and the pinned `tools/deps` source
   monitor can overlap without one clearing the other's flag. Reasoned, unverified: `StorageUtil.AdjustIntValue`
   returns the new value (used the same way for `GooBelt_NicoleBeltRecovery`,
   `GooBelt_QuestController.psc:224`), and the load-time `ResetRemoval` calls are only for threads a
-  load lost, so a revoke from a still-running thread afterwards just floors at 0.
+  load lost, so a revoke from a still-running thread afterward just floors at 0.
 
 ### Warded set, textures and the ward charm
 
@@ -594,7 +594,7 @@ Evidence is `file:line` into `Scripts/Source` and the pinned `tools/deps` source
   sources the Lustrous Black inventory ARMOs `0x1862` (arms) and `0x185C` (legs); ground models are
   DD's `cuffsPaddedArms_1.nif`/`cuffsPaddedLegs_1.nif` (`Data/GameForms.cs:71-72,85-93,158-159`). Both
   cuffs run `GooBelt_CuffsRenderScript` (`:1`), which extends `UD_CustomDevice_RenderScript` directly:
-  UD's own cuff base adds tie-up behaviour this mod does not want.
+  UD's own cuff base adds tie-up behavior this mod does not want.
 - **Collar:** worn slot 45 (`0x8000`; DD's Lustrous padded collar has flags 32768), device keyword
   `zad_DeviousCollar` (`0x3DF7`, Assets ESM).
 - **Rune normal maps:** the user confirmed in game that the runes look right, so the green-channel
@@ -608,7 +608,7 @@ Evidence is `file:line` into `Scripts/Source` and the pinned `tools/deps` source
 - **Lustrous materials:** on DD's atlases the outer shell is a constant: diffuse 0, specular 255,
   environment about 74, flat normal. Inner padding: diffuse about 16, specular 33, environment about
   12. Metal parts: diffuse above about 25. `tools/textures/warded-materials.json` records the levels per
-  island; the generator rasterises in Python because ImageMagick's policy here blocks `@file` input.
+  island; the generator rasterizes in Python because ImageMagick's policy here blocks `@file` input.
 - **UV layouts:** DD's `_go` ground meshes have the same islands as the worn belt, bra and collar, so
   the generator reads `_go` meshes for UVs. They ship in DD 5.2 but not in the DD NG mod alone.
 - **Bra sources (2026-11-06):** recipe base `zad_braPaddedInventory` is `01775A:Devious Devices -
@@ -681,7 +681,7 @@ Evidence is `file:line` into `Scripts/Source` and the pinned `tools/deps` source
   `DCurses_MadnessPlug_Inventory`, `DCurses_MadnessPiercings_Inventory` (BlockGeneric); Unforgiving Devices
   `UD_ArmorSet01_PlugVag_Inventory`, `UD_ArmorSet01_PlugAnal_Inventory`, `UD_AbadonPlug_Inventory`,
   `UD_AbadonPlugAnal_Inventory` (`zad_QuestItem` on the inventory record only); the scan read each display name from its record.
-  In-game behaviour reasoned, unverified (R10).
+  In-game behavior reasoned, unverified (R10).
 - **Other mods' forced locks over our devices fail (load-order analysis, 0.3.109):** DD NG `zadLibs.psc:383-396`
   (`LockDevice(force=True)` goes through `SwapDevices`), `:457-489` (`SwapDevices` aborts when `UnlockDevice` of the worn device
   fails), `:406-410` (`UnlockDevice` refuses `zad_QuestItem`); UD `tools/deps/UnforgivingDevices/Scripts/Source/zadlibs_UDPatch.psc:36-180,186-217,267`
@@ -725,7 +725,7 @@ Evidence is `file:line` into `Scripts/Source` and the pinned `tools/deps` source
   `UD_AbadonQuest_script.AbadonEquipSuit` (`UD_AbadonQuest_script.psc:147-151`), which calls
   `UDOTM.LockAbadonOutfit`; the suit chosen is `final_finisher_pref`.
 
-### Soul-Goo set, armoured sets and enchanting
+### Soul-Goo set, armored sets and enchanting
 
 - A hood hides an NPC's FaceGen hair only with slot 41 (Long Hair); the player's hair hides with slot 31 alone. Evidence
   (records): UD's Abadon hood ARMA `zadNG_ExtremeHoodEboniteBlack_AA` is 0x02004802, the vanilla hood ARMAs
@@ -744,7 +744,7 @@ Evidence is `file:line` into `Scripts/Source` and the pinned `tools/deps` source
   The Tight catsuit and the belt exist only in DD NG's Expansion ESM (`A1xxxx`/`A2xxxx`).
 - **Punisher Suit** `UD_PunisherCatsuit_ScriptInstance` `UnforgivingDevices.esp:1342DC` carries
   `zad_DeviousBelt`, `zad_DeviousGloves`, `zad_DeviousSuit`, `zad_DeviousBondageMittens` and occupies
-  slot 49 among others; its belt behaviour is the keyword.
+  slot 49 among others; its belt behavior is the keyword.
 - **Type conflict:** UD refuses a lock when `WornHasKeyword(zad_DeviousDevice)` and `CheckConflict`
   (`UD_CustomDevice_EquipScript.psc:678`, default true except heavy bondage/hobble `:988-1023`); it runs
   for silent equips. DD-only devices: `zadEquipScript.psc:181`, no hook. `GooBelt_EquipScript` extends
@@ -768,7 +768,7 @@ Evidence is `file:line` into `Scripts/Source` and the pinned `tools/deps` source
 #### Enchantable Soul-Goo clothing (0.3.102)
 
 - Skyrim.esm keywords, checked by `SoulGooVerifier.VerifyEnchantKeywords` (EditorID per FormID): `0C27BD`
-  `MagicDisallowEnchanting` (was mislabelled `ArmorClothingKeyword`), `0FF9FB` `VendorNoSale` (was
+  `MagicDisallowEnchanting` (was mislabeled `ArmorClothingKeyword`), `0FF9FB` `VendorNoSale` (was
   `VendorItemArmorKeyword`), `0A8657` `ClothingBody`, `10CD13` `ClothingHands`, `10CD12` `ClothingFeet`,
   `10CD11` `ClothingHead`; also `06C0EC` ArmorCuirass, `06C0EF` ArmorGauntlets, `06C0ED` ArmorBoots, `06C0EE`
   ArmorHelmet, `06BBE8` ArmorClothing (`GameForms.cs:69-76`).
@@ -781,16 +781,16 @@ Evidence is `file:line` into `Scripts/Source` and the pinned `tools/deps` source
   Muffle, ResistFire/Frost/Shock, Sneak, Carry, OneHanded, TwoHanded, Stamina, StaminaRate, Pickpocket.
   `ClothingHead`: Waterbreathing, Alchemy, Marksman, Magicka, MagickaRate, Lockpicking, schools, Restoration.
 - DD equips the inventory device too while locked (`zadEquipScript.psc:232-235`), so an enchantment on it applies
-  while worn (reasoned, unverified in-game). Armour type does not affect enchantability; our items stay
+  while worn (reasoned, unverified in-game). Armor type does not affect enchantability; our items stay
   `ArmorType.Clothing`, rating 0. TIR keeps `MagicDisallowEnchanting` and a fixed EITM instead.
 - Verified in game on 0.3.102 (user play-test, Black catsuit): the enchanter lists a slotless (BOD2 0) item, enchanting
   unworn and while worn works, the enchantment shows in Active Effects and survives a re-lock (EN2, EN3, EN5). Since 0.3.105 only
-  the armoured pieces are enchantable. Still open: EN4 and the enchantment text on the item card (EN8). TIR requires Equip
+  the armored pieces are enchantable. Still open: EN4 and the enchantment text on the item card (EN8). TIR requires Equip
   Enchantment Fix (Nexus 42839) because script-equipped enchantments can fail to apply.
 - (The items above are historical: they describe the 0.3.102 Black clothing keywords, `ClothingBody` etc., which 0.3.105
-  removed; the current scheme is in "Armoured Soul-Goo sets" and "Enchanting scope and Devious Interests" below.)
+  removed; the current scheme is in "Armored Soul-Goo sets" and "Enchanting scope and Devious Interests" below.)
 
-#### Armoured Soul-Goo sets (0.3.103)
+#### Armored Soul-Goo sets (0.3.103)
 
 - Vanilla stats read from Skyrim.esm by parsing the ARMO `DATA`/`DNAM` records (2026-11-14; the verifier now asserts them,
   `SoulGooVerifier.VerifyEnchantKeywords`): ArmorDaedricCuirass `01396B` rating 49 weight 50, Gauntlets `01396C` 18 / 6,
@@ -806,13 +806,13 @@ Evidence is `file:line` into `Scripts/Source` and the pinned `tools/deps` source
   `zadx_catsuit_gloves_*_Inventory`) `03D2C6`/`03D2C2`, `03D91A`/`03D8A7`, `03D91E`/`03D8A9`; hood (both classes,
   `zadx_hood_rubber_openeyesmouth_*_Inventory`) Black `03D859` with `03D854`+`20025B`+`200264`+`20026C`, Red `001843`/`00183E`,
   White `05850A`/`05850C` (no beast-race armatures for red and white).
-- Records: 48 ARMOs (`GooBelt_SoulGoo{Heavy,Light}{Black,Red,White}{Catsuit,Gloves,Boots,Hood}_*`; class, colour, piece order; inventory then rendered), four FLSTs (`GooBelt_SoulGoo{Catsuits,Gloves,Boots,Hoods}Rendered`)
+- Records: 48 ARMOs (`GooBelt_SoulGoo{Heavy,Light}{Black,Red,White}{Catsuit,Gloves,Boots,Hood}_*`; class, color, piece order; inventory then rendered), four FLSTs (`GooBelt_SoulGoo{Catsuits,Gloves,Boots,Hoods}Rendered`)
   (`Data/FormIds.cs`); the monitors read the lists (`GooBelt_SoulGooMonitorScript.psc`
   `WearsAny`/`IsCover`, `GooBelt_WardedMonitorScript.psc` `CoverAt`/`CoverCount`/`ResetRelockState`).
 
 #### Enchanting scope and Devious Interests (0.3.105)
 
-- Scope decision: the original Black Soul-Goo pieces are not enchantable; only the 24 armoured ones are (`Records/Items.cs`,
+- Scope decision: the original Black Soul-Goo pieces are not enchantable; only the 24 armored ones are (`Records/Items.cs`,
   `Records/ArmouredSoulGoo.cs`). Play-test of 0.3.102 on the Black catsuit (user report): enchanting works unworn and worn,
   the enchantment shows in Active Effects and survives a re-lock (EN2, EN3, EN5).
 - DI check is at equip time: `mods/DeviousInterests_v/Source/Scripts/din_PlayerScript.psc:65-73` (`OnObjectEquipped`,
@@ -822,15 +822,15 @@ Evidence is `file:line` into `Scripts/Source` and the pinned `tools/deps` source
   `OnEquipped`, `OnUnequipped`, `LockDevice`; the parent `zadEquipScript`/UD `OnUnequipped` re-equips a quest item), gated by
   `GooBelt_SoulGooMonitorScript.DeviousInterestsInstalled` (`Game.GetModByName("DeviousInterests.esp") != 255`, as
   `GooBelt_GuardMonitorScript.psc:75` does for Devious Curses); restore `OnUpdate` 5 s after the last equip and in `Setup`.
-- Known-unknown (reasoned, unverified): whether the armoured records' missing DESC makes the item card and enchanter show the
+- Known-unknown (reasoned, unverified): whether the armored records' missing DESC makes the item card and enchanter show the
   enchantment text and magnitude (EN8); whether PO3's base-form keyword removal is seen by DI's `HasKeyword` 0.5 s later (DI1).
 
-#### Armour rating needs a slotted record (0.3.106)
+#### Armor rating needs a slotted record (0.3.106)
 
-- Verified in game on 0.3.106 (user): with the armoured pieces locked on, the inventory armour total rises (the rating on the
+- Verified in game on 0.3.106 (user): with the armored pieces locked on, the inventory armor total rises (the rating on the
   slotted rendered record counts).
-- Verified in game on 0.3.106/0.3.107 (user, god mode off): Heavy/Light Armor skill XP is gained when hit wearing the armoured
-  pieces; Well Fitted, Custom Fit, Juggernaut and Agile Defender raise the armour value with them. Matching Set did not, as
+- Verified in game on 0.3.106/0.3.107 (user, god mode off): Heavy/Light Armor skill XP is gained when hit wearing the armored
+  pieces; Well Fitted, Custom Fit, Juggernaut and Agile Defender raise the armor value with them. Matching Set did not, as
   expected (see "Matching Set needs a material keyword (0.3.108)" below); the fixed-enchantment fallback is not needed.
 
 #### Matching Set needs a material keyword (0.3.108)
@@ -841,13 +841,13 @@ Evidence is `file:line` into `Scripts/Source` and the pinned `tools/deps` source
   Hide / Scaled / Stormcloak / ArmorNightingale / ArmorDarkBrotherhood. Well Fitted (`00058F6F`) and Custom Fit (`00051B1B`) count
   the four slot keywords of one class instead (+25% with all four), Juggernaut (`000BCD2A`) and Agile Defender (`000BE123`) the
   class keyword (+20% at rank 1).
-- The 24 rendered armoured records therefore carry `ArmorMaterialDaedric` `06BBD4` (Heavy) or `ArmorMaterialDragonscale` `06BBD6`
+- The 24 rendered armored records therefore carry `ArmorMaterialDaedric` `06BBD4` (Heavy) or `ArmorMaterialDragonscale` `06BBD6`
   (Light) (`Records/Items.cs` `BuildRendered`, `Records/ArmouredSoulGoo.cs` `Spec`); inventory records and every other device carry
   none (`Verify/SoulGooVerifier.cs` `VerifyKeywords`, `VerifyEnchantKeywords`). In-game effect of the material keyword is
   unverified until TESTPLAN AR3 on 0.3.108.
-- Verified in game on 0.3.105 (user play-test, AR2): the armoured inventory items show their armour rating on the item card,
-  but the inventory's armour total stays 0 with them locked on. The rating of a slotless (BOD2 0) inventory ARMO is ignored; only
-  slotted worn armour counts. The rendered record (slotted, playable, nameless, default race; `Records/Items.cs` `BuildRendered`)
+- Verified in game on 0.3.105 (user play-test, AR2): the armored inventory items show their armor rating on the item card,
+  but the inventory's armor total stays 0 with them locked on. The rating of a slotless (BOD2 0) inventory ARMO is ignored; only
+  slotted worn armor counts. The rendered record (slotted, playable, nameless, default race; `Records/Items.cs` `BuildRendered`)
   now carries the type, rating, class and slot keywords; it keeps `MagicDisallowEnchanting` and weight 0. The inventory record keeps
   its rating for the item card only. Because the rendered catsuit now carries `ArmorCuirass`, the Devious Interests hide/restore
   covers it too (`GooBelt_EquipScript.HideKeywordForEquip`, list `GooBelt_SoulGooArmouredCatsuits`, 12 forms).
@@ -946,7 +946,7 @@ Evidence is `file:line` into `Scripts/Source` and the pinned `tools/deps` source
   0% accessibility on the other devices while the arms are bound is UD's normal reach rule, left as is
   (the user agreed, 2026-11-14).
 
-#### Bondage colours (0.3.104)
+#### Bondage colors (0.3.104)
 
 - DD Expansion sources read from the ESM dump (2026-11-14), inventory / armature: Red armbinder `zadx_RDEarmbinderInventory`
   `0110F2` (rendered `0110F1`) / `0110EE`; White armbinder `zadx_WTEarmbinderInventory` `00F016` (`00F015`) / `00F014`; Red
@@ -955,5 +955,5 @@ Evidence is `file:line` into `Scripts/Source` and the pinned `tools/deps` source
 - **Missing: red and white panel gags.** `zadx_RDEGagEbHarnPanelInventory` `011130` and `zadx_WTEGagEbHarnPanelInventory`
   `00F054` exist, but their rendered records `01112E` and `00F052` have no ARMA (and no `zadx_*Panel*AA` exists for them); the
   black one's is `0116DE`. The gag stays black.
-- Colour rule and lists: `GooBelt_BondageMonitorScript.psc` `CatsuitColour`/`BindArms`/`IsRelevantForm`, `GooBelt_Utils.psc`
+- Color rule and lists: `GooBelt_BondageMonitorScript.psc` `CatsuitColour`/`BindArms`/`IsRelevantForm`, `GooBelt_Utils.psc`
   `BondageRestraintId`/`WornArmRestraintKind`/`WearsAnyOf`; records in `Records/BondageColours.cs`, `Data/FormIds.cs`.
