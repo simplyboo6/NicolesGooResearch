@@ -176,7 +176,8 @@ A new topic appears once the quest is complete:
 
 > It still needs testing, and I still need the Warded devices to block the cursed traps.
 
-That last line will later lead into the next stage of the story.
+A fifth line, "Could we go on a little adventure together to test it?", offers
+[The Pure Goo Suit](the-pure-goo-suit.md#start) until that quest starts.
 
 ## Implementation
 

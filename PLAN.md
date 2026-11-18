@@ -60,6 +60,12 @@ on branch `maintainability`; the ESP is unchanged. Its in-game smoke test, TESTP
 - [ ] **Phase 3c — The Pure Goo Belt (`docs/spec/quests/the-pure-goo-belt.md`):** implemented in 0.3.110
   (quest, prototype belt, goo test, refit, doubled threshold, release and recipe, Nicole's Soul-Goo outfit,
   cover lists). In-game acceptance pending (TESTPLAN PG1-PG13).
+- [ ] **Phase 3d — The Pure Goo Suit (`docs/spec/quests/the-pure-goo-suit.md`):** specified 2026-11-18 on branch
+  `pure-goo-suit`; not implemented. Ruin field test with Nicole as a temporary companion, her Red Light
+  Soul-Goo outfit, 24 armored Soul-Goo forge recipes, Nicole as a vanilla follower.
+  - [ ] Probes 1-8 in the spec ("Probes before building").
+  - [ ] Build: quest, ruin aliases, companion packages and timers, dialogue, outfit state, recipes, follower.
+  - [ ] In-game acceptance.
 - [ ] **Phase 4 — packaging and walkthrough:** FOMOD, release workflow, and walkthrough.
 
 ## Locked decisions
@@ -121,6 +127,11 @@ on branch `maintainability`; the ESP is unchanged. Its in-game smoke test, TESTP
 ## Active known-unknowns
 
 In-game, unless stated. Test steps are in "Open work" below and `docs/testplan-full.txt`.
+
+- The Pure Goo Suit (specified 2026-11-18; reasoned, unverified): the eight vanilla-behavior claims listed in
+  `docs/spec/quests/the-pure-goo-suit.md` "Probes before building" (follower INFOs for `FemaleSultry`, the
+  recruit topic's conditions, the dismiss topic, quest restart refilling aliases, the ruin exclusions,
+  fast travel with an alias follow package, ingredient FormIDs, bondage mode with Nicole as a teammate).
 
 - Nicole's gag quiet window (0.3.115, TESTPLAN GS1-GS2; reasoned, unverified): that Nicole's unprompted gag line
   after a conversation came from DD resetting `canTalk` on menu close, and that the 5-game-minute
