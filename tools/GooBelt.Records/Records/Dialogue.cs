@@ -5,7 +5,7 @@ using Noggog;
 
 namespace GooBelt.Records;
 
-internal static class Dialogue
+internal static partial class Dialogue
 {
     private const string GuardScript = "TIF_GooBelt_GuardComment";
     private const string WylandriahScript = "TIF_GooBelt_Wylandriah";
@@ -29,10 +29,12 @@ internal static class Dialogue
 
     public static void Build(
         SkyrimMod mod,
+        SkyrimMod skyrim,
         Quest monitor,
         Quest main,
         Quest evolution,
         Quest pureGoo,
+        Quest pureGooSuit,
         Quest trapped,
         Npc nicole,
         GlobalInt visibleDd,
@@ -54,6 +56,9 @@ internal static class Dialogue
 
         var pureGooBranches = BuildPureGooDialogue(mod, pureGoo, nicole);
         CreateView(mod, pureGoo, FormIds.PureGooBeltView, "GooBelt_PureGooBeltView", [.. pureGooBranches]);
+
+        var pureGooSuitBranches = BuildPureGooSuitDialogue(mod, skyrim, pureGooSuit, nicole);
+        CreateView(mod, pureGooSuit, FormIds.PureGooSuitView, "GooBelt_PureGooSuitView", [.. pureGooSuitBranches]);
 
         var trappedBranches = BuildTrappedDialogue(mod, trapped, nicole);
         CreateView(mod, trapped, FormIds.TrappedInWardsView, "GooBelt_TrappedInWardsView", [.. trappedBranches]);
@@ -323,6 +328,7 @@ internal static class Dialogue
         wearing.Responses.Single().Conditions.Add(StageCondition(FormIds.PureGooBeltQuest, CompareOperator.GreaterThanOrEqualTo, 100));
         var wearingBranch = AddBranch(mod, main, wearing, FormIds.NicoleWearingBranch, "GooBelt_NicoleWearingBranch");
         wearing.Branch = new FormLinkNullable<IDialogBranchGetter>(wearingBranch.FormKey);
+        BuildPureGooSuitOffer(mod, main, nicole, wearing, wearingBranch);
 
         return [checkInBranch, researchBranch, keyLoreBranch, otherIdeasBranch, wearingBranch];
     }

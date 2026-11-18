@@ -277,6 +277,49 @@ internal static class FormIds
     public static readonly FormKey NicoleGagBranch = Id(0x00092D);
     public static readonly FormKey NicoleGagQuietUntil = Id(0x00092E);
 
+    // The Pure Goo Suit quest: the global that unlocks the 24 armored Soul-Goo recipes, then those recipes (0x000930-0x000947).
+    public static readonly FormKey SoulGooArmorRecipesUnlocked = Id(0x00092F);
+
+    private const uint ArmouredRecipeBase = 0x000930;
+
+    // One forge recipe per armored piece, in ArmouredSoulGoo.All order (Heavy then Light; Black, Red, White; catsuit, gloves, boots, hood).
+    public static FormKey ArmouredRecipe(ArmourClass armourClass, ArmourColour colour, ArmourPiece piece) =>
+        Id(ArmouredRecipeBase + ArmouredIndex(armourClass, colour, piece));
+
+    // The Pure Goo Suit quest, from 0x000948: the quest, its hold-location list, the companion-state global (0 none, 1 follow, 2 wait), the
+    // follow and wait packages, the dialogue view, then the dialogue (topic, INFO, branch per topic).
+    public static readonly FormKey PureGooSuitQuest = Id(0x000948);
+    public static readonly FormKey PureGooSuitHolds = Id(0x000949);
+    public static readonly FormKey PureGooSuitCompanionState = Id(0x00094A);
+    public static readonly FormKey PureGooSuitFollowPackage = Id(0x00094B);
+    public static readonly FormKey PureGooSuitWaitPackage = Id(0x00094C);
+    public static readonly FormKey PureGooSuitView = Id(0x00094D);
+    // The wearing topic's fifth-line offer INFO (on GooProtection) and its two replies.
+    public static readonly FormKey PureGooSuitOfferInfo = Id(0x00094E);
+    public static readonly FormKey PureGooSuitOkayTopic = Id(0x00094F);
+    public static readonly FormKey PureGooSuitOkayInfo = Id(0x000950);
+    public static readonly FormKey PureGooSuitMaybeLaterTopic = Id(0x000951);
+    public static readonly FormKey PureGooSuitMaybeLaterInfo = Id(0x000952);
+    public static readonly FormKey PureGooSuitCarryOnTopic = Id(0x000953);
+    public static readonly FormKey PureGooSuitCarryOnInfo = Id(0x000954);
+    public static readonly FormKey PureGooSuitCarryOnBranch = Id(0x000955);
+    public static readonly FormKey PureGooSuitTestTopic = Id(0x000956);
+    public static readonly FormKey PureGooSuitTestInfo = Id(0x000957);
+    public static readonly FormKey PureGooSuitTestBranch = Id(0x000958);
+    public static readonly FormKey PureGooSuitResearchTopic = Id(0x000959);
+    public static readonly FormKey PureGooSuitResearchInfo = Id(0x00095A);
+    public static readonly FormKey PureGooSuitResearchBranch = Id(0x00095B);
+    public static readonly FormKey PureGooSuitNewSuitTopic = Id(0x00095C);
+    public static readonly FormKey PureGooSuitNewSuitInfo = Id(0x00095D);
+    public static readonly FormKey PureGooSuitNewSuitBranch = Id(0x00095E);
+    public static readonly FormKey PureGooSuitOfCourseTopic = Id(0x00095F);
+    public static readonly FormKey PureGooSuitOfCourseFollowInfo = Id(0x000960);
+    public static readonly FormKey PureGooSuitOfCourseBusyInfo = Id(0x000961);
+    public static readonly FormKey PureGooSuitNewSuitLaterTopic = Id(0x000962);
+    public static readonly FormKey PureGooSuitNewSuitLaterInfo = Id(0x000963);
+    // Nicole's INFO in vanilla's dismiss topic (the topic itself is Skyrim's 05C80C, overridden in our plugin).
+    public static readonly FormKey PureGooSuitDismissInfo = Id(0x000964);
+
     /// <summary>Every FormKey declared above, named fields and computed tables alike.</summary>
     internal static IReadOnlyList<FormKey> All { get; } = BuildAll();
 
@@ -296,6 +339,7 @@ internal static class FormIds
                 {
                     keys.Add(ArmouredInventory(armourClass, colour, piece));
                     keys.Add(ArmouredRendered(armourClass, colour, piece));
+                    keys.Add(ArmouredRecipe(armourClass, colour, piece));
                 }
             }
 

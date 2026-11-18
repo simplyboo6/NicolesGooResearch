@@ -33,6 +33,49 @@ internal static class GameForms
     // SoulGemBlackFilled; the empty SoulGemBlack is 0x0002E500. SoulGem extends MiscObject, so the
     // quest controller's MiscObject property accepts it.
     public static readonly FormKey BlackSoulGemFilled = Key(Skyrim, 0x0002E504);
+    // Armored Soul-Goo recipe ingredients: Ebony Ingot (MiscItem), Red Mountain Flower and Tundra Cotton (Ingredients).
+    public static readonly FormKey IngotEbony = Key(Skyrim, 0x0005AD9D);
+    public static readonly FormKey MountainFlower01Red = Key(Skyrim, 0x00077E1D);
+    public static readonly FormKey TundraCotton = Key(Skyrim, 0x0003F7F8);
+    // The Pure Goo Suit (docs/spec/quests/the-pure-goo-suit.md), all Skyrim.esm and probed on 2026-11-18.
+    // Ruin choice: keywords and location reference types, the nine hold locations, and the ruins main or faction quests need.
+    public static readonly FormKey LocSetNordicRuin = Key(Skyrim, 0x000130F2);
+    public static readonly FormKey LocTypeClearable = Key(Skyrim, 0x000F5E80);
+    public static readonly FormKey LocRefTypeBoss = Key(Skyrim, 0x000130F7);
+    public static readonly FormKey MapMarkerRefType = Key(Skyrim, 0x0010F63C);
+    public static readonly IReadOnlyList<FormKey> HoldLocations =
+    [
+        Key(Skyrim, 0x00016772), // WhiterunHoldLocation
+        Key(Skyrim, 0x00016770), // HaafingarHoldLocation
+        Key(Skyrim, 0x0001676C), // RiftHoldLocation
+        Key(Skyrim, 0x0001676A), // EastmarchHoldLocation
+        Key(Skyrim, 0x00016769), // ReachHoldLocation
+        Key(Skyrim, 0x0001676F), // FalkreathHoldLocation
+        Key(Skyrim, 0x0001676E), // HjaalmarchHoldLocation
+        Key(Skyrim, 0x0001676D), // PaleHoldLocation
+        Key(Skyrim, 0x0001676B), // WinterholdHoldLocation
+    ];
+    public static readonly IReadOnlyList<FormKey> ExcludedRuinLocations =
+    [
+        Key(Skyrim, 0x00018EE9), // BleakFallsBarrowLocation
+        Key(Skyrim, 0x000192BF), // UstengravLocation
+        Key(Skyrim, 0x00019262), // LabyrinthianLocation
+        Key(Skyrim, 0x00019265), // YsgramorsTombLocation
+        Key(Skyrim, 0x000192AB), // SkuldafnLocation
+        Key(Skyrim, 0x0001917A), // ForelhostLocation
+        Key(Skyrim, 0x00019299), // SaarthalLocation
+        Key(Skyrim, 0x00019261), // KorvanjundLocation
+        Key(Skyrim, 0x00019161), // DeadMensRespiteLocation
+    ];
+    // Vanilla follower system: the DialogueFollower quest, its dismiss topic, the follow package and the factions.
+    public static readonly FormKey DialogueFollowerQuest = Key(Skyrim, 0x000750BA);
+    public static readonly FormKey DialogueFollowerDismissTopic = Key(Skyrim, 0x0005C80C);
+    public static readonly FormKey PlayerFollowerPackage = Key(Skyrim, 0x0005C84B);
+    public static readonly FormKey DismissedFollowerFaction = Key(Skyrim, 0x0005C84C);
+    public static readonly FormKey PotentialFollowerFaction = Key(Skyrim, 0x0005C84D);
+    public static readonly FormKey PlayerFollowerCount = Key(Skyrim, 0x000BCC98);
+    // A vanilla Sandbox-template package (Aerin's Riften home sandbox) copied for the companion's wait package.
+    public static readonly FormKey SandboxPackageSource = Key(Skyrim, 0x00101CD0);
     public static readonly FormKey DefaultRace = Key(Skyrim, 0x00000019);
     public static readonly FormKey Player = Key(Skyrim, 0x00000007);
     public static readonly FormKey GameDaysPassed = Key(Skyrim, 0x00000039);

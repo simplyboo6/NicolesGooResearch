@@ -22,7 +22,7 @@ sources.
 | [quests/goo-evolution.md](quests/goo-evolution.md) | The Goo Evolution quest (Phase 3). |
 | [quests/trapped-in-wards.md](quests/trapped-in-wards.md) | The Trapped in Wards quest (Phase 3). |
 | [quests/the-pure-goo-belt.md](quests/the-pure-goo-belt.md) | The Pure Goo Belt quest (implemented, acceptance pending): the Soul-Goo belt test, the doubled magic threshold, the Black Soul-Goo belt recipe and Nicole's Soul-Goo outfit. |
-| [quests/the-pure-goo-suit.md](quests/the-pure-goo-suit.md) | The Pure Goo Suit quest (specified, not implemented): the ruin field test with Nicole as a temporary companion, her Red Soul-Goo outfit, the 24 armored Soul-Goo recipes and Nicole as a vanilla follower. |
+| [quests/the-pure-goo-suit.md](quests/the-pure-goo-suit.md) | The Pure Goo Suit quest (implemented, acceptance pending): the ruin field test with Nicole as a temporary companion, her Red Soul-Goo outfit, the 24 armored Soul-Goo recipes and Nicole as a vanilla follower. |
 
 ## Phases
 

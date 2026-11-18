@@ -241,10 +241,6 @@ internal static class SoulGooVerifier
         VerifyRenderedLists(context);
         VerifyHideOnEquip(context);
         VerifyMonitor(context);
-        // The Pure Goo Belt teaches the Black Soul-Goo belt recipe (PureGooBeltVerifier); no other Soul-Goo piece has one.
-        context.Check("no Soul-Goo recipes except the Black Soul-Goo belt's",
-            mod.ConstructibleObjects.Where(recipe => recipe.EditorID?.Contains("SoulGoo", StringComparison.Ordinal) == true)
-                .Select(recipe => recipe.EditorID).SequenceEqual(["GooBelt_Recipe_SoulGooBelt"]));
     }
 
     // Every device record outside the 24 armored pieces (their inventory records are enchantable, their rendered records carry the armor keywords) must stay un-enchantable, and the Skyrim.esm keywords the enchantability rests on must be the ones their

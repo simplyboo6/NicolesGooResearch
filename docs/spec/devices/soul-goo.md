@@ -106,9 +106,16 @@ Both classes use the same DD sources (the Tight Ebonite catsuit and long ballet 
 Heavy and Light look identical and differ only in their stats (user decision, 0.3.107; 0.3.103-0.3.106 used the Tight Leather
 catsuit and boots for Light).
 
+### Recipes (0.3.116)
+
+The 24 armored forge recipes (`GooBelt_Recipe_SoulGoo<Class><Color><Piece>`, `0x000930`-`0x000947`)
+are built and unlocked by the global `GooBelt_SoulGooArmorRecipesUnlocked` (`0x00092F`), which The Pure
+Goo Suit quest sets. Ingredients and counts: [the-pure-goo-suit.md](../quests/the-pure-goo-suit.md#recipes).
+Tempering is still deferred (below).
+
 ### Planned: crafting
 
-Not built yet. The user's design: crafted at the forge from several Concentrated Black Goo (the count scaled by item
+The forge recipes are built ("Recipes (0.3.116)" above); tempering is not. The user's design: crafted at the forge from several Concentrated Black Goo (the count scaled by item
 size), a filled black soul gem and Ebonite ingots, with more ingots for the Heavy variant. Red variants also need a
 Red Mountain Flower, white variants Tundra Cotton.
 

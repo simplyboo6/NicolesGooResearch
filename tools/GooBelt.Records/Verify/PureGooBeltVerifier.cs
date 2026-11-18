@@ -401,7 +401,8 @@ internal static class PureGooBeltVerifier
             && pureGooView.Branches.Count == 4);
 
         var wearing = mod.DialogTopics.SingleOrDefault(topic => topic.EditorID == "GooBelt_NicoleWearingTopic");
-        var wearingInfo = wearing?.Responses.SingleOrDefault();
+        // The Pure Goo Suit adds an offer INFO ahead of it (PureGooSuitVerifier), so it is the original, second INFO.
+        var wearingInfo = wearing?.Responses.SingleOrDefault(info => info.FormKey == FormIds.NicoleWearingInfo);
         var wearingBranch = mod.DialogBranches.SingleOrDefault(branch => branch.FormKey == wearing?.Branch.FormKeyNullable);
         context.Check("the lore topic prompt and lines",
             wearing?.Name?.String == "What are you wearing, by the way?"

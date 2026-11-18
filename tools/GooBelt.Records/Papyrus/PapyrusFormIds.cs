@@ -36,6 +36,7 @@ internal static class PapyrusFormIds
         new("DeviceKeywordId", FormIds.DeviceKeyword, "On every rendered and inventory record of ours."),
         new("ArmorCuirassId", GameForms.ArmorCuirass, "Skyrim.esm ArmorCuirass keyword."),
         new("WardedArmCuffsRenderedId", FormIds.WardedArmCuffsRendered, "The Warded arm cuffs' rendered record."),
+        new("SoulGooArmorRecipesUnlockedId", FormIds.SoulGooArmorRecipesUnlocked, "The global that unlocks the armored Soul-Goo recipes."),
         new("DcWardCharmId", GameForms.DcWardCharm, "Devious Curses' ward charm; resolved at runtime, never a master."),
     ];
 

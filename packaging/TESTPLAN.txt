@@ -65,7 +65,8 @@ Contents
  SM12 The Pure Goo Belt                                  (~4 min)
  SM13 Nicole gag speak                                   (~1 min)
  SM14 Log check                                          (~2 min)
- Report                                                  Total about 36 minutes
+ PS   The Pure Goo Suit (optional, after SM12)           (~10 min)
+ Report                                                  Total about 36 minutes, about 46 with PS
 
 Play-through
 ============
@@ -291,6 +292,39 @@ SM13 — Nicole gag speak (~1 min)
     [ ] After the conversation ends she does not repeat the line unprompted.
     [ ] After a few game minutes "Mmph!" and her line come again on the next conversation.
   If it fails: docs/testplan-full.txt GS1, GS2.
+
+The Pure Goo Suit (optional, ~10 min)
+-------------------------------------
+
+PS — The Pure Goo Suit  (save first; run after SM12, before SM14)
+  Do: ask Nicole "What are you wearing, by the way?" and choose "Okay" to "Could we go on a little adventure
+      together to test it?". (First try "Maybe later".) Travel to the ruin with her, enter it, leave it again,
+      then come back, talk to her and choose "Let's carry on.". Kill the ruin's leader (`tgm` on), then pick
+      "How did the test go?". Ask "How's the research going?", wait four days (`set timescale to 1000`,
+      restore it to 20 afterward), then pick "I like the new suit. Red suits you." and "Of course.". Open a
+      forge. Finally say "It's time for us to part ways.".
+  Check:
+    [ ] "Maybe later." gives "Suit yourself. I'll be here when you're ready." and the offer stays.
+    [ ] "Okay" gives "Let's see what this suit can do."; the quest "The Pure Goo Suit" starts with the objective
+        "Kill the leader of <ruin>" and a ruin in Skyrim (not Solstheim); its boss is alive, even if you had
+        cleared the ruin before.
+    [ ] Nicole follows you, fights and uses load doors; she is not in your follower slot.
+    [ ] After you leave the ruin early she waits at its map marker and the objective is "Return to Nicole at
+        <ruin>"; "Let's carry on." gives "Lead the way." and she follows again.
+    [ ] After the kill the objective is "Talk to Nicole"; after "How did the test go?" she walks home and the
+        objective is "Visit Nicole in a few days"; "How's the research going?" gives "Well, but quicker with
+        fewer interruptions."
+    [ ] After four days the objective is "I wonder how Nicole's doing. I should go and check on her."; Nicole
+        wears the Light Red Soul-Goo catsuit, gloves and ballet boots with the Warded collar, cuffs and belt
+        (no bra, no hood, no Black Soul-Goo pieces).
+    [ ] After "I like the new suit. Red suits you." the notification "Nicole's findings have unlocked the
+        armored Soul-Goo recipes." shows after the dialogue closes; the forge lists the 24 armored recipes.
+    [ ] "Of course." gives "I'd love to. Exploring with you is always a joy."; she follows as a normal
+        follower; the quest completes.
+    [ ] "It's time for us to part ways." gives "I'll be back at the farm doing research if you need me. Be
+        safe." and she walks home; "Follow me. I need your help." recruits her again.
+    [ ] While she follows, the UD menu on her devices offers no unlock or struggle.
+  If it fails: docs/testplan-full.txt PS1-PS16 (PS2, the no-ruin message, is hard to force and is skipped here).
 
 Log check (~2 min)
 ------------------

@@ -1,6 +1,8 @@
+using Mutagen.Bethesda;
 using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Plugins.Records;
 using Mutagen.Bethesda.Skyrim;
+using Noggog;
 
 namespace GooBelt.Records;
 
@@ -195,6 +197,43 @@ internal static partial class Items
         // only the Red and White catsuits are listed.
         NewRenderedList(mod, FormIds.SoulGooRedCatsuitsRenderedList, "GooBelt_SoulGooRedCatsuitsRendered", CatsuitsOf(ArmourColour.Red));
         NewRenderedList(mod, FormIds.SoulGooWhiteCatsuitsRenderedList, "GooBelt_SoulGooWhiteCatsuitsRendered", CatsuitsOf(ArmourColour.White));
+    }
+
+    // Ingredient counts indexed by ArmourPiece: Concentrated Goo, Ebony Ingots by class, and the Red (Red Mountain Flower)
+    // or White (Tundra Cotton) extra. Black adds nothing. Every recipe also takes one filled Black Soul Gem.
+    private static readonly short[] RecipeGoo = [3, 1, 1, 1];
+    private static readonly short[] RecipeHeavyIngots = [5, 2, 3, 2];
+    private static readonly short[] RecipeLightIngots = [2, 1, 1, 1];
+    private static readonly short[] RecipeColourExtra = [2, 1, 1, 1];
+
+    // The 24 forge recipes, taught together by The Pure Goo Suit quest (GooBelt_SoulGooArmorRecipesUnlocked).
+    public static void BuildArmouredSoulGooRecipes(SkyrimMod mod)
+    {
+        foreach (var (armourClass, colour, piece) in ArmouredSoulGoo.All())
+        {
+            var inventoryEditorId = ArmouredSoulGoo.EditorIdPrefix(armourClass, colour, piece);
+            var recipe = mod.ConstructibleObjects.AddNew().WithFormKey(FormIds.ArmouredRecipe(armourClass, colour, piece));
+            recipe.EditorID = "GooBelt_Recipe_" + inventoryEditorId["GooBelt_".Length..];
+            recipe.WorkbenchKeyword = new FormLinkNullable<IKeywordGetter>(GameForms.CraftingSmithingForge);
+            recipe.CreatedObject = new FormLinkNullable<IConstructibleGetter>(FormIds.ArmouredInventory(armourClass, colour, piece));
+            recipe.CreatedObjectCount = 1;
+            var items = new ExtendedList<ContainerEntry>
+            {
+                BuildHelpers.ContainerEntry(GameForms.BlackSoulGemFilled, 1),
+                BuildHelpers.ContainerEntry(GameForms.ConcentratedGoo, RecipeGoo[(int)piece]),
+                BuildHelpers.ContainerEntry(
+                    GameForms.IngotEbony,
+                    armourClass == ArmourClass.Heavy ? RecipeHeavyIngots[(int)piece] : RecipeLightIngots[(int)piece]),
+            };
+            if (colour != ArmourColour.Black)
+            {
+                var extra = colour == ArmourColour.Red ? GameForms.MountainFlower01Red : GameForms.TundraCotton;
+                items.Add(BuildHelpers.ContainerEntry(extra, RecipeColourExtra[(int)piece]));
+            }
+
+            recipe.Items = items;
+            AddUnlockCondition(recipe, FormIds.SoulGooArmorRecipesUnlocked);
+        }
     }
 
     private static FormKey[] CatsuitsOf(ArmourColour colour) =>

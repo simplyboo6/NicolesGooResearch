@@ -6,16 +6,16 @@ environment commands: `BUILDING.md`; live MO2 path and sibling-repo facts: `WORK
 
 ## Status
 
-As of 0.3.115: verifier PASS 5276, 46 PEX, ESP sha256
-`69f3ee84ab56edf12e15d106c51a46f14e965227f19eb2cfd69e93904edae832`. Saves from before 0.3.110 are not supported
+As of 0.3.117: verifier PASS 5280, 55 PEX, ESP sha256
+`fb3cc72c3096afc8c11bfed958e0e96f8cc0ae7f5a0c94050593caf312c4fb73`. Saves from before 0.3.110 are not supported
 (old-save compatibility code was removed). Implemented: the Goo-Steel belt
 and bra, the Phase 2 quest, Nicole's NPC (exported face, voice, daily routine), the CK farmhouse with
 its map marker, the full Warded set (belt, bra, collar, both cuffs, procedural rune textures,
 non-consuming ward charm, shared removal lockout, five forge recipes), the Goo Evolution and Trapped
-in Wards quests, The Pure Goo Belt quest, Nicole's gag-speak exclusion, the Black Soul-Goo set with its panel gag, bondage mode and event-driven monitor,
+in Wards quests, The Pure Goo Belt quest, The Pure Goo Suit quest (built 0.3.117) with the 24 armored Soul-Goo recipes (0.3.116), Nicole's gag-speak exclusion, the Black Soul-Goo set with its panel gag, bondage mode and event-driven monitor,
 the armored Heavy/Light sets with enchanting, and the put-back of covered devices. Only part of it
 has been play-tested. Awaiting in-game play-test (`docs/testplan-full.txt`): S1-S9, WS1-WS8, BG1-BG12,
-BM1-BM23, BC1-BC8, AR1-AR9, EN1-EN8, DI1, R6, R8-R10, TW8-TW12, E11, E12, PG13; the rest is in "Open work" below. Version
+BM1-BM23, BC1-BC8, AR1-AR9, EN1-EN8, DI1, R6, R8-R10, TW8-TW12, E11, E12, PG13, PS1-PS16; the rest is in "Open work" below. Version
 history, per-build gates and ESP hashes: `CHANGELOG.md`.
 
 The maintainability refactor (Papyrus wrapping, shared helpers, generated FormIds, verifier splits) is
@@ -60,12 +60,12 @@ on branch `maintainability`; the ESP is unchanged. Its in-game smoke test, TESTP
 - [ ] **Phase 3c — The Pure Goo Belt (`docs/spec/quests/the-pure-goo-belt.md`):** implemented in 0.3.110
   (quest, prototype belt, goo test, refit, doubled threshold, release and recipe, Nicole's Soul-Goo outfit,
   cover lists). In-game acceptance pending (TESTPLAN PG1-PG13).
-- [ ] **Phase 3d — The Pure Goo Suit (`docs/spec/quests/the-pure-goo-suit.md`):** specified 2026-11-18 on branch
-  `pure-goo-suit`; not implemented. Ruin field test with Nicole as a temporary companion, her Red Light
+- [ ] **Phase 3d — The Pure Goo Suit (`docs/spec/quests/the-pure-goo-suit.md`):** implemented in 0.3.117 on branch
+  `pure-goo-suit` (recipes in 0.3.116). Ruin field test with Nicole as a temporary companion, her Red Light
   Soul-Goo outfit, 24 armored Soul-Goo forge recipes, Nicole as a vanilla follower.
-  - [ ] Probes 1-8 in the spec ("Probes before building").
-  - [ ] Build: quest, ruin aliases, companion packages and timers, dialogue, outfit state, recipes, follower.
-  - [ ] In-game acceptance.
+  - [x] Probes in the spec ("Probe results"); the claims that remain unverified are in Active known-unknowns.
+  - [x] Build: quest, ruin aliases, companion packages and timers, dialogue, outfit state, recipes, follower.
+  - [ ] In-game acceptance (TESTPLAN PS1-PS16).
 - [ ] **Phase 4 — packaging and walkthrough:** FOMOD, release workflow, and walkthrough.
 
 ## Locked decisions
@@ -128,10 +128,13 @@ on branch `maintainability`; the ESP is unchanged. Its in-game smoke test, TESTP
 
 In-game, unless stated. Test steps are in "Open work" below and `docs/testplan-full.txt`.
 
-- The Pure Goo Suit (specified 2026-11-18; reasoned, unverified): the eight vanilla-behavior claims listed in
-  `docs/spec/quests/the-pure-goo-suit.md` "Probes before building" (follower INFOs for `FemaleSultry`, the
-  recruit topic's conditions, the dismiss topic, quest restart refilling aliases, the ruin exclusions,
-  fast travel with an alias follow package, ingredient FormIDs, bondage mode with Nicole as a teammate).
+- The Pure Goo Suit (0.3.117, TESTPLAN PS1-PS16; all reasoned, unverified): quest stages and objectives reset on `Start()`
+  after `Stop()`; `IsInLocation` includes child locations, and the timing of `OnLocationChange`; a teammate with an alias
+  follow package comes along on fast travel; the wait package keeps Nicole at the marker; the dismiss override's missing
+  FULL merges with the master; the override INFO is ordered ahead of `07A1EA` with no PNAM; swapping the Black pieces for
+  the Red ones does not trip the Soul-Goo monitor; a completed-but-running quest answers `GetQuestRunning` == 1;
+  `Cell.Reset` respawns the boss; `GetInCurrentLocFormList` and `GetIsEditorLocation` match through the parent chain;
+  `GetRelationshipRank` with a null target compares against the player.
 
 - Nicole's gag quiet window (0.3.115, TESTPLAN GS1-GS2; reasoned, unverified): that Nicole's unprompted gag line
   after a conversation came from DD resetting `canTalk` on menu close, and that the 5-game-minute
@@ -258,6 +261,12 @@ requires an in-game check.
 
 - [ ] **[test]** Implemented; in-game acceptance pending: start, goo test, refit, 10% notifications, outfit change,
   release, recipe and the after-quest topic (TESTPLAN PG1-PG13). Claims in Active known-unknowns.
+
+### The Pure Goo Suit (0.3.117; TESTPLAN PS1-PS16)
+
+- [ ] **[test]** Implemented; in-game acceptance pending: offer, ruin pick and boss reset, companion follow, wait and
+  resume, timeouts, the research wait, Red outfit, recipes at the forge, follower recruit and dismiss, UD menu refusals
+  and save/reload (TESTPLAN PS1-PS16). Claims in Active known-unknowns.
 
 ### Nicole gag speak (0.3.113; TESTPLAN GS1-GS3)
 
@@ -735,6 +744,26 @@ Evidence is `file:line` into `Scripts/Source` and the pinned `tools/deps` source
 - Concentrated black goo locks a UD Abadon outfit: `UD_ConcBlackGoo_AME.psc:15` calls
   `UD_AbadonQuest_script.AbadonEquipSuit` (`UD_AbadonQuest_script.psc:147-151`), which calls
   `UDOTM.LockAbadonOutfit`; the suit chosen is `final_finisher_pref`.
+
+### The Pure Goo Suit (0.3.117)
+
+- Follower INFOs are gated on the `VoicesFollowerNeutral` voice list (`Skyrim.esm` `0D23AC`), which includes
+  `FemaleSultry`, Nicole's voice type (read from `Skyrim.esm` records, 2026-11-18).
+- The recruit topic `DialogueFavorGenericFollowBranchTopic` (`0B0EE6`, INFO `0B0EE9`) is conditioned on
+  `PotentialFollowerFaction`, `GetRelationshipRank` >= 1 and `PlayerFollowerCount` (`0BCC98`) == 0 (`Skyrim.esm`
+  records).
+- The dismiss topic `DialogueFollowerDismissTopic` (`05C80C`) has the generic INFO `07A1EA`, whose fragment properties
+  our `TIF_GooBelt_NicoleDismiss` repeats (`DismissFollower(0, 0)`, `Scripts/Source/TIF_GooBelt_NicoleDismiss.psc:10`).
+- `DialogueFollowerScript` (`SetFollower`, lines 26-38; `DismissFollower`, lines 89-138 in the vanilla source): only the
+  stripped stub is in `tools/deps/PAPYRUS/SRC_LAL/DialogueFollowerScript.psc`, so those line numbers are not confirmable
+  in this checkout; our calls are `TIF_GooBelt_PureGooSuitFollow.psc:9` and `TIF_GooBelt_NicoleDismiss.psc:10`.
+- Vanilla uses `Cell.Reset()` on a quest's cell (`CR02QuestScript.psc:14`) and `SetPlayerTeammate(true, false)` for a quest
+  companion (`CR12QuestScript.psc:20`); neither vanilla source is in the checkout, so these citations are from the
+  spec, not confirmed here. Ours: `GooBelt_PureGooSuitQuestScript.psc:67,83`.
+- UD treats a member of `CurrentFollowerFaction` as a follower: `UnforgivingDevicesMain.psc:1493-1501`
+  (`ActorIsFollower`, `isInFaction(UDCDmain.FollowerFaction)` at line 1500; `UDCustomDeviceMain.psc:123`).
+- Mutagen's `DialogTopic.DeepCopy` carries the master's INFOs/Responses, so the override clears `Responses` first
+  (`Records/DialoguePureGooSuit.cs:127-129`).
 
 ### Soul-Goo set, armored sets and enchanting
 

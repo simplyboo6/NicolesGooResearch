@@ -1,0 +1,346 @@
+Scriptname GooBelt_PureGooSuitQuestScript extends Quest
+{The Pure Goo Suit: Nicole joins the player as a temporary companion to clear a Nordic ruin, waits at its map marker when the
+ player leaves early, goes home after the boss dies, changes into the armored Red Soul-Goo suit four game days later, unlocks
+ the armored recipes and may then join as a vanilla follower.}
+
+; The objectives target these aliases (Nicole) or are named in their text (the ruin).
+ReferenceAlias Property NicoleAlias Auto
+LocationAlias Property Ruin Auto
+ReferenceAlias Property Boss Auto
+; 0 = Nicole keeps her own schedule, 1 = follows the player, 2 = waits at the ruin's map marker. The follow and wait packages are
+; gated on this value; EvaluatePackage must follow every change.
+GlobalVariable Property CompanionState Auto
+; Set to 1 at stage 100; gates the 24 armored Soul-Goo recipes.
+GlobalVariable Property RecipeUnlocked Auto
+; Vanilla's PotentialFollowerFaction (05C84D): lets her appear in the "Follow me" topic once the quest completes.
+Faction Property PotentialFollowerFaction Auto
+; Owns Nicole's outfit; EquipNicoleSet puts her into the Red suit from stage 70.
+GooBelt_QuestController Property GooProtection Auto
+
+Int Property StateNone = 0 AutoReadOnly
+Int Property StateFollow = 1 AutoReadOnly
+Int Property StateWait = 2 AutoReadOnly
+
+; Objective shown while Nicole waits at the ruin; the others are shown by the stage that owns them.
+Int Property WaitObjective = 20 AutoReadOnly
+
+; Game-time limits. Hours for the two short ones, days for the research.
+Float Property WaitTimeoutHours = 72.0 AutoReadOnly
+Float Property BackstopHours = 24.0 AutoReadOnly
+Float Property ResearchDays = 4.0 AutoReadOnly
+
+; How long to wait for the dialogue menu to close before showing a notification, in real seconds.
+Float Property NotificationFirstDelaySeconds = 1.0 AutoReadOnly
+Float Property NotificationMaxWaitSeconds = 30.0 AutoReadOnly
+Float Property NotificationPollSeconds = 0.5 AutoReadOnly
+
+; The player has been inside the ruin: leaving the farmhouse on the way there must not count as leaving early.
+Bool _enteredRuin = False
+; Game time (Utility.GetCurrentGameTime, in days) the current timer started, or 0.0 when it is not running. Plain variables,
+; not an array, because a script-level array added after a save cannot be created on that save's quest instance.
+Float _waitStart = 0.0
+Float _backstopStart = 0.0
+Float _researchStart = 0.0
+; A notification is waiting for the dialogue menu to close.
+Bool _recipeNotificationPending = False
+
+; Called by the "Okay" line (after Nicole has spoken it). Start() picks the ruin through the Ruin alias's conditions and fails
+; when no ruin, boss or map marker can be found.
+Function StartAdventure()
+    if IsRunning()
+        Debug.Trace("GooBelt: The Pure Goo Suit start ignored, already running at stage " + GetStage())
+        return
+    endif
+
+    if !Start()
+        Debug.Trace("GooBelt: The Pure Goo Suit could not start (no ruin matched)")
+        Debug.Notification("Nicole can't think of anywhere to test the suit right now. Ask her again later.")
+        return
+    endif
+
+    ; The boss's cell is reset before anything else, so the boss is alive again by the time the player arrives (as the Companions
+    ; radiant quest CR02QuestScript does). Other cells of the ruin keep whatever state they had.
+    ObjectReference loc_boss = Boss.GetReference()
+    if loc_boss
+        Cell loc_cell = loc_boss.GetParentCell()
+        if loc_cell
+            loc_cell.Reset()
+        endif
+    endif
+
+    ; The script state is reset here because the quest has no Run Once flag and so can run again after a Stop().
+    _enteredRuin = False
+    _waitStart = 0.0
+    _backstopStart = 0.0
+    _researchStart = 0.0
+    _recipeNotificationPending = False
+    UnregisterForUpdateGameTime()
+
+    SetCompanionState(StateFollow)
+    Actor loc_nicole = NicoleAlias.GetActorReference()
+    if loc_nicole
+        ; A teammate fights alongside the player; the flag is cleared again when she heads home.
+        loc_nicole.SetPlayerTeammate(True, False)
+    endif
+
+    SetStage(10)
+    SetObjectiveDisplayed(10, True)
+    Debug.Trace("GooBelt: The Pure Goo Suit started, ruin=" + Ruin.GetLocation())
+EndFunction
+
+; Sets the companion state and has Nicole re-evaluate her packages, which does not happen on its own when a global changes.
+Function SetCompanionState(Int aiState)
+    if CompanionState
+        CompanionState.SetValueInt(aiState)
+    endif
+    Actor loc_nicole = NicoleAlias.GetActorReference()
+    if loc_nicole
+        loc_nicole.EvaluatePackage()
+    endif
+    Debug.Trace("GooBelt: The Pure Goo Suit companion state " + aiState)
+EndFunction
+
+; Nicole's teammate flag and packages go back to normal and she walks home on her own schedule.
+Function SendNicoleHome()
+    Actor loc_nicole = NicoleAlias.GetActorReference()
+    if loc_nicole
+        loc_nicole.SetPlayerTeammate(False, False)
+    endif
+    SetCompanionState(StateNone)
+EndFunction
+
+Int Function GetCompanionState()
+    if CompanionState
+        return CompanionState.GetValueInt()
+    endif
+    return StateNone
+EndFunction
+
+; True when the player is in the ruin's location or a location inside it.
+Bool Function IsPlayerInRuin()
+    Location loc_ruin = Ruin.GetLocation()
+    return loc_ruin && Game.GetPlayer().IsInLocation(loc_ruin)
+EndFunction
+
+; The player alias calls this on every location change.
+Function OnPlayerLocationChanged()
+    if !IsRunning()
+        return
+    endif
+
+    Int loc_stage = GetStage()
+    Int loc_state = GetCompanionState()
+    if loc_stage == 10 || loc_stage == 50
+        Bool loc_inside = IsPlayerInRuin()
+        if loc_inside
+            _enteredRuin = True
+        elseif loc_stage == 10 && loc_state == StateFollow && _enteredRuin
+            BeginWaiting()
+        elseif loc_stage == 50 && loc_state == StateFollow && _enteredRuin
+            ; The boss is dead and the player has left, so she heads home without a talk.
+            Debug.Trace("GooBelt: The Pure Goo Suit player left the ruin after the boss died; Nicole goes home")
+            _backstopStart = 0.0
+            SendNicoleHome()
+        endif
+    endif
+    CheckTimers()
+EndFunction
+
+; The player left the ruin before the boss died: she stops following and waits at the ruin's map marker.
+Function BeginWaiting()
+    Debug.Trace("GooBelt: The Pure Goo Suit player left the ruin early; Nicole waits")
+    _waitStart = Utility.GetCurrentGameTime()
+    SetCompanionState(StateWait)
+    SetObjectiveDisplayed(WaitObjective, True)
+    CheckTimers()
+EndFunction
+
+; "Let's carry on."
+Function Resume()
+    if GetCompanionState() != StateWait
+        return
+    endif
+
+    _waitStart = 0.0
+    SetObjectiveDisplayed(WaitObjective, False)
+    SetCompanionState(StateFollow)
+    CheckTimers()
+    Debug.Trace("GooBelt: The Pure Goo Suit resumed after waiting")
+EndFunction
+
+; The Boss alias calls this when the ruin's leader dies.
+Function BossKilled()
+    if GetStage() != 10
+        return
+    endif
+
+    ; The player may have come back and killed the boss without asking her to carry on.
+    if GetCompanionState() == StateWait
+        _waitStart = 0.0
+        SetObjectiveDisplayed(WaitObjective, False)
+        SetCompanionState(StateFollow)
+    endif
+
+    SetObjectiveCompleted(10, True)
+    SetStage(50)
+    SetObjectiveDisplayed(50, True)
+    ; She keeps following until the player leaves the ruin, or for this long if they never do or never talk to her.
+    _backstopStart = Utility.GetCurrentGameTime()
+    Debug.Trace("GooBelt: The Pure Goo Suit boss killed")
+    CheckTimers()
+EndFunction
+
+; "How did the test go?": she heads home to research and the four-day wait starts.
+Function TestDiscussed()
+    if GetStage() != 50
+        return
+    endif
+
+    _backstopStart = 0.0
+    SendNicoleHome()
+    SetObjectiveCompleted(50, True)
+    SetStage(60)
+    SetObjectiveDisplayed(60, True)
+    _researchStart = Utility.GetCurrentGameTime()
+    Debug.Trace("GooBelt: The Pure Goo Suit research started at game time " + _researchStart)
+    CheckTimers()
+EndFunction
+
+; The one place every game-time deadline is checked: the update below, a game load and every location change come here. It acts on
+; the deadline that applies to the current stage and state, then schedules a single update for the next one.
+Function CheckTimers()
+    if !IsRunning()
+        return
+    endif
+
+    Float loc_now = Utility.GetCurrentGameTime()
+    Int loc_stage = GetStage()
+    Int loc_state = GetCompanionState()
+    ; Game hours until the next deadline, or 0.0 when none is pending.
+    Float loc_next = 0.0
+    ; Game hours left on the deadline of the current stage and state.
+    Float loc_left = 0.0
+
+    if loc_stage == 10 && loc_state == StateWait && _waitStart > 0.0
+        loc_left = WaitTimeoutHours - (loc_now - _waitStart) * 24.0
+        if loc_left <= 0.0
+            WaitExpired()
+            return
+        endif
+        loc_next = loc_left
+    elseif loc_stage == 50 && loc_state == StateFollow && _backstopStart > 0.0
+        loc_left = BackstopHours - (loc_now - _backstopStart) * 24.0
+        if loc_left <= 0.0
+            ; She heads home on her own; the "Talk to Nicole" objective follows her there.
+            Debug.Trace("GooBelt: The Pure Goo Suit backstop expired; Nicole goes home")
+            _backstopStart = 0.0
+            SendNicoleHome()
+        else
+            loc_next = loc_left
+        endif
+    elseif loc_stage == 60 && _researchStart > 0.0
+        loc_left = ResearchDays * 24.0 - (loc_now - _researchStart) * 24.0
+        if loc_left <= 0.0
+            ResearchDone()
+            return
+        endif
+        loc_next = loc_left
+    endif
+
+    if loc_next > 0.0
+        RegisterForSingleUpdateGameTime(loc_next)
+    else
+        UnregisterForUpdateGameTime()
+    endif
+EndFunction
+
+Event OnUpdateGameTime()
+    CheckTimers()
+EndEvent
+
+; She waited 72 game hours: she goes home, and the quest stops so her offer is available again (accepting it picks a new ruin).
+Function WaitExpired()
+    Debug.Trace("GooBelt: The Pure Goo Suit wait expired; Nicole returns to the farmhouse")
+    _waitStart = 0.0
+    SetObjectiveDisplayed(WaitObjective, False)
+    SendNicoleHome()
+    UnregisterForUpdateGameTime()
+    Debug.Notification("Nicole has returned to the farmhouse.")
+    Stop()
+EndFunction
+
+; Four game days after the talk: Nicole changes into the Red suit and the player is asked to visit.
+Function ResearchDone()
+    _researchStart = 0.0
+    SetObjectiveCompleted(60, True)
+    SetStage(70)
+    SetObjectiveDisplayed(70, True)
+    Debug.Trace("GooBelt: The Pure Goo Suit research finished")
+    if GooProtection
+        GooProtection.EquipNicoleSet()
+    endif
+    UnregisterForUpdateGameTime()
+EndFunction
+
+; "I like the new suit.": the armored recipes unlock, she becomes a potential follower and the quest completes. It is not stopped,
+; so its dialogue stays available.
+Function Complete()
+    if GetStage() != 70
+        return
+    endif
+
+    if RecipeUnlocked && RecipeUnlocked.GetValue() < 1
+        RecipeUnlocked.SetValue(1)
+        Debug.Trace("GooBelt: GooBelt_SoulGooArmorRecipesUnlocked set to " + RecipeUnlocked.GetValue())
+        ; A notification shown while the dialogue menu is open is lost, so it waits for the menu to close.
+        _recipeNotificationPending = True
+        RegisterForSingleUpdate(NotificationFirstDelaySeconds)
+    endif
+
+    Actor loc_nicole = NicoleAlias.GetActorReference()
+    if loc_nicole
+        loc_nicole.AddToFaction(PotentialFollowerFaction)
+        ; Vanilla's recruit topic needs a relationship rank of 1 or more.
+        if loc_nicole.GetRelationshipRank(Game.GetPlayer()) < 1
+            loc_nicole.SetRelationshipRank(Game.GetPlayer(), 1)
+        endif
+    endif
+
+    SetObjectiveCompleted(70, True)
+    SetStage(100)
+    Debug.Trace("GooBelt: The Pure Goo Suit completed")
+EndFunction
+
+Event OnUpdate()
+    if !_recipeNotificationPending
+        return
+    endif
+
+    Float loc_waited = 0.0
+    ; WaitMenuMode, not Wait: Wait does not advance while a menu is open.
+    while UI.IsMenuOpen("Dialogue Menu") && loc_waited < NotificationMaxWaitSeconds
+        Utility.WaitMenuMode(NotificationPollSeconds)
+        loc_waited += NotificationPollSeconds
+    endwhile
+
+    _recipeNotificationPending = False
+    Debug.Trace("GooBelt: The Pure Goo Suit recipe notification shown after waiting " + loc_waited + "s for the dialogue menu")
+    Debug.Notification("Nicole's findings have unlocked the armored Soul-Goo recipes.")
+EndEvent
+
+; The player alias calls this on every load. Timers are re-checked because the game may have been saved before a deadline and
+; loaded after it; Nicole's outfit is put right again from stage 70.
+Function OnGameLoaded()
+    if !IsRunning()
+        return
+    endif
+
+    Int loc_stage = GetStage()
+    if loc_stage >= 70 && GooProtection
+        GooProtection.EquipNicoleSet()
+    endif
+    if _recipeNotificationPending
+        RegisterForSingleUpdate(NotificationFirstDelaySeconds)
+    endif
+    CheckTimers()
+EndFunction

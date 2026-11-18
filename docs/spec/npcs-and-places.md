@@ -152,8 +152,8 @@ driven.
 
 Nicole always understands a gagged player, as companions do (user decision 2026-11-15). Until
 [The Pure Goo Suit](quests/the-pure-goo-suit.md#follower) completes she is not a follower: she
-must not join `CurrentFollowerFaction` or become a player teammate before then, because both bring
-follower dialogue and behavior. From then on she is a vanilla follower (user decision 2026-11-18),
+must not join `CurrentFollowerFaction` before then, because it brings follower dialogue and
+behavior, and she is a player teammate only during that quest's ruin adventure. From then on she is a vanilla follower (user decision 2026-11-18),
 and her gag branch below is still chosen ahead of DD's.
 
 - **Devious Interests.** Nicole is in DD's `zadDisableDialogueFaction` (`Devious Devices -

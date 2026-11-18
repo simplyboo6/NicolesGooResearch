@@ -66,6 +66,11 @@ Int Function WardedArmCuffsRenderedId() Global
     return 0x86D
 EndFunction
 
+; The global that unlocks the armored Soul-Goo recipes. [GooBelt.esp]
+Int Function SoulGooArmorRecipesUnlockedId() Global
+    return 0x92F
+EndFunction
+
 ; Devious Curses' ward charm; resolved at runtime, never a master. [Devious Curses.esp]
 Int Function DcWardCharmId() Global
     return 0x845

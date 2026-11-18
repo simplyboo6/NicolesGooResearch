@@ -33,6 +33,15 @@ Armor Property SoulGooGlovesInventory Auto
 Armor Property SoulGooGlovesRendered Auto
 Armor Property SoulGooBootsInventory Auto
 Armor Property SoulGooBootsRendered Auto
+; The Pure Goo Suit quest changes her again from its stage 70: the Light Red armored catsuit, gloves and ballet boots replace the
+; Black ones.
+GooBelt_PureGooSuitQuestScript Property PureGooSuit Auto
+Armor Property ArmoredRedCatsuitInventory Auto
+Armor Property ArmoredRedCatsuitRendered Auto
+Armor Property ArmoredRedGlovesInventory Auto
+Armor Property ArmoredRedGlovesRendered Auto
+Armor Property ArmoredRedBootsInventory Auto
+Armor Property ArmoredRedBootsRendered Auto
 
 ; Set on Nicole once her outfit is the empty one, so SetOutfit is not repeated on every EquipNicoleSet.
 String Property NicoleSoulGooOutfitKey = "GooBelt_NicoleSoulGooOutfit" AutoReadOnly
@@ -211,10 +220,24 @@ Bool Function IsSoulGooOutfitDue()
     return PureGoo && PureGoo.GetStage() >= 60
 EndFunction
 
+; True once The Pure Goo Suit has reached stage 70 and Nicole wears the Red outfit instead of the Black one.
+Bool Function IsRedOutfitDue()
+    return PureGooSuit && PureGooSuit.GetStage() >= 70
+EndFunction
+
 ; True for the pieces Nicole should be wearing now, so a stolen one is pulled back and the Goo-Steel
 ; belt she has swapped out is not. In the Soul-Goo outfit that is seven pieces (three Soul-Goo, four Warded); the Warded
-; bra and the Soul-Goo hood are not hers then.
+; bra and the Soul-Goo hood are not hers then. In the Red outfit the three Soul-Goo pieces are the Light Red ones, not the Black ones.
 Bool Function IsNicoleSetPiece(Form akItem)
+    if IsRedOutfitDue()
+        return akItem == WardedBeltInventory || akItem == WardedBeltRendered \
+            || akItem == WardedCollarInventory || akItem == WardedCollarRendered \
+            || akItem == WardedArmCuffsInventory || akItem == WardedArmCuffsRendered \
+            || akItem == WardedLegCuffsInventory || akItem == WardedLegCuffsRendered \
+            || akItem == ArmoredRedCatsuitInventory || akItem == ArmoredRedCatsuitRendered \
+            || akItem == ArmoredRedGlovesInventory || akItem == ArmoredRedGlovesRendered \
+            || akItem == ArmoredRedBootsInventory || akItem == ArmoredRedBootsRendered
+    endif
     if IsSoulGooOutfitDue()
         return akItem == WardedBeltInventory || akItem == WardedBeltRendered \
             || akItem == WardedCollarInventory || akItem == WardedCollarRendered \
@@ -236,7 +259,8 @@ EndFunction
 
 ; Puts Nicole in whichever set she should wear: the Goo-Steel belt from stage 70, then the five
 ; Warded pieces once the Goo Evolution quest says so, then the Warded belt, collar and cuffs with the three Soul-Goo pieces
-; (no bra, no hood) once The Pure Goo Belt reaches stage 60. Safe to call repeatedly.
+; (no bra, no hood) once The Pure Goo Belt reaches stage 60, then the same with the Light Red armored pieces in place of the Black
+; ones once The Pure Goo Suit reaches stage 70. Safe to call repeatedly.
 Function EquipNicoleSet()
     Actor nicole = NicoleRef as Actor
     if !nicole || !GooBeltInventory
@@ -257,7 +281,7 @@ Function EquipNicoleSet()
     ; while the set is restored. A counter, not a flag: overlapping threads each hold one count.
     StorageUtil.AdjustIntValue(nicole, GooBelt_Utils.NicoleBeltRecoveryKey(), 1)
 
-    if IsSoulGooOutfitDue()
+    if IsSoulGooOutfitDue() || IsRedOutfitDue()
         ; The robes are the NPC's default outfit, which Skyrim re-equips, so an empty outfit replaces it (once).
         if NicoleEmptyOutfit && StorageUtil.GetIntValue(nicole, NicoleSoulGooOutfitKey, 0) == 0
             nicole.SetOutfit(NicoleEmptyOutfit, False)
@@ -267,9 +291,16 @@ Function EquipNicoleSet()
         WearNicolePiece(nicole, GooBeltInventory, GooBeltRendered, False)
         WearNicolePiece(nicole, WardedBraInventory, WardedBraRendered, False)
         EquipNicoleWardedSet(nicole, False)
-        WearNicolePiece(nicole, SoulGooCatsuitInventory, SoulGooCatsuitRendered, True)
-        WearNicolePiece(nicole, SoulGooGlovesInventory, SoulGooGlovesRendered, True)
-        WearNicolePiece(nicole, SoulGooBootsInventory, SoulGooBootsRendered, True)
+        ; In the Red outfit the Black pieces come off and the Light Red ones go on.
+        Bool redDue = IsRedOutfitDue()
+        WearNicolePiece(nicole, SoulGooCatsuitInventory, SoulGooCatsuitRendered, !redDue)
+        WearNicolePiece(nicole, SoulGooGlovesInventory, SoulGooGlovesRendered, !redDue)
+        WearNicolePiece(nicole, SoulGooBootsInventory, SoulGooBootsRendered, !redDue)
+        if redDue
+            WearNicolePiece(nicole, ArmoredRedCatsuitInventory, ArmoredRedCatsuitRendered, True)
+            WearNicolePiece(nicole, ArmoredRedGlovesInventory, ArmoredRedGlovesRendered, True)
+            WearNicolePiece(nicole, ArmoredRedBootsInventory, ArmoredRedBootsRendered, True)
+        endif
     elseif IsWardedSetDue()
         ; The Goo-Steel belt must be gone first: while it is on, its keywords would make the Warded
         ; belt count it as a blocked device and start a lockout on Nicole.

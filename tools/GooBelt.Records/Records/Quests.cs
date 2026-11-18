@@ -48,6 +48,11 @@ internal static class Quests
         soulGooBeltRecipeUnlocked.WithFormKey(FormIds.SoulGooBeltRecipeUnlocked);
         mod.Globals.Add(soulGooBeltRecipeUnlocked);
 
+        // Set to 1 by The Pure Goo Suit quest when it completes; gates the 24 armored Soul-Goo recipes.
+        var soulGooArmorRecipesUnlocked = new GlobalInt(mod) { EditorID = "GooBelt_SoulGooArmorRecipesUnlocked", Data = 0 };
+        soulGooArmorRecipesUnlocked.WithFormKey(FormIds.SoulGooArmorRecipesUnlocked);
+        mod.Globals.Add(soulGooArmorRecipesUnlocked);
+
         // Game day until which Nicole's gag line stays quiet; TIF_GooBelt_NicoleGagTalk sets it a few game minutes ahead.
         var nicoleGagQuietUntil = new GlobalFloat(mod) { EditorID = "GooBelt_NicoleGagQuietUntil", Data = 0f };
         nicoleGagQuietUntil.WithFormKey(FormIds.NicoleGagQuietUntil);
@@ -113,6 +118,13 @@ internal static class Quests
         script.Properties.Add(BuildHelpers.ObjectProperty("SoulGooGlovesRendered", FormIds.SoulGooGlovesRendered));
         script.Properties.Add(BuildHelpers.ObjectProperty("SoulGooBootsInventory", FormIds.SoulGooBootsInventory));
         script.Properties.Add(BuildHelpers.ObjectProperty("SoulGooBootsRendered", FormIds.SoulGooBootsRendered));
+        // The Pure Goo Suit quest changes her again from its stage 70: the Light Red armored catsuit, gloves and ballet boots.
+        script.Properties.Add(BuildHelpers.ObjectProperty("PureGooSuit", FormIds.PureGooSuitQuest));
+        foreach (var (piece, label) in new[] { (ArmourPiece.Catsuit, "Catsuit"), (ArmourPiece.Gloves, "Gloves"), (ArmourPiece.Boots, "Boots") })
+        {
+            script.Properties.Add(BuildHelpers.ObjectProperty($"ArmoredRed{label}Inventory", FormIds.ArmouredInventory(ArmourClass.Light, ArmourColour.Red, piece)));
+            script.Properties.Add(BuildHelpers.ObjectProperty($"ArmoredRed{label}Rendered", FormIds.ArmouredRendered(ArmourClass.Light, ArmourColour.Red, piece)));
+        }
         quest.VirtualMachineAdapter = BuildHelpers.QuestAdapter(script);
 
         quest.Stages.Add(Stage(10, "A guard mentioned that Wylandriah, the court wizard in Riften, researches all manner of strange things. She might know something about the goo traps in the ruins."));
@@ -567,8 +579,9 @@ internal static class Quests
         return quest;
     }
 
-    public static void BindShackRefs(Quest main, Quest evolution, Quest pureGoo, Quest trapped, FormKey journalRef, FormKey nicoleRef)
+    public static void BindShackRefs(Quest main, Quest evolution, Quest pureGoo, Quest pureGooSuit, Quest trapped, FormKey journalRef, FormKey nicoleRef)
     {
+        PureGooSuit.BindNicole(pureGooSuit, nicoleRef);
         trapped.Aliases.Single(alias => alias.ID == 0).ForcedReference = new FormLinkNullable<IPlacedGetter>(nicoleRef);
         evolution.Aliases.Single(alias => alias.ID == 0).ForcedReference = new FormLinkNullable<IPlacedGetter>(nicoleRef);
         pureGoo.Aliases.Single(alias => alias.ID == 0).ForcedReference = new FormLinkNullable<IPlacedGetter>(nicoleRef);
