@@ -1,6 +1,6 @@
 # The Pure Goo Suit quest
 
-Specified 2026-11-18. Implemented in 0.3.117, fixed to Yngol Barrow in 0.3.120; in-game acceptance pending (TESTPLAN PS1-PS24). Follows [The Pure Goo Belt](the-pure-goo-belt.md).
+Specified 2026-11-18. Implemented in 0.3.117, fixed to Yngol Barrow in 0.3.120; in-game acceptance pending (TESTPLAN PS1-PS25). Follows [The Pure Goo Belt](the-pure-goo-belt.md).
 
 Nicole wants to field-test the Black Soul-Goo suit she made after the Pure Goo Belt failed to
 evolve. She joins the player as a temporary companion to test it in Yngol Barrow, the barrow next to her farmhouse. The suit keeps her
@@ -27,6 +27,8 @@ The player answers:
 
   > Hold still while I seal you in. Only I can take it off, so don't lose me in there.
 
+  > The inner door takes a coral dragon claw, so keep an eye out for one inside.
+
   The quest starts, with its aliases forced to Yngol Barrow ([The ruin: Yngol Barrow](#the-ruin-yngol-barrow)),
   and she locks [the player's suit](#the-players-suit) on the player. The forced aliases always fill,
   so there is no "no ruin" fallback and no player-facing failure text; if `Start()` fails anyway the
@@ -52,7 +54,7 @@ to Nicole's farmhouse. Verified in `Skyrim.esm` (probe 2026-11-19):
   `0B7989`), "Yngol's Shade" while vanilla `dunYngolBarrowQST` `0434A3` runs.
 - The barrow's other 11 draugr are disabled by vanilla design, so the boss is the only enemy. The
   user accepts a single boss fight, and the objective reads "Defeat the guardian of Yngol Barrow".
-- The Coral Dragon Claw door is not handled (user decision: not a problem).
+- The Coral Dragon Claw door is not handled by script; the "Coral Dragon Claw hint" below tells the player what it needs.
 
 The `Ruin` alias is a specific-location alias forced to `YngolBarrowLocation` (Stores Text kept, no
 Find Matching conditions), and the `Boss` and `RuinMarker` aliases are forced to `0B797E` and
@@ -60,6 +62,24 @@ Find Matching conditions), and the `Boss` and `RuinMarker` aliases are forced to
 player's first entry and its location alias 10 lacks `AllowReserved`, so reserving the location would
 probably keep it from starting (UESP bug: a generic draugr and no Helm of Yngol). The boss is not
 reserved either.
+
+### Coral Dragon Claw hint
+
+The barrow's inner door takes a coral dragon claw. The barrow's own claw sits past the pillar-puzzle gate (the clue book is on the
+dead scholar; probe of `Skyrim.esm`, 2026-11-19), and Birna in Winterhold sells one at Birna's Oddments (UESP). Offering to buy
+Birna's claw disables the barrow's copy (vanilla `FreeformWinterholdA` fragment), which is why the hint names the barrow first.
+Nicole says so in two places (user-approved text, 0.3.121):
+
+- the third line of "Okay" (above);
+- a quest topic, shown only at stage 10 with Nicole as the subject, in its own branch of the suit quest's view like the other quest topics:
+
+  > Player: How do we get past the inner door?
+
+  > It needs a coral dragon claw. There's usually one in the barrow, past the pillar puzzle.
+
+  > If someone's taken it, Birna in Winterhold sells one. Her shop is Birna's Oddments.
+
+  No fragment; the topic ends nothing and can be asked repeatedly.
 
 When the quest starts it resets the boss's cell (`Boss.GetParentCell().Reset()`), as the vanilla
 Companions radiant quests do (`CR02QuestScript.psc:14`), so the boss is alive again on later runs.
@@ -331,7 +351,7 @@ map-marker reference aliases, all forced to Yngol Barrow records and none reserv
 Verified against `Skyrim.esm`, Dawnguard, Dragonborn and the vanilla and UD script sources, and
 recorded above: follower INFO coverage of `FemaleSultry`, the recruit and dismiss topics and their
 conditions, the dismiss INFO ordering, the Yngol Barrow records (2026-11-19), the ingredient FormIDs, and UD's follower
-handling. Still reasoned, unverified, and play-test items (TESTPLAN PS1-PS24):
+handling. Still reasoned, unverified, and play-test items (TESTPLAN PS1-PS25):
 
 - quest stages and objectives reset on `Start()` after `Stop()` (CK wiki: Run Once "prevents the
   Quest from being reset when it starts");

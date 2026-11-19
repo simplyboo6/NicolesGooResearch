@@ -329,7 +329,8 @@ internal static class PureGooSuitVerifier
         var laterInfo = later?.Responses.SingleOrDefault();
         context.Check("Okay says its line as a goodbye while the quest is not running, and its fragment starts the quest",
             Lines(okayInfo, "Wonderful. You'll need protecting too, so I made you a suit of your own.",
-                "Hold still while I seal you in. Only I can take it off, so don't lose me in there.")
+                "Hold still while I seal you in. Only I can take it off, so don't lose me in there.",
+                "The inner door takes a coral dragon claw, so keep an eye out for one inside.")
             && WearsLockable(okayInfo, 0) && IsGoodbye(okayInfo) && HasRunning(okayInfo, quest.FormKey, 0) && IsSpokenBy(okayInfo, nicole)
             && Fragment(okayInfo) == "TIF_GooBelt_PureGooSuitStart" && FragmentObject(okayInfo, "PureGooSuit") == quest.FormKey);
         context.Check("Maybe later says its line as a goodbye with no fragment",
@@ -348,6 +349,7 @@ internal static class PureGooSuitVerifier
         var test = mod.DialogTopics.SingleOrDefault(topic => topic.EditorID == "GooBelt_PureGooSuitTestTopic");
         var research = mod.DialogTopics.SingleOrDefault(topic => topic.EditorID == "GooBelt_PureGooSuitResearchTopic");
         var newSuit = mod.DialogTopics.SingleOrDefault(topic => topic.EditorID == "GooBelt_PureGooSuitNewSuitTopic");
+        var clawHint = mod.DialogTopics.SingleOrDefault(topic => topic.EditorID == "GooBelt_PureGooSuitClawHintTopic");
         var branches = new List<DialogBranch>();
 
         foreach (var (label, topic, prompt, stage, fragment, goodbye, lines) in new (string, DialogTopic?, string, float?, string?, bool, string[])[]
@@ -360,6 +362,11 @@ internal static class PureGooSuitVerifier
                     "I'm going to head home and do some research. Why don't you come visit in a few days?",
                 ]),
             ("research", research, "How's the research going?", 60, null, false, ["Well, but quicker with fewer interruptions."]),
+            ("claw hint", clawHint, "How do we get past the inner door?", 10, null, false,
+                [
+                    "It needs a coral dragon claw. There's usually one in the barrow, past the pillar puzzle.",
+                    "If someone's taken it, Birna in Winterhold sells one. Her shop is Birna's Oddments.",
+                ]),
             ("new suit", newSuit, "I like the new suit. Red suits you.", 70, "TIF_GooBelt_PureGooSuitComplete", false,
                 [
                     "Thank you. It's not just pretty, though. It's armored and enchantable.",
@@ -392,10 +399,13 @@ internal static class PureGooSuitVerifier
         }
 
         var view = mod.DialogViews.SingleOrDefault(candidate => candidate.EditorID == "GooBelt_PureGooSuitView");
-        context.Check("The Pure Goo Suit dialogue view lists exactly the four branches",
-            view is not null && view.FormKey == new FormKey(GooBelt, 0x94D) && view.Quest.FormKey == quest.FormKey && branches.Count == 4
+        context.Check("The Pure Goo Suit dialogue view lists exactly the five branches",
+            view is not null && view.FormKey == new FormKey(GooBelt, 0x94D) && view.Quest.FormKey == quest.FormKey && branches.Count == 5
             && context.SameFormKeys(view.Branches.Select(link => link.FormKey), branches.Select(branch => branch.FormKey)));
 
+        context.Check("the claw hint topic, INFO and branch take the next free IDs",
+            clawHint?.FormKey == new FormKey(GooBelt, 0x98B) && clawHint.Responses.SingleOrDefault()?.FormKey == new FormKey(GooBelt, 0x98C)
+            && clawHint.Branch.FormKeyNullable == new FormKey(GooBelt, 0x98D));
         var newSuitInfo = newSuit?.Responses.SingleOrDefault();
         var ofCourse = mod.DialogTopics.SingleOrDefault(topic => topic.EditorID == "GooBelt_PureGooSuitOfCourseTopic");
         var later = mod.DialogTopics.SingleOrDefault(topic => topic.EditorID == "GooBelt_PureGooSuitNewSuitLaterTopic");

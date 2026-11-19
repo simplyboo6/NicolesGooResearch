@@ -64,7 +64,7 @@ Quests
   Goo Evolution quest                   E1-E12                 quests/goo-evolution.md
   Trapped in Wards quest                TW1-TW12               quests/trapped-in-wards.md
   The Pure Goo Belt quest               PG1-PG13               quests/the-pure-goo-belt.md
-  The Pure Goo Suit quest               PS1-PS24               quests/the-pure-goo-suit.md
+  The Pure Goo Suit quest               PS1-PS25               quests/the-pure-goo-suit.md
   Nicole gag speak                      GS1-GS3                npcs-and-places.md
 Refactor smoke (maintainability)      RS1-RS6                (cross-cutting)
 Report
@@ -1269,7 +1269,7 @@ PG13 — Threshold override
       at level 30), (b) N = 100, (c) N = the level figure, and the later "exposure N / threshold" lines keep
       that figure: the override is read only at the briefing.
 
-The Pure Goo Suit quest (PS1-PS24; docs/spec/quests/the-pure-goo-suit.md)
+The Pure Goo Suit quest (PS1-PS25; docs/spec/quests/the-pure-goo-suit.md)
 -----------------------------------------------------------------------
 
 Setup: needs The Pure Goo Belt complete (`getstage GooBelt_PureGooBelt` is 100), no restraints on the player
@@ -1404,6 +1404,13 @@ PS23 — Nicole's own devices
 PS24 — Save requirement (note only)
   Saves from before 0.3.118 are not supported for Nicole's devices: use a new game or a save made on 0.3.118 or later.
   There is nothing to test here.
+PS25 — Coral Dragon Claw hint (0.3.121)
+  Do: choose "Okay" (PS3).   Expect: Nicole says a third line, "The inner door takes a coral dragon claw, so keep an eye out for one
+      inside.", after the two seal-in lines; the refusal (restraints worn) is unchanged.
+  Do: with the quest at stage 10 (before the boss dies), talk to Nicole.   Expect: "How do we get past the inner door?" is
+      offered and she says "It needs a coral dragon claw. There's usually one in the barrow, past the pillar puzzle." then "If
+      someone's taken it, Birna in Winterhold sells one. Her shop is Birna's Oddments."; it can be asked again.
+  Do: once the quest is past stage 10 (after the boss dies), and with the quest not running.   Expect: the topic is not offered.
 
 Nicole gag speak (GS1-GS3; docs/spec/npcs-and-places.md "Gag speak")
 --------------------------------------------------------------------

@@ -339,6 +339,11 @@ internal static class FormIds
     // Append only; never reorder or insert: FormIDs derive from the NicolePiece order.
     private const uint NicoleBase = 0x000971;
 
+    // 0.3.121: the Coral Dragon Claw hint topic on The Pure Goo Suit (stage 10), after Nicole's devices (NicoleBase.. to 0x00098A).
+    public static readonly FormKey PureGooSuitClawHintTopic = Id(0x00098B);
+    public static readonly FormKey PureGooSuitClawHintInfo = Id(0x00098C);
+    public static readonly FormKey PureGooSuitClawHintBranch = Id(0x00098D);
+
     // Nicole's own devices (0.3.118): per piece an inventory armor then its rendered armor, in NicolePiece order, 0x000971-0x00098A.
     public static FormKey NicoleInventory(NicolePiece piece) => Id(NicoleBase + 2u * (uint)piece);
 

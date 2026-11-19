@@ -6,8 +6,8 @@ environment commands: `BUILDING.md`; live MO2 path and sibling-repo facts: `WORK
 
 ## Status
 
-As of 0.3.120: verifier PASS 6073, 56 PEX, ESP sha256
-`97d04de2b9f98ae0c86dfddcd68c6e698471efe2974330160e186a5fdc184a28`. The Pure Goo Suit is fixed to Yngol Barrow. Saves from before 0.3.110 are not supported
+As of 0.3.121: verifier PASS 6080, 56 PEX, ESP sha256
+`b0696f19e449397d90c12a55ac86afdfc434b3eb7e2c83960ce35336cb696702`. The Pure Goo Suit is fixed to Yngol Barrow and hints at the coral dragon claw. Saves from before 0.3.110 are not supported
 (old-save compatibility code was removed). Implemented: the Goo-Steel belt
 and bra, the Phase 2 quest, Nicole's NPC (exported face, voice, daily routine), the CK farmhouse with
 its map marker, the full Warded set (belt, bra, collar, both cuffs, procedural rune textures,
@@ -15,7 +15,7 @@ non-consuming ward charm, shared removal lockout, five forge recipes), the Goo E
 in Wards quests, The Pure Goo Belt quest, The Pure Goo Suit quest (built 0.3.117, play-test fixes 0.3.118) with the 24 armored Soul-Goo recipes (0.3.116), Nicole's gag-speak exclusion, the Black Soul-Goo set with its panel gag, bondage mode and event-driven monitor,
 the armored Heavy/Light sets with enchanting, and the put-back of covered devices. Only part of it
 has been play-tested. Awaiting in-game play-test (`docs/testplan-full.txt`): S1-S9, WS1-WS8, BG1-BG12,
-BM1-BM23, BC1-BC8, AR1-AR9, EN1-EN8, DI1, R6, R8-R10, TW8-TW12, E11, E12, PG13, PS1-PS24; the rest is in "Open work" below. Version
+BM1-BM23, BC1-BC8, AR1-AR9, EN1-EN8, DI1, R6, R8-R10, TW8-TW12, E11, E12, PG13, PS1-PS25; the rest is in "Open work" below. Version
 history, per-build gates and ESP hashes: `CHANGELOG.md`.
 
 The maintainability refactor (Papyrus wrapping, shared helpers, generated FormIds, verifier splits) is
@@ -68,7 +68,7 @@ on branch `maintainability`; the ESP is unchanged. Its in-game smoke test, TESTP
   - [x] 0.3.118 play-test fixes: ruin name in the objective (`StoresText`), no marker on the Visit objective, "Let's go.",
     the player's spare suit (Nicole's Spare Soul-Goo set, `0x000965`-`0x000970`), her hood only while companion state > 0,
     and her own quest-unique devices (`0x000971`-`0x00098A`) so UD's help menu can no longer unlock them.
-  - [ ] In-game acceptance (TESTPLAN PS1-PS24).
+  - [ ] In-game acceptance (TESTPLAN PS1-PS25).
 - [ ] **Phase 4 — packaging and walkthrough:** FOMOD, release workflow, and walkthrough.
 
 ## Locked decisions
@@ -131,7 +131,7 @@ on branch `maintainability`; the ESP is unchanged. Its in-game smoke test, TESTP
 
 In-game, unless stated. Test steps are in "Open work" below and `docs/testplan-full.txt`.
 
-- The Pure Goo Suit (0.3.117, TESTPLAN PS1-PS24; all reasoned, unverified): quest stages and objectives reset on `Start()`
+- The Pure Goo Suit (0.3.117, TESTPLAN PS1-PS25; all reasoned, unverified): quest stages and objectives reset on `Start()`
   after `Stop()`; `IsInLocation` includes child locations, and the timing of `OnLocationChange`; a teammate with an alias
   follow package comes along on fast travel; the wait package keeps Nicole at the marker; the dismiss override's missing
   FULL merges with the master; the override INFO is ordered ahead of `07A1EA` with no PNAM; swapping the Black pieces for
@@ -274,7 +274,7 @@ requires an in-game check.
 - [ ] **[test]** Implemented; in-game acceptance pending: start, goo test, refit, 10% notifications, outfit change,
   release, recipe and the after-quest topic (TESTPLAN PG1-PG13). Claims in Active known-unknowns.
 
-### The Pure Goo Suit (0.3.117, fixes 0.3.118; TESTPLAN PS1-PS24)
+### The Pure Goo Suit (0.3.117, fixes 0.3.118; TESTPLAN PS1-PS25)
 
 - [ ] **[test]** Implemented; in-game acceptance pending: offer, Yngol Barrow and boss reset, companion follow, wait and
   resume, timeouts, the research wait, Red outfit, recipes at the forge, follower recruit and dismiss, UD menu refusals

@@ -306,7 +306,8 @@ PS — The Pure Goo Suit  (save first; run after SM12, before SM14)
   Check:
     [ ] "Maybe later." gives "Suit yourself. I'll be here when you're ready." and the offer stays.
     [ ] "Okay" gives "Wonderful. You'll need protecting too, so I made you a suit of your own." and "Hold still
-        while I seal you in..."; the quest "The Pure Goo Suit" starts with the objective
+        while I seal you in..." and "The inner door takes a coral dragon claw..."; "How do we get past the inner door?"
+        is offered to Nicole until the boss dies (it names the barrow's claw and Birna's Oddments); the quest "The Pure Goo Suit" starts with the objective
         "Defeat the guardian of Yngol Barrow" (the name shows); on the first visit Yngol's Shade and the Helm of Yngol still
         work, and on a later run the boss is alive again even if you had killed it before.
     [ ] The player wears Nicole's Spare Soul-Goo catsuit, gloves, ballet boots and hood; no key, struggle or cut
@@ -329,7 +330,7 @@ PS — The Pure Goo Suit  (save first; run after SM12, before SM14)
     [ ] While she follows, the UD menu on her devices offers no unlock or struggle, her devices show in her trade
         inventory but cannot be taken (a taken piece returns to her), and no animation loop starts. Needs a new game or a
         0.3.118+ save.
-  If it fails: docs/testplan-full.txt PS1-PS24.
+  If it fails: docs/testplan-full.txt PS1-PS25.
 
 Log check (~2 min)
 ------------------

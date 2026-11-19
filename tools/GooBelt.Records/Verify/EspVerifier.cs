@@ -136,7 +136,7 @@ internal static class EspVerifier
         context.Check("Nicole NPC record appears once", mod.Npcs.Count(npc => npc.EditorID == "GooBelt_Nicole") == 1);
         context.Check("Nicole is the only NPC record, with no vanilla NPC overrides", mod.Npcs.Count == 1);
         context.Check("eleven globals", mod.Globals.Count == 11);
-        context.Check("thirty-nine dialogue topics (29, plus eight for The Pure Goo Suit, the dismiss topic override and the fallback topic)", mod.DialogTopics.Count == 39);
+        context.Check("forty dialogue topics (29, plus nine for The Pure Goo Suit, the dismiss topic override and the fallback topic)", mod.DialogTopics.Count == 40);
         context.Check("two spell records (the analysis spell and the bondage combat ability)", mod.Spells.Count == 2);
         context.Check("two magic effect records (the analysis effect and the bondage combat effect)", mod.MagicEffects.Count == 2);
         context.Check("six package records (Nicole's four routines and The Pure Goo Suit's follow and wait packages)", mod.Packages.Count == 6);

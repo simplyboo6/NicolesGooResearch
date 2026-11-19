@@ -57,7 +57,8 @@ internal static partial class Dialogue
         AddResponses(
             okayInfo,
             "Wonderful. You'll need protecting too, so I made you a suit of your own.",
-            "Hold still while I seal you in. Only I can take it off, so don't lose me in there.");
+            "Hold still while I seal you in. Only I can take it off, so don't lose me in there.",
+            "The inner door takes a coral dragon claw, so keep an eye out for one inside.");
         // The lines are spoken before the quest tries to start; the fragment shows the notification when no ruin can be picked, and
         // locks the spare suit on only once the quest has started.
         AttachFragment(okayInfo, PureGooSuitStartScript, BuildHelpers.ObjectProperty("PureGooSuit", FormIds.PureGooSuitQuest));
@@ -104,6 +105,13 @@ internal static partial class Dialogue
             "I really enjoyed our little adventure. Would you let me join you for a bit longer?");
         var newSuitInfo = mod.DialogTopics.Single(topic => topic.FormKey == FormIds.PureGooSuitNewSuitTopic).Responses.Single();
 
+        // The hint on the inner door's key, offered whenever the quest is at stage 10 (the player asks Nicole, wherever she is).
+        var clawHint = AddEvolutionTopic(
+            mod, suit, nicole, FormIds.PureGooSuitClawHintTopic, FormIds.PureGooSuitClawHintInfo, FormIds.PureGooSuitClawHintBranch,
+            "GooBelt_PureGooSuitClawHint", "How do we get past the inner door?", stage: 10, fragmentScript: null, goodbye: false,
+            "It needs a coral dragon claw. There's usually one in the barrow, past the pillar puzzle.",
+            "If someone's taken it, Birna in Winterhold sells one. Her shop is Birna's Oddments.");
+
         var ofCourse = NewChoiceTopic(mod, suit, newSuit, FormIds.PureGooSuitOfCourseTopic, "GooBelt_PureGooSuitOfCourseTopic", "Of course.");
         var later = NewChoiceTopic(mod, suit, newSuit, FormIds.PureGooSuitNewSuitLaterTopic, "GooBelt_PureGooSuitNewSuitLaterTopic", "Maybe later.");
         newSuitInfo.LinkTo.Add(new FormLink<IDialogTopicGetter>(ofCourse.FormKey));
@@ -132,7 +140,7 @@ internal static partial class Dialogue
         later.Responses.Add(laterInfo);
 
         BuildNicoleDismiss(mod, skyrim, nicole);
-        return [carryOn, test, research, newSuit];
+        return [carryOn, test, research, newSuit, clawHint];
     }
 
     // The fallback for a suit still on the player after the adventure ("Can you get me out of this suit?"). It lives on the Goo
