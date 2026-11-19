@@ -61,6 +61,8 @@ internal static partial class Dialogue
         var pureGooSuitBranches = BuildPureGooSuitDialogue(mod, skyrim, pureGooSuit, nicole);
         CreateView(mod, pureGooSuit, FormIds.PureGooSuitView, "GooBelt_PureGooSuitView", [.. pureGooSuitBranches]);
 
+        BuildNicoleCommentary(mod, nicole);
+
         var trappedBranches = BuildTrappedDialogue(mod, trapped, nicole);
         CreateView(mod, trapped, FormIds.TrappedInWardsView, "GooBelt_TrappedInWardsView", [.. trappedBranches]);
     }

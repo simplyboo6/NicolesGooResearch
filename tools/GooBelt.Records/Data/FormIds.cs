@@ -344,6 +344,30 @@ internal static class FormIds
     public static readonly FormKey PureGooSuitClawHintInfo = Id(0x00098C);
     public static readonly FormKey PureGooSuitClawHintBranch = Id(0x00098D);
 
+    // 0.3.123: Nicole's location comments (docs/spec/quests/the-pure-goo-suit.md "Location comments"): per vanilla comment trigger type a
+    // quest, its one-line scene, the scene's topic, then the INFOs (Entrances 0x997-0x99E, SetPiece 0x99F-0x9A0, Danger 0x9A1-0x9A2).
+    public static readonly FormKey NicoleCommentaryEntrancesQuest = Id(0x00098E);
+    public static readonly FormKey NicoleCommentarySetPieceQuest = Id(0x00098F);
+    public static readonly FormKey NicoleCommentaryDangerQuest = Id(0x000990);
+    public static readonly FormKey NicoleCommentaryEntrancesScene = Id(0x000991);
+    public static readonly FormKey NicoleCommentarySetPieceScene = Id(0x000992);
+    public static readonly FormKey NicoleCommentaryDangerScene = Id(0x000993);
+    public static readonly FormKey NicoleCommentaryEntrancesTopic = Id(0x000994);
+    public static readonly FormKey NicoleCommentarySetPieceTopic = Id(0x000995);
+    public static readonly FormKey NicoleCommentaryDangerTopic = Id(0x000996);
+    public static readonly FormKey NicoleCommentaryYngolEntranceInfo = Id(0x000997);
+    public static readonly FormKey NicoleCommentaryNordicRuinInfo = Id(0x000998);
+    public static readonly FormKey NicoleCommentaryDwemer1Info = Id(0x000999);
+    public static readonly FormKey NicoleCommentaryDwemer2Info = Id(0x00099A);
+    public static readonly FormKey NicoleCommentaryFalmer1Info = Id(0x00099B);
+    public static readonly FormKey NicoleCommentaryFalmer2Info = Id(0x00099C);
+    public static readonly FormKey NicoleCommentaryWarlockLairInfo = Id(0x00099D);
+    public static readonly FormKey NicoleCommentaryVampireLairInfo = Id(0x00099E);
+    public static readonly FormKey NicoleCommentaryYngolViewInfo = Id(0x00099F);
+    public static readonly FormKey NicoleCommentaryViewInfo = Id(0x0009A0);
+    public static readonly FormKey NicoleCommentaryYngolDangerInfo = Id(0x0009A1);
+    public static readonly FormKey NicoleCommentaryDangerInfo = Id(0x0009A2);
+
     // Nicole's own devices (0.3.118): per piece an inventory armor then its rendered armor, in NicolePiece order, 0x000971-0x00098A.
     public static FormKey NicoleInventory(NicolePiece piece) => Id(NicoleBase + 2u * (uint)piece);
 

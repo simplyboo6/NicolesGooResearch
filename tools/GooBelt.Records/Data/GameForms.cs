@@ -395,6 +395,25 @@ internal static class GameForms
     public static readonly FormKey PerkRespite = Key(Skyrim, 0x000581F9); // Respite
     public static readonly FormKey PerkWardAbsorb = Key(Skyrim, 0x00068BCC); // Ward Absorb
 
+    // Nicole's location comments (docs/spec/quests/the-pure-goo-suit.md "Location comments"), probed from Skyrim.esm and Dawnguard.esm on 2026-11-19.
+    public static readonly FormKey WICommentEntrances = Key(Skyrim, 0x0004C5BA); // WICommentEntrances (keyword)
+    public static readonly FormKey WICommentSetPiece = Key(Skyrim, 0x0004C5D6); // WICommentSetPiece (keyword)
+    public static readonly FormKey WICommentDanger = Key(Skyrim, 0x0004C6D2); // WICommentDanger (keyword)
+    public static readonly FormKey LocSetNordicRuin = Key(Skyrim, 0x000130F2); // LocSetNordicRuin (keyword)
+    public static readonly FormKey LocSetDwarvenRuin = Key(Skyrim, 0x000130F0); // LocSetDwarvenRuin (keyword)
+    public static readonly FormKey LocTypeFalmerHive = Key(Skyrim, 0x000130E4); // LocTypeFalmerHive (keyword)
+    public static readonly FormKey LocTypeWarlockLair = Key(Skyrim, 0x000130EC); // LocTypeWarlockLair (keyword)
+    public static readonly FormKey LocTypeVampireLair = Key(Skyrim, 0x000130EB); // LocTypeVampireLair (keyword)
+    public static readonly FormKey WIFollowerCommentNode = Key(Skyrim, 0x0004C729); // WIFollowerCommentNode (Story Manager quest node)
+    public static readonly FormKey WIFollowerCommentNodeParent = Key(Skyrim, 0x0001379A); // The Script Event node above it
+    public static readonly FormKey WIFollowerCommentNodePreviousSibling = Key(Skyrim, 0x00047AE9); // DGIntimidateQuestNode
+    public static readonly FormKey FollowerCommentary01 = Key(Skyrim, 0x0004C49D); // FollowerCommentary01
+    public static readonly FormKey FollowerCommentary02 = Key(Skyrim, 0x0004C6EB); // FollowerCommentary02
+    public static readonly FormKey FollowerCommentary03 = Key(Skyrim, 0x0004C727); // FollowerCommentary03
+    public static readonly FormKey Dlc1NpcCommentary03 = Key(Dawnguard, 0x00015AA5); // DLC1NPCCommentary03
+    public static readonly FormKey Dlc1NpcCommentary02 = Key(Dawnguard, 0x00015AA4); // DLC1NPCCommentary02
+    public static readonly FormKey Dlc1NpcCommentary01 = Key(Dawnguard, 0x00015AA3); // DLC1NPCCommentary01
+
     // The vanilla XMarker base record, removed from the manual source's placed references.
     public static readonly FormKey VanillaXMarker = Key(Skyrim, 0x000FB1D0);
     public static FormKey Key(ModKey mod, uint id) => new(mod, id);
