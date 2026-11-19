@@ -162,10 +162,15 @@ EndFunction
 ; Shared by GooBelt_EvolutionQuestScript and GooBelt_BondageMonitorScript. Each quest keeps its own mod event
 ; registration (events are per registrant) and passes itself as the owner of the form list its handler fills.
 
-; Records a rendered device UD finished setting up on the player. The oldest entries are dropped past aiMaxTracked, as
-; events for devices the quest never waits on also arrive.
-Function TrackLockedDevice(Form akOwner, String asKey, Form akWearer, Form akRendered, Int aiMaxTracked) Global
-    if akWearer != Game.GetPlayer() || !akRendered
+; Records a rendered device UD finished setting up on the player, or on akExpectedWearer when given (Nicole's set). The
+; oldest entries are dropped past aiMaxTracked, as events for devices the quest never waits on also arrive.
+Function TrackLockedDevice(Form akOwner, String asKey, Form akWearer, Form akRendered, Int aiMaxTracked, \
+    Form akExpectedWearer = None) Global
+    Form loc_expected = akExpectedWearer
+    if !loc_expected
+        loc_expected = Game.GetPlayer()
+    endif
+    if akWearer != loc_expected || !akRendered
         return
     endif
     if StorageUtil.FormListCount(akOwner, asKey) >= aiMaxTracked
@@ -221,22 +226,38 @@ Bool Function IsDevicePresent(Actor akActor, Armor akInventory, Armor akRendered
     return IsDeviceWorn(akActor, akRendered, akKeyword) || (abCountInventory && akActor.GetItemCount(akInventory) > 0)
 EndFunction
 
+; How long FinishUDRemoval lets UD finish its own removal before forcing it.
+Float Function UDRemovalWaitSeconds() Global
+    return 10.0
+EndFunction
+
 ; UD often never runs removeDevice after scripted removals, leaving an entry marked unlocked that a later re-lock sits
-; behind (getDeviceByInventory returns the first match). Finish UD's cleanup here. No-op when UD already finished.
+; behind (getDeviceByInventory returns the first match). Waits for UD's own removal first: forcing removeDevice and
+; unregisterDevice while UD's was still in flight (0.3.121 play-test, boots and gloves) is reasoned, unverified, to leave
+; the player unable to equip weapons until the next animation. Only a removal UD has not finished after the timeout is
+; forced. No-op when UD already finished.
 Function FinishUDRemoval(Actor akActor, UDCustomDeviceMain akMain, UD_CustomDevice_RenderScript akDevice, \
     String asLabel) Global
     if !akMain || !akDevice.IsUnlocked || akDevice._isRemoved
         return
     endif
 
-    ; UD's removeDevice may already be running; give it a moment before unregistering the entry.
+    ; Finished means UD marked the device removed or dropped its entry from the actor's slot.
     Float loc_waited = 0.0
-    while akDevice._removeDeviceCalled && !akDevice._isRemoved && loc_waited < 2.0
-        Utility.Wait(0.1)
-        loc_waited += 0.1
+    while !akDevice._isRemoved && akMain.getDeviceByInventory(akActor, akDevice.deviceInventory) == akDevice \
+        && loc_waited < UDRemovalWaitSeconds()
+        Utility.Wait(0.2)
+        loc_waited += 0.2
     endwhile
 
-    Debug.Trace("GooBelt: " + asLabel + " finishing UD's cleanup of " + akDevice.deviceInventory)
+    if akDevice._isRemoved || akMain.getDeviceByInventory(akActor, akDevice.deviceInventory) != akDevice
+        Debug.Trace("GooBelt: " + asLabel + " UD finished removing " + akDevice.deviceInventory + " itself after " \
+            + loc_waited + " s; no forcing needed")
+        return
+    endif
+
+    Debug.Trace("GooBelt: " + asLabel + " forced UD's cleanup of " + akDevice.deviceInventory + " after the " \
+        + UDRemovalWaitSeconds() + " s timeout")
     akDevice.removeDevice(akActor)
     if akMain.isRegistered(akActor)
         akMain.getNPCSlot(akActor).unregisterDevice(akDevice)

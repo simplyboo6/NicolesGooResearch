@@ -252,7 +252,11 @@ cover the Goo-Steel belt, the five Warded pieces, the Black Soul-Goo catsuit, gl
 and hood, and the Light Red catsuit, gloves and ballet boots. Saves from before 0.3.118 are not
 supported for Nicole's devices: nothing swaps the real devices an earlier build gave her. The spare
 suit is deleted when Nicole removes it. Her pickpocket recovery ignores UD's own item moves, so it
-cannot race a UD operation again.
+cannot race a UD operation again. Every piece that comes off her (the hood, the swapped Black, Goo-Steel or bra pieces)
+goes through UD's authorized unlock with the mod's removal token, like the player's spare suit, never a plain item removal, and every
+piece that goes on her is locked through DD's lock flow (`zadLibs.LockDevice`, one piece at a time, waiting for UD's device-locked
+event) so UD registers it and the authorized removal finds it. A stolen piece is pulled back and re-equipped through the same path. UD's
+own removal is given up to 10 seconds to finish before the mod forces its cleanup.
 
 ## Recipes
 

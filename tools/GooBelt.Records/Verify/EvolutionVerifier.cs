@@ -202,6 +202,8 @@ internal static class EvolutionVerifier
         var main = mod.Quests.SingleOrDefault(quest => quest.EditorID == "GooProtection");
         var controller = main?.VirtualMachineAdapter?.Scripts.SingleOrDefault(script => script.Name == "GooBelt_QuestController");
         context.Check("the quest controller links Goo Evolution", controller is not null && context.ObjectProperty(controller, "GooEvolution") == FormIds.GooEvolutionQuest);
+        context.Check("the quest controller links UD's main script (Nicole's authorized removals)",
+            controller is not null && context.ObjectProperty(controller, "UDCDmain") == GameForms.UdCustomDeviceQuest);
         // Nicole wears her own devices (0.3.118): the controller links all thirteen pairs, one inventory and one rendered record each.
         foreach (var (piece, index) in SuitDevicesVerifier.NicolePieceNames.Select((name, index) => (name, index)))
         {

@@ -810,6 +810,7 @@ BM13 — Release bondage mode and the lockout
       fast until the lockout ends."), but releasing the arms still works; after it, "Release bondage
       mode" is offered and removes the gag and the arm restraint ("The goo loosens its hold and falls
       away.") and bondage mode is off.
+      Also: weapons can be drawn right after; Papyrus.log shows one removal per piece and no 'forced after the timeout' line.
 BM14 — Companion
   Do: have a companion open the helper menu on your Warded piece and on your restraint; engage,
       release the arms, release bondage mode (outside a lockout) and, where it applies, extend.
@@ -1087,6 +1088,7 @@ E8 — Completion
       research?" does and answers "I'm working with the idea of shaping the heated goo using a soul
       gem without metal to make something more comfortable." The Soul Key works on Warded pieces
       again (subject to the Warded removal lockout).
+      Also: weapons can be drawn right after; Papyrus.log shows one removal per piece and no 'forced after the timeout' line.
 E9 — Nicole's set
   Do: wait a game day after completion (or `setstage` and wait), then look at Nicole.   Expect: she
       wears the Warded belt, bra, collar and both cuffs under her robes instead of the Goo-Steel belt,
@@ -1147,6 +1149,7 @@ TW5 — Release
   Do: talk to Nicole and choose "I, err... did something I shouldn't have...".   Expect: her nine
       lines (the last six are about bondage mode, TW10); the objective changes to "Ask Nicole how long until the goo relaxes"; the trace shows
       "extended by N day(s) (released from hold)"; the countdown now runs and the topic is gone.
+      Also: weapons can be drawn right after; Papyrus.log shows one removal per piece and no 'forced after the timeout' line.
 TW6 — How long
   Do: choose "How long do you think until the goo relaxes?" while sealed.   Expect: "Probably about...",
       then a message box reading "Less than a day" under one day left, "1 day" from 1.0 to
@@ -1244,6 +1247,7 @@ PG9 — Release and recipe
   Expect: the belt is removed and gone from the inventory; the plugs and piercing stay on; the quest
       completes (stage 100). After the dialogue menu closes the notification "Nicole's findings have
       unlocked the Black Soul-Goo Chastity Belt recipe." appears.
+      Also: weapons can be drawn right after; Papyrus.log shows one removal per piece and no 'forced after the timeout' line.
   Do: at a forge with 1 filled Black Soul Gem and 1 Concentrated Black Goo, craft.   Expect: the Black
       Soul-Goo Chastity Belt (`help "Soul-Goo" 4`, 00089E).
 PG10 — After the quest
@@ -1385,6 +1389,7 @@ PS20 — Removal after the test
       you out of yours.", "I'm going to head home..."); the four spare pieces leave the player's equipment and
       inventory (Nicole keeps them; they are deleted), nothing else of the player's is removed; the objective is
       "Visit Nicole in a few days" (stage 60).
+      Also: weapons can be drawn right after; Papyrus.log shows one removal per piece and no 'forced after the timeout' line.
 PS21 — Fallback topic
   Do: from a fresh run, let the wait timeout stop the quest (PS6) while wearing the suit.   Expect: the player still
       wears the suit; Nicole offers "Can you get me out of this suit?" and answers "Of course. Hold still."; the suit
@@ -1393,6 +1398,9 @@ PS22 — Nicole's hood
   Do: during the adventure (companion state 1 or 2) look at Nicole; then end it (PS7, PS8, PS6).   Expect: she wears the
       Black Soul-Goo hood while following or waiting, and it is gone from her whenever she heads home (state 0), by
       the wait timeout, "How did the test go?" or the backstop. Check also after the Red outfit (PS9): no hood.
+      Papyrus.log shows "authorized unlock of Nicole's Black Soul-Goo Hood" and no "Attempt to remove quest item".
+      The hood goes on through DD's lock flow ("Nicole's set fitted ..." in the log, UD registers it) and comes off through
+      UD's authorized unlock, one removal in the log, no "forced after the timeout" line, no "Attempt to remove quest item".
 PS23 — Nicole's own devices
   Do: with Nicole as a follower (PS12) or not, open her trade menu.   Expect: her worn devices are visible in her
       inventory, named "Nicole's ..."; try to take one in trade: it is returned to her once (no duplicate) and nothing is unlocked; UD's own menu may open.

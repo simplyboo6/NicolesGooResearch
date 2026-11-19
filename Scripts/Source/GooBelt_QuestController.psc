@@ -20,6 +20,18 @@ Outfit Property NicoleEmptyOutfit Auto
 ; Black ones.
 GooBelt_PureGooSuitQuestScript Property PureGooSuit Auto
 
+; UD's main script: Nicole's devices come off through UD's authorized unlock (GooBelt_Utils.RemoveDeviceWithRetries), the
+; same path as the player's spare suit, so DD does not log an unauthorized quest-item removal.
+UDCustomDeviceMain Property UDCDmain Auto
+Float Property DeviceTimeoutSeconds = 15.0 AutoReadOnly
+Float Property DevicePollSeconds = 0.5 AutoReadOnly
+Float Property RemoveSettleSeconds = 1.0 AutoReadOnly
+Int Property MaxAttempts = 3 AutoReadOnly
+; Rendered devices UD finished locking on Nicole (UDEvent_DeviceLocked), as a StorageUtil form list on this quest.
+String Property LockedDevicesKey = "GooBelt_NicoleUDLocked" AutoReadOnly
+String Property LockedEventName = "UDEvent_DeviceLocked" AutoReadOnly
+Int Property MaxTrackedDevices = 16 AutoReadOnly
+
 ; Nicole wears her own devices (0.3.118), never the player-facing ones: UD lists every device registered on an actor, and
 ; its menu let the player unlock her Warded cuffs. Each is a quest-unique inventory + rendered pair (GooBelt_NicoleScript's set).
 ; GooBeltInventory above is only the player's own belt (IsWearingGooBelt).
@@ -55,6 +67,12 @@ String Property NicoleSoulGooOutfitKey = "GooBelt_NicoleSoulGooOutfit" AutoReadO
 
 ; True while EquipNicoleSet runs, so overlapping callers do not race over the same equips.
 Bool _equippingNicoleSet = False
+
+; True while SetNicoleHood runs. An authorized removal is slow, so it holds the same exclusion as EquipNicoleSet.
+Bool _settingNicoleHood = False
+
+; Set when EquipNicoleSet or SetNicoleHood arrived during a SetNicoleHood run; that run then re-applies her whole set at the end.
+Bool _nicoleRefreshPending = False
 
 Int Property KeyPrice = 500 AutoReadOnly
 
@@ -289,6 +307,11 @@ Function EquipNicoleSet()
         Debug.Trace("GooBelt: Nicole's set is already being equipped; skipping")
         return
     endif
+    if _settingNicoleHood
+        ; Her hood is mid-removal; SetNicoleHood runs the set again when it finishes.
+        _nicoleRefreshPending = True
+        return
+    endif
     _equippingNicoleSet = True
 
     ; RemoveItem (and the unequip it triggers) fires OnItemRemoved on Nicole's script;
@@ -341,10 +364,23 @@ Function SetNicoleHood()
     if !nicole || !NicoleBlackHoodInventory || _equippingNicoleSet
         return
     endif
+    if _settingNicoleHood
+        ; Another call arrived during the (slow) removal: run again from fresh state when it ends.
+        _nicoleRefreshPending = True
+        return
+    endif
+    _settingNicoleHood = True
 
     StorageUtil.AdjustIntValue(nicole, GooBelt_Utils.NicoleBeltRecoveryKey(), 1)
     WearNicolePiece(nicole, NicoleBlackHoodInventory, NicoleBlackHoodRendered, IsHoodDue())
     StorageUtil.AdjustIntValue(nicole, GooBelt_Utils.NicoleBeltRecoveryKey(), -1)
+
+    _settingNicoleHood = False
+    if _nicoleRefreshPending
+        _nicoleRefreshPending = False
+        ; EquipNicoleSet applies the hood itself at its end.
+        EquipNicoleSet()
+    endif
 EndFunction
 
 ; Wears the Warded belt, collar and both cuffs, and the bra too when abWithBra (the Soul-Goo outfit has no bra).
@@ -358,48 +394,72 @@ Function EquipNicoleWardedSet(Actor akNicole, Bool abWithBra)
     WearNicolePiece(akNicole, NicoleWardedLegCuffsInventory, NicoleWardedLegCuffsRendered, True)
 EndFunction
 
-; Wears the inventory item and its rendered device, or (abWear False) takes both away. The pair is
-; equipped directly, not through DD's lock flow, so a stolen piece can be put back the same way.
+; UD sends this once it has set a device up. Mod event registrations are not saved, so WearNicolePiece registers before
+; every lock; only Nicole's devices are kept.
+Event OnNicoleDeviceLocked(String asSource, Form akWearer, Form akInventory, Form akRendered)
+    GooBelt_Utils.TrackLockedDevice(self, LockedDevicesKey, akWearer, akRendered, MaxTrackedDevices, NicoleRef)
+EndEvent
+
+; Locks the inventory item and its rendered device on her through DD's lock flow (so UD registers the device and the authorized
+; removal finds it), or (abWear False) takes both away through UD's authorized unlock with our removal token, like the player's
+; spare suit; DD refuses a plain RemoveItem of a quest item. Both wait for UD, so callers hold _equippingNicoleSet or
+; _settingNicoleHood and the recovery counter across it: OnItemRemoved theft recovery and a second EquipNicoleSet stay out
+; while UD moves her devices.
 Function WearNicolePiece(Actor akNicole, Armor akInventory, Armor akRendered, Bool abWear)
     if !akInventory
         return
     endif
 
     if !abWear
-        if akRendered && akNicole.GetItemCount(akRendered) > 0
-            akNicole.RemoveItem(akRendered, akNicole.GetItemCount(akRendered), True)
-        endif
-        if akNicole.GetItemCount(akInventory) > 0
-            akNicole.RemoveItem(akInventory, akNicole.GetItemCount(akInventory), True)
+        if !GooBelt_Utils.RemoveDeviceWithRetries(akNicole, UDCDmain, akInventory, akRendered, None, True, True, MaxAttempts, \
+            DeviceTimeoutSeconds, DevicePollSeconds, RemoveSettleSeconds, "Nicole's set", True)
+            Debug.Trace("GooBelt: Nicole's set could not remove " + akInventory + " through UD; she keeps it")
         endif
         return
     endif
 
-    if akNicole.IsEquipped(akInventory) && (!akRendered || akNicole.IsEquipped(akRendered))
+    zadLibs loc_libs = GooBelt_Utils.DdLibs()
+    if !akRendered || !loc_libs
+        Debug.Trace("GooBelt: cannot lock " + akInventory + " on Nicole (rendered device or zadLibs missing)")
         return
     endif
 
-    if !akNicole.IsEquipped(akInventory)
-        if akRendered
-            Int renderedCount = akNicole.GetItemCount(akRendered)
-            if renderedCount > 0
-                akNicole.RemoveItem(akRendered, renderedCount, true)
-            endif
+    if akNicole.GetItemCount(akRendered) > 0
+        if UDCDmain && !UDCDmain.getDeviceByInventory(akNicole, akInventory)
+            ; Worn directly by builds before 0.3.122 (never locked through DD), so UD cannot unlock it later.
+            Debug.Trace("GooBelt: Nicole wears " + akRendered + " but UD has no entry for it (equipped directly by an older build); not re-locked")
+        elseif !akNicole.IsEquipped(akRendered)
+            akNicole.EquipItem(akRendered, True, True)
         endif
-
-        if akNicole.GetItemCount(akInventory) < 1
-            akNicole.AddItem(akInventory, 1, true)
-        endif
-        akNicole.EquipItem(akInventory, true, true)
+        return
     endif
 
-    if akRendered && !akNicole.IsEquipped(akRendered)
-        if akNicole.GetItemCount(akRendered) < 1
-            akNicole.AddItem(akRendered, 1, true)
+    RegisterForModEvent(LockedEventName, "OnNicoleDeviceLocked")
+    Int loc_attempt = 0
+    while loc_attempt < MaxAttempts
+        loc_attempt += 1
+        if GooBelt_Utils.FitDeviceAndWait(self, LockedDevicesKey, akNicole, loc_libs, akInventory, akRendered, None, "", \
+            DeviceTimeoutSeconds, DevicePollSeconds, "Nicole's set")
+            return
         endif
-        akNicole.EquipItem(akRendered, true, true)
+        Debug.Trace("GooBelt: Nicole's set lock attempt " + loc_attempt + "/" + MaxAttempts + " failed for " + akInventory)
+    endwhile
+EndFunction
+
+; Called by GooBelt_NicoleScript once it has pulled a stolen piece back. A device UD still has registered on her only needs its
+; inventory item equipped again, which is what UD's own trade handler does (UD_CustomDevice_EquipScript.psc:118-124); otherwise
+; EquipNicoleSet locks whatever is missing through DD's flow.
+Function RestoreNicolePiece(Form akItem)
+    Actor nicole = NicoleRef as Actor
+    Armor loc_armor = akItem as Armor
+    if nicole && loc_armor && UDCDmain
+        UD_CustomDevice_RenderScript loc_device = UDCDmain.getDeviceByInventory(nicole, loc_armor)
+        if loc_device && nicole.GetItemCount(loc_device.deviceRendered) > 0
+            nicole.EquipItem(loc_armor, False, True)
+            return
+        endif
     endif
-    Debug.Trace("GooBelt: equipped " + akInventory + " on Nicole")
+    EquipNicoleSet()
 EndFunction
 
 Function TryBuySoulKey(Actor akSpeaker)

@@ -15,6 +15,7 @@ internal static partial class Dialogue
     private const string PureGooSuitFollowScript = "TIF_GooBelt_PureGooSuitFollow";
     private const string PureGooSuitRemoveScript = "TIF_GooBelt_PureGooSuitRemove";
     private const string PureGooSuitDismissScript = "TIF_GooBelt_NicoleDismiss";
+    private const string DismissPrompt = "It's time for us to part ways.";
 
     // The wearing topic gains the offer as its first INFO (the four existing lines plus a fifth). The original INFO, kept so its FormID
     // stays, now shows only while the quest runs before stage 70; at stage 70 she changes into the Red suit and the topic is retired.
@@ -209,6 +210,15 @@ internal static partial class Dialogue
         var topic = source.DeepCopy();
         // DeepCopy carries Skyrim's 18 INFOs; the override must hold only ours.
         topic.Responses.Clear();
+        // Skyrim.esm is localized: its strings live in the game's Strings folder or BSAs, which a runner holding only the .esm
+        // (CI) lacks, so the copied prompt would read back empty. Set the prompt explicitly and fail when a readable
+        // source disagrees, so the record is the same wherever the build runs.
+        var sourcePrompt = source.Name?.String;
+        if (!string.IsNullOrEmpty(sourcePrompt) && sourcePrompt != DismissPrompt)
+        {
+            throw new InvalidDataException($"Skyrim.esm's dismiss prompt is '{sourcePrompt}', expected '{DismissPrompt}'.");
+        }
+        topic.Name = DismissPrompt;
         // The header of the winning override (Dragonborn.esm, probed 2026-11-18): Dawnguard's and Dragonborn's are 7 / 145.
         topic.Version2 = 7;
         topic.Unknown = 145;

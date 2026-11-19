@@ -6,8 +6,8 @@ environment commands: `BUILDING.md`; live MO2 path and sibling-repo facts: `WORK
 
 ## Status
 
-As of 0.3.121: verifier PASS 6080, 56 PEX, ESP sha256
-`b0696f19e449397d90c12a55ac86afdfc434b3eb7e2c83960ce35336cb696702`. The Pure Goo Suit is fixed to Yngol Barrow and hints at the coral dragon claw. Saves from before 0.3.110 are not supported
+As of 0.3.122: verifier PASS 6082, 56 PEX, ESP sha256
+ce38eb82816ec80bb94fb8cf9da9c549b767d828dbe3a7225254490c35b118df. Nicole's devices go on through DD's lock flow and come off through UD's authorized unlock; removals wait up to 10 s for UD. The Pure Goo Suit is fixed to Yngol Barrow and hints at the coral dragon claw. Saves from before 0.3.110 are not supported
 (old-save compatibility code was removed). Implemented: the Goo-Steel belt
 and bra, the Phase 2 quest, Nicole's NPC (exported face, voice, daily routine), the CK farmhouse with
 its map marker, the full Warded set (belt, bra, collar, both cuffs, procedural rune textures,

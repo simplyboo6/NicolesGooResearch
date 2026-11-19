@@ -49,7 +49,7 @@ Event OnItemRemoved(Form akBaseItem, int aiItemCount, ObjectReference akItemRefe
         Self.AddItem(akBaseItem, aiItemCount, true)
     endif
 
-    controller.EquipNicoleSet()
+    controller.RestoreNicolePiece(akBaseItem)
 
     StorageUtil.AdjustIntValue(Self, GooBelt_Utils.NicoleBeltRecoveryKey(), -1)
     Debug.Trace("GooBelt: recovered Nicole's set piece " + akBaseItem + " after it was removed")
