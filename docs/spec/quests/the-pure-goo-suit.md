@@ -233,6 +233,93 @@ the 2026-11-15 rule in [npcs-and-places.md](../npcs-and-places.md#gag-speak) tha
   every unlock and struggle route from that menu (play-test item).
 - **Follower frameworks** may manage her outfit. Her worn devices are quest items and stay on.
 
+### Location comments
+
+Specified 2026-11-19 (user decisions: vanilla trigger boxes only, no `OnLocationChange`, no new
+triggers, no custom voice type). While she follows, Nicole comments at vanilla's follower-comment
+trigger boxes with her own lines instead of the stock ones, the way Serana does.
+
+**How vanilla does it** (probed in `Skyrim.esm`/`Dawnguard.esm`/`Dragonborn.esm` with Mutagen,
+2026-11-19):
+
+- About 180 placed triggers run `WICommentTriggerScript` (base `defaultWICommentTRIG`:
+  `FollowerFaction` = `WIFollowerCommentFaction`, `FollowerPackage` = `PlayerFollowerPackage`).
+  An actor in that faction or running that package fires the trigger once; it disables its linked
+  ref and sends `CommentKeyword.SendStoryEvent(akRef1 = actor)`. The keywords are
+  `WICommentEntrances` (15 triggers), `WICommentSetPiece` (63, views) and `WICommentDanger` (85).
+  All are in dungeons or wilderness, with none in cities, inns, the College or Blackreach. Yngol Barrow
+  has one of each.
+- The Script Event node holds the single quest node `WIFollowerCommentNode` (flags 0, so the event
+  is not shared on). It tries its quests in order. `Skyrim.esm` lists `FollowerCommentary01`-`03`
+  (`04C49D`, `04C6EB`, `04C727`). `Dawnguard.esm` overrides the node and puts Serana's
+  `DLC1NPCCommentary03`, `02`, `01` first, gated by a `DLC1NPCMentalModel` quest variable.
+- Each commentary quest's event condition is `GetEventData` keyword. Its one alias is filled from
+  event Ref1 and needs `PotentialFollowerFaction`, which Nicole has. Its lines are `GetIsVoiceType`
+  gated, entrance lines also use `LocationHasKeyword` (e.g. `LocSetCave`), and one scene plays a line.
+- `FemaleSultry` has five stock lines here ("What a sight...", "I smell blood.", "Oh, look. A Nordic
+  ruin.", "A dwarven city. A place of mystery and death.", "Look, a cave. An exciting place to
+  venture, if you know what you're doing.").
+
+**Design.**
+
+- Vanilla comment triggers fire only for actors in `WIFollowerCommentFaction` or running the vanilla
+  `PlayerFollowerPackage`. During the adventure Nicole runs our copy `GooBelt_PureGooSuitFollowPackage` (`0x94B`) and is
+  not a vanilla follower, so triggers do not fire for her until she becomes a normal follower after the quest completes.
+- Three quests, `GooBelt_NicoleCommentaryEntrances`, `GooBelt_NicoleCommentarySetPiece` and
+  `GooBelt_NicoleCommentaryDanger`, not run-once.
+  Each has a Script Event start condition `GetEventData` keyword = its keyword and one alias,
+  Nicole, filled from event Ref1 with the single alias condition `GetIsID` Nicole. Nicole never
+  speaks a vanilla commentary line (user decision 2026-11-19): whenever she fires a trigger our
+  quest starts and takes the event, and if none of her lines matches (an uncovered entrance such
+  as a cave or fort, or she is gagged) she stays silent. Every line carries `GetIsID` Nicole and
+  `WornHasKeyword` `zad_DeviousGag` == 0. Other followers fail the alias and fall through to
+  Serana's and vanilla's quests unchanged.
+- If one of our quests is still running when she fires another trigger of the same type, the
+  Story Manager cannot start it and the event would fall through to a vanilla line. The quest
+  therefore stops as soon as its line ends. The stock line can still play if the same trigger type
+  fires again within those few seconds, an accepted gap (closing it would mean overriding the three
+  vanilla quests too).
+- `WIFollowerCommentNode` is overridden in our plugin (Dawnguard is already a master) with our three
+  quests first, then Dawnguard's six in Dawnguard's order. This is the one vanilla-record override
+  the feature needs. Another mod that overrides the same node conflicts, and the last one loaded wins.
+- Nicole keeps `FemaleSultry`. Our lines are conditioned on `GetIsID` and stay unvoiced via
+  Fuz Ro D-oh.
+- Each quest plays its line through a generated one-line scene copied from vanilla's
+  `WIFollowerChatter01Scene` (`04C6D3`): Begin on Quest Start, Stop Quest on End, one dialogue
+  action on a Scene-category topic. Vanilla's scene fragment only writes a commented-out trace, so
+  ours has no script. Built in 0.3.123 (`Records/DialogueNicoleCommentary.cs`).
+
+**Lines** (random within each group; specific-place lines are ordered first):
+
+| Quest | Condition | Line |
+| --- | --- | --- |
+| Entrances | `GetInCurrentLoc` `YngolBarrowLocation` | Yngol Barrow. The goo traps are still in there, and so are the draugr. They always come back. |
+| Entrances | `LocationHasKeyword` `LocSetNordicRuin` | Another barrow. If these draugr are anything like Yngol's, they won't stay dead. |
+| Entrances | `LocationHasKeyword` `LocSetDwarvenRuin` | The Dwemer bound metal without any goo. I'd trade every note I own to know how. |
+| Entrances | `LocationHasKeyword` `LocSetDwarvenRuin` | Dwarven scrap smelts down into ingots. My smelter could use the work. |
+| Entrances | `LocationHasKeyword` `LocTypeFalmerHive` | Falmer are blind, but their hearing is sharp. Tread lightly. |
+| Entrances | `LocationHasKeyword` `LocTypeFalmerHive` | Where there are Falmer, there are chaurus. Mind their spit. |
+| Entrances | `LocationHasKeyword` `LocTypeWarlockLair` | Warlocks. If they've been filling black soul gems, I want them. |
+| Entrances | `LocationHasKeyword` `LocTypeVampireLair` | If one bites you, cure it within three days. I'm not studying vampirism too. |
+| SetPiece | `GetInCurrentLoc` `YngolBarrowLocation` | Every time I come back here, I tell myself it's for the research. |
+| SetPiece | none | Two years in a farmhouse with my notes. I'd forgotten Skyrim could look like this. |
+| Danger | `GetInCurrentLoc` `YngolBarrowLocation` | Mind the goo traps. I've seen what they do to someone without a suit. |
+| Danger | none | Careful. The last time I ignored a feeling like this, someone else paid for it. |
+
+Entrance coverage (location keywords of the 15 vanilla entrance-trigger locations, probed 2026-11-19): Yngol Barrow and
+Bloodskal Barrow (Nordic ruin), Kagrenzel (Dwemer ruin and Falmer hive, so one random group of four), Boulderfall Cave and
+Highpoint Tower (warlocks), Redwater Den (vampires). The other eight (bandit, animal and plain caves, Moesring Pass,
+the Volkihar dungeon) have no line and she stays silent. View (63) and danger (85) triggers always have a line.
+
+Lore checks: draugr "always come back" and the goo traps come from her journal
+([goo-protection.md](goo-protection.md)); "two years" is 4E 199 to 4E 201; Sanguinare Vampiris
+turns after three days and any cure disease works; Dwarven scrap smelts into Dwarven metal ingots.
+
+**Not yet verified in game (reasoned, unverified; tracked in `PLAN.md` "Active known-unknowns"):** whether two quests listed in one node are tried in order
+until one starts; whether `LocationHasKeyword` sees a parent location's keywords in sub-cells;
+whether Fuz Ro D-oh covers lines played by `Say` or a scene; whether a spent trigger re-arms on
+cell reset.
+
 ## Nicole's worn pieces (0.3.118)
 
 Play-test of 0.3.117: once Nicole was a follower, UD's help menu let the player unlock her Warded

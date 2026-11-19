@@ -330,7 +330,10 @@ PS — The Pure Goo Suit  (save first; run after SM12, before SM14)
     [ ] While she follows, the UD menu on her devices offers no unlock or struggle, her devices show in her trade
         inventory but cannot be taken (a taken piece returns to her), and no animation loop starts. Needs a new game or a
         0.3.118+ save.
-  If it fails: docs/testplan-full.txt PS1-PS25.
+    [ ] With Nicole following, walk into a dungeon not yet visited with a follower: at the entrance, a view or a
+        danger spot she says one of her own lines (e.g. "Another barrow. If these draugr are anything like Yngol's,
+        they won't stay dead."), never a stock one; at a plain cave she says nothing.
+  If it fails: docs/testplan-full.txt PS1-PS25, LC1-LC6.
 
 Log check (~2 min)
 ------------------

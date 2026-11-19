@@ -6,8 +6,8 @@ environment commands: `BUILDING.md`; live MO2 path and sibling-repo facts: `WORK
 
 ## Status
 
-As of 0.3.122: verifier PASS 6082, 56 PEX, ESP sha256
-ce38eb82816ec80bb94fb8cf9da9c549b767d828dbe3a7225254490c35b118df. Nicole's devices go on through DD's lock flow and come off through UD's authorized unlock; removals wait up to 10 s for UD. The Pure Goo Suit is fixed to Yngol Barrow and hints at the coral dragon claw. Saves from before 0.3.110 are not supported
+As of 0.3.123: verifier PASS 6176, 56 PEX, ESP sha256
+e80b2fb2e7ef1b5826d41414fd6c45d206b682592994b86d71ae94f4bb0f0e6d. Nicole comments with her own lines at vanilla's follower-comment triggers (branch `nicole-location-comments`). Nicole's devices go on through DD's lock flow and come off through UD's authorized unlock; removals wait up to 10 s for UD. The Pure Goo Suit is fixed to Yngol Barrow and hints at the coral dragon claw. Saves from before 0.3.110 are not supported
 (old-save compatibility code was removed). Implemented: the Goo-Steel belt
 and bra, the Phase 2 quest, Nicole's NPC (exported face, voice, daily routine), the CK farmhouse with
 its map marker, the full Warded set (belt, bra, collar, both cuffs, procedural rune textures,
@@ -15,7 +15,7 @@ non-consuming ward charm, shared removal lockout, five forge recipes), the Goo E
 in Wards quests, The Pure Goo Belt quest, The Pure Goo Suit quest (built 0.3.117, play-test fixes 0.3.118) with the 24 armored Soul-Goo recipes (0.3.116), Nicole's gag-speak exclusion, the Black Soul-Goo set with its panel gag, bondage mode and event-driven monitor,
 the armored Heavy/Light sets with enchanting, and the put-back of covered devices. Only part of it
 has been play-tested. Awaiting in-game play-test (`docs/testplan-full.txt`): S1-S9, WS1-WS8, BG1-BG12,
-BM1-BM23, BC1-BC8, AR1-AR9, EN1-EN8, DI1, R6, R8-R10, TW8-TW12, E11, E12, PG13, PS1-PS25; the rest is in "Open work" below. Version
+BM1-BM23, BC1-BC8, AR1-AR9, EN1-EN8, DI1, R6, R8-R10, TW8-TW12, E11, E12, PG13, PS1-PS25, LC1-LC6; the rest is in "Open work" below. Version
 history, per-build gates and ESP hashes: `CHANGELOG.md`.
 
 The maintainability refactor (Papyrus wrapping, shared helpers, generated FormIds, verifier splits) is
@@ -69,6 +69,9 @@ on branch `maintainability`; the ESP is unchanged. Its in-game smoke test, TESTP
     the player's spare suit (Nicole's Spare Soul-Goo set, `0x000965`-`0x000970`), her hood only while companion state > 0,
     and her own quest-unique devices (`0x000971`-`0x00098A`) so UD's help menu can no longer unlock them.
   - [ ] In-game acceptance (TESTPLAN PS1-PS25).
+  - [x] 0.3.123 location comments as a follower (spec "Location comments"): three Story-Manager commentary quests
+    (`0x00098E`-`0x0009A2`, one-line scenes, 12 lines) and the `WIFollowerCommentNode` override, Serana-style.
+  - [ ] In-game acceptance of the location comments (TESTPLAN LC1-LC6).
 - [ ] **Phase 4 — packaging and walkthrough:** FOMOD, release workflow, and walkthrough.
 
 ## Locked decisions
@@ -130,6 +133,14 @@ on branch `maintainability`; the ESP is unchanged. Its in-game smoke test, TESTP
 ## Active known-unknowns
 
 In-game, unless stated. Test steps are in "Open work" below and `docs/testplan-full.txt`.
+
+- Nicole's location comments (0.3.123, TESTPLAN LC1-LC6; reasoned, unverified): a Story Manager quest node tries its
+  quests in order and stops at the first that starts (inferred from Dawnguard putting Serana's quests first); a quest
+  whose event-filled alias fails to fill does not start, so other followers fall through; a scene whose topic has no
+  valid INFO ends at once and stops the quest; `LocationHasKeyword`/`GetInCurrentLoc` on the speaker see the dungeon's
+  location from inside sub-cells; Fuz Ro D-oh covers the unvoiced scene lines; whether a spent trigger re-arms on cell
+  reset; triggers do not fire for her on The Pure Goo Suit's own follow package (`0x94B`) during the adventure, only as a
+  vanilla follower. Another mod overriding `WIFollowerCommentNode` would win or lose by load order.
 
 - The Pure Goo Suit (0.3.117, TESTPLAN PS1-PS25; all reasoned, unverified): quest stages and objectives reset on `Start()`
   after `Stop()`; `IsInLocation` includes child locations, and the timing of `OnLocationChange`; a teammate with an alias
@@ -287,6 +298,12 @@ requires an in-game check.
   visible in her trade inventory but not takeable, with no unlock, struggle or cut in UD's help menu and no animation loop
   (a save from 0.3.118 or a new game is required; PS24 is a note only).
 
+### Nicole's location comments (0.3.123; TESTPLAN LC1-LC6)
+
+- [ ] **[test]** Implemented; in-game acceptance pending: her own lines at Yngol Barrow, the covered entrance types, views
+  and danger; silence at uncovered entrances and while gagged; no stock FemaleSultry line; other followers and Serana
+  unchanged; the quest stops after each line. Claims in Active known-unknowns.
+
 ### Nicole gag speak (0.3.113; TESTPLAN GS1-GS3)
 
 - [ ] **[test]** Implemented; in-game acceptance pending: "Mmph!" while gagged, the reopened conversation, and
@@ -436,7 +453,17 @@ Evidence is `file:line` into `Scripts/Source` and the pinned `tools/deps` source
 
 ### Tooling and records
 
-- **Verifier scope:** the verifier checks wiring and load-bearing values only; exact player-facing text lives in docs/spec/ and is not asserted (0.3.75).
+- **Follower comment triggers (probed with Mutagen 2026-11-19, `Skyrim.esm`/`Dawnguard.esm`/`Dragonborn.esm`):** placed
+  triggers run `WICommentTriggerScript` (`Data/Source/Scripts/WICommentTriggerScript.psc`: fires once for
+  `FollowerFaction` or `FollowerPackage`, then `CommentKeyword.SendStoryEvent(akRef1 = actor)`); base `defaultWICommentTRIG`
+  sets `WIFollowerCommentFaction`/`PlayerFollowerPackage`. 15 `WICommentEntrances` (`04C5BA`), 63 `WICommentSetPiece`
+  (`04C5D6`), 85 `WICommentDanger` (`04C6D2`), none in cities or inns. `WIFollowerCommentNode` (`04C729`, parent
+  `01379A`, previous sibling `047AE9`, flags 0) is overridden by Dawnguard (Version2 5) to list `DLC1NPCCommentary03`-`01`
+  (`015AA5`-`015AA3`, gated by `DLC1NPCMentalModel::IsFollowing_var`) ahead of `FollowerCommentary01`-`03`; each quest's
+  event condition is `GetEventData` GetIsID Keyword, its alias is filled from event data 12626 (Ref1), and vanilla's needs
+  `PotentialFollowerFaction`. Lines are voice-type gated; `FemaleSultry` has five (Voices_en0.bsa). The scene
+  (`WIFollowerChatter01Scene` `04C6D3`) is Begin on Quest Start + Stop Quest on End with one dialogue action.
+- **Verifier scope:** the verifier checks wiring and load-bearing values only; exact player-facing text lives in docs/spec/ and is not asserted (0.3.75). Exceptions: from 0.3.117 The Pure Goo Suit and from 0.3.123 Nicole's location-comment verifiers assert their lines literally, so a wording change there also needs the verifier updated.
 - **Manual source merge:** the source needs only `Skyrim.esm`; Mutagen refuses to write a plugin
   whose filename does not match its ModKey, so it must be named `GooBelt.esp` in its own directory.
   `EnumerateMajorRecords()` also yields nested placed refs, landscape and navmesh, so a generic

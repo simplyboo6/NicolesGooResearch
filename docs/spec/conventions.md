@@ -226,6 +226,33 @@ Bondage mode records ([panel gag](devices/bondage-mode.md#black-soul-goo-panel-g
 | `GooBelt_BondageCombatAbility` | ability (hidden; `IsInCombat == 1`) |
 | `GooBelt_BondageCombatEffect` | magic effect (script `GooBelt_BondageCombatEffect`) |
 
+Nicole's location comments ([Location comments](quests/the-pure-goo-suit.md#location-comments); fixed once allocated):
+
+| Record | Description |
+| --- | --- |
+| `GooBelt_NicoleCommentaryEntrances` | quest (Story Manager Script Event, entrance comments) |
+| `GooBelt_NicoleCommentarySetPiece` | quest (Story Manager Script Event, view comments) |
+| `GooBelt_NicoleCommentaryDanger` | quest (Story Manager Script Event, danger comments) |
+| `GooBelt_NicoleCommentaryEntrancesScene` | scene (one line) |
+| `GooBelt_NicoleCommentarySetPieceScene` | scene (one line) |
+| `GooBelt_NicoleCommentaryDangerScene` | scene (one line) |
+| `GooBelt_NicoleCommentaryEntrancesTopic` | scene topic |
+| `GooBelt_NicoleCommentarySetPieceTopic` | scene topic |
+| `GooBelt_NicoleCommentaryDangerTopic` | scene topic |
+| `GooBelt_NicoleCommentaryYngolEntranceInfo` | INFO |
+| `GooBelt_NicoleCommentaryNordicRuinInfo` | INFO |
+| `GooBelt_NicoleCommentaryDwemer1Info` | INFO |
+| `GooBelt_NicoleCommentaryDwemer2Info` | INFO |
+| `GooBelt_NicoleCommentaryFalmer1Info` | INFO |
+| `GooBelt_NicoleCommentaryFalmer2Info` | INFO |
+| `GooBelt_NicoleCommentaryWarlockLairInfo` | INFO |
+| `GooBelt_NicoleCommentaryVampireLairInfo` | INFO |
+| `GooBelt_NicoleCommentaryYngolViewInfo` | INFO |
+| `GooBelt_NicoleCommentaryViewInfo` | INFO |
+| `GooBelt_NicoleCommentaryYngolDangerInfo` | INFO |
+| `GooBelt_NicoleCommentaryDangerInfo` | INFO |
+| `WIFollowerCommentNode` (Skyrim `04C729`) | Story Manager quest node override: our three quests first, then Dawnguard's six |
+
 The legacy placed references (`GooBelt_JournalRef`, `GooBelt_NicoleRef`, `GooBeltNicoleHouseInterior`,
 `GooBelt_NicoleHouseMapMarker`, `GooBelt_Forge`, `GooBelt_Smelter`) are manual-source owned but keep
 their existing FormIDs for save stability. Code-owned FormIDs stay below `0x1000`; new records created

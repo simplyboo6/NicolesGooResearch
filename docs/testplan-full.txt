@@ -1420,6 +1420,37 @@ PS25 — Coral Dragon Claw hint (0.3.121)
       someone's taken it, Birna in Winterhold sells one. Her shop is Birna's Oddments."; it can be asked again.
   Do: once the quest is past stage 10 (after the boss dies), and with the quest not running.   Expect: the topic is not offered.
 
+Nicole's location comments (LC1-LC6, 0.3.123; docs/spec/quests/the-pure-goo-suit.md "Location comments")
+-----------------------------------------------------------------------------------------------------------
+Setup: Nicole recruited as a follower (PS12), ungagged. Each vanilla comment trigger fires once, so use dungeons not yet
+visited with any follower (or a new game). Console: `sqv GooBelt_NicoleCommentaryEntrances` (SetPiece, Danger) shows
+whether a quest is running.
+
+LC1 — Yngol Barrow
+  Do: walk Nicole into Yngol Barrow after The Pure Goo Suit completes.   Expect: at the entrance "Yngol Barrow. The goo
+      traps are still in there, and so are the draugr. They always come back."; at the view trigger "Every time I come back
+      here, I tell myself it's for the research."; at the danger trigger "Mind the goo traps. I've seen what they do to
+      someone without a suit." No stock FemaleSultry line ("Oh, look. A Nordic ruin.") plays.
+LC2 — Entrance types
+  Vanilla has only 15 entrance triggers. Those with one of her lines: Kagrenzel (Dwemer ruin and Falmer hive: one of the
+  four Dwemer/Falmer lines), Boulderfall Cave and Highpoint Tower (warlocks), Redwater Den (vampires), Bloodskal
+  Barrow (Nordic ruin), Yngol Barrow (LC1).
+  Do: enter Kagrenzel, Boulderfall Cave and Redwater Den.   Expect: a line for that type, never a stock line.
+  Do: enter a bandit or animal cave with an entrance trigger (Stony Creek Cave, Broken Helm Hollow, Pinepeak Cavern).
+      Expect: Nicole says nothing (no stock "Look, a cave..." line).
+LC3 — Views and danger elsewhere
+  Do: walk past a view trigger (e.g. Bleak Falls Barrow, Bard's Leap Summit) and a danger trigger in any other dungeon.
+      Expect: "Two years in a farmhouse with my notes. I'd forgotten Skyrim could look like this." and "Careful. The last
+      time I ignored a feeling like this, someone else paid for it."
+LC4 — Gagged
+  Do: with a DD gag on Nicole, pass a trigger.   Expect: she says nothing, and no stock line plays.
+LC5 — Other followers
+  Do: dismiss Nicole, recruit a vanilla follower (and Serana, if available) and pass fresh triggers.   Expect: their normal
+      stock (or Serana's) comments still play.
+LC6 — Restart and log
+  Do: pass two triggers of the same type a minute apart.   Expect: both comment; the quest is not left running after the
+      line (sqv). Papyrus.0.log has no errors naming GooBelt_NicoleCommentary.
+
 Nicole gag speak (GS1-GS3; docs/spec/npcs-and-places.md "Gag speak")
 --------------------------------------------------------------------
 Setup: a DD gag (not a quest gag) worn by the player, Nicole not a follower.
