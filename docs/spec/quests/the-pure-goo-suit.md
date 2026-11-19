@@ -1,9 +1,9 @@
 # The Pure Goo Suit quest
 
-Specified 2026-11-18. Implemented in 0.3.117; in-game acceptance pending (TESTPLAN PS1-PS24). Follows [The Pure Goo Belt](the-pure-goo-belt.md).
+Specified 2026-11-18. Implemented in 0.3.117, fixed to Yngol Barrow in 0.3.120; in-game acceptance pending (TESTPLAN PS1-PS24). Follows [The Pure Goo Belt](the-pure-goo-belt.md).
 
 Nicole wants to field-test the Black Soul-Goo suit she made after the Pure Goo Belt failed to
-evolve. She joins the player as a temporary companion to clear a Nordic ruin. The suit keeps her
+evolve. She joins the player as a temporary companion to test it in Yngol Barrow, the barrow next to her farmhouse. The suit keeps her
 safe from the traps, but it has no armor, so she goes home to improve it. Four days later she is
 wearing an armored, enchantable Red version, teaches the player the armored Soul-Goo recipes, and
 asks to keep traveling with them. From then on she is a normal follower.
@@ -27,11 +27,10 @@ The player answers:
 
   > Hold still while I seal you in. Only I can take it off, so don't lose me in there.
 
-  The quest starts, picking a ruin ([Choosing the ruin](#choosing-the-ruin)), and she locks
-  [the player's suit](#the-players-suit) on the player. The lines are chosen before the quest tries
-  to start, so if no ruin can be picked the quest does not start, nothing is locked on, and the
-  notification "Nicole can't think of anywhere to test the suit right now. Ask her again later." is
-  shown instead. The offer stays.
+  The quest starts, with its aliases forced to Yngol Barrow ([The ruin: Yngol Barrow](#the-ruin-yngol-barrow)),
+  and she locks [the player's suit](#the-players-suit) on the player. The forced aliases always fill,
+  so there is no "no ruin" fallback and no player-facing failure text; if `Start()` fails anyway the
+  script only writes a `Debug.Trace` line and nothing is locked on. The offer stays.
 - **"Okay"** while wearing any device that carries `zad_Lockable`: Nicole says "I can't start the
   test while you're wearing any restraints." Nothing is removed, the quest does not start, and the
   offer stays. This is the same check The Pure Goo Belt uses.
@@ -42,31 +41,30 @@ running (`GetQuestRunning`, so a quest stopped by the wait timeout offers again)
 before stage 70, the topic gives the original four lines. Once stage 70 is reached the topic is retired,
 because she no longer wears the black suit.
 
-## Choosing the ruin
+## The ruin: Yngol Barrow
 
-The quest picks one Nordic ruin at random from anywhere in Skyrim, not just near the farmhouse
-(user decision 2026-11-18), and resets the boss's cell before the player arrives. A ruin qualifies
-when its location:
+User decision 2026-11-19, replacing the random ruin pick: the quest always uses Yngol Barrow, next
+to Nicole's farmhouse. Verified in `Skyrim.esm` (probe 2026-11-19):
 
-- has `LocSetNordicRuin` and `LocTypeClearable`;
-- has a `Boss` location ref type and a map marker (`MapMarkerRefType`). With the two rules above,
-  25 Skyrim locations qualify before the exclusions below (counted from static ref data in
-  `Skyrim.esm`, Dawnguard and Dragonborn on 2026-11-18);
-- is in one of the nine Skyrim holds, not Solstheim (`GetInCurrentLocFormList` against a list of
-  the hold locations; `DLC2SolstheimLocation` is its own root);
-- is not reserved by another running quest (the location alias reserves it);
-- is not one of the ruins that main or faction quests depend on (`GetIsEditorLocation(X) == 0` for
-  each, as Dawnguard's `DLC1RH03` does): Bleak Falls Barrow, Ustengrav, Labyrinthian, Ysgramor's
-  Tomb, Skuldafn, Forelhost, and also Saarthal (College), Korvanjund (Civil War) and Dead Men's
-  Respite (Bards College).
+- `YngolBarrowLocation` `0192C9` (parent `WinterholdHoldLocation`) has a single interior cell,
+  `YngolBarrow01` `0151F5`, and the map marker reference `YngolBarrowMapMarker` `016271`.
+- The only `Boss` location-ref-type reference is `0B797E` (persistent, base `LvlDraugrAmbushBossMale`
+  `0B7989`), "Yngol's Shade" while vanilla `dunYngolBarrowQST` `0434A3` runs.
+- The barrow's other 11 draugr are disabled by vanilla design, so the boss is the only enemy. The
+  user accepts a single boss fight, and the objective reads "Defeat the guardian of Yngol Barrow".
+- The Coral Dragon Claw door is not handled (user decision: not a problem).
 
-Cleared ruins qualify too. When the quest starts it resets the boss's cell
-(`Boss.GetParentCell().Reset()`), as the vanilla Companions radiant quests do
-(`CR02QuestScript.psc:14`), so the boss is alive again. Only the boss's cell is reset: other cells
-of a multi-cell ruin keep whatever state they had.
+The `Ruin` alias is a specific-location alias forced to `YngolBarrowLocation` (Stores Text kept, no
+Find Matching conditions), and the `Boss` and `RuinMarker` aliases are forced to `0B797E` and
+`016271`. **None of the three reserves anything.** Vanilla's `dunYngolBarrowQST` starts on the
+player's first entry and its location alias 10 lacks `AllowReserved`, so reserving the location would
+probably keep it from starting (UESP bug: a generic draugr and no Helm of Yngol). The boss is not
+reserved either.
 
-The location alias is filled by "Find Matching Location" with those conditions, not closest-first;
-the `Boss` and map-marker reference aliases are filled from it, as in CR05 and `DLC1RH03`.
+When the quest starts it resets the boss's cell (`Boss.GetParentCell().Reset()`), as the vanilla
+Companions radiant quests do (`CR02QuestScript.psc:14`), so the boss is alive again on later runs.
+Later runs (reasoned, unverified): once the vanilla quest has stopped, the boss returns as a plain
+draugr boss, and the claw door stays open.
 
 ## The adventure
 
@@ -80,7 +78,7 @@ catsuit, gloves and ballet boots; Warded collar, cuffs and belt) and puts on the
 when the adventure starts. She takes the hood off again when she heads home (companion state 0),
 whichever way that happens.
 
-Objective: "Clear the draugr in <ruin>" (user decision 2026-11-19), targeting the boss. The ruin
+Objective: "Defeat the guardian of <ruin>" (user decision 2026-11-19), targeting the boss. The ruin
 alias must have the Stores Text flag, or text replacement shows "[...]" (seen in 0.3.117).
 
 ### The player's suit
@@ -115,7 +113,7 @@ does not count. The objective "Return to Nicole at <ruin>" is shown. Talking to 
 
 If she is left waiting for 72 game hours, she goes home, the notification "Nicole has returned to
 the farmhouse." is shown, and the quest stops. Her offer becomes available again, and accepting it
-picks a new ruin.
+starts a new run.
 
 ## After the boss
 
@@ -258,11 +256,11 @@ Soul-Goo Catsuit" and so on).
 
 The quest record is `GooBelt_PureGooSuit`, not start-game-enabled, built like `GooBelt_PureGooBelt`:
 a quest script, a player alias, a Nicole alias, plus the ruin location alias and its boss and
-map-marker reference aliases, and the FormList of the nine hold locations.
+map-marker reference aliases, all forced to Yngol Barrow records and none reserving.
 
 | Stage | Trigger | Objective |
 | --- | --- | --- |
-| 10 | "Okay" accepted; ruin picked; player's suit locked; Nicole follows in her hood | Clear the draugr in <ruin> |
+| 10 | "Okay" accepted; Yngol Barrow aliases filled; player's suit locked; Nicole follows in her hood | Defeat the guardian of <ruin> |
 | 50 | Boss dead | Talk to Nicole |
 | 60 | "How did the test go?" chosen; player's suit removed; start time recorded | Visit Nicole in a few days (no marker) |
 | 70 | Four game days after stage 60; outfit change | I wonder how Nicole's doing. I should go and check on her. |
@@ -286,19 +284,12 @@ map-marker reference aliases, and the FormList of the nine hold locations.
 - **No stage fragments.** Stage logic lives in script functions on the quest script, not in QF stage
   fragments, so a console `setstage` changes the stage but does not run it. Play the dialogue instead.
 - **Journal text.** The quest name, description, stage log entries and objectives are in
-  `Records/PureGooSuit.cs` (objective 10 at line 118, objective 60 at line 123 with no target). The Ruin alias has
-  `StoresText` (line 150), so `<Alias=Ruin>` resolves in the objective and log text.
-- **Ruin alias conditions** (`Records/PureGooSuit.cs`, `Data/GameForms.cs`): `LocationHasKeyword`
-  `LocSetNordicRuin` and `LocTypeClearable`, `LocationHasRefType` `Boss`, `GetInCurrentLocFormList`
-  `GooBelt_PureGooSuitHolds`, and `GetIsEditorLocation` == 0 for each of nine exclusions. The
-  Boss and RuinMarker reference aliases are required (no Optional flag), so the quest fails to start
-  without a boss and a marker.
-- **The nine holds** (`GooBelt_PureGooSuitHolds`, `Skyrim.esm`): Whiterun `016772`, Haafingar
-  `016770`, The Rift `01676C`, Eastmarch `01676A`, The Reach `016769`, Falkreath `01676F`,
-  Hjaalmarch `01676E`, The Pale `01676D`, Winterhold `01676B`.
-- **The nine exclusions** (`Skyrim.esm`): Bleak Falls Barrow `018EE9`, Ustengrav `0192BF`,
-  Labyrinthian `019262`, Ysgramor's Tomb `019265`, Skuldafn `0192AB`, Forelhost `01917A`, Saarthal
-  `019299`, Korvanjund `019261`, Dead Men's Respite `019161`.
+  `Records/PureGooSuit.cs` (objective 10, objective 60 with no target). The Ruin alias has
+  `StoresText`, so `<Alias=Ruin>` resolves in the objective and log text.
+- **Ruin aliases** (`Records/PureGooSuit.cs`, `Data/GameForms.cs`): `Ruin` has `SpecificLocation` =
+  `YngolBarrowLocation` (`0192C9`) and `StoresText` only; `Boss` and `RuinMarker` have `ForcedReference`
+  `0B797E` and `016271`. No alias carries a reserve flag or conditions. The holds FormList (retired
+  FormID `0x000949`, no longer generated) and the nine ruin exclusions were removed.
 - **Companion packages.** Global `GooBelt_PureGooSuitCompanionState` (`0x00094A`: 0 none, 1 follow,
   2 wait) gates two packages on Nicole's quest alias: the follow package `0x00094B` (a copy of vanilla
   `PlayerFollowerPackage` `05C84B`) and the wait package `0x00094C` (a Sandbox copy of `101CD0`
@@ -339,7 +330,7 @@ map-marker reference aliases, and the FormList of the nine hold locations.
 
 Verified against `Skyrim.esm`, Dawnguard, Dragonborn and the vanilla and UD script sources, and
 recorded above: follower INFO coverage of `FemaleSultry`, the recruit and dismiss topics and their
-conditions, the dismiss INFO ordering, the ruin conditions, the ingredient FormIDs, and UD's follower
+conditions, the dismiss INFO ordering, the Yngol Barrow records (2026-11-19), the ingredient FormIDs, and UD's follower
 handling. Still reasoned, unverified, and play-test items (TESTPLAN PS1-PS24):
 
 - quest stages and objectives reset on `Start()` after `Stop()` (CK wiki: Run Once "prevents the
@@ -352,6 +343,6 @@ handling. Still reasoned, unverified, and play-test items (TESTPLAN PS1-PS24):
 - swapping the Black pieces for the Red ones does not trip the Soul-Goo monitor;
 - a completed but still running quest answers `GetQuestRunning` == 1;
 - `Cell.Reset` respawns the boss;
-- `GetInCurrentLocFormList` and `GetIsEditorLocation` match a candidate location through its parent
-  chain in a "Find Matching Location" alias;
+- vanilla `dunYngolBarrowQST` still starts on the first entry while our quest runs, since we reserve
+  nothing, so Yngol's Shade and the Helm of Yngol still work;
 - `GetRelationshipRank` with a null target compares against the player.

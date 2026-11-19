@@ -5,8 +5,7 @@ using Noggog;
 
 namespace GooBelt.Records;
 
-// The Pure Goo Suit (docs/spec/quests/the-pure-goo-suit.md): the quest with its ruin, boss and map-marker aliases, the list of
-// hold locations, the companion-state global and Nicole's follow and wait packages. The dialogue is in DialoguePureGooSuit.cs.
+// The Pure Goo Suit (docs/spec/quests/the-pure-goo-suit.md): the quest with its Yngol Barrow, boss and map-marker aliases, the companion-state global and Nicole's follow and wait packages. The dialogue is in DialoguePureGooSuit.cs.
 internal static class PureGooSuit
 {
     // Alias IDs, shared by the quest, the packages and the quest script's alias properties.
@@ -34,18 +33,6 @@ internal static class PureGooSuit
         state.WithFormKey(FormIds.PureGooSuitCompanionState);
         mod.Globals.Add(state);
         return state;
-    }
-
-    // The nine Skyrim holds; a ruin must be inside one of them, which keeps Solstheim (its own root location) out.
-    public static FormList BuildHolds(SkyrimMod mod)
-    {
-        var list = new FormList(FormIds.PureGooSuitHolds, SkyrimRelease.SkyrimSE)
-        {
-            EditorID = "GooBelt_PureGooSuitHolds",
-            Items = [.. GameForms.HoldLocations.Select(hold => new FormLink<ISkyrimMajorRecordGetter>(hold))],
-        };
-        mod.FormLists.Add(list);
-        return list;
     }
 
     // Both packages are gated by the companion-state global, so with state 0 neither applies and Nicole's own schedule runs.
@@ -76,15 +63,15 @@ internal static class PureGooSuit
         return (follow, wait);
     }
 
-    public static Quest BuildQuest(SkyrimMod mod, GlobalInt state, FormList holds, Package follow, Package wait)
+    public static Quest BuildQuest(SkyrimMod mod, GlobalInt state, Package follow, Package wait)
     {
         var quest = mod.Quests.AddNew().WithFormKey(FormIds.PureGooSuitQuest);
         quest.EditorID = "GooBelt_PureGooSuit";
         quest.QuestFormVersion = 0;
         quest.Name = "The Pure Goo Suit";
-        quest.Description = "Nicole wants to field-test her Black Soul-Goo suit, and has offered to come with me and clear a Nordic ruin.";
+        quest.Description = "Nicole wants to field-test her Black Soul-Goo suit, and has offered to come with me to Yngol Barrow.";
         quest.Type = Quest.TypeEnum.SideQuest;
-        // No Run Once flag: Stop() then Start() refills the aliases and picks a new ruin.
+        // No Run Once flag: Stop() then Start() refills the aliases, so the quest can run again.
         quest.Flags = 0;
         quest.Priority = 50;
         quest.NextAliasID = 5;
@@ -109,13 +96,13 @@ internal static class PureGooSuit
         adapter.Aliases.Add(AliasScript("Boss", BossAliasId, "GooBelt_PureGooSuitBossAlias"));
         quest.VirtualMachineAdapter = adapter;
 
-        quest.Stages.Add(Stage(10, "Nicole came with me to test her Black Soul-Goo suit by clearing <Alias=Ruin>. I should kill its leader."));
-        quest.Stages.Add(Stage(50, "The leader of <Alias=Ruin> is dead. I should talk to Nicole about how the suit held up."));
+        quest.Stages.Add(Stage(10, "Nicole came with me to test her Black Soul-Goo suit at <Alias=Ruin>. I should defeat its guardian."));
+        quest.Stages.Add(Stage(50, "The guardian of <Alias=Ruin> is dead. I should talk to Nicole about how the suit held up."));
         quest.Stages.Add(Stage(60, "The suit kept Nicole safe, but it has no armor. She went home to improve it, and I should visit her in a few days."));
         quest.Stages.Add(Stage(70, "Nicole should have finished her research by now. I should go and check on her."));
         quest.Stages.Add(Stage(100, "Nicole is wearing a new armored Red Soul-Goo suit, and her findings taught me how to craft the armored Soul-Goo pieces.", complete: true));
 
-        quest.Objectives.Add(Objective(10, "Clear the draugr in <Alias=Ruin>", BossAliasId));
+        quest.Objectives.Add(Objective(10, "Defeat the guardian of <Alias=Ruin>", BossAliasId));
         // Shown by the quest script while Nicole waits at the ruin; it is a script state, not a stage, because stages only move forward.
         quest.Objectives.Add(Objective(20, "Return to Nicole at <Alias=Ruin>", NicoleAliasId));
         quest.Objectives.Add(Objective(50, "Talk to Nicole", NicoleAliasId));
@@ -141,28 +128,20 @@ internal static class PureGooSuit
         nicoleAlias.PackageData.Add(new FormLink<IPackageGetter>(wait.FormKey));
         quest.Aliases.Add(nicoleAlias);
 
-        // Find Matching Location: a Nordic ruin picked at random from the nine holds, reserved so no other quest uses it.
-        var ruinAlias = new QuestAlias
+        // Yngol Barrow is forced (the user's decision), and none of the three aliases reserves anything: vanilla's dunYngolBarrowQST
+        // starts on the player's first entry and its location alias lacks AllowReserved, so a reservation would keep it from starting.
+        quest.Aliases.Add(new QuestAlias
         {
             ID = (uint)RuinAliasId,
             Name = "Ruin",
             Type = QuestAlias.TypeEnum.Location,
             // StoresText: without it the objective and log text show "[...]" for <Alias=Ruin> (seen in 0.3.117); vanilla CR05 and DLC1RH03 set it.
-            Flags = QuestAlias.Flag.ReservesLocationOrReference | QuestAlias.Flag.StoresText,
-        };
-        ruinAlias.Conditions.Add(KeywordCondition(GameForms.LocSetNordicRuin));
-        ruinAlias.Conditions.Add(KeywordCondition(GameForms.LocTypeClearable));
-        ruinAlias.Conditions.Add(RefTypeCondition(GameForms.LocRefTypeBoss));
-        ruinAlias.Conditions.Add(HoldsCondition(holds.FormKey));
-        foreach (var excluded in GameForms.ExcludedRuinLocations)
-        {
-            ruinAlias.Conditions.Add(NotEditorLocationCondition(excluded));
-        }
-
-        quest.Aliases.Add(ruinAlias);
-        // Required (no Optional flag) so the quest fails to start without a boss and a marker, as in CR05 and DLC1RH03.
-        quest.Aliases.Add(FromRuin(BossAliasId, "Boss", GameForms.LocRefTypeBoss));
-        quest.Aliases.Add(FromRuin(MarkerAliasId, "RuinMarker", GameForms.MapMarkerRefType));
+            Flags = QuestAlias.Flag.StoresText,
+            SpecificLocation = new FormLinkNullable<ILocationGetter>(GameForms.YngolBarrowLocation),
+        });
+        // Yngol's Shade, the only Boss-ref-type reference in the barrow.
+        quest.Aliases.Add(ForcedReference(BossAliasId, "Boss", GameForms.YngolBarrowBoss));
+        quest.Aliases.Add(ForcedReference(MarkerAliasId, "RuinMarker", GameForms.YngolBarrowMapMarker));
         return quest;
     }
 
@@ -170,16 +149,12 @@ internal static class PureGooSuit
     public static void BindNicole(Quest quest, FormKey nicoleRef) =>
         quest.Aliases.Single(alias => alias.ID == NicoleAliasId).ForcedReference = new FormLinkNullable<IPlacedGetter>(nicoleRef);
 
-    private static QuestAlias FromRuin(int id, string name, FormKey refType) => new()
+    private static QuestAlias ForcedReference(int id, string name, FormKey reference) => new()
     {
         ID = (uint)id,
         Name = name,
         Type = QuestAlias.TypeEnum.Reference,
-        Location = new LocationAliasReference
-        {
-            AliasID = RuinAliasId,
-            RefType = new FormLinkNullable<ILocationReferenceTypeGetter>(refType),
-        },
+        ForcedReference = new FormLinkNullable<IPlacedGetter>(reference),
     };
 
     private static ScriptObjectProperty AliasProperty(string name, int aliasId) => new()
@@ -230,34 +205,6 @@ internal static class PureGooSuit
         }
 
         boolean.Data = value;
-    }
-
-    private static ConditionFloat KeywordCondition(FormKey keyword)
-    {
-        var data = new LocationHasKeywordConditionData();
-        data.Keyword = new FormLinkOrIndex<IKeywordGetter>(data, keyword);
-        return new ConditionFloat { Data = data, CompareOperator = CompareOperator.EqualTo, ComparisonValue = 1 };
-    }
-
-    private static ConditionFloat RefTypeCondition(FormKey refType)
-    {
-        var data = new LocationHasRefTypeConditionData();
-        data.LocationReferenceType = new FormLinkOrIndex<ILocationReferenceTypeGetter>(data, refType);
-        return new ConditionFloat { Data = data, CompareOperator = CompareOperator.EqualTo, ComparisonValue = 1 };
-    }
-
-    private static ConditionFloat HoldsCondition(FormKey holds)
-    {
-        var data = new GetInCurrentLocFormListConditionData();
-        data.FormList = new FormLinkOrIndex<IFormListGetter>(data, holds);
-        return new ConditionFloat { Data = data, CompareOperator = CompareOperator.EqualTo, ComparisonValue = 1 };
-    }
-
-    private static ConditionFloat NotEditorLocationCondition(FormKey location)
-    {
-        var data = new GetIsEditorLocationConditionData();
-        data.Location = new FormLinkOrIndex<ILocationGetter>(data, location);
-        return new ConditionFloat { Data = data, CompareOperator = CompareOperator.EqualTo, ComparisonValue = 0 };
     }
 
     private static QuestStage Stage(ushort index, string text, bool complete = false)

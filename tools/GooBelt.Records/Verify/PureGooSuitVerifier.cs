@@ -3,7 +3,7 @@ using Mutagen.Bethesda.Skyrim;
 
 namespace GooBelt.Records;
 
-// The Pure Goo Suit records (docs/spec/quests/the-pure-goo-suit.md): the quest and its five aliases, the hold list, the
+// The Pure Goo Suit records (docs/spec/quests/the-pure-goo-suit.md): the quest and its five aliases, the
 // companion-state global, Nicole's two alias packages, the controller wiring and every dialogue line, including Nicole's INFO in
 // vanilla's dismiss topic. Expectations are written out independently of the builder (literal FormIDs, literal text).
 internal static class PureGooSuitVerifier
@@ -14,7 +14,7 @@ internal static class PureGooSuitVerifier
 
     private static FormKey Vanilla(uint id) => new(Skyrim, id);
 
-    public static void Verify(VerificationContext context)
+    public static void Verify(VerificationContext context, string repoRoot)
     {
         var quest = context.Mod.Quests.SingleOrDefault(candidate => candidate.EditorID == QuestEditorId);
         context.Check("The Pure Goo Suit quest exists at 000948", quest?.FormKey == new FormKey(GooBelt, 0x948));
@@ -27,10 +27,19 @@ internal static class PureGooSuitVerifier
         VerifyAliases(context, quest);
         VerifyListGlobalAndPackages(context, quest);
         VerifyController(context, quest);
+        VerifyStartScript(context, repoRoot);
         VerifyOffer(context, quest);
         VerifyQuestDialogue(context, quest);
         VerifyDismissOverride(context);
         VerifySuitRemoveTopic(context, quest);
+    }
+
+    // The forced aliases always fill, so the old "no ruin" player-facing notification must be gone from the quest script.
+    private static void VerifyStartScript(VerificationContext context, string repoRoot)
+    {
+        var path = Path.Combine(repoRoot, "Scripts", "Source", "GooBelt_PureGooSuitQuestScript.psc");
+        var text = File.Exists(path) ? File.ReadAllText(path) : null;
+        context.Check("the quest script has no \"can't think of anywhere\" notification", text is not null && !text.Contains("think of anywhere", StringComparison.Ordinal));
     }
 
     // The fallback topic "Can you get me out of this suit?": on the Goo Protection quest (always running, so it works while the suit
@@ -84,8 +93,8 @@ internal static class PureGooSuitVerifier
         string? Log(int stage) => stages.TryGetValue(stage, out var found) ? found.LogEntries.SingleOrDefault()?.Entry?.String : null;
         foreach (var (stage, text) in new (int, string)[]
         {
-            (10, "Nicole came with me to test her Black Soul-Goo suit by clearing <Alias=Ruin>. I should kill its leader."),
-            (50, "The leader of <Alias=Ruin> is dead. I should talk to Nicole about how the suit held up."),
+            (10, "Nicole came with me to test her Black Soul-Goo suit at <Alias=Ruin>. I should defeat its guardian."),
+            (50, "The guardian of <Alias=Ruin> is dead. I should talk to Nicole about how the suit held up."),
             (60, "The suit kept Nicole safe, but it has no armor. She went home to improve it, and I should visit her in a few days."),
             (70, "Nicole should have finished her research by now. I should go and check on her."),
             (100, "Nicole is wearing a new armored Red Soul-Goo suit, and her findings taught me how to craft the armored Soul-Goo pieces."),
@@ -104,7 +113,7 @@ internal static class PureGooSuitVerifier
         // Objective 60 has no target, so it shows no quest marker.
         foreach (var (index, text, alias) in new (int, string, int?)[]
         {
-            (10, "Clear the draugr in <Alias=Ruin>", 3),
+            (10, "Defeat the guardian of <Alias=Ruin>", 3),
             (20, "Return to Nicole at <Alias=Ruin>", 1),
             (50, "Talk to Nicole", 1),
             (60, "Visit Nicole in a few days", null),
@@ -157,22 +166,6 @@ internal static class PureGooSuitVerifier
                 && alias.Scripts.Select(entry => entry.Name).SequenceEqual(["GooBelt_PureGooSuitBossAlias"])));
     }
 
-    private static string Describe(IConditionGetter condition)
-    {
-        var comparison = condition is IConditionFloatGetter number ? number.ComparisonValue.ToString("0") : "?";
-        var subject = condition.Data.RunOnType == Condition.RunOnType.Subject ? "" : " (not subject)";
-        var or = condition.Flags.HasFlag(Condition.Flag.OR) ? " OR" : "";
-        var body = condition.Data switch
-        {
-            ILocationHasKeywordConditionDataGetter keyword => $"LocationHasKeyword {keyword.Keyword.Link.FormKey}",
-            ILocationHasRefTypeConditionDataGetter refType => $"LocationHasRefType {refType.LocationReferenceType.Link.FormKey}",
-            IGetInCurrentLocFormListConditionDataGetter list => $"GetInCurrentLocFormList {list.FormList.Link.FormKey}",
-            IGetIsEditorLocationConditionDataGetter location => $"GetIsEditorLocation {location.Location.Link.FormKey}",
-            _ => condition.Data.GetType().Name,
-        };
-        return $"{body} {condition.CompareOperator} {comparison}{subject}{or}";
-    }
-
     private static void VerifyAliases(VerificationContext context, Quest quest)
     {
         context.Check("The Pure Goo Suit has five aliases and NextAliasID 5",
@@ -191,45 +184,28 @@ internal static class PureGooSuitVerifier
             nicole?.PackageData.Select(package => package.FormKey).SequenceEqual([new FormKey(GooBelt, 0x94B), new FormKey(GooBelt, 0x94C)]) == true);
 
         var ruin = quest.Aliases.SingleOrDefault(alias => alias.ID == 2);
-        context.Check("alias 2 is the Ruin location alias that reserves its location and stores text (so <Alias=Ruin> renders), filled by condition (not forced, not optional)",
-            ruin?.Name == "Ruin" && ruin.Type == QuestAlias.TypeEnum.Location
-            && ruin.Flags?.HasFlag(QuestAlias.Flag.ReservesLocationOrReference) == true && ruin.Flags?.HasFlag(QuestAlias.Flag.StoresText) == true && !(ruin.Flags?.HasFlag(QuestAlias.Flag.Optional) == true)
-            && ruin.ForcedReference.FormKeyNullable is null && ruin.Location is null);
-        string[] expectedRuinConditions =
-        [
-            $"LocationHasKeyword {Vanilla(0x130F2)} EqualTo 1",
-            $"LocationHasKeyword {Vanilla(0xF5E80)} EqualTo 1",
-            $"LocationHasRefType {Vanilla(0x130F7)} EqualTo 1",
-            $"GetInCurrentLocFormList {new FormKey(GooBelt, 0x949)} EqualTo 1",
-            .. new uint[] { 0x18EE9, 0x192BF, 0x19262, 0x19265, 0x192AB, 0x1917A, 0x19299, 0x19261, 0x19161 }
-                .Select(id => $"GetIsEditorLocation {Vanilla(id)} EqualTo 0"),
-        ];
-        context.Check("the Ruin alias has exactly the spec's conditions: Nordic ruin, clearable, Boss ref type, in a hold, nine exclusions",
-            ruin is not null && ruin.Conditions.Select(Describe).SequenceEqual(expectedRuinConditions));
+        context.Check("alias 2 is the Ruin location alias, forced to YngolBarrowLocation (0192C9), storing text (so <Alias=Ruin> renders) and not optional",
+            ruin?.Name == "Ruin" && ruin.Type == QuestAlias.TypeEnum.Location && ruin.SpecificLocation.FormKeyNullable == Vanilla(0x192C9)
+            && ruin.Flags == QuestAlias.Flag.StoresText && ruin.ForcedReference.FormKeyNullable is null && ruin.Location is null);
+        context.Check("the Ruin alias has no Find Matching conditions", ruin is not null && ruin.Conditions.Count == 0);
 
-        foreach (var (id, name, refType) in new (uint, string, uint)[] { (3, "Boss", 0x130F7), (4, "RuinMarker", 0x10F63C) })
+        foreach (var (id, name, forced) in new (uint, string, uint)[] { (3, "Boss", 0xB797E), (4, "RuinMarker", 0x16271) })
         {
             var alias = quest.Aliases.SingleOrDefault(candidate => candidate.ID == id);
-            context.Check($"alias {id} is {name}, required, and filled from the Ruin alias by ref type {refType:X6}",
-                alias?.Name == name && alias.Type == QuestAlias.TypeEnum.Reference && !(alias.Flags?.HasFlag(QuestAlias.Flag.Optional) == true)
-                && alias.ForcedReference.FormKeyNullable is null
-                && alias.Location?.AliasID == 2 && alias.Location.RefType.FormKeyNullable == Vanilla(refType)
-                && alias.Location.Keyword.FormKeyNullable is null);
+            // Flags may be null (Mutagen) when none are set; null or 0 both mean "no reserve, not optional".
+            context.Check($"alias {id} is {name}, required, forced to Skyrim.esm {forced:X6}, with no reserve flag and no location lookup",
+                alias?.Name == name && alias.Type == QuestAlias.TypeEnum.Reference && (alias.Flags ?? 0) == 0
+                && alias.ForcedReference.FormKeyNullable == Vanilla(forced) && alias.Location is null && alias.Conditions.Count == 0);
         }
+
+        context.Check("no alias reserves its location or reference (vanilla's dunYngolBarrowQST must still start)",
+            quest.Aliases.All(alias => alias.Flags?.HasFlag(QuestAlias.Flag.ReservesLocationOrReference) != true));
     }
 
     private static void VerifyListGlobalAndPackages(VerificationContext context, Quest quest)
     {
         var mod = context.Mod;
-        var holds = mod.FormLists.SingleOrDefault(list => list.EditorID == "GooBelt_PureGooSuitHolds");
-        FormKey[] expectedHolds =
-        [
-            Vanilla(0x16772), Vanilla(0x16770), Vanilla(0x1676C), Vanilla(0x1676A), Vanilla(0x16769),
-            Vanilla(0x1676F), Vanilla(0x1676E), Vanilla(0x1676D), Vanilla(0x1676B),
-        ];
-        context.Check("the holds list is at 000949 and holds exactly the nine Skyrim hold locations",
-            holds?.FormKey == new FormKey(GooBelt, 0x949) && holds.Items.Count == 9
-            && context.SameFormKeys(holds.Items.Select(item => item.FormKey), expectedHolds));
+        context.Check("the retired holds list is gone", mod.FormLists.All(list => list.EditorID != "GooBelt_PureGooSuitHolds" && list.FormKey != new FormKey(GooBelt, 0x949)));
 
         var state = mod.Globals.SingleOrDefault(global => global.EditorID == "GooBelt_PureGooSuitCompanionState");
         context.Check("the companion-state global is an int at 00094A defaulting to 0", state?.FormKey == new FormKey(GooBelt, 0x94A) && state is IGlobalIntGetter { Data: 0 });

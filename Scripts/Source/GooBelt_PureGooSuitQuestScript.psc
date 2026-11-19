@@ -1,5 +1,5 @@
 Scriptname GooBelt_PureGooSuitQuestScript extends Quest
-{The Pure Goo Suit: Nicole joins the player as a temporary companion to clear a Nordic ruin, waits at its map marker when the
+{The Pure Goo Suit: Nicole joins the player as a temporary companion to test her suit in Yngol Barrow, waits at its map marker when the
  player leaves early, goes home after the boss dies, changes into the armored Red Soul-Goo suit four game days later, unlocks
  the armored recipes and may then join as a vanilla follower.}
 
@@ -84,8 +84,8 @@ Event OnUDDeviceLocked(String asSource, Form akWearer, Form akInventory, Form ak
     GooBelt_Utils.TrackLockedDevice(self, LockedDevicesKey, akWearer, akRendered, MaxTrackedDevices)
 EndEvent
 
-; Called by the "Okay" line (after Nicole has spoken it). Start() picks the ruin through the Ruin alias's conditions and fails
-; when no ruin, boss or map marker can be found.
+; Called by the "Okay" line (after Nicole has spoken it). The Ruin, Boss and RuinMarker aliases are forced to Yngol Barrow, so
+; Start() fails only if the quest cannot start at all; that is traced and shown to nobody.
 Function StartAdventure()
     if IsRunning()
         Debug.Trace("GooBelt: The Pure Goo Suit start ignored, already running at stage " + GetStage())
@@ -100,8 +100,7 @@ Function StartAdventure()
     endif
 
     if !Start()
-        Debug.Trace("GooBelt: The Pure Goo Suit could not start (no ruin matched)")
-        Debug.Notification("Nicole can't think of anywhere to test the suit right now. Ask her again later.")
+        Debug.Trace("GooBelt: The Pure Goo Suit could not start (an alias did not fill)")
         return
     endif
 
@@ -133,7 +132,7 @@ Function StartAdventure()
     SetStage(10)
     SetObjectiveDisplayed(10, True)
     Debug.Trace("GooBelt: The Pure Goo Suit started, ruin=" + Ruin.GetLocation())
-    ; Only a quest that has started locks the suit on: a start that finds no ruin returned above and locked nothing.
+    ; Only a quest that has started locks the suit on: a start that failed returned above and locked nothing.
     FitSuit()
 EndFunction
 
@@ -390,7 +389,7 @@ Event OnUpdateGameTime()
     CheckTimers()
 EndEvent
 
-; She waited 72 game hours: she goes home, and the quest stops so her offer is available again (accepting it picks a new ruin).
+; She waited 72 game hours: she goes home, and the quest stops so her offer is available again (accepting it starts a new run).
 Function WaitExpired()
     Debug.Trace("GooBelt: The Pure Goo Suit wait expired; Nicole returns to the farmhouse")
     _waitStart = 0.0

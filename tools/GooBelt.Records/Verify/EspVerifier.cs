@@ -90,7 +90,7 @@ internal static class EspVerifier
         DialogueVerifier.Verify(context);
         EvolutionVerifier.Verify(context);
         PureGooBeltVerifier.Verify(context);
-        PureGooSuitVerifier.Verify(context);
+        PureGooSuitVerifier.Verify(context, VerifyPaths.RepoRoot());
         SuitDevicesVerifier.Verify(context);
         TrappedVerifier.Verify(context);
         SoulGooVerifier.Verify(context);
@@ -124,7 +124,7 @@ internal static class EspVerifier
     {
         var mod = context.Mod;
         context.Check("132 armor records (98, plus the four spare suit pairs and Nicole's thirteen pairs)", mod.Armors.Count == 132);
-        context.Check("nine form lists (four rendered-piece lists, two catsuit color lists, the restraint list, the armored catsuit inventories, the hold locations)", mod.FormLists.Count == 9);
+        context.Check("eight form lists (four rendered-piece lists, two catsuit color lists, the restraint list, the armored catsuit inventories)", mod.FormLists.Count == 8);
         context.Check("thirteen armor addon records (seven, plus six Soul-Goo hood copies)", mod.ArmorAddons.Count == 13);
         context.Check("seven texture set records", mod.TextureSets.Count == 7);
         context.Check("no DD 000D62 override", mod.TextureSets.All(textureSet => textureSet.FormKey != GameForms.DdBeltTextureSetOverride));

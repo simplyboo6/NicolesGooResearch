@@ -298,7 +298,7 @@ The Pure Goo Suit (optional, ~10 min)
 
 PS — The Pure Goo Suit  (save first; run after SM12, before SM14)
   Do: ask Nicole "What are you wearing, by the way?" and choose "Okay" to "Could we go on a little adventure
-      together to test it?". (First try "Maybe later".) Travel to the ruin with her, enter it, leave it again,
+      together to test it?". (First try "Maybe later".) Travel to Yngol Barrow with her, enter it, leave it again,
       then come back, talk to her and choose "Let's carry on.". Kill the ruin's leader (`tgm` on), then pick
       "How did the test go?". Ask "How's the research going?", wait four days (`set timescale to 1000`,
       restore it to 20 afterward), then pick "I like the new suit. Red suits you." and "Of course.". Open a
@@ -307,8 +307,8 @@ PS — The Pure Goo Suit  (save first; run after SM12, before SM14)
     [ ] "Maybe later." gives "Suit yourself. I'll be here when you're ready." and the offer stays.
     [ ] "Okay" gives "Wonderful. You'll need protecting too, so I made you a suit of your own." and "Hold still
         while I seal you in..."; the quest "The Pure Goo Suit" starts with the objective
-        "Clear the draugr in <ruin>" (the ruin's name shows) and a ruin in Skyrim (not Solstheim); its boss is alive, even if you had
-        cleared the ruin before.
+        "Defeat the guardian of Yngol Barrow" (the name shows); on the first visit Yngol's Shade and the Helm of Yngol still
+        work, and on a later run the boss is alive again even if you had killed it before.
     [ ] The player wears Nicole's Spare Soul-Goo catsuit, gloves, ballet boots and hood; no key, struggle or cut
         removes them; Nicole wears the Black Soul-Goo hood while she follows.
     [ ] Nicole follows you, fights and uses load doors; she is not in your follower slot.
@@ -329,7 +329,7 @@ PS — The Pure Goo Suit  (save first; run after SM12, before SM14)
     [ ] While she follows, the UD menu on her devices offers no unlock or struggle, her devices show in her trade
         inventory but cannot be taken (a taken piece returns to her), and no animation loop starts. Needs a new game or a
         0.3.118+ save.
-  If it fails: docs/testplan-full.txt PS1-PS24 (PS2, the no-ruin message, is hard to force and is skipped here).
+  If it fails: docs/testplan-full.txt PS1-PS24.
 
 Log check (~2 min)
 ------------------

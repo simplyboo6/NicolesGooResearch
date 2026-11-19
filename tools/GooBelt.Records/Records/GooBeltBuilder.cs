@@ -150,9 +150,8 @@ internal static class GooBeltBuilder
         var evolution = Quests.BuildEvolutionQuest(context.Mod, globals);
         var pureGoo = Quests.BuildPureGooBeltQuest(context.Mod, globals);
         var suitState = PureGooSuit.BuildCompanionState(context.Mod);
-        var suitHolds = PureGooSuit.BuildHolds(context.Mod);
         var (suitFollow, suitWait) = PureGooSuit.BuildPackages(context.Mod, context.Sources.Skyrim);
-        var pureGooSuit = PureGooSuit.BuildQuest(context.Mod, suitState, suitHolds, suitFollow, suitWait);
+        var pureGooSuit = PureGooSuit.BuildQuest(context.Mod, suitState, suitFollow, suitWait);
         var trapped = Quests.BuildTrappedInWardsQuest(context.Mod);
         Evolution.BuildAnalysisSpell(context.Mod, context.Sources.Skyrim);
         var monitor = Quests.BuildGuardMonitor(context.Mod, globals, main);

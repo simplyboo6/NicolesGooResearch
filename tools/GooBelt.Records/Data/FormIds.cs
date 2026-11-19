@@ -286,10 +286,10 @@ internal static class FormIds
     public static FormKey ArmouredRecipe(ArmourClass armourClass, ArmourColour colour, ArmourPiece piece) =>
         Id(ArmouredRecipeBase + ArmouredIndex(armourClass, colour, piece));
 
-    // The Pure Goo Suit quest, from 0x000948: the quest, its hold-location list, the companion-state global (0 none, 1 follow, 2 wait), the
+    // The Pure Goo Suit quest, from 0x000948: the quest, the companion-state global (0 none, 1 follow, 2 wait), the
     // follow and wait packages, the dialogue view, then the dialogue (topic, INFO, branch per topic).
     public static readonly FormKey PureGooSuitQuest = Id(0x000948);
-    public static readonly FormKey PureGooSuitHolds = Id(0x000949);
+    // 0x000949 was the hold-location list for the random ruin choice, removed when the quest was fixed to Yngol Barrow; it stays retired.
     public static readonly FormKey PureGooSuitCompanionState = Id(0x00094A);
     public static readonly FormKey PureGooSuitFollowPackage = Id(0x00094B);
     public static readonly FormKey PureGooSuitWaitPackage = Id(0x00094C);
