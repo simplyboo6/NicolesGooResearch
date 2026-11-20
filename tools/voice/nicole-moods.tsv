@@ -58,7 +58,7 @@ GooBelt_TrappedReleaseInfo	6	clinical	You should be able to turn it off yourself
 GooBelt_TrappedReleaseInfo	7	clinical	You can ask the goo to temporarily remove your arm restraints or the plug in your gag.
 GooBelt_TrappedReleaseInfo	8	clinical	They'll do it automatically during combat so you stay safe.
 GooBelt_TrappedReleaseInfo	9	grief	I don't want you to get hurt. You remind me a lot of Amelia.
-GooBelt_TrappedHowLongInfo	1	clinical	Probably about...
+GooBelt_TrappedHowLongInfo	1	clinical	It will probably be about...
 
 # --- The Pure Goo Belt ---
 GooBelt_NicoleOtherIdeasInfo	1	curious	I'm working with the idea of shaping the heated goo using a soul gem without metal to make something more comfortable.
@@ -122,3 +122,45 @@ GooBelt_NicoleCommentaryYngolViewInfo	1	grief	Every time I come back here, I tel
 GooBelt_NicoleCommentaryViewInfo	1	warm	Two years in a farmhouse with my notes. I'd forgotten Skyrim could look like this.
 GooBelt_NicoleCommentaryYngolDangerInfo	1	grief	Mind the goo traps. I've seen what they do to someone without a suit.
 GooBelt_NicoleCommentaryDangerInfo	1	alert	Careful. The last time I ignored a feeling like this, someone else paid for it.
+
+# --- Nicole as a follower ---
+GooBelt_NicoleFollowFollowInfo	1	warm	Right behind you.
+GooBelt_NicoleFollowWaitInfo	1	wry	I'll be here. Try not to get yourself sealed into anything.
+GooBelt_NicoleFollowTradeInfo	1	wry	What do you need me to carry? Mind the soul gems.
+GooBelt_NicoleFollowFavorInfo	1	warm	Of course. What is it?
+GooBelt_NicoleFollowFavorBlockingInfo	1	clinical	Did you still need something?
+GooBelt_NicoleFollowFavorContinueInfo	1	clinical	Show me.
+GooBelt_NicoleFollowFavorEndInfo	1	warm	All right.
+GooBelt_NicoleFollowShowInfo	1	clinical	What do you need?
+GooBelt_NicoleFollowAgreeInfo	1	clinical	Consider it done.
+GooBelt_NicoleFollowExitFavorInfo	1	clinical	Anything else?
+GooBelt_NicoleFollowRefuseInfo	1	cold	No. Not that.
+GooBelt_NicoleFollowMoralRefusalInfo	1	cold	Absolutely not.
+GooBelt_NicoleFollowRecruitInfo	1	playful	I was hoping you'd ask. Lead the way.
+GooBelt_NicoleFollowRecruitBusyInfo	1	warm	You already have someone with you. Come and find me when you're on your own.
+GooBelt_NicoleFollowerHelloWaiting1Info	1	warm	Are we heading out?
+GooBelt_NicoleFollowerHelloWaiting2Info	1	warm	Ready when you are.
+GooBelt_NicoleFollowerHelloFollowing1Info	1	warm	I'm right here.
+GooBelt_NicoleFollowerHelloFollowing2Info	1	warm	Still with you.
+GooBelt_NicoleFollowerHelloFollowing3Info	1	playful	Something on your mind?
+GooBelt_NicoleFollowerGoodbyeWaitingInfo	1	warm	I'll stay put, then.
+GooBelt_NicoleFollowerGoodbyeFollowing1Info	1	warm	Lead on.
+GooBelt_NicoleFollowerGoodbyeFollowing2Info	1	playful	After you.
+
+# --- Nicole's greetings and barks ---
+GooBelt_NicoleHelloStageA1Info	1	cold	What now?
+GooBelt_NicoleHelloStageA2Info	1	cold	If you're here about the belt, make it quick.
+GooBelt_NicoleHelloStageB1Info	1	curious	Back again? Good. I have notes to compare.
+GooBelt_NicoleHelloStageB2Info	1	clinical	Mind the forge. It's still hot.
+GooBelt_NicoleHelloStageC1Info	1	warm	There you are. I was starting to wonder.
+GooBelt_NicoleHelloStageC2Info	1	warm	Come in. I've missed having someone to talk to.
+GooBelt_NicoleGoodbyeStageAInfo	1	cold	Close the door on your way out.
+GooBelt_NicoleGoodbyeStageBInfo	1	wry	Try not to break anything I made.
+GooBelt_NicoleGoodbyeStageCInfo	1	warm	Be careful out there.
+GooBelt_NicoleCombatStart1Info	1	alert	Stay close. Don't let them touch the goo.
+GooBelt_NicoleCombatStart2Info	1	alert	Here they come!
+GooBelt_NicoleCombatStart3Info	1	angry	You picked the wrong researcher.
+GooBelt_NicoleCombatEnd1Info	1	warm	Is everyone in one piece?
+GooBelt_NicoleCombatEnd2Info	1	wry	That's done. Let me catch my breath.
+GooBelt_NicoleAlertEndInfo	1	clinical	Must have been nothing.
+GooBelt_NicoleLostTargetInfo	1	alert	Gone. Or hiding. Neither is comforting.

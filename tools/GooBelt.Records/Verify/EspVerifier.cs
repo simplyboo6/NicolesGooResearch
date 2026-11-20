@@ -92,6 +92,7 @@ internal static class EspVerifier
         PureGooBeltVerifier.Verify(context);
         PureGooSuitVerifier.Verify(context, VerifyPaths.RepoRoot());
         NicoleCommentaryVerifier.Verify(context);
+        NicoleFollowerVerifier.Verify(context, VerifyPaths.RepoRoot());
         SuitDevicesVerifier.Verify(context);
         TrappedVerifier.Verify(context);
         SoulGooVerifier.Verify(context);
@@ -132,13 +133,13 @@ internal static class EspVerifier
         context.Check("no DD 000D62 override", mod.TextureSets.All(textureSet => textureSet.FormKey != GameForms.DdBeltTextureSetOverride));
         context.Check("two keyword records", mod.Keywords.Count == 2);
         context.Check("one key record", mod.Keys.Count == 1);
-        context.Check("thirteen quest records (ten, plus the three commentary quests)", mod.Quests.Count == 13);
+        context.Check("fourteen quest records (ten, plus the three commentary quests and Nicole's follower quest)", mod.Quests.Count == 14);
         context.Check("thirty-two constructible object records (eight, plus the 24 armored Soul-Goo recipes)", mod.ConstructibleObjects.Count == 32);
         context.Check("one journal book", mod.Books.Count == 1);
         context.Check("Nicole NPC record appears once", mod.Npcs.Count(npc => npc.EditorID == "GooBelt_Nicole") == 1);
         context.Check("Nicole is the only NPC record, with no vanilla NPC overrides", mod.Npcs.Count == 1);
         context.Check("eleven globals", mod.Globals.Count == 11);
-        context.Check("forty-three dialogue topics (29, plus nine for The Pure Goo Suit, the dismiss topic override, the fallback topic and the three commentary topics)", mod.DialogTopics.Count == 43);
+        context.Check("sixty-four dialogue topics (29, plus nine for The Pure Goo Suit, the dismiss topic override, the fallback topic, the three commentary topics and the 21 of Nicole's follower quest)", mod.DialogTopics.Count == 64);
         context.Check("two spell records (the analysis spell and the bondage combat ability)", mod.Spells.Count == 2);
         context.Check("two magic effect records (the analysis effect and the bondage combat effect)", mod.MagicEffects.Count == 2);
         context.Check("six package records (Nicole's four routines and The Pure Goo Suit's follow and wait packages)", mod.Packages.Count == 6);
@@ -159,8 +160,8 @@ internal static class EspVerifier
         }
 
         var bytes = File.ReadAllBytes(seqPath);
-        context.Check("SEQ has five SGE quests", bytes.Length == 20);
-        if (bytes.Length != 20)
+        context.Check("SEQ has six SGE quests (the five monitors and Nicole's follower quest)", bytes.Length == 24);
+        if (bytes.Length != 24)
         {
             return;
         }
@@ -169,8 +170,8 @@ internal static class EspVerifier
             .Where(quest => quest.Flags.HasFlag(Quest.Flag.StartGameEnabled))
             .Select(quest => ((uint)GameForms.Masters.Count << 24) | (quest.FormKey.ID & 0x00FFFFFFu))
             .ToArray();
-        var actual = new uint[5];
-        for (var i = 0; i < 5; i++)
+        var actual = new uint[6];
+        for (var i = 0; i < 6; i++)
         {
             actual[i] = BinaryPrimitives.ReadUInt32LittleEndian(bytes.AsSpan(i * 4, 4));
         }

@@ -62,6 +62,7 @@ internal static partial class Dialogue
         CreateView(mod, pureGooSuit, FormIds.PureGooSuitView, "GooBelt_PureGooSuitView", [.. pureGooSuitBranches]);
 
         BuildNicoleCommentary(mod, nicole);
+        BuildNicoleFollower(mod, main, pureGooSuit, nicole);
 
         var trappedBranches = BuildTrappedDialogue(mod, trapped, nicole);
         CreateView(mod, trapped, FormIds.TrappedInWardsView, "GooBelt_TrappedInWardsView", [.. trappedBranches]);
@@ -535,7 +536,7 @@ internal static partial class Dialogue
         var howLong = AddEvolutionTopic(
             mod, trapped, nicole, FormIds.TrappedHowLongTopic, FormIds.TrappedHowLongInfo, FormIds.TrappedHowLongBranch,
             "GooBelt_TrappedHowLong", "How long do you think until the goo relaxes?", stage: 20, TrappedHowLongScript, goodbye: false,
-            "Probably about...");
+            "It will probably be about...");
         var info = mod.DialogTopics.Single(topic => topic.FormKey == FormIds.TrappedHowLongTopic).Responses.Single();
         // The topic is only offered while a lockout is running. The stage test is >= 20 so it also stays
         // available after the quest completes; replaces the exact-stage test AddEvolutionTopic added.

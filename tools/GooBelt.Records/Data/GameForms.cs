@@ -40,6 +40,8 @@ internal static class GameForms
     // The Pure Goo Suit (docs/spec/quests/the-pure-goo-suit.md), all Skyrim.esm and probed on 2026-11-18.
     // Yngol Barrow, next to Nicole's farmhouse: its location, its map marker and Yngol's Shade (the barrow's only Boss-ref-type reference).
     public static readonly FormKey YngolBarrowLocation = Key(Skyrim, 0x000192C9);
+    // The shrine where vanilla's favor-exit line is suppressed (FEXT INFO 026F64); Nicole's copy keeps that condition.
+    public static readonly FormKey ShrineOfBoethiahLocation = Key(Skyrim, 0x000F5BA7);
     public static readonly FormKey YngolBarrowMapMarker = Key(Skyrim, 0x00016271);
     public static readonly FormKey YngolBarrowBoss = Key(Skyrim, 0x000B797E);
     // Vanilla follower system: the DialogueFollower quest, its dismiss topic, the follow package and the factions.
@@ -49,6 +51,8 @@ internal static class GameForms
     public static readonly FormKey DismissedFollowerFaction = Key(Skyrim, 0x0005C84C);
     public static readonly FormKey PotentialFollowerFaction = Key(Skyrim, 0x0005C84D);
     public static readonly FormKey PlayerFollowerCount = Key(Skyrim, 0x000BCC98);
+    public static readonly FormKey PotentialHireling = Key(Skyrim, 0x000BCC9A);
+    public static readonly FormKey CurrentHireling = Key(Skyrim, 0x000BD738);
     // A vanilla Sandbox-template package (Aerin's Riften home sandbox) copied for the companion's wait package.
     public static readonly FormKey SandboxPackageSource = Key(Skyrim, 0x00101CD0);
     public static readonly FormKey DefaultRace = Key(Skyrim, 0x00000019);
@@ -119,7 +123,8 @@ internal static class GameForms
     public static readonly FormKey ZadDisableDialogueFaction = Key(DeviousIntegration, 0x0004653B);
     public static readonly FormKey ZadGagQuest = Key(DeviousIntegration, 0x0002B5EF);
     public static readonly FormKey ZadDeviousGagQuest = Key(DeviousIntegration, 0x0002B07E);
-    // Skyrim.esm. Verifier-only: Nicole must stay out of it, because it would give her vanilla follower dialogue.
+    // Skyrim.esm's CurrentFollowerFaction. Her runtime membership comes from SetFollower; her NPC record must not list it as a static
+    // member (NicoleVerifier.cs:59); our own follower dialogue conditions on it.
     public static readonly FormKey CurrentFollowerFaction = Key(Skyrim, 0x0005C84E);
     public static readonly FormKey ZadDeviousGagPanel = Key(DeviousAssets, 0x0001F306);
     public static readonly FormKey ZadLockable = Key(DeviousAssets, 0x00003894);

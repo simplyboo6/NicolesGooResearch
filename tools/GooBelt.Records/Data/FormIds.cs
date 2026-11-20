@@ -368,6 +368,76 @@ internal static class FormIds
     public static readonly FormKey NicoleCommentaryYngolDangerInfo = Id(0x0009A1);
     public static readonly FormKey NicoleCommentaryDangerInfo = Id(0x0009A2);
 
+    // 0.3.125: Nicole's own follower dialogue and barks (docs/spec/quests/the-pure-goo-suit.md "Follower"), one start-game-enabled quest
+    // holding her player topics, her follower and favor subtype topics, her greetings and her detection barks (0x9A4-0x9E6).
+    public static readonly FormKey NicoleFollowerQuest = Id(0x0009A4);
+    public static readonly FormKey NicoleFollowFollowTopic = Id(0x0009A5);
+    public static readonly FormKey NicoleFollowFollowBranch = Id(0x0009A6);
+    public static readonly FormKey NicoleFollowFollowInfo = Id(0x0009A7);
+    public static readonly FormKey NicoleFollowWaitTopic = Id(0x0009A8);
+    public static readonly FormKey NicoleFollowWaitBranch = Id(0x0009A9);
+    public static readonly FormKey NicoleFollowWaitInfo = Id(0x0009AA);
+    public static readonly FormKey NicoleFollowTradeTopic = Id(0x0009AB);
+    public static readonly FormKey NicoleFollowTradeBranch = Id(0x0009AC);
+    public static readonly FormKey NicoleFollowTradeInfo = Id(0x0009AD);
+    public static readonly FormKey NicoleFollowFavorTopic = Id(0x0009AE);
+    public static readonly FormKey NicoleFollowFavorBranch = Id(0x0009AF);
+    public static readonly FormKey NicoleFollowFavorInfo = Id(0x0009B0);
+    public static readonly FormKey NicoleFollowFavorBlockingTopic = Id(0x0009B1);
+    public static readonly FormKey NicoleFollowFavorBlockingBranch = Id(0x0009B2);
+    public static readonly FormKey NicoleFollowFavorBlockingInfo = Id(0x0009B3);
+    public static readonly FormKey NicoleFollowFavorContinueTopic = Id(0x0009B4);
+    public static readonly FormKey NicoleFollowFavorContinueInfo = Id(0x0009B5);
+    public static readonly FormKey NicoleFollowFavorEndTopic = Id(0x0009B6);
+    public static readonly FormKey NicoleFollowFavorEndInfo = Id(0x0009B7);
+    public static readonly FormKey NicoleFollowRecruitTopic = Id(0x0009B8);
+    public static readonly FormKey NicoleFollowRecruitBranch = Id(0x0009B9);
+    public static readonly FormKey NicoleFollowRecruitInfo = Id(0x0009BA);
+    public static readonly FormKey NicoleFollowRecruitBusyInfo = Id(0x0009BB);
+    public static readonly FormKey NicoleFollowerView = Id(0x0009BC);
+    public static readonly FormKey NicoleFollowShowTopic = Id(0x0009BD);
+    public static readonly FormKey NicoleFollowShowInfo = Id(0x0009BE);
+    public static readonly FormKey NicoleFollowAgreeTopic = Id(0x0009BF);
+    public static readonly FormKey NicoleFollowAgreeInfo = Id(0x0009C0);
+    public static readonly FormKey NicoleFollowRefuseTopic = Id(0x0009C1);
+    public static readonly FormKey NicoleFollowRefuseInfo = Id(0x0009C2);
+    public static readonly FormKey NicoleFollowExitFavorTopic = Id(0x0009C3);
+    public static readonly FormKey NicoleFollowExitFavorInfo = Id(0x0009C4);
+    public static readonly FormKey NicoleFollowMoralRefusalTopic = Id(0x0009C5);
+    public static readonly FormKey NicoleFollowMoralRefusalInfo = Id(0x0009C6);
+    public static readonly FormKey NicoleFollowerHelloTopic = Id(0x0009C7);
+    public static readonly FormKey NicoleFollowerHelloWaiting1Info = Id(0x0009C8);
+    public static readonly FormKey NicoleFollowerHelloWaiting2Info = Id(0x0009C9);
+    public static readonly FormKey NicoleFollowerHelloFollowing1Info = Id(0x0009CA);
+    public static readonly FormKey NicoleFollowerHelloFollowing2Info = Id(0x0009CB);
+    public static readonly FormKey NicoleFollowerHelloFollowing3Info = Id(0x0009CC);
+    public static readonly FormKey NicoleFollowerGoodbyeTopic = Id(0x0009CD);
+    public static readonly FormKey NicoleFollowerGoodbyeWaitingInfo = Id(0x0009CE);
+    public static readonly FormKey NicoleFollowerGoodbyeFollowing1Info = Id(0x0009CF);
+    public static readonly FormKey NicoleFollowerGoodbyeFollowing2Info = Id(0x0009D0);
+    public static readonly FormKey NicoleHelloTopic = Id(0x0009D1);
+    public static readonly FormKey NicoleHelloStageA1Info = Id(0x0009D2);
+    public static readonly FormKey NicoleHelloStageA2Info = Id(0x0009D3);
+    public static readonly FormKey NicoleHelloStageB1Info = Id(0x0009D4);
+    public static readonly FormKey NicoleHelloStageB2Info = Id(0x0009D5);
+    public static readonly FormKey NicoleHelloStageC1Info = Id(0x0009D6);
+    public static readonly FormKey NicoleHelloStageC2Info = Id(0x0009D7);
+    public static readonly FormKey NicoleGoodbyeTopic = Id(0x0009D8);
+    public static readonly FormKey NicoleGoodbyeStageAInfo = Id(0x0009D9);
+    public static readonly FormKey NicoleGoodbyeStageBInfo = Id(0x0009DA);
+    public static readonly FormKey NicoleGoodbyeStageCInfo = Id(0x0009DB);
+    public static readonly FormKey NicoleCombatStartTopic = Id(0x0009DC);
+    public static readonly FormKey NicoleCombatStart1Info = Id(0x0009DD);
+    public static readonly FormKey NicoleCombatStart2Info = Id(0x0009DE);
+    public static readonly FormKey NicoleCombatStart3Info = Id(0x0009DF);
+    public static readonly FormKey NicoleCombatEndTopic = Id(0x0009E0);
+    public static readonly FormKey NicoleCombatEnd1Info = Id(0x0009E1);
+    public static readonly FormKey NicoleCombatEnd2Info = Id(0x0009E2);
+    public static readonly FormKey NicoleAlertEndTopic = Id(0x0009E3);
+    public static readonly FormKey NicoleAlertEndInfo = Id(0x0009E4);
+    public static readonly FormKey NicoleLostTargetTopic = Id(0x0009E5);
+    public static readonly FormKey NicoleLostTargetInfo = Id(0x0009E6);
+
     // Nicole's own voice type (synthetic voice, tools/voice): its EditorID is the voice folder name.
     public static readonly FormKey NicoleVoiceType = Id(0x0009A3);
 

@@ -178,10 +178,7 @@ internal static partial class Dialogue
             var line = type.Lines[index];
             var info = NewInfo(mod, topic, line.Info, $"GooBelt_NicoleCommentary{line.EditorId}Info");
             info.Conditions.Add(SubjectIsCondition(nicole.FormKey));
-            // On the subject (her own gag), not the player: the existing helper targets the player.
-            var noGag = new WornHasKeywordConditionData();
-            noGag.Keyword = new FormLinkOrIndex<IKeywordGetter>(noGag, GameForms.ZadDeviousGag);
-            info.Conditions.Add(SimpleCondition(noGag, CompareOperator.EqualTo, 0));
+            info.Conditions.Add(NoGagOnSubjectCondition());
             if (line.Location is not null)
             {
                 info.Conditions.Add(SimpleCondition(line.Location, CompareOperator.EqualTo, 1));
