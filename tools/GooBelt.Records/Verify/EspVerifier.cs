@@ -100,6 +100,7 @@ internal static class EspVerifier
         WardedMenuVerifier.Verify(context);
         ScriptPropertyVerifier.Verify(context, VerifyPaths.RepoRoot());
         PapyrusFormIdsVerifier.Verify(context, VerifyPaths.RepoRoot());
+        VoiceVerifier.Verify(context, VerifyPaths.RepoRoot());
         VerifySeq(context, path);
         context.Check(
             "HEDR record count matches the file",

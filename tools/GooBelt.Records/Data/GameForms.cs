@@ -74,7 +74,6 @@ internal static class GameForms
     public static readonly FormKey EatPackageTemplate = Key(Skyrim, 0x00019714);
     public static readonly FormKey SleepPackageTemplate = Key(Skyrim, 0x00019717);
     public static readonly FormKey NicoleRace = Key(Skyrim, 0x00013746); // NordRace
-    public static readonly FormKey NicoleVoice = Key(Skyrim, 0x00013AE0);
     // CollegeApprenticeConjurationOutfitNoHood: College of Winterhold apprentice robes (slot 32 only)
     // and boots. The former ClothesMageRobesOutfitNoHood used a robe with a built-in hood (slots 31/32/42).
     public static readonly FormKey MageRobesOutfit = Key(Skyrim, 0x000D3DFA);

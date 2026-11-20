@@ -11,6 +11,7 @@
 #   NO_PACKAGE=1        Generate + compile + verify only; skip staging and the ZIP
 #   TEXTURE_SOURCE=...  Texture root (default: assets/textures)
 #   MESH_SOURCE=...     Mesh root (default: assets/meshes)
+#   SOUND_SOURCE=...    Sound root, staged as Sound/ (default: assets/sound)
 #   DOTNET=...          dotnet executable (default: dotnet, then DEPS_DIR/dotnet, ~/.dotnet)
 set -euo pipefail
 
@@ -30,6 +31,7 @@ fi
 OUTPUT=$(realpath -m -- "${OUTPUT:-"$ROOT/build/NicolesGooResearch-$VERSION.zip"}")
 TEXTURE_SOURCE=${TEXTURE_SOURCE:-"$ROOT/assets/textures"}
 MESH_SOURCE=${MESH_SOURCE:-"$ROOT/assets/meshes"}
+SOUND_SOURCE=${SOUND_SOURCE:-"$ROOT/assets/sound"}
 FACE_GEOM="meshes/actors/character/facegendata/facegeom/GooBelt.esp/00000811.nif"
 FACE_TINT="textures/actors/character/facegendata/facetint/GooBelt.esp/00000811.dds"
 TEMPLATE_DIR="$ROOT/packaging"
@@ -95,6 +97,12 @@ if [[ "${NO_PACKAGE:-0}" != "1" ]]; then
         legcuffs_ward_d.dds legcuffs_ward_n.dds legcuffs_ward_em.dds; do
         [[ -f "$TEXTURE_SOURCE/goobelt/warded1/$file" ]] || fail "missing texture: $TEXTURE_SOURCE/goobelt/warded1/$file"
     done
+    # Nicole's generated voice (tools/generate-voice.sh); an archive without it would play her silent.
+    [[ -d "$SOUND_SOURCE" ]] || fail "missing sound directory: $SOUND_SOURCE (run tools/generate-voice.sh)"
+    [[ -n "$(find "$SOUND_SOURCE" -type f -name '*.fuz' -print -quit)" ]] || fail "no .fuz voice files under $SOUND_SOURCE (run tools/generate-voice.sh)"
+    # The whole sound tree is staged but only .fuz files are verified, so a stray file would ship unchecked.
+    stray=$(find "$SOUND_SOURCE" -type f ! -name '*.fuz')
+    [[ -z "$stray" ]] || fail "non-.fuz files under $SOUND_SOURCE (remove them):"$'\n'"$stray"
     # Nicole has no template, so the game needs her CK-exported face files; without them she
     # renders with a dark face. See docs/ck-nicole-face.md.
     [[ -f "$MESH_SOURCE/${FACE_GEOM#meshes/}" ]] || fail "missing Nicole face mesh: $MESH_SOURCE/${FACE_GEOM#meshes/} (see docs/ck-nicole-face.md)"
@@ -146,7 +154,7 @@ if [[ "${NO_PACKAGE:-0}" == "1" ]]; then
 fi
 
 STAGE=$(mktemp -d "$ROOT/build/package.XXXXXX")
-mkdir -p "$STAGE/GooBelt/Scripts" "$STAGE/GooBelt/meshes" "$STAGE/GooBelt/textures"
+mkdir -p "$STAGE/GooBelt/Scripts" "$STAGE/GooBelt/meshes" "$STAGE/GooBelt/textures" "$STAGE/GooBelt/Sound"
 cp "$ROOT/build/GooBelt.esp" "$STAGE/GooBelt/GooBelt.esp"
 for file in "${PEX_FILES[@]}"; do
     cp "$ROOT/Scripts/$file" "$STAGE/GooBelt/Scripts/"
@@ -156,6 +164,7 @@ mkdir -p "$STAGE/GooBelt/seq"
 cp "$ROOT/build/seq/GooBelt.seq" "$STAGE/GooBelt/seq/"
 cp -R "$MESH_SOURCE/." "$STAGE/GooBelt/meshes/"
 cp -R "$TEXTURE_SOURCE/." "$STAGE/GooBelt/textures/"
+cp -R "$SOUND_SOURCE/." "$STAGE/GooBelt/Sound/"
 sed "s/@VERSION@/$VERSION/g" "$TEMPLATE_DIR/README.txt" > "$STAGE/GooBelt/README.txt"
 sed "s/@VERSION@/$VERSION/g" "$TEMPLATE_DIR/TESTPLAN.txt" > "$STAGE/GooBelt/TESTPLAN.txt"
 
@@ -199,6 +208,11 @@ done < <(find "$MESH_SOURCE" -type f | LC_ALL=C sort)
 while IFS= read -r file; do
     EXPECTED_ENTRIES+=("textures/${file#"$TEXTURE_SOURCE/"}")
 done < <(find "$TEXTURE_SOURCE" -type f | LC_ALL=C sort)
+VOICE_FILES=0
+while IFS= read -r file; do
+    EXPECTED_ENTRIES+=("Sound/${file#"$SOUND_SOURCE/"}")
+    VOICE_FILES=$((VOICE_FILES + 1))
+done < <(find "$SOUND_SOURCE" -type f -name '*.fuz' | LC_ALL=C sort)
 ARCHIVE_ENTRIES=$(unzip -Z1 "$TMP_ZIP")
 for entry in "${EXPECTED_ENTRIES[@]}"; do
     grep -Fxq "$entry" <<<"$ARCHIVE_ENTRIES" || fail "archive is missing $entry"
@@ -215,6 +229,7 @@ echo "Version:  $VERSION"
 echo "Verifier: $VERIFIER_LINE"
 echo "Source:   $GOOBELT_CK_SOURCE"
 echo "Scripts:  ${#PEX_FILES[@]} PEX"
+echo "Voice:    voice files: $VOICE_FILES"
 echo "ESP:      $ESP_HASH  build/GooBelt.esp"
 echo "ZIP:      $ZIP_HASH  $OUTPUT"
 echo "Archive:  ESP, SEQ, README, TESTPLAN, assets, PEX:"

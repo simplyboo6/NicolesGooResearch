@@ -1,3 +1,4 @@
+using System.Text;
 using GooBelt.Records;
 using Mutagen.Bethesda;
 using Mutagen.Bethesda.Plugins.Order;
@@ -49,6 +50,20 @@ var commands = new Command[]
         var idsPath = commandArgs.Length == 2 ? Path.GetFullPath(commandArgs[1]) : DefaultPapyrusIdsPath();
         File.WriteAllText(idsPath, PapyrusFormIds.Render());
         Console.WriteLine($"Wrote Papyrus FormIDs: {idsPath}");
+        return 0;
+    }),
+    new(["--write-voice-manifest"], 2, commandArgs =>
+    {
+        var manifestPath = commandArgs.Length == 2 ? Path.GetFullPath(commandArgs[1]) : DefaultVoiceManifestPath();
+        var directory = Path.GetDirectoryName(manifestPath);
+        if (directory is not null)
+        {
+            Directory.CreateDirectory(directory);
+        }
+
+        var rendered = VoiceManifest.Render(GooBeltBuilder.Build().Mod, VerifyPaths.RepoRoot());
+        File.WriteAllText(manifestPath, rendered, new UTF8Encoding(false));
+        Console.WriteLine($"Wrote voice manifest: {manifestPath}");
         return 0;
     }),
     new(["--dump"], 2, commandArgs =>
@@ -193,6 +208,9 @@ static string DefaultOutputPath() =>
 static string DefaultPapyrusIdsPath() =>
     Path.GetFullPath(Path.Combine(VerifyPaths.RepoRoot(), PapyrusFormIds.RelativePath));
 
+static string DefaultVoiceManifestPath() =>
+    Path.GetFullPath(Path.Combine(VerifyPaths.RepoRoot(), VoiceManifest.ManifestRelativePath));
+
 static string DefaultManualSourcePath() =>
     Path.GetFullPath(Path.Combine(Directory.GetCurrentDirectory(), "assets", "ck", "GooBelt.esp"));
 
@@ -212,6 +230,8 @@ static void PrintUsage(TextWriter writer)
     writer.WriteLine("  dotnet run --project tools/GooBelt.Records -- --verify-source [<source>]");
     writer.WriteLine("  dotnet run --project tools/GooBelt.Records -- --write-papyrus-ids [<path>]");
     writer.WriteLine("    writes Scripts/Source/GooBelt_FormIds.psc (default) from Papyrus/PapyrusFormIds.cs");
+    writer.WriteLine("  dotnet run --project tools/GooBelt.Records -- --write-voice-manifest [<path>]");
+    writer.WriteLine("    writes tools/voice/lines.json (default): Nicole's spoken lines and their voice file names");
     writer.WriteLine("  dotnet run --project tools/GooBelt.Records -- --help");
 }
 

@@ -164,9 +164,12 @@ internal static class GooBeltBuilder
         var manual = ManualSource.Load(context.Options.CkSource);
         ManualSource.Apply(context.Mod, manual);
         var nicole = context.Mod.Npcs.Single(npc => npc.FormKey == FormIds.Nicole);
+        Npcs.BuildVoiceType(context.Mod);
         Npcs.ApplyProfile(context.Mod, context.Sources.Skyrim, nicole);
         Npcs.BuildEmptyOutfit(context.Mod);
         Dialogue.Build(context.Mod, context.Sources.Skyrim, monitor, main, evolution, pureGoo, pureGooSuit, trapped, nicole, globals.VisibleDd, globals.BraRecipeUnlocked);
+
+        VoiceMoods.Apply(context.Mod, VerifyPaths.RepoRoot());
 
         var refs = ManualSource.ResolveRequiredRefs(context.Mod);
         ManualSource.InjectBindings(context.Mod, main);

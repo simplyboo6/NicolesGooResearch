@@ -7,6 +7,10 @@ obj/
 *.dll
 *.exe
 
+# Voice pipeline: Python venv and the local listening/encode scratch (build/ already covers the latter)
+tools/voice/.venv/
+build/voice/
+
 # Compiled Papyrus (CI/source-of-truth compiles these)
 *.pex
 .papyrus-build.sha256

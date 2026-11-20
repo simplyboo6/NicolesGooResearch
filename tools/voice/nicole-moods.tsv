@@ -1,0 +1,124 @@
+# Nicole's delivery per line: the mood picks the anchor clip and the facial emotion (moods: tools/voice/voices/nicole.json).
+# Edit the mood column, then run tools/generate-voice.sh. The text column must match the response text; update the row,
+# then re-check the mood, when the text changes (the records verifier enforces it).
+info_editor_id	response	mood	text
+
+# --- Goo Protection ---
+GooBelt_NicoleBeltInfo	1	angry	I can't believe you put on a chastity belt without having the key...
+GooBelt_NicoleBeltInfo	2	angry	Putting aside how angry I am at you for reading my journal, perhaps you hate the goo as much as me.
+GooBelt_NicoleBeltInfo	3	sarcastic	Or perhaps you just have poor decision-making skills.
+GooBelt_NicoleBeltInfo	4	clinical	Luckily for you, I think I've figured out how to make the key.
+GooBelt_NicoleBeltInfo	5	cold	Though since you were so willing to put it on, you can help with my test first.
+GooBelt_NicoleBeltInfo	6	cold	Eat this concentrated black goo and I'll help you get out.
+GooBelt_NicoleEatGooInfo	1	cold	Down the hatch.
+GooBelt_NicoleLaterInfo	1	cold	Suit yourself. I'll be here when you're ready.
+GooBelt_NicoleKeyInfo	1	cold	One filled Black Soul Gem and five hundred septims. The gem matters more than the coin.
+GooBelt_NicoleGooDoneInfo	1	wry	You really are a very trusting person...
+GooBelt_NicoleGooDoneInfo	2	clinical	I'm happy to hear the test was a success.
+GooBelt_NicoleGooDoneInfo	3	cold	If you give me a filled Black Soul Gem and five hundred septims, I'll craft you a key.
+GooBelt_NicoleCheckInInfo	1	grief	I sometimes get to Windhelm, but most days are the same.
+GooBelt_NicoleCheckInInfo	2	grief	At least researching alone means I won't lose anyone else, but yes, it's lonely here.
+GooBelt_NicoleCheckInInfo	3	warm	Thank you, by the way. Your testing really made me feel safer. I'll be wearing the belt from now on.
+GooBelt_NicoleResearchInfo	1	clinical	The goo-infused belt seems to react to plugs and piercings. It gets warmer and resonates slightly.
+GooBelt_NicoleResearchInfo	2	curious	I'm curious to explore that and strengthen it. It could even repel other devices in the future.
+GooBelt_NicoleResearchInfo	3	clinical	A soul gem conduit might do it, or forcing enough exposure.
+GooBelt_NicoleKeyLoreInfo	1	clinical	The goo has some form of basic sentience. It remembers why it was created and can react.
+GooBelt_NicoleKeyLoreInfo	2	clinical	The soul trapped within the key negotiates and reassures the goo, allowing the lock to open.
+GooBelt_NicoleKeyLoreInfo	3	clinical	Heating it seemed to reset its memory and give it a new purpose.
+GooBelt_NicoleBraInfo	1	cold	You already know. It's the same process as the chastity belt.
+GooBelt_NicoleGagInfo	1	warm	I've heard enough people gagged from traps to follow you. Go on.
+
+# --- Goo Evolution ---
+GooBelt_EvolutionOfferInfo	1	clinical	The goo-infused belt seems to react to plugs and piercings. It gets warmer and resonates slightly.
+GooBelt_EvolutionOfferInfo	2	curious	I'm curious to explore that and strengthen it. It could even repel other devices in the future.
+GooBelt_EvolutionOfferInfo	3	clinical	A soul gem conduit might do it, or forcing enough exposure.
+GooBelt_EvolutionOfferInfo	4	curious	Actually, I have an experiment I want to try if you're willing?
+GooBelt_EvolutionOkayRestrainedInfo	1	clinical	I can't start the test while you're wearing any restraints.
+GooBelt_EvolutionOkayStartInfo	1	clinical	Hold still, this won't take long.
+GooBelt_EvolutionMaybeLaterInfo	1	clinical	Suit yourself. I'll be here when you're ready.
+GooBelt_EvolutionBriefingInfo	1	clinical	This is a special belt that I've been running some tests on with no luck so far.
+GooBelt_EvolutionBriefingInfo	2	clinical	I've hypothesized that exposing the belt to devices it's meant to block could have an interesting effect.
+GooBelt_EvolutionBriefingInfo	3	clinical	It's difficult to say for sure what could trigger it, so it needs to be exposed to various environmental factors.
+GooBelt_EvolutionBriefingInfo	4	wry	Explore a bit, visit some ruins, fight some necromancers.
+GooBelt_EvolutionWeirdInfo	1	clinical	Let me analyze the changes.
+GooBelt_EvolutionResultInfo	1	curious	Interesting... It seems that exposing it to enough magicka caused it to evolve.
+GooBelt_EvolutionResultInfo	2	clinical	It has an enchantment attached for blocking against the cursed chests and locks.
+GooBelt_EvolutionResultInfo	3	clinical	I think you should be able to craft it with a tweak to the Goo-Steel recipes.
+GooBelt_EvolutionResultInfo	4	clinical	Include a filled Black Soul Gem and channel your intent into the process.
+GooBelt_EvolutionResultInfo	5	curious	This one might also be handy in a collar or bracelet form.
+GooBelt_EvolutionResultInfo	6	clinical	I'll let you out now.
+
+# --- Trapped in Wards ---
+GooBelt_TrappedReleaseInfo	1	curious	The goo still retains some level of awareness after evolving, it seems.
+GooBelt_TrappedReleaseInfo	2	clinical	It's likely it got agitated by the devices it's meant to protect against and blocked the locks to protect you.
+GooBelt_TrappedReleaseInfo	3	clinical	I can probably guess how long it'll take to relax.
+GooBelt_TrappedReleaseInfo	4	wry	I've also figured out how to get the warded devices to keep you bound.
+GooBelt_TrappedReleaseInfo	5	playful	Since you're feeling devious I've turned it on.
+GooBelt_TrappedReleaseInfo	6	clinical	You should be able to turn it off yourself when the lockout ends.
+GooBelt_TrappedReleaseInfo	7	clinical	You can ask the goo to temporarily remove your arm restraints or the plug in your gag.
+GooBelt_TrappedReleaseInfo	8	clinical	They'll do it automatically during combat so you stay safe.
+GooBelt_TrappedReleaseInfo	9	grief	I don't want you to get hurt. You remind me a lot of Amelia.
+GooBelt_TrappedHowLongInfo	1	clinical	Probably about...
+
+# --- The Pure Goo Belt ---
+GooBelt_NicoleOtherIdeasInfo	1	curious	I'm working with the idea of shaping the heated goo using a soul gem without metal to make something more comfortable.
+GooBelt_PureGooOfferInfo	1	curious	I'm working with the idea of shaping the heated goo using a soul gem without metal to make something more comfortable.
+GooBelt_PureGooOfferInfo	2	curious	I actually have a prototype belt that needs testing, if you're interested?
+GooBelt_PureGooMaybeLaterInfo	1	warm	Suit yourself. I'll be here when you're ready.
+GooBelt_PureGooOkayRestrainedInfo	1	clinical	I can't start the test while you're wearing any restraints.
+GooBelt_PureGooOkayStartInfo	1	clinical	Hold still, this won't take long.
+GooBelt_PureGooTestInfo	1	clinical	This belt is made purely of goo, shaped with a soul gem. First, I want to check that it blocks concentrated goo as expected.
+GooBelt_PureGooEatGooInfo	1	wry	Down the hatch.
+GooBelt_PureGooTestLaterInfo	1	warm	Suit yourself. I'll be here when you're ready.
+GooBelt_PureGooResultInfo	1	wry	Better you than me. Let's move on to the next part of the test.
+GooBelt_PureGooBriefingInfo	1	clinical	I'm hoping that, like the Goo-Steel belt, we can force it to evolve and gain the warding effect.
+GooBelt_PureGooBriefingInfo	2	clinical	Though I'm not optimistic. The methods I used to force it to evolve manually didn't work here.
+GooBelt_PureGooBriefingInfo	3	clinical	Go ahead and do the same thing you did last time, but absorb twice as much magicka damage.
+GooBelt_PureGooReleaseInfo	1	curious	Maybe we should let it absorb more to be sure? No. I think this is its limit. I'll let you out and tell you how to craft it.
+GooBelt_PureGooReleaseInfo	2	warm	Thank you for helping with my latest test. I really appreciate all you've done for me.
+
+# --- The Pure Goo Suit ---
+GooBelt_NicoleWearingInfo	1	curious	I had a feeling the goo belt might not evolve, so I made this suit. It blocks any goo from outside.
+GooBelt_NicoleWearingInfo	2	warm	I left off the bra and hood. They are the most uncomfortable parts, and I feel safe enough like this at home.
+GooBelt_NicoleWearingInfo	3	playful	Technically I only need one Warded piece for the ward, but I like how I look in the set.
+GooBelt_NicoleWearingInfo	4	clinical	It still needs testing, and I still need the Warded devices to block the cursed traps.
+GooBelt_PureGooSuitOfferInfo	1	curious	I had a feeling the goo belt might not evolve, so I made this suit. It blocks any goo from outside.
+GooBelt_PureGooSuitOfferInfo	2	warm	I left off the bra and hood. They are the most uncomfortable parts, and I feel safe enough like this at home.
+GooBelt_PureGooSuitOfferInfo	3	playful	Technically I only need one Warded piece for the ward, but I like how I look in the set.
+GooBelt_PureGooSuitOfferInfo	4	clinical	It still needs testing, and I still need the Warded devices to block the cursed traps.
+GooBelt_PureGooSuitOfferInfo	5	playful	Could we go on a little adventure together to test it?
+GooBelt_PureGooSuitMaybeLaterInfo	1	warm	Suit yourself. I'll be here when you're ready.
+GooBelt_PureGooSuitOkayRestrainedInfo	1	clinical	I can't start the test while you're wearing any restraints.
+GooBelt_PureGooSuitOkayInfo	1	playful	Wonderful. You'll need protecting too, so I made you a suit of your own.
+GooBelt_PureGooSuitOkayInfo	2	playful	Hold still while I seal you in. Only I can take it off, so don't lose me in there.
+GooBelt_PureGooSuitOkayInfo	3	clinical	The inner door takes a coral dragon claw, so keep an eye out for one inside.
+GooBelt_PureGooSuitClawHintInfo	1	clinical	It needs a coral dragon claw. There's usually one in the barrow, past the pillar puzzle.
+GooBelt_PureGooSuitClawHintInfo	2	clinical	If someone's taken it, Birna in Winterhold sells one. Her shop is Birna's Oddments.
+GooBelt_PureGooSuitCarryOnInfo	1	warm	Lead the way.
+GooBelt_PureGooSuitTestInfo	1	clinical	Fairly well. It kept us both safe from the traps, but without any armor it's no use.
+GooBelt_PureGooSuitTestInfo	2	warm	Hold still and I'll let you out of yours.
+GooBelt_PureGooSuitTestInfo	3	warm	I'm going to head home and do some research. Why don't you come visit in a few days?
+GooBelt_PureGooSuitResearchInfo	1	wry	Well, but quicker with fewer interruptions.
+GooBelt_PureGooSuitNewSuitInfo	1	playful	Thank you. It's not just pretty, though. It's armored and enchantable.
+GooBelt_PureGooSuitNewSuitInfo	2	wry	But I couldn't convince the goo to be anything other than a restraint.
+GooBelt_PureGooSuitNewSuitInfo	3	clinical	You can craft it yourself by working some ebony into the Soul-Goo, with flowers for the color.
+GooBelt_PureGooSuitNewSuitInfo	4	warm	I really enjoyed our little adventure. Would you let me join you for a bit longer?
+GooBelt_PureGooSuitNewSuitLaterInfo	1	warm	Suit yourself. I'll be here when you're ready.
+GooBelt_PureGooSuitOfCourseFollowInfo	1	playful	Let's go.
+GooBelt_PureGooSuitOfCourseBusyInfo	1	warm	You already have someone with you. Come and find me when you're on your own.
+GooBelt_PureGooSuitRemoveInfo	1	warm	Of course. Hold still.
+GooBelt_PureGooSuitDismissInfo	1	warm	I'll be back at the farm doing research if you need me. Be safe.
+
+# --- Location commentary ---
+GooBelt_NicoleCommentaryYngolEntranceInfo	1	alert	Yngol Barrow. The goo traps are still in there, and so are the draugr. They always come back.
+GooBelt_NicoleCommentaryNordicRuinInfo	1	wry	Another barrow. If these draugr are anything like Yngol's, they won't stay dead.
+GooBelt_NicoleCommentaryDwemer1Info	1	curious	The Dwemer bound metal without any goo. I'd trade every note I own to know how.
+GooBelt_NicoleCommentaryDwemer2Info	1	clinical	Dwarven scrap smelts down into ingots. My smelter could use the work.
+GooBelt_NicoleCommentaryFalmer1Info	1	alert	Falmer are blind, but their hearing is sharp. Tread lightly.
+GooBelt_NicoleCommentaryFalmer2Info	1	alert	Where there are Falmer, there are chaurus. Mind their spit.
+GooBelt_NicoleCommentaryWarlockLairInfo	1	curious	Warlocks. If they've been filling black soul gems, I want them.
+GooBelt_NicoleCommentaryVampireLairInfo	1	wry	If one bites you, cure it within three days. I'm not studying vampirism too.
+GooBelt_NicoleCommentaryYngolViewInfo	1	grief	Every time I come back here, I tell myself it's for the research.
+GooBelt_NicoleCommentaryViewInfo	1	warm	Two years in a farmhouse with my notes. I'd forgotten Skyrim could look like this.
+GooBelt_NicoleCommentaryYngolDangerInfo	1	grief	Mind the goo traps. I've seen what they do to someone without a suit.
+GooBelt_NicoleCommentaryDangerInfo	1	alert	Careful. The last time I ignored a feeling like this, someone else paid for it.

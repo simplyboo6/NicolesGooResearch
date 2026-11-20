@@ -1,0 +1,138 @@
+{
+  "displayName": "Nicole",
+  "design": {
+    "model": "Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign",
+    "revision": "5ecdb67327fd37bb2e042aab12ff7391903235d3",
+    "instruct": "A woman in her early thirties, an academic. Deep, low alto voice with rich chest resonance. Precise diction, measured pace, dry wit, slightly haughty.",
+    "anchorText": "I keep careful notes on every experiment. If something goes wrong, I want to know exactly why.",
+    "seed": 1001,
+    "language": "English"
+  },
+  "anchor": {
+    "file": "nicole/anchor.wav",
+    "sha256": "0901e0f2e6299061684230ffe9a818ee9160a55e2323b8e20723f77a31426c0e"
+  },
+  "clone": {
+    "model": "Qwen/Qwen3-TTS-12Hz-1.7B-Base",
+    "revision": "fd4b254389122332181a7c3db7f27e918eec64e3",
+    "language": "English"
+  },
+  "guards": {
+    "f0MinHz": 140.0,
+    "f0MaxHz": 350.0,
+    "speakerThreshold": 0.95,
+    "maxAttempts": 3
+  },
+  "output": {
+    "sampleRate": 44100,
+    "channels": 1,
+    "sampleFormat": "s16",
+    "xwmaBitrate": 32000,
+    "targetRmsDbfs": -20.0,
+    "peakCapDbfs": -1.0,
+    "silenceThresholdDbfs": -45.0,
+    "paddingSeconds": 0.15
+  },
+  "moods": {
+    "clinical": {
+      "emotion": "Neutral",
+      "emotionValue": 0,
+      "instruct": "",
+      "anchorText": "I keep careful notes on every experiment. If something goes wrong, I want to know exactly why.",
+      "anchor": "nicole/anchors/clinical.wav",
+      "anchorSha256": "0901e0f2e6299061684230ffe9a818ee9160a55e2323b8e20723f77a31426c0e",
+      "seed": 1001,
+      "similarity": 1.0
+    },
+    "cold": {
+      "emotion": "Neutral",
+      "emotionValue": 0,
+      "instruct": "Her delivery is curt, guarded and clipped, keeping the listener at arm's length.",
+      "anchorText": "I don't have time for visitors. Say what you came to say, and then leave.",
+      "anchor": "nicole/anchors/cold.wav",
+      "anchorSha256": "2e8a4f0543107f24216d6e9798c1e8cc296a1ac7c403922943afa74a28d24edb",
+      "seed": 1001,
+      "similarity": 0.987
+    },
+    "angry": {
+      "emotion": "Anger",
+      "emotionValue": 50,
+      "instruct": "She is sharply angry and exasperated, but keeps it controlled.",
+      "anchorText": "You went through my things without asking. Do you have any idea how dangerous that was?",
+      "anchor": "nicole/anchors/angry.wav",
+      "anchorSha256": "c730aa73868dadb40fea36e224fab8712ff58e424941a66023cdc17f0673d6d8",
+      "seed": 1001,
+      "similarity": 0.9864
+    },
+    "sarcastic": {
+      "emotion": "Disgust",
+      "emotionValue": 25,
+      "instruct": "Her delivery drips with dry sarcasm, mocking and thoroughly unimpressed.",
+      "anchorText": "Oh, wonderful. Another genius who thought it would be fun to touch the glowing goo.",
+      "anchor": "nicole/anchors/sarcastic.wav",
+      "anchorSha256": "2fc9ed140df60763bffd4f78f9da27709a6e7274737e1b978c75b72ea7baf2d9",
+      "seed": 1001,
+      "similarity": 0.9835
+    },
+    "grief": {
+      "emotion": "Sad",
+      "emotionValue": 50,
+      "instruct": "She speaks quietly and slowly, heavy with restrained grief.",
+      "anchorText": "Some mornings I still set out two cups. Then I remember, and I put one away.",
+      "anchor": "nicole/anchors/grief.wav",
+      "anchorSha256": "f46a0b5e4cf1804361fbb75ae463e2cc80cc3e5a73816e2f214484ab57928bd4",
+      "seed": 1001,
+      "similarity": 0.9794
+    },
+    "curious": {
+      "emotion": "Surprise",
+      "emotionValue": 30,
+      "instruct": "She is intrigued and animated, a scientist excited by a new discovery.",
+      "anchorText": "Look at this. It changed again overnight. I've never seen anything react like that before.",
+      "anchor": "nicole/anchors/curious.wav",
+      "anchorSha256": "2d8e7500f24a6ba776d59d2e96fe3115cb9ce36974fa818708abc9d8b17c2456",
+      "seed": 1001,
+      "similarity": 0.9812
+    },
+    "wry": {
+      "emotion": "Happy",
+      "emotionValue": 20,
+      "instruct": "Her delivery is dry and lightly amused, full of understated humor.",
+      "anchorText": "Well, nobody has died yet today. By my standards, that counts as an excellent experiment.",
+      "anchor": "nicole/anchors/wry.wav",
+      "anchorSha256": "95838a14197e11a5ec6fe4814d6e0a9fdb48242ddc1baa042d925ff3e9cf19fb",
+      "seed": 1001,
+      "similarity": 0.9787
+    },
+    "warm": {
+      "emotion": "Happy",
+      "emotionValue": 40,
+      "instruct": "She speaks gently and sincerely, softly affectionate.",
+      "anchorText": "I'm glad you came back. Honestly, the farm feels a little less empty when you're here.",
+      "anchor": "nicole/anchors/warm.wav",
+      "anchorSha256": "f58381c4f13253bf1581539af6b7aa892d5916b23a2901f4e6ce9ff665992f86",
+      "seed": 1001,
+      "similarity": 0.9716
+    },
+    "playful": {
+      "emotion": "Happy",
+      "emotionValue": 60,
+      "instruct": "Her teasing is low, unhurried and knowing: a mature woman with a sly smile in her voice, fond and quietly pleased with herself. Never bright, giggly or girlish.",
+      "anchorText": "Don't look so worried. I'll let you out eventually. Probably. If you ask nicely.",
+      "anchor": "nicole/anchors/playful.wav",
+      "anchorSha256": "a02da08645854e53543c5092624ec349b9503690fc268cecb62cd0fb56a913ab",
+      "seed": 1001,
+      "similarity": 0.9771
+    },
+    "alert": {
+      "emotion": "Fear",
+      "emotionValue": 30,
+      "instruct": "She speaks low and tense, wary and cautionary.",
+      "anchorText": "Stop. Do you hear that? Stay behind me and keep your voice down.",
+      "anchor": "nicole/anchors/alert.wav",
+      "anchorSha256": "788e3e7b9de35e7168df5c00b5c6f74ccbedb93ff6883cc6c50344cd340e790e",
+      "seed": 1001,
+      "similarity": 0.9807
+    }
+  }
+}

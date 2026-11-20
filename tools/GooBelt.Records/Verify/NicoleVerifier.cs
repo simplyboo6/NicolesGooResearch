@@ -59,7 +59,7 @@ internal static class NicoleVerifier
             nicole is not null && nicole.Factions.All(entry => entry.Faction.FormKey != GameForms.CurrentFollowerFaction));
 
         context.Check("Nicole has explicit race", nicole?.Race.FormKey == GameForms.NicoleRace);
-        context.Check("Nicole has explicit voice", nicole?.Voice.FormKey == GameForms.NicoleVoice);
+        context.Check("Nicole has explicit voice", nicole?.Voice.FormKey == FormIds.NicoleVoiceType);
         // Her face is exported from CK (shipped facegen), so a template would override it.
         context.Check("Nicole has no template", nicole?.Template.FormKeyNullable is null);
         context.Check("Nicole has no template flags", nicole?.Configuration.TemplateFlags == 0);

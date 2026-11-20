@@ -17,6 +17,16 @@ internal static class Npcs
         return outfit;
     }
 
+    // Nicole's own voice type. The EditorID is also the folder under Sound/Voice/GooBelt.esp/ that holds her .fuz files, so the
+    // name is part of the file layout (Voice/VoiceManifest.cs).
+    public static VoiceType BuildVoiceType(SkyrimMod mod)
+    {
+        var voiceType = mod.VoiceTypes.AddNew().WithFormKey(FormIds.NicoleVoiceType);
+        voiceType.EditorID = VoiceManifest.NicoleVoiceTypeEditorId;
+        voiceType.Flags = VoiceType.Flag.Female;
+        return voiceType;
+    }
+
     public static readonly FormKey[] Spells =
     [
         GameForms.SpellOakflesh,
@@ -101,7 +111,7 @@ internal static class Npcs
         nicole.Configuration.MagickaOffset = 500;
         nicole.Configuration.StaminaOffset = 0;
         nicole.DefaultOutfit = new FormLinkNullable<IOutfitGetter>(GameForms.MageRobesOutfit);
-        nicole.Voice = new FormLinkNullable<IVoiceTypeGetter>(GameForms.NicoleVoice);
+        nicole.Voice = new FormLinkNullable<IVoiceTypeGetter>(FormIds.NicoleVoiceType);
         nicole.ObjectBounds = new ObjectBounds();
         nicole.AIData = new AIData
         {

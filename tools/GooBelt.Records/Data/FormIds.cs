@@ -368,6 +368,9 @@ internal static class FormIds
     public static readonly FormKey NicoleCommentaryYngolDangerInfo = Id(0x0009A1);
     public static readonly FormKey NicoleCommentaryDangerInfo = Id(0x0009A2);
 
+    // Nicole's own voice type (synthetic voice, tools/voice): its EditorID is the voice folder name.
+    public static readonly FormKey NicoleVoiceType = Id(0x0009A3);
+
     // Nicole's own devices (0.3.118): per piece an inventory armor then its rendered armor, in NicolePiece order, 0x000971-0x00098A.
     public static FormKey NicoleInventory(NicolePiece piece) => Id(NicoleBase + 2u * (uint)piece);
 
