@@ -190,18 +190,17 @@ Pending in-game confirmation: that the higher-priority blocking branch wins over
 
 ## Nicole's voice
 
-- All 108 of Nicole's response lines have synthetic voice acting; no real voice is cloned (a deliberate decision for an
+- All 146 of Nicole's response lines have synthetic voice acting; no real voice is cloned (a deliberate decision for an
   adult mod). The voice is designed from text with Qwen3-TTS VoiceDesign (Apache-2.0): "a woman in her early thirties,
   an academic; deep, low alto; precise, measured, dry wit, slightly haughty". American English: a Nordic accent was tried
   and the model cannot do it. The lines are spoken by the Qwen3-TTS Base model cloning that synthetic anchor.
 - Each line has a mood (clinical, cold, angry, sarcastic, grief, curious, wry, warm, playful, alert), hand-edited in
   `tools/voice/nicole-moods.tsv` and defined in `tools/voice/voices/nicole.json`. A mood picks the anchor clip and sets the
   response's in-game Emotion and EmotionValue (so her face matches). The arc runs from blunt and grieving to fond.
-- Her voice type is `GooBelt_NicoleVoice` (`0x9A3`, Female flag), replacing `FemaleSultry`. Known and accepted until the
-  follower-lines batch: vanilla's follower menu for her (wait, follow, trade, favor), the re-recruit topic "Follow me. I
-  need your help." (INFO `0B0EE9`, gated on `VoicesFollowerNeutral`) and vanilla's generic barks no longer apply to her. The
-  planned follower batch adds her own voiced follower lines and barks. Whether the voice type needs the "Allow Default
-  Dialog" flag is reasoned, unverified.
+- Her voice type is `GooBelt_NicoleVoice` (`0x9A3`, Female flag, no "Allow Default Dialog"), replacing `FemaleSultry`. It is not
+  in vanilla's `VoicesFollowerNeutral` list, so vanilla's follower menu, re-recruit topic and generic barks no longer apply to
+  her. Since 0.3.125 her own voiced versions live in the quest `GooBelt_NicoleFollower`: see
+  [the-pure-goo-suit.md](quests/the-pure-goo-suit.md#follower).
 - Wylandriah's and the guards' added lines stay unvoiced (Fuz Ro D-oh).
 - Pipeline and files: `BUILDING.md` "Voice generation (local only)", `tools/voice/README.md`.
 

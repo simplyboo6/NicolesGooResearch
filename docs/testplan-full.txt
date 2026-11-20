@@ -1151,7 +1151,7 @@ TW5 — Release
       "extended by N day(s) (released from hold)"; the countdown now runs and the topic is gone.
       Also: weapons can be drawn right after; Papyrus.log shows one removal per piece and no 'forced after the timeout' line.
 TW6 — How long
-  Do: choose "How long do you think until the goo relaxes?" while sealed.   Expect: "Probably about...",
+  Do: choose "How long do you think until the goo relaxes?" while sealed.   Expect: "It will probably be about...",
       then a message box reading "Less than a day" under one day left, "1 day" from 1.0 to
       1.99 days, otherwise "N days" (2.0 to 2.99 is "2 days"). The first answer completes
       the quest. The topic does not appear before the release, nor once the lockout has ended; it
@@ -1452,8 +1452,8 @@ LC6 — Restart and log
   Do: pass two triggers of the same type a minute apart.   Expect: both comment; the quest is not left running after the
       line (sqv). Papyrus.0.log has no errors naming GooBelt_NicoleCommentary.
 
-Nicole's voice (NV1-NV8, 0.3.124; docs/spec/npcs-and-places.md "Nicole's voice")
-------------------------------------------------------------------------------
+Nicole's voice (NV1-NV16, 0.3.124-0.3.125; docs/spec/npcs-and-places.md "Nicole's voice")
+-------------------------------------------------------------------------------------------
 Setup: any save where Nicole can talk (SM4 / PS). Subtitles on. Fuz Ro D-oh may be installed or not; it must make no
 difference to her lines.
 
@@ -1476,12 +1476,63 @@ NV6 — Location comments are voiced
 NV7 — Mixed-mood arc
   Do: compare an early line (blunt, clinical or cold) with a late one (the suit quest's farewell or "I like the new
       suit. Red suits you." reply).   Expect: the early voice is flatter and colder, the late one warmer.
-NV8 — Expected and accepted gaps (not failures)
-  Do: with Nicole following, open the dialogue menu; dismiss her and try to re-recruit; walk about with her.   Expect:
-      vanilla's follower menu (wait, follow, trade, favor), "Follow me. I need your help." after dismissal and vanilla's
-      generic follower barks are missing for her, until the follower-lines batch. Everything else works. If a topic you
-      expect is missing for another reason, note whether the "Allow Default Dialog" voice type flag is needed (reasoned,
-      unverified).
+NV8 — Her own follower dialogue replaces vanilla's
+  Do: with Nicole following, open the dialogue menu; dismiss her and re-recruit; walk about with her.   Expect: the
+      follower menu, re-recruit and barks are Nicole's own, voiced and listed in NV9-NV16. Her voice type has no
+      "Allow Default Dialog" flag on purpose, so a topic missing for any other reason is a failure to note.
+NV9 — Menu: follow and wait
+  Setup: Nicole recruited through "Of course." (SM4 / PS).
+  Do: say "Wait here." and walk away; come back and say "Follow me.".   Expect: she answers "I'll be here. Try not to
+      get yourself sealed into anything." (wry) and stays; then "Right behind you." (warm) and follows. "Wait here." is
+      offered only while she follows and "Follow me." only while she waits.
+NV10 — Menu: trade
+  Do: say "I need to trade some things with you.".   Expect: she says "What do you need me to carry? Mind the soul
+      gems." and her inventory opens.
+NV11 — Menu: favor mode and its blocking prompt
+  Do: say "I need you to do something.".   Expect: "Of course. What is it?"; the dialogue closes. Open the dialogue
+      again.   Expect: she asks "Did you still need something?" with two replies. Choose "Yes. Let me show you."
+      (she says "Show me." and the dialogue closes, favor mode stays on). Reopen it and choose "No. Never mind."
+      (she says "All right.", favor mode ends and the normal menu returns).
+  Do: while in favor mode, activate a thing a follower can be shown (a lever or a chest) and ask her to do something she
+      refuses.   Expect: her favor lines are voiced in her voice ("What do you need?", "Consider it done.",
+      "No. Not that.", "Absolutely not.", "Anything else?"), never silent or stock.
+NV12 — Re-recruit after dismissal, and the busy variant
+  Do: dismiss her ("It's time for us to part ways."), then say "Follow me. I need your help.".   Expect: "I was
+      hoping you'd ask. Lead the way." (playful) and she follows again.
+  Do: recruit a vanilla follower, then dismiss Nicole, then say "Follow me. I need your help." to her.   Expect: "You
+      already have someone with you. Come and find me when you're on your own." and she does not follow.
+NV13 — Follower greetings and goodbyes
+  Do: with her following, walk up to her and wait for her to speak; with her waiting, do the same; end a conversation
+      in each state.   Expect: waiting: "Are we heading out?" or "Ready when you are."; following: "I'm right here.",
+      "Still with you." or "Something on your mind?". Goodbye while waiting: "I'll stay put, then."; while
+      following: "Lead on." or "After you.". All voiced.
+NV14 — Staged greetings (not following)
+  Do: greet and leave Nicole at each stage: before the Soul Key is bought; after it, before The Pure Goo Suit completes;
+      after the suit quest completes (she is dismissed).   Expect: stage 1 hello "What now?" or "If you're here about
+      the belt, make it quick." and goodbye "Close the door on your way out."; stage 2 hello "Back again? Good. I have
+      notes to compare." or "Mind the forge. It's still hot." and goodbye "Try not to break anything I made."; stage 3
+      hello "There you are. I was starting to wonder." or "Come in. I've missed having someone to talk to." and goodbye
+      "Be careful out there.". Each stage plays only its own lines.
+  Do: at stage 2, greet her many times inside the house, then stand outside the house (the exterior cell beside the door;
+      she must be at the door or outdoors, e.g. after dismissal) and greet her.   Expect: "Mind the forge. It's still
+      hot." plays only inside the house; outdoors stage 2 offers only "Back again? Good. I have notes to compare.".
+NV15 — Combat lines
+  Do: with Nicole following, start a fight, finish it, and break line of sight on an enemy that was alerted.
+      Expect: on starting: "Stay close. Don't let them touch the goo.", "Here they come!" or "You picked the wrong
+      researcher."; on ending: "Is everyone in one piece?" or "That's done. Let me catch my breath."; losing an alert
+      target: "Must have been nothing."; losing a hunted target: "Gone. Or hiding. Neither is comforting.". Lines are
+      voiced; there are no grunts (attack, hit, death) and that is expected.
+  Do: repeat several fights and lost targets.   Expect: she comments on only some of them (each bark is rate-limited to
+      about a third of the chances), not every one.
+  Do: dismiss her, then fight near her at the farm.   Expect: no combat or alert barks when she is not following.
+NV16 — Gagged and no duplicates
+  Do: repeat NV13 and NV15 with a DD gag on Nicole.   Expect: she says none of her greetings, goodbyes, favor answers
+      or combat lines while gagged, and no stock line plays.
+  Do: put her in favor mode ("I need you to do something."), equip a DD gag on her, then open the dialogue.   Expect: she
+      does not say "Did you still need something?"; DD's gag handling takes over (nothing of ours plays).
+  Do: with Nicole following, listen for vanilla follower barks and open the follower menu.   Expect: each menu option
+      shows once (no second "Follow me.", "Wait here.", "I need to trade..." or "I need you to do something.").
+      Papyrus.0.log has no errors naming TIF_GooBelt_NicoleFollower.
 
 Nicole gag speak (GS1-GS3; docs/spec/npcs-and-places.md "Gag speak")
 --------------------------------------------------------------------

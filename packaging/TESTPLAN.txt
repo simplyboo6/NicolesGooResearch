@@ -198,7 +198,7 @@ SM8 — Trapped in Wards: Nicole engages bondage mode (~3 min)
     [ ] The other mod's gag and armbinder are pushed off first ("The Soul-Goo pushes the ... off.";
         a destroy-on-remove one is destroyed, the other is in the inventory), then the black panel gag
         locks on and the arms are tied (the Warded arm cuffs tie them, with no restraint model).
-    [ ] "How long..." gives "Probably about..." and a box ("Less than a day", "1 day" or "N days"); the
+    [ ] "How long..." gives "It will probably be about..." and a box ("Less than a day", "1 day" or "N days"); the
         Trapped in Wards quest completes.
     [ ] The Special menu now offers "Extend the ward lockout" and no "Engage bondage mode" (it is on).
   If it fails: docs/testplan-full.txt TW5, TW6, TW10-TW12, WS1-WS2, BM2.
@@ -326,7 +326,7 @@ PS — The Pure Goo Suit  (save first; run after SM12, before SM14)
     [ ] "Of course." gives "Let's go."; she follows as a normal
         follower; the quest completes.
     [ ] "It's time for us to part ways." gives "I'll be back at the farm doing research if you need me. Be
-        safe." and she walks home. (From 0.3.124 "Follow me. I need your help." is no longer offered for her: expected, see NV.)
+        safe." and she walks home. (See NV for the recruit topic.)
     [ ] While she follows, the UD menu on her devices offers no unlock or struggle, her devices show in her trade
         inventory but cannot be taken (a taken piece returns to her), and no animation loop starts. Needs a new game or a
         0.3.118+ save.
@@ -338,7 +338,7 @@ PS — The Pure Goo Suit  (save first; run after SM12, before SM14)
 Log check (~2 min)
 ------------------
 
-NV — Nicole's voice (0.3.124; watch for these during SM4 and PS, subtitles on)
+NV — Nicole's voice (0.3.124-0.3.125; watch for these during SM4 and PS, subtitles on)
   Check:
     [ ] Every line Nicole says is spoken in one consistent deep, measured female voice, never silent.
     [ ] Her lips move and the subtitle matches the words.
@@ -346,9 +346,22 @@ NV — Nicole's voice (0.3.124; watch for these during SM4 and PS, subtitles on)
         reply looks warm.
     [ ] The dismiss line ("I'll be back at the farm doing research if you need me. Be safe.") is voiced.
     [ ] Her dungeon comments (LC steps) are voiced.
-    [ ] Expected and accepted, not failures: her vanilla follower menu (wait, follow, trade, favor), re-recruit after
-        dismissal and generic follower barks are missing until her own follower lines are added.
-  If it fails: docs/testplan-full.txt NV1-NV8.
+    [ ] With Nicole following, "Wait here." ("I'll be here. Try not to get yourself sealed into anything.") and
+        "Follow me." ("Right behind you.") each show only in the right state and work; each menu option shows once.
+    [ ] "I need to trade some things with you." opens her inventory after "What do you need me to carry? Mind the soul
+        gems."
+    [ ] "I need you to do something." gives "Of course. What is it?"; reopening shows "Did you still need something?"
+        with "Yes. Let me show you." ("Show me.") and "No. Never mind." ("All right."); favor mode ends on the second.
+    [ ] After dismissal, "Follow me. I need your help." gives "I was hoping you'd ask. Lead the way."; with a vanilla
+        follower along it gives "You already have someone with you. Come and find me when you're on your own."
+    [ ] Her follower hellos and goodbyes differ while waiting and following; her hellos and goodbyes when she is not
+        following differ by story stage (before the Soul Key, after it, after the suit quest).
+    [ ] Combat start and end lines are voiced; there are no grunts (expected).
+    [ ] With a DD gag on her she speaks none of the greetings, goodbyes or combat lines, and in favor mode she does not
+        say "Did you still need something?".
+    [ ] Combat and alert lines come only now and then (about a third of the time), never while she is not following.
+    [ ] "Mind the forge. It's still hot." (second stage, not following) plays only inside her house.
+  If it fails: docs/testplan-full.txt NV1-NV16.
 
 SM14 — Log check
   Do: open Papyrus.0.log (path at the top) and search it.

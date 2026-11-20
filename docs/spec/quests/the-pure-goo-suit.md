@@ -201,15 +201,51 @@ From the end of the quest Nicole is a normal vanilla follower (user decision 202
 the 2026-11-15 rule in [npcs-and-places.md](../npcs-and-places.md#gag-speak) that she never joins
 `CurrentFollowerFaction` or becomes a teammate).
 
-- **Recruiting** uses vanilla's own "Follow me. I need your help." topic,
-  `DialogueFavorGenericFollowBranchTopic` (`Skyrim.esm` `0B0EE6`, quest `DialogueFavorGeneric`). Its
-  INFO needs `PotentialFollowerFaction` (`05C84D`), `GetRelationshipRank` >= 1, no current
-  follower (`PlayerFollowerCount` == 0) and a voice type in `VoicesFollowerNeutral`, which included
-  her old `FemaleSultry` voice. Since 0.3.124 her voice type is `GooBelt_NicoleVoice`, which is not in that list, so the
-  topic is not offered for her until her own follower lines are added. When the quest completes, its script adds her to `PotentialFollowerFaction`
-  and raises her relationship rank with the player to 1 if it is lower, so the topic never
-  appears earlier. Her responses there are vanilla's voiced generic ones ("Lead the way.", or
-  "Looks like you've already got someone with you.").
+- **Her own follower quest.** Her voice type `GooBelt_NicoleVoice` is not in vanilla's `VoicesFollowerNeutral` list, so none
+  of vanilla's follower INFOs apply to her. The quest `GooBelt_NicoleFollower` (`0x9A4`, start-game-enabled, priority 60)
+  copies the ones she needs, conditions and fragments from `Skyrim.esm`, with her own voiced lines, so no vanilla topic is
+  overridden. Every INFO has `GetIsID` Nicole. Her fragments are `TIF_GooBelt_NicoleFollower*`; the follow, wait and
+  re-recruit ones take vanilla's `DialogueFollower` quest (`0750BA`) as `pDialogueFollower`.
+- **Menu topics** (player prompts, vanilla's priorities; all need `CurrentFollowerFaction` == 1 unless noted):
+  - "Follow me." (95): not a potential hireling and `WaitingForPlayer` == 1. She says "Right behind you."
+  - "Wait here." (95): not a potential hireling and `WaitingForPlayer` == 0. She says "I'll be here. Try not to get yourself
+    sealed into anything."
+  - "I need to trade some things with you." (25): not a potential hireling. She says "What do you need me to carry? Mind the
+    soul gems." and the inventory opens.
+  - "I need you to do something." (75): enters favor mode. She says "Of course. What is it?"
+- **Favor mode.** While `IsInFavorState` == 1, a blocking branch with no prompt (vanilla's
+  `DialogueFollowerDoingFavorBlocking`) plays "Did you still need something?" when the dialogue opens, with the choices "Yes.
+  Let me show you." ("Show me.", favor mode stays on) and "No. Never mind." ("All right.", ends favor mode). Her favor
+  answers are vanilla's Favors-category subtypes with one INFO each: SHOW "What do you need?", AGRE "Consider it done.", REFU
+  "No. Not that.", FEXT "Anything else?" (not at the Shrine of Boethiah) and MREF "Absolutely not."
+- **Re-recruiting** after dismissal uses her own copy of "Follow me. I need your help." (`Skyrim.esm` `0B0EE6` with INFOs
+  `0B0EE9` and `05C829`). It needs not a potential hireling, `PotentialFollowerFaction` (`05C84D`), `GetRelationshipRank` >= 1
+  and `CurrentFollowerFaction` == 0, and `PlayerFollowerCount` == 0 for "I was hoping you'd ask. Lead the way." (which calls
+  `SetFollower`) or == 1 for "You already have someone with you. Come and find me when you're on your own." When the quest
+  completes, its script adds her to `PotentialFollowerFaction` and raises her relationship rank with the player to 1 if it is
+  lower (`GooBelt_PureGooSuitQuestScript.psc:437-440`), so the topic never appears earlier.
+- **Follower greetings and goodbyes** (HELO and GBYE, as vanilla's `0284F6` and `026B30`): waiting (`WaitingForPlayer` == 1)
+  "Are we heading out?" or "Ready when you are."; following "I'm right here.", "Still with you." or "Something on your mind?"
+  (the hellos also need not a current hireling). Goodbyes: waiting "I'll stay put, then."; following "Lead on." or "After you."
+- **Staged greetings** when she is not a follower (`CurrentFollowerFaction` == 0), by `GetStage` of the two quests (completion
+  is stage 100):
+  - A, Goo Protection < 100: hello "What now?" or "If you're here about the belt, make it quick."; goodbye "Close the door on your way out."
+  - B, Goo Protection >= 100 and The Pure Goo Suit < 100: hello "Back again? Good. I have notes to compare." or "Mind the
+    forge. It's still hot."; goodbye "Try not to break anything I made." The forge line also needs `GetInCell` on her house
+    interior `GooBeltNicoleHouseInterior`, so it plays only inside the house; outside it only the other line is valid.
+  - C, The Pure Goo Suit >= 100: hello "There you are. I was starting to wonder." or "Come in. I've missed having someone
+    to talk to."; goodbye "Be careful out there."
+- **Detection barks** (while she follows, `CurrentFollowerFaction` == 1): NOTC "Stay close. Don't let them touch the goo.",
+  "Here they come!" or "You picked the wrong researcher."; COTN "Is everyone in one piece?" or "That's done. Let me catch my
+  breath."; ALTN "Must have been nothing."; LOTN "Gone. Or hiding. Neither is comforting." Each needs `GetRandomPercent` <= 35, the
+  limiter vanilla uses on most of its NOTC and COTN barks, so she does not comment on every fight. She has no attack, hit or
+  death grunts, which is accepted. A non-follower Nicole does not bark at home.
+- **No gag, no speech.** Every greeting, goodbye, favor answer and bark has `WornHasKeyword` `zad_DeviousGag` (`Devious Devices - Assets.esm` `007EB8`) == 0 on her, as does
+  the favor-blocking INFO (DD's gag branch is blocking at priority 50, so our priority-60 blocking branch must not let a
+  gagged Nicole speak). Her gag speak is in [npcs-and-places.md](../npcs-and-places.md#gag-speak).
+- **Allow Default Dialog is off** on her voice type on purpose. With the flag she becomes eligible for the zero-condition
+  generic INFOs of other voice types (about 618 in `Skyrim.esm`), which would play silent. Without it, a topic that is
+  missing for another reason shows up as a failure rather than a silent stock line.
 - **"Of course."** at the end of the quest calls `DialogueFollowerScript.SetFollower` on her when
   `PlayerFollowerCount` is 0, as vanilla's recruit fragment does. `SetFollower` raises her rank to
   3, makes her a teammate and fills vanilla's Follower alias.

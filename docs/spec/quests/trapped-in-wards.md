@@ -22,7 +22,7 @@ Evolution is complete, so Nicole is known to be reachable.
   Special menu offers "Engage bondage mode" as well as "Extend the ward lockout" / "Start a ward
   lockout" (both gated on stage 20 or later).
 - That removes the option and unlocks "How long do you think until the goo relaxes?", shown only
-  while a lockout is active. She replies "Probably about..." and a popup shows "Less than a day"
+  while a lockout is active. She replies "It will probably be about..." and a popup shows "Less than a day"
   under one day, "1 day" from 1.0 to 1.99 days, otherwise "N days" with N the whole days left (so 2.0 to 2.99 days is
   "2 days"). The first time this is asked, the quest completes; the topic stays for later
   lockouts.
