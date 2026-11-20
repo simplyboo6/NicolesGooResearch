@@ -50,7 +50,7 @@ Any face, head-part or weight change requires re-copying both files.
 **Speed Mult** must be `100` on Nicole's own record (`0` freezes her). Do not delete or recreate
 the NPC, and keep `GooBelt_NicoleRef` persistent and initially disabled. Code owns
 class, combat style, stats other than Speed Mult, AI data and packages, factions, inventory,
-spells/perks, outfit, scripts and her voice (`FemaleSultry`, `Skyrim.esm:0x00013AE0`); CK edits to
+spells/perks, outfit, scripts and her voice (`GooBelt_NicoleVoice`, `0x9A3`); CK edits to
 those are overwritten.
 
 ## Verification

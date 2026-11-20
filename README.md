@@ -13,6 +13,7 @@ For spoilers and additional information check [`docs/spec/README.md`](docs/spec/
 ## Acknowledgements
 * Mutagen - This provides a programmatic way to build mods. Without this the mod would not have been possible with the time I have.
 * Unforgiving Devices - A mod that brought me back to Skyrim adult mods and provides an excellent API to build upon.
+* Qwen3-TTS (Alibaba Qwen team, Apache-2.0) - Nicole's synthetic voice is designed from a text description with the VoiceDesign model and spoken with the Base model. No real person's voice is cloned.
 * Devious Devices and Devious Cursed Loot - The base mod and quests provided by this mod have been a massive inspiration.
 
 ## Requirements
@@ -33,7 +34,7 @@ For spoilers and additional information check [`docs/spec/README.md`](docs/spec/
 
 - Devious Curses: Guard visibility and the Warding Charm.
   Without Devious Curses the warded devices don't make sense.
-- Fuz Ro D-oh: The dialogue is unvoiced. Without this dialogue lines may skip or take a long time.
+- Fuz Ro D-oh: Wylandriah's and the guards' added lines are unvoiced. Without it those lines may skip or take a long time. Nicole's own lines are voiced and do not need it.
 - powerofthree's Papyrus Extender: puts back plugs and piercings removed from under the Warded belt or bra (for example by the Devious Curses Magic Key).
 
 Load the mod after `Skyrim.esm`, `Dawnguard.esm`, `Dragonborn.esm`, `SexLab.esm`, `Devious Devices - Assets.esm`,

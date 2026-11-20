@@ -21,7 +21,8 @@ Optional:
   powerofthree's Papyrus Extender   (SKSE plugin; puts back plugs and piercings removed from
                                      under the Warded belt, bra or Goo Evolution belt, including
                                      while the Soul-Goo catsuit is worn)
-  Fuz Ro D-oh                       (the dialogue is unvoiced; without it lines may skip)
+  Fuz Ro D-oh                       (Wylandriah's and the guards' lines are unvoiced; without it they
+                                     may skip. Nicole's own lines are voiced)
 
 Required Devious Devices files: the Goo-Steel textures, the Warded items' ground/inventory
 models and the worn meshes all come from an installed Devious Devices that contains
@@ -154,7 +155,10 @@ Manual residue for this build:
   `tools/GooBelt.Records` and covers only the start-game-enabled quests: Init, GuardMonitor and WardedMonitor.
 - Exterior navmesh, Nicole's exported-face appearance and normal movement speed, and Nicole
   AI/belt/pickpocket checks are conditional: see `docs/manual-ck-residue.md` in the source repository (not packaged).
-- Voice uses Fuz Ro D-oh; no voice files are bundled.
+- Nicole is voiced: all her lines are synthetic voice acting (Qwen3-TTS, Apache-2.0; no real voice is cloned), shipped as
+  Sound/voice/GooBelt.esp/GooBelt_NicoleVoice/*.fuz. Her voice type replaces the stock one, so her vanilla follower menu
+  (wait, follow, trade, favor), re-recruit after dismissal and generic barks are missing until her own follower lines
+  are added. Wylandriah's and the guards' added lines stay unvoiced and use Fuz Ro D-oh.
 
 Smoke test (about 35 minutes): TESTPLAN.txt
 Log: .../Documents/My Games/Skyrim Special Edition/Logs/Script/Papyrus.0.log

@@ -204,8 +204,9 @@ the 2026-11-15 rule in [npcs-and-places.md](../npcs-and-places.md#gag-speak) tha
 - **Recruiting** uses vanilla's own "Follow me. I need your help." topic,
   `DialogueFavorGenericFollowBranchTopic` (`Skyrim.esm` `0B0EE6`, quest `DialogueFavorGeneric`). Its
   INFO needs `PotentialFollowerFaction` (`05C84D`), `GetRelationshipRank` >= 1, no current
-  follower (`PlayerFollowerCount` == 0) and a voice type in `VoicesFollowerNeutral`, which includes
-  her `FemaleSultry`. When the quest completes, its script adds her to `PotentialFollowerFaction`
+  follower (`PlayerFollowerCount` == 0) and a voice type in `VoicesFollowerNeutral`, which included
+  her old `FemaleSultry` voice. Since 0.3.124 her voice type is `GooBelt_NicoleVoice`, which is not in that list, so the
+  topic is not offered for her until her own follower lines are added. When the quest completes, its script adds her to `PotentialFollowerFaction`
   and raises her relationship rank with the player to 1 if it is lower, so the topic never
   appears earlier. Her responses there are vanilla's voiced generic ones ("Lead the way.", or
   "Looks like you've already got someone with you.").
@@ -256,7 +257,7 @@ trigger boxes with her own lines instead of the stock ones, the way Serana does.
 - Each commentary quest's event condition is `GetEventData` keyword. Its one alias is filled from
   event Ref1 and needs `PotentialFollowerFaction`, which Nicole has. Its lines are `GetIsVoiceType`
   gated, entrance lines also use `LocationHasKeyword` (e.g. `LocSetCave`), and one scene plays a line.
-- `FemaleSultry` has five stock lines here ("What a sight...", "I smell blood.", "Oh, look. A Nordic
+- `FemaleSultry` (Nicole's voice before 0.3.124) has five stock lines here ("What a sight...", "I smell blood.", "Oh, look. A Nordic
   ruin.", "A dwarven city. A place of mystery and death.", "Look, a cave. An exciting place to
   venture, if you know what you're doing.").
 
@@ -282,8 +283,8 @@ trigger boxes with her own lines instead of the stock ones, the way Serana does.
 - `WIFollowerCommentNode` is overridden in our plugin (Dawnguard is already a master) with our three
   quests first, then Dawnguard's six in Dawnguard's order. This is the one vanilla-record override
   the feature needs. Another mod that overrides the same node conflicts, and the last one loaded wins.
-- Nicole keeps `FemaleSultry`. Our lines are conditioned on `GetIsID` and stay unvoiced via
-  Fuz Ro D-oh.
+- Our lines are conditioned on `GetIsID` and are voiced (0.3.124, `GooBelt_NicoleVoice`); the stock `FemaleSultry` lines never
+  apply to her.
 - Each quest plays its line through a generated one-line scene copied from vanilla's
   `WIFollowerChatter01Scene` (`04C6D3`): Begin on Quest Start, Stop Quest on End, one dialogue
   action on a Scene-category topic. Vanilla's scene fragment only writes a commented-out trace, so

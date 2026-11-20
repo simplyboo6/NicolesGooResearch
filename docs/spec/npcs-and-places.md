@@ -20,7 +20,8 @@
 - Her alias is required and forced to her placed reference. It must use `AllowDisabled` and
   `AllowReserved`: `FreeformRiften14` reserves Wylandriah's reference, and omitting
   `AllowReserved` prevents the required alias from filling and stops the quest at stage 0.
-- No new voice assets; use existing Wylandriah voice lines or Fuz Ro D-oh silent voice.
+- No new voice assets for Wylandriah or the guards; use existing Wylandriah voice lines or Fuz Ro D-oh silent voice. (Nicole's
+  own lines are voiced: see "Nicole".)
 
 ## Nicole
 
@@ -28,7 +29,8 @@
 - Female Nord, essential, unique. Has no template: her face is exported from CK and the
   `FaceGeom` NIF and `FaceTint` DDS are tracked in `assets/` and packaged (the verifier requires
   no template and head parts present; the build script requires the two files). Her voice is
-  `FemaleSultry` (`Skyrim.esm:0x00013AE0`), and custom dialogue stays unvoiced via Fuz Ro D-oh.
+  the new voice type `GooBelt_NicoleVoice` (FormID `0x9A3`, Female flag) and every response line of hers is voiced (see
+  "Voice" below).
   Code owns voice, class, combat style, stats, level, flags, factions, spells/perks, AI data,
   packages, outfit, scripts, and quest bindings.
 - Levels with the player using PC-level scaling, with sensible minimum and maximum levels for a
@@ -185,6 +187,23 @@ and her gag branch below is still chosen ahead of DD's.
 
 Pending in-game confirmation: that the higher-priority blocking branch wins over DD's, and that
 `canTalk` resets on menu close.
+
+## Nicole's voice
+
+- All 108 of Nicole's response lines have synthetic voice acting; no real voice is cloned (a deliberate decision for an
+  adult mod). The voice is designed from text with Qwen3-TTS VoiceDesign (Apache-2.0): "a woman in her early thirties,
+  an academic; deep, low alto; precise, measured, dry wit, slightly haughty". American English: a Nordic accent was tried
+  and the model cannot do it. The lines are spoken by the Qwen3-TTS Base model cloning that synthetic anchor.
+- Each line has a mood (clinical, cold, angry, sarcastic, grief, curious, wry, warm, playful, alert), hand-edited in
+  `tools/voice/nicole-moods.tsv` and defined in `tools/voice/voices/nicole.json`. A mood picks the anchor clip and sets the
+  response's in-game Emotion and EmotionValue (so her face matches). The arc runs from blunt and grieving to fond.
+- Her voice type is `GooBelt_NicoleVoice` (`0x9A3`, Female flag), replacing `FemaleSultry`. Known and accepted until the
+  follower-lines batch: vanilla's follower menu for her (wait, follow, trade, favor), the re-recruit topic "Follow me. I
+  need your help." (INFO `0B0EE9`, gated on `VoicesFollowerNeutral`) and vanilla's generic barks no longer apply to her. The
+  planned follower batch adds her own voiced follower lines and barks. Whether the voice type needs the "Allow Default
+  Dialog" flag is reasoned, unverified.
+- Wylandriah's and the guards' added lines stay unvoiced (Fuz Ro D-oh).
+- Pipeline and files: `BUILDING.md` "Voice generation (local only)", `tools/voice/README.md`.
 
 ## Nicole's backstory
 

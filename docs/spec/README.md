@@ -53,7 +53,7 @@ Implemented; in-game acceptance is pending.
   items, [Soul-Goo set](devices/soul-goo.md#soul-goo-set); also a master of Unforgiving Devices), `UnforgivingDevices.esp`.
 - **Optional:** Devious Curses (soft dependency: the plugin does not master it, and runtime code
   guards use of it with `Game.GetModByName("Devious Curses.esp") != 255`); Fuz Ro D-oh (covers
-  unvoiced lines); powerofthree's Papyrus Extender (puts back plugs and piercings removed from
+  the unvoiced Wylandriah and guard lines; Nicole's lines are voiced); powerofthree's Papyrus Extender (puts back plugs and piercings removed from
   under the Warded belt and bra, [put-back](devices/warded.md#covered-devices-are-put-back)).
 - **No other-mod edits:** do not edit the UnforgivingDevices, DeviousDevicesNG, or Devious
   Curses checkouts, or any other external mod. The only intended fallback that would

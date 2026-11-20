@@ -1352,9 +1352,10 @@ PS12 — "Of course."
   Do: repeat from the save with an existing follower and choose "Of course.".   Expect: "You already have someone
       with you. Come and find me when you're on your own."; the quest completes and she stays home. The other
       reply "Maybe later." gives "Suit yourself. I'll be here when you're ready." and also completes it.
-PS13 — Recruiting her later
-  Do: after PS12 with her at home and no follower, say "Follow me. I need your help.".   Expect: vanilla's
-      recruit line works and she follows; before the quest completes the topic is not offered for her.
+PS13 — Recruiting her later (0.3.124: expected and accepted to be missing)
+  Do: after PS12 with her at home and no follower, look for "Follow me. I need your help.".   Expect: the topic is NOT
+      offered, because her voice type GooBelt_NicoleVoice is not in vanilla's VoicesFollowerNeutral list (INFO 0B0EE9).
+      This is known until the follower-lines batch adds her own recruit line. (Before 0.3.124 vanilla's line worked.)
 PS14 — Dismissing
   Do: say "It's time for us to part ways.".   Expect: her custom line "I'll be back at the farm doing research
       if you need me. Be safe." and she walks home. Also tell her to wait and leave for 72 game hours:
@@ -1450,6 +1451,37 @@ LC5 — Other followers
 LC6 — Restart and log
   Do: pass two triggers of the same type a minute apart.   Expect: both comment; the quest is not left running after the
       line (sqv). Papyrus.0.log has no errors naming GooBelt_NicoleCommentary.
+
+Nicole's voice (NV1-NV8, 0.3.124; docs/spec/npcs-and-places.md "Nicole's voice")
+------------------------------------------------------------------------------
+Setup: any save where Nicole can talk (SM4 / PS). Subtitles on. Fuz Ro D-oh may be installed or not; it must make no
+difference to her lines.
+
+NV1 — Her lines play in her voice
+  Do: talk to Nicole through the Goo Protection and Pure Goo Suit topics.   Expect: every line is spoken, in one
+      consistent deep, measured, dry-witted female voice (American English), with no silent lines and no stock voice.
+NV2 — Lips move
+  Do: watch her face during several lines.   Expect: the lips move in time with the speech.
+NV3 — Subtitles match
+  Do: read the subtitle while listening to a few lines.   Expect: the words spoken are the subtitle text.
+NV4 — Facial emotion matches the mood
+  Do: say the line that triggers "I can't believe you put on a chastity belt..." (angry), then "Be safe" in the dismiss
+      reply (warm), and a grief line from her backstory.   Expect: an angry face on the first, a warm face on "Be safe",
+      a sad or heavy one on the grief line; the delivery in the audio fits the same mood.
+NV5 — The dismiss line is voiced
+  Do: with Nicole following, say "It's time for us to part ways.".   Expect: "I'll be back at the farm doing research if
+      you need me. Be safe." is spoken (warm), and she walks home.
+NV6 — Location comments are voiced
+  Do: LC1-LC3.   Expect: her dungeon comments are spoken in her voice, not just subtitled.
+NV7 — Mixed-mood arc
+  Do: compare an early line (blunt, clinical or cold) with a late one (the suit quest's farewell or "I like the new
+      suit. Red suits you." reply).   Expect: the early voice is flatter and colder, the late one warmer.
+NV8 — Expected and accepted gaps (not failures)
+  Do: with Nicole following, open the dialogue menu; dismiss her and try to re-recruit; walk about with her.   Expect:
+      vanilla's follower menu (wait, follow, trade, favor), "Follow me. I need your help." after dismissal and vanilla's
+      generic follower barks are missing for her, until the follower-lines batch. Everything else works. If a topic you
+      expect is missing for another reason, note whether the "Allow Default Dialog" voice type flag is needed (reasoned,
+      unverified).
 
 Nicole gag speak (GS1-GS3; docs/spec/npcs-and-places.md "Gag speak")
 --------------------------------------------------------------------

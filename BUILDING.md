@@ -117,6 +117,28 @@ Its local archive is kept in the parent `skyrim_ae/` folder.
 right after `Skyrim.esm` (`GameForms.Masters`, which also fixes the SEQ master index). The generator
 only writes their FormKeys and needs neither file on disk, so CI needs nothing extra.
 
+## Voice generation (local only)
+
+Nicole's lines are synthetic voice acting, generated locally (GPU plus wine) and committed as `.fuz` files under
+`assets/sound/voice/GooBelt.esp/GooBelt_NicoleVoice/`; never on CI. The committed files are authoritative, and
+`build-package.sh` stages `Sound/` and counts the voice files. The verifier fails on missing, stale or orphan audio, on
+mood-mapping problems and on a spoken INFO with no speaker. Detail: `tools/voice/README.md`.
+
+```sh
+tools/voice/setup.sh [--download-models]   # venv, pinned models, dedicated wine prefix ~/.wine-goobelt-voice
+export GOOBELT_SKYRIM_SOURCE="/path/to/Skyrim Special Edition/Data/Skyrim.esm"   # or GOOBELT_SKYRIM_LIPGEN=<game>/Tools/LipGen
+tools/generate-voice.sh                    # manifest, then generate missing/stale lines
+tools/generate-voice.sh check              # missing/stale/orphan report, no GPU
+```
+
+- `GOOBELT_SKYRIM_SOURCE` (or `GOOBELT_SKYRIM_LIPGEN`) finds the Bethesda LipGen and xWMAEncode tools in your own game
+  install (`<game>/Tools/LipGen`); they are never copied into the repo.
+- Reroll a line that sounds wrong: `tools/generate-voice.sh --reroll <file>.fuz` (bumps its seed), listen via
+  `build/voice/index.html`, then commit `seeds.json`, `state.json` and the `.fuz`.
+- Edit a mood: change the mood column in `tools/voice/nicole-moods.tsv` (moods are defined in `tools/voice/voices/nicole.json`),
+  then run `tools/generate-voice.sh` and `tools/quick-check.sh` (the mood also sets the response's Emotion in the ESP).
+  When a response text changes, update its row and re-check the mood.
+
 ## CI
 
 `.github/workflows/build.yml` runs the same bootstrap and build steps on

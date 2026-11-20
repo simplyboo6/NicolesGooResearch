@@ -29,9 +29,11 @@ above: `docs/ck-nicole-face.md`.
 
 ### 4. Voice — not CK residue
 
-Custom dialogue is unvoiced. Fuz Ro D-oh - Silent Voice is an accepted soft dependency that makes
-unvoiced dialogue readable and gives responses a duration; no CK voice step is required. Fuz Ro D-oh
-must be present in the target load order. Source:
+Nicole's 108 response lines are voiced by generated `.fuz` files under
+`assets/sound/voice/GooBelt.esp/GooBelt_NicoleVoice/`, made by `tools/generate-voice.sh` (`BUILDING.md`,
+`tools/voice/README.md`); no CK voice step is required. The Wylandriah and guard lines this mod adds are still
+unvoiced. Fuz Ro D-oh - Silent Voice is an accepted soft dependency that makes them readable and gives
+responses a duration. Source:
 [Fuz Ro D-oh](https://www.nexusmods.com/skyrimspecialedition/mods/15109).
 
 ### 5. Farmhouse placement — manual source
