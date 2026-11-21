@@ -10,6 +10,14 @@ Event OnPlayerLoadGame()
     Setup()
 EndEvent
 
+; Marks a device the player equips by hand, which the Soul-Goo blocking then allows.
+Event OnObjectEquipped(Form akBaseObject, ObjectReference akReference)
+    GooBelt_SoulGooMonitorScript loc_monitor = GetOwningQuest() as GooBelt_SoulGooMonitorScript
+    if loc_monitor
+        loc_monitor.NoteEquip(akBaseObject)
+    endif
+EndEvent
+
 Function Setup()
     GooBelt_SoulGooMonitorScript loc_monitor = GetOwningQuest() as GooBelt_SoulGooMonitorScript
     if loc_monitor

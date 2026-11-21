@@ -74,6 +74,13 @@ Bool _settingNicoleHood = False
 ; Set when EquipNicoleSet or SetNicoleHood arrived during a SetNicoleHood run; that run then re-applies her whole set at the end.
 Bool _nicoleRefreshPending = False
 
+; True while Nicole is in combat (or within CombatHoodLingerSeconds after it) in the Soul-Goo or Red outfit: her hood is on for it.
+; A plain script Bool, so it also exists on a save made before it was added. Reset when she loads (ResetNicoleCombatHood).
+Bool _nicoleCombatHood = False
+
+; Real seconds her hood stays on after combat ends; the controller has no other OnUpdate, so this timer is its only one.
+Float Property CombatHoodLingerSeconds = 10.0 AutoReadOnly
+
 Int Property KeyPrice = 500 AutoReadOnly
 
 Function JournalRead()
@@ -250,15 +257,58 @@ Bool Function IsRedOutfitDue()
     return PureGooSuit && PureGooSuit.GetStage() >= 70
 EndFunction
 
-; True while The Pure Goo Suit has Nicole follow or wait: her hood is on for exactly that time.
+; True while The Pure Goo Suit has Nicole follow or wait, or while she is in combat in the Soul-Goo or Red outfit (and for
+; CombatHoodLingerSeconds after it): her hood is on for exactly that time.
 Bool Function IsHoodDue()
+    if _nicoleCombatHood && (IsSoulGooOutfitDue() || IsRedOutfitDue())
+        return True
+    endif
     return PureGooSuit && PureGooSuit.IsRunning() && PureGooSuit.GetCompanionState() > 0
+EndFunction
+
+; GooBelt_NicoleScript.OnCombatStateChanged calls this. She puts the hood on when combat starts; when it ends the hood stays for
+; CombatHoodLingerSeconds and OnUpdate then takes it off unless she is back in combat or the adventure still needs it. The hood
+; only belongs to the Soul-Goo and Red outfits, so it does nothing before them. Each hood change is a UD lock or unlock and takes
+; a moment (SetNicoleHood).
+Function SetNicoleInCombat(Bool abInCombat)
+    if !IsSoulGooOutfitDue() && !IsRedOutfitDue()
+        return
+    endif
+
+    if abInCombat
+        ; A single update replaces any pending one, but an explicit cancel keeps a stale wake from ending this combat early.
+        UnregisterForUpdate()
+        _nicoleCombatHood = True
+        SetNicoleHood()
+    else
+        RegisterForSingleUpdate(CombatHoodLingerSeconds)
+    endif
+EndFunction
+
+; The linger after combat is over: clear the flag unless she is fighting again, then re-apply the hood from fresh state.
+Event OnUpdate()
+    Actor nicole = NicoleRef as Actor
+    if !_nicoleCombatHood || (nicole && nicole.IsInCombat())
+        return
+    endif
+    _nicoleCombatHood = False
+    SetNicoleHood()
+EndEvent
+
+; Nicole's load handler calls this before EquipNicoleSet: the flag and its timer do not describe the new session, so it is only
+; kept while she really is in combat.
+Function ResetNicoleCombatHood()
+    Actor nicole = NicoleRef as Actor
+    if _nicoleCombatHood && !(nicole && nicole.IsInCombat())
+        UnregisterForUpdate()
+        _nicoleCombatHood = False
+    endif
 EndFunction
 
 ; True for the pieces Nicole should be wearing now, so a stolen one is pulled back and a belt or bra she has swapped out is not.
 ; In her robes (before the Soul-Goo outfit) she wears no belt and no bra: only the Warded collar and cuffs in the Warded stage, nothing
 ; of ours before that. In the Soul-Goo outfit that is seven pieces (three Soul-Goo, four Warded); the Warded
-; bra is not hers then, and her Soul-Goo hood only while the adventure needs it. In the Red outfit the three Soul-Goo pieces
+; bra is not hers then, and her Soul-Goo hood only while the adventure needs it or she is in combat. In the Red outfit the three Soul-Goo pieces
 ; are the Light Red ones, not the Black ones. Only her own devices count; the player-facing ones are never hers.
 Bool Function IsNicoleSetPiece(Form akItem)
     if IsSoulGooOutfitDue() || IsRedOutfitDue()

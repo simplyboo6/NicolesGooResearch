@@ -59,6 +59,10 @@ Float Property BlockSettleSeconds = 1.0 AutoReadOnly
 Float Property BlockUdLookupSeconds = 3.0 AutoReadOnly
 Float Property BlockRemoveTimeoutSeconds = 5.0 AutoReadOnly
 Float Property BlockPollSeconds = 0.25 AutoReadOnly
+; The player's deliberate equips: a device the player equips from the inventory or a container menu is stamped with the
+; real time (StorageUtil float on the player, one key per inventory form) and is not blocked while the stamp is recent.
+String Property DeliberateKey = "GooBelt_DeliberateEquip" AutoReadOnly
+Float Property DeliberateSeconds = 30.0 AutoReadOnly
 
 Bool _busy = False
 Bool _dirty = False
@@ -256,6 +260,8 @@ Event OnUDDeviceUnlocked(String asSource, Form akActor, Form akInventory, Form a
     if !loc_rendered
         return
     endif
+    ; A later scripted re-lock of the same device is blocked again.
+    StorageUtil.UnsetFloatValue(Game.GetPlayer(), DeliberateKey + akInventory)
     if IsSuppressionCover(loc_rendered)
         ; Removing a cover restores what it covered.
         Sweep()
@@ -488,10 +494,40 @@ EndFunction
 
 ; Queues the device when a Soul-Goo piece the actor wears blocks it and it is not exempt. True when it was queued.
 Bool Function QueueIfBlocked(Actor akWearer, Armor akInventory, Armor akRendered, Bool abFromDD)
-    if !akInventory || !akRendered || !IsBlockedBySoulGoo(akWearer, akRendered) || IsExempt(akInventory, akRendered)
+    if !akInventory || !akRendered || !IsBlockedBySoulGoo(akWearer, akRendered) || IsExempt(akInventory, akRendered) \
+        || IsDeliberatePlayerEquip(akWearer, akInventory)
         return False
     endif
     return EnqueueBlock(akWearer, akInventory, akRendered, abFromDD)
+EndFunction
+
+; Called by the player alias for every equip. Stamps a DD inventory device (not ours) the player equips while the
+; inventory or a container menu is open: only a deliberate equip happens from a menu, while traps and other mods' scripted
+; locks do not. UD's OnEquipped (UD_CustomDevice_EquipScript.psc 253-279) goes on to LockDevice, and UD's locked event
+; is only sent after that completes (UD_Events.psc 5-9), so the stamp is in place before the blocking looks for it.
+Function NoteEquip(Form akBaseObject)
+    Armor loc_armor = akBaseObject as Armor
+    if !loc_armor || !libs || !loc_armor.HasKeyword(libs.zad_InventoryDevice) || loc_armor.HasKeyword(GooBeltDeviceKeyword)
+        return
+    endif
+    if UI.IsMenuOpen("InventoryMenu") || UI.IsMenuOpen("ContainerMenu")
+        StorageUtil.SetFloatValue(Game.GetPlayer(), DeliberateKey + loc_armor, Utility.GetCurrentRealTime())
+    endif
+EndFunction
+
+; True when the wearer is the player and equipped this inventory device deliberately a moment ago. Real time restarts
+; with each game session, so a stamp in the future is stale.
+Bool Function IsDeliberatePlayerEquip(Actor akWearer, Armor akInventory)
+    if akWearer != Game.GetPlayer() || !akInventory
+        return False
+    endif
+    Float loc_stamp = StorageUtil.GetFloatValue(akWearer, DeliberateKey + akInventory, -1.0)
+    Float loc_now = Utility.GetCurrentRealTime()
+    if loc_stamp < 0.0 || loc_now < loc_stamp || loc_now - loc_stamp > DeliberateSeconds
+        return False
+    endif
+    Debug.Trace("GooBelt: Soul-Goo allows " + akInventory + "; the player equipped it")
+    return True
 EndFunction
 
 ; True when a Soul-Goo piece the actor wears blocks this rendered device's category.
@@ -668,6 +704,9 @@ Function BlockOne(Actor akWearer, Armor akInventory, Armor akRendered, Bool abFr
     ; The Soul-Goo piece may have been taken off meanwhile, and the exemptions are checked again before any removal.
     if !IsBlockedBySoulGoo(akWearer, akRendered) || IsExempt(akInventory, akRendered)
         Debug.Trace("GooBelt: blocking skipped " + akInventory + ", no longer blocked or exempt")
+        return
+    endif
+    if IsDeliberatePlayerEquip(akWearer, akInventory)
         return
     endif
 

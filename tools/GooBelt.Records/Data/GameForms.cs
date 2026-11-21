@@ -182,12 +182,12 @@ internal static class GameForms
     public static readonly FormKey SoulGooGagArmature = Key(DeviousExpansion, 0x0116DE);
     public static readonly FormKey SoulGooGagEnchantment = Key(DeviousExpansion, 0x00DFD3);
 
-    // DD Expansion's black ebonite arm restraints (bondage mode). The inventory ARMOs are build-time sources for the
-    // world model; the rendered records (D4D5, A2006F, A1009E) supply the ARMAs and enchantments.
-    public static readonly FormKey SoulGooArmbinderInventorySource = Key(DeviousExpansion, 0x00D4D6); // zadx_EboniteArmbinderInventory
+    // DD Expansion's black ebonite arm restraints (bondage mode); the armbinder is DD NG's "(New)" one. The inventory ARMOs are
+    // build-time sources for the world model; the rendered records (A00000, A2006F, A1009E) supply the ARMAs and enchantments.
+    public static readonly FormKey SoulGooArmbinderInventorySource = Key(DeviousExpansion, 0xA00001); // zadNG_BLEArmbinderNewInventory, "Black Ebonite Armbinder (New)"
     public static readonly FormKey SoulGooBoxbinderInventorySource = Key(DeviousExpansion, 0xA2006E); // zadNG_BoxbinderEboniteBlack_ID
     public static readonly FormKey SoulGooButterflyInventorySource = Key(DeviousExpansion, 0xA1009D); // zadNG_ButterflyBlackEbonite_ID
-    public static readonly FormKey SoulGooArmbinderArmature = Key(DeviousExpansion, 0x00D4D4);
+    public static readonly FormKey SoulGooArmbinderArmature = Key(DeviousExpansion, 0xA00013); // zadNG_BLEArmbinderNewAA
     public static readonly FormKey SoulGooBoxbinderArmature = Key(DeviousExpansion, 0xA20071);
     public static readonly FormKey SoulGooButterflyArmature = Key(DeviousExpansion, 0xA1009F);
     // zad_EnchHeavyBondage (armbinder, boxbinder and UD's invisible armbinder) and the butterfly's own.
@@ -215,15 +215,16 @@ internal static class GameForms
     public static readonly FormKey SoulBootsWhiteInventorySource = Key(DeviousExpansion, 0xA200AC);
     public static readonly FormKey SoulBootsWhiteArmature = Key(DeviousExpansion, 0xA200A0);
 
-    // DD Expansion's red and white arm restraints (bondage mode), per color and kind, like the black ones above.
-    public static readonly FormKey SoulArmbinderRedInventorySource = Key(DeviousExpansion, 0x0110F2);
-    public static readonly FormKey SoulArmbinderRedArmature = Key(DeviousExpansion, 0x0110EE);
+    // DD Expansion's red and white arm restraints (bondage mode), per color and kind, like the black ones above; the armbinders
+    // are DD NG's "(New)" ebonite ones.
+    public static readonly FormKey SoulArmbinderRedInventorySource = Key(DeviousExpansion, 0xA0001C); // zadNG_RDEArmbinderNewInventory
+    public static readonly FormKey SoulArmbinderRedArmature = Key(DeviousExpansion, 0xA00022); // zadNG_RDEArmbinderNewAA
     public static readonly FormKey SoulBoxbinderRedInventorySource = Key(DeviousExpansion, 0xA20074);
     public static readonly FormKey SoulBoxbinderRedArmature = Key(DeviousExpansion, 0xA20072);
     public static readonly FormKey SoulButterflyRedInventorySource = Key(DeviousExpansion, 0xA100A5);
     public static readonly FormKey SoulButterflyRedArmature = Key(DeviousExpansion, 0xA100A3);
-    public static readonly FormKey SoulArmbinderWhiteInventorySource = Key(DeviousExpansion, 0x00F016);
-    public static readonly FormKey SoulArmbinderWhiteArmature = Key(DeviousExpansion, 0x00F014);
+    public static readonly FormKey SoulArmbinderWhiteInventorySource = Key(DeviousExpansion, 0xA00016); // zadNG_WTEArmbinderNewInventory
+    public static readonly FormKey SoulArmbinderWhiteArmature = Key(DeviousExpansion, 0xA00018); // zadNG_WTEArmbinderNewAA
     public static readonly FormKey SoulBoxbinderWhiteInventorySource = Key(DeviousExpansion, 0xA20076);
     public static readonly FormKey SoulBoxbinderWhiteArmature = Key(DeviousExpansion, 0xA20073);
     public static readonly FormKey SoulButterflyWhiteInventorySource = Key(DeviousExpansion, 0xA100A7);

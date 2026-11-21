@@ -84,6 +84,19 @@ Event OnLoad()
 
     GooBelt_QuestController controller = GooProtection as GooBelt_QuestController
     if controller
+        controller.ResetNicoleCombatHood()
         controller.EquipNicoleSet()
+    endif
+EndEvent
+
+; Her Soul-Goo hood goes on in combat and comes off a few seconds after it ends (GooBelt_QuestController.SetNicoleInCombat).
+Event OnCombatStateChanged(Actor akTarget, Int aeCombatState)
+    if !GooProtection || GooProtection.GetStage() < 70
+        return
+    endif
+
+    GooBelt_QuestController controller = GooProtection as GooBelt_QuestController
+    if controller
+        controller.SetNicoleInCombat(aeCombatState != 0)
     endif
 EndEvent
