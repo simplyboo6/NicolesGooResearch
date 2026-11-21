@@ -90,7 +90,9 @@ SM2 — Goo Protection: the farmhouse and the journal (~2 min)
     [ ] Console `getstage GooProtection` prints 30; the journal shows "Goo Protection" with the objective
         "Craft and wear the Goo-Steel Chastity Belt".
     [ ] The forge lists the Goo-Steel belt recipe and NO Soul Key recipe.
-  If it fails: docs/testplan-full.txt P1-P3.
+    [ ] On a new game the map does not show Nicole's Farmhouse; approaching the farmhouse shows "Discovered:
+        Nicole's Farmhouse", after which fast travel to it works (a `coc` skips this; use a walk-up).
+  If it fails: docs/testplan-full.txt P1-P3b.
 
 SM3 — Goo-Steel belt: craft, equip, block, Soul Key (~3 min)
   Do: `player.additem` one Steel Chastity Belt (Padded) and one Concentrated Black Goo (`help` for the

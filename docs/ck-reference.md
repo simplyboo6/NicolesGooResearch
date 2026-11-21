@@ -141,7 +141,7 @@ fast-travel destination:
 | Base object | vanilla `MapMarker` (`Skyrim.esm:0x00000010`) |
 | EditorID / map name | `GooBelt_NicoleHouseMapMarker` / `Nicole's Farmhouse` |
 | Marker type | `Farm` |
-| Flags | `Visible` + `Can Travel To` (3) |
+| Flags | `None` (0): starts undiscovered; discovering it enables fast travel, like vanilla markers |
 | Persistent / initially disabled | yes / no |
 
 It sits on flat ground just outside the exterior door, between the forge and the smelter, further
@@ -158,17 +158,18 @@ If the location's marker link regresses, run
 `GooBelt_NicoleHouseMapMarker` and removes a moved override of the vanilla XMarker
 `Skyrim.esm:0x000FB1D0` from the source. The marker record must still be the single placed reference
 with that EditorID, persistent, with the `MapMarker` data, the name `Nicole's Farmhouse`, type `Farm`
-and flags `Visible | Can Travel To`. Inspect it after a build with
+and flags `None`; the repair also clears the flags. Inspect it after a build with
 `dotnet run --project tools/GooBelt.Records -- --dump build/GooBelt.esp` (base `00000010:Skyrim.esm`,
 persistent flag, position).
 
-If the marker exists but fast travel is unavailable, check **Can Travel To**, the source binding
-(`--repair-house-marker`); if it is missing from the map, check **Visible**, the type, and that the
-saved source was rebuilt into the output.
+The marker starts undiscovered, so it is not on the map until the player discovers the farmhouse
+(the "Discovered: Nicole's Farmhouse" notification); fast travel is available once the player has
+discovered the marker. If it never appears after discovery, check the source binding
+(`--repair-house-marker`), the type, and that the saved source was rebuilt into the output.
 
 ## In-game checklist
 
 The open farmhouse checks live in the "Open work" section of `PLAN.md`; in short: the house sits on the ground, nothing floats,
 the doors work both ways, the journal is readable and its quest marker points inside, Nicole paths
 through the door and uses the bed, followers can enter and leave, the room is lit like the vanilla
-house, and **Nicole's Farmhouse** appears on the map with fast travel arriving outside the door.
+house, and **Nicole's Farmhouse** is absent from the map at the start, appears once discovered, and then fast travel arrives outside the door.

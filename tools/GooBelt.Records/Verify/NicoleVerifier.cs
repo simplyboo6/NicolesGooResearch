@@ -158,9 +158,8 @@ internal static class NicoleVerifier
         context.Check("house map marker appears once", mapMarkerRefs.Count == 1);
         context.Check("house map marker is persistent", mapMarker is not null && IsPersistent(cells, mapMarker.FormKey));
         context.Check("house map marker uses the vanilla MapMarker base", mapMarker?.Base.FormKey == GameForms.MapMarker);
-        context.Check("house map marker is visible and fast-travelable", mapMarker?.MapMarker is { } marker
-            && marker.Flags.HasFlag(MapMarker.Flag.Visible)
-            && marker.Flags.HasFlag(MapMarker.Flag.CanTravelTo));
+        context.Check("house map marker starts undiscovered (no Visible or Can Travel To flag)",
+            mapMarker?.MapMarker is { } marker && marker.Flags == 0);
         context.Check("house map marker is the location's fast-travel marker",
             mapMarker is not null && houseLocation?.WorldLocationMarkerRef.FormKeyNullable == mapMarker.FormKey);
         context.Check("house doors link to each other",

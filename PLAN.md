@@ -585,7 +585,7 @@ Evidence is `file:line` into `Scripts/Source` and the pinned `tools/deps` source
   quests and is regenerated automatically.
 - **House location and marker:** `GooBelt_NicoleHouseLocation` is source-authored at a manual FormID;
   the map marker `GooBelt_NicoleHouseMapMarker` (base `MapMarker`
-  `0x00000010`, persistent, `Visible` + `Can Travel To`, "Nicole's Farmhouse"), the location's
+  `0x00000010`, persistent, flags none so it starts undiscovered, "Nicole's Farmhouse"), the location's
   `WorldLocationMarkerRef`; both cells link the location. The old code-owned house-location ID is
   retired. `--repair-house-marker` repairs the binding (`docs/ck-reference.md`).
 - **Play-test log (2026-11-05):** Nicole cast Revenant, Close Wounds, Oakflesh/Stoneflesh and

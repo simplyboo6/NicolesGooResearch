@@ -505,4 +505,4 @@ Papyrus scripts must compile, and the package build must succeed.
 - Save/reload works at every stage.
 - Fuz Ro D-oh subtitles work if used.
 - Nicole's exported face renders correctly (no dark/gray face or tint mismatch), she moves at
-  normal speed, and the house map marker supports fast travel; all survive save/reload.
+  normal speed, and the house map marker starts undiscovered and supports fast travel once discovered; all survive save/reload.

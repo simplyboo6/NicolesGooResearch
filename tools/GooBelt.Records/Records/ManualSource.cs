@@ -244,9 +244,10 @@ internal static class ManualSource
     }
 
     /// <summary>
-    /// Binds the house location's marker reference to the source map marker and removes a moved
-    /// override of the vanilla XMarker it previously pointed at. The vanilla reference must stay
-    /// in Skyrim.esm at its original placement; the source owns only the new marker ref.
+    /// Binds the house location's marker reference to the source map marker, clears its map marker
+    /// flags so it starts undiscovered, and removes a moved override of the vanilla XMarker it
+    /// previously pointed at. The vanilla reference must stay in Skyrim.esm at its original
+    /// placement; the source owns only the new marker ref.
     /// </summary>
     public static void RepairHouseMarker(string path)
     {
@@ -279,6 +280,12 @@ internal static class ManualSource
         locations[0].WorldLocationMarkerRef =
             new FormLinkNullable<IPlacedSimpleGetter>(mapMarkers[0].FormKey);
 
+        // No Visible or Can Travel To flag: like vanilla markers, it appears on the map and becomes
+        // fast-travelable once the player discovers the location.
+        var markerData = mapMarkers[0].MapMarker
+            ?? throw new InvalidDataException($"{ManualIds.MapMarkerRefEditorId} has no map marker data.");
+        markerData.Flags = 0;
+
         var vanillaXMarker = GameForms.VanillaXMarker;
         var removed = 0;
         foreach (var cell in AllMutableCells(source))
@@ -310,7 +317,7 @@ internal static class ManualSource
         Validate(SkyrimMod.CreateFromBinary(path, SkyrimRelease.SkyrimSE));
 
         Console.WriteLine(
-            $"Bound {Locations.NicoleHouseEditorId} marker to {ManualIds.MapMarkerRefEditorId}; removed {removed} vanilla XMarker override(s).");
+            $"Bound {Locations.NicoleHouseEditorId} marker to {ManualIds.MapMarkerRefEditorId}; set its map marker flags to none (starts undiscovered); removed {removed} vanilla XMarker override(s).");
     }
 
     public static void Apply(SkyrimMod target, SkyrimMod source)

@@ -948,6 +948,14 @@ P3 — Farmhouse, journal, recipe gates
   Expect: Nicole is absent initially; journal advances to stage 30, unlocks the belt
       recipe, and shows the recipe notification; the Soul Key recipe remains absent.
 
+P3b — Farmhouse map marker starts undiscovered
+  Do: on a new game (or a save that has never been near the farmhouse) open the map and look for
+      Nicole's Farmhouse near Yngol Barrow. Then approach the farmhouse on foot (grid 37,10) until the
+      discovery notification shows. Open the map again and fast travel to it.
+  Expect: the map does not show Nicole's Farmhouse before you get near; approaching it shows
+      "Discovered: Nicole's Farmhouse"; afterward it is on the map and fast travel to it works,
+      arriving outside the door.
+
 P4 — Craft, equip, and three-day return
   Do: craft and equip the Goo-Steel belt. Check the journal. Wait or sleep three game days.
   Expect: stage 40 tells you to return in a few days and has no marker; Nicole stays
