@@ -88,7 +88,7 @@ internal sealed record DeviceKind(
     FormKey[] WardedLockoutKeywords);
 
 /// <summary>
-/// The pieces Nicole wears (0.3.118), in FormID order; each has its own inventory and rendered armor so that no player-facing
+/// The pieces Nicole wears, in FormID order; each has its own inventory and rendered armor so that no player-facing
 /// device is ever registered on her. Append only; never reorder or insert: FormIDs derive from this order.
 /// </summary>
 internal enum NicolePiece

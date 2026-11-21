@@ -190,7 +190,7 @@ internal static class FormIds
 
     private const uint ArmouredBase = 0x0008C0;
 
-    // Armored Soul-Goo sets (docs/spec/devices/soul-goo.md "Armored sets (0.3.103)"): per piece an inventory armor then its rendered armor, in the order
+    // Armored Soul-Goo sets (docs/spec/devices/soul-goo.md "Armored sets"): per piece an inventory armor then its rendered armor, in the order
     // class (Heavy, Light), color (Black, Red, White), piece (Catsuit, Gloves, Boots, Hood), from 0x0008C0.
     public static FormKey ArmouredInventory(ArmourClass armourClass, ArmourColour colour, ArmourPiece piece) =>
         Id(ArmouredBase + 2u * ArmouredIndex(armourClass, colour, piece));
@@ -209,7 +209,7 @@ internal static class FormIds
 
     private const uint BondageColourBase = 0x0008F4;
 
-    // Bondage mode colors (docs/spec/devices/bondage-mode.md "Colors (0.3.104)"): per restraint an inventory armor then its rendered armor, in the
+    // Bondage mode colors (docs/spec/devices/bondage-mode.md "Colors"): per restraint an inventory armor then its rendered armor, in the
     // order color (Red, White), kind (Armbinder, Boxbinder, Butterfly), from 0x0008F4 (12 armors to 0x0008FF).
     public static FormKey BondageColourInventory(ArmourColour colour, BondageKind kind) =>
         Id(BondageColourBase + 2u * BondageColourIndex(colour, kind));
@@ -320,7 +320,7 @@ internal static class FormIds
     // Nicole's INFO in vanilla's dismiss topic (the topic itself is Skyrim's 05C80C, overridden in our plugin).
     public static readonly FormKey PureGooSuitDismissInfo = Id(0x000964);
 
-    // 0.3.118: the player's quest-only spare suit (Nicole's Spare Soul-Goo Catsuit, Gloves, Ballet Boots and Hood), an inventory armor then
+    // The player's quest-only spare suit (Nicole's Spare Soul-Goo Catsuit, Gloves, Ballet Boots and Hood), an inventory armor then
     // its rendered armor per piece, 0x000965-0x00096C.
     public static readonly FormKey SpareCatsuitInventory = Id(0x000965);
     public static readonly FormKey SpareCatsuitRendered = Id(0x000966);
@@ -339,12 +339,12 @@ internal static class FormIds
     // Append only; never reorder or insert: FormIDs derive from the NicolePiece order.
     private const uint NicoleBase = 0x000971;
 
-    // 0.3.121: the Coral Dragon Claw hint topic on The Pure Goo Suit (stage 10), after Nicole's devices (NicoleBase.. to 0x00098A).
+    // The Coral Dragon Claw hint topic on The Pure Goo Suit (stage 10), after Nicole's devices (NicoleBase.. to 0x00098A).
     public static readonly FormKey PureGooSuitClawHintTopic = Id(0x00098B);
     public static readonly FormKey PureGooSuitClawHintInfo = Id(0x00098C);
     public static readonly FormKey PureGooSuitClawHintBranch = Id(0x00098D);
 
-    // 0.3.123: Nicole's location comments (docs/spec/quests/the-pure-goo-suit.md "Location comments"): per vanilla comment trigger type a
+    // Nicole's location comments (docs/spec/quests/the-pure-goo-suit.md "Location comments"): per vanilla comment trigger type a
     // quest, its one-line scene, the scene's topic, then the INFOs (Entrances 0x997-0x99E, SetPiece 0x99F-0x9A0, Danger 0x9A1-0x9A2).
     public static readonly FormKey NicoleCommentaryEntrancesQuest = Id(0x00098E);
     public static readonly FormKey NicoleCommentarySetPieceQuest = Id(0x00098F);
@@ -368,7 +368,7 @@ internal static class FormIds
     public static readonly FormKey NicoleCommentaryYngolDangerInfo = Id(0x0009A1);
     public static readonly FormKey NicoleCommentaryDangerInfo = Id(0x0009A2);
 
-    // 0.3.125: Nicole's own follower dialogue and barks (docs/spec/quests/the-pure-goo-suit.md "Follower"), one start-game-enabled quest
+    // Nicole's own follower dialogue and barks (docs/spec/quests/the-pure-goo-suit.md "Follower"), one start-game-enabled quest
     // holding her player topics, her follower and favor subtype topics, her greetings and her detection barks (0x9A4-0x9E6).
     public static readonly FormKey NicoleFollowerQuest = Id(0x0009A4);
     public static readonly FormKey NicoleFollowFollowTopic = Id(0x0009A5);
@@ -438,7 +438,7 @@ internal static class FormIds
     public static readonly FormKey NicoleLostTargetTopic = Id(0x0009E5);
     public static readonly FormKey NicoleLostTargetInfo = Id(0x0009E6);
 
-    // 0.3.128: the Red and White Soul-Goo Chastity Belts (the Black belt in DD's Red and White Ebonite): inventory and rendered per
+    // The Red and White Soul-Goo Chastity Belts (the Black belt in DD's Red and White Ebonite): inventory and rendered per
     // color, then one forge recipe per color (unlocked with the armored recipes).
     public static readonly FormKey SoulGooBeltRedInventory = Id(0x0009E7);
     public static readonly FormKey SoulGooBeltRedRendered = Id(0x0009E8);
@@ -450,7 +450,7 @@ internal static class FormIds
     // Nicole's own voice type (synthetic voice, tools/voice): its EditorID is the voice folder name.
     public static readonly FormKey NicoleVoiceType = Id(0x0009A3);
 
-    // Nicole's own devices (0.3.118): per piece an inventory armor then its rendered armor, in NicolePiece order, 0x000971-0x00098A.
+    // Nicole's own devices: per piece an inventory armor then its rendered armor, in NicolePiece order, 0x000971-0x00098A.
     public static FormKey NicoleInventory(NicolePiece piece) => Id(NicoleBase + 2u * (uint)piece);
 
     public static FormKey NicoleRendered(NicolePiece piece) => Id(NicoleBase + 2u * (uint)piece + 1u);

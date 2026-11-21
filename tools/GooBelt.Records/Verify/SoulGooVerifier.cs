@@ -164,7 +164,7 @@ internal static class SoulGooVerifier
            select ArmouredExpectation(armourClass, colour, piece),
     ];
 
-    // The Red and White Soul-Goo belts (0.3.128): the Black belt's keyword, slot, render script and keywords with their own names,
+    // The Red and White Soul-Goo belts: the Black belt's keyword, slot, render script and keywords with their own names,
     // DD Red/White Ebonite sources and armatures, and no enchant keywords.
     private static readonly Expectation[] BeltColourExpectations =
     [
@@ -526,7 +526,7 @@ internal static class SoulGooVerifier
             rendered.Keywords is not null
             && rendered.Keywords.Count == renderedKeywords.Length
             && rendered.Keywords.Select(keyword => keyword.FormKey).ToHashSet().SetEquals(renderedKeywords));
-        // Only the 24 armored pieces are enchantable (the original Black Soul-Goo pieces are not, since 0.3.105), and only on the
+        // Only the 24 armored pieces are enchantable (the original Black Soul-Goo pieces are not), and only on the
         // inventory record: the rendered record and every other piece keep MagicDisallowEnchanting and no slot or class keyword. An enchantable
         // inventory item carries exactly one slot keyword and, if armored, exactly its class keyword.
         var enchantable = expected.EnchantSlotKeyword is not null;

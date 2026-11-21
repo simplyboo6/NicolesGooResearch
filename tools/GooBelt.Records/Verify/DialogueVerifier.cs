@@ -160,7 +160,7 @@ internal static class DialogueVerifier
             .. loreBranchKeys.Select(key => (FormKey?)key),
             // The Pure Goo Belt's "What are you wearing, by the way?" topic.
             mod.DialogTopics.SingleOrDefault(topic => topic.EditorID == "GooBelt_NicoleWearingTopic")?.Branch.FormKeyNullable,
-            // The fallback topic "Can you get me out of this suit?" (0.3.118).
+            // The fallback topic "Can you get me out of this suit?".
             mod.DialogTopics.SingleOrDefault(topic => topic.EditorID == "GooBelt_PureGooSuitRemoveTopic")?.Branch.FormKeyNullable,
         ];
         context.Check("GooProtection view has exactly the eleven expected branches",

@@ -119,7 +119,7 @@ internal static class PureGooSuit
             ID = (uint)RuinAliasId,
             Name = "Ruin",
             Type = QuestAlias.TypeEnum.Location,
-            // StoresText: without it the objective and log text show "[...]" for <Alias=Ruin> (seen in 0.3.117); vanilla CR05 and DLC1RH03 set it.
+            // StoresText: without it the objective and log text show "[...]" for <Alias=Ruin>; vanilla CR05 and DLC1RH03 set it.
             Flags = QuestAlias.Flag.StoresText,
             SpecificLocation = new FormLinkNullable<ILocationGetter>(GameForms.YngolBarrowLocation),
         });

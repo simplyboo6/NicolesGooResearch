@@ -92,14 +92,14 @@ internal static class Quests
         script.Properties.Add(BuildHelpers.ObjectProperty("NicoleHouseFaction", FormIds.NicoleHouseFaction));
         // Nicole's Warded set, worn a game day after Goo Evolution completes.
         script.Properties.Add(BuildHelpers.ObjectProperty("GooEvolution", FormIds.GooEvolutionQuest));
-        // Nicole's devices come off through UD's authorized unlock (0.3.122).
+        // Nicole's devices come off through UD's authorized unlock.
         script.Properties.Add(BuildHelpers.ObjectProperty("UDCDmain", GameForms.UdCustomDeviceQuest));
         // The Pure Goo Belt quest moves Nicole into a Soul-Goo outfit once it reaches stage 60.
         script.Properties.Add(BuildHelpers.ObjectProperty("PureGoo", FormIds.PureGooBeltQuest));
         script.Properties.Add(BuildHelpers.ObjectProperty("NicoleEmptyOutfit", FormIds.NicoleEmptyOutfit));
         // The Pure Goo Suit quest changes her again from its stage 70: the Light Red armored catsuit, gloves and ballet boots.
         script.Properties.Add(BuildHelpers.ObjectProperty("PureGooSuit", FormIds.PureGooSuitQuest));
-        // Nicole wears her own devices (0.3.118), never the player-facing ones; GooBeltInventory above is the player's own belt.
+        // Nicole wears her own devices, never the player-facing ones; GooBeltInventory above is the player's own belt.
         foreach (var piece in Enum.GetValues<NicolePiece>())
         {
             script.Properties.Add(BuildHelpers.ObjectProperty($"Nicole{piece}Inventory", FormIds.NicoleInventory(piece)));

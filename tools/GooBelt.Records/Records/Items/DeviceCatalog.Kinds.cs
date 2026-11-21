@@ -90,7 +90,7 @@ internal static partial class DeviceCatalog
         // Body, Forearms and Calves (slots 32, 34, 38). The catsuit has no chastity function: it carries no belt, bra,
         // plug, piercing or harness keyword and does not hold slot 58 (the harness and corset slot). UD counts a worn
         // harness keyword as a belt for piercings (UD_CustomDevice_RenderScript.psc:1180-1184) and ActorBelted
-        // (UDCustomDeviceMain.psc:2218-2238) looks in slot 58 for it, which only the old chastity cover needed.
+        // (UDCustomDeviceMain.psc:2218-2238) looks in slot 58 for it; the catsuit holds neither, so UD does not count the wearer as belted.
         // Plugs, piercings, harnesses and corsets forced on the wearer are pushed off by the Soul-Goo monitor instead.
         (BipedObjectFlag)0x114,
         [

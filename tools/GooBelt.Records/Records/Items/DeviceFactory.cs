@@ -191,7 +191,7 @@ internal static partial class Items
             weight: spec.Armour?.Weight ?? 1.5f,
             firstPersonFlags: (BipedObjectFlag)0,
             armorType: spec.Armour?.Type ?? ArmorType.Clothing,
-            // Shown on the item card only: the game ignores the rating of a slotless record (verified in game on 0.3.105), so it
+            // Shown on the item card only: the game ignores the rating of a slotless record (verified in game), so it
             // never double-counts with the rendered record, which carries the counted rating.
             armorRating: spec.Armour?.Rating ?? 0f);
 
@@ -256,7 +256,7 @@ internal static partial class Items
     {
         var kind = spec.Kind;
         // The armored pieces carry their armor stats here: the game ignores the rating of the slotless inventory record
-        // (verified in game on 0.3.105), and only slotted worn armor counts. The class and slot keywords let perks that test
+        // (verified in game), and only slotted worn armor counts. The class and slot keywords let perks that test
         // item keywords or worn keywords (Juggernaut, Agile Defender, Matching Set, Well Fitted, Custom Fit) see the piece. It
         // keeps MagicDisallowEnchanting, so the enchanter lists only the inventory record, and weighs nothing (the inventory
         // record carries the vanilla weight).

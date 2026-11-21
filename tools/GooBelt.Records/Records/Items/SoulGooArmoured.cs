@@ -36,7 +36,7 @@ internal enum BondageKind
 }
 
 /// <summary>
-/// The six armored Soul-Goo sets (docs/spec/devices/soul-goo.md "Armored sets (0.3.103)"): Heavy and Light in Black, Red and White, each a catsuit, gloves,
+/// The six armored Soul-Goo sets (docs/spec/devices/soul-goo.md "Armored sets"): Heavy and Light in Black, Red and White, each a catsuit, gloves,
 /// ballet boots and hood. Every piece behaves like the Black Soul-Goo piece of its type; only the DD source, the armor
 /// class and the armor stats differ.
 /// </summary>
@@ -141,7 +141,7 @@ internal static class ArmouredSoulGoo
 
     private static Source SourceFor(ArmourColour colour, ArmourPiece piece)
     {
-        // Heavy and Light look identical (user decision 0.3.107: the Tight Ebonite models for both); only the stats differ.
+        // Heavy and Light look identical (the Tight Ebonite models for both); only the stats differ.
         var sources = piece switch
         {
             ArmourPiece.Catsuit => Catsuits,

@@ -168,7 +168,7 @@ internal static class GameForms
     public static readonly FormKey SoulGooBootsInventorySource = Key(DeviousExpansion, 0x03D2D4); // zadx_catsuit_balletboots_black_Inventory
     public static readonly FormKey SoulGooHoodInventorySource = Key(DeviousExpansion, 0x03D859); // zadx_hood_rubber_openeyesmouth_black_Inventory
     public static readonly FormKey SoulGooBeltArmature = Key(DeviousExpansion, 0xA20020);
-    // DD's Red and White Ebonite belts behind the Red and White Soul-Goo Chastity Belts (0.3.128). Their rendered ARMOs
+    // DD's Red and White Ebonite belts behind the Red and White Soul-Goo Chastity Belts. Their rendered ARMOs
     // (0xA20027, 0xA20029) are not used: the build links the ARMAs below from our own rendered records.
     public static readonly FormKey SoulGooBeltRedInventorySource = Key(DeviousExpansion, 0xA20026); // zadNG_beltEboniteRed_ID
     public static readonly FormKey SoulGooBeltRedArmature = Key(DeviousExpansion, 0xA20024); // zadNG_beltEboniteRed_AA

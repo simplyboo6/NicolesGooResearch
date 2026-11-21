@@ -35,7 +35,7 @@ internal static class PureGooSuitVerifier
         VerifySuitRemoveTopic(context, quest);
     }
 
-    // The forced aliases always fill, so the old "no ruin" player-facing notification must be gone from the quest script.
+    // The forced aliases always fill, so the quest script must have no "no ruin" player-facing notification from the quest script.
     private static void VerifyStartScript(VerificationContext context, string repoRoot)
     {
         var path = Path.Combine(repoRoot, "Scripts", "Source", "GooBelt_PureGooSuitQuestScript.psc");

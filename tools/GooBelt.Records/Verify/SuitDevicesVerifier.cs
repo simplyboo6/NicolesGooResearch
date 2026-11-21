@@ -3,7 +3,7 @@ using Mutagen.Bethesda.Skyrim;
 
 namespace GooBelt.Records;
 
-// The 0.3.118 devices: the player's quest-only spare suit (docs/spec/quests/the-pure-goo-suit.md "The player's suit") and Nicole's own
+// The suit devices: the player's quest-only spare suit (docs/spec/quests/the-pure-goo-suit.md "The player's suit") and Nicole's own
 // thirteen pairs ("Nicole's worn pieces"). Expectations are written out independently of the builder: literal FormIDs, names and
 // source EditorIDs.
 internal static class SuitDevicesVerifier

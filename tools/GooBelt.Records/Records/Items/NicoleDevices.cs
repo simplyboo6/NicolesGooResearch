@@ -3,7 +3,7 @@ using Mutagen.Bethesda.Skyrim;
 
 namespace GooBelt.Records;
 
-// Nicole's own devices (docs/spec/quests/the-pure-goo-suit.md "Nicole's worn pieces (0.3.118)"): per outfit piece an inventory and a
+// Nicole's own devices (docs/spec/quests/the-pure-goo-suit.md "Nicole's worn pieces"): per outfit piece an inventory and a
 // rendered armor that look, block and carry the keywords of the player-facing device, but are never given to the player and
 // refuse every removal that is not ours. UD lists every device registered on an actor, so she must not wear the real ones.
 internal static class NicoleDevices

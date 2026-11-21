@@ -5,7 +5,7 @@ using static GooBelt.Records.ConditionChecks;
 namespace GooBelt.Records;
 
 // The Pure Goo Belt records (docs/spec/quests/the-pure-goo-belt.md): the quest, the prototype belt, the two globals, the Black
-// Soul-Goo belt recipe, Nicole's empty outfit, the cover and controller wiring, and every dialogue line.
+// Soul-Goo belt recipe, Nicole's empty outfit, the put-back cover list entry and the controller wiring, and every dialogue line.
 // Expectations are written out independently of the builder.
 internal static class PureGooBeltVerifier
 {

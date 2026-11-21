@@ -57,7 +57,7 @@ internal static class BondageVerifier
             ButterflyEnchantment, [ButterflyKeyword, HideArmsKeyword], "Butterfly binder"),
         new("GooBelt_SoulGooBinding", FormIds.SoulGooBindingInventory, FormIds.SoulGooBindingRendered, null, null,
             HeavyBondageEnchantment, [UdInvisibleHeavyBondageKeyword, NoHideKeyword], "Binding"),
-        // The Red and White restraints (0.3.104): with DD's own red and white source and armature from the builder's BondageColours table.
+        // The Red and White restraints: with DD's own red and white source and armature from the builder's BondageColours table.
         new("GooBelt_SoulGooRedArmbinder", FormIds.BondageColourInventory(ArmourColour.Red, BondageKind.Armbinder), FormIds.BondageColourRendered(ArmourColour.Red, BondageKind.Armbinder), BondageColours.SourceInventory(ArmourColour.Red, BondageKind.Armbinder), BondageColours.Armature(ArmourColour.Red, BondageKind.Armbinder),
             HeavyBondageEnchantment, [HideHandsKeyword], "Armbinder"),
         new("GooBelt_SoulGooRedBoxbinder", FormIds.BondageColourInventory(ArmourColour.Red, BondageKind.Boxbinder), FormIds.BondageColourRendered(ArmourColour.Red, BondageKind.Boxbinder), BondageColours.SourceInventory(ArmourColour.Red, BondageKind.Boxbinder), BondageColours.Armature(ArmourColour.Red, BondageKind.Boxbinder),
@@ -89,7 +89,7 @@ internal static class BondageVerifier
         }
 
         // Key unlocking is disabled on the gag, the nine colored restraints and the binding, the four spare suit pieces and Nicole's
-        // thirteen devices (0.3.118), and nowhere else.
+        // thirteen devices, and nowhere else.
         context.Check("KeyUnlockable is set (false) only on the gag, the nine colored restraints, the binding, the spare suit and Nicole's devices (rendered records)",
             mod.Armors.Where(armor => armor.VirtualMachineAdapter?.Scripts.Any(script => context.BoolProperty(script, "KeyUnlockable") == false) == true)
                 .Select(armor => armor.EditorID ?? "")
