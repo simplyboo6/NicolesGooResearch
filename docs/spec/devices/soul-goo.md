@@ -184,6 +184,11 @@ that locks onto any actor (the player, Nicole in her own Soul-Goo outfit, a foll
 - Leaves alone (never removes) any device whose inventory or rendered form carries
   `zad_QuestItem` or `zad_BlockGeneric`, or a keyword in `UDCustomDeviceMain.UD_QuestKeywords`,
   and our own devices. The covered-device cover below stays player-only (its saved state is keyed per rendered form).
+- Deliberate player equips are allowed: a DD inventory device (not ours) the player equips while the inventory or a
+  container menu is open is not removed (the player alias stamps it with `OnObjectEquipped`; the stamp counts for 30 real
+  seconds and is cleared on unlock). The equip succeeds whenever DD, UD and our own `CheckConflict` and the slots allow it
+  (a plug under a belt stays refused by DD/UD itself; a pet suit is allowed). Traps, other mods' scripted locks and locks
+  on other actors are still blocked, and a later scripted re-lock of the same device is blocked again.
 - Removal: UD devices through `UDCDmain.getDeviceByInventory(...).unlockRestrain()` (the path that
   unregisters the device from UD's slot; an actor outside UD's slots, such as Nicole, is looked up by the rendered item through `GooBelt_Utils.FindUdDevice`) after a short settle wait; DD-only devices through
   `libs.UnlockDevice(actor, inventory, rendered, keyword)`. The removed item stays in the player's

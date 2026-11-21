@@ -108,22 +108,21 @@ and arms-out states and the return time in game days.
 
 - Nicole's Trapped in Wards release reply ends by engaging bondage mode for the player, during the
   lockout she has just released ([Trapped in Wards quest](../quests/trapped-in-wards.md#trapped-in-wards-quest)).
-  It is not refused by another mod's devices: before fitting anything, the goo first removes another
-  mod's gag (`zad_DeviousGag`, not our panel gag) and another mod's arm restraint
-  (`zad_DeviousHeavyBondage`, not our restraints or binding). The Warded arm cuffs and any other
-  mod's arm cuffs stay on (they are not heavy bondage).
-- Removal follows the push-off rule of "Another mod's restraint" ([The restraints](#the-restraints)):
+  It is not refused by another mod's devices: before fitting its gag, the goo removes another
+  mod's gag (`zad_DeviousGag`, not our panel gag). Another mod's arm restraint
+  (`zad_DeviousHeavyBondage`, not our restraints or binding) is never removed: the goo waits for it to
+  come off and binds the arms then. The Warded arm cuffs and any other mod's arm cuffs stay on (they are not heavy bondage).
+- The gag's removal follows the push-off rule of "Another mod's restraint" ([The restraints](#the-restraints)):
   through the Soul-Goo monitor's blocking removal, destroy-on-remove devices are destroyed and others
-  go back to the inventory. It runs in the reconcile after the dialogue, out of combat, gag first.
-- A quest or generic-blocked device is never removed. Bondage mode is engaged anyway and the goo waits
-  for that device to come off (its inventory or unlock event wakes the monitor), then fits the gag or
-  the arms. This adds a foreign-gag wait alongside the existing foreign-restraint wait, with its own
-  one-time "The goo cannot reach your mouth through that." notice; the arms keep "The goo cannot reach
-  your arms through that."
+  go back to the inventory. It runs in the reconcile after the dialogue, out of combat.
+- A quest or generic-blocked gag is never removed. Bondage mode is engaged anyway and the goo waits
+  for that device to come off (its inventory or unlock event wakes the monitor), then fits the gag. The
+  foreign-gag wait has its own one-time "The goo cannot reach your mouth through that." notice; the
+  foreign arm restraint wait (any kind, quest or not) keeps "The goo cannot reach your arms through that."
 - Only this engage skips the refusals: a later manual engage still refuses while another mod's gag or
   heavy bondage is worn. Once bondage mode is on, however engaged, the goo pushes off another mod's gag
-  or heavy bondage whenever it needs to fit its own (for example a removable gag the wearer puts on
-  after taking the goo's gag off), by the same rule.
+  whenever it needs to fit its own (for example a removable gag the wearer puts on after taking the goo's
+  gag off), by the same rule; another mod's heavy bondage is always waited out.
 - If bondage mode is already on (not reachable on a supported save before stage 20), nothing changes.
 
 ### The restraints
@@ -152,12 +151,13 @@ and arms-out states and the return time in game days.
 - **Re-bind.** After 1 game hour a new random restraint (the cuffs' tie-up whenever the Warded cuffs
   are worn) is fitted, once combat is also over. Waiting or sleeping past the hour re-binds right
   after.
-- **Another mod's restraint.** When a re-bind (random restraint or the cuffs' tie-up) is due and
-  another mod's heavy bondage is worn, the goo pushes it off first, through the Soul-Goo monitor's
-  blocking removal ([panel gag](#black-soul-goo-panel-gag-bondage-mode-part-1)): destroy-on-remove devices are destroyed, others stay in the inventory.
-  Quest and generic-blocked devices are never removed: the goo waits, with no fit attempt, until
-  one comes off (its inventory or unlock event wakes the monitor) and binds then. "The goo cannot reach your arms through that."
-  shows once per such device, and "The goo closes around your arms again." only when the
+- **Another mod's restraint.** Whenever the goo needs to bind the arms (the first fit after engaging,
+  a re-bind, the cuffs' tie-up) and another mod's heavy bondage is worn, it never removes it: the goo
+  waits, with no fit attempt and no failure backoff, until it comes off (its inventory or unlock event wakes
+  the monitor) and binds then. "The goo cannot reach your arms through that."
+  shows once per such device (the same for quest and removable ones). Another mod's gag is different: the goo still
+  pushes it off through the Soul-Goo monitor's blocking removal ([panel gag](#black-soul-goo-panel-gag-bondage-mode-part-1)): destroy-on-remove devices are destroyed, others stay in the inventory.
+  The goo's arm restraint is then re-tied at the next free moment. The notice above shows once per device, and "The goo closes around your arms again." only when the
   restraint is actually worn and only on a re-bind (after a combat or manual release, or when the
   goo replaces the cuffs' tie-up); the first fit after engaging shows only the engage message.
 - **Combat.** Entering combat frees the arms at once (and pulls the plug), unless the goo is mid-way
@@ -181,13 +181,13 @@ them). Red and White restraints are the Black one with another DD source and arm
 (keywords, scripts, properties, enchantment, `RequiresBondageMode`, `DestroyOnRemove`, no `zad_InventoryDevice` on the
 rendered record):
 
-| Restraint | DD source inventory | DD armature | Inventory / rendered |
+| Restraint (the armbinders are DD NG's "(New)" ebonite ones) | DD source inventory | DD armature | Inventory / rendered |
 | --- | --- | --- | --- |
-| Black Soul-Goo Armbinder / Boxbinder / Butterfly Binder | `00D4D6` / `A2006E` / `A1009D` | `00D4D4` / `A20071` / `A1009F` | `GooBelt_SoulGooArmbinder_*` / `GooBelt_SoulGooBoxbinder_*` / `GooBelt_SoulGooButterfly_*` |
-| Red Soul-Goo Armbinder | `zadx_RDEarmbinderInventory` `0110F2` | `0110EE` | `GooBelt_SoulGooRedArmbinder_Inventory` / `_Rendered` |
+| Black Soul-Goo Armbinder / Boxbinder / Butterfly Binder | `A00001` (`zadNG_BLEArmbinderNewInventory`) / `A2006E` / `A1009D` | `A00013` / `A20071` / `A1009F` | `GooBelt_SoulGooArmbinder_*` / `GooBelt_SoulGooBoxbinder_*` / `GooBelt_SoulGooButterfly_*` |
+| Red Soul-Goo Armbinder | `zadNG_RDEArmbinderNewInventory` `A0001C` | `A00022` | `GooBelt_SoulGooRedArmbinder_Inventory` / `_Rendered` |
 | Red Soul-Goo Boxbinder | `zadNG_BoxbinderEboniteRed_ID` `A20074` | `A20072` | `GooBelt_SoulGooRedBoxbinder_Inventory` / `_Rendered` |
 | Red Soul-Goo Butterfly Binder | `zadNG_ButterflyRedEbonite_ID` `A100A5` | `A100A3` | `GooBelt_SoulGooRedButterfly_Inventory` / `_Rendered` |
-| White Soul-Goo Armbinder | `zadx_WTEarmbinderInventory` `00F016` | `00F014` | `GooBelt_SoulGooWhiteArmbinder_Inventory` / `_Rendered` |
+| White Soul-Goo Armbinder | `zadNG_WTEArmbinderNewInventory` `A00016` | `A00018` | `GooBelt_SoulGooWhiteArmbinder_Inventory` / `_Rendered` |
 | White Soul-Goo Boxbinder | `zadNG_BoxbinderEboniteWhite_ID` `A20076` | `A20073` | `GooBelt_SoulGooWhiteBoxbinder_Inventory` / `_Rendered` |
 | White Soul-Goo Butterfly Binder | `zadNG_ButterflyWhiteEbonite_ID` `A100A7` | `A100A4` | `GooBelt_SoulGooWhiteButterfly_Inventory` / `_Rendered` |
 

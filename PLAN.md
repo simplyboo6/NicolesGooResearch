@@ -6,8 +6,8 @@ environment commands: `BUILDING.md`; live MO2 path and sibling-repo facts: `WORK
 
 ## Status
 
-As of 0.3.126: verifier PASS 6700, 62 PEX, 146 voice files, ESP sha256
-ea9584bb14acf9fbc2b26f2a95752c9cf0a586816c5c8a3d55d4cfe5c7de742c. 0.3.126 finds Nicole's UD devices by their rendered item when UD has dropped her from its NPC slots (in-game recheck of her Soul-Goo set pending). Nicole comments with her own lines at vanilla's follower-comment triggers (branch `nicole-location-comments`). Nicole is voiced (all 146 lines, synthetic voice, own voice type `GooBelt_NicoleVoice`; batch 2 added her own follower quest `GooBelt_NicoleFollower` with the menu, re-recruit, greetings and barks; in-game tests NV9-NV16 pending). Nicole's devices go on through DD's lock flow and come off through UD's authorized unlock; removals wait up to 10 s for UD. The Pure Goo Suit is fixed to Yngol Barrow and hints at the coral dragon claw. Saves from before 0.3.110 are not supported
+As of 0.3.127: verifier PASS 6700, 62 PEX, 146 voice files, ESP sha256
+3bce292ac3182b463087486af8e4b9c1ea2188b7bdfa6cafc1dc60089bb6a8d6. 0.3.126 finds Nicole's UD devices by their rendered item when UD has dropped her from its NPC slots (in-game recheck of her Soul-Goo set pending). Nicole comments with her own lines at vanilla's follower-comment triggers (branch `nicole-location-comments`). Nicole is voiced (all 146 lines, synthetic voice, own voice type `GooBelt_NicoleVoice`; batch 2 added her own follower quest `GooBelt_NicoleFollower` with the menu, re-recruit, greetings and barks; in-game tests NV9-NV16 pending). Nicole's devices go on through DD's lock flow and come off through UD's authorized unlock; removals wait up to 10 s for UD. The Pure Goo Suit is fixed to Yngol Barrow and hints at the coral dragon claw. Saves from before 0.3.110 are not supported
 (old-save compatibility code was removed). Implemented: the Goo-Steel belt
 and bra, the Phase 2 quest, Nicole's NPC (exported face, voice, daily routine), the CK farmhouse with
 its map marker, the full Warded set (belt, bra, collar, both cuffs, procedural rune textures,
@@ -484,6 +484,13 @@ requires an in-game check.
 ## Verified facts the build relies on
 
 Evidence is `file:line` into `Scripts/Source` and the pinned `tools/deps` sources unless stated.
+
+### Deliberate equips (0.3.127; reasoned, unverified in game, TESTPLAN S5b/SM10b)
+
+- A player's inventory equip of a UD device runs UD's item script `OnEquipped` (`UD_CustomDevice_EquipScript.psc:253-279`, which ends in `LockDevice`; the filter at `:434` and `OnEquippedPre/Post` at `:320`/`:221` run inside it), and UD's `UDEvent_DeviceLocked` is sent "after the Unforgiving device is fully locked" (`UD_Events.psc:5-9`). DD's `DDI_DeviceEquipped` is pushed from `zadLibs` (`GooBelt_SoulGooMonitorScript.OnDDDeviceEquipped`). The engine's `OnObjectEquipped` on the player alias (`GooBelt_SoulGooPlayerAlias.psc`) therefore is expected to fire first, as the lock and settle waits take far longer than the event dispatch (the ordering between two engine events is not documented: reasoned, unverified). Signal used: `OnObjectEquipped` plus an open `InventoryMenu`/`ContainerMenu` (UD itself uses a container-menu check for the same purpose, `UD_CustomDevice_EquipScript.psc:268`); the stamp is a StorageUtil float on the player, valid 30 real seconds, cleared on `UDEvent_DeviceUnlocked`.
+- DD NG's "(New)" ebonite armbinders are the armbinder sources (0.3.127, read from the pinned Expansion ESM with Mutagen): inventory / rendered / ARMA Black `zadNG_BLEArmbinderNewInventory` `A00001` / `A00000` / `A00013`, Red `A0001C` / `A0001D` / `A00022`, White `A00016` / `A00017` / `A00018`. Versus the old `zadx_*` ones (`00D4D6`/`00D4D5`/`00D4D4` and the Red/White equivalents) the keywords, slot 65536 on the rendered record, ARMA slots, armor type, value and the `zad_EnchHeavyBondage` enchantment are identical. Differences: mesh `Devious\AudHol\ArmbEboniteNew_go.nif` (ARMA `ArmbEboniteNew_1.nif`, female-only: the ARMA male model is none) instead of `Devious\Expansion\ArmbEbonite_*`, and three alternate textures (Fabric, Laces, Metal) instead of four. Our records only copy the ARMO world model and link the ARMA, so nothing else carries over.
+- Nicole's combat hood (0.3.127; reasoned, unverified in game): `GooBelt_QuestController` has no other `OnUpdate`, so `SetNicoleInCombat` uses `RegisterForSingleUpdate(10.0)` for the linger and `OnUpdate` re-checks `IsInCombat()`; the flag is a plain script Bool reset by `ResetNicoleCombatHood` from `GooBelt_NicoleScript.OnLoad`.
+- Bondage mode waits for another mod's heavy bondage instead of pushing it off (`GooBelt_BondageMonitorScript.ClearForeignDevice`, arms path); `PushOffDevice` stays for the gag path.
 
 ### Tooling and records
 

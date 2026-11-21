@@ -195,9 +195,10 @@ SM8 — Trapped in Wards: Nicole engages bondage mode (~3 min)
     [ ] Her reply has nine lines, the last six about bondage mode, then "The goo thickens around you and
         takes hold." shows; `getstage GooBelt_TrappedInWards` is 20 and the objective is "Ask Nicole how
         long until the goo relaxes".
-    [ ] The other mod's gag and armbinder are pushed off first ("The Soul-Goo pushes the ... off.";
-        a destroy-on-remove one is destroyed, the other is in the inventory), then the black panel gag
-        locks on and the arms are tied (the Warded arm cuffs tie them, with no restraint model).
+    [ ] The other mod's gag is pushed off first ("The Soul-Goo pushes the ... off."; a destroy-on-remove
+        one is destroyed, the other is in the inventory), then the black panel gag locks on. The other
+        mod's armbinder stays on, "The goo cannot reach your arms through that." shows once, and the
+        arms are tied (the Warded arm cuffs tie them, with no restraint model) once it is taken off.
     [ ] "How long..." gives "It will probably be about..." and a box ("Less than a day", "1 day" or "N days"); the
         Trapped in Wards quest completes.
     [ ] The Special menu now offers "Extend the ward lockout" and no "Engage bondage mode" (it is on).
@@ -238,6 +239,20 @@ SM10 — Black Soul-Goo set (~2 min)
         inventory.
     [ ] The Soul Key removes the hood.
   If it fails: docs/testplan-full.txt S1, S2, S5.
+
+SM10b — Deliberate equips and bondage-mode waiting (0.3.127, ~3 min)
+  Do: (1) Wearing the Black Soul-Goo catsuit, equip a pet suit, an armbinder and (with the hood) a gag from
+      the inventory. Also equip an anal plug under the Soul-Goo belt. Then let a UD trap or a console-scripted
+      lock put an armbinder on you. (2) With bondage mode on and the arms released (the Special menu), equip
+      another mod's armbinder during the released hour and wait out the hour, out of combat; then take
+      the armbinder off.
+  Check:
+    [ ] The pet suit, armbinder and gag you equipped stay on (no "pushes the ... off"). The plug under
+        the Soul-Goo belt is still refused by DD/UD. The trap- or script-locked armbinder is still
+        pushed off.
+    [ ] At the re-bind the goo does not remove the other armbinder and shows "The goo cannot reach your arms
+        through that." once; taking it off makes the goo bind the arms a moment later.
+  If it fails: docs/testplan-full.txt S5b, BM19.
 
 SM11 — Armored sets, enchanter and colors (~3 min)
   Do: unlock the Black catsuit with the Soul Key. `player.additem` the Heavy Red catsuit and a Light Red
@@ -320,6 +335,8 @@ PS — The Pure Goo Suit  (save first; run after SM12, before SM14)
         removes them; Nicole wears the Black Soul-Goo hood while she follows.
     [ ] In Yngol Barrow, a UD trap that locks an armbinder, gag and blindfold on Nicole (in her Soul-Goo outfit with
         hood) has them pushed off her within a few seconds, and her suit stays visible.
+    [ ] Nicole puts her hood on when she enters combat (a moment for UD to lock it) and takes it off about 10 seconds after
+        combat ends, unless she is fighting again or the adventure needs it.
     [ ] Nicole follows you, fights and uses load doors; she is not in your follower slot.
     [ ] After you leave the ruin early she waits at its map marker and the objective is "Return to Nicole at
         <ruin>"; "Let's carry on." gives "Lead the way." and she follows again.

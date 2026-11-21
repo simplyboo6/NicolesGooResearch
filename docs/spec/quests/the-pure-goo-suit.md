@@ -96,7 +96,10 @@ partner in `CR12QuestScript.psc:20` does), so she fights alongside the player an
 them; the teammate flag is cleared when she heads home. She is already essential. She keeps her current outfit (Black Soul-Goo
 catsuit, gloves and ballet boots; Warded collar, cuffs and belt) and puts on the Black Soul-Goo hood
 when the adventure starts. She takes the hood off again when she heads home (companion state 0),
-whichever way that happens.
+whichever way that happens. She also puts the hood on whenever she enters combat in the Soul-Goo or Red outfit (from
+The Pure Goo Belt stage 60) and takes it off 10 real seconds after combat ends, unless she is back in combat or the
+adventure still needs it. Each change is a UD lock or unlock, so the hood shows a moment after combat starts and goes a
+moment after the 10 seconds.
 
 Objective: "Defeat the guardian of <ruin>" (user decision 2026-11-19), targeting the boss. The ruin
 alias must have the Stores Text flag, or text replacement shows "[...]" (seen in 0.3.117).
@@ -460,8 +463,12 @@ map-marker reference aliases, all forced to Yngol Barrow records and none reserv
   after `Start()` succeeds and again on load at stage 10; `RemoveSuit()` removes them with `GooBelt_RemovalAuthorized`
   and destroys them. The Okay refusal INFO is `0x00096D`; the fallback topic is `0x00096E`-`0x000970` on `GooProtection`,
   with `TIF_GooBelt_PureGooSuitRemove.psc`.
-- **Nicole's hood.** `GooBelt_QuestController.IsHoodDue` is true while the companion state is above 0; the hood comes off
-  whenever the state returns to 0.
+- **Nicole's hood.** `GooBelt_QuestController.IsHoodDue` is true while the companion state is above 0, or while the combat flag
+  is set (0.3.127): `GooBelt_NicoleScript.OnCombatStateChanged` calls `SetNicoleInCombat`, which sets the flag and fits the
+  hood when combat starts, and arms a 10 real-second `RegisterForSingleUpdate` (the controller's only `OnUpdate`) when it ends;
+  `OnUpdate` clears the flag unless she is in combat again, then `SetNicoleHood` removes the hood if the adventure does not
+  need it. Only while the Soul-Goo or Red outfit is due. `ResetNicoleCombatHood` clears a stale flag when she loads. The hood
+  comes off whenever the state returns to 0 and she is out of combat.
 - **Nicole's own devices.** Thirteen quest-unique DD/UD pairs `0x000971`-`0x00098A`
   (`GooBelt_Nicole<Piece>_{Inventory,Rendered}`, `Records/Items/NicoleDevices.cs`): GooSteelBelt, WardedBelt, WardedBra,
   WardedCollar, WardedArmCuffs, WardedLegCuffs, BlackCatsuit, BlackGloves, BlackBoots, BlackHood, RedCatsuit, RedGloves,

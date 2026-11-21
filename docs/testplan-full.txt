@@ -53,7 +53,7 @@ Devices
   Warded removal lockout                L1-L9                  devices/warded.md
   Warded Special menu                   WS1-WS8                devices/warded.md
   Warded put-back                       R1-R10                 devices/warded.md
-  Black Soul-Goo set                    S1-S9                  devices/soul-goo.md
+  Black Soul-Goo set                    S1-S9, S5b             devices/soul-goo.md
   Soul-Goo enchanting                   EN1-EN8, DI1           devices/soul-goo.md
   Armored Soul-Goo sets                AR1-AR9                devices/soul-goo.md
   Soul-Goo panel gag, bondage monitor   BG1-BG12               devices/bondage-mode.md
@@ -540,10 +540,20 @@ S5 — Monitor blocking
       hobble skirt and ankle shackles (boots). Also lock one of another mod's quest devices if you
       have one.
   Expect: each non-quest device comes off within a few seconds with "The Soul-Goo pushes the
-      <device> off." and stays in your inventory (also for one you locked on yourself), except a
+      <device> off." and stays in your inventory (a device you equip by hand from the inventory or a container
+      menu is allowed instead, see S5b), except a
       destroy-on-remove device such as an Abadon armbinder, which is destroyed (a brief flash on first is expected); the quest device stays; the UD device
       menu shows no leftover entry for removed devices; without the matching piece nothing is
       removed.
+
+S5b — Deliberate equips (0.3.127)
+  Do: wearing the Black Soul-Goo catsuit, hood and belt, `player.additem` a pet suit, an armbinder and a gag
+      (any removable DD, not quest devices) and equip each from the inventory menu. Equip an anal plug under
+      the Soul-Goo belt the same way. Then let a UD trap or a script lock an armbinder on you.
+  Expect: the pet suit, armbinder and gag stay on (no "pushes the ... off"; the log has "Soul-Goo allows
+      ...; the player equipped it"). The plug under the Soul-Goo belt is still refused by DD/UD. The
+      trap- or script-locked armbinder is pushed off as before. Unlock a deliberately equipped device and
+      have a script re-lock it: it is pushed off.
 
 S6 — Covered devices
   Do: lock a plug, a vaginal piercing and a nipple piercing, then put on the catsuit (no belt, no bra). Open each
@@ -842,15 +852,13 @@ BM18 — Logs
       GooBelt_BondagePlayerAlias, GooBelt_DeviceRenderScript, GooBelt_EquipScript or GooBelt_Utils; only
       "GooBelt: bondage mode ..." trace lines (fitted/timed out/removing). Note any "timed out fitting"
       (the nameless-item LockDevice unknown) and pauses of up to about 15 s in a pass.
-BM19 — Another mod's arm restraint at the re-bind (0.3.97)
+BM19 — Another mod's arm restraint at the re-bind (0.3.97, changed 0.3.127)
   Do: with bondage mode on, release your arms (BM9), then equip another mod's armbinder (not a quest
       device) and wait the hour out of combat. Repeat with another mod's quest armbinder, and take
-      it off by its own means once the message has shown.
-  Expect: the other armbinder is pushed off at the re-bind ("The Soul-Goo pushes the ... off.";
-      destroyed when destroy-on-remove, otherwise back in the inventory) and ours is bound with "The
-      goo closes around your arms again.". With the quest armbinder: "The goo cannot reach your arms
-      through that." shows once, nothing is fitted, and ours is bound a moment after the
-      quest armbinder comes off (its removal wakes the monitor). No repeating messages, and the log shows no repeating "timed out
+      each off by its own means once the message has shown.
+  Expect: for both armbinders the goo does not remove them: "The goo cannot reach your arms through
+      that." shows once, nothing is fitted, and ours is bound with "The goo closes around your arms
+      again." a moment after the other armbinder comes off (its removal wakes the monitor). No repeating messages, and the log shows no repeating "timed out
       fitting" lines.
 BM20 — Combat effect (0.3.98)
   Do: with bondage mode on, the plug in and the arms bound, enter combat (a hostile or a training
@@ -1182,11 +1190,11 @@ TW10 — Nicole engages bondage mode
       cuffs are worn) are fitted. Afterward "Engage bondage mode" is not offered (it is on), "Release
       bondage mode" is not offered while the lockout runs, and both "Extend the ward lockout" and
       "Release your arms" work.
-TW11 — Nicole removes another mod's devices
-  Do: on another save, wear another mod's removable gag and armbinder (one destroy-on-remove, one not)
-      plus non-Warded arm cuffs, then talk to Nicole.   Expect: the gag and armbinder are removed (the
-      destroy-on-remove one destroyed, the other left in the inventory), the other arm cuffs stay, then
-      the goo's gag and restraint fit.
+TW11 — Nicole removes another mod's gag, waits out its armbinder (changed 0.3.127)
+  Do: on another save, wear another mod's removable gag and armbinder plus non-Warded arm cuffs, then talk
+      to Nicole.   Expect: the gag is removed (destroyed if destroy-on-remove, otherwise left in the
+      inventory), the armbinder and the other arm cuffs stay, "The goo cannot reach your arms through
+      that." shows once, and the goo's gag fits. Taking the armbinder off makes the goo bind the arms.
 TW12 — Blocked gag
   Do: wear a quest or blocked gag (for example a DD quest device) when Nicole engages.   Expect: bondage
       mode is on, "The goo cannot reach your mouth through that." shows once, and the arms still bind; after
@@ -1403,6 +1411,12 @@ PS21 — Fallback topic
   Do: from a fresh run, let the wait timeout stop the quest (PS6) while wearing the suit.   Expect: the player still
       wears the suit; Nicole offers "Can you get me out of this suit?" and answers "Of course. Hold still."; the suit
       comes off. The topic is not offered when the player wears none of the pieces, nor during the adventure.
+PS22b — Nicole's hood in combat (0.3.127)
+  Do: with Nicole in her Soul-Goo (or Red) outfit and companion state 0, in her house or a ruin, start a fight with her (let
+      her see an enemy or hit a bandit near her); end it and wait.   Expect: the hood is locked on her a moment after combat
+      starts (UD lock delay) and is unlocked about 10 s after combat ends; fighting again within the 10 s keeps it on; during
+      the adventure (state 1 or 2) it stays on after combat. Save and load right after combat ends: no stuck hood once she is
+      out of combat.
 PS22 — Nicole's hood
   Do: during the adventure (companion state 1 or 2) look at Nicole; then end it (PS7, PS8, PS6).   Expect: she wears the
       Black Soul-Goo hood while following or waiting, and it is gone from her whenever she heads home (state 0), by
