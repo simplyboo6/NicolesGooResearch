@@ -17,7 +17,6 @@ Bool Property RequiresBondageMode = False Auto
 ; therefore removed from the base form before every equip and restored by the Soul-Goo monitor 5 s after the last one;
 ; without it nothing is removed.
 Keyword Property HideOnEquipKeyword Auto
-String Property Po3Plugin = "po3_PapyrusExtender.dll" AutoReadOnly
 
 Actor _lastUnequipActor = None
 
@@ -30,7 +29,7 @@ Function HideKeywordForEquip()
         return
     endif
     GooBelt_SoulGooMonitorScript loc_monitor = GooBelt_Utils.SoulGooMonitor()
-    if !loc_monitor || !loc_monitor.DeviousInterestsInstalled() || !zadNativeFunctions.PluginInstalled(Po3Plugin)
+    if !loc_monitor || !loc_monitor.DeviousInterestsInstalled() || !zadNativeFunctions.PluginInstalled(GooBelt_Utils.Po3PluginName())
         return
     endif
     if deviceInventory.HasKeyword(HideOnEquipKeyword)
@@ -76,8 +75,8 @@ Function DeviceMenu(Int msgChoice = 0)
 EndFunction
 
 Event LockDevice(Actor akActor, Bool abUseMutex = True)
-    ; Records why lockout counting does or does not run; a None property means this item instance
-    ; was created before the properties existed.
+    ; Records why lockout counting does or does not run; keywords=-1 diagnoses an item instance whose properties were not
+    ; filled.
     Int loc_keywordCount = -1
     if WardedLockoutKeywords
         loc_keywordCount = WardedLockoutKeywords.Length
@@ -109,8 +108,7 @@ Event LockDevice(Actor akActor, Bool abUseMutex = True)
     endif
 EndEvent
 
-; GooBelt_DeviceKeyword, resolved at runtime: an item that existed in a save before this keyword was a
-; property would not have it filled.
+; GooBelt_DeviceKeyword, resolved at runtime rather than held in a property.
 Keyword Function GetOurKeyword()
     return GooBelt_Utils.DeviceKeyword()
 EndFunction

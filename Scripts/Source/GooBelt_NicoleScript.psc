@@ -7,9 +7,9 @@ Event OnItemRemoved(Form akBaseItem, int aiItemCount, ObjectReference akItemRefe
         return
     endif
 
-    GooBelt_QuestController controller = GooProtection as GooBelt_QuestController
+    GooBelt_QuestController loc_controller = GooProtection as GooBelt_QuestController
     ; Only the pieces of the set she should be wearing now are pulled back; a swapped-out piece is not.
-    if !controller || !controller.IsNicoleSetPiece(akBaseItem)
+    if !loc_controller || !loc_controller.IsNicoleSetPiece(akBaseItem)
         return
     endif
 
@@ -34,7 +34,7 @@ Event OnItemRemoved(Form akBaseItem, int aiItemCount, ObjectReference akItemRefe
     ; removal, so wait briefly and look again before pulling anything back: pulling it too would give her two.
     Utility.Wait(1.0)
     if Self.GetItemCount(akBaseItem) > 0
-        controller.EquipNicoleSet()
+        loc_controller.EquipNicoleSet()
         Debug.Trace("GooBelt: Nicole's set piece " + akBaseItem + " was already returned; set re-checked")
         return
     endif
@@ -49,7 +49,7 @@ Event OnItemRemoved(Form akBaseItem, int aiItemCount, ObjectReference akItemRefe
         Self.AddItem(akBaseItem, aiItemCount, true)
     endif
 
-    controller.RestoreNicolePiece(akBaseItem)
+    loc_controller.RestoreNicolePiece(akBaseItem)
 
     StorageUtil.AdjustIntValue(Self, GooBelt_Utils.NicoleBeltRecoveryKey(), -1)
     Debug.Trace("GooBelt: recovered Nicole's set piece " + akBaseItem + " after it was removed")
@@ -82,10 +82,10 @@ Event OnLoad()
         return
     endif
 
-    GooBelt_QuestController controller = GooProtection as GooBelt_QuestController
-    if controller
-        controller.ResetNicoleCombatHood()
-        controller.EquipNicoleSet()
+    GooBelt_QuestController loc_controller = GooProtection as GooBelt_QuestController
+    if loc_controller
+        loc_controller.ResetNicoleCombatHood()
+        loc_controller.EquipNicoleSet()
     endif
 EndEvent
 
@@ -95,8 +95,8 @@ Event OnCombatStateChanged(Actor akTarget, Int aeCombatState)
         return
     endif
 
-    GooBelt_QuestController controller = GooProtection as GooBelt_QuestController
-    if controller
-        controller.SetNicoleInCombat(aeCombatState != 0)
+    GooBelt_QuestController loc_controller = GooProtection as GooBelt_QuestController
+    if loc_controller
+        loc_controller.SetNicoleInCombat(aeCombatState != 0)
     endif
 EndEvent

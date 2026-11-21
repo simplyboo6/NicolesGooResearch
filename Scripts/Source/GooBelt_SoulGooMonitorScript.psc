@@ -23,12 +23,11 @@ FormList Property SoulGooHoodList Auto
 ; naked-time handler, din_PlayerScript.psc:65-73, unequips body clothing and armor 0.5 s after an equip, and DD
 ; re-equips our quest item, which loops).
 FormList Property ArmouredCatsuitList Auto
-String Property DeviousInterestsPlugin = "DeviousInterests.esp" AutoReadOnly
-String Property Po3Plugin = "po3_PapyrusExtender.dll" AutoReadOnly
 ; Real seconds after the last equip before ArmorCuirass is put back (Devious Interests checks it 0.5 s after an equip).
 Float Property KeywordRestoreSeconds = 5.0 AutoReadOnly
 
-; State is StorageUtil only (no script-level arrays: they cannot be created on an old save's instance).
+; State is StorageUtil only, with no script-level arrays: an array cannot be created on an existing save's quest
+; instance.
 ; MIGRATION from 0.3.127 and earlier, which saved these while it zeroed devices (read by RestoreCoveredDevices only;
 ; nothing writes them any more). The covered rendered devices, as a form list on this quest. Per rendered device R, on
 ; R itself: the original accessibility of each lock, the original durability damage and the original cut chance.
@@ -130,7 +129,7 @@ EndFunction
 ; GooBelt_EquipScript never hides ArmorCuirass.
 Bool Function DeviousInterestsInstalled()
     if !_diChecked
-        _diInstalled = Game.GetModByName(DeviousInterestsPlugin) != 255
+        _diInstalled = Game.GetModByName(GooBelt_Utils.DeviousInterestsPluginName()) != 255
         _diChecked = True
         if !_diInstalled
             Debug.Trace("GooBelt: Devious Interests not detected; ArmorCuirass stays on the armored catsuits")
@@ -153,7 +152,7 @@ EndEvent
 ; lost it. Idempotent, and a no-op when nothing was hidden.
 Function RestoreCuirassKeyword()
     Keyword loc_keyword = GooBelt_Utils.ArmorCuirassKeyword()
-    if !loc_keyword || !ArmouredCatsuitList || !zadNativeFunctions.PluginInstalled(Po3Plugin)
+    if !loc_keyword || !ArmouredCatsuitList || !zadNativeFunctions.PluginInstalled(GooBelt_Utils.Po3PluginName())
         return
     endif
     Int loc_index = ArmouredCatsuitList.GetSize()
@@ -255,7 +254,8 @@ Function RestoreCoveredDevices()
                 while loc_lock < loc_saved && loc_lock < loc_locks
                     ; A delta from the current value (0 after the old cover's clamp), so a lock another mod changed is
                     ; still restored exactly.
-                    loc_device.UpdateLockAccessibility(loc_lock, StorageUtil.IntListGet(loc_rendered, AccessKey, loc_lock) \
+                    loc_device.UpdateLockAccessibility(loc_lock, StorageUtil.IntListGet(loc_rendered, AccessKey, \
+                        loc_lock) \
                         - loc_device.GetNthLockAccessibility(loc_lock))
                     loc_lock += 1
                 endwhile
@@ -281,26 +281,9 @@ EndFunction
 
 ; ---- Blocking (docs/spec/devices/soul-goo.md "Monitor") ----
 
-; True when the actor wears any rendered piece of the list. A loop over the entries, not GetItemCount on the list
-; itself.
-Bool Function WearsAny(Actor akWearer, FormList akPieces)
-    if !akPieces
-        return False
-    endif
-    Int loc_index = akPieces.GetSize()
-    while loc_index > 0
-        loc_index -= 1
-        Form loc_piece = akPieces.GetAt(loc_index)
-        if loc_piece && akWearer.GetItemCount(loc_piece) > 0
-            return True
-        endif
-    endwhile
-    return False
-EndFunction
-
-; WearsAny plus Nicole's own renders of the kind (0 catsuit, 1 gloves, 2 boots, 3 hood), which are in no list.
+; GooBelt_Utils.WearsAnyOf plus Nicole's own renders of the kind (0 catsuit, 1 gloves, 2 boots, 3 hood), which are in no list.
 Bool Function WearsKind(Actor akWearer, FormList akPieces, Int aiKind)
-    if WearsAny(akWearer, akPieces)
+    if GooBelt_Utils.WearsAnyOf(akWearer, akPieces)
         return True
     endif
     Armor loc_black = GooBelt_Utils.GooBeltArmor(GooBelt_FormIds.NicoleSoulGooRendered(aiKind, False))
@@ -405,8 +388,7 @@ Bool Function IsExempt(Armor akInventory, Armor akRendered)
         Debug.Trace("GooBelt: blocking exempt " + akInventory + ", one of ours")
         return True
     endif
-    if akInventory.HasKeyword(libs.zad_QuestItem) || akRendered.HasKeyword(libs.zad_QuestItem) \
-        || akInventory.HasKeyword(libs.zad_BlockGeneric) || akRendered.HasKeyword(libs.zad_BlockGeneric)
+    if GooBelt_Utils.IsQuestOrGenericBlocked(libs, akInventory, akRendered)
         Debug.Trace("GooBelt: blocking exempt " + akInventory + ", quest or generic-blocked device")
         return True
     endif
@@ -583,7 +565,8 @@ Bool Function RemoveBlocked(Actor akWearer, Armor akInventory, Armor akRendered,
         if akWearer == Game.GetPlayer()
             Debug.Notification("The Soul-Goo pushes the " + akInventory.GetName() + " off.")
         elseif akWearer.Is3DLoaded()
-            Debug.Notification("The Soul-Goo pushes the " + akInventory.GetName() + " off " + akWearer.GetDisplayName() \
+            Debug.Notification("The Soul-Goo pushes the " + akInventory.GetName() + " off " \
+                + akWearer.GetDisplayName() \
                 + ".")
         endif
     else

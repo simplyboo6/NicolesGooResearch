@@ -1,6 +1,8 @@
 Scriptname GooBelt_PureGooSuitQuestScript extends Quest
-{The Pure Goo Suit: Nicole joins the player as a temporary companion to test her suit in Yngol Barrow, waits at its map marker when the
- player leaves early, goes home after the boss dies, changes into the armored Red Soul-Goo suit four game days later, unlocks
+{The Pure Goo Suit: Nicole joins the player as a temporary companion to test her suit in Yngol Barrow, \
+    waits at its map marker when the
+ player leaves early, goes home after the boss dies, changes into the armored Red Soul-Goo suit four game days later, \
+     unlocks
  the armored recipes and may then join as a vanilla follower.}
 
 ; The objectives target these aliases (Nicole) or are named in their text (the ruin).
@@ -36,12 +38,6 @@ String Property LockedDevicesKey = "GooBelt_PureGooSuitUDLocked" AutoReadOnly
 String Property LockedEventName = "UDEvent_DeviceLocked" AutoReadOnly
 ; Oldest entries are dropped past this, as events for devices this quest never waits on also arrive.
 Int Property MaxTrackedDevices = 16 AutoReadOnly
-; How long to wait for a device to appear or vanish before carrying on, in real seconds.
-Float Property DeviceTimeoutSeconds = 15.0 AutoReadOnly
-Float Property DevicePollSeconds = 0.5 AutoReadOnly
-; Pause after a removal: DD re-equips a device that an earlier removal unequipped as a side effect and that lands a moment later.
-Float Property RemoveSettleSeconds = 1.0 AutoReadOnly
-Int Property MaxAttempts = 3 AutoReadOnly
 
 ; Objective shown while Nicole waits at the ruin; the others are shown by the stage that owns them.
 Int Property WaitObjective = 20 AutoReadOnly
@@ -155,7 +151,7 @@ Function FitSuit()
 EndFunction
 
 ; Locks one piece and waits until UD reports it set up, falling back to the worn check when no event arrives. Retries up to
-; MaxAttempts times and returns True when the piece is worn at the end.
+; GooBelt_Utils.MaxRemoveAttempts() times and returns True when the piece is worn at the end.
 Bool Function FitPiece(Actor akActor, Armor akInventory)
     if !akInventory || !libs
         Debug.Trace("GooBelt: The Pure Goo Suit cannot fit a piece (inventory item or zadLibs missing)")
@@ -168,13 +164,14 @@ Bool Function FitPiece(Actor akActor, Armor akInventory)
     endif
 
     Int loc_attempt = 0
-    while loc_attempt < MaxAttempts
+    while loc_attempt < GooBelt_Utils.MaxRemoveAttempts()
         loc_attempt += 1
         if GooBelt_Utils.FitDeviceAndWait(self, LockedDevicesKey, akActor, libs, akInventory, loc_rendered, None, "", \
-            DeviceTimeoutSeconds, DevicePollSeconds, "The Pure Goo Suit")
+            GooBelt_Utils.DeviceTimeoutSeconds(), GooBelt_Utils.DevicePollSeconds(), "The Pure Goo Suit")
             return True
         endif
-        Debug.Trace("GooBelt: The Pure Goo Suit fit attempt " + loc_attempt + "/" + MaxAttempts + " failed for " + akInventory)
+        Debug.Trace("GooBelt: The Pure Goo Suit fit attempt " + loc_attempt + "/" + GooBelt_Utils.MaxRemoveAttempts() \
+            + " failed for " + akInventory)
     endwhile
     return False
 EndFunction
@@ -210,7 +207,8 @@ Bool Function RemovePiece(Actor akActor, Armor akInventory)
     endif
     Armor loc_rendered = libs.GetRenderedDevice(akInventory)
     return GooBelt_Utils.RemoveDeviceWithRetries(akActor, UDCDmain, akInventory, loc_rendered, None, True, True, \
-        MaxAttempts, DeviceTimeoutSeconds, DevicePollSeconds, RemoveSettleSeconds, "The Pure Goo Suit", True)
+        GooBelt_Utils.MaxRemoveAttempts(), GooBelt_Utils.DeviceTimeoutSeconds(), GooBelt_Utils.DevicePollSeconds(), \
+            GooBelt_Utils.RemoveSettleSeconds(), "The Pure Goo Suit", True)
 EndFunction
 
 ; Sets the companion state and has Nicole re-evaluate her packages, which does not happen on its own when a global changes.
@@ -451,15 +449,11 @@ Event OnUpdate()
         return
     endif
 
-    Float loc_waited = 0.0
-    ; WaitMenuMode, not Wait: Wait does not advance while a menu is open.
-    while UI.IsMenuOpen("Dialogue Menu") && loc_waited < NotificationMaxWaitSeconds
-        Utility.WaitMenuMode(NotificationPollSeconds)
-        loc_waited += NotificationPollSeconds
-    endwhile
+    Float loc_waited = GooBelt_Utils.WaitForDialogueClosed(NotificationMaxWaitSeconds, NotificationPollSeconds)
 
     _recipeNotificationPending = False
-    Debug.Trace("GooBelt: The Pure Goo Suit recipe notification shown after waiting " + loc_waited + "s for the dialogue menu")
+    Debug.Trace("GooBelt: The Pure Goo Suit recipe notification shown after waiting " + loc_waited \
+        + "s for the dialogue menu")
     Debug.Notification("Nicole's findings have unlocked the armored Soul-Goo recipes.")
 EndEvent
 

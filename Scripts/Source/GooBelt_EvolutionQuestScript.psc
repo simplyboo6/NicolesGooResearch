@@ -20,7 +20,7 @@ Keyword Property PiercingKeyword Auto
 Keyword Property BeltKeyword Auto
 Keyword Property LockableKeyword Auto
 
-; Console testing: any value above 0 replaces 250 + 25 * level as the threshold.
+; Console testing: any value above 0 replaces GooBelt_Utils.ExposureThreshold (250 + 25 * level) as the threshold.
 GlobalVariable Property ThresholdOverride Auto
 GlobalVariable Property WardedRecipesUnlocked Auto
 Spell Property AnalysisSpell Auto
@@ -34,28 +34,19 @@ GooBelt_QuestController Property GooProtection Auto
 String Property NicoleSetTimeKey = "GooBelt_NicoleSetTime" AutoReadOnly
 
 ; Rendered devices UD has finished setting up (UDEvent_DeviceLocked) on the player. StorageUtil form lists on this
-; quest rather than array members, so an old save's script instance needs no new member.
+; quest rather than array members: an array cannot be created on an existing save's quest instance.
 String Property LockedDevicesKey = "GooBelt_EvolutionUDLocked" AutoReadOnly
 String Property LockedEventName = "UDEvent_DeviceLocked" AutoReadOnly
 ; Oldest entries are dropped past this, as events for devices this quest never waits on also arrive.
 Int Property MaxTrackedDevices = 16 AutoReadOnly
 
 Float Property NicoleSetDelayDays = 1.0 AutoReadOnly
-; How long to wait for a device to appear or vanish before carrying on, in real seconds.
-Float Property DeviceTimeoutSeconds = 15.0 AutoReadOnly
-Float Property DevicePollSeconds = 0.5 AutoReadOnly
-; Pause after a removal: DD re-equips a device that an earlier removal unequipped as a side effect
-; (zadEquipScript "Caught remove-all"), and that lands a moment later.
-Float Property RemoveSettleSeconds = 1.0 AutoReadOnly
-Int Property MaxRemoveAttempts = 3 AutoReadOnly
 ; How long to wait for the dialogue menu to close before showing a notification, in real seconds.
 Float Property NotificationFirstDelaySeconds = 1.0 AutoReadOnly
 Float Property NotificationMaxWaitSeconds = 30.0 AutoReadOnly
 Float Property NotificationPollSeconds = 0.5 AutoReadOnly
 ; Lets the analysis cast play before the quest moves on.
 Float Property AnalysisDelaySeconds = 4.0 AutoReadOnly
-; Shortest re-arm, so an update that fires a hair early does not spin.
-Float Property MinRearmHours = 0.02 AutoReadOnly
 
 Float _exposure = 0.0
 Float _threshold = 0.0
@@ -114,7 +105,7 @@ Function StartFitting()
     if loc_override > 0.0
         _threshold = loc_override
     else
-        _threshold = 250.0 + 25.0 * loc_player.GetLevel()
+        _threshold = GooBelt_Utils.ExposureThreshold(loc_player.GetLevel())
     endif
     Debug.Trace("GooBelt: Goo Evolution started, threshold=" + _threshold)
     RegisterUDEvents()
@@ -319,12 +310,7 @@ Event OnUpdate()
         return
     endif
 
-    Float loc_waited = 0.0
-    ; WaitMenuMode, not Wait: Wait does not advance while a menu is open.
-    while UI.IsMenuOpen("Dialogue Menu") && loc_waited < NotificationMaxWaitSeconds
-        Utility.WaitMenuMode(NotificationPollSeconds)
-        loc_waited += NotificationPollSeconds
-    endwhile
+    Float loc_waited = GooBelt_Utils.WaitForDialogueClosed(NotificationMaxWaitSeconds, NotificationPollSeconds)
 
     _recipesNotificationPending = False
     Debug.Trace("GooBelt: Goo Evolution recipe notification shown after waiting " + loc_waited \
@@ -359,8 +345,8 @@ Function ArmNicoleSetTimer()
     endif
 
     Float loc_hours = (loc_due - Utility.GetCurrentGameTime()) * 24.0
-    if loc_hours < MinRearmHours
-        loc_hours = MinRearmHours
+    if loc_hours < GooBelt_Utils.MinRearmHours()
+        loc_hours = GooBelt_Utils.MinRearmHours()
     endif
     RegisterForSingleUpdateGameTime(loc_hours)
 EndFunction
@@ -444,11 +430,13 @@ Function FitDevice(Actor akActor, Armor akInventory, Keyword akKeyword)
 
     ; Waits for UD's UDEvent_DeviceLocked, so the next device is not locked while UD is still initializing this one.
     GooBelt_Utils.FitDeviceAndWait(self, LockedDevicesKey, akActor, libs, akInventory, \
-        libs.GetRenderedDevice(akInventory), akKeyword, "", DeviceTimeoutSeconds, DevicePollSeconds, "Goo Evolution")
+        libs.GetRenderedDevice(akInventory), akKeyword, "", GooBelt_Utils.DeviceTimeoutSeconds(), \
+            GooBelt_Utils.DevicePollSeconds(), "Goo Evolution")
 EndFunction
 
 ; Waits until UD reports the device fully set up (UDEvent_DeviceLocked), so the next device is not locked while UD is
-; still initializing this one. Falls back to the worn check, bounded by DeviceTimeoutSeconds, for plain DD devices.
+; still initializing this one. Falls back to the worn check, bounded by GooBelt_Utils.DeviceTimeoutSeconds(), for plain DD
+; devices.
 Function WaitForDevice(Actor akActor, Armor akInventory, Keyword akKeyword)
     ; Plain DD devices that UD does not manage never send the event, and a device without a rendered form cannot be
     ; waited on.
@@ -456,8 +444,9 @@ Function WaitForDevice(Actor akActor, Armor akInventory, Keyword akKeyword)
     if libs && akInventory
         loc_rendered = libs.GetRenderedDevice(akInventory)
     endif
-    if loc_rendered && GooBelt_Utils.WaitForLockedEvent(self, LockedDevicesKey, loc_rendered, DeviceTimeoutSeconds, \
-        DevicePollSeconds)
+    if loc_rendered && GooBelt_Utils.WaitForLockedEvent(self, LockedDevicesKey, loc_rendered, \
+        GooBelt_Utils.DeviceTimeoutSeconds(), \
+        GooBelt_Utils.DevicePollSeconds())
         Debug.Trace("GooBelt: Goo Evolution fitted " + akInventory + " (UD finished setting it up)")
         return
     endif
@@ -483,14 +472,15 @@ EndFunction
 
 ; Unlocks a worn device through UD (so the render script runs its own removal) and waits until it is
 ; neither worn nor, when destroyed, in the inventory. The worn keyword alone is not enough: DD can
-; re-equip the device straight after (see RemoveSettleSeconds). A single attempt; EnsureRemoved retries.
+; re-equip the device straight after (see GooBelt_Utils.RemoveSettleSeconds). A single attempt; EnsureRemoved retries.
 Function RemoveDevice(Actor akActor, Armor akInventory, Keyword akKeyword, Bool abDestroy)
     if !akInventory || !akKeyword
         return
     endif
 
     GooBelt_Utils.RemoveDeviceWithRetries(akActor, UDCDmain, akInventory, None, akKeyword, abDestroy, abDestroy, 1, \
-        DeviceTimeoutSeconds, DevicePollSeconds, RemoveSettleSeconds, "Goo Evolution", False)
+        GooBelt_Utils.DeviceTimeoutSeconds(), GooBelt_Utils.DevicePollSeconds(), GooBelt_Utils.RemoveSettleSeconds(), \
+            "Goo Evolution", False)
 EndFunction
 
 ; Checks a destroyed device is really gone after its removal, and retries the removal if it is not.
@@ -500,7 +490,8 @@ Function EnsureRemoved(Actor akActor, Armor akInventory, Keyword akKeyword)
     endif
 
     if GooBelt_Utils.RemoveDeviceWithRetries(akActor, UDCDmain, akInventory, None, akKeyword, True, True, \
-        MaxRemoveAttempts, DeviceTimeoutSeconds, DevicePollSeconds, RemoveSettleSeconds, "Goo Evolution", False)
+        GooBelt_Utils.MaxRemoveAttempts(), GooBelt_Utils.DeviceTimeoutSeconds(), GooBelt_Utils.DevicePollSeconds(), \
+            GooBelt_Utils.RemoveSettleSeconds(), "Goo Evolution", False)
         Debug.Trace("GooBelt: Goo Evolution verified " + akInventory + " removed")
     endif
 EndFunction

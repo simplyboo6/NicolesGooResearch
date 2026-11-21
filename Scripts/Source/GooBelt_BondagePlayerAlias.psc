@@ -1,5 +1,5 @@
 Scriptname GooBelt_BondagePlayerAlias extends ReferenceAlias
-{Resumes the bondage monitor's plug loop on every game load, and starts it for a new game.}
+{Sets up the bondage monitor on every game load, and for a new game.}
 
 Event OnInit()
     Setup()

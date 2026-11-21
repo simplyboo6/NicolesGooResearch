@@ -1,7 +1,7 @@
 Scriptname GooBelt_WardedPlayerAlias extends ReferenceAlias
 {Forwards the player's inventory events to the monitor quest: Warded pieces, the charm, and removed covered devices.
  Deliberately unfiltered: the plugs and piercings it watches for are unknown forms. This existing alias is used because
- an alias added to an already-running quest is not guaranteed to exist on old saves.}
+ an alias added to an already-running quest is not guaranteed to exist on existing saves.}
 
 GooBelt_WardedMonitorScript Function GetMonitor()
     return GetOwningQuest() as GooBelt_WardedMonitorScript
@@ -22,14 +22,12 @@ Event OnPlayerLoadGame()
     Setup()
 EndEvent
 
-; Clears any filters saved by earlier versions, which would hide covered-device removals.
 Function Setup()
     GooBelt_WardedMonitorScript loc_monitor = GetMonitor()
     if !loc_monitor
         return
     endif
 
-    RemoveAllInventoryEventFilters()
     loc_monitor.RegisterUnlockEvent()
     loc_monitor.Refresh()
     loc_monitor.ResumePending()

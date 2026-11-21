@@ -23,16 +23,12 @@ GooBelt_PureGooSuitQuestScript Property PureGooSuit Auto
 ; UD's main script: Nicole's devices come off through UD's authorized unlock (GooBelt_Utils.RemoveDeviceWithRetries), the
 ; same path as the player's spare suit, so DD does not log an unauthorized quest-item removal.
 UDCustomDeviceMain Property UDCDmain Auto
-Float Property DeviceTimeoutSeconds = 15.0 AutoReadOnly
-Float Property DevicePollSeconds = 0.5 AutoReadOnly
-Float Property RemoveSettleSeconds = 1.0 AutoReadOnly
-Int Property MaxAttempts = 3 AutoReadOnly
 ; Rendered devices UD finished locking on Nicole (UDEvent_DeviceLocked), as a StorageUtil form list on this quest.
 String Property LockedDevicesKey = "GooBelt_NicoleUDLocked" AutoReadOnly
 String Property LockedEventName = "UDEvent_DeviceLocked" AutoReadOnly
 Int Property MaxTrackedDevices = 16 AutoReadOnly
 
-; Nicole wears her own devices (0.3.118), never the player-facing ones: UD lists every device registered on an actor, and
+; Nicole wears her own devices, never the player-facing ones: UD lists every device registered on an actor, and
 ; its menu let the player unlock her Warded cuffs. Each is a quest-unique inventory + rendered pair (GooBelt_NicoleScript's set).
 ; GooBeltInventory above is only the player's own belt (IsWearingGooBelt).
 Armor Property NicoleGooSteelBeltInventory Auto
@@ -65,6 +61,9 @@ Armor Property NicoleRedBootsRendered Auto
 ; Set on Nicole once her outfit is the empty one, so SetOutfit is not repeated on every EquipNicoleSet.
 String Property NicoleSoulGooOutfitKey = "GooBelt_NicoleSoulGooOutfit" AutoReadOnly
 
+; Game time, stored on the player, at which Nicole returns to the farmhouse.
+String Property NicoleReturnTimeKey = "GooBelt_NicoleReturnTime" AutoReadOnly
+
 ; True while EquipNicoleSet runs, so overlapping callers do not race over the same equips.
 Bool _equippingNicoleSet = False
 
@@ -75,7 +74,7 @@ Bool _settingNicoleHood = False
 Bool _nicoleRefreshPending = False
 
 ; True while Nicole is in combat (or within CombatHoodLingerSeconds after it) in the Soul-Goo or Red outfit: her hood is on for it.
-; A plain script Bool, so it also exists on a save made before it was added. Reset when she loads (ResetNicoleCombatHood).
+; Reset when she loads (ResetNicoleCombatHood).
 Bool _nicoleCombatHood = False
 
 ; Real seconds her hood stays on after combat ends; the controller has no other OnUpdate, so this timer is its only one.
@@ -90,15 +89,15 @@ Function JournalRead()
         return
     endif
 
-    Int stage = GetStage()
-    if stage >= 30
+    Int loc_stage = GetStage()
+    if loc_stage >= 30
         ; Reading later only ensures the recipe is unlocked. Do not reset the
         ; stage, objectives, or the Nicole return timer.
         return
     endif
 
     SetStage(30)
-    if stage < 20
+    if loc_stage < 20
         ; The player skipped the guard and Wylandriah conversations entirely.
         SetObjectiveCompleted(10, True)
         SetObjectiveDisplayed(10, False)
@@ -110,9 +109,9 @@ Function JournalRead()
     SetObjectiveDisplayed(30, True)
     Debug.Trace("GooBelt: journal advanced Goo Protection to stage 30")
 
-    Actor player = Game.GetPlayer()
-    if player && IsWearingGooBelt(player)
-        NotifyBeltEquipped(player)
+    Actor loc_player = Game.GetPlayer()
+    if loc_player && IsWearingGooBelt(loc_player)
+        NotifyBeltEquipped(loc_player)
     endif
 EndFunction
 
@@ -146,7 +145,7 @@ Function NotifyBeltEquipped(Actor akActor)
     SetStage(40)
     SetObjectiveCompleted(30, True)
     SetObjectiveDisplayed(40, True)
-    StorageUtil.SetFloatValue(akActor, "GooBelt_NicoleReturnTime", Utility.GetCurrentGameTime() + 3.0)
+    StorageUtil.SetFloatValue(akActor, NicoleReturnTimeKey, Utility.GetCurrentGameTime() + 3.0)
     RegisterForSingleUpdateGameTime(3.0 * 24.0)
     Debug.Trace("GooBelt: belt equipped; Nicole returns after three game days")
 EndFunction
@@ -158,18 +157,18 @@ Function CheckNicoleReturn()
         return
     endif
 
-    Actor player = Game.GetPlayer()
-    if !player || !NicoleRef
+    Actor loc_player = Game.GetPlayer()
+    if !loc_player || !NicoleRef
         ; Not resolvable right now: look again in a game hour rather than ending the wait.
         Debug.Trace("GooBelt: Nicole's return check found no player or Nicole reference; trying again in one game hour")
         RegisterForSingleUpdateGameTime(1.0)
         return
     endif
 
-    Float returnTime = StorageUtil.GetFloatValue(player, "GooBelt_NicoleReturnTime")
-    Float now = Utility.GetCurrentGameTime()
-    if returnTime > 0.0 && now < returnTime
-        RegisterForSingleUpdateGameTime((returnTime - now) * 24.0)
+    Float loc_returnTime = StorageUtil.GetFloatValue(loc_player, NicoleReturnTimeKey)
+    Float loc_now = Utility.GetCurrentGameTime()
+    if loc_returnTime > 0.0 && loc_now < loc_returnTime
+        RegisterForSingleUpdateGameTime((loc_returnTime - loc_now) * 24.0)
         return
     endif
 
@@ -191,14 +190,14 @@ Function NicoleFeedGoo()
         return
     endif
 
-    Actor player = Game.GetPlayer()
-    if !player || !ConcentratedGoo
+    Actor loc_player = Game.GetPlayer()
+    if !loc_player || !ConcentratedGoo
         Debug.Trace("GooBelt: cannot force-feed the goo (player or ingredient missing)")
         return
     endif
 
-    player.AddItem(ConcentratedGoo, 1, true)
-    player.EquipItem(ConcentratedGoo)
+    loc_player.AddItem(ConcentratedGoo, 1, true)
+    loc_player.EquipItem(ConcentratedGoo)
     SetStage(60)
     SetObjectiveCompleted(50, True)
     SetObjectiveDisplayed(60, True)
@@ -208,6 +207,7 @@ Function NicoleFeedGoo()
     Debug.Trace("GooBelt: Nicole force-fed the player the concentrated black goo")
 EndFunction
 
+; The TIF_GooBelt_NicoleLater dialogue fragment calls this when the player defers the goo test; it only traces.
 Function NicoleLater()
     if GetStage() != 50
         return
@@ -233,13 +233,13 @@ Function WelcomePlayerToHouse()
         return
     endif
 
-    Actor player = Game.GetPlayer()
-    if !player || player.IsInFaction(NicoleHouseFaction)
+    Actor loc_player = Game.GetPlayer()
+    if !loc_player || loc_player.IsInFaction(NicoleHouseFaction)
         return
     endif
 
-    player.AddToFaction(NicoleHouseFaction)
-    player.SetFactionRank(NicoleHouseFaction, 0)
+    loc_player.AddToFaction(NicoleHouseFaction)
+    loc_player.SetFactionRank(NicoleHouseFaction, 0)
     Debug.Trace("GooBelt: welcomed the player into Nicole's household")
 EndFunction
 
@@ -287,8 +287,8 @@ EndFunction
 
 ; The linger after combat is over: clear the flag unless she is fighting again, then re-apply the hood from fresh state.
 Event OnUpdate()
-    Actor nicole = NicoleRef as Actor
-    if !_nicoleCombatHood || (nicole && nicole.IsInCombat())
+    Actor loc_nicole = NicoleRef as Actor
+    if !_nicoleCombatHood || (loc_nicole && loc_nicole.IsInCombat())
         return
     endif
     _nicoleCombatHood = False
@@ -298,8 +298,8 @@ EndEvent
 ; Nicole's load handler calls this before EquipNicoleSet: the flag and its timer do not describe the new session, so it is only
 ; kept while she really is in combat.
 Function ResetNicoleCombatHood()
-    Actor nicole = NicoleRef as Actor
-    if _nicoleCombatHood && !(nicole && nicole.IsInCombat())
+    Actor loc_nicole = NicoleRef as Actor
+    if _nicoleCombatHood && !(loc_nicole && loc_nicole.IsInCombat())
         UnregisterForUpdate()
         _nicoleCombatHood = False
     endif
@@ -338,14 +338,15 @@ Bool Function IsNicoleSetPiece(Form akItem)
     return False
 EndFunction
 
-; Puts Nicole in whichever set she should wear: nothing of ours from stage 70 (she wears her robes; the belt is flavor text),
-; then only the Warded collar and both cuffs once the Goo Evolution quest says so (still no belt or bra), then the Warded belt, collar and cuffs with the three Soul-Goo pieces
-; (no bra; the hood only while The Pure Goo Suit has her follow or wait) once The Pure Goo Belt reaches stage 60, then the same
-; with the Light Red armored pieces in place of the Black ones once The Pure Goo Suit reaches stage 70. All of them are her own
+; Puts Nicole in whichever set she should wear: from stage 70 only the Goo-Steel belt comes off (she wears her robes and
+; none of our other devices; the belt is flavor text), then only the Warded collar and both cuffs once the Goo Evolution
+; quest says so (still no belt or bra), then the Warded belt, collar and cuffs with the three Soul-Goo pieces (no bra; the
+; hood only while The Pure Goo Suit has her follow or wait) once The Pure Goo Belt reaches stage 60, then the same with the
+; Light Red armored pieces in place of the Black ones once The Pure Goo Suit reaches stage 70. All of them are her own
 ; devices. Safe to call repeatedly.
 Function EquipNicoleSet()
-    Actor nicole = NicoleRef as Actor
-    if !nicole || !NicoleGooSteelBeltInventory
+    Actor loc_nicole = NicoleRef as Actor
+    if !loc_nicole || !NicoleGooSteelBeltInventory
         Debug.Trace("GooBelt: cannot equip Nicole's set (Nicole or belt missing)")
         return
     endif
@@ -366,41 +367,41 @@ Function EquipNicoleSet()
     ; RemoveItem (and the unequip it triggers) fires OnItemRemoved on Nicole's script;
     ; AddItem fires OnItemAdded. This counter stops the recovery handler from re-entering
     ; while the set is restored. A counter, not a flag: overlapping threads each hold one count.
-    StorageUtil.AdjustIntValue(nicole, GooBelt_Utils.NicoleBeltRecoveryKey(), 1)
+    StorageUtil.AdjustIntValue(loc_nicole, GooBelt_Utils.NicoleBeltRecoveryKey(), 1)
 
     if IsSoulGooOutfitDue() || IsRedOutfitDue()
         ; The robes are the NPC's default outfit, which Skyrim re-equips, so an empty outfit replaces it (once).
-        if NicoleEmptyOutfit && StorageUtil.GetIntValue(nicole, NicoleSoulGooOutfitKey, 0) == 0
-            nicole.SetOutfit(NicoleEmptyOutfit, False)
-            StorageUtil.SetIntValue(nicole, NicoleSoulGooOutfitKey, 1)
+        if NicoleEmptyOutfit && StorageUtil.GetIntValue(loc_nicole, NicoleSoulGooOutfitKey, 0) == 0
+            loc_nicole.SetOutfit(NicoleEmptyOutfit, False)
+            StorageUtil.SetIntValue(loc_nicole, NicoleSoulGooOutfitKey, 1)
         endif
         ; The Goo-Steel belt must be gone first: while it is on, its keywords would make the Warded belt count it as a blocked
         ; device and start a lockout on Nicole. The Warded bra from an earlier build comes off too.
-        WearNicolePiece(nicole, NicoleGooSteelBeltInventory, NicoleGooSteelBeltRendered, False)
-        WearNicolePiece(nicole, NicoleWardedBraInventory, NicoleWardedBraRendered, False)
-        EquipNicoleWardedSet(nicole, True)
+        WearNicolePiece(loc_nicole, NicoleGooSteelBeltInventory, NicoleGooSteelBeltRendered, False)
+        WearNicolePiece(loc_nicole, NicoleWardedBraInventory, NicoleWardedBraRendered, False)
+        EquipNicoleWardedSet(loc_nicole, True)
         ; In the Red outfit the Black pieces come off and the Light Red ones go on.
-        Bool redDue = IsRedOutfitDue()
-        WearNicolePiece(nicole, NicoleBlackCatsuitInventory, NicoleBlackCatsuitRendered, !redDue)
-        WearNicolePiece(nicole, NicoleBlackGlovesInventory, NicoleBlackGlovesRendered, !redDue)
-        WearNicolePiece(nicole, NicoleBlackBootsInventory, NicoleBlackBootsRendered, !redDue)
-        if redDue
-            WearNicolePiece(nicole, NicoleRedCatsuitInventory, NicoleRedCatsuitRendered, True)
-            WearNicolePiece(nicole, NicoleRedGlovesInventory, NicoleRedGlovesRendered, True)
-            WearNicolePiece(nicole, NicoleRedBootsInventory, NicoleRedBootsRendered, True)
+        Bool loc_redDue = IsRedOutfitDue()
+        WearNicolePiece(loc_nicole, NicoleBlackCatsuitInventory, NicoleBlackCatsuitRendered, !loc_redDue)
+        WearNicolePiece(loc_nicole, NicoleBlackGlovesInventory, NicoleBlackGlovesRendered, !loc_redDue)
+        WearNicolePiece(loc_nicole, NicoleBlackBootsInventory, NicoleBlackBootsRendered, !loc_redDue)
+        if loc_redDue
+            WearNicolePiece(loc_nicole, NicoleRedCatsuitInventory, NicoleRedCatsuitRendered, True)
+            WearNicolePiece(loc_nicole, NicoleRedGlovesInventory, NicoleRedGlovesRendered, True)
+            WearNicolePiece(loc_nicole, NicoleRedBootsInventory, NicoleRedBootsRendered, True)
         endif
-        WearNicolePiece(nicole, NicoleBlackHoodInventory, NicoleBlackHoodRendered, IsHoodDue())
+        WearNicolePiece(loc_nicole, NicoleBlackHoodInventory, NicoleBlackHoodRendered, IsHoodDue())
     elseif IsWardedSetDue()
         ; In her robes she wears no belt and no bra (the chastity is flavor text); a belt or bra from an earlier build comes off.
-        WearNicolePiece(nicole, NicoleGooSteelBeltInventory, NicoleGooSteelBeltRendered, False)
-        WearNicolePiece(nicole, NicoleWardedBeltInventory, NicoleWardedBeltRendered, False)
-        WearNicolePiece(nicole, NicoleWardedBraInventory, NicoleWardedBraRendered, False)
-        EquipNicoleWardedSet(nicole, False)
+        WearNicolePiece(loc_nicole, NicoleGooSteelBeltInventory, NicoleGooSteelBeltRendered, False)
+        WearNicolePiece(loc_nicole, NicoleWardedBeltInventory, NicoleWardedBeltRendered, False)
+        WearNicolePiece(loc_nicole, NicoleWardedBraInventory, NicoleWardedBraRendered, False)
+        EquipNicoleWardedSet(loc_nicole, False)
     elseif GetStage() >= 70
-        WearNicolePiece(nicole, NicoleGooSteelBeltInventory, NicoleGooSteelBeltRendered, False)
+        WearNicolePiece(loc_nicole, NicoleGooSteelBeltInventory, NicoleGooSteelBeltRendered, False)
     endif
 
-    StorageUtil.AdjustIntValue(nicole, GooBelt_Utils.NicoleBeltRecoveryKey(), -1)
+    StorageUtil.AdjustIntValue(loc_nicole, GooBelt_Utils.NicoleBeltRecoveryKey(), -1)
     _equippingNicoleSet = False
 
     ; SetNicoleHood calls that arrived during the run returned early, so the hood is applied again from fresh state now.
@@ -411,8 +412,8 @@ EndFunction
 ; she goes home. It re-reads IsHoodDue, so it needs no argument. While EquipNicoleSet runs it returns at once: that run
 ; applies the hood itself and re-applies it when it ends. The recovery counter keeps the recovery handler out of the equips.
 Function SetNicoleHood()
-    Actor nicole = NicoleRef as Actor
-    if !nicole || !NicoleBlackHoodInventory || _equippingNicoleSet
+    Actor loc_nicole = NicoleRef as Actor
+    if !loc_nicole || !NicoleBlackHoodInventory || _equippingNicoleSet
         return
     endif
     if _settingNicoleHood
@@ -422,9 +423,9 @@ Function SetNicoleHood()
     endif
     _settingNicoleHood = True
 
-    StorageUtil.AdjustIntValue(nicole, GooBelt_Utils.NicoleBeltRecoveryKey(), 1)
-    WearNicolePiece(nicole, NicoleBlackHoodInventory, NicoleBlackHoodRendered, IsHoodDue())
-    StorageUtil.AdjustIntValue(nicole, GooBelt_Utils.NicoleBeltRecoveryKey(), -1)
+    StorageUtil.AdjustIntValue(loc_nicole, GooBelt_Utils.NicoleBeltRecoveryKey(), 1)
+    WearNicolePiece(loc_nicole, NicoleBlackHoodInventory, NicoleBlackHoodRendered, IsHoodDue())
+    StorageUtil.AdjustIntValue(loc_nicole, GooBelt_Utils.NicoleBeltRecoveryKey(), -1)
 
     _settingNicoleHood = False
     if _nicoleRefreshPending
@@ -461,8 +462,9 @@ Function WearNicolePiece(Actor akNicole, Armor akInventory, Armor akRendered, Bo
     endif
 
     if !abWear
-        if !GooBelt_Utils.RemoveDeviceWithRetries(akNicole, UDCDmain, akInventory, akRendered, None, True, True, MaxAttempts, \
-            DeviceTimeoutSeconds, DevicePollSeconds, RemoveSettleSeconds, "Nicole's set", True)
+        if !GooBelt_Utils.RemoveDeviceWithRetries(akNicole, UDCDmain, akInventory, akRendered, None, True, True, \
+            GooBelt_Utils.MaxRemoveAttempts(), GooBelt_Utils.DeviceTimeoutSeconds(), GooBelt_Utils.DevicePollSeconds(), \
+            GooBelt_Utils.RemoveSettleSeconds(), "Nicole's set", True)
             Debug.Trace("GooBelt: Nicole's set could not remove " + akInventory + " through UD; she keeps it")
         endif
         return
@@ -476,7 +478,7 @@ Function WearNicolePiece(Actor akNicole, Armor akInventory, Armor akRendered, Bo
 
     if akNicole.GetItemCount(akRendered) > 0
         if UDCDmain && !GooBelt_Utils.FindUdDevice(akNicole, UDCDmain, akInventory, akRendered)
-            ; UD has no device script for it (e.g. worn directly by builds before 0.3.122), so UD cannot unlock it later.
+            ; UD has no device script for it (e.g. it was worn without DD's lock flow), so UD cannot unlock it later.
             Debug.Trace("GooBelt: Nicole wears " + akRendered + " but UD has no device script for it; not re-locked")
         elseif !akNicole.IsEquipped(akRendered)
             akNicole.EquipItem(akRendered, True, True)
@@ -486,13 +488,14 @@ Function WearNicolePiece(Actor akNicole, Armor akInventory, Armor akRendered, Bo
 
     RegisterForModEvent(LockedEventName, "OnNicoleDeviceLocked")
     Int loc_attempt = 0
-    while loc_attempt < MaxAttempts
+    while loc_attempt < GooBelt_Utils.MaxRemoveAttempts()
         loc_attempt += 1
-        if GooBelt_Utils.FitDeviceAndWait(self, LockedDevicesKey, akNicole, loc_libs, akInventory, akRendered, None, "", \
-            DeviceTimeoutSeconds, DevicePollSeconds, "Nicole's set")
+        if GooBelt_Utils.FitDeviceAndWait(self, LockedDevicesKey, akNicole, loc_libs, akInventory, akRendered, None, \
+            "", GooBelt_Utils.DeviceTimeoutSeconds(), GooBelt_Utils.DevicePollSeconds(), "Nicole's set")
             return
         endif
-        Debug.Trace("GooBelt: Nicole's set lock attempt " + loc_attempt + "/" + MaxAttempts + " failed for " + akInventory)
+        Debug.Trace("GooBelt: Nicole's set lock attempt " + loc_attempt + "/" + GooBelt_Utils.MaxRemoveAttempts() \
+            + " failed for " + akInventory)
     endwhile
 EndFunction
 
@@ -500,13 +503,13 @@ EndFunction
 ; inventory item equipped again, which is what UD's own trade handler does (UD_CustomDevice_EquipScript.psc:118-124); otherwise
 ; EquipNicoleSet locks whatever is missing through DD's flow.
 Function RestoreNicolePiece(Form akItem)
-    Actor nicole = NicoleRef as Actor
+    Actor loc_nicole = NicoleRef as Actor
     Armor loc_armor = akItem as Armor
-    if nicole && loc_armor && UDCDmain
+    if loc_nicole && loc_armor && UDCDmain
         ; The rendered piece is not known here; None only skips the unregistered lookup, and EquipNicoleSet then runs.
-        UD_CustomDevice_RenderScript loc_device = GooBelt_Utils.FindUdDevice(nicole, UDCDmain, loc_armor, None)
-        if loc_device && nicole.GetItemCount(loc_device.deviceRendered) > 0
-            nicole.EquipItem(loc_armor, False, True)
+        UD_CustomDevice_RenderScript loc_device = GooBelt_Utils.FindUdDevice(loc_nicole, UDCDmain, loc_armor, None)
+        if loc_device && loc_nicole.GetItemCount(loc_device.deviceRendered) > 0
+            loc_nicole.EquipItem(loc_armor, False, True)
             return
         endif
     endif
@@ -518,8 +521,8 @@ Function TryBuySoulKey(Actor akSpeaker)
         return
     endif
 
-    Actor player = Game.GetPlayer()
-    if !player || !SoulKey || !BlackSoulGem || !Gold
+    Actor loc_player = Game.GetPlayer()
+    if !loc_player || !SoulKey || !BlackSoulGem || !Gold
         Debug.Trace("GooBelt: Soul Key sale properties missing")
         return
     endif
@@ -528,14 +531,14 @@ Function TryBuySoulKey(Actor akSpeaker)
         return
     endif
 
-    if player.GetItemCount(BlackSoulGem) < 1 || player.GetItemCount(Gold) < KeyPrice
+    if loc_player.GetItemCount(BlackSoulGem) < 1 || loc_player.GetItemCount(Gold) < KeyPrice
         Debug.Notification("Nicole needs one filled Black Soul Gem and 500 septims.")
         return
     endif
 
-    player.RemoveItem(BlackSoulGem, 1)
-    player.RemoveItem(Gold, KeyPrice)
-    player.AddItem(SoulKey, 1)
+    loc_player.RemoveItem(BlackSoulGem, 1)
+    loc_player.RemoveItem(Gold, KeyPrice)
+    loc_player.AddItem(SoulKey, 1)
     Debug.Trace("GooBelt: sold Soul Key for one filled Black Soul Gem and 500 septims")
     Debug.Notification("Nicole hands you a Soul Key.")
 

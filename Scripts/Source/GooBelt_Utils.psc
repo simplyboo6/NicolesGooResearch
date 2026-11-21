@@ -45,38 +45,42 @@ Bool Function IsBondageActive(Actor akActor) Global
     return akActor && StorageUtil.GetIntValue(akActor, BondageActiveKey(), 0) == 1
 EndFunction
 
-Armor Function BondageRestraintRendered(Int aiKind, Int aiColour = 0) Global
-    Int loc_id = GooBelt_FormIds.BondageRestraint(aiKind, aiColour, True)
+Armor Function BondageRestraintRendered(Int aiKind, Int aiColor = 0) Global
+    Int loc_id = GooBelt_FormIds.BondageRestraint(aiKind, aiColor, True)
     if loc_id == 0
         return None
     endif
     return GooBeltArmor(loc_id)
 EndFunction
 
-Armor Function BondageRestraintInventory(Int aiKind, Int aiColour = 0) Global
-    Int loc_id = GooBelt_FormIds.BondageRestraint(aiKind, aiColour, False)
+Armor Function BondageRestraintInventory(Int aiKind, Int aiColor = 0) Global
+    Int loc_id = GooBelt_FormIds.BondageRestraint(aiKind, aiColor, False)
     if loc_id == 0
         return None
     endif
     return GooBeltArmor(loc_id)
+EndFunction
+
+; The next color to try in a walk over one kind's colors (from 0 up to GooBelt_FormIds.BondageColourCount()). The binding
+; has one color only, so it ends the walk at once.
+Int Function NextRestraintColor(Int aiKind, Int aiColor) Global
+    if aiKind == GooBelt_FormIds.BondageBindingKind()
+        return GooBelt_FormIds.BondageColourCount()
+    endif
+    return aiColor + 1
 EndFunction
 
 ; The kind of the arm restraint the actor wears in any color, or -1 when none.
 Int Function WornArmRestraintKind(Actor akActor) Global
     Int loc_kind = 0
     while loc_kind < GooBelt_FormIds.BondageRestraintCount()
-        Int loc_colour = 0
-        while loc_colour < GooBelt_FormIds.BondageColourCount()
-            Armor loc_rendered = BondageRestraintRendered(loc_kind, loc_colour)
+        Int loc_color = 0
+        while loc_color < GooBelt_FormIds.BondageColourCount()
+            Armor loc_rendered = BondageRestraintRendered(loc_kind, loc_color)
             if loc_rendered && akActor.GetItemCount(loc_rendered) > 0
                 return loc_kind
             endif
-            ; The binding has one color only.
-            if loc_kind == GooBelt_FormIds.BondageBindingKind()
-                loc_colour = GooBelt_FormIds.BondageColourCount()
-            else
-                loc_colour += 1
-            endif
+            loc_color = NextRestraintColor(loc_kind, loc_color)
         endwhile
         loc_kind += 1
     endwhile
@@ -118,11 +122,6 @@ Armor Function WornHeavyBondageInventory(Actor akActor) Global
     return zadNativeFunctions.GetWornDevice(akActor, loc_libs.zad_DeviousHeavyBondage)
 EndFunction
 
-Bool Function WearsWardedArmCuffs(Actor akActor) Global
-    Armor loc_cuffs = GooBeltArmor(GooBelt_FormIds.WardedArmCuffsRenderedId())
-    return loc_cuffs && akActor.GetItemCount(loc_cuffs) > 0
-EndFunction
-
 ; On every rendered and inventory record of ours, so our own devices can be told apart from other mods'.
 Keyword Function DeviceKeyword() Global
     return Game.GetFormFromFile(GooBelt_FormIds.DeviceKeywordId(), GooBelt_FormIds.GooBeltPlugin()) as Keyword
@@ -145,18 +144,6 @@ Keyword[] Function BlockableKeywords(zadLibs akLibs) Global
     loc_keywords[2] = akLibs.zad_DeviousPiercingsVaginal
     loc_keywords[3] = akLibs.zad_DeviousPiercingsNipple
     return loc_keywords
-EndFunction
-
-; None entries are skipped, since a keyword property can be unfilled.
-Bool Function HasAnyKeyword(Form akForm, Keyword[] akKeywords) Global
-    Int loc_index = 0
-    while loc_index < akKeywords.Length
-        if akKeywords[loc_index] && akForm.HasKeyword(akKeywords[loc_index])
-            return True
-        endif
-        loc_index += 1
-    endwhile
-    return False
 EndFunction
 
 ; Shared by GooBelt_EvolutionQuestScript and GooBelt_BondageMonitorScript. Each quest keeps its own mod event
@@ -231,6 +218,66 @@ Float Function UDRemovalWaitSeconds() Global
     return 10.0
 EndFunction
 
+; How long to wait for a device to appear or vanish before carrying on, in real seconds, and how often to look.
+Float Function DeviceTimeoutSeconds() Global
+    return 15.0
+EndFunction
+
+Float Function DevicePollSeconds() Global
+    return 0.5
+EndFunction
+
+; Pause after a removal: DD re-equips a device that an earlier removal unequipped as a side effect (zadEquipScript "Caught
+; remove-all"), and that lands a moment later. Real seconds.
+Float Function RemoveSettleSeconds() Global
+    return 1.0
+EndFunction
+
+; Removal (and fit) passes before a quest gives up on a device.
+Int Function MaxRemoveAttempts() Global
+    return 3
+EndFunction
+
+; Shortest re-arm of a game-time timer, in game hours, so an update that fires a hair early does not spin.
+Float Function MinRearmHours() Global
+    return 0.02
+EndFunction
+
+; Plugin names of the soft dependencies we test for at runtime.
+String Function Po3PluginName() Global
+    return "po3_PapyrusExtender.dll"
+EndFunction
+
+String Function DeviousInterestsPluginName() Global
+    return "DeviousInterests.esp"
+EndFunction
+
+; The magic exposure a Goo Evolution belt must absorb at the given player level; The Pure Goo Belt needs twice this.
+Float Function ExposureThreshold(Int aiLevel) Global
+    Float loc_base = 250.0
+    Float loc_perLevel = 25.0
+    return loc_base + loc_perLevel * aiLevel
+EndFunction
+
+; True for a quest or generic-blocked device (zad_QuestItem or zad_BlockGeneric on either form): only the mod that owns it
+; removes it, since the Devious Curses Magic Key and DD's generic removals skip both keywords.
+Bool Function IsQuestOrGenericBlocked(zadLibs akLibs, Armor akInventory, Armor akRendered) Global
+    return akInventory.HasKeyword(akLibs.zad_QuestItem) || akRendered.HasKeyword(akLibs.zad_QuestItem) \
+        || akInventory.HasKeyword(akLibs.zad_BlockGeneric) || akRendered.HasKeyword(akLibs.zad_BlockGeneric)
+EndFunction
+
+; Waits for the dialogue menu to close, for at most afMaxWaitSeconds, and returns how long it waited. A notification shown
+; while the menu is open is lost, so the quests announce after a dialogue line only once this returns. WaitMenuMode, not
+; Wait: Wait does not advance while a menu is open.
+Float Function WaitForDialogueClosed(Float afMaxWaitSeconds, Float afPollSeconds) Global
+    Float loc_waited = 0.0
+    while UI.IsMenuOpen("Dialogue Menu") && loc_waited < afMaxWaitSeconds
+        Utility.WaitMenuMode(afPollSeconds)
+        loc_waited += afPollSeconds
+    endwhile
+    return loc_waited
+EndFunction
+
 ; UD's inventory lookup always fails for an NPC outside its slots (UDCustomDeviceMain.psc:2427 reads a StorageUtil key that
 ; UD_CustomDevice_EquipScript.psc:323 never writes on the actor), so unregistered wearers are looked up by the rendered
 ; device instead. The item-count guard avoids UD's error log when the render is gone.
@@ -249,7 +296,7 @@ EndFunction
 
 ; UD often never runs removeDevice after scripted removals, leaving an entry marked unlocked that a later re-lock sits
 ; behind (getDeviceByInventory returns the first match). Waits for UD's own removal first: forcing removeDevice and
-; unregisterDevice while UD's was still in flight (0.3.121 play-test, boots and gloves) is reasoned, unverified, to leave
+; unregisterDevice while UD's was still in flight (seen in a play-test on boots and gloves) is reasoned, unverified, to leave
 ; the player unable to equip weapons until the next animation. Only a removal UD has not finished after the timeout is
 ; forced. No-op when UD already finished.
 Function FinishUDRemoval(Actor akActor, UDCustomDeviceMain akMain, UD_CustomDevice_RenderScript akDevice, \
@@ -260,13 +307,15 @@ Function FinishUDRemoval(Actor akActor, UDCustomDeviceMain akMain, UD_CustomDevi
 
     ; Finished means UD marked the device removed or dropped its entry from the actor's slot.
     Float loc_waited = 0.0
-    while !akDevice._isRemoved && FindUdDevice(akActor, akMain, akDevice.deviceInventory, akDevice.deviceRendered) == akDevice \
+    while !akDevice._isRemoved && FindUdDevice(akActor, akMain, akDevice.deviceInventory, \
+        akDevice.deviceRendered) == akDevice \
         && loc_waited < UDRemovalWaitSeconds()
         Utility.Wait(0.2)
         loc_waited += 0.2
     endwhile
 
-    if akDevice._isRemoved || FindUdDevice(akActor, akMain, akDevice.deviceInventory, akDevice.deviceRendered) != akDevice
+    if akDevice._isRemoved || FindUdDevice(akActor, akMain, akDevice.deviceInventory, \
+        akDevice.deviceRendered) != akDevice
         Debug.Trace("GooBelt: " + asLabel + " UD finished removing " + akDevice.deviceInventory + " itself after " \
             + loc_waited + " s; no forcing needed")
         return

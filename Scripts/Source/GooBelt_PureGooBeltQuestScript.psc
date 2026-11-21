@@ -38,13 +38,6 @@ String Property LockedEventName = "UDEvent_DeviceLocked" AutoReadOnly
 ; Oldest entries are dropped past this, as events for devices this quest never waits on also arrive.
 Int Property MaxTrackedDevices = 16 AutoReadOnly
 
-; How long to wait for a device to appear or vanish before carrying on, in real seconds.
-Float Property DeviceTimeoutSeconds = 15.0 AutoReadOnly
-Float Property DevicePollSeconds = 0.5 AutoReadOnly
-; Pause after a removal: DD re-equips a device that an earlier removal unequipped as a side effect
-; (zadEquipScript "Caught remove-all"), and that lands a moment later.
-Float Property RemoveSettleSeconds = 1.0 AutoReadOnly
-Int Property MaxRemoveAttempts = 3 AutoReadOnly
 ; The goo has finished equipping once no device of the player has locked for this long, in real seconds. The wait is
 ; capped so a goo that equips nothing (every device blocked) cannot hold the quest at stage 30.
 Float Property GooSettleSeconds = 5.0 AutoReadOnly
@@ -157,7 +150,7 @@ Function WaitForGoo()
     ; WaitMenuMode, not Wait: the dialogue menu may still be closing, and Wait does not advance while a menu is open.
     while Utility.GetCurrentRealTime() - _lastGooLockTime < GooSettleSeconds \
         && Utility.GetCurrentRealTime() - loc_start < GooMaxWaitSeconds
-        Utility.WaitMenuMode(DevicePollSeconds)
+        Utility.WaitMenuMode(GooBelt_Utils.DevicePollSeconds())
     endwhile
     Debug.Trace("GooBelt: The Pure Goo Belt goo settled after " + (Utility.GetCurrentRealTime() - loc_start) + "s")
 
@@ -177,7 +170,8 @@ Function Refit()
     Actor loc_player = Game.GetPlayer()
     ; The belt is destroyed: the quest copy is refitted from the inventory item, which LockDevice adds again.
     if !GooBelt_Utils.RemoveDeviceWithRetries(loc_player, UDCDmain, PureGooBeltInventory, None, BeltKeyword, True, \
-        True, MaxRemoveAttempts, DeviceTimeoutSeconds, DevicePollSeconds, RemoveSettleSeconds, \
+        True, GooBelt_Utils.MaxRemoveAttempts(), GooBelt_Utils.DeviceTimeoutSeconds(), \
+            GooBelt_Utils.DevicePollSeconds(), GooBelt_Utils.RemoveSettleSeconds(), \
         "The Pure Goo Belt", True)
         Debug.Trace("GooBelt: The Pure Goo Belt could not remove the prototype belt; staying at stage 35")
         _refitting = False
@@ -222,7 +216,7 @@ Function Briefed()
     if loc_override > 0.0
         _threshold = loc_override
     else
-        _threshold = 2.0 * (250.0 + 25.0 * Game.GetPlayer().GetLevel())
+        _threshold = 2.0 * GooBelt_Utils.ExposureThreshold(Game.GetPlayer().GetLevel())
     endif
     _exposure = 0.0
     _lastStep = 0
@@ -279,7 +273,8 @@ Function Complete()
     Actor loc_player = Game.GetPlayer()
     ; Destroyed, with any leftover inventory copy: only this quest gives the belt out.
     if !GooBelt_Utils.RemoveDeviceWithRetries(loc_player, UDCDmain, PureGooBeltInventory, None, BeltKeyword, True, \
-        True, MaxRemoveAttempts, DeviceTimeoutSeconds, DevicePollSeconds, RemoveSettleSeconds, \
+        True, GooBelt_Utils.MaxRemoveAttempts(), GooBelt_Utils.DeviceTimeoutSeconds(), \
+            GooBelt_Utils.DevicePollSeconds(), GooBelt_Utils.RemoveSettleSeconds(), \
         "The Pure Goo Belt", True)
         ; Stay at stage 60 so the topic can be offered again.
         Debug.Trace("GooBelt: The Pure Goo Belt could not remove the prototype belt; staying at stage 60 to retry")
@@ -309,12 +304,7 @@ Event OnUpdate()
         return
     endif
 
-    Float loc_waited = 0.0
-    ; WaitMenuMode, not Wait: Wait does not advance while a menu is open.
-    while UI.IsMenuOpen("Dialogue Menu") && loc_waited < NotificationMaxWaitSeconds
-        Utility.WaitMenuMode(NotificationPollSeconds)
-        loc_waited += NotificationPollSeconds
-    endwhile
+    Float loc_waited = GooBelt_Utils.WaitForDialogueClosed(NotificationMaxWaitSeconds, NotificationPollSeconds)
 
     _recipeNotificationPending = False
     Debug.Trace("GooBelt: The Pure Goo Belt recipe notification shown after waiting " + loc_waited \
@@ -368,8 +358,8 @@ EndFunction
 
 ; Locks one piece of the refit and waits until UD reports it set up. A worn device that carries the piece's keyword or
 ; zad_DeviousBelt (the keywords the Soul-Goo belt blocks) would make UD refuse the lock, so it is removed first; every
-; other device stays on. A piece that is already worn is skipped. Retries up to MaxRemoveAttempts times in total and
-; returns True when the piece is worn at the end.
+; other device stays on. A piece that is already worn is skipped. Retries up to
+; GooBelt_Utils.MaxRemoveAttempts() times in total and returns True when the piece is worn at the end.
 Bool Function FitPiece(Actor akActor, Armor akInventory, Keyword akKeyword)
     if !akInventory || !akKeyword
         Debug.Trace("GooBelt: The Pure Goo Belt cannot fit a device (inventory item or keyword missing)")
@@ -383,16 +373,17 @@ Bool Function FitPiece(Actor akActor, Armor akInventory, Keyword akKeyword)
     endif
 
     Int loc_attempt = 0
-    while loc_attempt < MaxRemoveAttempts
+    while loc_attempt < GooBelt_Utils.MaxRemoveAttempts()
         loc_attempt += 1
         RemoveConflicting(akActor, akKeyword)
         RemoveConflicting(akActor, BeltKeyword)
         ; Waits for UD's UDEvent_DeviceLocked, so the next device is not locked while UD is still initializing this one.
         if GooBelt_Utils.FitDeviceAndWait(self, LockedDevicesKey, akActor, libs, akInventory, loc_rendered, \
-            akKeyword, "", DeviceTimeoutSeconds, DevicePollSeconds, "The Pure Goo Belt")
+            akKeyword, "", GooBelt_Utils.DeviceTimeoutSeconds(), GooBelt_Utils.DevicePollSeconds(), "The Pure Goo Belt")
             return True
         endif
-        Debug.Trace("GooBelt: The Pure Goo Belt fit attempt " + loc_attempt + "/" + MaxRemoveAttempts + " failed for " \
+        Debug.Trace("GooBelt: The Pure Goo Belt fit attempt " + loc_attempt + "/" + GooBelt_Utils.MaxRemoveAttempts() \
+            + " failed for " \
             + akInventory)
     endwhile
     return False
@@ -408,5 +399,6 @@ Function RemoveConflicting(Actor akActor, Keyword akKeyword)
 
     Debug.Trace("GooBelt: The Pure Goo Belt removing conflicting " + loc_inventory + " for keyword " + akKeyword)
     GooBelt_Utils.RemoveDeviceWithRetries(akActor, UDCDmain, loc_inventory, None, akKeyword, False, False, \
-        MaxRemoveAttempts, DeviceTimeoutSeconds, DevicePollSeconds, RemoveSettleSeconds, "The Pure Goo Belt", True)
+        GooBelt_Utils.MaxRemoveAttempts(), GooBelt_Utils.DeviceTimeoutSeconds(), GooBelt_Utils.DevicePollSeconds(), \
+            GooBelt_Utils.RemoveSettleSeconds(), "The Pure Goo Belt", True)
 EndFunction

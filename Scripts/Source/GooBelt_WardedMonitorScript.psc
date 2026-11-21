@@ -35,8 +35,6 @@ Float Property LockoutMaxDaysPerDevice = 3.5 AutoReadOnly
 ; One in-game month: no lockout, however it is extended or released, runs longer than this from now.
 Float Property MaxLockoutDays = 30.0 AutoReadOnly
 String Property LockoutCappedMessage = "The wards can hold you no longer than a month." AutoReadOnly
-; Shortest re-arm, so an update that fires a hair early does not spin.
-Float Property MinRearmHours = 0.02 AutoReadOnly
 
 ; Real seconds. The settle lets UD finish destroying or moving the removed device; the timeout bounds the
 ; wait for the re-lock to report the rendered device equipped.
@@ -50,13 +48,12 @@ Float Property RelockPollSeconds = 0.5 AutoReadOnly
 Int Property MaxQueued = 8 AutoReadOnly
 String Property QueuedRenderedKey = "GooBelt_RelockRendered" AutoReadOnly
 String Property QueuedInventoryKey = "GooBelt_RelockInventory" AutoReadOnly
-; Rendered devices UD has finished unlocking on the player. A StorageUtil list rather than an array member,
-; for the same old-save reason as the queue.
+; Rendered devices UD has finished unlocking on the player. A StorageUtil list rather than an array member, for the same
+; reason as the queue.
 String Property UnlockedRenderedKey = "GooBelt_RelockUnlocked" AutoReadOnly
 ; Oldest entries are dropped past this, since unlocks of devices we never re-lock also arrive.
 Int Property MaxUnlockedTracked = 16 AutoReadOnly
 String Property UnlockedEventName = "UDEvent_DeviceUnlocked" AutoReadOnly
-String Property Po3Plugin = "po3_PapyrusExtender.dll" AutoReadOnly
 
 ; Persisted with the save: the player's expiry notification has not been shown yet.
 Bool _expiryPending = False
@@ -74,8 +71,8 @@ Bool _loggedNoPo3 = False
 
 ; Re-lock queue: two StorageUtil form lists on this quest, kept at the same index. They are not script-level arrays
 ; because an array member added after a save was made cannot be created on that save's existing instance
-; ("Cannot create an array into a non-array variable", seen in game on 0.3.69). _generation changes on every load,
-; so a thread that was in flight when the save was made can tell it is stale and stops.
+; ("Cannot create an array into a non-array variable", seen in game). _generation changes on every load, so a thread that
+; was in flight when the save was made can tell it is stale and stops.
 Bool _relocking = False
 Int _generation = 0
 ; The rendered device being re-locked now, so a removal event it causes is not queued again.
@@ -92,7 +89,8 @@ MiscObject Function GetCharm()
 
     ; Devious Curses' native activation check looks for exactly this form, so a real charm has to be in the
     ; player's inventory. It is resolved at runtime so the plugin never depends on Devious Curses.
-    MiscObject loc_charm = Game.GetFormFromFile(GooBelt_FormIds.DcWardCharmId(), GooBelt_FormIds.DeviousCursesPlugin()) as MiscObject
+    MiscObject loc_charm = Game.GetFormFromFile(GooBelt_FormIds.DcWardCharmId(), \
+        GooBelt_FormIds.DeviousCursesPlugin()) as MiscObject
     if !loc_charm && !_loggedNoDc
         _loggedNoDc = True
         Debug.Trace("GooBelt: Warding Charm form not found in " + GooBelt_FormIds.DeviousCursesPlugin())
@@ -254,9 +252,9 @@ Function ExtendLockout(Actor akActor, Int aiCount)
     Float loc_now = Utility.GetCurrentGameTime()
     Float loc_until = StorageUtil.GetFloatValue(akActor, GooBelt_Utils.WardedLockUntilKey(), 0.0)
     Float loc_roll = Utility.RandomFloat(LockoutMinDaysPerDevice, LockoutMaxDaysPerDevice)
-    Bool loc_player = akActor == Game.GetPlayer()
+    Bool loc_isPlayer = akActor == Game.GetPlayer()
 
-    if loc_player && ShouldHold()
+    if loc_isPlayer && ShouldHold()
         HoldLockout(akActor, loc_roll, aiCount)
         return
     endif
@@ -468,8 +466,8 @@ EndFunction
 
 Function ArmExpiry(Float afUntil)
     Float loc_hours = (afUntil - Utility.GetCurrentGameTime()) * 24.0
-    if loc_hours < MinRearmHours
-        loc_hours = MinRearmHours
+    if loc_hours < GooBelt_Utils.MinRearmHours()
+        loc_hours = GooBelt_Utils.MinRearmHours()
     endif
     RegisterForSingleUpdateGameTime(loc_hours)
 EndFunction
@@ -517,9 +515,9 @@ EndFunction
 ; cover for the duration of the lock and always restored. This never touches the Warded lockout or the charm.
 
 ; PUT-BACK COVERS: the covers whose worn state makes a removed plug or piercing be put back. The members are the Warded
-; belt, Goo Evolution belt, Goo-Steel belt, Soul-Goo belt, prototype Soul-Goo belt, Warded bra, Goo-Steel bra and the Red and White Soul-Goo belts. The
-; Soul-Goo catsuits are not covers (they have no chastity function). See docs/spec/devices/warded.md "Covered devices
-; are put back".
+; belt, Goo Evolution belt, Goo-Steel belt, Soul-Goo belt, prototype Soul-Goo belt, Warded bra, Goo-Steel bra and the Red
+; and White Soul-Goo belts. The Soul-Goo catsuits are not covers (they have no chastity function). See
+; docs/spec/devices/warded.md "Covered devices are put back".
 ; The i-th put-back cover, or None past the end.
 Armor Function PutBackCoverAt(Int aiIndex)
     if aiIndex == 0
@@ -544,6 +542,8 @@ Armor Function PutBackCoverAt(Int aiIndex)
     return None
 EndFunction
 
+; The number of cases in PutBackCoverAt. ResetRelockState's RestoreKeyword list must be edited with it, as it restores
+; the keywords of every cover.
 Int Function PutBackCoverCount()
     return 9
 EndFunction
@@ -580,7 +580,7 @@ Bool Function IsPutBackCovered(Armor akRendered)
 EndFunction
 
 Bool Function HasPo3()
-    if zadNativeFunctions.PluginInstalled(Po3Plugin)
+    if zadNativeFunctions.PluginInstalled(GooBelt_Utils.Po3PluginName())
         return True
     endif
     if !_loggedNoPo3
@@ -614,7 +614,7 @@ Function OnRestraintRemoved(Form akBaseItem)
     if !loc_rendered || loc_rendered == _activeRendered
         return
     endif
-    ; The alias is unfiltered, so most removals are not devices. Our own devices exit first, before any healing.
+    ; The alias is unfiltered, so most removals are not devices. Our own devices exit first.
     if GooBeltDeviceKeyword && loc_rendered.HasKeyword(GooBeltDeviceKeyword)
         return
     endif
@@ -676,8 +676,7 @@ Function OnRestraintRemoved(Form akBaseItem)
     ; quest-keyword list is not needed here) is only removed by the mod that owns it: the DC Magic Key and DD's generic
     ; removals skip both keywords. That mod then stops tracking it, so a fresh copy would be an orphan that only its
     ; finished quest could take off again.
-    if loc_inventory.HasKeyword(libs.zad_QuestItem) || loc_rendered.HasKeyword(libs.zad_QuestItem) \
-        || loc_inventory.HasKeyword(libs.zad_BlockGeneric) || loc_rendered.HasKeyword(libs.zad_BlockGeneric)
+    if GooBelt_Utils.IsQuestOrGenericBlocked(libs, loc_inventory, loc_rendered)
         Debug.Trace("GooBelt: covered device " + loc_inventory + " is a quest or generic-blocked device; not put back")
         return
     endif
@@ -754,8 +753,8 @@ Function RelockOne(Armor akRendered, Armor akInventory, Int aiGeneration)
     endif
 
     Keyword[] loc_keywords = GooBelt_Utils.BlockableKeywords(libs)
-    ; Every worn cover that carries a keyword the device has loses it, or UD refuses the lock. Seven covers at four
-    ; keywords each is at most 28 pairs in theory, but a device carries one or two blockable keywords and the player
+    ; Every worn cover that carries a keyword the device has loses it, or UD refuses the lock. Nine covers at four
+    ; keywords each is at most 36 pairs in theory, but a device carries one or two blockable keywords and the player
     ; wears few covers together, so 16 is ample.
     Armor[] loc_covers = new Armor[16]
     Keyword[] loc_stripped = new Keyword[16]
@@ -823,7 +822,7 @@ Function ResetRelockState()
     StorageUtil.FormListClear(self, QueuedInventoryKey)
     StorageUtil.FormListClear(self, UnlockedRenderedKey)
 
-    if !libs || !zadNativeFunctions.PluginInstalled(Po3Plugin)
+    if !libs || !zadNativeFunctions.PluginInstalled(GooBelt_Utils.Po3PluginName())
         return
     endif
     RestoreKeyword(WardedBeltRendered, libs.zad_DeviousPlugAnal)

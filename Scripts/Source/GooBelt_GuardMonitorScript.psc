@@ -24,8 +24,8 @@ Event OnUpdate()
             _pendingStart = False
             return
         else
-            Bool started = GooProtection.Start()
-            Debug.Trace("GooBelt: Goo Protection start attempt=" + started + " targetStage=" + _pendingStage)
+            Bool loc_started = GooProtection.Start()
+            Debug.Trace("GooBelt: Goo Protection start attempt=" + loc_started + " targetStage=" + _pendingStage)
             RegisterForSingleUpdate(0.5)
             return
         endif
@@ -56,23 +56,23 @@ Function UpdateVisibility()
         return
     endif
 
-    Actor player = Game.GetPlayer()
-    if !player
+    Actor loc_player = Game.GetPlayer()
+    if !loc_player
         VisibleDD.SetValue(0)
         return
     endif
 
-    Int visible = HasVisibleDevice(player) as Int
-    VisibleDD.SetValue(visible)
-    if visible != _lastVisible
-        _lastVisible = visible
-        Debug.Trace("GooBelt: guard visibility=" + visible + " stage=" + GooProtection.GetStage())
+    Int loc_visible = HasVisibleDevice(loc_player) as Int
+    VisibleDD.SetValue(loc_visible)
+    if loc_visible != _lastVisible
+        _lastVisible = loc_visible
+        Debug.Trace("GooBelt: guard visibility=" + loc_visible + " stage=" + GooProtection.GetStage())
     endif
 EndFunction
 
 Bool Function HasVisibleDevice(Actor akActor)
     ; Devious Curses has the authoritative clothing-aware visibility logic.
-    if Game.GetModByName("Devious Curses.esp") != 255
+    if Game.GetModByName(GooBelt_FormIds.DeviousCursesPlugin()) != 255
         return DCursesLib.NumDevicesVisible(akActor) > 0
     endif
 

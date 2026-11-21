@@ -15,10 +15,11 @@ EndFunction
 Function onSpellHitPost(Form source, Float afDamage = -1.0)
     parent.onSpellHitPost(source, afDamage)
     ; UD only reports hostile Destruction spells and enchantments with afDamage > 0.
-    if EvolutionQuest && !IsUnlocked && afDamage > 0.0 && GetWearer() == Game.GetPlayer()
+    Bool loc_exposed = (EvolutionQuest || PureGooQuest) && !IsUnlocked && afDamage > 0.0 && GetWearer() == Game.GetPlayer()
+    if EvolutionQuest && loc_exposed
         EvolutionQuest.AddExposure(afDamage)
     endif
-    if PureGooQuest && !IsUnlocked && afDamage > 0.0 && GetWearer() == Game.GetPlayer()
+    if PureGooQuest && loc_exposed
         PureGooQuest.AddExposure(afDamage)
     endif
 EndFunction

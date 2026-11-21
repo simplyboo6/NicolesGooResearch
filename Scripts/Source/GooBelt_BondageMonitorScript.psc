@@ -37,7 +37,8 @@ Float Property CombatRecheckSeconds = 5.0 AutoReadOnly
 Float Property PlugReturnHours = 1.0 AutoReadOnly
 Float Property ArmsReturnHours = 1.0 AutoReadOnly
 
-; State is StorageUtil on the player (no script-level arrays: they cannot be created on an old save's instance).
+; State is StorageUtil on the player, with no script-level arrays: an array cannot be created on an existing save's quest
+; instance.
 ; PlugOutKey: 0 none, 1 the wearer removed it by hand, 2 the goo removed it for combat. PlugReturnAtKey: game days.
 String Property PlugOutKey = "GooBelt_GagPlugOut" AutoReadOnly
 String Property PlugReturnAtKey = "GooBelt_GagPlugReturnAt" AutoReadOnly
@@ -55,11 +56,12 @@ String Property ArmsReturnAtKey = "GooBelt_BondageArmsReturnAt" AutoReadOnly
 Int Property ArmsBound = 0 AutoReadOnly
 Int Property ArmsOutManual = 1 AutoReadOnly
 Int Property ArmsOutCombat = 2 AutoReadOnly
-; The other mod's gag (inventory form) the goo cannot push off (a quest device), and the one the wearer was
-; last told about; each is told once per device. Both are forgotten once no other restraint is worn.
+; For another mod's heavy bondage: the inventory form the goo cannot push off (a quest device), and the one the wearer was
+; last told about; each is told once per device. ClearForeignDevice forgets both as soon as no device with that kind's
+; keyword is worn.
 String Property ForeignExemptKey = "GooBelt_BondageForeignExempt" AutoReadOnly
 String Property ForeignNotifiedKey = "GooBelt_BondageForeignNotified" AutoReadOnly
-; The same pair for another mod's gag (ClearForeignDevice).
+; The same pair for another mod's gag.
 String Property ForeignGagExemptKey = "GooBelt_BondageForeignGagExempt" AutoReadOnly
 String Property ForeignGagNotifiedKey = "GooBelt_BondageForeignGagNotified" AutoReadOnly
 
@@ -70,18 +72,12 @@ String Property LockedEventName = "UDEvent_DeviceLocked" AutoReadOnly
 String Property UnlockedEventName = "UDEvent_DeviceUnlocked" AutoReadOnly
 ; Oldest entries are dropped past this, as events for devices this quest never waits on also arrive.
 Int Property MaxTrackedDevices = 16 AutoReadOnly
-; How long to wait for a device to appear or vanish before carrying on, in real seconds.
-Float Property DeviceTimeoutSeconds = 15.0 AutoReadOnly
-Float Property DevicePollSeconds = 0.5 AutoReadOnly
-; Pause after a removal: DD can re-equip a device that an earlier removal unequipped as a side effect.
-Float Property RemoveSettleSeconds = 1.0 AutoReadOnly
-Int Property MaxRemoveAttempts = 3 AutoReadOnly
 ; A pass that has held _busy this long (real seconds) is taken to have lost its thread. The longest pass is EndBondage
-; removing two devices (the gag and an arm restraint), each up to MaxRemoveAttempts attempts of DeviceTimeoutSeconds
-; plus RemoveSettleSeconds: 2 * 3 * (15 + 1) = 96 s. The first pass after Nicole engages is shorter: pushing off a
-; foreign gag and a foreign heavy bondage waits at most 5 s each (the Soul-Goo monitor's RemoveBlocked), then fitting
-; the gag and the arms waits at most DeviceTimeoutSeconds each: 2 * 5 + 2 * 15 = 40 s. 150 s leaves margin so a slow
-; pass is not mistaken for a dead one.
+; removing two devices (the gag and an arm restraint), each up to GooBelt_Utils.MaxRemoveAttempts() attempts of
+; GooBelt_Utils.DeviceTimeoutSeconds() plus GooBelt_Utils.RemoveSettleSeconds(): 2 * 3 * (15 + 1) = 96 s. The first pass
+; after Nicole engages is shorter: pushing off a foreign gag and a foreign heavy bondage waits at most 5 s each (the
+; Soul-Goo monitor's RemoveBlocked), then fitting the gag and the arms waits at most GooBelt_Utils.DeviceTimeoutSeconds()
+; each: 2 * 5 + 2 * 15 = 40 s. 150 s leaves margin so a slow pass is not mistaken for a dead one.
 Float Property StaleBusySeconds = 150.0 AutoReadOnly
 
 String Property EngageMessage = "The goo thickens around you and takes hold." AutoReadOnly
@@ -107,8 +103,7 @@ Bool _dirty = False
 ; StaleBusySeconds. Utility.GetCurrentRealTime restarts with every game session, and Setup clears _busy on load.
 Float _busySince = 0.0
 ; True once Setup has run in this game session: the alias clears it on every load (MarkUnloaded) before Setup, so combat
-; and inventory events that reach the saved _awake state ahead of Setup are ignored. A plain scalar, so on an old save
-; (where it did not exist) it reads False until Setup runs, which every load does.
+; and inventory events that reach the saved _awake state ahead of Setup are ignored.
 Bool _ready = False
 ; The player is in combat. Kept up to date by the combat ability's start and finish events (OnCombatChanged), and
 ; re-read with IsInCombat at the start of every pass; read once when the monitor wakes.
@@ -159,7 +154,7 @@ EndFunction
 ; The color bondage mode locks its devices in: that of the worn Soul-Goo catsuit (the original Black one and the Heavy
 ; and Light Black ones are black), black with no catsuit. 0 black, 1 red, 2 white, as in
 ; GooBelt_Utils.BondageRestraintRendered.
-Int Function CatsuitColour(Actor akPlayer)
+Int Function CatsuitColor(Actor akPlayer)
     if GooBelt_Utils.WearsAnyOf(akPlayer, RedCatsuitList)
         return 1
     endif
@@ -167,11 +162,6 @@ Int Function CatsuitColour(Actor akPlayer)
         return 2
     endif
     return 0
-EndFunction
-
-; The kind of the arm restraint the player wears in any color, or -1 when none.
-Int Function WornArmKind(Actor akPlayer)
-    return GooBelt_Utils.WornArmRestraintKind(akPlayer)
 EndFunction
 
 Bool Function WearsCuffs(Actor akPlayer)
@@ -184,13 +174,13 @@ Bool Function Plugged(Actor akPlayer)
     return _udMain && akPlayer.GetFactionRank(_udMain.zadGagPanelFaction) != 0
 EndFunction
 
-; Runs at startup and on every game load (from the alias).
 ; Called by the alias at the start of every load, before Setup, so nothing is acted on from the previous session's
 ; state.
 Function MarkUnloaded()
     _ready = False
 EndFunction
 
+; Runs at startup and on every game load (from the alias).
 Function Setup()
     Actor loc_player = Game.GetPlayer()
     _ready = False
@@ -409,8 +399,8 @@ EndFunction
 ; Turns bondage mode on for the player. It is refused (silently, with a trace) until Nicole has released the first
 ; lockout (Trapped in Wards stage 20), so only her release reply (abByNicole) and, afterward, the Special menu engage
 ; it. A manual engage is also refused while another mod's heavy bondage or gag is worn; Nicole's engage skips those
-; two refusals, as the reconcile waits out the foreign arm restraint and pushes the gag off (ClearForeignDevice). The devices are fitted by the
-; next tick, once combat is over. True when it is on.
+; two refusals, as the reconcile waits out the foreign arm restraint and pushes the gag off (ClearForeignDevice). The
+; devices are fitted by the next tick, once combat is over. True when it is on.
 Bool Function EngageBondage(Actor akActor, Bool abByNicole = False)
     Actor loc_player = Game.GetPlayer()
     if akActor != loc_player
@@ -702,7 +692,7 @@ Function ReconcileArms(Actor akPlayer, zadLibs akLibs, Bool abInCombat, Bool abC
     Int loc_state = StorageUtil.GetIntValue(akPlayer, ArmsOutKey, ArmsBound)
     ; The first fit after engaging bondage mode already got EngageMessage, so only a re-bind says "again".
     Bool loc_rebinding = loc_state != ArmsBound
-    Int loc_worn = WornArmKind(akPlayer)
+    Int loc_worn = GooBelt_Utils.WornArmRestraintKind(akPlayer)
 
     if abInCombat && loc_state == ArmsBound
         ; A manual release keeps its own timer.
@@ -716,7 +706,7 @@ Function ReconcileArms(Actor akPlayer, zadLibs akLibs, Bool abInCombat, Bool abC
                 return
             endif
             RemoveArmRestraints(akPlayer, akLibs)
-            loc_worn = WornArmKind(akPlayer)
+            loc_worn = GooBelt_Utils.WornArmRestraintKind(akPlayer)
             if loc_worn >= 0
                 _failed = True
                 return
@@ -745,7 +735,7 @@ Function ReconcileArms(Actor akPlayer, zadLibs akLibs, Bool abInCombat, Bool abC
             return
         endif
         RemoveArmRestraints(akPlayer, akLibs)
-        loc_worn = WornArmKind(akPlayer)
+        loc_worn = GooBelt_Utils.WornArmRestraintKind(akPlayer)
         if loc_worn >= 0
             _failed = True
             return
@@ -867,9 +857,9 @@ Bool Function BindArms(Actor akPlayer, zadLibs akLibs, Bool abCuffs)
         loc_kind = Utility.RandomInt(0, GooBelt_FormIds.BondageBindingKind() - 1)
     endif
     ; The invisible binding has no color; the other restraints take the catsuit's.
-    Int loc_colour = CatsuitColour(akPlayer)
-    return FitDevice(akPlayer, akLibs, GooBelt_Utils.BondageRestraintInventory(loc_kind, loc_colour), \
-        GooBelt_Utils.BondageRestraintRendered(loc_kind, loc_colour))
+    Int loc_color = CatsuitColor(akPlayer)
+    return FitDevice(akPlayer, akLibs, GooBelt_Utils.BondageRestraintInventory(loc_kind, loc_color), \
+        GooBelt_Utils.BondageRestraintRendered(loc_kind, loc_color))
 EndFunction
 
 ; Takes bondage mode away for good: both devices go and the state is forgotten. When RemoveDevice gave up on one of them
@@ -883,7 +873,7 @@ Function EndBondage(Actor akPlayer, zadLibs akLibs, String asMessage)
     if WearsGag() && GagInventory
         RemoveDevice(akPlayer, akLibs, GagInventory, GagRendered)
     endif
-    if WearsGag() || WornArmKind(akPlayer) >= 0
+    if WearsGag() || GooBelt_Utils.WornArmRestraintKind(akPlayer) >= 0
         _failed = True
         StorageUtil.SetIntValue(akPlayer, ReleasePendingKey, 1)
         Debug.Trace("GooBelt: bondage mode could not take every device off; " \
@@ -909,19 +899,14 @@ EndFunction
 Function RemoveArmRestraints(Actor akPlayer, zadLibs akLibs)
     Int loc_kind = 0
     while loc_kind < GooBelt_FormIds.BondageRestraintCount()
-        Int loc_colour = 0
-        while loc_colour < GooBelt_FormIds.BondageColourCount()
-            Armor loc_rendered = GooBelt_Utils.BondageRestraintRendered(loc_kind, loc_colour)
+        Int loc_color = 0
+        while loc_color < GooBelt_FormIds.BondageColourCount()
+            Armor loc_rendered = GooBelt_Utils.BondageRestraintRendered(loc_kind, loc_color)
             if loc_rendered && akPlayer.GetItemCount(loc_rendered) > 0
-                RemoveDevice(akPlayer, akLibs, GooBelt_Utils.BondageRestraintInventory(loc_kind, loc_colour), \
+                RemoveDevice(akPlayer, akLibs, GooBelt_Utils.BondageRestraintInventory(loc_kind, loc_color), \
                     loc_rendered)
             endif
-            ; The binding has one color only.
-            if loc_kind == GooBelt_FormIds.BondageBindingKind()
-                loc_colour = GooBelt_FormIds.BondageColourCount()
-            else
-                loc_colour += 1
-            endif
+            loc_color = GooBelt_Utils.NextRestraintColor(loc_kind, loc_color)
         endwhile
         loc_kind += 1
     endwhile
@@ -942,22 +927,18 @@ Bool Function FitDevice(Actor akPlayer, zadLibs akLibs, Armor akInventory, Armor
     endif
 
     return GooBelt_Utils.FitDeviceAndWait(self, LockedDevicesKey, akPlayer, akLibs, akInventory, akRendered, None, \
-        GooBelt_Utils.BondageEquipAuthorizedKey(), DeviceTimeoutSeconds, DevicePollSeconds, "bondage mode")
-EndFunction
-
-; True while the device is still on the player: rendered devices are in the inventory exactly while they are locked, and
-; a destroyed device leaves no inventory item either.
-Bool Function IsDevicePresent(Actor akPlayer, Armor akInventory, Armor akRendered)
-    return GooBelt_Utils.IsDevicePresent(akPlayer, akInventory, akRendered, None, True)
+        GooBelt_Utils.BondageEquipAuthorizedKey(), GooBelt_Utils.DeviceTimeoutSeconds(), \
+        GooBelt_Utils.DevicePollSeconds(), "bondage mode")
 EndFunction
 
 ; Unlocks a worn device through UD, destroying it (so the render script runs its own removal), and waits until it is
-; gone; retries up to MaxRemoveAttempts times.
+; gone; retries up to GooBelt_Utils.MaxRemoveAttempts() times.
 Function RemoveDevice(Actor akPlayer, zadLibs akLibs, Armor akInventory, Armor akRendered)
     if !akInventory || !akRendered
         return
     endif
 
     GooBelt_Utils.RemoveDeviceWithRetries(akPlayer, _udMain, akInventory, akRendered, None, True, True, \
-        MaxRemoveAttempts, DeviceTimeoutSeconds, DevicePollSeconds, RemoveSettleSeconds, "bondage mode", True)
+        GooBelt_Utils.MaxRemoveAttempts(), GooBelt_Utils.DeviceTimeoutSeconds(), GooBelt_Utils.DevicePollSeconds(), \
+        GooBelt_Utils.RemoveSettleSeconds(), "bondage mode", True)
 EndFunction

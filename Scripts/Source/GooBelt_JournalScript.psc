@@ -67,8 +67,8 @@ Event OnUpdate()
 EndEvent
 
 Function AttemptStart()
-    Bool started = GooProtection.Start()
-    Debug.Trace("GooBelt: journal start attempt=" + started + " attempts=" + _startAttempts)
+    Bool loc_started = GooProtection.Start()
+    Debug.Trace("GooBelt: journal start attempt=" + loc_started + " attempts=" + _startAttempts)
 EndFunction
 
 Function LogMissingQuest()
