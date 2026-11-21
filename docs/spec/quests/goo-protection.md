@@ -18,9 +18,8 @@
 | Belt recipe | Unlocked by reading Nicole's journal |
 | Nicole return | **3 game days** after the belt is equipped |
 | Goo test | Nicole offers **"Okay (eat goo)"** or **"Maybe later"**. **Okay** force-feeds one exact `UD_ConcentratedBlackGoo` (`1553DF:UnforgivingDevices.esp`) via `EquipItem`; **Maybe later** leaves the quest at stage 50 and can be retried. |
-| Nicole after test | Nothing changes visibly: Nicole wears no belt (flavor text only, 0.3.126); her dialogue still refers to it |
+| Nicole after test | Nothing changes visibly: Nicole wears no belt (flavor text only); her dialogue still refers to it |
 | Key source | Nicole sells the actual Soul Key item for 1 filled Black Soul Gem + 500 septims |
-| Key recipe | Removed/disabled; the Phase 1 key recipe is unavailable |
 | Key purchase limit | Repeatable, no cap |
 | Bra unlock | Stage-70+ Nicole dialogue; not journal-gated |
 | Bra recipe | 1 Steel Chastity Bra (Padded) + 1 Concentrated Black Goo at a forge, gated by `GooBelt_BraRecipeUnlocked` |
@@ -181,10 +180,7 @@ Sources: [Bethesda Tutorial: Dialogue](https://ck.uesp.net/wiki/Bethesda_Tutoria
   - show `Nicole's notes have unlocked the Goo-Steel Chastity Belt recipe.`
 - Reading at stage 30 or later must be idempotent: unlock the recipe if needed, do not reset the
   quest stage, objectives, or return timer.
-- The Phase 1 belt `ConstructibleObject` remains and gains a condition requiring
-  `GooBelt_BeltRecipeUnlocked == 1`.
-- The Phase 1 Soul Key `ConstructibleObject` is removed entirely. There must be no craftable
-  key recipe in the final plugin.
+- The belt `ConstructibleObject` has a condition requiring `GooBelt_BeltRecipeUnlocked == 1`.
 - Do not set the Nicole return timer from the journal read unless the belt is already equipped;
   the authoritative timer starts when the belt is equipped.
 
@@ -248,7 +244,7 @@ the expedition is set in 4E 199. There is a deliberate grieving gap between the 
 Nicole sells the actual `GooBelt_SoulKey` item for:
 
 - 1 × `SoulGemBlackFilled` (`Skyrim.esm` `0002E504`);
-- 500 × `Gold001` (`Skyrim.esm` `0000000F`).
+- 500 × `Gold001` (`Skyrim.esm` `0000000F`; the price is `GooBelt_QuestController.KeyPrice` and the refusal text reads from it).
 
 The transaction is atomic:
 
@@ -272,11 +268,8 @@ stage 50 so the choice can be retried.
 
 ## Record and script contract
 
-The FormID table is in [Record and FormID conventions](../conventions.md#record-and-formid-conventions) (the single FormID table; `Data/FormIds.cs` is the code source).
-
-All GooBelt FormIDs are fixed in `tools/GooBelt.Records/Data/FormIds.cs`.
-`Verify/FormIdAudit.cs` fails if an ID is undeclared, not generated, or duplicated. EditorIDs remain the record
-identity, but FormIDs are no longer allocation-dependent. Topic EditorIDs:
+All GooBelt FormIDs are fixed in `tools/GooBelt.Records/Data/FormIds.cs`; the rules are in
+[Record and FormID conventions](../conventions.md#record-and-formid-conventions). Topic EditorIDs:
 
 - `GooBelt_GuardQuestionTopic`
 - `GooBelt_WylandriahTopic`
@@ -294,7 +287,7 @@ identity, but FormIDs are no longer allocation-dependent. Topic EditorIDs:
 Topic priority: quest-progress topics (guard, Wylandriah and the stage-driven Nicole topics) use
 DIAL priority 70 so they sit at the top of the dialogue list; the lore and bra topics use 50.
 
-Scripts (all 36 in `Scripts/Source`, flat):
+Scripts (in `Scripts/Source`, flat):
 
 Phase 1 and shared device scripts:
 
@@ -303,16 +296,15 @@ Phase 1 and shared device scripts:
 - `GooBelt_DeviceRenderScript` (`UD_CustomDevice_RenderScript`): the shared base of all device
   render scripts (belt, bra, collar, cuffs, Soul-Goo): inescapability, the authorized-removal gate
   ([Inescapability and removal](../devices/goo-steel.md#inescapability-and-removal)) and the Warded seal. Our devices are inert to UD activation (`UD_ActiveEffectName` "none",
-  `canBeActivated` false, `activateDevice` a no-op): the belt no longer passes a Share activation
+  `canBeActivated` false, `activateDevice` a no-op): the belt does not pass a Share activation
   or modifier outcome on to a worn plug, nor the bra to nipple piercings. The property
   `KeyUnlockable` (default True) is False only on the Soul-Goo panel gag ([panel gag](../devices/bondage-mode.md#black-soul-goo-panel-gag-bondage-mode-part-1)): its Soul Key,
   lockpick and repair menu entries are hidden, `LockMinigameAllowed` returns 0 and key unlocks are
   refused. The authorized-removal check (`StorageUtil` `GooBelt_RemovalAuthorized`) is in the base
-  for every device (it was belt-only). It also carries the Warded Special menu's bondage buttons
-  ([Removal lockout](../devices/warded.md#removal-lockout), [bondage mode](../devices/bondage-mode.md#bondage-mode-part-2)): `TiesArms` (set on the Warded arm cuffs only; the cuffs are also recognized by
-  their record, since an old item lacks the property), `OffersArmRelease`, `ShowArmsReturnNotice` and
+  for every device. It also carries the Warded Special menu's bondage buttons
+  ([Removal lockout](../devices/warded.md#removal-lockout), [bondage mode](../devices/bondage-mode.md#bondage-mode-part-2)): `TiesArms` (set on the Warded arm cuffs only), `OffersArmRelease`, `ShowArmsReturnNotice` and
   `ProcessWardedChoice`, which the wearer's and the helper's menu paths share.
-- `GooBelt_Utils` (no parent, global functions): since 0.3.96 also the shared device helpers
+- `GooBelt_Utils` (no parent, global functions): the shared device helpers
   (`TrackLockedDevice`, `WaitForLockedEvent`, `LockDeviceAndWait`, `IsDevicePresent`,
   `RemoveDeviceOnce`, `FinishUDRemoval`), the removal-authorization count (`AuthorizeRemoval`,
   `RevokeRemoval`, `ResetRemoval`, `IsRemovalAuthorized`) and `NotifyMinutesLeft`. DD/UD/own form lookups, rendered form IDs,
@@ -416,7 +408,6 @@ Dialogue records must carry valid `SNAM` subtype names (`CUST`/`HIT_` as appropr
   force-fed per completed choice.
 - Player has no filled Black Soul Gem or not enough septims.
 - Player buys a key repeatedly.
-- Player already owns a Soul Key from a Phase 1 save.
 - Nicole disabled/enabled across save/reload.
 - Nicole wears no belt or bra in her robes, across save/reload.
 - Console `SetStage` jumps.
@@ -440,14 +431,13 @@ Dialogue records must carry valid `SNAM` subtype names (`CUST`/`HIT_` as appropr
   content rather than verifier-required;
 - the code-owned `GooBelt_NicoleHouseFaction` with `Can Be Owner` and one rank;
 - no runtime spawner quest or script;
-- no Soul Key recipe;
 - the belt recipe has the unlock condition;
 - quest stages 10, 20, 30, 40, 50, 60, 65, 70, and 100, objectives, aliases, scripts, and
   properties;
 - guard, Wylandriah, and Nicole dialogue conditions and fragments;
 - guard topic removed by stage 10; Wylandriah topic available at stage 0/10 and removed at
   stage 20; stage-50 response and both choice topics removed after stage 50;
-- the journal has the eight dated entries and no old one-day text;
+- the journal has the eight dated entries and no one-day text;
 - journal shortcut sets stage 30 from below stage 20 and does not reset later stages;
 - Nicole's essential flag, outfit, template, initially-disabled state, PC-level scaling, and
   belt equip behavior, including the pickpocket recovery guard;

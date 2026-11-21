@@ -66,7 +66,8 @@ Quests
   The Pure Goo Belt quest               PG1-PG13               quests/the-pure-goo-belt.md
   The Pure Goo Suit quest               PS1-PS25               quests/the-pure-goo-suit.md
   Nicole gag speak                      GS1-GS3                npcs-and-places.md
-Refactor smoke (maintainability)      RS1-RS6                (cross-cutting)
+Refactor smoke                        RS1-RS7                (cross-cutting)
+Refactor and load-resume checks       RL1-RL7                (cross-cutting)
 Report
 
 Devices
@@ -556,13 +557,8 @@ S5b — Deliberate equips (0.3.127)
 S6 — No cover (0.3.128)
   Do: lock a plug, a vaginal piercing and a nipple piercing, then put on the catsuit (no belt, no bra). Open each
       device's UD menu and remove them normally. Then lock them again by hand under the catsuit.
-  Expect: normal Difficulty, Locks, struggle and cut options (no "cover suppressing" log, no put-back); the player
+  Expect: normal Difficulty, Locks, struggle and cut options (and no put-back); the player
       can remove plugs and piercings as usual under the catsuit.
-S6b — Migration (0.3.128)
-  Do: load a save made on 0.3.127 or earlier with a nipple piercing locked under the catsuit (covered, no
-      struggle option).
-  Expect: after the load the piercing has normal Difficulty again (log "GooBelt: cover migration restored ..."); a
-      second load logs nothing.
 
 S7 — Put-back without the catsuit
   Do: wear the Warded belt and the catsuit over a plug, then use the Devious Curses Magic Key or
@@ -1579,9 +1575,9 @@ GS3 — Devious Interests stays silent
   Do: with Devious Interests installed and the gag worn, talk to Nicole and to another NPC.   Expect:
       Nicole never starts DI's restraints, bondage-offer or help dialogue; other NPCs still do.
 
-Refactor smoke (maintainability branch)
----------------------------------------
-Setup: a save made on 0.3.109 for RS6, otherwise a NEW save or freshly spawned pieces. Run these once after
+Refactor smoke
+--------------
+Setup: a save made on 0.3.128 or later for RS6, otherwise a NEW save or freshly spawned pieces. Run these once after
 installing the refactor build; they cover the shared Papyrus code paths (GooBelt_Utils fit/remove, the
 bondage and Warded monitors, the Soul-Goo cover) that changed without a dedicated in-game test. Detailed
 steps are in the referenced tests. Throughout, search Papyrus.0.log for `GooBelt:` lines containing
@@ -1608,15 +1604,63 @@ RS4 — Bondage colors still map
   Expect: red restraints with the red catsuit, white with the white one; the gag is black.
 RS5 — Catsuit has no cover (0.3.128)
   Do: S6: lock a plug and a piercing, then put on the Soul-Goo catsuit.
-  Expect: the devices keep normal Locks/struggle/cut options; the log has no "cover suppressing".
+  Expect: the devices keep normal Locks/struggle/cut options and can be removed normally.
 RS5b — Catsuit stays visible (DD device hider)
   Do: with DD's device hider enabled (default), wear the Soul-Goo catsuit, then load a save and put on gloves; also look at Nicole in hers.
   Expect: the player's and Nicole's catsuit stays visible after the load and with gloves on; Nicole's devices always show, while the player's belt worn under it follows DD's hider setting.
 RS6 — Existing save
-  Do: load a save made on 0.3.109 with bondage mode active and a Warded lockout running. Wait a minute,
+  Do: load a save made on 0.3.128 or later with bondage mode active and a Warded lockout running. Wait a minute,
       then check the lockout (`GooBelt_WardedLockUntil`) and the bondage state in the Special menu.
   Expect: both resume with their timers and state intact (the StorageUtil keys were moved but kept
       byte-identical); no "GooBelt:" errors in the log on load.
+RS7 — Papyrus helper refactor smoke
+  Do: (a) Fit and then remove one device of each family: a Goo-Steel belt, a Warded piece, a Soul-Goo piece and a bondage
+      restraint (the restraint through bondage mode). (b) Put on a Warded belt over a plug so a lockout starts, then try the
+      Soul Key. (c) Play one Goo Evolution step (E2 or E6). (d) After the briefing of The Pure Goo Belt (stage 50), take hostile fire spell hits.
+      (e) Close a dialogue that shows a notification (the Goo Evolution result talk and the recipe unlock).
+  Expect: (a) each fit locks and shows the device, each removal completes with nothing left in the inventory or UD's
+      menu; (b) the lockout starts and the Soul Key is refused; (c) the step completes with no "timed out" line; (d) the
+      exposure counter rises (the 10% notifications show); (e) the notification appears after the dialogue closes, not
+      while it is open. No GooBelt errors in the log.
+
+Refactor and load-resume checks (0.3.129; RL1-RL7)
+--------------------------------------------------
+Setup: a save made on 0.3.128 or later. Skyrim resumes the Papyrus stacks saved in a save file on load, so these loads
+test that the monitors' generation guards stop a pass that was running when the save was made. Reasoned, unverified in
+game; search Papyrus.0.log for the quoted traces.
+
+RL1 — Bondage load mid-pass
+  Do: with bondage mode on, start an arm release ("Release your arms for an hour") or a re-bind, quicksave mid-pass and
+      load.
+  Expect: no hang; the plug and arms still cycle with combat. "GooBelt: bondage monitor pass from before the load stopped"
+      appears at most once, with no interleaved duplicate fit/removal sequences for one device and no "pass stale for over
+      150 s".
+RL2 — Soul-Goo load mid-drain
+  Do: wear the Soul-Goo catsuit, equip a blocked UD device (an armbinder), quicksave within about 2 seconds while "Soul-Goo
+      removing UD device" is the last line, load, and equip another blocked device.
+  Expect: the second device is pushed off ("The Soul-Goo pushes the ... off."); "Soul-Goo block pass from before the load
+      stopped" appears at most once; blocking is not stuck.
+RL3 — Push-off while blocking
+  Do: with bondage mode on and the Soul-Goo catsuit worn, put on another mod's gag.
+  Expect: the gag comes off exactly once. "Soul-Goo is already removing <gag>; push-off deferred" may appear once, followed
+      by a successful retry.
+RL4 — Charm cache
+  Do: with Devious Curses installed, wear a Warded piece, shuffle items, and consume the charm through Devious Curses.
+  Expect: the charm reforms ("The runes flare, and the charm reforms."); the "Devious Curses not loaded" and "Warding
+      Charm form not found" traces appear at most once per session.
+RL5 — Evolution needs Nicole
+  Do: reach Goo Evolution stage 50 with Nicole's alias empty (for example with Nicole disabled), then talk again with her
+      present.
+  Expect: with the alias empty, "GooBelt: Goo Evolution cannot complete, the Nicole alias is empty; staying at stage 50 to
+      retry", the belt stays on and the topic is offered again. With Nicole present it completes as before, and a day later
+      she wears the Warded collar and cuffs.
+RL6 — Key price
+  Do: buy a Soul Key from Nicole, and try with too little gold.
+  Expect: the refusal text is unchanged ("Nicole needs one filled Black Soul Gem and 500 septims."); the sale takes 500.
+RL7 — No migration residue
+  Do: load a save made on a current build with the Soul-Goo catsuit worn.
+  Expect: no "cover migration" lines and no missing-property or missing-function warnings from
+      GooBelt_SoulGooMonitorScript.
 
 Report
 ------

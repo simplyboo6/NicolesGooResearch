@@ -12,7 +12,7 @@ She has **no template** and no template flags. Her head parts, morphs and tints 
 An NPC without a template needs baked FaceGen files: a `FaceGeom` NIF and a `FaceTint` DDS named
 after her FormID. A preset template does not avoid that: 0 of the 200 vanilla presets have
 FaceGen files in the BSAs, and only 1 of 1602 vanilla NPCs with Use Traits pointing directly at an
-NPC targets a preset. The earlier claim that presets ship facegen was wrong.
+NPC targets a preset.
 
 If the files are missing or stale (do not match the head parts, morphs, tints or weight), the
 game shows a dark-face mismatch.

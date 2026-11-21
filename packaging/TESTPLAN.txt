@@ -64,6 +64,7 @@ Contents
  SM11 Armored sets, enchanter and colors               (~3 min)
  SM12 The Pure Goo Belt                                  (~4 min)
  SM13 Nicole gag speak                                   (~1 min)
+ SM13b Refactor and load-resume checks                   (~6 min)
  SM14 Log check                                          (~2 min)
  PS   The Pure Goo Suit (optional, after SM12)           (~10 min)
  Report                                                  Total about 36 minutes, about 46 with PS
@@ -256,17 +257,15 @@ SM10b — Deliberate equips and bondage-mode waiting (0.3.127, ~3 min)
         through that." once; taking it off makes the goo bind the arms a moment later.
   If it fails: docs/testplan-full.txt S5b, BM19.
 
-SM10c — Catsuit has no chastity function (0.3.128, ~4 min)
+SM10c — Catsuit has no chastity function (~4 min)
   Do: (1) Wearing the Black Soul-Goo catsuit with no belt, let a UD trap or a console-scripted lock put a plug,
       a piercing, a harness and a corset on you, then on Nicole in her Soul-Goo set. (2) Equip each of them by hand
-      from the inventory, then remove the plug and piercing normally. (3) Load a save made on 0.3.127 or earlier
-      that had a piercing locked under the catsuit.
+      from the inventory, then remove the plug and piercing normally.
   Check:
     [ ] The trap- or script-locked plug, piercing, harness and corset are pushed off ("The Soul-Goo pushes the ...
         off."), on the player and on Nicole.
     [ ] The ones you equip by hand stay on, and the plug and piercing can be removed normally.
-    [ ] The piercing from the old save has normal Difficulty again after the load.
-  If it fails: docs/testplan-full.txt S4b, S6, S6b.
+  If it fails: docs/testplan-full.txt S4b, S6.
 
 SM11 — Armored sets, enchanter and colors (~3 min)
   Do: unlock the Black catsuit with the Soul Key. `player.additem` the Heavy Red catsuit and a Light Red
@@ -404,6 +403,24 @@ NV — Nicole's voice (0.3.124-0.3.125; watch for these during SM4 and PS, subti
     [ ] "Mind the forge. It's still hot." (second stage, not following) plays only inside her house.
   If it fails: docs/testplan-full.txt NV1-NV16.
 
+SM13b — Refactor and load-resume checks (~6 min)
+  Do: (1) With bondage mode on, start "Release your arms for an hour" or wait for a re-bind, quicksave mid-pass and load.
+      (2) Wearing the Soul-Goo catsuit, equip a blocked UD device (an armbinder), quicksave within about 2 seconds, load, and
+      equip another blocked device. (3) With bondage mode on and the Soul-Goo catsuit, put on another mod's gag. (4) With
+      Devious Curses, wear a Warded piece and let a cursed chest trap consume the charm. (5) Fit and remove one device of each
+      family (Goo-Steel belt, Warded piece, Soul-Goo piece), let a Warded lockout start, and close a dialogue that shows a
+      notification (the recipe unlock after the Goo Evolution result talk).
+  Check:
+    [ ] (1) No hang; the plug and arms still cycle with combat; the log has "GooBelt: bondage monitor pass from before the
+        load stopped" at most once and no "pass stale for over 150 s".
+    [ ] (2) The second device is pushed off ("The Soul-Goo pushes the ... off."), "Soul-Goo block pass from before the load
+        stopped" appears at most once, and blocking still works afterward.
+    [ ] (3) The gag comes off exactly once; "Soul-Goo is already removing ...; push-off deferred" may appear once.
+    [ ] (4) "The runes flare, and the charm reforms." shows, and the log has the charm not-loaded/not-found lines at most once.
+    [ ] (5) Every fit and removal completes, the lockout starts, and the notification shows after the dialogue closes.
+    [ ] After the load, no missing-property or missing-function warning from GooBelt_SoulGooMonitorScript.
+  If it fails: docs/testplan-full.txt RS1-RS7, RL1-RL7.
+
 SM14 — Log check
   Do: open Papyrus.0.log (path at the top) and search it.
   Check:
@@ -435,7 +452,7 @@ SM14 — Log check
         With Devious Curses and the Papyrus Extender also (GooBelt_WardedMonitorScript.psc):
           GooBelt: queued covered device ... to be put back
     [ ] No repeating "retry" or "timed out" lines (one or two retries are fine; a loop is a failure).
-  If it fails: docs/testplan-full.txt BM18, BG12, RS1-RS6.
+  If it fails: docs/testplan-full.txt BM18, BG12, RS1-RS7.
 
 Report
 ------

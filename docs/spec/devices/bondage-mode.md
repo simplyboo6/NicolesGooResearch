@@ -3,11 +3,11 @@
 ## Black Soul-Goo Panel Gag (bondage mode, part 1)
 
 A sixth Black Soul-Goo piece: a black ebonite harness panel gag, for any gender. It exists in black only, whatever the
-catsuit color (DD's red and white panel gags have no armature to render; [bondage mode, "Colors"](#colors-03104)). The rendered record
+catsuit color (DD's red and white panel gags have no armature to render; [bondage mode, "Colors"](#colors)). The rendered record
 links DD Expansion's ArmorAddon `0116DE` (enchantment `00DFD3`), the same mesh as UD's Abadon panel
-gag, in slot 44 (`0x4000`), so it needs no copied files. Since 0.3.95 it comes only from bondage mode
+gag, in slot 44 (`0x4000`), so it needs no copied files. It comes only from bondage mode
 ([bondage mode](#bondage-mode-part-2)): it refuses every manual equip (`RequiresBondageMode`), so console `additem` plus equip is
-refused too. Item, rendered form and script details are unchanged.
+refused too.
 
 | Item | Inventory / rendered EditorID |
 | --- | --- |
@@ -34,7 +34,7 @@ refused too. Item, rendered form and script details are unchanged.
 Quest `GooBelt_BondageMonitor`, player only, with `GooBelt_BondagePlayerAlias` restarting
 it on load:
 
-- Event-driven since 0.3.98, with no polling loop. It is awake only while the gag is worn or bondage
+- Event-driven, with no polling loop. It is awake only while the gag is worn or bondage
   mode is on ([bondage mode](#bondage-mode-part-2)): the gag's `InitPostPost` and `onRemoveDevicePost` wake it (`Wake`), and the
   alias restarts it on load (`Setup`). Every lock and removal happens in one `Reconcile` pass
   (busy/dirty: an event arriving mid-pass makes it run once more, passes never stack), woken by:
@@ -55,6 +55,9 @@ it on load:
   outside combat; a start that never arrives is noticed only at the next event or wake. `IsInCombat` is also read
   once when the monitor wakes and at the start of every pass. A pass that holds the monitor busy for over 150 real
   seconds (a lost thread) is treated as stale and reset, and events are ignored until `Setup` has run after a load.
+  Skyrim resumes the Papyrus stacks saved in a save file, so a pass in progress when the save was made resumes on load:
+  `Setup` clears the monitor's flags and a generation counter makes the resumed pass stop at its next check
+  (the trace "bondage monitor pass from before the load stopped").
 - **Failures back off.** A failed push-off, fit or release is not repeated at once (not within 5
   real seconds, whatever events arrive) and is retried after 60 real seconds, doubling to 600, reset
   by a clean pass, as well as on the next relevant event. A foreign device that cannot be removed at
@@ -76,7 +79,7 @@ it on load:
 
 Bondage mode keeps the Soul-Goo panel gag and an arm restraint on the player. It is player-only and
 is run by `GooBelt_BondageMonitor` ([panel gag](#black-soul-goo-panel-gag-bondage-mode-part-1)). State is StorageUtil on the player (no script-level
-arrays, which an old save's quest instance cannot create): `GooBelt_BondageActive`, the release
+arrays): `GooBelt_BondageActive`, the release
 and arms-out states and the return time in game days.
 
 | Item | Inventory / rendered EditorID | Used |
@@ -123,7 +126,7 @@ and arms-out states and the return time in game days.
   heavy bondage is worn. Once bondage mode is on, however engaged, the goo pushes off another mod's gag
   whenever it needs to fit its own (for example a removable gag the wearer puts on after taking the goo's
   gag off), by the same rule; another mod's heavy bondage is always waited out.
-- If bondage mode is already on (not reachable on a supported save before stage 20), nothing changes.
+- If bondage mode is already on, nothing changes.
 
 ### The restraints
 
@@ -133,7 +136,7 @@ and arms-out states and the return time in game days.
   (DD Expansion's black ebonite models, no copied files). Every re-bind rolls again.
 - **Real UD devices.** The four records are heavy bondage (DD keywords, the quest item and UD
   device keywords) on `GooBelt_BondageRenderScript`, so UD's menus and its heavy-bondage lookup
-  (`getHeavyBondageDevice`) find them. The binding's rendered record does not carry `zad_InventoryDevice` (Devious Interests re-locks a removed item with it alone, 0.3.100). Rendered and inventory records of the binding have empty
+  (`getHeavyBondageDevice`) find them. The binding's rendered record does not carry `zad_InventoryDevice` (Devious Interests re-locks a removed item with it alone). Rendered and inventory records of the binding have empty
   names, which keeps it out of the inventory list; the render script reports its own device name
   to UD's menus.
 - **Not removable by hand.** No key route (`KeyUnlockable` false: Soul Key, lockpick, struggle and
@@ -157,6 +160,8 @@ and arms-out states and the return time in game days.
   the monitor) and binds then. "The goo cannot reach your arms through that."
   shows once per such device (the same for quest and removable ones). Another mod's gag is different: the goo still
   pushes it off through the Soul-Goo monitor's blocking removal ([panel gag](#black-soul-goo-panel-gag-bondage-mode-part-1)): destroy-on-remove devices are destroyed, others stay in the inventory.
+  If the Soul-Goo monitor is already removing that device itself (the wearer also has the catsuit on), the push-off
+  defers with the trace "Soul-Goo is already removing <gag>; push-off deferred" and retries on the next pass.
   The goo's arm restraint is then re-tied at the next free moment. The notice above shows once per device, and "The goo closes around your arms again." only when the
   restraint is actually worn and only on a re-bind (after a combat or manual release, or when the
   goo replaces the cuffs' tie-up); the first fit after engaging shows only the engage message.
@@ -167,7 +172,7 @@ and arms-out states and the return time in game days.
   Soul-Goo restraint at the next reconcile out of combat. Cuffs put on while a Soul-Goo restraint is
   worn: the restraint stays until the next re-bind, which then uses the cuffs' tie-up.
 
-### Colors (0.3.104)
+### Colors
 
 Bondage mode locks its devices in the color of the worn Soul-Goo catsuit: Red catsuits (Heavy or Light Red) give red
 restraints, White give white, and the original Black catsuit, the Heavy and Light Black ones and no catsuit at all give

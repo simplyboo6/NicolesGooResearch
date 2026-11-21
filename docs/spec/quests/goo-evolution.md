@@ -46,10 +46,9 @@ threshold is `250 + 25 × player level`, read when the experiment starts (about 
 at 30, 1500 at 50). UD's figure is an estimate from the spell's magnitude and the caster's
 Destruction skill, so it ignores the player's resistances and wards. It counts hostile Destruction
 spells and enchantments (fire, frost, shock); other schools do not count. The global `GooBelt_EvolutionThresholdOverride` replaces the threshold with any positive value;
-set it before accepting the experiment (for example for testing). The threshold will be
-configurable once the mod has an MCM.
+set it before accepting the experiment (for example for testing).
 
-Notifications at 25%, 50% and 75% of the threshold, growing in intensity (draft wording):
+Notifications at 25%, 50% and 75% of the threshold, growing in intensity:
 
 - 25%: "The belt feels faintly warm against your skin."
 - 50%: "The belt hums with a low heat, and the goo shifts beneath the steel."
@@ -75,7 +74,7 @@ the player asks "What did you find?". She says:
 She takes (removes) the player's Warded belt; the plugs and piercing stay on the player and are
 removed through Unforgiving Devices afterward, a deliberate complication. The Warded recipes
 unlock ("Nicole's findings have unlocked the Warded Goo-Steel recipes.") and the quest completes.
-A day later Nicole gets her own Warded collar and both cuffs over her mage robes (user decision, 0.3.126: she wears no belt and no
+A day later Nicole gets her own Warded collar and both cuffs over her mage robes (she wears no belt and no
 bra in her robes; the chastity is flavor text). Pickpocket recovery covers every worn piece after that.
 
 **Warded recipes.** At a forge, gated by one unlock global:
@@ -101,7 +100,9 @@ starts both conversations from the quest objectives.
   "Explore until something interesting happens..."), 40 evolved (objective "Return to Nicole"),
   50 analyzed (objective 40 completes when Nicole casts the spell; objective 50 "Talk to Nicole"
   asks for "What did you find?"), 100 complete. Exposure counts only at
-  stage 30, after Nicole's briefing.
+  stage 30, after Nicole's briefing. The completion at stage 50 (Nicole takes the Warded belt) needs Nicole's alias filled: with
+  it empty the quest stays at stage 50, traces "Goo Evolution cannot complete, the Nicole alias is empty; staying at stage 50
+  to retry", and the topic is offered again; the same happens when the belt will not come off.
 - The offer is a second INFO on the existing research topic, ordered first; "Okay" and "Maybe later"
   are topics on the Goo Protection quest. The briefing, "Something weird happened..." and "What did
   you find?" topics are on the Goo Evolution quest; the player picks each prompt (the objectives

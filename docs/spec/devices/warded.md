@@ -47,7 +47,7 @@ is locked on the player, a quest-flagged Devious Curses Warding Charm is placed 
 mod restores it so the ward is non-consuming. The charm is held by the monitor's quest-object `WardCharm` alias and is taken back when the
 last piece is gone; when the mod restores a consumed charm it shows "The runes flare, and the
 charm reforms." The actual scope is therefore whatever Devious Curses' activation check covers (chest traps).
-Without Devious Curses nothing happens. Players only; NPCs get no wards.
+Without Devious Curses nothing happens. The monitor resolves the charm form once per session. Players only; NPCs get no wards.
 
 The Warded belt and bra also put back a plug or piercing removed from under them ([put-back](#covered-devices-are-put-back)).
 
@@ -69,7 +69,7 @@ The Warded belt and bra also put back a plug or piercing removed from under them
 - All five Warded pieces (belt, bra, collar, arm cuffs, leg cuffs) obey the shared timer. The
   collar and cuffs count nothing and never start or extend a lockout, but one worn or equipped
   during a lockout is sealed until the same expiry. The Goo-Steel belt, the Goo-Steel bra and the
-  evolving belt (0.3.84, user decision) behave the same way: sealed, never counting, no charm.
+  evolving belt behave the same way: sealed, never counting, no charm.
 - While sealed the Locks button is hidden and the key, lockpick and repair minigames (including NPC
   auto-unlock) are unavailable. The Soul Key cannot remove the piece either; UD's own maintenance
   path (`UD_blockSlotUpdate`) is still allowed.
@@ -86,10 +86,10 @@ The Warded belt and bra also put back a plug or piercing removed from under them
 ### Warded Special menu (start or extend the lockout)
 
 - The five Warded rendered pieces (belt, bra, collar, arm cuffs, leg cuffs) add a Special entry
-  to Unforgiving Devices' device menu: `GooBelt_WardedSpecialMsg`. Since 0.3.95 its
+  to Unforgiving Devices' device menu: `GooBelt_WardedSpecialMsg`. Its
   buttons are, in this order: "Engage bondage mode" (`currentDeviceMenu_switch1`), "Release bondage
   mode" (`switch2`), "Release your arms for an hour" (`switch4`, the arm cuffs only), "Extend the
-  ward lockout" (`switch3`, only while a lockout runs), "Start a ward lockout" (`switch5`, since 0.3.99,
+  ward lockout" (`switch3`, only while a lockout runs), "Start a ward lockout" (`switch5`,
   only while none runs) and "(Back)". Each is shown through its UD `currentDeviceMenu_switchN`
   (conditioned on the UD quest variable `::currentDeviceMenu_switchN_var` == 1, as UD's own
   special MESGs do); the scripts resolve buttons by absolute index, so the MESG order is fixed.
@@ -108,7 +108,7 @@ The Warded belt and bra also put back a plug or piercing removed from under them
 - "Engage bondage mode" has the same quest gate (Trapped in Wards at stage 20 or later; Nicole engages
   it then, [bondage mode](bondage-mode.md#engaged-by-nicole)). It needs no held-rolls test: `ShouldHold`
   is only true at stage 0 or while held days are stored, and both end at stage 20. "Release bondage mode" and
-  "Release your arms for an hour" are unchanged.
+  "Release your arms for an hour" have no quest gate.
 - The pieces find the monitor through `GooBelt_Utils.WardedMonitor()` (the monitor quest); no ARMO
   carries a monitor property.
 
@@ -117,7 +117,7 @@ The Warded belt and bra also put back a plug or piercing removed from under them
 The Warded belt, the Warded bra, the Goo Evolution belt (the "special belt", [Goo Evolution quest](../quests/goo-evolution.md#goo-evolution-quest)), the
 Prototype Soul-Goo Chastity Belt ([The Pure Goo Belt](../quests/the-pure-goo-belt.md)), the Goo-Steel
 belt and bra, and the Soul-Goo belts (Black, Red and White; [Soul-Goo set](soul-goo.md#soul-goo-set)) cover the devices they block: the
-belts cover anal and vaginal plugs and vaginal piercings and the bras cover nipple piercings. The Soul-Goo catsuits are not covers (0.3.128).
+belts cover anal and vaginal plugs and vaginal piercings and the bras cover nipple piercings. The Soul-Goo catsuits are not covers.
 
 - If a covered plug or piercing is removed from the player by anything except a debug path (for
   example the Devious Curses Magic Key, which destroys all restraints, Devious Curses' "Remove All

@@ -30,9 +30,7 @@ models and the worn meshes all come from an installed Devious Devices that conta
 the Devious Devices SE/AE 5.2 mod; not in the DD NG mod on its own). This package ships no
 copies of them.
 
-Upgrading from 0.3.50 or earlier: if a save holds the removed Belt of Lesser Warding or Belt of
-Warding (Greater), remove them before loading this build. FormIDs 0x805-0x808 now belong to the
-Warded belt and bra.
+Saves: saves from before 0.3.128 are not supported. Start a new game or load a save made on 0.3.128 or later.
 
 Contents:
   GooBelt.esp

@@ -1,7 +1,6 @@
 # The Pure Goo Belt quest
 
-Implemented in 0.3.110; in-game acceptance is pending. Implementation notes are in the last subsection
-("Implementation"). All open points were settled with the user on 2026-11-15.
+Implementation notes are in the last subsection ("Implementation").
 
 Nicole's next experiment after [Goo Evolution](goo-evolution.md#goo-evolution-quest): a belt made
 only of goo shaped with a soul gem, with no metal. The player tests that it blocks goo, then wears it
@@ -77,13 +76,10 @@ Nicole removes the belt and locks these on, in this order, as in Goo Evolution:
 4. The Prototype Soul-Goo Chastity Belt again.
 
 If a goo device blocks one of these (for example a device carrying `zad_DeviousBelt` refusing a
-plug), Nicole removes that device only, then carries on. Every other goo device stays on
-(user decision 2026-11-15).
+plug), Nicole removes that device only, then carries on. Every other goo device stays on.
 
-While the belt is on, it covers the plugs and piercing as the Goo Evolution belt does: it is a
-put-back cover, and UD's own belt checks make them inaccessible
-([Covered devices](../devices/soul-goo.md#covered-devices)), so they cannot be struggled off or
-removed until Nicole takes the belt off (user decision 2026-11-15).
+While the belt is on, they cannot be struggled off or removed until Nicole takes the belt off
+(it is a put-back cover: [Covered devices are put back](../devices/warded.md#covered-devices-are-put-back)).
 
 Objective: "Talk to Nicole".
 
@@ -131,12 +127,12 @@ gone:
 - Warded Goo-Steel Collar, Cuffs (Arms), Cuffs (Legs) and Chastity Belt.
 
 She does not wear the Black Soul-Goo Hood or the Warded Goo-Steel Chastity Bra, and the bra she wore
-under her robes comes off (user decision 2026-11-15). She explains why in
+under her robes comes off. She explains why in
 [After the quest](#after-the-quest): they are the most uncomfortable pieces, and she feels safe
 enough without them at home.
 
 She keeps this outfit from now on. `EquipNicoleSet` puts her into it, and pickpocket recovery
-covers every worn piece. The Warded bra is no longer one of her pieces, so a stolen bra is not
+covers every worn piece. The Warded bra is not one of her pieces, so a stolen bra is not
 pulled back.
 
 ## Release
@@ -215,8 +211,7 @@ conversation.
 - **Fitting**: sequential, waiting for UD's `UDEvent_DeviceLocked` for each device with a
   worn-check fallback after a timeout, reusing Goo Evolution's fitting code. Before each plug or
   the piercing, the worn device holding a conflicting keyword is removed through UD
-  (`unlockRestrain`); which keywords block each piece is to be read from UD's equip filters when this
-  is built.
+  (`unlockRestrain`); the keywords that block each piece come from UD's equip filters.
 - **Covers**: the quest belt's rendered record joins the put-back cover list alongside the Goo Evolution belt.
 - **Goo**: reuse Goo Protection's force-feed. Stage 35 is set when the goo's devices have finished
   equipping, using the same trigger as Goo Protection's stage 60 to 65.

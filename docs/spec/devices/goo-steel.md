@@ -5,12 +5,12 @@
 - Adds the **Goo-Steel Chastity Belt**, a black latex/steel chastity belt.
 - Description: a chastity belt with goo worked into the metal, softening it and making it
   skin-tight, stopping goo from entering under the belt and blocking plugs and piercings.
-- The belt cannot be escaped through struggling, cutting, or lockpicking. During Phase 1 the
+- The belt cannot be escaped through struggling, cutting, or lockpicking. The
   only legitimate unlock is the **Soul Key**.
 - The belt is protected as a DD/UD quest device. Removal must go through the mod's authorized
   path, not through ordinary DD/UD removal menus.
-- The Phase 1 Soul Key is reusable; using it does not consume it. Phase 2 removes only the
-  forge recipe, not existing keys.
+- The Soul Key is reusable; using it does not consume it. There is no Soul Key forge recipe: the key is
+  bought from Nicole ([Goo Protection](../quests/goo-protection.md)).
 
 ## Crafting
 
@@ -19,11 +19,7 @@
     `009A7B:Devious Devices - Integration.esm`).
   - 1 × **Concentrated Black Goo** (`UD_ConcentratedBlackGoo`,
     `1553DF:UnforgivingDevices.esp`). This is the spec's "Concentrated Goo".
-- Phase 1 also has a forge recipe for the Soul Key:
-  - 1 × Black Soul Gem.
-  - 1 × Iron Ingot.
-- The Soul Key forge recipe is removed from the final plugin. The belt recipe remains, but is
-  journal-gated in Phase 2.
+- The belt recipe is journal-gated ([Goo Protection](../quests/goo-protection.md)).
 
 ## Inescapability and removal
 
@@ -91,7 +87,7 @@ remain under it; the belt's worn keywords then block new ones.
   model/ArmorAddon/TextureSet rather than accepting a mismatch.
 - Fine visual polish belongs to manual CK work, not automated records.
 
-## Phase 1 acceptance
+## Belt acceptance
 
 - The belt equips, renders black on a female character, and hides the body slot correctly.
 - Struggling, cutting, lockpicking, and ordinary removal are unavailable or ineffective.
@@ -179,7 +175,6 @@ The recipe is gated by `GooBelt_BraRecipeUnlocked == 1` and is unavailable befor
 - The topic is absent before stage 70 and after the recipe is unlocked.
 - The bra remains removable with the Soul Key after the quest reaches stage 100.
 - Console `SetStage` jumps cannot make the topic appear before stage 70.
-- If the player owns a Soul Key from Phase 1, it removes the bra too.
 
 ### Manual acceptance
 

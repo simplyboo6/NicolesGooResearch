@@ -21,8 +21,8 @@ sources.
 | [quests/goo-protection.md](quests/goo-protection.md) | The Goo Protection quest (Phase 2): decisions, stages, dialogue style, journal, key sale, contract and acceptance. |
 | [quests/goo-evolution.md](quests/goo-evolution.md) | The Goo Evolution quest (Phase 3). |
 | [quests/trapped-in-wards.md](quests/trapped-in-wards.md) | The Trapped in Wards quest (Phase 3). |
-| [quests/the-pure-goo-belt.md](quests/the-pure-goo-belt.md) | The Pure Goo Belt quest (implemented, acceptance pending): the Soul-Goo belt test, the doubled magic threshold, the Black Soul-Goo belt recipe and Nicole's Soul-Goo outfit. |
-| [quests/the-pure-goo-suit.md](quests/the-pure-goo-suit.md) | The Pure Goo Suit quest (implemented, acceptance pending): the ruin field test with Nicole as a temporary companion, her Red Soul-Goo outfit, the 24 armored Soul-Goo recipes and Nicole as a vanilla follower. |
+| [quests/the-pure-goo-belt.md](quests/the-pure-goo-belt.md) | The Pure Goo Belt quest: the Soul-Goo belt test, the doubled magic threshold, the Black Soul-Goo belt recipe and Nicole's Soul-Goo outfit. |
+| [quests/the-pure-goo-suit.md](quests/the-pure-goo-suit.md) | The Pure Goo Suit quest: the ruin field test with Nicole as a temporary companion, her Red Soul-Goo outfit, the 24 armored Soul-Goo recipes and Nicole as a vanilla follower. |
 
 ## Phases
 
@@ -35,13 +35,6 @@ sources.
    Trapped in Wards quest.
 4. **Phase 4 — Packaging and walkthrough:** FOMOD packaging, CI, and the player walkthrough.
 
-Phase 3 (the Warded set, ward charm, removal lockout, Goo Evolution and Trapped in Wards) is implemented and awaiting in-game acceptance. Phase 4 covers packaging and the player walkthrough.
-
-### Phase 3 — Belt Evolution
-
-
-Implemented; in-game acceptance is pending.
-
 ## Dependencies and compatibility
 
 - **Required:** Skyrim SE/AE including the Dawnguard and Dragonborn DLC (both are masters),
@@ -49,7 +42,7 @@ Implemented; in-game acceptance is pending.
   assets, and Unforgiving Devices.
 - **Masters, in order:** `Skyrim.esm`, `Dawnguard.esm`, `Dragonborn.esm`, `SexLab.esm`,
   `Devious Devices - Assets.esm`, `Devious Devices - Integration.esm`,
-  `Devious Devices - Expansion.esm` (since 0.3.86; the DD NG version, for the Black Soul-Goo
+  `Devious Devices - Expansion.esm` (the DD NG version, for the Black Soul-Goo
   items, [Soul-Goo set](devices/soul-goo.md#soul-goo-set); also a master of Unforgiving Devices), `UnforgivingDevices.esp`.
 - **Optional:** Devious Curses (soft dependency: the plugin does not master it, and runtime code
   guards use of it with `Game.GetModByName("Devious Curses.esp") != 255`); Fuz Ro D-oh (covers
@@ -58,34 +51,7 @@ Implemented; in-game acceptance is pending.
 - **No other-mod edits:** do not edit the UnforgivingDevices, DeviousDevicesNG, or Devious
   Curses checkouts, or any other external mod. The only intended fallback that would
   touch another mod is a PR into Unforgiving Devices, and only with explicit user approval.
-- The belt is **female-only**. The worn model has no male variant by user decision.
-- Saves from before 0.3.110 are not supported (old-save compatibility code was removed). Phase 2
-  disables the key forge recipe but does not invalidate already-owned keys.
-
-## Open questions
-
-Open:
-
-- Whether the earlier idea that the Goo-Steel belt can be struggled out of, destroying it, still
-  applies.
-
-Resolved:
-
-- Chest and lock warding uses Devious Curses' charm check ([Warding scope](devices/warded.md#warding-scope)).
-- The threshold and counted schools; Nicole declines to start while any restraint is worn; the
-  Warded recipes; Nicole keeps her robes on; Trapped in Wards holds the first lockout until the
-  player talks to her; the cuffs act like the collar ([Goo Evolution quest](quests/goo-evolution.md#goo-evolution-quest) to [Warded cuffs](devices/warded.md#warded-cuffs)). The soul gem step is the
-  Warded recipes' filled Black Soul Gem, and Nicole hands over no collar. The player can still
-  craft the Goo-Steel items with their existing recipes.
-- Only the Warded belt and bra start or extend the lockout. The Warded collar and cuffs and the
-  Goo-Steel belt, Goo-Steel bra and evolving belt obey it only (sealed, never counting). The
-  lockout counts devices before the rendered device is
-  equipped, and the Soul Key cannot bypass it ([Removal lockout](devices/warded.md#removal-lockout)). Counting (`GetWornDeviceFuzzyMatch`) is
-  verified in game for three separate belt devices and a nipple piercing; only Plug (Pair)
-  counting once is unverified (that test was skipped).
-- Evolution and Nicole's removal of the Warded belt authorize `unlockRestrain` through the player
-  StorageUtil flag `GooBelt_RemovalAuthorized` plus the evolution flag, on the belts only ([Inescapability and removal](devices/goo-steel.md#inescapability-and-removal),
-  [Goo Evolution quest](quests/goo-evolution.md#goo-evolution-quest)).
+- The belt is **female-only**. The worn model has no male variant.
 
 ## Related Detail Documents
 

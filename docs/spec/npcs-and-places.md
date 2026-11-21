@@ -29,7 +29,7 @@
 - Female Nord, essential, unique. Has no template: her face is exported from CK and the
   `FaceGeom` NIF and `FaceTint` DDS are tracked in `assets/` and packaged (the verifier requires
   no template and head parts present; the build script requires the two files). Her voice is
-  the new voice type `GooBelt_NicoleVoice` (FormID `0x9A3`, Female flag) and every response line of hers is voiced (see
+  the new voice type `GooBelt_NicoleVoice` (Female flag) and every response line of hers is voiced (see
   "Voice" below).
   Code owns voice, class, combat style, stats, level, flags, factions, spells/perks, AI data,
   packages, outfit, scripts, and quest bindings.
@@ -136,13 +136,13 @@ It disappears once `GooBelt_BraRecipeUnlocked` is set.
 
 ### Nicole's belt
 
-After the forced goo test, Nicole's belt is flavor text only (user decision, 0.3.126): in her robes she wears no belt
+After the forced goo test, Nicole's belt is flavor text only: in her robes she wears no belt
 and no bra. Before the Warded set she wears nothing of ours; in the Warded stage she wears only the Warded collar and both
 cuffs. Her dialogue still refers to the belt. The Warded belt and the Soul-Goo pieces come only with her Soul-Goo outfit.
 
-Since 0.3.118 every device Nicole wears is her own quest-unique copy ("Nicole's Warded Goo-Steel Collar" and so on) that
+Every device Nicole wears is her own quest-unique copy ("Nicole's Warded Goo-Steel Collar" and so on) that
 no key, lockpick, struggle or cut can remove, and that shows in her inventory and trade menu but cannot be taken (a piece the
-player takes is returned to her) ([The Pure Goo Suit](quests/the-pure-goo-suit.md#nicoles-worn-pieces-0318)).
+player takes is returned to her) ([The Pure Goo Suit](quests/the-pure-goo-suit.md#nicoles-worn-pieces)).
 
 ### Key sale
 
@@ -155,10 +155,10 @@ driven.
 
 ### Gag speak
 
-Nicole always understands a gagged player, as companions do (user decision 2026-11-15). Until
+Nicole always understands a gagged player, as companions do. Until
 [The Pure Goo Suit](quests/the-pure-goo-suit.md#follower) completes she is not a follower: she
 must not join `CurrentFollowerFaction` before then, because it brings follower dialogue and
-behavior, and she is a player teammate only during that quest's ruin adventure. From then on she is a vanilla follower (user decision 2026-11-18),
+behavior, and she is a player teammate only during that quest's ruin adventure. From then on she is a vanilla follower,
 and her gag branch below is still chosen ahead of DD's.
 
 - **Devious Interests.** Nicole is in DD's `zadDisableDialogueFaction` (`Devious Devices -
@@ -196,9 +196,9 @@ Pending in-game confirmation: that the higher-priority blocking branch wins over
 - Each line has a mood (clinical, cold, angry, sarcastic, grief, curious, wry, warm, playful, alert), hand-edited in
   `tools/voice/nicole-moods.tsv` and defined in `tools/voice/voices/nicole.json`. A mood picks the anchor clip and sets the
   response's in-game Emotion and EmotionValue (so her face matches). The arc runs from blunt and grieving to fond.
-- Her voice type is `GooBelt_NicoleVoice` (`0x9A3`, Female flag, no "Allow Default Dialog"), replacing `FemaleSultry`. It is not
-  in vanilla's `VoicesFollowerNeutral` list, so vanilla's follower menu, re-recruit topic and generic barks no longer apply to
-  her. Since 0.3.125 her own voiced versions live in the quest `GooBelt_NicoleFollower`: see
+- Her voice type is `GooBelt_NicoleVoice` (Female flag, no "Allow Default Dialog"). It is not
+  in vanilla's `VoicesFollowerNeutral` list, so vanilla's follower menu, re-recruit topic and generic barks do not apply to
+  her. Her own voiced versions live in the quest `GooBelt_NicoleFollower`: see
   [the-pure-goo-suit.md](quests/the-pure-goo-suit.md#follower).
 - Wylandriah's and the guards' added lines stay unvoiced (Fuz Ro D-oh).
 - Pipeline and files: `BUILDING.md` "Voice generation (local only)", `tools/voice/README.md`.

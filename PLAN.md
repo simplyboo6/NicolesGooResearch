@@ -6,20 +6,10 @@ environment commands: `BUILDING.md`; live MO2 path and sibling-repo facts: `WORK
 
 ## Status
 
-As of 0.3.128: verifier PASS 6863, 62 PEX, 146 voice files, ESP sha256
-de1753525b1f488c6bf6d61c6ff1dba1747ed100490cc6465c5d6f8e9355e90f. 0.3.128: the Soul-Goo catsuits lose their chastity function (the monitor pushes off plugs, piercings, harnesses and corsets locked on a catsuit wearer) and Red and White Soul-Goo Chastity Belts are forge-craftable with the armored recipes. 0.3.126 finds Nicole's UD devices by their rendered item when UD has dropped her from its NPC slots (in-game recheck of her Soul-Goo set pending). Nicole comments with her own lines at vanilla's follower-comment triggers (branch `nicole-location-comments`). Nicole is voiced (all 146 lines, synthetic voice, own voice type `GooBelt_NicoleVoice`; batch 2 added her own follower quest `GooBelt_NicoleFollower` with the menu, re-recruit, greetings and barks; in-game tests NV9-NV16 pending). Nicole's devices go on through DD's lock flow and come off through UD's authorized unlock; removals wait up to 10 s for UD. The Pure Goo Suit is fixed to Yngol Barrow and hints at the coral dragon claw. Saves from before 0.3.110 are not supported
-(old-save compatibility code was removed). Implemented: the Goo-Steel belt
-and bra, the Phase 2 quest, Nicole's NPC (exported face, voice, daily routine), the CK farmhouse with
-its map marker, the full Warded set (belt, bra, collar, both cuffs, procedural rune textures,
-non-consuming ward charm, shared removal lockout, five forge recipes), the Goo Evolution and Trapped
-in Wards quests, The Pure Goo Belt quest, The Pure Goo Suit quest (built 0.3.117, play-test fixes 0.3.118) with the 24 armored Soul-Goo recipes (0.3.116), Nicole's gag-speak exclusion, the Black Soul-Goo set with its panel gag, bondage mode and event-driven monitor,
-the armored Heavy/Light sets with enchanting, and the put-back of covered devices. Only part of it
-has been play-tested. Awaiting in-game play-test (`docs/testplan-full.txt`): S1-S9, WS1-WS8, BG1-BG12,
-BM1-BM23, BC1-BC8, AR1-AR9, EN1-EN8, DI1, R6, R8-R10, TW8-TW12, E11, E12, PG13, PS1-PS25, LC1-LC6, NV1-NV8; the rest is in "Open work" below. Version
-history, per-build gates and ESP hashes: `CHANGELOG.md`.
-
-The maintainability refactor (Papyrus wrapping, shared helpers, generated FormIds, verifier splits) is
-on branch `maintainability`; the ESP is unchanged. Its in-game smoke test, TESTPLAN RS1-RS6, is pending.
+Current build 0.3.129 (this branch's work on `review-cleanup`): verifier PASS 7008, ESP sha256
+`8eac034db9b1bff475e70e3cd4c52ea12193c6adb1ca9d4c545cd4b17d19553e`; the package gate (ZIP hash, PEX count) is recorded in
+`CHANGELOG.md`. Only part of the mod has been play-tested: the open in-game checks are listed in "Open work" below, with
+their steps in `docs/testplan-full.txt` and the shipped smoke run `packaging/TESTPLAN.txt`.
 
 ## Phase status
 
@@ -60,10 +50,9 @@ on branch `maintainability`; the ESP is unchanged. Its in-game smoke test, TESTP
 - [ ] **Phase 3c — The Pure Goo Belt (`docs/spec/quests/the-pure-goo-belt.md`):** implemented in 0.3.110
   (quest, prototype belt, goo test, refit, doubled threshold, release and recipe, Nicole's Soul-Goo outfit,
   cover lists). In-game acceptance pending (TESTPLAN PG1-PG13).
-- [ ] **Phase 3d — The Pure Goo Suit (`docs/spec/quests/the-pure-goo-suit.md`):** implemented in 0.3.117 on branch
-  `pure-goo-suit` (recipes in 0.3.116). Ruin field test with Nicole as a temporary companion, her Red Light
+- [ ] **Phase 3d — The Pure Goo Suit (`docs/spec/quests/the-pure-goo-suit.md`):** implemented in 0.3.117 (recipes in 0.3.116). Ruin field test with Nicole as a temporary companion, her Red Light
   Soul-Goo outfit, 24 armored Soul-Goo forge recipes, Nicole as a vanilla follower.
-  - [x] Probes in the spec ("Probe results"); the claims that remain unverified are in Active known-unknowns.
+  - [x] Probes of `Skyrim.esm` and the vanilla sources (recorded in the spec and Verified facts); the claims that remain unverified are in Active known-unknowns.
   - [x] Build: quest, ruin aliases, companion packages and timers, dialogue, outfit state, recipes, follower.
   - [x] 0.3.118 play-test fixes: ruin name in the objective (`StoresText`), no marker on the Visit objective, "Let's go.",
     the player's spare suit (Nicole's Spare Soul-Goo set, `0x000965`-`0x000970`), her hood only while companion state > 0,
@@ -78,22 +67,18 @@ on branch `maintainability`; the ESP is unchanged. Its in-game smoke test, TESTP
 
 - The Goo-Steel belt, Goo-Steel bra and evolving belt obey a Warded removal lockout (sealed, like the
   collar and cuffs) but never start or extend one: no `WardedMonitor` or lockout keywords on their
-  inventory scripts and no charm (user decision 2026-11-10, 0.3.84). Driven by `DeviceSpec.ObeysWardedLockout`.
-- Old saves are not supported from 0.3.110 (user decision): new script properties and form lists no longer need
-  runtime healing for saves from before that build.
-- Black Soul-Goo set (user decisions 2026-11-13, `docs/spec/devices/soul-goo.md`): belt, catsuit, gloves, ballet
+  inventory scripts and no charm. Driven by `DeviceSpec.ObeysWardedLockout`.
+- Black Soul-Goo set (`docs/spec/devices/soul-goo.md`): belt, catsuit, gloves, ballet
   boots and hood from DD NG's Black Ebonite devices, linking DD's ArmorAddons directly (any gender), additem only,
   Goo-Steel rules (Soul Key, sealed by a lockout, never starts one, no charm). Blocking split by
   region; categories whose keyword would apply an effect (gag, blindfold, heavy bondage, mittens,
   hobble, shackles) go through a monitor that never touches other mods' quest
   items; devices already worn stay. All our families stack, except that the Soul-Goo belt and the
-  other belts refuse each other. The put-back rule stays active under the catsuit (its keywords are
-  stripped too), and covered devices get zero lock accessibility. Devices the monitor pushes off
-  stay in the player's inventory unless they are destroy-on-remove (user decision 2026-11-13). The hood, not the catsuit, blocks
+  other belts refuse each other. Devices the monitor pushes off
+  stay in the player's inventory unless they are destroy-on-remove. The hood, not the catsuit, blocks
   collars (its mask has a collar-like band).
-- `Devious Devices - Expansion.esm` (DD NG) is a master since 0.3.86 (user decision 2026-11-13); since
-  0.3.87 the Soul-Goo items link DD's ArmorAddons directly. Unforgiving Devices masters it too.
-- Superseded in 0.3.128 (user decision): the Soul-Goo catsuits have no chastity function. They occupy slots 32/34/38 only (no slot 58), carry no belt, bra, plug, piercing or harness keyword, never refuse over a slot-58 device, and cover nothing. The Soul-Goo monitor instead pushes off plugs, piercings, harnesses and corsets that a non-player source locks on a catsuit wearer (deliberate player equips allowed); plug and piercing removal is no longer blocked. Until 0.3.127 the catsuit held slot 58 and the harness keyword (user decisions 2026-11-13/14).
+- `Devious Devices - Expansion.esm` (DD NG) is a master; the Soul-Goo items link DD's ArmorAddons directly. Unforgiving Devices masters it too.
+- The Soul-Goo catsuits have no chastity function: they occupy slots 32/34/38 only (no slot 58), carry no belt, bra, plug, piercing or harness keyword, never refuse over a slot-58 device, and cover nothing. The Soul-Goo monitor instead pushes off plugs, piercings, harnesses and corsets that a non-player source locks on a catsuit wearer (deliberate player equips allowed); plug and piercing removal is not blocked.
 - Independent mod: do not edit `UnforgivingDevices`, `DeviousDevicesNG`, or other mods.
 - The belt is female-only (user decision 2026-11-02).
 - Belt goo blocking covers Abadon and Purified Goo for anal/vaginal plugs and vaginal piercings;
@@ -132,49 +117,49 @@ on branch `maintainability`; the ESP is unchanged. Its in-game smoke test, TESTP
 
 In-game, unless stated. Test steps are in "Open work" below and `docs/testplan-full.txt`.
 
-- Nicole's voice (0.3.124-0.3.125, TESTPLAN NV1-NV16; reasoned, unverified): that the facial emotion from each response's
+- Nicole's voice (TESTPLAN NV1-NV16; reasoned, unverified): that the facial emotion from each response's
   Emotion/EmotionValue reads right for all ten moods in game (the audio mood and the facial mood are set from the same
   `nicole-moods.tsv` row); that the lips follow the Fonix `.lip` produced by LipGenerator under wine; that her own follower
   quest's topics, favor mode and barks behave in game (NV9-NV16).
-- Nicole's location comments (0.3.123, TESTPLAN LC1-LC6; reasoned, unverified): a Story Manager quest node tries its
+- Nicole's location comments (TESTPLAN LC1-LC6; reasoned, unverified): a Story Manager quest node tries its
   quests in order and stops at the first that starts (inferred from Dawnguard putting Serana's quests first); a quest
   whose event-filled alias fails to fill does not start, so other followers fall through; a scene whose topic has no
   valid INFO ends at once and stops the quest; `LocationHasKeyword`/`GetInCurrentLoc` on the speaker see the dungeon's
   location from inside sub-cells; Fuz Ro D-oh covers the unvoiced scene lines; whether a spent trigger re-arms on cell
-  reset; triggers do not fire for her on The Pure Goo Suit's own follow package (`0x94B`) during the adventure, only as a
+  reset; triggers do not fire for her on The Pure Goo Suit's own follow package (`GooBelt_PureGooSuitFollowPackage`) during the adventure, only as a
   vanilla follower. Another mod overriding `WIFollowerCommentNode` would win or lose by load order.
 
-- The Pure Goo Suit (0.3.117, TESTPLAN PS1-PS25; all reasoned, unverified): quest stages and objectives reset on `Start()`
+- The Pure Goo Suit (TESTPLAN PS1-PS25; all reasoned, unverified): quest stages and objectives reset on `Start()`
   after `Stop()`; `IsInLocation` includes child locations, and the timing of `OnLocationChange`; a teammate with an alias
   follow package comes along on fast travel; the wait package keeps Nicole at the marker; the dismiss override's missing
   FULL merges with the master; the override INFO is ordered ahead of `07A1EA` with no PNAM; swapping the Black pieces for
   the Red ones does not trip the Soul-Goo monitor; a completed-but-running quest answers `GetQuestRunning` == 1;
   `Cell.Reset` respawns the boss; `GetRelationshipRank` with a null target compares against the player.
-- The Pure Goo Suit, 0.3.120 (TESTPLAN PS3; reasoned, unverified): vanilla `dunYngolBarrowQST` (`0434A3`) still starts on the
+- The Pure Goo Suit boss and vanilla quest (TESTPLAN PS3; reasoned, unverified): vanilla `dunYngolBarrowQST` (`0434A3`) still starts on the
   player's first entry while our quest runs, because none of our aliases reserves the location or the boss (its location alias
   10 lacks `AllowReserved`); Yngol's Shade and the Helm of Yngol still work; on later runs, once the vanilla quest has stopped,
   the boss returns as a plain draugr boss and the Coral Dragon Claw door stays open.
-- The Pure Goo Suit, 0.3.118 (TESTPLAN PS17-PS24; all reasoned, unverified): UD's debug "Unlock all" on Nicole sets
+- The Pure Goo Suit, Nicole's own devices (TESTPLAN PS17-PS24; all reasoned, unverified): UD's debug "Unlock all" on Nicole sets
   `UD_blockSlotUpdate` and loops `unlockRestrain` until she is empty, so her sealed devices refuse and that UD thread may
   spin; UD with no Locks section on these devices (Nicole's
   copies and the spare suit); the spare suit's fitting after `Start()` and its retry on load; the `OnItemRemoved` guard
   signals (`UDLockOperations`, `UD_blockSlotUpdate`, the event container); a piece the player takes in trade is returned to
-  Nicole. Saves from before 0.3.118 are not supported for Nicole's devices (no swap of earlier-build devices).
+  Nicole.
 
-- Nicole's gag quiet window (0.3.115, TESTPLAN GS1-GS2; reasoned, unverified): that Nicole's unprompted gag line
+- Nicole's gag quiet window (TESTPLAN GS1-GS2; reasoned, unverified): that Nicole's unprompted gag line
   after a conversation came from DD resetting `canTalk` on menu close, and that the 5-game-minute
   `GooBelt_NicoleGagQuietUntil` window stops it without hiding the line at the next conversation.
-- Quiet panel-gag re-plug (0.3.115, TESTPLAN BG8/BM20): that `RemoveItem(..., abSilent = True)` hides the notice
+- Quiet panel-gag re-plug (TESTPLAN BG8/BM20): that `RemoveItem(..., abSilent = True)` hides the notice
   and that copying DD's three steps (`GagPanelStateChange`, plug item, faction rank 1) is all `PlugPanelGag` does.
-- Nicole's gag branch (0.3.113, TESTPLAN GS1-GS3; reasoned, unverified): that a Blocking branch on a priority-50
+- Nicole's gag branch (TESTPLAN GS1-GS3; reasoned, unverified): that a Blocking branch on a priority-50
   quest is chosen over DD's priority-0 `zadGag` (if both show, the player gets two choices), and that DD's
   `canTalk` resets when the Dialogue Menu closes (its PEX registers for "Dialogue Menu" in `enableTalk`; the
   OnMenuClose body was not decompiled).
-- The Pure Goo Belt (0.3.110, TESTPLAN PG1-PG13; all reasoned, unverified): `Actor.SetOutfit` with the empty outfit may
+- The Pure Goo Belt (TESTPLAN PG1-PG13; all reasoned, unverified): `Actor.SetOutfit` with the empty outfit may
   strip the mage robes Nicole already wears on a loaded Nicole; the Soul-Goo gloves and boots may overlap the Warded
   cuffs' slots on Nicole; the 5 s goo-settle window (`GooSettleSeconds`) may be too short or long for the goo's devices.
 
-- Armored Soul-Goo sets (TESTPLAN AR3; 0.3.108): whether Matching Set (heavy 00107832 / light 00051B17) applies now that the
+- Armored Soul-Goo sets (TESTPLAN AR3): whether Matching Set (heavy 00107832 / light 00051B17) applies now that the
   rendered records carry ArmorMaterialDaedric / ArmorMaterialDragonscale (the armor total, skill XP and the other perks are
   verified, see "Armor rating needs a slotted record").
 - Farmhouse: placement, exterior/interior navmesh and portals, follower traversal, trespass and
@@ -190,37 +175,35 @@ In-game, unless stated. Test steps are in "Open work" below and `docs/testplan-f
   `RemoveItem`.
 - Lockout: a collar added mid-lockout, and the expiry notification surviving sleep and reload
   (TESTPLAN L4, L7). L1 (Plug (Pair) counting once) was skipped by the user.
-- Goo Evolution: the 0.3.65 belt-only swap, the belt removal retry, UD's evolve explosion
+- Goo Evolution: the belt-only swap, the belt removal retry, UD's evolve explosion
   (`UnforgivingDevices.esp` `0150E9`), Nicole's visible analysis cast, the deferred recipe
   notification (E6-E8); UD calling `onSpellHitPost` for the player's belt and which hits count (E5);
   `LockDevice`/`unlockRestrain` timing including the 15 second polls and a load part-way through
   `FitAll` (E2, E6, E10); calling the non-running Goo Evolution quest's script from a Goo Protection
-  fragment (E8); the 0.3.72 UD event waits in the fitting and belt swap (reasoned, below).
+  fragment (E8); the UD event waits in the fitting and belt swap (below).
 - Trapped in Wards: the `GetGlobalValue(GameDaysPassed)` against `GooBelt_WardedLockUntilPlayer`
   condition for "How long..." round-trips through the ESP but is unverified in game (TW6).
 - Warded cuffs: two rune bands per cuff are rotated 180 degrees in atlas space; correct on the body
   is reasoned, unverified (W10). Nicole's five-piece Warded set under her robes (E9).
-- 0.3.69-0.3.71 re-lock (covered devices put back): that `RemoveKeywordOnForm` makes
+- Re-lock (covered devices put back): that `RemoveKeywordOnForm` makes
   `WornHasKeyword` false at once, that the DC Magic Key's removal raises `OnItemRemoved` on the
   rendered device and that an unfiltered alias is cheap enough; a same-session reload needs the
   restore in `ResetRelockState`. Source evidence is in Verified facts (R1-R7).
-- 0.3.71 HUD icon timing: the re-lock waits for `UDEvent_DeviceUnlocked` so UD's shared per-type
+- HUD icon timing: the re-lock waits for `UDEvent_DeviceUnlocked` so UD's shared per-type
   icon is not hidden after the new device showed it (R1).
-- 0.3.72 UD event waits (`UDEvent_DeviceLocked`/`Unlocked`) replacing the fixed settle delay
-  in the fitting and belt swap: reasoned, unverified (E2, E6).
-  Superseded by 0.3.81 for removals: Goo Evolution waits only on `UDEvent_DeviceLocked`.
-- 0.3.73 Soul Key key-only gate: the Soul Key still removes the belts and bra through UD's key
+- UD event wait in the Goo Evolution fitting: the fitting waits on `UDEvent_DeviceLocked` instead of a fixed settle delay
+  (reasoned, unverified, E2, E6); removals do not wait for an event.
+- Soul Key key-only gate: the Soul Key still removes the belts and bra through UD's key
   unlock, and nothing else (Magic Key, remove-all, debug unlock) is authorized by it.
-- 0.3.73 Nicole's Warded belt pickpocket: an equipped item needs Perfect Touch to be stolen, and
+- Nicole's Warded belt pickpocket: an equipped item needs Perfect Touch to be stolen, and
   nameless rendered items are hidden from the pickpocket list (both reasoned, unverified).
-- 0.3.73 Nicole's new spells: whether she casts Poison Rune in NPC AI is unverified.
-- Goo Evolution removals: why UD's `removeDevice` does not run after these scripted removals is unknown (not dialogue, destroy or `UD_blockSlotUpdate`; all three varied and it still failed). `FinishUDRemoval` (0.3.81) finishes the cleanup and prevents the stale entry; `RecoverStaleUnlock` (0.3.79) frees a save already affected, on the belt only. "Unlock all" on a stale belt is reasoned, not re-tested.
+- Nicole's new spells: whether she casts Poison Rune in NPC AI is unverified.
+- Goo Evolution removals: why UD's `removeDevice` does not run after these scripted removals is unknown (not dialogue, destroy or `UD_blockSlotUpdate`; all three varied and it still failed). `FinishUDRemoval` finishes the cleanup and prevents the stale entry; `RecoverStaleUnlock` frees a save already affected, on the belt only. "Unlock all" on a stale belt is reasoned, not re-tested.
 
-- Black Soul-Goo set (built 0.3.85; source-read, needs in-game checks, TESTPLAN S1-S8):
+- Black Soul-Goo set (source-read, needs in-game checks, TESTPLAN S1-S8):
   - With the catsuit and no belt in slot 49, `zadBQ00.IsBlockedAnal`/`IsBlockedVaginal`
     (`DeviousDevicesNG/dist/scripts/source/zadBQ00.psc:815-858`) call on a None slot-49 device;
-    that SexLab anal/vaginal are still blocked is reasoned, unverified. (0.3.87-0.3.127: UD's `ActorBelted` found the
-    catsuit in slot 58; superseded in 0.3.128, the catsuit has no belt or harness keyword.)
+    that SexLab anal/vaginal are still blocked is reasoned, unverified.
   - The hood's collar keyword without slot 45: DD's collar struggle animation plays with the hood
     alone (`zadEventStruggle.psc:33,124`); a DD/UD caller that dereferences the slot-45 collar
     without a None check would error (none found; unverified).
@@ -229,18 +212,17 @@ In-game, unless stated. Test steps are in "Open work" below and `docs/testplan-f
     `UD_CustomDevice_NPCSlot.psc:1994-2045`).
   - Zero lock accessibility surviving save/load (script properties on the device instance,
     reasoned) and its effect via `isEscapable()` on UD's AI and menus (unchecked).
-  - Lockout counting reads only DD's plug/piercing slots 48, 57, 50, 51 (0.3.90; `zadLibs.psc:612-655`)
-    instead of `GetWornDeviceFuzzyMatch`, so the earlier in-game counting confirmation no longer
-    covers it (reasoned, unverified); devices in other slots are deliberately not counted.
+  - Lockout counting reads only DD's plug/piercing slots 48, 57, 50, 51 (`zadLibs.psc:612-655`)
+    instead of `GetWornDeviceFuzzyMatch` (reasoned, unverified in game); devices in other slots are deliberately not counted.
   - The monitor's DD-event path (`DDI_DeviceEquipped`, then `libs.UnlockDevice`) for devices UD never
     registers, and the heavy-bondage removal through `unlockRestrain(False)`.
   - Lock order: a plug or piercing locked from the menu after the catsuit is refused by UD's equip
     filters (wanted); a silent re-lock passes them (`UD_CustomDevice_EquipScript.psc:452-474`).
 
-- 0.3.88 lag fixes: that vanilla `HasKeyword`/`GetItemCount` calls cost about a frame each from
+- Lag fixes: that vanilla `HasKeyword`/`GetItemCount` calls cost about a frame each from
   scripts is reasoned; the equip-time improvement is unmeasured (compare log timestamps).
 
-- 0.3.89 destroy-on-remove: UD's `unlockRestrain` passes `zad_DestroyOnRemove || hasModifier("DOR") ||
+- Destroy-on-remove: UD's `unlockRestrain` passes `zad_DestroyOnRemove || hasModifier("DOR") ||
   abForceDestroy` (`UD_CustomDevice_RenderScript.psc:1461,1466`); DD's `UnlockDevice` destroys only through
   its parameter (`zadLibs.psc:448-450`), its `DestroyOnRemove` is honored only in `zadEquipScript.RemoveDevice`
   (`zadEquipScript.psc:525`), so the DD-only path reads it with `GetPropertyBool` (reasoned from UD `:1116`).
@@ -249,35 +231,46 @@ In-game, unless stated. Test steps are in "Open work" below and `docs/testplan-f
   read (stubs only in `tools/deps/PAPYRUS/SRC_DD`); the hood carries `ZadPermitOral`, which is reasoned
   (unverified) to let a gag through. Needs an in-game check (TESTPLAN BG1).
 
-- Bondage mode (built 0.3.95; reasoned, unverified, needs play-testing, TESTPLAN BM1-BM23):
+- Bondage mode (reasoned, unverified, needs play-testing, TESTPLAN BM1-BM23):
   - DD `LockDevice` with a nameless inventory item (the binding): that it locks, equips and UD
     registers it.
   - UD's inventory-disabled popup opening the binding's or restraint's menu with the Special button.
   - The guarded `StopBoundEffects` after the last arm restraint is removed (DD's removal path is not in
     the sources here).
   - A reconcile pass blocking up to about 15 s during a lock or removal.
-  - **Combat ability (0.3.98, reasoned, unverified, TESTPLAN BM20):** that the engine re-evaluates the
+  - **Combat ability (reasoned, unverified, TESTPLAN BM20):** that the engine re-evaluates the
     hidden ability's `IsInCombat == 1` condition about once a second and fires `OnEffectStart` /
     `OnEffectFinish` on the transitions for the player, so the monitor learns of combat without
     polling. A missed finish is covered by a safety net: while in combat (or without the ability) `FinishReconcile`
     schedules a 5 s real-time recheck that re-reads `IsInCombat`. A missed START (the effect never fires) is still
     caught only at the next event or wake; a combat-only poll is not implemented. Also unverified: that
-    `RegisterForSingleUpdateGameTime` fires after waiting or sleeping (BM17), and that a stage-40
-    save made before 0.3.98 still fires its old 30 s real-time `OnUpdate` once, which now re-arms the
-    game-time wake (`GooBelt_QuestController.OnUpdate`).
-  - Old-save gag items lacking `RequiresBondageMode` (a script property added after the save; the
-    gag from 0.3.94 keeps no flag, so it can still be equipped by hand until respawned).
+    `RegisterForSingleUpdateGameTime` fires after waiting or sleeping (BM17).
 
 ## Open work
 
 "TESTPLAN <ID>" references are items in `docs/testplan-full.txt`; the shipped smoke run is `packaging/TESTPLAN.txt` (steps SM1...).
 
-Test labels (T, P, B, W, G, R, L, TW, E, S, WS, BG, BM, BC, AR, EN, RS) are sections of `docs/testplan-full.txt`. Tags:
+Test labels (T, P, B, W, G, R, L, TW, E, S, WS, BG, BM, BC, AR, EN, RS, RL) are sections of `docs/testplan-full.txt`. Tags:
 **[code]** Papyrus/Mutagen/verifier work. **[CK]** Creation Kit or manual-source work. **[test]**
 requires an in-game check.
 
-- [ ] **[test]** Maintainability refactor smoke test (branch `maintainability`, ESP unchanged; the Papyrus
-  changes are reasoned, unverified in game): TESTPLAN RS1-RS6.
+- [ ] **[test]** Refactor smoke (0.3.129; the Papyrus changes are reasoned, unverified in game): one fit and one removal per
+  device family, a Warded lockout, a Goo Evolution step, the Pure Goo Belt exposure rise and a dialogue notification after
+  dialogue closes (TESTPLAN RS1-RS6 and RS7; shipped as SM13b in `packaging/TESTPLAN.txt`).
+- [ ] **[test]** Load-resume and monitor checks (0.3.129; TESTPLAN RL1-RL7; reasoned, unverified in game):
+  - [ ] RL1 Bondage load mid-pass: no hang, the "bondage monitor pass from before the load stopped" trace at most once, no
+    interleaved duplicate fit/removal, no "pass stale for over 150 s".
+  - [ ] RL2 Soul-Goo load mid-drain: the next blocked device is pushed off, "Soul-Goo block pass from before the load
+    stopped" at most once, blocking not stuck.
+  - [ ] RL3 Push-off while the Soul-Goo is blocking: another mod's gag comes off exactly once ("Soul-Goo is already removing
+    <gag>; push-off deferred" at most once, then a successful retry).
+  - [ ] RL4 Charm cache: the Warded charm reforms after Devious Curses consumes it; the not-loaded/not-found traces at most once
+    per session.
+  - [ ] RL5 Evolution needs Nicole: at stage 50 with the Nicole alias empty the quest stays at stage 50 and retries; with Nicole
+    present it completes and a day later she wears the Warded collar and cuffs.
+  - [ ] RL6 Key price: the Soul Key text still reads "... and 500 septims.".
+  - [ ] RL7 No cover-migration lines or missing-property/function warnings from `GooBelt_SoulGooMonitorScript` after loading a
+    current save.
 - [ ] **[decision]** Whether to regenerate the committed Warded DDS files with the now-deterministic
   generator (user's decision). The differences from a fresh run are tiny DXT block-fit noise.
 
@@ -297,7 +290,7 @@ requires an in-game check.
 - [ ] **[test]** 0.3.118 fixes (TESTPLAN PS17-PS24): the ruin name in the objective, the spare suit (fitted, refused by every
   key and struggle route, removed after the test and by the fallback topic), Nicole's hood on and off, her own devices
   visible in her trade inventory but not takeable, with no unlock, struggle or cut in UD's help menu and no animation loop
-  (a save from 0.3.118 or a new game is required; PS24 is a note only).
+  (a new game or a save made on a current build is required; PS24 is a note only).
 
 ### Nicole's voice (0.3.124-0.3.125; TESTPLAN NV1-NV16)
 
@@ -386,7 +379,7 @@ requires an in-game check.
       hits and the 25/50/75% notifications fire (E5).
 - [ ] **[test]** The `LockDevice`/`unlockRestrain` timing, completion calling the non-running Goo
       Evolution quest's script from a Goo Protection fragment, and the recipe unlock (E6, E8).
-- [ ] **[test]** UD event waits (0.3.72) in the fitting and the belt swap: no fixed-delay races, no
+- [ ] **[test]** UD event waits in the fitting and the belt swap: no fixed-delay races, no
       stuck wait (E2, E6).
 - [ ] **[test]** Covered devices are put back (0.3.67): Magic Key or remove-all under the Warded
       belt, bra and special belt re-locks the plugs/piercings serially; lockout time and charm
@@ -486,6 +479,29 @@ Evidence is `file:line` into `Scripts/Source` and the pinned `tools/deps` source
 - DD NG's "(New)" ebonite armbinders are the armbinder sources (0.3.127, read from the pinned Expansion ESM with Mutagen): inventory / rendered / ARMA Black `zadNG_BLEArmbinderNewInventory` `A00001` / `A00000` / `A00013`, Red `A0001C` / `A0001D` / `A00022`, White `A00016` / `A00017` / `A00018`. Versus the old `zadx_*` ones (`00D4D6`/`00D4D5`/`00D4D4` and the Red/White equivalents) the keywords, slot 65536 on the rendered record, ARMA slots, armor type, value and the `zad_EnchHeavyBondage` enchantment are identical. Differences: mesh `Devious\AudHol\ArmbEboniteNew_go.nif` (ARMA `ArmbEboniteNew_1.nif`, female-only: the ARMA male model is none) instead of `Devious\Expansion\ArmbEbonite_*`, and three alternate textures (Fabric, Laces, Metal) instead of four. Our records only copy the ARMO world model and link the ARMA, so nothing else carries over.
 - Nicole's combat hood (0.3.127; reasoned, unverified in game): `GooBelt_QuestController` has no other `OnUpdate`, so `SetNicoleInCombat` uses `RegisterForSingleUpdate(10.0)` for the linger and `OnUpdate` re-checks `IsInCombat()`; the flag is a plain script Bool reset by `ResetNicoleCombatHood` from `GooBelt_NicoleScript.OnLoad`.
 - Bondage mode waits for another mod's heavy bondage instead of pushing it off (`GooBelt_BondageMonitorScript.ClearForeignDevice`, arms path); `PushOffDevice` stays for the gag path.
+
+### Save load and the monitors' generation guards
+
+- **On load Skyrim resumes every saved Papyrus stack** (CreationKit wiki "Save Files Notes (Papyrus)",
+  https://ck.uesp.net/wiki/Save_Files_Notes_(Papyrus); archived copy
+  https://web.archive.org/web/20241210082014/https://ck.uesp.net/wiki/Save_Files_Notes_(Papyrus)). A function whose code
+  changed runs its old version from the save to completion, and loading mid-session discards the current session's stacks
+  and restores the save's. Reasoned, unverified: whether a stack inside a native latent call (`Utility.Wait`, UD calls)
+  resumes the same way. TESTPLAN RL1, RL2.
+- **Generation guards (design, 0.3.129; play-test RL1/RL2):** a pass that was running when a save was made resumes on load and
+  could clear flags the new session owns or run a removal twice, so each monitor bumps a counter whenever it clears its busy flag
+  from outside the pass that holds it, and every pass captures the counter when it starts and returns, touching nothing, once it
+  differs. `GooBelt_BondageMonitorScript.psc`: `_passGeneration` (`:107`) bumped by `Setup` when `_busy` was set (`:197`) and by the
+  stale watchdog (`:507`), captured by `Reconcile` at `:512` and checked after every step (`:518-534`) through `IsStalePass` (`:543-549`, trace
+  "bondage monitor pass from before the load stopped"). `GooBelt_SoulGooMonitorScript.psc`: `_blockGeneration` (`:58`) bumped on every
+  `Setup` (`:89`), captured by `ProcessBlocks` (`:393`) and checked through `IsStaleBlockPass` (`:433-439`, trace "Soul-Goo block pass
+  from before the load stopped"). Both counters are plain Ints, never arrays.
+- **Push-off deferral:** `GooBelt_SoulGooMonitorScript.PushOffDevice` defers when the Soul-Goo is already removing that device
+  (`:560-564`: the inventory equals `_activeBlock`; trace "push-off deferred", `:562`; the caller backs off and retries). RL3.
+- **Warded charm cache:** `GooBelt_WardedMonitorScript` resolves the Devious Curses charm form once per session (`_charmResolved`,
+  `:73`, `:86-109`), so the not-loaded and not-found traces appear at most once. RL4.
+- **Goo Evolution needs Nicole:** `GooBelt_EvolutionQuestScript.Complete` stays at stage 50 and retries when the Nicole alias is empty
+  (`:270`). RL5.
 
 ### Tooling and records
 
@@ -669,17 +685,16 @@ Evidence is `file:line` into `Scripts/Source` and the pinned `tools/deps` source
   hits count. `GooBelt_BeltRenderScript.onSpellHitPost` (`:82-87`) adds the damage to the quest
   when the wearer is the player. The threshold is `250 + 25 * level` or the override global
   (`GooBelt_EvolutionQuestScript.psc:78-85`); exposure counts only at stage 30 (0.3.83) (`:118-121`).
-- **Evolution waits on UD events (0.3.72, reasoned):** `UD_Events.psc:21-31` sends
+- **Evolution waits on UD's locked event (reasoned):** `UD_Events.psc:21-31` sends
   `UDEvent_DeviceLocked` from `UD_CustomDevice_RenderScript.psc:1040`, after abilities, timers,
   Ready/Update and Procces_UpdateModifiers_Added (`:1008-1036`) and before InitPostPost;
   `UDEvent_DeviceUnlocked` is sent at the end of removeDevice (`:8087`), where belts also restore the
   arousal exposure rate (`:8072-8075`), so a late old-belt cleanup can undo a belt locked right after.
   `GooBelt_EvolutionQuestScript` registers both (`RegisterUDEvents`, from `StartFitting` and
   `OnGameLoaded`), records player-worn rendered forms in the StorageUtil lists
-  `GooBelt_EvolutionUDLocked`/`GooBelt_EvolutionUDUnlocked` (cap 16, deduped), `WaitForDevice` waits
-  for the `libs.GetRenderedDevice` form (as `UDCustomDeviceMain.psc:3361-3366`) in the locked list, and
-  `RemoveDevice` waits in the unlocked list instead of `RemoveSettleSeconds` (kept as the fallback).
-  Superseded by 0.3.81 for removals: Goo Evolution waits only on `UDEvent_DeviceLocked`.
+  `GooBelt_EvolutionUDLocked`/`GooBelt_EvolutionUDUnlocked` (cap 16, deduped), and `WaitForDevice` waits
+  for the `libs.GetRenderedDevice` form (as `UDCustomDeviceMain.psc:3361-3366`) in the locked list. Removals
+  do not wait for `UDEvent_DeviceUnlocked`: `FinishUDRemoval` finishes UD's cleanup itself (below).
 - **Global-to-global dialogue condition:** the "How long..." INFO compares
   `GetGlobalValue(GameDaysPassed)` (`Skyrim.esm:0x39`) with a global, which Mutagen models as
   `ConditionGlobal` (`Records/Dialogue.cs:597-608`); `TrappedVerifier` reads it back
@@ -796,6 +811,8 @@ Evidence is `file:line` into `Scripts/Source` and the pinned `tools/deps` source
 
 ### Put-back and covered devices
 
+The rule: `docs/spec/devices/warded.md` "Covered devices are put back". Source evidence follows.
+
 - **Covered devices are put back (0.3.67; re-lock logic in this section unverified in game):**
   `GooBelt_WardedMonitorScript.psc:386-640` (`OnRestraintRemoved` `:451`, `RelockOne` `:535`,
   `ResetRelockState` `:608`), fed (0.3.69) by `GooBelt_WardedPlayerAlias.OnItemRemoved` on the Player
@@ -861,15 +878,11 @@ Evidence is `file:line` into `Scripts/Source` and the pinned `tools/deps` source
   `GooBelt_WardedMonitorScript` in 0.3.67 logged `Cannot cast from None to Armor[]` and `Cannot create
   an array into a non-array variable` on a pre-existing save. The cause (variable absent from the old
   instance) is reasoned; 0.3.70 uses StorageUtil form lists (`StorageUtil.psc:27-77`) instead.
-- **Put-back covers (0.3.100; 0.3.128 added the Red and White Soul-Goo belts, now nine via `SoulGooBeltRedRendered`/`SoulGooBeltWhiteRendered`, indices 7 and 8 of `PutBackCoverAt`):** seven covers, in `GooBelt_WardedMonitorScript.CoverAt` order: Warded belt,
-  Goo Evolution belt, Goo-Steel belt, Soul-Goo belt, Warded bra, Goo-Steel bra,
-  Soul-Goo catsuit until 0.3.127 (`GooBelt_WardedMonitorScript.psc` `CoverAt`/`CoverCount`, ids in
-  `GooBelt_Utils.psc` `GooSteelBeltRenderedId` etc.). `FindCover` returns the first worn cover with the
-  keyword; `RelockOne` strips the keyword from every worn cover carrying it (up to 16 pairs) and
-  `ResetRelockState` restores them all. Evidence for the need: Papyrus.0.log 2026-11-14 01:33:45 shows four
-  devices under the catsuit and the Soul-Goo belt "not under a worn cover; not put back". Since 0.3.128 the catsuit is no longer a
-  cover (`PutBackCoverAt` indices 0-6 only) (the monitor keeps a one-time
-  `RestoreCoveredDevices` migration that restores plugs and piercings older saves left zeroed).
+- **Put-back covers:** nine covers, in `GooBelt_WardedMonitorScript.PutBackCoverAt` order (`GooBelt_WardedMonitorScript.psc:535-562`):
+  Warded belt, Goo Evolution belt, Goo-Steel belt, Soul-Goo belt, Pure Goo belt, Warded bra, Goo-Steel bra, then the Red and White
+  Soul-Goo belts (ids in `GooBelt_Utils.psc` `GooSteelBeltRenderedId` etc.). The Soul-Goo catsuits are not covers. `FindCover`
+  returns the first worn cover with the keyword; `RelockOne` strips the keyword from every worn cover carrying it (up to 16
+  pairs) and `ResetRelockState` restores them all.
 
 ### The Pure Goo Belt (0.3.110)
 
