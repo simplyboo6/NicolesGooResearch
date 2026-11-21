@@ -264,6 +264,13 @@ Function Complete()
     _completing = True
     Actor loc_player = Game.GetPlayer()
     Actor loc_nicole = NicoleAlias.GetActorReference()
+    if !loc_nicole
+        ; Checked before anything is changed: without Nicole the swap timer below cannot be written and she would never get
+        ; the Warded set. Staying at stage 50 offers the topic again, like a belt that will not come off.
+        Debug.Trace("GooBelt: Goo Evolution cannot complete, the Nicole alias is empty; staying at stage 50 to retry")
+        _completing = False
+        return
+    endif
     GooBelt_Utils.AuthorizeRemoval(loc_player)
     ; Not destroyed: the belt stays in the inventory so it can be handed to Nicole.
     RemoveDevice(loc_player, WardedBeltInventory, BeltKeyword, False)
@@ -295,10 +302,8 @@ Function Complete()
         RegisterForSingleUpdate(NotificationFirstDelaySeconds)
     endif
 
-    if loc_nicole
-        StorageUtil.SetFloatValue(loc_nicole, NicoleSetTimeKey, Utility.GetCurrentGameTime() + NicoleSetDelayDays)
-        ArmNicoleSetTimer()
-    endif
+    StorageUtil.SetFloatValue(loc_nicole, NicoleSetTimeKey, Utility.GetCurrentGameTime() + NicoleSetDelayDays)
+    ArmNicoleSetTimer()
 
     SetObjectiveCompleted(50, True)
     SetStage(100)

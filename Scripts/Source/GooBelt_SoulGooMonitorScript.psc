@@ -4,8 +4,7 @@ Scriptname GooBelt_SoulGooMonitorScript extends Quest
  mittens; for the boots, hobbles and shackles; for the hood, gags and blindfolds) that locks onto any actor wearing the
  piece (the player, Nicole in her own Soul-Goo outfit, or a follower) is removed again, unless it is ours, a quest
  device or a generic-blocked one, or the player equipped it deliberately. The catsuit has no chastity function and
- covers nothing. Setup also migrates saves from 0.3.127 and earlier, which may have left plugs' and piercings'
- values zeroed (RestoreCoveredDevices).}
+ covers nothing.}
 
 zadLibs Property libs Auto
 UDCustomDeviceMain Property UDCDmain Auto
@@ -28,13 +27,6 @@ Float Property KeywordRestoreSeconds = 5.0 AutoReadOnly
 
 ; State is StorageUtil only, with no script-level arrays: an array cannot be created on an existing save's quest
 ; instance.
-; MIGRATION from 0.3.127 and earlier, which saved these while it zeroed devices (read by RestoreCoveredDevices only;
-; nothing writes them any more). The covered rendered devices, as a form list on this quest. Per rendered device R, on
-; R itself: the original accessibility of each lock, the original durability damage and the original cut chance.
-String Property SuppressedKey = "GooBelt_CoverSuppressed" AutoReadOnly
-String Property AccessKey = "GooBelt_CoverAccess" AutoReadOnly
-String Property DurabilityKey = "GooBelt_CoverDurability" AutoReadOnly
-String Property CutKey = "GooBelt_CoverCut" AutoReadOnly
 
 ; Soul-Goo blocking queue: four parallel StorageUtil lists on this quest (inventory form, rendered form, 1 when the
 ; entry came from DD's DDI_DeviceEquipped rather than UD's event, and the wearer). Stale entries after a load are dropped in Setup.
@@ -56,7 +48,14 @@ Float Property BlockPollSeconds = 0.25 AutoReadOnly
 String Property DeliberateKey = "GooBelt_DeliberateEquip" AutoReadOnly
 Float Property DeliberateSeconds = 30.0 AutoReadOnly
 
+; True while ProcessBlocks drains the queue. A save can be made mid-drain, and loading it resumes that thread from the
+; save, so a _blocking in a save belongs to a thread the same save resumes. Setup clears it anyway, since the resumed
+; thread can be stuck on an event that never arrives, and bumps _blockGeneration so a resumed thread stops instead of
+; touching these fields.
 Bool _blocking = False
+; Changes on every Setup; ProcessBlocks captures it when it takes _blocking and stops, touching nothing, once it differs.
+; A plain Int, never an array.
+Int _blockGeneration = 0
 ; Devious Interests compatibility: whether DeviousInterests.esp is loaded, looked up once per game load (Setup).
 Bool _diChecked = False
 Bool _diInstalled = False
@@ -85,7 +84,9 @@ Keyword _kwCorset = None
 
 ; Runs at startup and on every game load (from the alias).
 Function Setup()
-    ; A blocking thread lost to the load would leave this set and disable the monitor.
+    ; A drain thread the load resumed must not keep this set (it may never finish and would disable the monitor), and stops
+    ; at its next check because of the generation bump.
+    _blockGeneration += 1
     _blocking = False
     _activeBlock = None
     _activeWearer = None
@@ -99,7 +100,6 @@ Function Setup()
     RegisterForModEvent("DDI_DeviceEquipped", "OnDDDeviceEquipped")
     RegisterForModEvent("UDEvent_DeviceLocked", "OnUDDeviceLocked")
     RegisterForModEvent("UDEvent_DeviceUnlocked", "OnUDDeviceUnlocked")
-    RestoreCoveredDevices()
 EndFunction
 
 ; Reads the blocked-device keywords from libs; per game load, from Setup, and lazily when a check runs before Setup has.
@@ -220,64 +220,6 @@ Event OnUDDeviceUnlocked(String asSource, Form akActor, Form akInventory, Form a
     ; A later scripted re-lock of the same device is blocked again.
     StorageUtil.UnsetFloatValue(Game.GetPlayer(), DeliberateKey + akInventory)
 EndEvent
-
-; MIGRATION from 0.3.127 and earlier: those builds made a covered nipple piercing's locks inaccessible
-; and zeroed its durability damage and cut chance, saving the originals per device. A save made then may still list
-; such devices; this restores each one the player still wears (the saved lock accessibility as a delta from the current
-; value, the durability damage and the cut chance) and forgets it; once the list is empty, later loads do nothing.
-; A worn device UD does not know yet (UD may not have registered it this early in a load) stays
-; listed for the next load; one the player no longer wears is forgotten without a restore.
-Function RestoreCoveredDevices()
-    Int loc_listed = StorageUtil.FormListCount(self, SuppressedKey)
-    if loc_listed == 0
-        return
-    endif
-    if !libs || !UDCDmain
-        Debug.Trace("GooBelt: cover migration skipped; libs=" + libs + " UDCDmain=" + UDCDmain)
-        return
-    endif
-    Actor loc_player = Game.GetPlayer()
-    while loc_listed > 0
-        loc_listed -= 1
-        Armor loc_rendered = StorageUtil.FormListGet(self, SuppressedKey, loc_listed) as Armor
-        if !loc_rendered
-            StorageUtil.FormListRemoveAt(self, SuppressedKey, loc_listed)
-        elseif loc_player.GetItemCount(loc_rendered) == 0
-            Debug.Trace("GooBelt: cover migration forgetting removed device " + loc_rendered)
-            Forget(loc_rendered)
-        else
-            UD_CustomDevice_RenderScript loc_device = UDCDmain.getDeviceByRender(loc_player, loc_rendered)
-            if loc_device
-                Int loc_saved = StorageUtil.IntListCount(loc_rendered, AccessKey)
-                Int loc_locks = loc_device.GetLockNumber()
-                Int loc_lock = 0
-                while loc_lock < loc_saved && loc_lock < loc_locks
-                    ; A delta from the current value (0 after the old cover's clamp), so a lock another mod changed is
-                    ; still restored exactly.
-                    loc_device.UpdateLockAccessibility(loc_lock, StorageUtil.IntListGet(loc_rendered, AccessKey, \
-                        loc_lock) \
-                        - loc_device.GetNthLockAccessibility(loc_lock))
-                    loc_lock += 1
-                endwhile
-                loc_device.UD_durability_damage_base = StorageUtil.GetFloatValue(loc_rendered, DurabilityKey, \
-                    loc_device.UD_durability_damage_base)
-                loc_device.UD_CutChance = StorageUtil.GetFloatValue(loc_rendered, CutKey, loc_device.UD_CutChance)
-                Debug.Trace("GooBelt: cover migration restored " + loc_rendered)
-                Forget(loc_rendered)
-            else
-                Debug.Trace("GooBelt: cover migration waiting for UD to know " + loc_rendered)
-            endif
-        endif
-    endwhile
-EndFunction
-
-; Clears the saved originals and the list entry without touching the device.
-Function Forget(Armor akRendered)
-    StorageUtil.IntListClear(akRendered, AccessKey)
-    StorageUtil.UnsetFloatValue(akRendered, DurabilityKey)
-    StorageUtil.UnsetFloatValue(akRendered, CutKey)
-    StorageUtil.FormListRemove(self, SuppressedKey, akRendered, True)
-EndFunction
 
 ; ---- Blocking (docs/spec/devices/soul-goo.md "Monitor") ----
 
@@ -448,8 +390,9 @@ Function ProcessBlocks()
     endif
 
     _blocking = True
+    Int loc_generation = _blockGeneration
     while True
-        while StorageUtil.FormListCount(self, BlockQueueKey) > 0
+        while StorageUtil.FormListCount(self, BlockQueueKey) > 0 && loc_generation == _blockGeneration
             Armor loc_inventory = StorageUtil.FormListShift(self, BlockQueueKey) as Armor
             Armor loc_rendered = StorageUtil.FormListShift(self, BlockQueueRenderedKey) as Armor
             Bool loc_fromDD = StorageUtil.IntListShift(self, BlockQueueDDKey) == 1
@@ -459,18 +402,40 @@ Function ProcessBlocks()
             if loc_wearer
                 BlockOne(loc_wearer, loc_inventory, loc_rendered, loc_fromDD)
             endif
+            if IsStaleBlockPass(loc_generation)
+                return
+            endif
             _activeBlock = None
             _activeWearer = None
         endwhile
+        if IsStaleBlockPass(loc_generation)
+            return
+        endif
         ; One UD slot cleanup per wearer for the whole drained queue rather than one per removed device.
         CleanUpBlockedWearers()
+        if IsStaleBlockPass(loc_generation)
+            return
+        endif
         _blocking = False
         ; An entry queued after the last check was left to this loop, so look again before leaving.
         if StorageUtil.FormListCount(self, BlockQueueKey) == 0
             return
         endif
+        if IsStaleBlockPass(loc_generation)
+            return
+        endif
         _blocking = True
     endwhile
+EndFunction
+
+; True when Setup has run since this drain took _blocking: the thread is from before the load and must leave _blocking and
+; the active fields alone.
+Bool Function IsStaleBlockPass(Int aiGeneration)
+    if aiGeneration == _blockGeneration
+        return False
+    endif
+    Debug.Trace("GooBelt: Soul-Goo block pass from before the load stopped")
+    return True
 EndFunction
 
 ; Runs the UD slot cleanup for each wearer RemoveBlocked recorded, then forgets them.
@@ -591,6 +556,12 @@ Int Property PushOffFailed = 2 AutoReadOnly
 ; with BlockOne's removal: destroy-on-remove devices are destroyed, others stay in the inventory. Exempt devices (quest
 ; and generic-blocked ones) are never removed. May block for several seconds.
 Int Function PushOffDevice(Armor akInventory)
+    ; ProcessBlocks is removing this very device right now; unlocking it here too would race that removal. The caller
+    ; treats a failure as a backoff and asks again.
+    if akInventory && akInventory == _activeBlock
+        Debug.Trace("GooBelt: Soul-Goo is already removing " + akInventory + "; push-off deferred")
+        return PushOffFailed
+    endif
     Armor loc_rendered = None
     if akInventory
         loc_rendered = zadNativeFunctions.GetRenderDevice(akInventory)

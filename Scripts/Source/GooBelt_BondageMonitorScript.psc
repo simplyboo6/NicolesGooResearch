@@ -97,8 +97,14 @@ String Property ForeignGagMessage = "The goo cannot reach your mouth through tha
 ; change events are acted on. Setup clears it, and so every other flag below: none of them survives a load.
 Bool _awake = False
 ; True while a reconcile pass runs; a second caller only sets _dirty, which makes the running pass go round once more.
+; A save can be made mid-pass, and loading it resumes that pass's thread from the save, so a _busy in a save belongs to a
+; thread the same save resumes. Setup clears it anyway, since the resumed thread can be stuck on an event that never
+; arrives, and bumps _passGeneration so a resumed thread stops instead of touching the flags.
 Bool _busy = False
 Bool _dirty = False
+; Changes whenever _busy is cleared from outside the pass that holds it (Setup, the stale watchdog); every pass captures
+; it when it takes _busy and stops, touching nothing, once it differs. A plain Int, never an array.
+Int _passGeneration = 0
 ; Real time the running pass started (set before every pass, so chained passes each get the full allowance); see
 ; StaleBusySeconds. Utility.GetCurrentRealTime restarts with every game session, and Setup clears _busy on load.
 Float _busySince = 0.0
@@ -185,8 +191,10 @@ Function Setup()
     Actor loc_player = Game.GetPlayer()
     _ready = False
     if _busy
-        ; A thread lost to the load may have been mid-removal.
+        ; A thread the load resumed may have been mid-removal, and may never finish: its authorization is dropped and the
+        ; generation bump makes it stop at its next check.
         GooBelt_Utils.ResetRemoval(loc_player)
+        _passGeneration += 1
     endif
     _busy = False
     _dirty = False
@@ -492,27 +500,52 @@ Function Reconcile()
         if Utility.GetCurrentRealTime() - _busySince <= StaleBusySeconds
             return
         endif
-        ; The thread that held _busy died (a lost thread leaves it set until the next load): clear it and carry on.
+        ; The thread that held _busy is stuck or died: clear it and carry on. The generation bump stops that thread should it
+        ; ever resume.
         Debug.Trace("GooBelt: bondage monitor pass stale for over " + StaleBusySeconds + " s; resetting")
         GooBelt_Utils.ResetRemoval(Game.GetPlayer())
+        _passGeneration += 1
         _busy = False
     endif
 
     _busy = True
+    Int loc_generation = _passGeneration
     while True
         while _dirty
             _dirty = False
             _busySince = Utility.GetCurrentRealTime()
             ReconcileOnce()
+            if IsStalePass(loc_generation)
+                return
+            endif
         endwhile
+        if IsStalePass(loc_generation)
+            return
+        endif
         FinishReconcile()
+        if IsStalePass(loc_generation)
+            return
+        endif
         _busy = False
         ; A caller that arrived after the last check saw _busy and returned, so look again before leaving.
         if !_dirty
             return
         endif
+        if IsStalePass(loc_generation)
+            return
+        endif
         _busy = True
     endwhile
+EndFunction
+
+; True when Setup or the stale watchdog cleared _busy since this pass took it: the pass then belongs to a thread from
+; before the load (or a lost one) and must leave _busy, _dirty and the removal authorization alone.
+Bool Function IsStalePass(Int aiGeneration)
+    if aiGeneration == _passGeneration
+        return False
+    endif
+    Debug.Trace("GooBelt: bondage monitor pass from before the load stopped")
+    return True
 EndFunction
 
 ; One pass, with the failure bookkeeping around it: a failed step backs off (BackoffStartSeconds, doubling up to

@@ -67,6 +67,10 @@ Bool _charmGranted = False
 ; so a counter is needed rather than a flag.
 Int _ignoreRemovals = 0
 Bool _loggedNoDc = False
+; The Devious Curses charm, resolved once per session (GetCharm) because every inventory removal asks for it. Cleared
+; on every load (ResetTransientState), so installing or removing Devious Curses between sessions is picked up.
+MiscObject _charm = None
+Bool _charmResolved = False
 Bool _loggedNoPo3 = False
 
 ; Re-lock queue: two StorageUtil form lists on this quest, kept at the same index. They are not script-level arrays
@@ -79,11 +83,16 @@ Int _generation = 0
 Armor _activeRendered = None
 
 MiscObject Function GetCharm()
+    if _charmResolved
+        return _charm
+    endif
+
     if Game.GetModByName(GooBelt_FormIds.DeviousCursesPlugin()) == 255
         if !_loggedNoDc
             _loggedNoDc = True
             Debug.Trace("GooBelt: Devious Curses not loaded; Warded charm is disabled")
         endif
+        _charmResolved = True
         return None
     endif
 
@@ -95,6 +104,8 @@ MiscObject Function GetCharm()
         _loggedNoDc = True
         Debug.Trace("GooBelt: Warding Charm form not found in " + GooBelt_FormIds.DeviousCursesPlugin())
     endif
+    _charm = loc_charm
+    _charmResolved = True
     return loc_charm
 EndFunction
 
@@ -137,6 +148,8 @@ Function ResetTransientState()
     _busy = False
     _dirty = False
     _ignoreRemovals = 0
+    _charm = None
+    _charmResolved = False
 EndFunction
 
 Function RefreshOnce()

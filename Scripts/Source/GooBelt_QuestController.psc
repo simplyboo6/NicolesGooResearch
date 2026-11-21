@@ -532,14 +532,14 @@ Function TryBuySoulKey(Actor akSpeaker)
     endif
 
     if loc_player.GetItemCount(BlackSoulGem) < 1 || loc_player.GetItemCount(Gold) < KeyPrice
-        Debug.Notification("Nicole needs one filled Black Soul Gem and 500 septims.")
+        Debug.Notification("Nicole needs one filled Black Soul Gem and " + KeyPrice + " septims.")
         return
     endif
 
     loc_player.RemoveItem(BlackSoulGem, 1)
     loc_player.RemoveItem(Gold, KeyPrice)
     loc_player.AddItem(SoulKey, 1)
-    Debug.Trace("GooBelt: sold Soul Key for one filled Black Soul Gem and 500 septims")
+    Debug.Trace("GooBelt: sold Soul Key for one filled Black Soul Gem and " + KeyPrice + " septims")
     Debug.Notification("Nicole hands you a Soul Key.")
 
     if GetStage() == 70
