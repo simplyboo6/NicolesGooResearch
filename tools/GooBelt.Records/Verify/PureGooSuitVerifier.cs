@@ -1,5 +1,6 @@
 using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Skyrim;
+using static GooBelt.Records.ConditionChecks;
 
 namespace GooBelt.Records;
 
@@ -247,30 +248,6 @@ internal static class PureGooSuitVerifier
     }
 
     // Helpers for the dialogue checks.
-    private static bool HasStage(IDialogResponsesGetter? info, FormKey stageQuest, CompareOperator op, float value) =>
-        info?.Conditions.Any(condition => condition.Data is IGetStageConditionDataGetter stage && stage.Quest.Link.FormKey == stageQuest
-            && condition.CompareOperator == op && condition is IConditionFloatGetter { ComparisonValue: var found } && found == value) == true;
-
-    private static bool HasRunning(IDialogResponsesGetter? info, FormKey quest, float value) =>
-        info?.Conditions.Any(condition => condition.Data is IGetQuestRunningConditionDataGetter running && running.Quest.Link.FormKey == quest
-            && condition.CompareOperator == CompareOperator.EqualTo && condition is IConditionFloatGetter { ComparisonValue: var found } && found == value) == true;
-
-    private static bool HasGlobal(IDialogResponsesGetter? info, FormKey global, float value) =>
-        info?.Conditions.Any(condition => condition.Data is IGetGlobalValueConditionDataGetter found && found.Global.Link.FormKey == global
-            && condition.CompareOperator == CompareOperator.EqualTo && condition is IConditionFloatGetter { ComparisonValue: var number } && number == value) == true;
-
-    private static bool IsSpokenBy(IDialogResponsesGetter? info, FormKey? npc) =>
-        info?.Conditions.Any(condition => condition.Data is IGetIsIDConditionDataGetter id && id.Object.Link.FormKey == npc
-            && condition.CompareOperator == CompareOperator.EqualTo && condition is IConditionFloatGetter { ComparisonValue: 1 }) == true;
-
-    // WornHasKeyword(zad_Lockable) on the player, compared with the given value.
-    private static bool WearsLockable(IDialogResponsesGetter? info, float value) =>
-        info?.Conditions.Any(condition => condition.Data is IWornHasKeywordConditionDataGetter worn
-            && worn.Keyword.Link.FormKey == GameForms.ZadLockable && worn.Reference.FormKey == GameForms.PlayerRef
-            && condition.CompareOperator == CompareOperator.EqualTo && condition is IConditionFloatGetter { ComparisonValue: var found } && found == value) == true;
-
-    private static bool IsGoodbye(IDialogResponsesGetter? info) => info?.Flags?.Flags == DialogResponses.Flag.Goodbye;
-
     private static string? Fragment(IDialogResponsesGetter? info) =>
         info?.VirtualMachineAdapter?.ScriptFragments?.OnEnd is { FragmentName: "Fragment_0" } end ? end.ScriptName : null;
 
@@ -325,13 +302,13 @@ internal static class PureGooSuitVerifier
             refusedInfo?.FormKey == new FormKey(GooBelt, 0x96D)
             && Lines(refusedInfo, "I can't start the test while you're wearing any restraints.") && IsGoodbye(refusedInfo)
             && HasRunning(refusedInfo, quest.FormKey, 0) && IsSpokenBy(refusedInfo, nicole) && refusedInfo?.VirtualMachineAdapter is null
-            && WearsLockable(refusedInfo, 1));
+            && WearsRestraint(refusedInfo, 1));
         var laterInfo = later?.Responses.SingleOrDefault();
         context.Check("Okay says its line as a goodbye while the quest is not running, and its fragment starts the quest",
             Lines(okayInfo, "Wonderful. You'll need protecting too, so I made you a suit of your own.",
                 "Hold still while I seal you in. Only I can take it off, so don't lose me in there.",
                 "The inner door takes a coral dragon claw, so keep an eye out for one inside.")
-            && WearsLockable(okayInfo, 0) && IsGoodbye(okayInfo) && HasRunning(okayInfo, quest.FormKey, 0) && IsSpokenBy(okayInfo, nicole)
+            && WearsRestraint(okayInfo, 0) && IsGoodbye(okayInfo) && HasRunning(okayInfo, quest.FormKey, 0) && IsSpokenBy(okayInfo, nicole)
             && Fragment(okayInfo) == "TIF_GooBelt_PureGooSuitStart" && FragmentObject(okayInfo, "PureGooSuit") == quest.FormKey);
         context.Check("Maybe later says its line as a goodbye with no fragment",
             Lines(laterInfo, "Suit yourself. I'll be here when you're ready.") && IsGoodbye(laterInfo) && HasRunning(laterInfo, quest.FormKey, 0)

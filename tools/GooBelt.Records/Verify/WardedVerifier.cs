@@ -197,26 +197,14 @@ internal static class WardedVerifier
 
         foreach (var (recipeId, createdId, baseItem) in expected)
         {
-            var recipe = mod.ConstructibleObjects.SingleOrDefault(candidate => candidate.EditorID == recipeId);
             var created = mod.Armors.SingleOrDefault(armor => armor.EditorID == createdId);
-            context.Check($"{recipeId} exists", recipe is not null);
-            if (recipe is null)
-            {
-                continue;
-            }
-
-            context.Check($"{recipeId} creates {createdId}", created is not null && recipe.CreatedObject.FormKey == created.FormKey);
-            context.Check($"{recipeId} workbench is the forge", recipe.WorkbenchKeyword.FormKey == GameForms.CraftingSmithingForge);
-            context.Check($"{recipeId} creates one item", recipe.CreatedObjectCount == 1);
-            context.Check($"{recipeId} has exactly three ingredients", recipe.Items?.Count == 3);
-            context.Check($"{recipeId} uses one Steel (Padded) base", context.HasItem(recipe, baseItem, 1));
-            context.Check($"{recipeId} uses one Concentrated Goo", context.HasItem(recipe, GameForms.ConcentratedGoo, 1));
-            context.Check($"{recipeId} uses one filled Black Soul Gem", context.HasItem(recipe, filledGem, 1));
-            context.Check($"{recipeId} has exactly one condition, GooBelt_WardedRecipesUnlocked == 1",
-                recipe.Conditions.Count == 1
-                && recipe.Conditions[0] is ConditionFloat { CompareOperator: CompareOperator.EqualTo, ComparisonValue: 1 } condition
-                && condition.Data is GetGlobalValueConditionData global
-                && global.Global.Link.FormKey == unlocked?.FormKey);
+            RecipeChecks.Verify(
+                context,
+                recipeId,
+                created?.FormKey,
+                [(baseItem, 1), (GameForms.ConcentratedGoo, 1), (filledGem, 1)],
+                gated: true,
+                unlocked?.FormKey);
         }
     }
 

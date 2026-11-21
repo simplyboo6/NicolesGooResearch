@@ -65,46 +65,12 @@ internal static class DeviceChecks
             && !context.HasKeyword(rendered, GameForms.ZadPlugVaginal)
             && !context.HasKeyword(rendered, GameForms.ZadPiercingsVaginal));
 
-        var inventoryScript = context.Script(inventory, "GooBelt_EquipScript");
-        context.Check($"{label} inventory VMAD script", inventoryScript is not null);
-        if (inventoryScript is not null)
-        {
-            context.Check($"{label} deviceInventory link", context.ObjectProperty(inventoryScript, "deviceInventory") == inventory.FormKey);
-            context.Check($"{label} deviceRendered link", context.ObjectProperty(inventoryScript, "deviceRendered") == rendered.FormKey);
-            context.Check($"{label} zad_DeviousDevice link", context.ObjectProperty(inventoryScript, "zad_DeviousDevice") == expected.DeviousKeyword);
-            context.Check($"{label} libs link", context.ObjectProperty(inventoryScript, "libs") == GameForms.DdLibsQuest);
-            context.Check($"{label} deviceName", context.StringProperty(inventoryScript, "deviceName") == inventory.Name?.String);
-            context.Check($"{label} deviceKey link", context.ObjectProperty(inventoryScript, "deviceKey") == soulKey);
-            context.Check($"{label} inventory has no GooProtectionQuest link", context.ObjectProperty(inventoryScript, "GooProtectionQuest") is null);
-            context.Check($"{label} NumberOfKeysNeeded", context.IntProperty(inventoryScript, "NumberOfKeysNeeded") == 1);
-            context.Check($"{label} DestroyOnRemove", context.BoolProperty(inventoryScript, "DestroyOnRemove") == false);
-            context.Check($"{label} KeyBreakChance", context.FloatProperty(inventoryScript, "KeyBreakChance") == 0f);
-            context.Check($"{label} LockJamChance", context.FloatProperty(inventoryScript, "LockJamChance") == 0f);
-            context.Check($"{label} LockAccessDifficulty", context.FloatProperty(inventoryScript, "LockAccessDifficulty") == 0f);
-            context.Check($"{label} LockPickEscapeChance", context.FloatProperty(inventoryScript, "LockPickEscapeChance") == 0f);
-        }
-
-        var renderedScript = context.Script(rendered, expected.RenderScript);
-        context.Check($"{label} rendered VMAD script", renderedScript is not null);
-        if (renderedScript is not null)
-        {
-            context.Check($"{label} rendered deviceInventory link", context.ObjectProperty(renderedScript, "deviceInventory") == inventory.FormKey);
-            context.Check($"{label} rendered UD_DeviceKeyword", context.ObjectProperty(renderedScript, "UD_DeviceKeyword") == expected.DeviousKeyword);
-            context.Check($"{label} rendered RemovalToken", context.ObjectProperty(renderedScript, "RemovalToken") == removalToken);
-            context.Check($"{label} rendered zad_deviceKey", context.ObjectProperty(renderedScript, "zad_deviceKey") == soulKey);
-            context.Check($"{label} one Soul Lock", context.IntListProperty(renderedScript, "UD_LockList")?.SequenceEqual([Items.SoulLock]) == true);
-            context.Check($"{label} Soul Lock name", context.StringListProperty(renderedScript, "UD_LockNameList")?.SequenceEqual(["Soul Lock"]) == true);
-            context.Check($"{label} UD_Level", context.IntProperty(renderedScript, "UD_Level") == 1);
-            context.Check($"{label} UD_Cooldown", context.IntProperty(renderedScript, "UD_Cooldown") == 0);
-            context.Check($"{label} UD_CutChance", context.FloatProperty(renderedScript, "UD_CutChance") == 0f);
-            context.Check($"{label} UD_ResistPhysical", context.FloatProperty(renderedScript, "UD_ResistPhysical") == 0f);
-            context.Check($"{label} UD_ResistMagicka", context.FloatProperty(renderedScript, "UD_ResistMagicka") == 0f);
-            context.Check($"{label} UD_base_stat_drain", context.FloatProperty(renderedScript, "UD_base_stat_drain") == 0f);
-            context.Check($"{label} UD_durability_damage_base", context.FloatProperty(renderedScript, "UD_durability_damage_base") == 0f);
-            context.Check($"{label} UD_StruggleCritChance", context.IntProperty(renderedScript, "UD_StruggleCritChance") == 0);
-            context.Check($"{label} UD_StruggleCritDuration", context.FloatProperty(renderedScript, "UD_StruggleCritDuration") == 0f);
-            context.Check($"{label} UD_StruggleCritMul", context.FloatProperty(renderedScript, "UD_StruggleCritMul") == 0f);
-        }
+        VerifyScripts(
+            context,
+            label,
+            inventory,
+            rendered,
+            new ScriptExpectation(expected.DeviousKeyword, expected.RenderScript, removalToken, soulKey, inventory.Name?.String, ExpectsGooProtectionQuest: false, ZeroedTuning: true));
     }
 
     internal static void VerifyVariant(
@@ -148,54 +114,94 @@ internal static class DeviceChecks
         // Nipple piercings are deliberately not blocked by the belt; only the bra carries this keyword.
         context.Check($"{suffix}: rendered has no nipple-piercing keyword", !context.HasKeyword(rendered, GameForms.ZadPiercingsNipple));
 
+        VerifyScripts(
+            context,
+            $"{suffix}:",
+            inventory,
+            rendered,
+            new ScriptExpectation(GameForms.ZadDeviousBelt, "GooBelt_BeltRenderScript", removalToken, soulKey, inventory.Name?.String, hasGooProtectionQuest, ZeroedTuning: true));
+    }
+
+    /// <summary>What the inventory (GooBelt_EquipScript) and rendered scripts of one device must link and set.</summary>
+    /// <param name="DeviceName">The inventory script's deviceName; the item's name.</param>
+    /// <param name="ExpectsGooProtectionQuest">True links the GooProtection quest on the inventory script, false means no link.</param>
+    /// <param name="ZeroedTuning">The belt, bra, collar and cuff scripts also zero every key, lock and struggle tuning value.</param>
+    internal sealed record ScriptExpectation(
+        FormKey DeviousKeyword,
+        string RenderScript,
+        FormKey RemovalToken,
+        FormKey SoulKey,
+        string? DeviceName,
+        bool ExpectsGooProtectionQuest,
+        bool ZeroedTuning);
+
+    /// <summary>
+    /// The script checks every device shares. Returns the scripts so a caller can add its own checks; null when missing.
+    /// The label is used as a prefix, so it carries its own separator ("Label" or "Suffix:").
+    /// </summary>
+    internal static (ScriptEntry? Inventory, ScriptEntry? Rendered) VerifyScripts(
+        VerificationContext context,
+        string label,
+        Armor inventory,
+        Armor rendered,
+        ScriptExpectation expected)
+    {
         var inventoryScript = context.Script(inventory, "GooBelt_EquipScript");
-        context.Check($"{suffix}: inventory VMAD script", inventoryScript is not null);
+        context.Check($"{label} inventory VMAD script", inventoryScript is not null);
         if (inventoryScript is not null)
         {
-            context.Check($"{suffix}: deviceInventory link", context.ObjectProperty(inventoryScript, "deviceInventory") == inventory.FormKey);
-            context.Check($"{suffix}: deviceRendered link", context.ObjectProperty(inventoryScript, "deviceRendered") == rendered.FormKey);
-            context.Check($"{suffix}: zad_DeviousDevice link", context.ObjectProperty(inventoryScript, "zad_DeviousDevice") == GameForms.ZadDeviousBelt);
-            context.Check($"{suffix}: libs link", context.ObjectProperty(inventoryScript, "libs") == GameForms.DdLibsQuest);
-            context.Check($"{suffix}: deviceName", context.StringProperty(inventoryScript, "deviceName") == inventory.Name?.String);
-            context.Check($"{suffix}: deviceKey link", context.ObjectProperty(inventoryScript, "deviceKey") == soulKey);
-            if (hasGooProtectionQuest)
+            context.Check($"{label} deviceInventory link", context.ObjectProperty(inventoryScript, "deviceInventory") == inventory.FormKey);
+            context.Check($"{label} deviceRendered link", context.ObjectProperty(inventoryScript, "deviceRendered") == rendered.FormKey);
+            context.Check($"{label} zad_DeviousDevice link", context.ObjectProperty(inventoryScript, "zad_DeviousDevice") == expected.DeviousKeyword);
+            context.Check($"{label} libs link", context.ObjectProperty(inventoryScript, "libs") == GameForms.DdLibsQuest);
+            context.Check($"{label} deviceName", context.StringProperty(inventoryScript, "deviceName") == expected.DeviceName);
+            context.Check($"{label} deviceKey link", context.ObjectProperty(inventoryScript, "deviceKey") == expected.SoulKey);
+            if (expected.ExpectsGooProtectionQuest)
             {
-                context.Check($"{suffix}: GooProtectionQuest link", context.ObjectProperty(inventoryScript, "GooProtectionQuest") == mod.Quests.SingleOrDefault(quest => quest.EditorID == "GooProtection")?.FormKey);
+                context.Check($"{label} GooProtectionQuest link", context.ObjectProperty(inventoryScript, "GooProtectionQuest") == context.Mod.Quests.SingleOrDefault(quest => quest.EditorID == "GooProtection")?.FormKey);
             }
             else
             {
-                context.Check($"{suffix}: inventory has no GooProtectionQuest link", context.ObjectProperty(inventoryScript, "GooProtectionQuest") is null);
+                context.Check($"{label} inventory has no GooProtectionQuest link", context.ObjectProperty(inventoryScript, "GooProtectionQuest") is null);
             }
 
-            context.Check($"{suffix}: NumberOfKeysNeeded", context.IntProperty(inventoryScript, "NumberOfKeysNeeded") == 1);
-            context.Check($"{suffix}: DestroyOnRemove", context.BoolProperty(inventoryScript, "DestroyOnRemove") == false);
-            context.Check($"{suffix}: KeyBreakChance", context.FloatProperty(inventoryScript, "KeyBreakChance") == 0f);
-            context.Check($"{suffix}: LockJamChance", context.FloatProperty(inventoryScript, "LockJamChance") == 0f);
-            context.Check($"{suffix}: LockAccessDifficulty", context.FloatProperty(inventoryScript, "LockAccessDifficulty") == 0f);
-            context.Check($"{suffix}: LockPickEscapeChance", context.FloatProperty(inventoryScript, "LockPickEscapeChance") == 0f);
+            context.Check($"{label} NumberOfKeysNeeded", context.IntProperty(inventoryScript, "NumberOfKeysNeeded") == 1);
+            context.Check($"{label} DestroyOnRemove", context.BoolProperty(inventoryScript, "DestroyOnRemove") == false);
+            if (expected.ZeroedTuning)
+            {
+                context.Check($"{label} KeyBreakChance", context.FloatProperty(inventoryScript, "KeyBreakChance") == 0f);
+                context.Check($"{label} LockJamChance", context.FloatProperty(inventoryScript, "LockJamChance") == 0f);
+                context.Check($"{label} LockAccessDifficulty", context.FloatProperty(inventoryScript, "LockAccessDifficulty") == 0f);
+                context.Check($"{label} LockPickEscapeChance", context.FloatProperty(inventoryScript, "LockPickEscapeChance") == 0f);
+            }
         }
 
-        var renderedScript = context.Script(rendered, "GooBelt_BeltRenderScript");
-        context.Check($"{suffix}: rendered VMAD script", renderedScript is not null);
+        var renderedScript = context.Script(rendered, expected.RenderScript);
+        context.Check($"{label} rendered VMAD script {expected.RenderScript}", renderedScript is not null);
         if (renderedScript is not null)
         {
-            context.Check($"{suffix}: rendered deviceInventory link", context.ObjectProperty(renderedScript, "deviceInventory") == inventory.FormKey);
-            context.Check($"{suffix}: rendered UD_DeviceKeyword", context.ObjectProperty(renderedScript, "UD_DeviceKeyword") == GameForms.ZadDeviousBelt);
-            context.Check($"{suffix}: rendered RemovalToken", context.ObjectProperty(renderedScript, "RemovalToken") == removalToken);
-            context.Check($"{suffix}: rendered zad_deviceKey", context.ObjectProperty(renderedScript, "zad_deviceKey") == soulKey);
-            context.Check($"{suffix}: one Soul Lock", context.IntListProperty(renderedScript, "UD_LockList")?.SequenceEqual([Items.SoulLock]) == true);
-            context.Check($"{suffix}: Soul Lock name", context.StringListProperty(renderedScript, "UD_LockNameList")?.SequenceEqual(["Soul Lock"]) == true);
-            context.Check($"{suffix}: UD_Level", context.IntProperty(renderedScript, "UD_Level") == 1);
-            context.Check($"{suffix}: UD_Cooldown", context.IntProperty(renderedScript, "UD_Cooldown") == 0);
-            context.Check($"{suffix}: UD_CutChance", context.FloatProperty(renderedScript, "UD_CutChance") == 0f);
-            context.Check($"{suffix}: UD_ResistPhysical", context.FloatProperty(renderedScript, "UD_ResistPhysical") == 0f);
-            context.Check($"{suffix}: UD_ResistMagicka", context.FloatProperty(renderedScript, "UD_ResistMagicka") == 0f);
-            context.Check($"{suffix}: UD_base_stat_drain", context.FloatProperty(renderedScript, "UD_base_stat_drain") == 0f);
-            context.Check($"{suffix}: UD_durability_damage_base", context.FloatProperty(renderedScript, "UD_durability_damage_base") == 0f);
-            context.Check($"{suffix}: UD_StruggleCritChance", context.IntProperty(renderedScript, "UD_StruggleCritChance") == 0);
-            context.Check($"{suffix}: UD_StruggleCritDuration", context.FloatProperty(renderedScript, "UD_StruggleCritDuration") == 0f);
-            context.Check($"{suffix}: UD_StruggleCritMul", context.FloatProperty(renderedScript, "UD_StruggleCritMul") == 0f);
+            context.Check($"{label} rendered deviceInventory link", context.ObjectProperty(renderedScript, "deviceInventory") == inventory.FormKey);
+            context.Check($"{label} rendered UD_DeviceKeyword", context.ObjectProperty(renderedScript, "UD_DeviceKeyword") == expected.DeviousKeyword);
+            context.Check($"{label} rendered RemovalToken", context.ObjectProperty(renderedScript, "RemovalToken") == expected.RemovalToken);
+            context.Check($"{label} rendered zad_deviceKey", context.ObjectProperty(renderedScript, "zad_deviceKey") == expected.SoulKey);
+            context.Check($"{label} one Soul Lock", context.IntListProperty(renderedScript, "UD_LockList")?.SequenceEqual([Items.SoulLock]) == true);
+            context.Check($"{label} Soul Lock name", context.StringListProperty(renderedScript, "UD_LockNameList")?.SequenceEqual(["Soul Lock"]) == true);
+            if (expected.ZeroedTuning)
+            {
+                context.Check($"{label} UD_Level", context.IntProperty(renderedScript, "UD_Level") == 1);
+                context.Check($"{label} UD_Cooldown", context.IntProperty(renderedScript, "UD_Cooldown") == 0);
+                context.Check($"{label} UD_CutChance", context.FloatProperty(renderedScript, "UD_CutChance") == 0f);
+                context.Check($"{label} UD_ResistPhysical", context.FloatProperty(renderedScript, "UD_ResistPhysical") == 0f);
+                context.Check($"{label} UD_ResistMagicka", context.FloatProperty(renderedScript, "UD_ResistMagicka") == 0f);
+                context.Check($"{label} UD_base_stat_drain", context.FloatProperty(renderedScript, "UD_base_stat_drain") == 0f);
+                context.Check($"{label} UD_durability_damage_base", context.FloatProperty(renderedScript, "UD_durability_damage_base") == 0f);
+                context.Check($"{label} UD_StruggleCritChance", context.IntProperty(renderedScript, "UD_StruggleCritChance") == 0);
+                context.Check($"{label} UD_StruggleCritDuration", context.FloatProperty(renderedScript, "UD_StruggleCritDuration") == 0f);
+                context.Check($"{label} UD_StruggleCritMul", context.FloatProperty(renderedScript, "UD_StruggleCritMul") == 0f);
+            }
         }
+
+        return (inventoryScript, renderedScript);
     }
 
     // DD's own Lustrous inventory ARMOs retexture their _go meshes with world-model alternate

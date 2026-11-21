@@ -74,33 +74,22 @@ internal static class GooSteelVerifier
     public static (ConstructibleObject? BeltRecipe, ConstructibleObject? BraRecipe) VerifyRecipes(VerificationContext context)
     {
         var mod = context.Mod;
-        var beltRecipe = mod.ConstructibleObjects.SingleOrDefault(recipe => recipe.EditorID == "GooBelt_Recipe_Belt");
-        context.Check("GooBelt_Recipe_Belt exists", beltRecipe is not null);
+        var gooResistant = mod.Armors.SingleOrDefault(armor => armor.EditorID == "GooBelt_GooResistant_Inventory");
+        var beltRecipe = RecipeChecks.Verify(
+            context,
+            "GooBelt_Recipe_Belt",
+            gooResistant?.FormKey,
+            [(GameForms.SteelBeltInventory, 1), (GameForms.ConcentratedGoo, 1)],
+            gated: false);
         context.Check("GooBelt_Recipe_SoulKey is absent", !mod.ConstructibleObjects.Any(recipe => recipe.EditorID == "GooBelt_Recipe_SoulKey"));
 
-        var gooResistant = mod.Armors.SingleOrDefault(armor => armor.EditorID == "GooBelt_GooResistant_Inventory");
-        if (beltRecipe is not null && gooResistant is not null)
-        {
-            context.Check("belt recipe creates the GooResistant belt", beltRecipe.CreatedObject.FormKey == gooResistant.FormKey);
-            context.Check("belt recipe workbench is the forge", beltRecipe.WorkbenchKeyword.FormKey == GameForms.CraftingSmithingForge);
-            context.Check("belt recipe creates one item", beltRecipe.CreatedObjectCount == 1);
-            context.Check("belt recipe has two ingredients", beltRecipe.Items?.Count == 2);
-            context.Check("belt recipe uses one Steel Chastity Belt", context.HasItem(beltRecipe, GameForms.SteelBeltInventory, 1));
-            context.Check("belt recipe uses one Concentrated Goo", context.HasItem(beltRecipe, GameForms.ConcentratedGoo, 1));
-        }
-
-        var braRecipe = mod.ConstructibleObjects.SingleOrDefault(recipe => recipe.EditorID == "GooBelt_Recipe_Bra");
-        context.Check("GooBelt_Recipe_Bra exists", braRecipe is not null);
         var braInventory = mod.Armors.SingleOrDefault(armor => armor.EditorID == "GooBelt_GooSteelBra_Inventory");
-        if (braRecipe is not null && braInventory is not null)
-        {
-            context.Check("bra recipe creates the GooSteel bra", braRecipe.CreatedObject.FormKey == braInventory.FormKey);
-            context.Check("bra recipe workbench is the forge", braRecipe.WorkbenchKeyword.FormKey == GameForms.CraftingSmithingForge);
-            context.Check("bra recipe creates one item", braRecipe.CreatedObjectCount == 1);
-            context.Check("bra recipe has two ingredients", braRecipe.Items?.Count == 2);
-            context.Check("bra recipe uses one Steel Chastity Bra", context.HasItem(braRecipe, GameForms.SteelBraInventory, 1));
-            context.Check("bra recipe uses one Concentrated Goo", context.HasItem(braRecipe, GameForms.ConcentratedGoo, 1));
-        }
+        var braRecipe = RecipeChecks.Verify(
+            context,
+            "GooBelt_Recipe_Bra",
+            braInventory?.FormKey,
+            [(GameForms.SteelBraInventory, 1), (GameForms.ConcentratedGoo, 1)],
+            gated: false);
 
         return (beltRecipe, braRecipe);
     }

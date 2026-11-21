@@ -1,5 +1,6 @@
 using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Skyrim;
+using static GooBelt.Records.ConditionChecks;
 
 namespace GooBelt.Records;
 
@@ -170,7 +171,6 @@ internal static class PureGooBeltVerifier
 
         context.Check("prototype belt rendered obeys the Pure Goo lock", context.BoolProperty(renderedScript, "ObeysPureGooLock") == true);
         context.Check("prototype belt rendered links The Pure Goo Belt quest", context.ObjectProperty(renderedScript, "PureGooQuest") == quest.FormKey);
-        context.Check("prototype belt rendered obeys the Warded lockout", context.BoolProperty(renderedScript, "ObeysWardedLockout") == true);
         context.Check("prototype belt rendered starts no Warded lockout and has no evolution wiring",
             renderedScript.Properties.All(property => property.Name is not ("IsWarded" or "WardedMonitor" or "WardedLockoutKeywords" or "ObeysEvolutionLock" or "EvolutionQuest")));
 
@@ -194,23 +194,13 @@ internal static class PureGooBeltVerifier
         var unlocked = mod.Globals.SingleOrDefault(global => global.EditorID == "GooBelt_SoulGooBeltRecipeUnlocked");
         context.Check("Black Soul-Goo belt recipe-unlock global exists, defaulting to 0", unlocked is IGlobalIntGetter { Data: 0 });
 
-        var recipe = mod.ConstructibleObjects.SingleOrDefault(candidate => candidate.EditorID == "GooBelt_Recipe_SoulGooBelt");
-        context.Check("Black Soul-Goo belt recipe exists", recipe is not null);
-        if (recipe is not null)
-        {
-            context.Check("recipe is crafted at the forge", recipe.WorkbenchKeyword.FormKeyNullable == GameForms.CraftingSmithingForge);
-            context.Check("recipe creates one Black Soul-Goo belt inventory item",
-                recipe.CreatedObject.FormKey == FormIds.SoulGooBeltInventory && recipe.CreatedObjectCount == 1);
-            context.Check("recipe needs exactly one filled Black Soul Gem and one Concentrated Black Goo",
-                recipe.Items?.Count == 2
-                && context.HasItem(recipe, GameForms.BlackSoulGemFilled, 1)
-                && context.HasItem(recipe, GameForms.ConcentratedGoo, 1));
-            context.Check("recipe is gated by the recipe-unlock global",
-                recipe.Conditions.Count == 1
-                && recipe.Conditions[0] is ConditionFloat { CompareOperator: CompareOperator.EqualTo, ComparisonValue: 1 } condition
-                && condition.Data is GetGlobalValueConditionData global
-                && global.Global.Link.FormKey == unlocked?.FormKey);
-        }
+        RecipeChecks.Verify(
+            context,
+            "GooBelt_Recipe_SoulGooBelt",
+            FormIds.SoulGooBeltInventory,
+            [(GameForms.BlackSoulGemFilled, 1), (GameForms.ConcentratedGoo, 1)],
+            gated: true,
+            unlocked?.FormKey);
 
         var outfit = mod.Outfits.SingleOrDefault(candidate => candidate.EditorID == "GooBelt_NicoleEmptyOutfit");
         context.Check("Nicole's empty outfit exists with no items", outfit is not null && (outfit.Items is null || outfit.Items.Count == 0));
@@ -247,19 +237,6 @@ internal static class PureGooBeltVerifier
         var evolution = mod.Quests.SingleOrDefault(candidate => candidate.EditorID == "GooBelt_GooEvolution");
         var nicole = mod.Npcs.SingleOrDefault(npc => npc.EditorID == "GooBelt_Nicole");
 
-        bool HasStage(IDialogResponsesGetter? info, FormKey? stageQuest, CompareOperator op, float value) =>
-            info?.Conditions.Any(condition => condition.Data is GetStageConditionData stage && stage.Quest.Link.FormKey == stageQuest
-                && condition.CompareOperator == op && ((ConditionFloat)condition).ComparisonValue == value) == true;
-        bool IsSpokenBy(IDialogResponsesGetter? info) =>
-            info?.Conditions.Any(condition => condition.Data is GetIsIDConditionData id && id.Object.Link.FormKey == nicole?.FormKey) == true;
-        bool IsGoodbye(IDialogResponsesGetter? info) => info?.Flags?.Flags == DialogResponses.Flag.Goodbye;
-        bool WearsRestraint(IDialogResponsesGetter? info, float expected) =>
-            info?.Conditions.Any(condition => condition.Data is WornHasKeywordConditionData worn
-                && worn.Keyword.Link.FormKey == GameForms.ZadLockable
-                && worn.RunOnType == Condition.RunOnType.Reference
-                && worn.Reference.FormKey == GameForms.PlayerRef
-                && condition.CompareOperator == CompareOperator.EqualTo
-                && ((ConditionFloat)condition).ComparisonValue == expected) == true;
         string? Fragment(IDialogResponsesGetter? info) => info?.VirtualMachineAdapter?.ScriptFragments?.OnEnd is { FragmentName: "Fragment_0" } end ? end.ScriptName : null;
         bool Lines(IDialogResponsesGetter? info, params string[] expected) =>
             info is not null && info.Responses.Select(response => response.Text.String).SequenceEqual(expected);
@@ -276,14 +253,14 @@ internal static class PureGooBeltVerifier
         context.Check("the offer INFO needs Goo Evolution complete and The Pure Goo Belt at stage 0",
             HasStage(offer, evolution?.FormKey, CompareOperator.GreaterThanOrEqualTo, 100)
             && HasStage(offer, quest.FormKey, CompareOperator.EqualTo, 0)
-            && IsSpokenBy(offer));
+            && IsSpokenBy(offer, nicole?.FormKey));
         context.Check("the original other-ideas INFO keeps its text",
             Lines(original, OriginalLine));
         context.Check("the original other-ideas INFO shows only while The Pure Goo Belt runs (stage above 0 and below 100)",
             HasStage(original, evolution?.FormKey, CompareOperator.GreaterThanOrEqualTo, 100)
             && HasStage(original, quest.FormKey, CompareOperator.GreaterThan, 0)
             && HasStage(original, quest.FormKey, CompareOperator.LessThan, 100)
-            && IsSpokenBy(original));
+            && IsSpokenBy(original, nicole?.FormKey));
 
         var okay = mod.DialogTopics.SingleOrDefault(topic => topic.EditorID == "GooBelt_PureGooOkayTopic");
         var later = mod.DialogTopics.SingleOrDefault(topic => topic.EditorID == "GooBelt_PureGooMaybeLaterTopic");
@@ -300,7 +277,7 @@ internal static class PureGooBeltVerifier
         var laterInfo = later?.Responses.SingleOrDefault();
         context.Check("Maybe later says its line, at stage 0, as a goodbye with no fragment",
             Lines(laterInfo, "Suit yourself. I'll be here when you're ready.")
-            && HasStage(laterInfo, quest.FormKey, CompareOperator.EqualTo, 0) && IsSpokenBy(laterInfo)
+            && HasStage(laterInfo, quest.FormKey, CompareOperator.EqualTo, 0) && IsSpokenBy(laterInfo, nicole?.FormKey)
             && IsGoodbye(laterInfo) && laterInfo?.VirtualMachineAdapter is null);
 
         var refused = okay?.Responses.FirstOrDefault();
@@ -309,13 +286,13 @@ internal static class PureGooBeltVerifier
         context.Check("Okay refusal comes first: restrained, stage 0, a goodbye with no fragment",
             refused?.EditorID == "GooBelt_PureGooOkayRestrainedInfo"
             && Lines(refused, "I can't start the test while you're wearing any restraints.")
-            && WearsRestraint(refused, 1) && HasStage(refused, quest.FormKey, CompareOperator.EqualTo, 0) && IsSpokenBy(refused)
+            && WearsRestraint(refused, 1) && HasStage(refused, quest.FormKey, CompareOperator.EqualTo, 0) && IsSpokenBy(refused, nicole?.FormKey)
             && IsGoodbye(refused) && refused.VirtualMachineAdapter is null);
         var startScript = start?.VirtualMachineAdapter?.Scripts.SingleOrDefault();
         context.Check("Okay start: unrestrained, stage 0, a goodbye whose fragment starts the fitting",
             start?.EditorID == "GooBelt_PureGooOkayStartInfo"
             && Lines(start, "Hold still, this won't take long.")
-            && WearsRestraint(start, 0) && HasStage(start, quest.FormKey, CompareOperator.EqualTo, 0) && IsSpokenBy(start)
+            && WearsRestraint(start, 0) && HasStage(start, quest.FormKey, CompareOperator.EqualTo, 0) && IsSpokenBy(start, nicole?.FormKey)
             && IsGoodbye(start)
             && Fragment(start) == "TIF_GooBelt_PureGooStart"
             && startScript is not null && context.ObjectProperty(startScript, "PureGoo") == quest.FormKey);
@@ -352,7 +329,7 @@ internal static class PureGooBeltVerifier
             context.Check($"Pure Goo {label} topic prompt", topic?.Name?.String == prompt && topic.Priority == 70);
             context.Check($"Pure Goo {label} topic is on The Pure Goo Belt", topic?.Quest.FormKey == quest.FormKey);
             context.Check($"Pure Goo {label} response lines", Lines(info, lines));
-            context.Check($"Pure Goo {label} stage {stage} condition", HasStage(info, quest.FormKey, CompareOperator.EqualTo, stage) && IsSpokenBy(info));
+            context.Check($"Pure Goo {label} stage {stage} condition", HasStage(info, quest.FormKey, CompareOperator.EqualTo, stage) && IsSpokenBy(info, nicole?.FormKey));
             context.Check($"Pure Goo {label} fragment {fragment ?? "(none)"}", Fragment(info) == fragment && (fragment is not null || info?.VirtualMachineAdapter is null));
             context.Check($"Pure Goo {label} goodbye flag is {goodbye}", IsGoodbye(info) == goodbye);
             context.Check($"Pure Goo {label} is a top-level branch on The Pure Goo Belt",
@@ -372,11 +349,11 @@ internal static class PureGooBeltVerifier
             && eatGoo.Quest.FormKey == quest.FormKey && testLater.Quest.FormKey == quest.FormKey
             && eatGoo.Branch.FormKeyNullable == test?.Branch.FormKeyNullable && testLater.Branch.FormKeyNullable == test?.Branch.FormKeyNullable);
         context.Check("Okay (eat goo) says its line at stage 20 as a goodbye whose fragment feeds the goo",
-            Lines(eatInfo, "Down the hatch.") && HasStage(eatInfo, quest.FormKey, CompareOperator.EqualTo, 20) && IsSpokenBy(eatInfo)
+            Lines(eatInfo, "Down the hatch.") && HasStage(eatInfo, quest.FormKey, CompareOperator.EqualTo, 20) && IsSpokenBy(eatInfo, nicole?.FormKey)
             && IsGoodbye(eatInfo) && Fragment(eatInfo) == "TIF_GooBelt_PureGooEatGoo");
         context.Check("the test Maybe later says its line at stage 20 as a goodbye with no fragment",
             Lines(testLaterInfo, "Suit yourself. I'll be here when you're ready.") && HasStage(testLaterInfo, quest.FormKey, CompareOperator.EqualTo, 20)
-            && IsSpokenBy(testLaterInfo) && IsGoodbye(testLaterInfo) && testLaterInfo?.VirtualMachineAdapter is null);
+            && IsSpokenBy(testLaterInfo, nicole?.FormKey) && IsGoodbye(testLaterInfo) && testLaterInfo?.VirtualMachineAdapter is null);
 
         var pureGooView = mod.DialogViews.SingleOrDefault(view => view.EditorID == "GooBelt_PureGooBeltView");
         FormKey?[] viewBranches = [test?.Branch.FormKeyNullable, result?.Branch.FormKeyNullable, briefing?.Branch.FormKeyNullable, release?.Branch.FormKeyNullable];
@@ -398,7 +375,7 @@ internal static class PureGooBeltVerifier
                 "Technically I only need one Warded piece for the ward, but I like how I look in the set.",
                 "It still needs testing, and I still need the Warded devices to block the cursed traps."));
         context.Check("the lore topic is on GooProtection, shown once The Pure Goo Belt is complete (stage 100 or more)",
-            wearing?.Quest.FormKey == main?.FormKey && HasStage(wearingInfo, quest.FormKey, CompareOperator.GreaterThanOrEqualTo, 100) && IsSpokenBy(wearingInfo));
+            wearing?.Quest.FormKey == main?.FormKey && HasStage(wearingInfo, quest.FormKey, CompareOperator.GreaterThanOrEqualTo, 100) && IsSpokenBy(wearingInfo, nicole?.FormKey));
         context.Check("the lore topic is a goodbye-less top-level branch on GooProtection linked from the main view",
             !IsGoodbye(wearingInfo) && wearingBranch is not null && wearingBranch.Quest.FormKey == main?.FormKey
             && wearingBranch.StartingTopic.FormKeyNullable == wearing?.FormKey

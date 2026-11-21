@@ -1,5 +1,6 @@
 using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Skyrim;
+using static GooBelt.Records.ConditionChecks;
 
 namespace GooBelt.Records;
 
@@ -56,7 +57,7 @@ internal static class TrappedVerifier
         context.Check("release topic responses 4-9 are the bondage mode lines, in order",
             releaseInfo is not null && releaseInfo.Responses.Skip(3).Select(response => response.Text.String).SequenceEqual(bondageLines));
         context.Check("release topic shows only at stage 10, spoken by Nicole",
-            Conditions(releaseInfo).Count == 2 && HasStage(releaseInfo, quest.FormKey, CompareOperator.EqualTo, 10) && IsSpokenBy(releaseInfo, nicole));
+            Conditions(releaseInfo).Count == 2 && HasStage(releaseInfo, quest.FormKey, CompareOperator.EqualTo, 10) && IsSpokenBy(releaseInfo, nicole?.FormKey));
         context.Check("release topic fragment", FragmentIs(releaseInfo, "TIF_GooBelt_TrappedRelease", FormIds.WardedMonitor, context));
         context.Check("release fragment links the bondage monitor",
             releaseInfo?.VirtualMachineAdapter?.Scripts.SingleOrDefault()?.Properties.OfType<ScriptObjectProperty>()
@@ -67,7 +68,7 @@ internal static class TrappedVerifier
         context.Check("how-long topic needs stage >= 20, GameDaysPassed below the mirror global, and Nicole",
             Conditions(howLongInfo).Count == 3
             && HasStage(howLongInfo, quest.FormKey, CompareOperator.GreaterThanOrEqualTo, 20)
-            && IsSpokenBy(howLongInfo, nicole)
+            && IsSpokenBy(howLongInfo, nicole?.FormKey)
             && Conditions(howLongInfo).Any(condition => condition is ConditionGlobal global
                 && condition.CompareOperator == CompareOperator.LessThan
                 && condition.Data is GetGlobalValueConditionData data && data.Global.Link.FormKey == GameForms.GameDaysPassed
@@ -98,13 +99,6 @@ internal static class TrappedVerifier
 
     private static IReadOnlyList<Condition> Conditions(IDialogResponsesGetter? info) =>
         info is null ? [] : [.. info.Conditions.Select(condition => (Condition)condition)];
-
-    private static bool HasStage(IDialogResponsesGetter? info, FormKey quest, CompareOperator op, float value) =>
-        info?.Conditions.Any(condition => condition.Data is GetStageConditionData stage && stage.Quest.Link.FormKey == quest
-            && condition.CompareOperator == op && ((ConditionFloat)condition).ComparisonValue == value) == true;
-
-    private static bool IsSpokenBy(IDialogResponsesGetter? info, Npc? nicole) =>
-        info?.Conditions.Any(condition => condition.Data is GetIsIDConditionData id && id.Object.Link.FormKey == nicole?.FormKey) == true;
 
     private static bool FragmentIs(IDialogResponsesGetter? info, string script, FormKey monitor, VerificationContext context)
     {

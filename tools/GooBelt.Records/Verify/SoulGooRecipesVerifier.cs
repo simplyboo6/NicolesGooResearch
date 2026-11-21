@@ -73,24 +73,13 @@ internal static class SoulGooRecipesVerifier
             return;
         }
 
-        context.Check($"{label} creates one {colour} Soul-Goo belt inventory item",
-            recipe.CreatedObject.FormKey == inventoryId && recipe.CreatedObjectCount == 1);
-        context.Check($"{label} workbench is the forge", recipe.WorkbenchKeyword.FormKey == GameForms.CraftingSmithingForge);
-        var actual = recipe.Items?.Select(entry => (entry.Item.Item.FormKey, entry.Item.Count)).ToList() ?? [];
-        var expected = new List<(FormKey Item, int Count)>
-        {
-            (GameForms.BlackSoulGemFilled, 1),
-            (GameForms.ConcentratedGoo, 1),
-            (extra, 1),
-        };
-        context.Check($"{label} has exactly a filled Black Soul Gem, a Concentrated Goo and the color extra, one each",
-            actual.Count == expected.Count
-            && expected.All(item => actual.Count(entry => entry.FormKey == item.Item && entry.Count == item.Count) == 1));
-        context.Check($"{label} has exactly one condition, GooBelt_SoulGooArmorRecipesUnlocked == 1",
-            recipe.Conditions.Count == 1
-            && recipe.Conditions[0] is ConditionFloat { CompareOperator: CompareOperator.EqualTo, ComparisonValue: 1 } condition
-            && condition.Data is GetGlobalValueConditionData global
-            && global.Global.Link.FormKey == unlocked?.FormKey);
+        RecipeChecks.VerifyRecipe(
+            context,
+            recipe,
+            inventoryId,
+            [(GameForms.BlackSoulGemFilled, 1), (GameForms.ConcentratedGoo, 1), (extra, 1)],
+            gated: true,
+            unlocked?.FormKey);
     }
 
     private static void VerifyRecipe(VerificationContext context, IGlobalGetter? unlocked, int classIndex, int colourIndex, int pieceIndex, FormKey recipeId)
@@ -106,9 +95,6 @@ internal static class SoulGooRecipesVerifier
         }
 
         var created = mod.Armors.SingleOrDefault(armor => armor.EditorID == $"GooBelt_{name}_Inventory");
-        context.Check($"{label} creates GooBelt_{name}_Inventory", created is not null && recipe.CreatedObject.FormKey == created.FormKey);
-        context.Check($"{label} workbench is the forge", recipe.WorkbenchKeyword.FormKey == GameForms.CraftingSmithingForge);
-        context.Check($"{label} creates one item", recipe.CreatedObjectCount == 1);
 
         var expected = new List<(FormKey Item, short Count)>
         {
@@ -125,15 +111,7 @@ internal static class SoulGooRecipesVerifier
             expected.Add((GameForms.TundraCotton, ColourExtra[pieceIndex]));
         }
 
-        var actual = recipe.Items?.Select(entry => (entry.Item.Item.FormKey, entry.Item.Count)).ToList() ?? [];
-        context.Check($"{label} has exactly the expected ingredients ({expected.Count}, with counts)",
-            actual.Count == expected.Count
-            && expected.All(item => actual.Count(entry => entry.FormKey == item.Item && entry.Count == item.Count) == 1));
-        context.Check($"{label} has exactly one condition, GooBelt_SoulGooArmorRecipesUnlocked == 1",
-            recipe.Conditions.Count == 1
-            && recipe.Conditions[0] is ConditionFloat { CompareOperator: CompareOperator.EqualTo, ComparisonValue: 1 } condition
-            && condition.Data is GetGlobalValueConditionData global
-            && global.Global.Link.FormKey == unlocked?.FormKey);
+        RecipeChecks.VerifyRecipe(context, recipe, created?.FormKey, [.. expected], gated: true, unlocked?.FormKey);
     }
 
     // The three ingredient FormKeys that are new to GameForms must be the Skyrim.esm records their names claim.

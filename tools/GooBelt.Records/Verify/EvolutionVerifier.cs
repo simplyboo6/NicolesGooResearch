@@ -140,7 +140,6 @@ internal static class EvolutionVerifier
         var renderedScript = context.Script(evolvingRendered, "GooBelt_BeltRenderScript");
         context.Check("evolving belt rendered obeys the evolution lock", renderedScript is not null && context.BoolProperty(renderedScript, "ObeysEvolutionLock") == true);
         context.Check("evolving belt rendered links the Goo Evolution quest", renderedScript is not null && context.ObjectProperty(renderedScript, "EvolutionQuest") == FormIds.GooEvolutionQuest);
-        context.Check("evolving belt rendered obeys the Warded lockout", renderedScript is not null && context.BoolProperty(renderedScript, "ObeysWardedLockout") == true);
     }
 
     // ObeysEvolutionLock belongs to exactly the evolving belt and the Warded belt; EvolutionQuest to

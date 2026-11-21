@@ -1,5 +1,6 @@
 using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Skyrim;
+using static GooBelt.Records.ConditionChecks;
 
 namespace GooBelt.Records;
 
@@ -281,18 +282,6 @@ internal static class DialogueVerifier
         var evolution = mod.Quests.SingleOrDefault(quest => quest.EditorID == "GooBelt_GooEvolution");
         var research = mod.DialogTopics.SingleOrDefault(topic => topic.EditorID == "GooBelt_NicoleResearchTopic");
 
-        bool HasStage(IDialogResponsesGetter? info, FormKey? quest, CompareOperator op, float value) =>
-            info?.Conditions.Any(condition => condition.Data is GetStageConditionData stage && stage.Quest.Link.FormKey == quest && condition.CompareOperator == op && ((ConditionFloat)condition).ComparisonValue == value) == true;
-        bool IsSpokenBy(IDialogResponsesGetter? info) =>
-            info?.Conditions.Any(condition => condition.Data is GetIsIDConditionData id && id.Object.Link.FormKey == nicole?.FormKey) == true;
-        bool IsGoodbye(IDialogResponsesGetter? info) => info?.Flags?.Flags == DialogResponses.Flag.Goodbye;
-        bool WearsRestraint(IDialogResponsesGetter? info, float expected) =>
-            info?.Conditions.Any(condition => condition.Data is WornHasKeywordConditionData worn
-                && worn.Keyword.Link.FormKey == GameForms.ZadLockable
-                && worn.RunOnType == Condition.RunOnType.Reference
-                && worn.Reference.FormKey == GameForms.PlayerRef
-                && condition.CompareOperator == CompareOperator.EqualTo
-                && ((ConditionFloat)condition).ComparisonValue == expected) == true;
 
         var original = research?.Responses.SingleOrDefault(info => info.EditorID == "GooBelt_NicoleResearchInfo");
         var offer = research?.Responses.SingleOrDefault(info => info.EditorID == "GooBelt_EvolutionOfferInfo");
@@ -302,7 +291,7 @@ internal static class DialogueVerifier
         context.Check("offer INFO needs Goo Protection stage 70 and Goo Evolution at stage 0",
             HasStage(offer, main?.FormKey, CompareOperator.GreaterThanOrEqualTo, 70)
             && HasStage(offer, evolution?.FormKey, CompareOperator.EqualTo, 0)
-            && IsSpokenBy(offer));
+            && IsSpokenBy(offer, nicole?.FormKey));
         context.Check("every research topic INFO requires Goo Evolution stage 0 (the topic is gone once it starts)",
             research is not null
             && research.Responses.Count > 0
@@ -329,10 +318,10 @@ internal static class DialogueVerifier
         var start = okay?.Responses.Skip(1).SingleOrDefault();
         context.Check("Okay has exactly two INFOs", okay?.Responses.Count == 2);
         context.Check("Okay refusal comes first and is conditioned on the player wearing a restraint",
-            refused?.EditorID == "GooBelt_EvolutionOkayRestrainedInfo" && WearsRestraint(refused, 1) && IsSpokenBy(refused));
+            refused?.EditorID == "GooBelt_EvolutionOkayRestrainedInfo" && WearsRestraint(refused, 1) && IsSpokenBy(refused, nicole?.FormKey));
         context.Check("Okay refusal has one non-empty response line", context.HasResponseLines(refused, 1));
         context.Check("Okay refusal is a goodbye with no fragment (no state change)", IsGoodbye(refused) && refused?.VirtualMachineAdapter is null);
-        context.Check("Okay start INFO is conditioned on no restraint", start?.EditorID == "GooBelt_EvolutionOkayStartInfo" && WearsRestraint(start, 0) && IsSpokenBy(start));
+        context.Check("Okay start INFO is conditioned on no restraint", start?.EditorID == "GooBelt_EvolutionOkayStartInfo" && WearsRestraint(start, 0) && IsSpokenBy(start, nicole?.FormKey));
         context.Check("Okay start has one non-empty response line", context.HasResponseLines(start, 1));
         var startScript = start?.VirtualMachineAdapter?.Scripts.SingleOrDefault();
         context.Check("Okay start is a goodbye whose fragment starts the fitting",
@@ -347,7 +336,7 @@ internal static class DialogueVerifier
         context.Check("other-ideas topic needs Goo Protection stage 70 and a complete Goo Evolution",
             HasStage(otherIdeasInfo, main?.FormKey, CompareOperator.GreaterThanOrEqualTo, 70)
             && HasStage(otherIdeasInfo, evolution?.FormKey, CompareOperator.GreaterThanOrEqualTo, 100)
-            && IsSpokenBy(otherIdeasInfo));
+            && IsSpokenBy(otherIdeasInfo, nicole?.FormKey));
 
         var briefing = mod.DialogTopics.SingleOrDefault(topic => topic.EditorID == "GooBelt_EvolutionBriefingTopic");
         var weird = mod.DialogTopics.SingleOrDefault(topic => topic.EditorID == "GooBelt_EvolutionWeirdTopic");
@@ -369,7 +358,7 @@ internal static class DialogueVerifier
             var branch = mod.DialogBranches.SingleOrDefault(candidate => candidate.FormKey == topic?.Branch.FormKeyNullable);
             context.Check($"Goo Evolution {label} topic is on Goo Evolution", topic?.Quest.FormKey == evolution?.FormKey);
             context.Check($"Goo Evolution {label} has {lineCount} non-empty response line(s)", context.HasResponseLines(info, lineCount));
-            context.Check($"Goo Evolution {label} stage {stage} condition", HasStage(info, evolution?.FormKey, CompareOperator.EqualTo, stage) && IsSpokenBy(info));
+            context.Check($"Goo Evolution {label} stage {stage} condition", HasStage(info, evolution?.FormKey, CompareOperator.EqualTo, stage) && IsSpokenBy(info, nicole?.FormKey));
             context.Check($"Goo Evolution {label} fragment {fragment}", info?.VirtualMachineAdapter?.ScriptFragments?.OnEnd is { } end && end.ScriptName == fragment && end.FragmentName == "Fragment_0");
             context.Check($"Goo Evolution {label} goodbye flag is {goodbye}", IsGoodbye(info) == goodbye);
             context.Check($"Goo Evolution {label} is a top-level branch on Goo Evolution",

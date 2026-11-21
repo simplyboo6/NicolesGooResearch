@@ -579,32 +579,20 @@ internal static class SoulGooVerifier
         Expectation expected,
         FormKey removalToken)
     {
-        var inventoryScript = context.Script(inventory, "GooBelt_EquipScript");
-        context.Check($"{label} inventory VMAD script", inventoryScript is not null);
+        var (inventoryScript, renderedScript) = DeviceChecks.VerifyScripts(
+            context,
+            label,
+            inventory,
+            rendered,
+            new DeviceChecks.ScriptExpectation(expected.DeviousKeyword, expected.RenderScript, removalToken, FormIds.SoulKey, expected.Name, ExpectsGooProtectionQuest: false, ZeroedTuning: false));
         if (inventoryScript is not null)
         {
-            context.Check($"{label} deviceInventory link", context.ObjectProperty(inventoryScript, "deviceInventory") == inventory.FormKey);
-            context.Check($"{label} deviceRendered link", context.ObjectProperty(inventoryScript, "deviceRendered") == rendered.FormKey);
-            context.Check($"{label} zad_DeviousDevice link", context.ObjectProperty(inventoryScript, "zad_DeviousDevice") == expected.DeviousKeyword);
-            context.Check($"{label} libs link", context.ObjectProperty(inventoryScript, "libs") == GameForms.DdLibsQuest);
-            context.Check($"{label} deviceName", context.StringProperty(inventoryScript, "deviceName") == expected.Name);
-            context.Check($"{label} deviceKey is the Soul Key", context.ObjectProperty(inventoryScript, "deviceKey") == FormIds.SoulKey);
-            context.Check($"{label} NumberOfKeysNeeded", context.IntProperty(inventoryScript, "NumberOfKeysNeeded") == 1);
-            context.Check($"{label} DestroyOnRemove", context.BoolProperty(inventoryScript, "DestroyOnRemove") == false);
             context.Check($"{label} no GooProtectionQuest, WardedMonitor or WardedLockoutKeywords on the inventory script",
                 inventoryScript.Properties.All(property => property.Name is not ("GooProtectionQuest" or "WardedMonitor" or "WardedLockoutKeywords")));
         }
 
-        var renderedScript = context.Script(rendered, expected.RenderScript);
-        context.Check($"{label} rendered VMAD script {expected.RenderScript}", renderedScript is not null);
         if (renderedScript is not null)
         {
-            context.Check($"{label} rendered deviceInventory link", context.ObjectProperty(renderedScript, "deviceInventory") == inventory.FormKey);
-            context.Check($"{label} rendered UD_DeviceKeyword", context.ObjectProperty(renderedScript, "UD_DeviceKeyword") == expected.DeviousKeyword);
-            context.Check($"{label} rendered RemovalToken", context.ObjectProperty(renderedScript, "RemovalToken") == removalToken);
-            context.Check($"{label} rendered zad_deviceKey is the Soul Key", context.ObjectProperty(renderedScript, "zad_deviceKey") == FormIds.SoulKey);
-            context.Check($"{label} one Soul Lock", context.IntListProperty(renderedScript, "UD_LockList")?.SequenceEqual([Items.SoulLock]) == true);
-            context.Check($"{label} Soul Lock name", context.StringListProperty(renderedScript, "UD_LockNameList")?.SequenceEqual(["Soul Lock"]) == true);
             context.Check($"{label} ObeysWardedLockout", context.BoolProperty(renderedScript, "ObeysWardedLockout") == true);
             context.Check($"{label} rendered has no WardedMonitor, WardedLockoutKeywords or evolution properties",
                 renderedScript.Properties.All(property => property.Name is not ("WardedMonitor" or "WardedLockoutKeywords" or "ObeysEvolutionLock" or "EvolutionQuest")));
