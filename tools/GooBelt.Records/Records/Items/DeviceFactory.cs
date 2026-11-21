@@ -10,7 +10,6 @@ namespace GooBelt.Records;
 
 internal static partial class Items
 {
-    // Difficulty 255 disables lockpicking; accessibility 100 lets the wearer use the Soul Key.
     /// <summary>UD lock-list entry (UD_LockList value, not a FormID) for the Soul Lock.</summary>
     internal const int SoulLock = 0x7FE400;
 
@@ -38,20 +37,20 @@ internal static partial class Items
         // inventory items, point it at DD's mesh and retexture it with ARMO alternate textures,
         // rather than shipping a patched NIF. Rendered armors get the same model as they share the
         // ground model with the inventory item.
-        if (sourceInventory is null)
+        // A null source is the invisible binding: no model at all.
+        if (sourceInventory is not null)
         {
-            // The invisible binding: no model at all.
-        }
-        else if (spec.TextureSetKey is { } textureSet)
-        {
-            inventory.WorldModel = BuildWorldModel(sourceInventory, textureSet);
-            rendered.WorldModel = BuildWorldModel(sourceInventory, textureSet);
-        }
-        else
-        {
-            // No texture set (Soul-Goo set): DD's world model is used exactly as it is.
-            inventory.WorldModel = CopyWorldModel(sourceInventory);
-            rendered.WorldModel = CopyWorldModel(sourceInventory);
+            if (spec.TextureSetKey is { } textureSet)
+            {
+                inventory.WorldModel = BuildWorldModel(sourceInventory, textureSet);
+                rendered.WorldModel = BuildWorldModel(sourceInventory, textureSet);
+            }
+            else
+            {
+                // No texture set (Soul-Goo set): DD's world model is used exactly as it is.
+                inventory.WorldModel = CopyWorldModel(sourceInventory);
+                rendered.WorldModel = CopyWorldModel(sourceInventory);
+            }
         }
 
         return new DevicePair(inventory, rendered);

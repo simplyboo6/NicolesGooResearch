@@ -1,3 +1,4 @@
+using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Plugins.Records;
 using Mutagen.Bethesda.Skyrim;
 
@@ -88,6 +89,8 @@ internal static class FormIdAudit
                 && matches[0].FormKey == expectedKey);
         }
 
+        VerifyDerivedIds(context);
+
         var nextFormId = ((IModGetter)mod).NextFormID;
         var maxUsed = records
             .Where(record => record.FormKey.ModKey == GameForms.GooBelt)
@@ -95,5 +98,38 @@ internal static class FormIdAudit
             .Aggregate(0u, Math.Max);
         context.Check("NextFormID is above every used FormID", nextFormId > maxUsed);
         context.Check("NextFormID reserves the manual range", nextFormId >= ManualIds.NewRecordStart);
+    }
+
+    // FormIDs derived from enum order and strides (Data/FormIds.cs) are pinned to literals: the generator and the audit above
+    // would agree with each other after a reorder or an inserted member, but saves and the scripts' form lookups would not.
+    private static void VerifyDerivedIds(VerificationContext context)
+    {
+        context.Check("ArmourClass has 2 members (ArmouredIndex stride)", Enum.GetValues<ArmourClass>().Length == 2);
+        context.Check("ArmourColour has 3 members (ArmouredIndex and BondageColourIndex stride)", Enum.GetValues<ArmourColour>().Length == 3);
+        context.Check("ArmourPiece has 4 members (ArmouredIndex stride)", Enum.GetValues<ArmourPiece>().Length == 4);
+        context.Check("BondageKind has 3 members (BondageColourIndex stride)", Enum.GetValues<BondageKind>().Length == 3);
+        context.Check("NicolePiece has 13 members (0x000971-0x00098A)", Enum.GetValues<NicolePiece>().Length == 13);
+
+        var pins = new (string Label, FormKey Actual, uint Expected)[]
+        {
+            ("Heavy Black Catsuit inventory", FormIds.ArmouredInventory(ArmourClass.Heavy, ArmourColour.Black, ArmourPiece.Catsuit), 0x0008C0),
+            ("Heavy Black Catsuit rendered", FormIds.ArmouredRendered(ArmourClass.Heavy, ArmourColour.Black, ArmourPiece.Catsuit), 0x0008C1),
+            ("Light Red Gloves inventory", FormIds.ArmouredInventory(ArmourClass.Light, ArmourColour.Red, ArmourPiece.Gloves), 0x0008E2),
+            ("Light Red Gloves rendered", FormIds.ArmouredRendered(ArmourClass.Light, ArmourColour.Red, ArmourPiece.Gloves), 0x0008E3),
+            ("Light White Hood inventory", FormIds.ArmouredInventory(ArmourClass.Light, ArmourColour.White, ArmourPiece.Hood), 0x0008EE),
+            ("Light White Hood rendered", FormIds.ArmouredRendered(ArmourClass.Light, ArmourColour.White, ArmourPiece.Hood), 0x0008EF),
+            ("Red Armbinder inventory", FormIds.BondageColourInventory(ArmourColour.Red, BondageKind.Armbinder), 0x0008F4),
+            ("Red Armbinder rendered", FormIds.BondageColourRendered(ArmourColour.Red, BondageKind.Armbinder), 0x0008F5),
+            ("White Butterfly inventory", FormIds.BondageColourInventory(ArmourColour.White, BondageKind.Butterfly), 0x0008FE),
+            ("White Butterfly rendered", FormIds.BondageColourRendered(ArmourColour.White, BondageKind.Butterfly), 0x0008FF),
+            ("Nicole GooSteelBelt inventory", FormIds.NicoleInventory(NicolePiece.GooSteelBelt), 0x000971),
+            ("Nicole GooSteelBelt rendered", FormIds.NicoleRendered(NicolePiece.GooSteelBelt), 0x000972),
+            ("Nicole RedBoots inventory", FormIds.NicoleInventory(NicolePiece.RedBoots), 0x000989),
+            ("Nicole RedBoots rendered", FormIds.NicoleRendered(NicolePiece.RedBoots), 0x00098A),
+        };
+        foreach (var (label, actual, expected) in pins)
+        {
+            context.Check($"pinned FormID: {label} is {expected:X6}", actual == new FormKey(GameForms.GooBelt, expected));
+        }
     }
 }

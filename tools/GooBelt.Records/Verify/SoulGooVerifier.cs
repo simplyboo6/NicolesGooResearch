@@ -58,8 +58,27 @@ internal static class SoulGooVerifier
     // carry one (their own class's), never an inventory record or any other device.
     private static readonly FormKey[] MaterialKeywords = [GameForms.ArmorMaterialDaedric, GameForms.ArmorMaterialDragonscale];
 
-    private static readonly string[] Colours = ["Black", "Red", "White"];
-    private static readonly string[] Pieces = ["Catsuit", "Gloves", "Boots", "Hood"];
+    // The DD Expansion inventory record each armored piece's world model is copied from, and the armatures its rendered record
+    // links. Written out here independently of the builder's own table; Heavy and Light share the same sources.
+    private static (FormKey Inventory, FormKey[] Armatures) ExpectedSource(ArmourColour colour, ArmourPiece piece) => (colour, piece) switch
+    {
+        (ArmourColour.Black, ArmourPiece.Catsuit) => (GameForms.SoulGooCatsuitInventorySource, [GameForms.SoulGooCatsuitArmature]),
+        (ArmourColour.Red, ArmourPiece.Catsuit) => (GameForms.SoulCatsuitRedInventorySource, [GameForms.SoulCatsuitRedArmature]),
+        (ArmourColour.White, ArmourPiece.Catsuit) => (GameForms.SoulCatsuitWhiteInventorySource, [GameForms.SoulCatsuitWhiteArmature]),
+        (ArmourColour.Black, ArmourPiece.Gloves) => (GameForms.SoulGooGlovesInventorySource, [GameForms.SoulGooGlovesArmature]),
+        (ArmourColour.Red, ArmourPiece.Gloves) => (GameForms.SoulGlovesRedInventorySource, [GameForms.SoulGlovesRedArmature]),
+        (ArmourColour.White, ArmourPiece.Gloves) => (GameForms.SoulGlovesWhiteInventorySource, [GameForms.SoulGlovesWhiteArmature]),
+        (ArmourColour.Black, ArmourPiece.Boots) => (GameForms.ArmouredBlackBootsInventorySource, [GameForms.ArmouredBlackBootsArmature]),
+        (ArmourColour.Red, ArmourPiece.Boots) => (GameForms.SoulBootsRedInventorySource, [GameForms.SoulBootsRedArmature]),
+        (ArmourColour.White, ArmourPiece.Boots) => (GameForms.SoulBootsWhiteInventorySource, [GameForms.SoulBootsWhiteArmature]),
+        // Only the black hood has the Argonian, Khajiit and Orc armatures; red and white use the default mesh there.
+        (ArmourColour.Black, ArmourPiece.Hood) => (
+            GameForms.SoulGooHoodInventorySource,
+            [GameForms.SoulGooHoodArmature, GameForms.SoulGooHoodArgonianArmature, GameForms.SoulGooHoodKhajiitArmature, GameForms.SoulGooHoodOrcArmature]),
+        (ArmourColour.Red, ArmourPiece.Hood) => (GameForms.SoulHoodRedInventorySource, [GameForms.SoulHoodRedArmature]),
+        (ArmourColour.White, ArmourPiece.Hood) => (GameForms.SoulHoodWhiteInventorySource, [GameForms.SoulHoodWhiteArmature]),
+        _ => throw new ArgumentOutOfRangeException(nameof(piece), $"No expected source for {colour} {piece}"),
+    };
 
     // Vanilla Daedric (heavy) and Dragonscale (light) cuirass, gauntlets, boots and helmet. Skyrim.esm is checked for
     // these numbers, so a wrong guess here fails the build.
@@ -139,10 +158,10 @@ internal static class SoulGooVerifier
     // keywords) with its own names, sources, armatures and armor stats.
     private static readonly Expectation[] ArmouredExpectations =
     [
-        .. from classIndex in Enumerable.Range(0, 2)
-           from colourIndex in Enumerable.Range(0, 3)
-           from pieceIndex in Enumerable.Range(0, 4)
-           select ArmouredExpectation(classIndex, colourIndex, pieceIndex),
+        .. from armourClass in Enum.GetValues<ArmourClass>()
+           from colour in Enum.GetValues<ArmourColour>()
+           from piece in Enum.GetValues<ArmourPiece>()
+           select ArmouredExpectation(armourClass, colour, piece),
     ];
 
     // The Red and White Soul-Goo belts (0.3.128): the Black belt's keyword, slot, render script and keywords with their own names,
@@ -178,32 +197,39 @@ internal static class SoulGooVerifier
             null);
     }
 
-    private static Expectation ArmouredExpectation(int classIndex, int colourIndex, int pieceIndex)
+    private static Expectation ArmouredExpectation(ArmourClass armourClass, ArmourColour colour, ArmourPiece piece)
     {
+        var classIndex = (int)armourClass;
+        var pieceIndex = (int)piece;
         var (className, _, rating, weight) = ArmourClasses[classIndex];
-        var colour = Colours[colourIndex];
-        var lowerColour = colour.ToLowerInvariant();
+        var lowerColour = colour.ToString().ToLowerInvariant();
         var black = BlackExpectations[pieceIndex + 1];
-                var pieceName = pieceIndex switch { 0 => "Catsuit", 1 => "Gloves", 2 => "Ballet Boots", _ => "Hood" };
+        var pieceName = piece switch
+        {
+            ArmourPiece.Catsuit => "Catsuit",
+            ArmourPiece.Gloves => "Gloves",
+            ArmourPiece.Boots => "Ballet Boots",
+            ArmourPiece.Hood => "Hood",
+            _ => throw new ArgumentOutOfRangeException(nameof(piece)),
+        };
+        var (sourceInventory, armatures) = ExpectedSource(colour, piece);
         return new Expectation(
-            $"{className.ToLowerInvariant()} {lowerColour} soul-goo {Pieces[pieceIndex].ToLowerInvariant()}",
-            $"GooBelt_SoulGoo{className}{colour}{Pieces[pieceIndex]}",
-            FormIds.ArmouredInventory((ArmourClass)classIndex, (ArmourColour)colourIndex, (ArmourPiece)pieceIndex),
-            FormIds.ArmouredRendered((ArmourClass)classIndex, (ArmourColour)colourIndex, (ArmourPiece)pieceIndex),
+            $"{className.ToLowerInvariant()} {lowerColour} soul-goo {piece.ToString().ToLowerInvariant()}",
+            $"GooBelt_SoulGoo{className}{colour}{piece}",
+            FormIds.ArmouredInventory(armourClass, colour, piece),
+            FormIds.ArmouredRendered(armourClass, colour, piece),
             $"{className} {colour} Soul-Goo {pieceName}",
             // No description at all (a DESC may replace the enchantment text on the item card; reasoned, unverified).
             "",
-            // Both classes use the same DD sources (the Tight Ebonite catsuit and long ballet boots, the catsuit gloves and
-            // the open hood), so Heavy and Light look identical; the table is the builder's own.
-            ArmouredSoulGoo.SourceInventory((ArmourColour)colourIndex, (ArmourPiece)pieceIndex),
-            ArmouredSoulGoo.Armatures((ArmourColour)colourIndex, (ArmourPiece)pieceIndex),
+            sourceInventory,
+            armatures,
             black.DeviousKeyword,
             black.RenderedSlot,
             black.RenderScript,
             black.RenderedKeywords,
             SlotKeywordByPiece[pieceIndex],
             ClassKeywords[classIndex],
-            classIndex == 0 ? ArmorType.HeavyArmor : ArmorType.LightArmor,
+            armourClass == ArmourClass.Heavy ? ArmorType.HeavyArmor : ArmorType.LightArmor,
             rating[pieceIndex],
             weight[pieceIndex],
             0f);
@@ -329,7 +355,7 @@ internal static class SoulGooVerifier
             {
                 var vanillaId = $"{vanillaPrefix}{VanillaSuffixes[piece]}";
                 var vanilla = skyrim.Armors.SingleOrDefault(armor => armor.EditorID == vanillaId);
-                context.Check($"Skyrim.esm {vanillaId} has rating {rating[piece]} and weight {weight[piece]} ({className} {Pieces[piece].ToLowerInvariant()})",
+                context.Check($"Skyrim.esm {vanillaId} has rating {rating[piece]} and weight {weight[piece]} ({className} {((ArmourPiece)piece).ToString().ToLowerInvariant()})",
                     vanilla is not null && vanilla.ArmorRating == rating[piece] && vanilla.Weight == weight[piece]);
             }
         }

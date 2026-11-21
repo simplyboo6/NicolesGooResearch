@@ -160,18 +160,18 @@ internal static class EspVerifier
         }
 
         var bytes = File.ReadAllBytes(seqPath);
-        context.Check("SEQ has six SGE quests (the five monitors and Nicole's follower quest)", bytes.Length == 24);
-        if (bytes.Length != 24)
-        {
-            return;
-        }
-
         var expected = context.Mod.Quests
             .Where(quest => quest.Flags.HasFlag(Quest.Flag.StartGameEnabled))
             .Select(quest => ((uint)GameForms.Masters.Count << 24) | (quest.FormKey.ID & 0x00FFFFFFu))
             .ToArray();
-        var actual = new uint[6];
-        for (var i = 0; i < 6; i++)
+        context.Check("SEQ has six SGE quests (the five monitors and Nicole's follower quest)", expected.Length == 6 && bytes.Length == expected.Length * 4);
+        if (bytes.Length != expected.Length * 4)
+        {
+            return;
+        }
+
+        var actual = new uint[expected.Length];
+        for (var i = 0; i < actual.Length; i++)
         {
             actual[i] = BinaryPrimitives.ReadUInt32LittleEndian(bytes.AsSpan(i * 4, 4));
         }

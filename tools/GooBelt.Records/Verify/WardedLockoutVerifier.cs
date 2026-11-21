@@ -70,11 +70,7 @@ internal static class WardedLockoutVerifier
         {
             var script = armor.VirtualMachineAdapter?.Scripts.SingleOrDefault(candidate => renderScripts.Contains(candidate.Name));
             var obeys = script is null ? null : context.BoolProperty(script, "ObeysWardedLockout");
-            if (wardedRendered.Contains(armor.EditorID))
-            {
-                context.Check($"{armor.EditorID} obeys the Warded lockout", obeys == true);
-            }
-            else if (obeyOnlyRendered.Contains(armor.EditorID))
+            if (wardedRendered.Contains(armor.EditorID) || obeyOnlyRendered.Contains(armor.EditorID))
             {
                 context.Check($"{armor.EditorID} obeys the Warded lockout", obeys == true);
             }

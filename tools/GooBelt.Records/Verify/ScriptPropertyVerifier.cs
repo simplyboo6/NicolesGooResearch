@@ -42,7 +42,7 @@ internal static partial class ScriptPropertyVerifier
     {
         if (!Directory.Exists(Path.Combine(repoRoot, "Scripts", "Source")))
         {
-            Console.WriteLine("note: Scripts/Source not found; skipping the script property cross-check");
+            context.Check($"Scripts/Source exists under {repoRoot} (run the verifier from the repo root)", false);
             return;
         }
 

@@ -29,32 +29,40 @@ internal static class NicoleDevices
 
     // The device spec of Nicole's copy: the source's look and name with "Nicole's " in front, and none of its quest, Warded or
     // lockout wiring. Armor stats stay (her Red outfit is armored) but the enchanting keywords and the Devious Interests
-    // keyword hiding are the player's affair.
+    // keyword hiding are the player's affair. Built from a whitelist (description, texture set, armor stats) with every other
+    // field set explicitly, so a field added to DeviceSpec later takes its default here instead of leaking from the source.
     internal static DeviceSpec Spec(Piece piece)
     {
         var source = piece.Source;
         var suffix = piece.Id.ToString();
-        return source with
-        {
-            EditorIdPrefix = $"GooBelt_Nicole{suffix}",
-            Name = $"Nicole's {source.Name}",
-            InventoryKey = FormIds.NicoleInventory(piece.Id),
-            RenderedKey = FormIds.NicoleRendered(piece.Id),
-            HasGooProtectionQuest = false,
-            IsWarded = false,
-            ObeysWardedLockout = false,
-            ObeysEvolutionLock = false,
-            EvolutionQuest = null,
-            ObeysPureGooLock = false,
-            PureGooQuest = null,
-            ObeysPureGooSuitLock = false,
-            TiesArms = false,
-            KeyUnlockable = false,
-            NoLocks = true,
-            NicoleOnly = true,
-            EnchantSlotKeyword = null,
-            HideOnEquipKeyword = null,
-        };
+        return new DeviceSpec(
+            EditorIdPrefix: $"GooBelt_Nicole{suffix}",
+            Name: $"Nicole's {source.Name}",
+            Description: source.Description,
+            InventoryKey: FormIds.NicoleInventory(piece.Id),
+            RenderedKey: FormIds.NicoleRendered(piece.Id),
+            TextureSetKey: source.TextureSetKey,
+            HasGooProtectionQuest: false,
+            IsWarded: false,
+            ObeysWardedLockout: false,
+            ObeysEvolutionLock: false,
+            EvolutionQuest: null,
+            ObeysPureGooLock: false,
+            PureGooQuest: null,
+            ObeysPureGooSuitLock: false,
+            NoLocks: true,
+            NicoleOnly: true,
+            DestroyOnRemove: false,
+            KeyUnlockable: false,
+            SpecialMenu: null,
+            Enchantment: null,
+            EnchantSlotKeyword: null,
+            HideOnEquipKeyword: null,
+            Armour: source.Armour,
+            RequiresBondageMode: false,
+            BondageType: null,
+            Nameless: false,
+            TiesArms: false);
     }
 }
 
