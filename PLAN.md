@@ -6,8 +6,8 @@ environment commands: `BUILDING.md`; live MO2 path and sibling-repo facts: `WORK
 
 ## Status
 
-As of 0.3.127: verifier PASS 6700, 62 PEX, 146 voice files, ESP sha256
-3bce292ac3182b463087486af8e4b9c1ea2188b7bdfa6cafc1dc60089bb6a8d6. 0.3.126 finds Nicole's UD devices by their rendered item when UD has dropped her from its NPC slots (in-game recheck of her Soul-Goo set pending). Nicole comments with her own lines at vanilla's follower-comment triggers (branch `nicole-location-comments`). Nicole is voiced (all 146 lines, synthetic voice, own voice type `GooBelt_NicoleVoice`; batch 2 added her own follower quest `GooBelt_NicoleFollower` with the menu, re-recruit, greetings and barks; in-game tests NV9-NV16 pending). Nicole's devices go on through DD's lock flow and come off through UD's authorized unlock; removals wait up to 10 s for UD. The Pure Goo Suit is fixed to Yngol Barrow and hints at the coral dragon claw. Saves from before 0.3.110 are not supported
+As of 0.3.128: verifier PASS 6863, 62 PEX, 146 voice files, ESP sha256
+de1753525b1f488c6bf6d61c6ff1dba1747ed100490cc6465c5d6f8e9355e90f. 0.3.128: the Soul-Goo catsuits lose their chastity function (the monitor pushes off plugs, piercings, harnesses and corsets locked on a catsuit wearer; the lock-suppression cover is gone) and Red and White Soul-Goo Chastity Belts are forge-craftable with the armored recipes. 0.3.126 finds Nicole's UD devices by their rendered item when UD has dropped her from its NPC slots (in-game recheck of her Soul-Goo set pending). Nicole comments with her own lines at vanilla's follower-comment triggers (branch `nicole-location-comments`). Nicole is voiced (all 146 lines, synthetic voice, own voice type `GooBelt_NicoleVoice`; batch 2 added her own follower quest `GooBelt_NicoleFollower` with the menu, re-recruit, greetings and barks; in-game tests NV9-NV16 pending). Nicole's devices go on through DD's lock flow and come off through UD's authorized unlock; removals wait up to 10 s for UD. The Pure Goo Suit is fixed to Yngol Barrow and hints at the coral dragon claw. Saves from before 0.3.110 are not supported
 (old-save compatibility code was removed). Implemented: the Goo-Steel belt
 and bra, the Phase 2 quest, Nicole's NPC (exported face, voice, daily routine), the CK farmhouse with
 its map marker, the full Warded set (belt, bra, collar, both cuffs, procedural rune textures,
@@ -93,9 +93,7 @@ on branch `maintainability`; the ESP is unchanged. Its in-game smoke test, TESTP
   collars (its mask has a collar-like band).
 - `Devious Devices - Expansion.esm` (DD NG) is a master since 0.3.86 (user decision 2026-11-13); since
   0.3.87 the Soul-Goo items link DD's ArmorAddons directly. Unforgiving Devices masters it too.
-- The Soul-Goo catsuit occupies slot 58 as well as 32/34/38, carries the harness keyword but not the corset keyword (corsets are refused through UD's harness check, `UD_CustomDevice_EquipScript.psc:482`; plain DD corsets unverified; user decision 2026-11-14),
-  renders only the Tight catsuit (no slot-58 model since 0.3.90), and refuses to go on over another
-  mod's slot-58 device (user decision 2026-11-13, 0.3.87).
+- Superseded in 0.3.128 (user decision): the Soul-Goo catsuits have no chastity function. They occupy slots 32/34/38 only (no slot 58), carry no belt, bra, plug, piercing or harness keyword, never refuse over a slot-58 device, and cover nothing. The Soul-Goo monitor instead pushes off plugs, piercings, harnesses and corsets that a non-player source locks on a catsuit wearer (deliberate player equips allowed); plug and piercing removal is no longer blocked. Until 0.3.127 the catsuit held slot 58 and the harness keyword (user decisions 2026-11-13/14).
 - Independent mod: do not edit `UnforgivingDevices`, `DeviousDevicesNG`, or other mods.
 - The belt is female-only (user decision 2026-11-02).
 - Belt goo blocking covers Abadon and Purified Goo for anal/vaginal plugs and vaginal piercings;
@@ -221,9 +219,8 @@ In-game, unless stated. Test steps are in "Open work" below and `docs/testplan-f
 - Black Soul-Goo set (built 0.3.85; source-read, needs in-game checks, TESTPLAN S1-S8):
   - With the catsuit and no belt in slot 49, `zadBQ00.IsBlockedAnal`/`IsBlockedVaginal`
     (`DeviousDevicesNG/dist/scripts/source/zadBQ00.psc:815-858`) call on a None slot-49 device;
-    that SexLab anal/vaginal are still blocked is reasoned, unverified. Since 0.3.87 UD's
-    `ActorBelted` finds the catsuit in slot 58 (harness branch), so its error should be gone
-    (reasoned).
+    that SexLab anal/vaginal are still blocked is reasoned, unverified. (0.3.87-0.3.127: UD's `ActorBelted` found the
+    catsuit in slot 58; superseded in 0.3.128, the catsuit has no belt or harness keyword.)
   - The hood's collar keyword without slot 45: DD's collar struggle animation plays with the hood
     alone (`zadEventStruggle.psc:33,124`); a DD/UD caller that dereferences the slot-45 collar
     without a None check would error (none found; unverified).
@@ -426,16 +423,14 @@ requires an in-game check.
       and sealed (never started) by a Warded lockout.
 - [ ] **[test]** All Soul-Goo pieces worn together and with the full Warded set; the Goo-Steel belt
       and bra with the catsuit; the Soul-Goo belt refused over a Goo-Steel/Warded belt and vice versa.
-- [ ] **[test]** Keyword blocking per piece (other mods' collars, cuffs, belts, bras, plugs,
-      piercings, gloves, boots, hoods refused); masturbation blocked with only the catsuit worn.
+- [ ] **[test]** Keyword blocking per piece (other mods' collars, cuffs, belts, bras, gloves, boots, hoods refused
+      by keyword; plugs, piercings, harnesses and corsets under the catsuit are pushed off by the monitor, 0.3.128).
 - [ ] **[test]** Monitor: an Abadon/trap gag, blindfold, armbinder, mittens, hobble or shackles is
       removed with the message; another mod's quest device is left on; no stale UD device-menu entry.
-- [ ] **[test]** Covered devices: a plug under the catsuit (no belt) and under a Warded belt with
-      the catsuit shows no Locks/struggle/cut options for the wearer alone; restored after the
-      cover is removed; re-applied after a put-back re-lock; survives save/load.
-- [ ] **[test]** Put-back re-lock with the catsuit worn (Magic Key under the Warded belt + catsuit).
-- [ ] **[test]** Papyrus log for `ActorBelted` and `zadBQ00` None errors with only the catsuit worn;
-      the catsuit refused over a harness/corset; (S4b).
+- [ ] **[test]** Catsuit without chastity function (0.3.128, S4b, S6, S7): a trap- or script-locked plug, piercing, harness or
+      corset is pushed off (player and Nicole); deliberate equips and plug/piercing removal work; a save with a
+      previously covered device gets normal Difficulty back on load.
+- [ ] **[test]** Papyrus log for `zadBQ00` None errors with only the catsuit worn.
 
 ### Black Soul-Goo Panel Gag and bondage monitor (0.3.94; TESTPLAN BG1-BG12)
 
@@ -494,7 +489,7 @@ Evidence is `file:line` into `Scripts/Source` and the pinned `tools/deps` source
 
 ### Tooling and records
 
-- **UD already makes plugs and piercings inaccessible under belts, harnesses and bras:** a plug is inaccessible when the wearer is belted (`UD_CustomPlug_RenderScript.psc:101-108`; `ActorBelted` counts the catsuit's harness keyword in slot 58, `UDCustomDeviceMain.psc:2218-2238`), a piercing through `wearerHaveBelt` (belt or harness keyword, `UD_CustomDevice_RenderScript.psc:1180-1184`) or `wearerHaveBra` (`UD_CustomPiercing_RenderScript.psc:47`). Accessibility 0 blocks struggle (`UD_CustomDevice_RenderScript.psc:1228`), cut (`:4082`) and key/lockpick/repair (`:4131`). The only gap is a nipple piercing under a suit with no bra (UD gives 0.75, `UD_CustomPiercing_RenderScript.psc:56-57`), so the Soul-Goo cover (`SuppressionCoverBlocks`) covers only that case (0.3.126).
+- **UD already makes plugs and piercings inaccessible under belts, harnesses and bras:** a plug is inaccessible when the wearer is belted (`UD_CustomPlug_RenderScript.psc:101-108`; `ActorBelted` counts the catsuit's harness keyword in slot 58, `UDCustomDeviceMain.psc:2218-2238`), a piercing through `wearerHaveBelt` (belt or harness keyword, `UD_CustomDevice_RenderScript.psc:1180-1184`) or `wearerHaveBra` (`UD_CustomPiercing_RenderScript.psc:47`). Accessibility 0 blocks struggle (`UD_CustomDevice_RenderScript.psc:1228`), cut (`:4082`) and key/lockpick/repair (`:4131`). The only gap was a nipple piercing under a suit with no bra (UD gives 0.75, `UD_CustomPiercing_RenderScript.psc:56-57`), so the Soul-Goo cover (`SuppressionCoverBlocks`) covered only that case (0.3.126). The cover and the catsuit's belt/harness keywords were removed in 0.3.128; the UD facts above stay valid.
 - **UD's inventory lookup fails for unregistered NPCs:** `UDCustomDeviceMain.getDeviceByInventory` (`UnforgivingDevices/Scripts/Source/UDCustomDeviceMain.psc:2423-2429`) falls back, for an actor outside UD's NPC slots, to `StorageUtil.GetFormValue(akActor, "UD_RenderDevice" + inventory)`, but UD only writes `UD_RenderDevice` on the inventory form (`UD_CustomDevice_EquipScript.psc:323`), so it always returns None and logs `getDeviceScriptByRender() - deviceRendered = None!!`. Seen 2026-11-20: Nicole's Goo-Steel belt, locked through DD at 10:39, could not be removed at 11:44 and the Warded belt was refused. `getDeviceScriptByRender(actor, rendered)` (`UDCustomDeviceMain.psc:2718`) finds the script natively, and `unlockRestrain` (`UD_CustomDevice_RenderScript.psc:1422`) needs no slot; `GooBelt_Utils.FindUdDevice` uses it for unregistered wearers.
 - **Follower comment triggers (probed with Mutagen 2026-11-19, `Skyrim.esm`/`Dawnguard.esm`/`Dragonborn.esm`):** placed
   triggers run `WICommentTriggerScript` (`Data/Source/Scripts/WICommentTriggerScript.psc`: fires once for
@@ -866,15 +861,15 @@ Evidence is `file:line` into `Scripts/Source` and the pinned `tools/deps` source
   `GooBelt_WardedMonitorScript` in 0.3.67 logged `Cannot cast from None to Armor[]` and `Cannot create
   an array into a non-array variable` on a pre-existing save. The cause (variable absent from the old
   instance) is reasoned; 0.3.70 uses StorageUtil form lists (`StorageUtil.psc:27-77`) instead.
-- **Put-back covers (0.3.100):** seven covers, in `GooBelt_WardedMonitorScript.CoverAt` order: Warded belt,
+- **Put-back covers (0.3.100; 0.3.128 added the Red and White Soul-Goo belts, now nine via `SoulGooBeltRedRendered`/`SoulGooBeltWhiteRendered`, indices 7 and 8 of `PutBackCoverAt`):** seven covers, in `GooBelt_WardedMonitorScript.CoverAt` order: Warded belt,
   Goo Evolution belt, Goo-Steel belt, Soul-Goo belt, Warded bra, Goo-Steel bra,
-  Soul-Goo catsuit (`GooBelt_WardedMonitorScript.psc` `CoverAt`/`CoverCount`, ids in
+  Soul-Goo catsuit until 0.3.127 (`GooBelt_WardedMonitorScript.psc` `CoverAt`/`CoverCount`, ids in
   `GooBelt_Utils.psc` `GooSteelBeltRenderedId` etc.). `FindCover` returns the first worn cover with the
   keyword; `RelockOne` strips the keyword from every worn cover carrying it (up to 16 pairs) and
   `ResetRelockState` restores them all. Evidence for the need: Papyrus.0.log 2026-11-14 01:33:45 shows four
-  devices under the catsuit and the Soul-Goo belt "not under a worn cover; not put back". Lock-suppression
-  (zero accessibility) is unchanged and covers only the Warded belt and bra, the Goo Evolution belt and
-  the catsuit.
+  devices under the catsuit and the Soul-Goo belt "not under a worn cover; not put back". Since 0.3.128 the catsuit is no longer a
+  cover (`PutBackCoverAt` indices 0-6 only) and the lock-suppression cover is gone (the monitor keeps a one-time
+  `RestoreCoveredDevices` migration for older saves).
 
 ### The Pure Goo Belt (0.3.110)
 

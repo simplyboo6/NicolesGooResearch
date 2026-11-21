@@ -11,7 +11,9 @@ the Black piece and to every armored piece of that type, unless it says otherwis
 | Item | DD source (inventory, `Devious Devices - Expansion.esm`) | Blocks by keyword | Blocks by monitor | Inventory / rendered EditorID |
 | --- | --- | --- | --- | --- |
 | **Black Soul-Goo Chastity Belt** | `zadNG_beltEboniteBlack_ID` `A2001E` | Same as the Goo-Steel belt: anal and vaginal plugs, vaginal piercings | none | `GooBelt_SoulGooBelt_Inventory` / `_Rendered` |
-| **Black Soul-Goo Catsuit** | `zadNG_CatsuitLatexBlack_ID` `A1001B` | suits, belts, bras, harnesses, corsets (via UD's harness check), anal and vaginal plugs, vaginal and nipple piercings, arm cuffs | heavy bondage (armbinders, yokes, elbow binders, straitjackets) | `GooBelt_SoulGooCatsuit_Inventory` / `_Rendered` |
+| **Red Soul-Goo Chastity Belt** (0.3.128) | `zadNG_beltEboniteRed_ID` `A20026` (ARMA `A20024`) | As the Black belt | none | `GooBelt_SoulGooBeltRed_Inventory` / `_Rendered` (`0x0009E7` / `0x0009E8`) |
+| **White Soul-Goo Chastity Belt** (0.3.128) | `zadNG_beltEboniteWhite_ID` `A20028` (ARMA `A20025`) | As the Black belt | none | `GooBelt_SoulGooBeltWhite_Inventory` / `_Rendered` (`0x0009E9` / `0x0009EA`) |
+| **Black Soul-Goo Catsuit** | `zadNG_CatsuitLatexBlack_ID` `A1001B` | suits, arm cuffs | heavy bondage (armbinders, yokes, elbow binders, straitjackets), anal and vaginal plugs, vaginal and nipple piercings, harnesses, corsets | `GooBelt_SoulGooCatsuit_Inventory` / `_Rendered` |
 | **Black Soul-Goo Gloves** | `zadx_catsuit_gloves_black_Inventory` `03D2C6` | gloves | bondage mittens | `GooBelt_SoulGooGloves_Inventory` / `_Rendered` |
 | **Black Soul-Goo Ballet Boots** | `zadx_catsuit_balletboots_black_Inventory` `03D2D4` | boots, leg cuffs | hobble skirts, ankle shackles | `GooBelt_SoulGooBoots_Inventory` / `_Rendered` |
 | **Black Soul-Goo Hood** | `zadx_hood_rubber_openeyesmouth_black_Inventory` `03D859` ("Black Ebonite Mask (Open)") | hoods, collars (its mask has a collar-like band) | gags, blindfolds | `GooBelt_SoulGooHood_Inventory` / `_Rendered` |
@@ -33,8 +35,7 @@ enchanter (reasoned, unverified; TESTPLAN EN8).
 
 Six armored sets, Heavy and Light in Black, Red and White, each a catsuit, gloves, ballet boots and hood (24
 devices, 48 ARMO records). Every piece behaves like the Black Soul-Goo piece of its type (same device keywords,
-slots, `GooBelt_SoulGooRenderScript`, Soul Lock and Soul Key, `ObeysWardedLockout`, blocking, put-back cover and
-lock-suppression for the catsuits), and adds armor stats and an enchantable inventory item, which the Black pieces do
+slots, `GooBelt_SoulGooRenderScript`, Soul Lock and Soul Key, `ObeysWardedLockout`, blocking), and adds armor stats and an enchantable inventory item, which the Black pieces do
 not have. The Black Soul-Goo pieces above are unchanged. Obtained only with `player.additem` for now (no recipes).
 
 - **Inventory record** (the one DD keeps equipped while locked, slotless): `HeavyArmor` or `LightArmor`, the armor rating
@@ -58,11 +59,10 @@ not have. The Black Soul-Goo pieces above are unchanged. Obtained only with `pla
   locked on, Heavy/Light Armor skill XP is gained when hit, and Well Fitted, Custom Fit, Juggernaut and Agile Defender raise the
   armor value. Matching Set did not before the material keyword (TESTPLAN AR3, to test on 0.3.108).
 - Every catsuit rendered record (Black, armored, spare and Nicole's) carries DD's `zad_NoHide` keyword (Integration `0x043F84`), and so do all 13 of Nicole's own device renders, so DD NG's device hider never hides
-  the catsuit (or any of her devices): with DD's default filters a worn armor in slot 32 hides slots 49, 51, 56 and 58, and the catsuit holds both 32 and 58. The player's belts, bras and
+  the catsuit (or any of her devices): with DD's default filters a worn armor in slot 32 hides slots 49, 51, 56 and 58, so the catsuit's slot 32 body could otherwise be hidden under other armor. The player's belts, bras and
   piercings worn under it are still hidden according to DD's hider settings.
 - The monitors recognize the pieces through four form lists (`GooBelt_SoulGooCatsuitsRendered`,
-  `GooBelt_SoulGooGlovesRendered`, `GooBelt_SoulGooBootsRendered`, `GooBelt_SoulGooHoodsRendered`), each holding the Black rendered piece first, then the six armored ones, then the rendered piece of Nicole's Spare Soul-Goo set from The Pure Goo Suit (0.3.118; the player's quest-only copy of the Black piece). Every catsuit in `GooBelt_SoulGooCatsuitsRendered` is a
-  put-back cover and a lock-suppression cover.
+  `GooBelt_SoulGooGlovesRendered`, `GooBelt_SoulGooBootsRendered`, `GooBelt_SoulGooHoodsRendered`), each holding the Black rendered piece first, then the six armored ones, then the rendered piece of Nicole's Spare Soul-Goo set from The Pure Goo Suit (0.3.118; the player's quest-only copy of the Black piece). The catsuit list drives the catsuit blocking; no catsuit is a put-back cover.
 - Red and white hoods have no Argonian, Khajiit or Orc armatures in DD, so those races get the default mesh.
 - **Devious Interests compatibility.** Devious Interests' naked-time handler (`din_PlayerScript.psc:65-73`,
   `OnObjectEquipped`) waits 0.5 s after an equip and unequips the item when its base form has `ClothingBody` or
@@ -116,6 +116,11 @@ are built and unlocked by the global `GooBelt_SoulGooArmorRecipesUnlocked` (`0x0
 Goo Suit quest sets. Ingredients and counts: [the-pure-goo-suit.md](../quests/the-pure-goo-suit.md#recipes).
 Tempering is still deferred (below).
 
+Since 0.3.128 the same global also unlocks two belt recipes (`GooBelt_Recipe_SoulGooBeltRed` `0x0009EB`, `GooBelt_Recipe_SoulGooBeltWhite` `0x0009EC`) for the Red and
+White Soul-Goo Chastity Belts: 1 filled Black Soul Gem, 1 Concentrated Black Goo and 1 Red Mountain Flower (Red) or 1 Tundra Cotton (White), at the forge. The
+Red and White belts are the Black belt in DD's Red and White Ebonite (same Kind, keywords, scripts and properties; own names, description, world model and
+armature) and are put-back covers like the Black belt. The Black belt's own recipe keeps its own global (`GooBelt_SoulGooBeltRecipeUnlocked`, The Pure Goo Belt).
+
 ### Planned: crafting
 
 The forge recipes are built ("Recipes (0.3.116)" above); tempering is not. The user's design: crafted at the forge from several Concentrated Black Goo (the count scaled by item
@@ -134,44 +139,33 @@ occupy most spare slots, another device in that slot would knock ours off, and D
 
 - All five Black pieces, and the armored pieces (which share every mechanic in this section), are inescapable, use the
   Soul Lock and are removed only with the Soul Key, like the Goo-Steel belt. They obey a Warded removal lockout (sealed) but
-  never start or extend one, carry no ward charm (`ObeysWardedLockout` only). The belt and every Soul-Goo catsuit (the Black
-  one and the Heavy and Light ones in all colors, the entries of `GooBelt_SoulGooCatsuitsRendered`) are put-back covers
-  ([put-back](warded.md#covered-devices-are-put-back)); lock-suppression (Covered devices, below) is only needed for a nipple piercing under a Soul-Goo catsuit with no bra; UD
-  already makes plugs and piercings unreachable under the belts, the Warded bra and the catsuit.
+  never start or extend one, carry no ward charm (`ObeysWardedLockout` only). The belt is a put-back cover
+  ([put-back](warded.md#covered-devices-are-put-back)); the catsuits have no chastity function (since 0.3.128) and cover nothing.
 - **Primary keyword and slots.** Each rendered device's primary (UD/DD type) keyword and worn slots
   are those of its DD source: belt `zad_DeviousBelt` slot 49; catsuit `zad_DeviousSuit` slots 32, 34
-  and 38 plus slot 58 (below); gloves `zad_DeviousGloves` slot 33; boots `zad_DeviousBoots` slot 37; hood `zad_DeviousHood`
+  and 38 (no slot 58 since 0.3.128); gloves `zad_DeviousGloves` slot 33; boots `zad_DeviousBoots` slot 37; hood `zad_DeviousHood`
   slots 31, 41 and 43 (the hood keeps DD's `zad_PermitOral`; slot 41, Long Hair, is what hides an NPC's FaceGen hair, so the hoods link our own copies of DD's hood ArmorAddons with it added and the Circlet slot 42 removed, so circlets can be worn with the hood; slot 43, Ears, is taken as the vanilla hoods do). No two of our devices share a primary
   keyword or a slot, except the Soul-Goo belt and the other belts (slot 49), which never coexist.
 - **Keyword blocking** works as for the belt: UD and DD refuse to lock a device whose primary
   keyword the wearer already wears (`UD_CustomDevice_EquipScript.psc:678`; DD `zadEquipScript.psc:181`),
   silent equips included. So while the catsuit is worn, other mods' cuffs, belts and bras are refused
   too, and while the hood is worn, other mods' collars.
-- **Catsuit as chastity belt and bra.** The rendered catsuit carries `zad_DeviousBelt` (DD's
-  masturbation and sex blocks, UD's plug filter) and `zad_DeviousBra`, like UD's Punisher Suit. It
-  does not occupy slot 49 or 56, so it can be worn with any of our belts and bras.
-- **Catsuit in slot 58.** The catsuit also occupies slot 58, DD's shared
-  harness and corset slot (`zadLibs.psc:612-655`), and carries `zad_DeviousHarness` (not
-  `zad_DeviousCorset`), so other harnesses are refused by keyword and corsets by UD's `EquipFilterCorset`, which refuses a
-  corset while `zad_DeviousHarness` is worn (`UD_CustomDevice_EquipScript.psc:482`; plain DD corsets are unverified, reasoned,
-  unverified; user decision 2026-11-14). It renders only the Tight catsuit
-  (`A1001D`); no harness or corset model is shown in slot 58 (user decision 2026-11-13).
-  Slot 58 is what makes the harness keyword safe: UD's `ActorBelted` looks up the device in slot 58
-  whenever a harness keyword is worn (`UDCustomDeviceMain.psc:2218-2238`), and finds the catsuit,
-  so the wearer counts as belted (plugs stay unreachable) with or without one of our belts. A slot
-  cannot be shared, so the catsuit refuses to go on while another mod's device is in slot 58 ("The
-  Soul-Goo cannot close over the <device>."), the one exception to "devices already worn stay on".
-- **Plugs and piercings under the catsuit** are unreachable through UD's own belt/harness/bra checks; the mod only adds
-  a cover for a nipple piercing when no bra is worn (see "Covered devices" below). DD's SexLab checks still look for a belt in slot 49
-  (`zadBQ00.psc:815-858`).
+- **No chastity function (0.3.128).** The rendered catsuit carries no belt, bra, plug, piercing or harness keyword
+  and does not occupy slot 49, 56 or 58. Until 0.3.127 it carried them (and slot 58) so that UD counted the wearer as
+  belted; UD counts a worn harness keyword as a belt for piercings (`UD_CustomDevice_RenderScript.psc:1180-1184`) and
+  `ActorBelted` looks in slot 58 for it (`UDCustomDeviceMain.psc:2218-2238`), which only the old chastity cover needed.
+  The catsuit keeps `zad_DeviousSuit`, `zad_DeviousArmCuffs` (so other mods' arm cuffs are refused), `zad_Lockable`,
+  `zad_QuestItem`, `zad_NoHide` and UD's device keyword. It renders only the Tight catsuit (`A1001D`).
+- **Plugs, piercings, harnesses and corsets under the catsuit** are no longer refused by UD or by our equip script;
+  the Soul-Goo monitor pushes off any that a trap, script or NPC locks on (see "Monitor"). The player can still equip
+  them deliberately. DD's SexLab checks look for a belt in slot 49 (`zadBQ00.psc:815-858`).
 - **Wearing the families together.** Our equip script overrides `CheckConflict` for our own
   devices only. A Soul-Goo, Goo-Steel or Warded device is not refused because of a keyword carried by
   another of our devices, with one exception: the Soul-Goo belt and the Goo-Steel, Warded and
   evolving belts refuse each other (one worn belt at a time). Devices from other mods are still
   refused as above. UD's equip filters (plug under a
   belt, piercing under a bra) still apply to other mods' devices.
-- **Devices already worn** when a Soul-Goo piece is put on stay on (except slot 58 for the catsuit,
-  above); only new ones are blocked.
+- **Devices already worn** when a Soul-Goo piece is put on stay on; only new ones are blocked.
   Nothing is counted and no lockout starts.
 
 ## Monitor
@@ -183,7 +177,15 @@ that locks onto any actor (the player, Nicole in her own Soul-Goo outfit, a foll
   `DDI_DeviceEquipped` for DD-only devices.
 - Leaves alone (never removes) any device whose inventory or rendered form carries
   `zad_QuestItem` or `zad_BlockGeneric`, or a keyword in `UDCustomDeviceMain.UD_QuestKeywords`,
-  and our own devices. The covered-device cover below stays player-only (its saved state is keyed per rendered form).
+  and our own devices.
+- Blocked categories: for the catsuit, heavy bondage (armbinders, yokes, elbow binders, straitjackets, pet suits),
+  anal and vaginal plugs, vaginal and nipple piercings, harnesses and corsets (DD's Plug (Pair) carries both plug keywords
+  and is one removal); gloves, mittens; boots, hobble skirts and ankle shackles; hood, gags and blindfolds. The Soul-Goo
+  never blocks the removal of a plug or piercing.
+- Migration (0.3.128): a save from 0.3.127 or earlier may still list devices the old lock-suppression cover zeroed
+  (`GooBelt_CoverSuppressed` on the monitor quest). On every load `RestoreCoveredDevices` restores each such device the
+  player still wears (saved lock accessibility as a delta, `UD_durability_damage_base`, `UD_CutChance`) and forgets all
+  entries, so the list ends empty and later loads do nothing.
 - Deliberate player equips are allowed: a DD inventory device (not ours) the player equips while the inventory or a
   container menu is open is not removed (the player alias stamps it with `OnObjectEquipped`; the stamp counts for 30 real
   seconds and is cleared on unlock). The equip succeeds whenever DD, UD and our own `CheckConflict` and the slots allow it
@@ -201,20 +203,10 @@ that locks onto any actor (the player, Nicole in her own Soul-Goo outfit, a foll
 
 ## Covered devices
 
-- UD's own checks make plugs and piercings unreachable under our devices: a plug is inaccessible while the wearer is
-  belted (`UD_CustomPlug_RenderScript.psc:101-108`; our belts carry the belt keyword and the catsuit's harness keyword
-  in slot 58 counts as belted), and a piercing is inaccessible under a belt, harness or bra keyword
-  (`UD_CustomPiercing_RenderScript.psc:47`, `UD_CustomDevice_RenderScript.psc:1180-1184`). Accessibility 0 already
-  blocks struggle, cut, key and lockpick, so the Warded belt and bra, the Goo Evolution belt and the Prototype
-  Soul-Goo Chastity Belt need no cover from the mod.
-- The one gap is a **nipple piercing under a Soul-Goo catsuit with no bra** (UD gives 0.75 for a suit,
-  `UD_CustomPiercing_RenderScript.psc:56-57`). There the mod sets every lock's accessibility to 0 and the struggle and cut
-  values (`UD_durability_damage_base` and `UD_CutChance`) to 0. The original values are stored and restored when the
-  catsuit comes off or any bra is worn, and re-applied after a re-lock (a new device instance starts fresh).
-- This stops the wearer alone. A free-handed helper or telekinesis still reaches the locks; that is
-  UD's own rule and is accepted.
-- The put-back rule ([put-back](warded.md#covered-devices-are-put-back)) also works while any Soul-Goo catsuit is worn, and each is itself a cover:
-  the re-lock strips the blocked keyword from every worn cover carrying it, and restores them all.
+Removed in 0.3.128. The Soul-Goo catsuits used to make a nipple piercing under a catsuit with no bra inaccessible
+(lock accessibility 0, no struggle or cut) and were put-back covers. They no longer cover anything: plugs and piercings
+under a catsuit are as removable as without one (UD's own rules, UD's belt and bra checks aside), and the monitor pushes
+off those a non-player source locks on.
 
 ## Accepted side effects
 
@@ -223,5 +215,3 @@ that locks onto any actor (the player, Nicole in her own Soul-Goo outfit, a foll
   animations play with the hood alone (`zadEventStruggle.psc:33,124`) and DD's slot-45 collar
   lookups return None (null-guarded where checked, e.g. `zadEventPostureCollar.psc:8-11`;
   other callers unverified).
-- Removing the catsuit resets the wearer's arousal exposure rate while a belt is still worn (UD
-  `removeDevice` resets it for any device with belt or bra keywords). Cosmetic.

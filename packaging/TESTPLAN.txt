@@ -254,6 +254,18 @@ SM10b — Deliberate equips and bondage-mode waiting (0.3.127, ~3 min)
         through that." once; taking it off makes the goo bind the arms a moment later.
   If it fails: docs/testplan-full.txt S5b, BM19.
 
+SM10c — Catsuit has no chastity function (0.3.128, ~4 min)
+  Do: (1) Wearing the Black Soul-Goo catsuit with no belt, let a UD trap or a console-scripted lock put a plug,
+      a piercing, a harness and a corset on you, then on Nicole in her Soul-Goo set. (2) Equip each of them by hand
+      from the inventory, then remove the plug and piercing normally. (3) Load a save made on 0.3.127 or earlier
+      that had a piercing locked under the catsuit.
+  Check:
+    [ ] The trap- or script-locked plug, piercing, harness and corset are pushed off ("The Soul-Goo pushes the ...
+        off."), on the player and on Nicole.
+    [ ] The ones you equip by hand stay on, and the plug and piercing can be removed normally.
+    [ ] The piercing from the old save has normal Difficulty again after the load.
+  If it fails: docs/testplan-full.txt S4b, S6, S6b.
+
 SM11 — Armored sets, enchanter and colors (~3 min)
   Do: unlock the Black catsuit with the Soul Key. `player.additem` the Heavy Red catsuit and a Light Red
       glove (`help "Heavy Red Soul-Goo" 4`, `help "Light Red Soul-Goo" 4`), and equip both; note the
@@ -295,8 +307,7 @@ SM12 — The Pure Goo Belt (~4 min)  (save first)
         magicka."; the objective is "Return to Nicole"; the belt does not evolve; Nicole changes into the
         Soul-Goo catsuit, gloves, boots, Warded collar, cuffs and belt (no hood, no bra, no robes).
     [ ] A plug and the clitoral piercing put back under the belt show normal Difficulty and locks after the belt
-        is removed; a nipple piercing under the catsuit alone is not struggle-able, and is normal again once
-        the catsuit is removed.
+        is removed; a plug or piercing under the catsuit alone has normal Difficulty (the catsuit is no cover).
     [ ] With DD's device hider enabled (default), the player's and Nicole's Soul-Goo catsuit stays visible after a load and with
         gloves on; Nicole's devices always show, while a belt worn
         under it by the player follows DD's hider setting.
@@ -347,7 +358,10 @@ PS — The Pure Goo Suit  (save first; run after SM12, before SM14)
         wears the Light Red Soul-Goo catsuit, gloves and ballet boots with the Warded collar, cuffs and belt
         (no bra, no hood, no Black Soul-Goo pieces).
     [ ] After "I like the new suit. Red suits you." the notification "Nicole's findings have unlocked the
-        armored Soul-Goo recipes." shows after the dialogue closes; the forge lists the 24 armored recipes.
+        armored Soul-Goo recipes." shows after the dialogue closes; the forge lists the 24 armored recipes
+        and the Red and White Soul-Goo Chastity Belt recipes (1 filled Black Soul Gem, 1 Concentrated Black Goo and 1 Red
+        Mountain Flower or 1 Tundra Cotton). Craft both: they look red and white, lock like the Black belt (Soul Key
+        removal only, Warded lockout obeyed, put-back of a covered plug or piercing, a second belt refused).
     [ ] "Of course." gives "Let's go."; she follows as a normal
         follower; the quest completes.
     [ ] "It's time for us to part ways." gives "I'll be back at the farm doing research if you need me. Be

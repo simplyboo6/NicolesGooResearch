@@ -476,11 +476,10 @@ R8 — Goo-Steel belt and bra (0.3.100)
       piercings under the Goo-Steel bra; use the Devious Curses Magic Key (or another mod's remove-all).
   Expect: the belt/bra stays and each device is locked back on with "The goo under your belt blocks
       removing the ..." / "... under your bra ...".
-R9 — Soul-Goo belt and catsuit (0.3.100)
-  Do: repeat R8 with the Soul-Goo belt, then separately with the Soul-Goo catsuit (plugs, piercings and
-      nipple piercings under it), and with both worn (the 01:33:45 case: four devices).
-  Expect: every removed device comes back; the message says "belt" for the Soul-Goo belt and "catsuit"
-      when the catsuit is the cover; the log has no "not under a worn cover" for them.
+R9 — Soul-Goo belt (0.3.100, catsuit part removed 0.3.128)
+  Do: repeat R8 with the Soul-Goo belt (plugs and piercings under it), also with the catsuit worn.
+  Expect: every removed device comes back; the message says "belt". With only the catsuit worn (no belt) a
+      removed plug or piercing is NOT put back (the catsuit is no cover).
 R10 — Quest and generic-blocked devices (0.3.109)
   Do: wear a covered quest or BlockGeneric plug under the Warded belt (e.g. Laura's Teaser via Laura's
       quest, or `player.additem` and equip a Devious Curses Madness Plug), then remove it through the
@@ -516,18 +515,17 @@ S3 — Stacking
 
 S4 — Keyword blocking (other mods' devices)
   Do: with each piece worn alone, try to equip another mod's device of each covered type:
-      catsuit - belt, bra, harness, corset, plug, piercing, arm cuffs, suit; gloves - gloves; boots - boots,
+      catsuit - arm cuffs, suit (belt, bra, plug, piercing, harness and corset are not refused, see S4b); gloves - gloves; boots - boots,
       leg cuffs; hood - hood, collar. Also try masturbating (DD/SexLab) with only the catsuit worn.
-  Expect: each is refused (a UD corset through UD's harness check, since the catsuit carries no corset
-      keyword; a plain DD corset is unverified); masturbation is blocked. Report any Papyrus "ActorBelted ... doesn't
-      have belt" or zadBQ00 None errors seen with only the catsuit worn.
+  Expect: each listed one is refused. Report any zadBQ00 None errors seen with only the catsuit worn.
 
-S4b — Catsuit over a harness or corset
-  Do: lock another mod's harness or corset on, then try to put on the catsuit.
-  Expect: refused with "The Soul-Goo cannot close over the <device>."; the harness/corset stays.
-      The catsuit carries the harness keyword but no corset keyword, so it does not report as a corset.
-      Then remove it and put the catsuit on: with only the catsuit worn, a plug under it has no
-      struggle option and the log has no "ActorBelted ... doesn't have belt" error.
+S4b — Catsuit over harnesses, corsets, plugs and piercings (0.3.128)
+  Do: wearing the Black Soul-Goo catsuit (no belt), let a UD trap or a console-scripted lock put on another mod's
+      harness, corset, plug, vaginal piercing and nipple piercing, on the player and then on Nicole in her
+      Soul-Goo set. Then `player.additem` the same kinds and equip each by hand from the inventory.
+  Expect: the trap- or script-locked devices are pushed off with "The Soul-Goo pushes the <device> off." (Plug (Pair) is
+      one removal; destroy-on-remove devices are destroyed); the hand-equipped ones stay on. The catsuit goes on over a
+      worn harness or corset (no refusal), and a worn plug or piercing is left alone when the catsuit goes on.
 
 S4c — Hood as collar
   Do: wear only the Soul-Goo hood; struggle against any device and try another mod's collar.
@@ -555,25 +553,21 @@ S5b — Deliberate equips (0.3.127)
       trap- or script-locked armbinder is pushed off as before. Unlock a deliberately equipped device and
       have a script re-lock it: it is pushed off.
 
-S6 — Covered devices
+S6 — No cover (0.3.128)
   Do: lock a plug, a vaginal piercing and a nipple piercing, then put on the catsuit (no belt, no bra). Open each
-      device's UD menu. Repeat with a Warded belt plus the catsuit. Then remove the catsuit/belt with the Soul Key.
-  Expect: while covered, no Locks/struggle/cut options for the wearer alone. Only the nipple piercing under the
-      catsuit alone is covered by the mod (log "GooBelt: cover suppressing ..."); UD itself makes the plug and
-      vaginal piercing inaccessible (no cover log). After the catsuit comes off, the nipple piercing's original
-      options return (log "cover restored"). Save/reload while covered keeps them inaccessible.
-S6b — Narrowed cover
-  Do: put a plug and a clitoral piercing back under the Prototype Soul-Goo belt (The Pure Goo Belt), then remove the
-      belt. Separately, lock a nipple piercing with only the catsuit worn (no bra), try to struggle it, then remove
-      the catsuit.
-  Expect: after the belt is removed the plug and piercing show normal Difficulty and locks. The nipple piercing is not
-      struggle-able under the catsuit alone, and is normal again after the catsuit is removed.
+      device's UD menu and remove them normally. Then lock them again by hand under the catsuit.
+  Expect: normal Difficulty, Locks, struggle and cut options (no "cover suppressing" log, no put-back); the player
+      can remove plugs and piercings as usual under the catsuit.
+S6b — Migration (0.3.128)
+  Do: load a save made on 0.3.127 or earlier with a nipple piercing locked under the catsuit (covered, no
+      struggle option).
+  Expect: after the load the piercing has normal Difficulty again (log "GooBelt: cover migration restored ..."); a
+      second load logs nothing.
 
-S7 — Put-back with the catsuit
+S7 — Put-back without the catsuit
   Do: wear the Warded belt and the catsuit over a plug, then use the Devious Curses Magic Key or
       a remove-all.
-  Expect: the plug is put back ("The goo under your belt blocks removing the ..."), is covered
-      again (inaccessible), and the catsuit still blocks plugs afterward.
+  Expect: the plug is put back ("The goo under your belt blocks removing the ..."); the message never says "catsuit".
 
 S8 — Persistence and logs
   Do: save/reload with the full Soul-Goo set worn and with the monitor having removed a device.
@@ -684,11 +678,11 @@ AR5 — Blocking like the black pieces
       mittens, hobble skirts or ankle shackles, and gags or blindfolds.
   Expect: the same as S5: heavy bondage is pushed off under any catsuit, mittens under any gloves,
       hobbles and shackles under any boots, gags and blindfolds under any hood.
-AR6 — Put-back and inaccessible locks under a colored catsuit
-  Do: wear a Heavy and then a Light catsuit (any color), lock a plug and a nipple/vaginal piercing,
-      then remove them with a debug path, and also try to struggle or pick them.
-  Expect: they are put back and the message says "The goo under your catsuit blocks removing ...";
-      the locks stay inaccessible while the catsuit is worn and are restored when it comes off.
+AR6 — Plugs and piercings under a colored catsuit (0.3.128)
+  Do: wear a Heavy and then a Light catsuit (any color), lock a plug and a nipple/vaginal piercing by hand, then
+      remove them, and also let a trap or script lock new ones.
+  Expect: the hand-locked ones can be struggled, picked and removed normally and are not put back; the trap- or
+      script-locked ones are pushed off.
 AR7 — Enchanting an armored piece
   Do: at an arcane enchanter, enchant a Heavy and a Light piece (unworn), then lock it on.
   Expect: listed with armor enchantments (Fortify Heavy/Light Armor on the catsuit and gloves, as for
@@ -1361,7 +1355,10 @@ PS11 — The new suit and the recipes
       perk requirement. Check the ingredients against the table in the spec: every recipe 1 filled Black Soul
       Gem and Concentrated Black Goo (3 for the catsuit, 1 otherwise), ebony ingots by piece and class, Red
       Mountain Flower for Red, Tundra Cotton for White, nothing extra for Black. Craft one and confirm the
-      armored inventory item appears.
+      armored inventory item appears. The forge also lists the Red and White Soul-Goo Chastity Belt recipes (1 filled
+      Black Soul Gem, 1 Concentrated Black Goo and 1 Red Mountain Flower or 1 Tundra Cotton). Craft both: they look red
+      and white, lock like the Black belt (Soul Key removal only, Warded lockout obeyed, a covered plug or piercing
+      put back, a second belt refused).
 PS12 — "Of course."
   Do: with no follower, choose "Of course.".   Expect: "Let's go."; she
       follows as a vanilla follower; the quest completes (stage 100).
@@ -1601,10 +1598,9 @@ RS3 — Warded put-back re-lock
 RS4 — Bondage colors still map
   Do: BC1 with a Red Soul-Goo catsuit, then BC2 with a White one.
   Expect: red restraints with the red catsuit, white with the white one; the gag is black.
-RS5 — Soul-Goo suppression cover
+RS5 — Catsuit has no cover (0.3.128)
   Do: S6: lock a plug and a piercing, then put on the Soul-Goo catsuit.
-  Expect: the covered devices lose their Locks/struggle/cut options ("GooBelt: cover suppressing ...")
-      and regain them when the catsuit comes off ("cover restored").
+  Expect: the devices keep normal Locks/struggle/cut options; the log has no "cover suppressing".
 RS5b — Catsuit stays visible (DD device hider)
   Do: with DD's device hider enabled (default), wear the Soul-Goo catsuit, then load a save and put on gloves; also look at Nicole in hers.
   Expect: the player's and Nicole's catsuit stays visible after the load and with gloves on; Nicole's devices always show, while the player's belt worn under it follows DD's hider setting.

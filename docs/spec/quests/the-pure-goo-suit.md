@@ -400,6 +400,10 @@ deferred.
 | Ballet Boots | 1 filled Black Soul Gem, 1 Concentrated Black Goo | 1 | 3 | 1 Red Mountain Flower | 1 Tundra Cotton |
 | Hood | 1 filled Black Soul Gem, 1 Concentrated Black Goo | 1 | 2 | 1 Red Mountain Flower | 1 Tundra Cotton |
 
+The same global also unlocks two belt recipes (0.3.128), at the forge with no perk requirement: the Red Soul-Goo Chastity Belt
+(1 filled Black Soul Gem, 1 Concentrated Black Goo, 1 Red Mountain Flower) and the White Soul-Goo Chastity Belt (the same with 1 Tundra
+Cotton).
+
 Black needs no coloring ingredient. Ingredients: `IngotEbony` (`Skyrim.esm` `05AD9D`),
 `MountainFlower01Red` (`077E1D`), `TundraCotton` (`03F7F8`), `SoulGemBlackFilled` (`02E504`) and
 `UD_ConcentratedBlackGoo`. The recipes create the armored inventory records ("Light Red

@@ -64,7 +64,7 @@ The Warded belt and bra also put back a plug or piercing removed from under them
   active lockout is extended.
 - The belt counts anal plugs, vaginal plugs and vaginal piercings; the bra counts nipple
   piercings. Counting reads DD's plug and piercing slots (48, 57, 50, 51) and never counts our own
-  devices (the Soul-Goo catsuit carries those keywords). A single device carrying two of those keywords (DD's Plug (Pair)) counts once.
+  devices. A single device carrying two of those keywords (DD's Plug (Pair)) counts once.
 - Time is added to one timer per wearer: `expiry = max(now, expiry) + days`.
 - All five Warded pieces (belt, bra, collar, arm cuffs, leg cuffs) obey the shared timer. The
   collar and cuffs count nothing and never start or extend a lockout, but one worn or equipped
@@ -116,15 +116,14 @@ The Warded belt and bra also put back a plug or piercing removed from under them
 
 The Warded belt, the Warded bra, the Goo Evolution belt (the "special belt", [Goo Evolution quest](../quests/goo-evolution.md#goo-evolution-quest)), the
 Prototype Soul-Goo Chastity Belt ([The Pure Goo Belt](../quests/the-pure-goo-belt.md)), the Goo-Steel
-belt and bra, the Soul-Goo belt and every Soul-Goo catsuit (the Black one and the armored Heavy and Light ones, [Soul-Goo set](soul-goo.md#soul-goo-set)) cover the devices they block: the
-belts cover anal and vaginal plugs and vaginal piercings, the bras cover nipple piercings, and the
-catsuit covers all of them (it carries all four keywords).
+belt and bra, and the Soul-Goo belts (Black, Red and White; [Soul-Goo set](soul-goo.md#soul-goo-set)) cover the devices they block: the
+belts cover anal and vaginal plugs and vaginal piercings and the bras cover nipple piercings. The Soul-Goo catsuits are not covers (0.3.128).
 
 - If a covered plug or piercing is removed from the player by anything except a debug path (for
   example the Devious Curses Magic Key, which destroys all restraints, Devious Curses' "Remove All
   Restraints" or another mod's remove-all), the mod locks a fresh copy of the same inventory item
-  back on, one device at a time, and shows "The goo under your belt/bra/catsuit blocks removing the <device>." ("bra" when the
-  cover is a bra, "catsuit" when it is any Soul-Goo catsuit). The covers are quest items, so they survive those removals themselves.
+  back on, one device at a time, and shows "The goo under your belt/bra blocks removing the <device>." ("bra" when the
+  cover is a bra). The covers are quest items, so they survive those removals themselves.
 - Exempt (nothing happens): Unforgiving Devices' debug "Unlock all" (`UD_blockSlotUpdate` set on the
   player), the MCM's single-device debug unlock (read as the Journal Menu being open at removal
   time; a heuristic), and our own scripted removals (`GooBelt_RemovalAuthorized`). Exemptions are
@@ -139,9 +138,9 @@ catsuit covers all of them (it carries all four keywords).
   the same type keyword); the extender strips and restores it. Without the extender nothing is put
   back (a single trace line). The keyword is restored whether or not the lock succeeds, and after a
   game load.
-- Every worn cover carrying the device's blocked keyword (the catsuit included) has it stripped for
+- Every worn cover carrying the device's blocked keyword has it stripped for
   the re-lock and restored afterward ([Soul-Goo set](soul-goo.md#soul-goo-set)). Plugs and piercings under the Warded belt and bra are
-  inaccessible through UD's own belt/bra checks, not a cover of ours ([Soul-Goo set, "Covered devices"](soul-goo.md#covered-devices)).
+  inaccessible through UD's own belt/bra checks, not a cover of ours.
 - The re-lock never starts, extends or changes the Warded removal lockout or the held lockout, never
   changes the ward charm, and never counts toward Goo Evolution.
 - The copy is fresh: UD state on the device (inflation, modifiers and so on) starts again, and

@@ -217,8 +217,8 @@ conversation.
   the piercing, the worn device holding a conflicting keyword is removed through UD
   (`unlockRestrain`); which keywords block each piece is to be read from UD's equip filters when this
   is built.
-- **Covers**: the quest belt's rendered record joins the put-back and lock-suppression cover lists
-  alongside the Goo Evolution belt.
+- **Covers**: the quest belt's rendered record joins the put-back cover list alongside the Goo Evolution belt (the
+  lock-suppression cover was removed in 0.3.128).
 - **Goo**: reuse Goo Protection's force-feed. Stage 35 is set when the goo's devices have finished
   equipping, using the same trigger as Goo Protection's stage 60 to 65.
 - **Belt family**: the quest belt is one of the "one belt at a time" belts. It obeys a Warded lockout
