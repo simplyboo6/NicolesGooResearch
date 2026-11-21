@@ -10,9 +10,9 @@ internal static partial class DeviceCatalog
         "Goo worked into the steel makes it soft and skin-tight, stopping any goo from entering under the belt and blocking plugs and piercings.",
         FormIds.GooResistantInventory,
         FormIds.GooResistantRendered,
+        Belt,
         FormIds.LatexTextureSet,
-        HasGooProtectionQuest: true,
-        ObeysWardedLockout: true);
+        HasGooProtectionQuest: true);
 
     // The Goo Evolution quest's belt, "Prototype Goo-Steel Chastity Belt": described and drawn like
     // the Goo-Steel belt (shared texture set and armature), but a separate record so only it totals
@@ -23,11 +23,10 @@ internal static partial class DeviceCatalog
         GooSteelBelt.Description,
         FormIds.EvolvingBeltInventory,
         FormIds.EvolvingBeltRendered,
+        Belt,
         FormIds.LatexTextureSet,
         HasGooProtectionQuest: false,
-        ObeysEvolutionLock: true,
-        EvolutionQuest: FormIds.GooEvolutionQuest,
-        ObeysWardedLockout: true);
+        QuestSeals: [new(QuestLock.Evolution, FormIds.GooEvolutionQuest)]);
 
     public static readonly DeviceSpec GooSteelBra = new(
         "GooBelt_GooSteelBra",
@@ -35,9 +34,9 @@ internal static partial class DeviceCatalog
         "Goo worked into the steel makes it soft and skin-tight, stopping any goo from entering under it and blocking nipple piercings.",
         FormIds.GooSteelBraInventory,
         FormIds.GooSteelBraRendered,
+        Bra,
         FormIds.BraLatexTextureSet,
-        HasGooProtectionQuest: false,
-        ObeysWardedLockout: true);
+        HasGooProtectionQuest: false);
 
     // The Warded set is crafted through the forge recipes gated by GooBelt_WardedRecipesUnlocked,
     // and deliberately does not count as the quest belt, so none of its inventory scripts carry
@@ -48,11 +47,11 @@ internal static partial class DeviceCatalog
         "Engraved with fire-orange runes that ward against cursed chests and locks. Goo worked into the steel makes it soft and skin-tight, stopping any goo from entering under the belt and blocking plugs and piercings.",
         FormIds.WardedBeltInventory,
         FormIds.WardedBeltRendered,
+        Belt,
         FormIds.WardedBeltTextureSet,
         HasGooProtectionQuest: false,
         IsWarded: true,
-        ObeysEvolutionLock: true,
-        ObeysWardedLockout: true);
+        QuestSeals: [new(QuestLock.Evolution)]);
 
     public static readonly DeviceSpec WardedBra = new(
         "GooBelt_WardedBra",
@@ -60,10 +59,10 @@ internal static partial class DeviceCatalog
         "Engraved with fire-orange runes that ward against cursed chests and locks. Goo worked into the steel makes it soft and skin-tight, stopping any goo from entering under it and blocking nipple piercings.",
         FormIds.WardedBraInventory,
         FormIds.WardedBraRendered,
+        Bra,
         FormIds.WardedBraTextureSet,
         HasGooProtectionQuest: false,
-        IsWarded: true,
-        ObeysWardedLockout: true);
+        IsWarded: true);
 
     public static readonly DeviceSpec WardedCollar = new(
         "GooBelt_WardedCollar",
@@ -71,10 +70,10 @@ internal static partial class DeviceCatalog
         "A goo-steel collar engraved with fire-orange runes that ward against cursed chests and locks. Its metal is soft and skin-tight.",
         FormIds.WardedCollarInventory,
         FormIds.WardedCollarRendered,
+        Collar,
         FormIds.WardedCollarTextureSet,
         HasGooProtectionQuest: false,
-        IsWarded: true,
-        ObeysWardedLockout: true);
+        IsWarded: true);
 
     public static readonly DeviceSpec WardedArmCuffs = new(
         "GooBelt_WardedArmCuffs",
@@ -82,10 +81,10 @@ internal static partial class DeviceCatalog
         "Goo-steel cuffs engraved with fire-orange runes that ward against cursed chests and locks. Their metal is soft and skin-tight.",
         FormIds.WardedArmCuffsInventory,
         FormIds.WardedArmCuffsRendered,
+        ArmCuffs,
         FormIds.WardedArmCuffsTextureSet,
         HasGooProtectionQuest: false,
         IsWarded: true,
-        ObeysWardedLockout: true,
         TiesArms: true);
 
     public static readonly DeviceSpec WardedLegCuffs = new(
@@ -94,10 +93,10 @@ internal static partial class DeviceCatalog
         "Goo-steel cuffs engraved with fire-orange runes that ward against cursed chests and locks. Their metal is soft and skin-tight.",
         FormIds.WardedLegCuffsInventory,
         FormIds.WardedLegCuffsRendered,
+        LegCuffs,
         FormIds.WardedLegCuffsTextureSet,
         HasGooProtectionQuest: false,
-        IsWarded: true,
-        ObeysWardedLockout: true);
+        IsWarded: true);
 
     // The Black Soul-Goo set: no recipes, obtained with player.additem. They obey the Warded lockout
     // but never start or extend one.
@@ -107,9 +106,9 @@ internal static partial class DeviceCatalog
         "Black goo charged with soul energy sets into a seamless belt, stopping any goo from entering under it and blocking plugs and piercings.",
         FormIds.SoulGooBeltInventory,
         FormIds.SoulGooBeltRendered,
+        Belt,
         null,
-        HasGooProtectionQuest: false,
-        ObeysWardedLockout: true);
+        HasGooProtectionQuest: false);
 
     // The Red and White Soul-Goo belts: the Black belt in DD's Red and White Ebonite, with its Kind, keywords and scripts. The
     // forge teaches them with the armored recipes (The Pure Goo Suit).
@@ -119,9 +118,9 @@ internal static partial class DeviceCatalog
         "Red goo charged with soul energy sets into a seamless belt, stopping any goo from entering under it and blocking plugs and piercings.",
         FormIds.SoulGooBeltRedInventory,
         FormIds.SoulGooBeltRedRendered,
+        Belt,
         null,
-        HasGooProtectionQuest: false,
-        ObeysWardedLockout: true);
+        HasGooProtectionQuest: false);
 
     public static readonly DeviceSpec SoulGooBeltWhite = new(
         "GooBelt_SoulGooBeltWhite",
@@ -129,9 +128,9 @@ internal static partial class DeviceCatalog
         "White goo charged with soul energy sets into a seamless belt, stopping any goo from entering under it and blocking plugs and piercings.",
         FormIds.SoulGooBeltWhiteInventory,
         FormIds.SoulGooBeltWhiteRendered,
+        Belt,
         null,
-        HasGooProtectionQuest: false,
-        ObeysWardedLockout: true);
+        HasGooProtectionQuest: false);
 
     // The Pure Goo Belt quest's belt, "Prototype Soul-Goo Chastity Belt": the Black Soul-Goo belt under its own records, so
     // only it totals magic exposure and the quest lock seals it. Not in any Soul-Goo list, recipe or merchant list, and it
@@ -142,11 +141,10 @@ internal static partial class DeviceCatalog
         "A prototype belt of pure goo, shaped with a soul gem. It holds its form without any metal.",
         FormIds.PureGooBeltInventory,
         FormIds.PureGooBeltRendered,
+        Belt,
         null,
         HasGooProtectionQuest: false,
-        ObeysWardedLockout: true,
-        ObeysPureGooLock: true,
-        PureGooQuest: FormIds.PureGooBeltQuest);
+        QuestSeals: [new(QuestLock.PureGooBelt, FormIds.PureGooBeltQuest)]);
 
     public static readonly DeviceSpec SoulGooCatsuit = new(
         "GooBelt_SoulGooCatsuit",
@@ -154,9 +152,9 @@ internal static partial class DeviceCatalog
         "A skin of soul-charged black goo that pushes off plugs, piercings, harnesses and corsets forced on the wearer and keeps other restraints from closing on the body and arms.",
         FormIds.SoulGooCatsuitInventory,
         FormIds.SoulGooCatsuitRendered,
+        SoulGooCatsuitKind,
         null,
-        HasGooProtectionQuest: false,
-        ObeysWardedLockout: true);
+        HasGooProtectionQuest: false);
 
     public static readonly DeviceSpec SoulGooGloves = new(
         "GooBelt_SoulGooGloves",
@@ -164,9 +162,9 @@ internal static partial class DeviceCatalog
         "Soul-charged black goo gloves that keep other gloves and mittens off the wearer's hands.",
         FormIds.SoulGooGlovesInventory,
         FormIds.SoulGooGlovesRendered,
+        SoulGooGlovesKind,
         null,
-        HasGooProtectionQuest: false,
-        ObeysWardedLockout: true);
+        HasGooProtectionQuest: false);
 
     public static readonly DeviceSpec SoulGooBoots = new(
         "GooBelt_SoulGooBoots",
@@ -174,9 +172,9 @@ internal static partial class DeviceCatalog
         "Soul-charged black goo ballet boots that keep other boots, cuffs, hobbles and shackles off the wearer's legs.",
         FormIds.SoulGooBootsInventory,
         FormIds.SoulGooBootsRendered,
+        SoulGooBootsKind,
         null,
-        HasGooProtectionQuest: false,
-        ObeysWardedLockout: true);
+        HasGooProtectionQuest: false);
 
     public static readonly DeviceSpec SoulGooHood = new(
         "GooBelt_SoulGooHood",
@@ -184,9 +182,9 @@ internal static partial class DeviceCatalog
         "A soul-charged black goo mask, open at the eyes and mouth, that keeps hoods, gags and blindfolds off.",
         FormIds.SoulGooHoodInventory,
         FormIds.SoulGooHoodRendered,
+        SoulGooHoodKind,
         null,
-        HasGooProtectionQuest: false,
-        ObeysWardedLockout: true);
+        HasGooProtectionQuest: false);
 
     // The Pure Goo Suit quest's spare suit for the player, "Nicole's Spare Soul-Goo Catsuit, Gloves, Ballet Boots and Hood": the Black
     // pieces under their own records, with no Locks section and no key route, sealed by the quest lock while the quest runs and removed
@@ -208,7 +206,7 @@ internal static partial class DeviceCatalog
             RenderedKey = rendered,
             KeyUnlockable = false,
             NoLocks = true,
-            ObeysPureGooSuitLock = true,
+            QuestSeals = [new(QuestLock.PureGooSuit)],
         };
 
     // Worn only through bondage mode; never sold or crafted. Like the rest of the set it obeys the Warded lockout
@@ -219,9 +217,9 @@ internal static partial class DeviceCatalog
         "A panel gag of soul-charged black goo that can be worn with the Soul-Goo hood. The goo draws the plug out when a fight breaks out and presses it back in once the danger has passed, or an hour after the wearer takes it out by hand.",
         FormIds.SoulGooGagInventory,
         FormIds.SoulGooGagRendered,
+        SoulGooGagKind,
         null,
         HasGooProtectionQuest: false,
-        ObeysWardedLockout: true,
         DestroyOnRemove: true,
         KeyUnlockable: false,
         SpecialMenu: GameForms.UdPanelGagSpecialMsg,
@@ -236,9 +234,9 @@ internal static partial class DeviceCatalog
         "A soul-charged black goo armbinder that holds the wearer's arms behind their back while bondage mode is engaged. It cannot be taken off, only released for an hour.",
         FormIds.SoulGooArmbinderInventory,
         FormIds.SoulGooArmbinderRendered,
+        SoulGooArmbinderKind,
         null,
         HasGooProtectionQuest: false,
-        ObeysWardedLockout: true,
         DestroyOnRemove: true,
         KeyUnlockable: false,
         SpecialMenu: FormIds.BondageSpecialMsg,
@@ -252,9 +250,9 @@ internal static partial class DeviceCatalog
         "A soul-charged black goo boxbinder that seals the wearer's arms while bondage mode is engaged. It cannot be taken off, only released for an hour.",
         FormIds.SoulGooBoxbinderInventory,
         FormIds.SoulGooBoxbinderRendered,
+        SoulGooBoxbinderKind,
         null,
         HasGooProtectionQuest: false,
-        ObeysWardedLockout: true,
         DestroyOnRemove: true,
         KeyUnlockable: false,
         SpecialMenu: FormIds.BondageSpecialMsg,
@@ -268,9 +266,9 @@ internal static partial class DeviceCatalog
         "A soul-charged black goo butterfly binder that pins the wearer's arms out of reach while bondage mode is engaged. It cannot be taken off, only released for an hour.",
         FormIds.SoulGooButterflyInventory,
         FormIds.SoulGooButterflyRendered,
+        SoulGooButterflyKind,
         null,
         HasGooProtectionQuest: false,
-        ObeysWardedLockout: true,
         DestroyOnRemove: true,
         KeyUnlockable: false,
         SpecialMenu: FormIds.BondageSpecialMsg,
@@ -286,9 +284,9 @@ internal static partial class DeviceCatalog
         "",
         FormIds.SoulGooBindingInventory,
         FormIds.SoulGooBindingRendered,
+        SoulGooBindingKind,
         null,
         HasGooProtectionQuest: false,
-        ObeysWardedLockout: true,
         DestroyOnRemove: true,
         KeyUnlockable: false,
         SpecialMenu: FormIds.BondageSpecialMsg,

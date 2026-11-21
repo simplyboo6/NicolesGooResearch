@@ -76,7 +76,7 @@ internal static class Quests
         return quest;
     }
 
-    public static Quest BuildMainQuest(SkyrimMod mod, Items.BeltSet belts, Key soulKey)
+    public static Quest BuildMainQuest(SkyrimMod mod, Items.BeltSet belts)
     {
         var quest = mod.Quests.AddNew().WithFormKey(FormIds.GooProtectionQuest);
         quest.EditorID = "GooProtection";
@@ -90,7 +90,7 @@ internal static class Quests
         var script = BuildHelpers.Script("GooBelt_QuestController");
         script.Properties.Add(BuildHelpers.ObjectProperty("BeltRecipeUnlocked", FormIds.BeltRecipeUnlocked));
         script.Properties.Add(BuildHelpers.ObjectProperty("BraRecipeUnlocked", FormIds.BraRecipeUnlocked));
-        script.Properties.Add(BuildHelpers.ObjectProperty("SoulKey", soulKey.FormKey));
+        script.Properties.Add(BuildHelpers.ObjectProperty("SoulKey", FormIds.SoulKey));
         script.Properties.Add(BuildHelpers.ObjectProperty("BlackSoulGem", GameForms.BlackSoulGemFilled));
         script.Properties.Add(BuildHelpers.ObjectProperty("Gold", GameForms.Gold));
         script.Properties.Add(BuildHelpers.ObjectProperty("ConcentratedGoo", GameForms.ConcentratedGoo));

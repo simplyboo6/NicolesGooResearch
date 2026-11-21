@@ -7,20 +7,34 @@ namespace GooBelt.Records;
 
 internal static partial class Items
 {
-    public static void BuildBraRecipe(SkyrimMod mod, Armor createdBra)
+    // One forge recipe making one item, available while the gate global is 1.
+    private static ConstructibleObject NewForgeRecipe(
+        SkyrimMod mod,
+        FormKey key,
+        string editorId,
+        FormKey created,
+        FormKey gate,
+        params (FormKey Item, short Count)[] ingredients)
     {
-        var recipe = mod.ConstructibleObjects.AddNew().WithFormKey(FormIds.BraRecipe);
-        recipe.EditorID = "GooBelt_Recipe_Bra";
+        var recipe = mod.ConstructibleObjects.AddNew().WithFormKey(key);
+        recipe.EditorID = editorId;
         recipe.WorkbenchKeyword = new FormLinkNullable<IKeywordGetter>(GameForms.CraftingSmithingForge);
-        recipe.CreatedObject = new FormLinkNullable<IConstructibleGetter>(createdBra.FormKey);
+        recipe.CreatedObject = new FormLinkNullable<IConstructibleGetter>(created);
         recipe.CreatedObjectCount = 1;
-        recipe.Items = new ExtendedList<ContainerEntry>
-        {
-            BuildHelpers.ContainerEntry(GameForms.SteelBraInventory, 1),
-            BuildHelpers.ContainerEntry(GameForms.ConcentratedGoo, 1),
-        };
-        AddUnlockCondition(recipe, FormIds.BraRecipeUnlocked);
+        recipe.Items = [.. ingredients.Select(ingredient => BuildHelpers.ContainerEntry(ingredient.Item, ingredient.Count))];
+        recipe.Conditions.Add(Conditions.GlobalCondition(gate, CompareOperator.EqualTo, 1));
+        return recipe;
     }
+
+    public static void BuildBraRecipe(SkyrimMod mod, Armor createdBra) =>
+        NewForgeRecipe(
+            mod,
+            FormIds.BraRecipe,
+            "GooBelt_Recipe_Bra",
+            createdBra.FormKey,
+            FormIds.BraRecipeUnlocked,
+            (GameForms.SteelBraInventory, 1),
+            (GameForms.ConcentratedGoo, 1));
 
     public static Book BuildJournal(SkyrimMod mod)
     {
@@ -37,38 +51,27 @@ internal static partial class Items
         return book;
     }
 
-    public static void BuildBeltRecipe(SkyrimMod mod, Armor createdBelt)
-    {
-        var recipe = mod.ConstructibleObjects.AddNew().WithFormKey(FormIds.BeltRecipe);
-        recipe.EditorID = "GooBelt_Recipe_Belt";
-        recipe.WorkbenchKeyword = new FormLinkNullable<IKeywordGetter>(GameForms.CraftingSmithingForge);
-        recipe.CreatedObject = new FormLinkNullable<IConstructibleGetter>(createdBelt.FormKey);
-        recipe.CreatedObjectCount = 1;
-        recipe.Items = new ExtendedList<ContainerEntry>
-        {
-            BuildHelpers.ContainerEntry(GameForms.SteelBeltInventory, 1),
-            BuildHelpers.ContainerEntry(GameForms.ConcentratedGoo, 1),
-        };
-
-        AddUnlockCondition(recipe, FormIds.BeltRecipeUnlocked);
-    }
+    public static void BuildBeltRecipe(SkyrimMod mod, Armor createdBelt) =>
+        NewForgeRecipe(
+            mod,
+            FormIds.BeltRecipe,
+            "GooBelt_Recipe_Belt",
+            createdBelt.FormKey,
+            FormIds.BeltRecipeUnlocked,
+            (GameForms.SteelBeltInventory, 1),
+            (GameForms.ConcentratedGoo, 1));
 
     // Taught by The Pure Goo Belt quest (GooBelt_SoulGooBeltRecipeUnlocked): the Black Soul-Goo belt from a filled Black Soul
     // Gem and Concentrated Black Goo.
-    public static void BuildSoulGooBeltRecipe(SkyrimMod mod)
-    {
-        var recipe = mod.ConstructibleObjects.AddNew().WithFormKey(FormIds.SoulGooBeltRecipe);
-        recipe.EditorID = "GooBelt_Recipe_SoulGooBelt";
-        recipe.WorkbenchKeyword = new FormLinkNullable<IKeywordGetter>(GameForms.CraftingSmithingForge);
-        recipe.CreatedObject = new FormLinkNullable<IConstructibleGetter>(FormIds.SoulGooBeltInventory);
-        recipe.CreatedObjectCount = 1;
-        recipe.Items = new ExtendedList<ContainerEntry>
-        {
-            BuildHelpers.ContainerEntry(GameForms.BlackSoulGemFilled, 1),
-            BuildHelpers.ContainerEntry(GameForms.ConcentratedGoo, 1),
-        };
-        AddUnlockCondition(recipe, FormIds.SoulGooBeltRecipeUnlocked);
-    }
+    public static void BuildSoulGooBeltRecipe(SkyrimMod mod) =>
+        NewForgeRecipe(
+            mod,
+            FormIds.SoulGooBeltRecipe,
+            "GooBelt_Recipe_SoulGooBelt",
+            FormIds.SoulGooBeltInventory,
+            FormIds.SoulGooBeltRecipeUnlocked,
+            (GameForms.BlackSoulGemFilled, 1),
+            (GameForms.ConcentratedGoo, 1));
 
     // Taught with the armored recipes by The Pure Goo Suit quest (GooBelt_SoulGooArmorRecipesUnlocked): the Red or White
     // Soul-Goo belt from a filled Black Soul Gem, Concentrated Black Goo and a Red Mountain Flower or Tundra Cotton.
@@ -81,31 +84,16 @@ internal static partial class Items
         ];
         foreach (var (key, editorId, created, extra) in recipes)
         {
-            var recipe = mod.ConstructibleObjects.AddNew().WithFormKey(key);
-            recipe.EditorID = editorId;
-            recipe.WorkbenchKeyword = new FormLinkNullable<IKeywordGetter>(GameForms.CraftingSmithingForge);
-            recipe.CreatedObject = new FormLinkNullable<IConstructibleGetter>(created);
-            recipe.CreatedObjectCount = 1;
-            recipe.Items = new ExtendedList<ContainerEntry>
-            {
-                BuildHelpers.ContainerEntry(GameForms.BlackSoulGemFilled, 1),
-                BuildHelpers.ContainerEntry(GameForms.ConcentratedGoo, 1),
-                BuildHelpers.ContainerEntry(extra, 1),
-            };
-            AddUnlockCondition(recipe, FormIds.SoulGooArmorRecipesUnlocked);
+            NewForgeRecipe(
+                mod,
+                key,
+                editorId,
+                created,
+                FormIds.SoulGooArmorRecipesUnlocked,
+                (GameForms.BlackSoulGemFilled, 1),
+                (GameForms.ConcentratedGoo, 1),
+                (extra, 1));
         }
-    }
-
-    private static void AddUnlockCondition(ConstructibleObject recipe, FormKey global)
-    {
-        var data = new GetGlobalValueConditionData();
-        data.Global = new FormLinkOrIndex<IGlobalGetter>(data, global);
-        recipe.Conditions.Add(new ConditionFloat
-        {
-            Data = data,
-            CompareOperator = CompareOperator.EqualTo,
-            ComparisonValue = 1,
-        });
     }
 
     private const string JournalText =

@@ -18,16 +18,13 @@ internal static partial class Items
     private static DevicePair BuildDevice(
         SkyrimMod mod,
         DeviceSpec spec,
-        DeviceKind kind,
-        KeywordSet keywords,
-        Key soulKey,
         IArmorGetter? sourceInventory)
     {
         var inventory = mod.Armors.AddNew().WithFormKey(spec.InventoryKey);
         var rendered = mod.Armors.AddNew().WithFormKey(spec.RenderedKey);
 
-        BuildInventory(spec, kind, inventory, rendered, keywords.RemovalToken.FormKey, keywords.DeviceKeyword.FormKey, soulKey.FormKey);
-        BuildRendered(spec, kind, inventory, rendered, keywords.RemovalToken.FormKey, keywords.DeviceKeyword.FormKey, soulKey.FormKey);
+        BuildInventory(spec, inventory, rendered);
+        BuildRendered(spec, inventory, rendered);
         if (spec.Enchantment is { } enchantment)
         {
             rendered.ObjectEffect = new FormLinkNullable<IObjectEffectGetter>(enchantment);
@@ -54,6 +51,24 @@ internal static partial class Items
         }
 
         return new DevicePair(inventory, rendered);
+    }
+
+    // The script property of each quest lock's flag, and of the quest it links (the suit lock links none).
+    private static readonly (QuestLock Lock, string Flag, string? QuestProperty)[] QuestLockProperties =
+    [
+        (QuestLock.Evolution, "ObeysEvolutionLock", "EvolutionQuest"),
+        (QuestLock.PureGooBelt, "ObeysPureGooLock", "PureGooQuest"),
+        (QuestLock.PureGooSuit, "ObeysPureGooSuitLock", null),
+    ];
+
+    // Links the DD ArmorAddons a device's rendered armor wears. The hoods link our slot-adjusted copies of DD's instead (SoulGooHoodArmature).
+    private static void LinkArmatures(DevicePair device, DeviceSpec spec, IEnumerable<FormKey> armatures)
+    {
+        foreach (var armature in armatures)
+        {
+            var linked = spec.Kind == DeviceCatalog.SoulGooHoodKind ? SoulGooHoodArmature(armature) : armature;
+            device.Rendered.Armature.Add(new FormLink<IArmorAddonGetter>(linked));
+        }
     }
 
     private static GenderedItem<ArmorModel?> CopyWorldModel(IArmorGetter source) =>
@@ -162,15 +177,9 @@ internal static partial class Items
         return armature;
     }
 
-    private static void BuildInventory(
-        DeviceSpec spec,
-        DeviceKind kind,
-        Armor inventory,
-        Armor rendered,
-        FormKey removalToken,
-        FormKey deviceKeyword,
-        FormKey soulKey)
+    private static void BuildInventory(DeviceSpec spec, Armor inventory, Armor rendered)
     {
+        var kind = spec.Kind;
         SetArmorBase(
             inventory,
             $"{spec.EditorIdPrefix}_Inventory",
@@ -202,8 +211,8 @@ internal static partial class Items
                 GameForms.UdInventoryDevice,
                 GameForms.ZadQuestItem,
                 GameForms.ZadBlockGeneric,
-                removalToken,
-                deviceKeyword,
+                FormIds.RemovalToken,
+                FormIds.DeviceKeyword,
             ]);
 
         var script = BuildHelpers.Script("GooBelt_EquipScript");
@@ -212,7 +221,7 @@ internal static partial class Items
         script.Properties.Add(BuildHelpers.ObjectProperty("zad_DeviousDevice", kind.DeviousKeyword));
         script.Properties.Add(BuildHelpers.ObjectProperty("libs", GameForms.DdLibsQuest));
         script.Properties.Add(BuildHelpers.StringProperty("deviceName", spec.Name));
-        script.Properties.Add(BuildHelpers.ObjectProperty("deviceKey", soulKey));
+        script.Properties.Add(BuildHelpers.ObjectProperty("deviceKey", FormIds.SoulKey));
         if (spec.HideOnEquipKeyword is { } hideOnEquip)
         {
             script.Properties.Add(BuildHelpers.ObjectProperty("HideOnEquipKeyword", hideOnEquip));
@@ -243,15 +252,9 @@ internal static partial class Items
         inventory.VirtualMachineAdapter = BuildHelpers.Adapter(script);
     }
 
-    private static void BuildRendered(
-        DeviceSpec spec,
-        DeviceKind kind,
-        Armor inventory,
-        Armor rendered,
-        FormKey removalToken,
-        FormKey deviceKeyword,
-        FormKey soulKey)
+    private static void BuildRendered(DeviceSpec spec, Armor inventory, Armor rendered)
     {
+        var kind = spec.Kind;
         // The armored pieces carry their armor stats here: the game ignores the rating of the slotless inventory record
         // (verified in game on 0.3.105), and only slotted worn armor counts. The class and slot keywords let perks that test
         // item keywords or worn keywords (Juggernaut, Agile Defender, Matching Set, Well Fitted, Custom Fit) see the piece. It
@@ -281,14 +284,14 @@ internal static partial class Items
                 GameForms.SexLabNoStrip,
                 .. armourKeywords,
                 .. kind.RenderedKeywords,
-                deviceKeyword,
+                FormIds.DeviceKeyword,
             ]);
 
         var script = BuildHelpers.Script(kind.RenderScript);
         script.Properties.Add(BuildHelpers.ObjectProperty("deviceInventory", inventory.FormKey));
         script.Properties.Add(BuildHelpers.ObjectProperty("UD_DeviceKeyword", kind.DeviousKeyword));
-        script.Properties.Add(BuildHelpers.ObjectProperty("RemovalToken", removalToken));
-        script.Properties.Add(BuildHelpers.ObjectProperty("zad_deviceKey", soulKey));
+        script.Properties.Add(BuildHelpers.ObjectProperty("RemovalToken", FormIds.RemovalToken));
+        script.Properties.Add(BuildHelpers.ObjectProperty("zad_deviceKey", FormIds.SoulKey));
         if (!spec.NoLocks)
         {
             script.Properties.Add(BuildHelpers.IntListProperty("UD_LockList", SoulLock));
@@ -345,29 +348,19 @@ internal static partial class Items
             script.Properties.Add(BuildHelpers.BoolProperty("TiesArms", true));
         }
 
-        if (spec.ObeysEvolutionLock)
+        // Fixed order: the seals' properties are written in QuestLock order, each flag before its quest.
+        foreach (var (questLock, flag, questProperty) in QuestLockProperties)
         {
-            script.Properties.Add(BuildHelpers.BoolProperty("ObeysEvolutionLock", true));
-        }
+            if (spec.QuestSeals?.SingleOrDefault(seal => seal.Lock == questLock) is not { } seal)
+            {
+                continue;
+            }
 
-        if (spec.EvolutionQuest is { } evolutionQuest)
-        {
-            script.Properties.Add(BuildHelpers.ObjectProperty("EvolutionQuest", evolutionQuest));
-        }
-
-        if (spec.ObeysPureGooLock)
-        {
-            script.Properties.Add(BuildHelpers.BoolProperty("ObeysPureGooLock", true));
-        }
-
-        if (spec.PureGooQuest is { } pureGooQuest)
-        {
-            script.Properties.Add(BuildHelpers.ObjectProperty("PureGooQuest", pureGooQuest));
-        }
-
-        if (spec.ObeysPureGooSuitLock)
-        {
-            script.Properties.Add(BuildHelpers.BoolProperty("ObeysPureGooSuitLock", true));
+            script.Properties.Add(BuildHelpers.BoolProperty(flag, true));
+            if (seal.Quest is { } quest && questProperty is not null)
+            {
+                script.Properties.Add(BuildHelpers.ObjectProperty(questProperty, quest));
+            }
         }
 
         if (spec.NicoleOnly)

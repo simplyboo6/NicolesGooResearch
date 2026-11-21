@@ -2,6 +2,7 @@ using Mutagen.Bethesda;
 using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Skyrim;
 using Noggog;
+using static GooBelt.Records.Conditions;
 
 namespace GooBelt.Records;
 
@@ -789,13 +790,6 @@ internal static partial class Dialogue
         var data = new GetInFactionConditionData();
         data.Faction = new FormLinkOrIndex<IFactionGetter>(data, faction);
         return new ConditionFloat { Data = data, CompareOperator = CompareOperator.EqualTo, ComparisonValue = 1 };
-    }
-
-    private static ConditionFloat GlobalCondition(FormKey global, CompareOperator op, float value)
-    {
-        var data = new GetGlobalValueConditionData();
-        data.Global = new FormLinkOrIndex<IGlobalGetter>(data, global);
-        return new ConditionFloat { Data = data, CompareOperator = op, ComparisonValue = value };
     }
 
     // GetGlobalValue(GameDaysPassed) < <global>, with the right-hand side a global rather than a literal.

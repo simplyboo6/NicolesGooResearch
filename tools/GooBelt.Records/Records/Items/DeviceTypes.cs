@@ -13,24 +13,19 @@ internal sealed record DeviceSpec(
     string Description,
     FormKey InventoryKey,
     FormKey RenderedKey,
+    // What the device is (render script, slot, keywords); shared by every device of that kind.
+    DeviceKind Kind,
     // Null for the Soul-Goo set, which keeps DD's own world models and armatures untextured.
     FormKey? TextureSetKey,
     bool HasGooProtectionQuest,
     // Starts and counts toward the Warded removal lockout (monitor, lockout keywords, ward charm).
     bool IsWarded = false,
-    // Sealed while a Warded lockout is active, but never starts or extends one. True for every Warded
-    // piece and for the Goo-Steel belt, bra and evolving belt.
-    bool ObeysWardedLockout = false,
-    // The quest lock seals the rendered belt while Goo Evolution runs (evolving and Warded belts only).
-    bool ObeysEvolutionLock = false,
-    // Set only on the evolving belt's rendered record: the quest that totals its magic exposure.
-    FormKey? EvolutionQuest = null,
-    // The quest lock seals the rendered belt while The Pure Goo Belt runs (the prototype Soul-Goo belt only).
-    bool ObeysPureGooLock = false,
-    // Set only on the prototype Soul-Goo belt's rendered record: the quest that totals its magic exposure.
-    FormKey? PureGooQuest = null,
-    // The quest lock seals the rendered piece while The Pure Goo Suit runs (the player's spare suit only).
-    bool ObeysPureGooSuitLock = false,
+    // Sealed while a Warded lockout is active, but never starts or extends one. True for every device except Nicole's own.
+    bool ObeysWardedLockout = true,
+    // The quest locks that seal the rendered record while their quest runs: Goo Evolution (evolving and Warded belts), The Pure Goo
+    // Belt (the prototype Soul-Goo belt) and The Pure Goo Suit (the player's spare suit). A seal with a quest also links the quest that
+    // totals the belt's magic exposure.
+    QuestSeal[]? QuestSeals = null,
     // No Locks section: UD_LockList and UD_LockNameList are not written (the spare suit and Nicole's own devices).
     bool NoLocks = false,
     // Nicole's own devices: the render script refuses every unlock route from every actor and ignores UD's "unlock all" flag.
@@ -65,6 +60,16 @@ internal sealed record DeviceSpec(
     bool Nameless = false,
     // Set only on the Warded arm cuffs: the piece whose Special menu offers to release the arms while the cuffs tie them.
     bool TiesArms = false);
+
+internal enum QuestLock
+{
+    Evolution,
+    PureGooBelt,
+    PureGooSuit,
+}
+
+/// <summary>One quest lock on a device, with the quest it links when the quest totals the device's exposure.</summary>
+internal sealed record QuestSeal(QuestLock Lock, FormKey? Quest = null);
 
 /// <summary>
 /// Armor class and stats of an armored Soul-Goo inventory record. The weight is the vanilla class weight; the rendered

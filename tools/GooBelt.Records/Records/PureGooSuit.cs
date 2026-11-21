@@ -39,11 +39,11 @@ internal static class PureGooSuit
     public static (Package Follow, Package Wait) BuildPackages(SkyrimMod mod, SkyrimMod skyrim)
     {
         var follow = Copy(skyrim, GameForms.PlayerFollowerPackage, FormIds.PureGooSuitFollowPackage, "GooBelt_PureGooSuitFollowPackage");
-        SetStateCondition(follow, StateFollow);
+        follow.Conditions.Add(Conditions.GlobalCondition(FormIds.PureGooSuitCompanionState, CompareOperator.EqualTo, StateFollow));
         mod.Packages.Add(follow);
 
         var wait = Copy(skyrim, GameForms.SandboxPackageSource, FormIds.PureGooSuitWaitPackage, "GooBelt_PureGooSuitWaitPackage");
-        SetStateCondition(wait, StateWait);
+        wait.Conditions.Add(Conditions.GlobalCondition(FormIds.PureGooSuitCompanionState, CompareOperator.EqualTo, StateWait));
         // Sandbox near the RuinMarker alias; the package must be owned by the quest for the alias to resolve.
         if (!wait.Data.TryGetValue(0, out var data) || data is not PackageDataLocation location)
         {
@@ -188,13 +188,6 @@ internal static class PureGooSuit
         // Alias data (the wait location) resolves through the owning quest.
         package.OwnerQuest = new FormLinkNullable<IQuestGetter>(FormIds.PureGooSuitQuest);
         return package;
-    }
-
-    private static void SetStateCondition(Package package, int state)
-    {
-        var data = new GetGlobalValueConditionData();
-        data.Global = new FormLinkOrIndex<IGlobalGetter>(data, FormIds.PureGooSuitCompanionState);
-        package.Conditions.Add(new ConditionFloat { Data = data, CompareOperator = CompareOperator.EqualTo, ComparisonValue = state });
     }
 
     private static void SetBool(Package package, int index, bool value)

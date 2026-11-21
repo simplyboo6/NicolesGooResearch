@@ -9,10 +9,10 @@ internal static partial class Items
 
     internal sealed record BraSet(Armor Inventory, Armor Rendered);
 
-    public static BeltSet BuildBelts(SkyrimMod mod, KeywordSet keywords, Key soulKey, SourceMods sources)
+    public static BeltSet BuildBelts(SkyrimMod mod, SourceMods sources)
     {
-        var belt = BuildDevice(mod, DeviceCatalog.GooSteelBelt, DeviceCatalog.Belt, keywords, soulKey, sources.DeviousExpansionBeltInventory);
-        var evolving = BuildDevice(mod, DeviceCatalog.EvolvingBelt, DeviceCatalog.Belt, keywords, soulKey, sources.DeviousExpansionBeltInventory);
+        var belt = BuildDevice(mod, DeviceCatalog.GooSteelBelt, sources.ExpansionArmor(GameForms.BeltLatexBlackInventory));
+        var evolving = BuildDevice(mod, DeviceCatalog.EvolvingBelt, sources.ExpansionArmor(GameForms.BeltLatexBlackInventory));
         return new BeltSet(belt.Inventory, belt.Rendered, evolving.Rendered);
     }
 
@@ -35,9 +35,9 @@ internal static partial class Items
         belts.EvolvingRendered.Armature.Add(new FormLink<IArmorAddonGetter>(latexArmature.FormKey));
     }
 
-    public static BraSet BuildGooSteelBra(SkyrimMod mod, KeywordSet keywords, Key soulKey, SourceMods sources)
+    public static BraSet BuildGooSteelBra(SkyrimMod mod, SourceMods sources)
     {
-        var bra = BuildDevice(mod, DeviceCatalog.GooSteelBra, DeviceCatalog.Bra, keywords, soulKey, sources.DeviousExpansionBraInventory);
+        var bra = BuildDevice(mod, DeviceCatalog.GooSteelBra, sources.ExpansionArmor(GameForms.BraLatexBlackInventory));
         return new BraSet(bra.Inventory, bra.Rendered);
     }
 

@@ -6,9 +6,7 @@ namespace GooBelt.Records;
 
 internal static partial class Items
 {
-    internal sealed record KeywordSet(Keyword RemovalToken, Keyword DeviceKeyword);
-
-    public static KeywordSet BuildKeywords(SkyrimMod mod)
+    public static void BuildKeywords(SkyrimMod mod)
     {
         var removalToken = mod.Keywords.AddNew().WithFormKey(FormIds.RemovalToken);
         removalToken.EditorID = "GooBelt_RemovalToken";
@@ -17,11 +15,9 @@ internal static partial class Items
         var deviceKeyword = mod.Keywords.AddNew().WithFormKey(FormIds.DeviceKeyword);
         deviceKeyword.EditorID = "GooBelt_DeviceKeyword";
         deviceKeyword.Color = Color.Black;
-
-        return new KeywordSet(removalToken, deviceKeyword);
     }
 
-    public static Key BuildSoulKey(SkyrimMod mod)
+    public static void BuildSoulKey(SkyrimMod mod)
     {
         var soulKey = mod.Keys.AddNew().WithFormKey(FormIds.SoulKey);
         soulKey.EditorID = "GooBelt_SoulKey";
@@ -30,6 +26,5 @@ internal static partial class Items
         soulKey.Value = 500;
         soulKey.Weight = 0f;
         soulKey.ObjectBounds = new ObjectBounds();
-        return soulKey;
     }
 }

@@ -39,23 +39,24 @@ internal static class BondageColours
 
     public static FormKey Armature(ArmourColour colour, BondageKind kind) => SourceFor(colour, kind).Armature;
 
-    public static DeviceKind Kind(BondageKind kind) => kind switch
+    private static DeviceSpec BlackSpec(BondageKind kind) => kind switch
     {
-        BondageKind.Armbinder => DeviceCatalog.SoulGooArmbinderKind,
-        BondageKind.Boxbinder => DeviceCatalog.SoulGooBoxbinderKind,
-        BondageKind.Butterfly => DeviceCatalog.SoulGooButterflyKind,
+        BondageKind.Armbinder => DeviceCatalog.SoulGooArmbinder,
+        BondageKind.Boxbinder => DeviceCatalog.SoulGooBoxbinder,
+        BondageKind.Butterfly => DeviceCatalog.SoulGooButterfly,
         _ => throw new ArgumentOutOfRangeException(nameof(kind)),
     };
 
+    // The inventory and rendered record of a restraint in any color: Black is the original record, Red and White are generated.
+    public static FormKey InventoryKey(ArmourColour colour, BondageKind kind) =>
+        colour == ArmourColour.Black ? BlackSpec(kind).InventoryKey : FormIds.BondageColourInventory(colour, kind);
+
+    public static FormKey RenderedKey(ArmourColour colour, BondageKind kind) =>
+        colour == ArmourColour.Black ? BlackSpec(kind).RenderedKey : FormIds.BondageColourRendered(colour, kind);
+
     public static DeviceSpec Spec(ArmourColour colour, BondageKind kind)
     {
-        var black = kind switch
-        {
-            BondageKind.Armbinder => DeviceCatalog.SoulGooArmbinder,
-            BondageKind.Boxbinder => DeviceCatalog.SoulGooBoxbinder,
-            BondageKind.Butterfly => DeviceCatalog.SoulGooButterfly,
-            _ => throw new ArgumentOutOfRangeException(nameof(kind)),
-        };
+        var black = BlackSpec(kind);
         var colourName = colour.ToString();
         return black with
         {
@@ -84,50 +85,27 @@ internal static partial class Items
 {
     // The six colored restraints, then the list of every arm restraint (all colors and the binding) that the bondage
     // monitor uses to recognize its devices.
-    public static void BuildBondageColours(SkyrimMod mod, KeywordSet keywords, Key soulKey, SourceMods sources)
+    public static void BuildBondageColours(SkyrimMod mod, SourceMods sources)
     {
         var devices = new List<FormKey>();
         foreach (var colour in new[] { ArmourColour.Black, ArmourColour.Red, ArmourColour.White })
         {
             foreach (var kind in Enum.GetValues<BondageKind>())
             {
-                if (colour == ArmourColour.Black)
+                if (colour != ArmourColour.Black)
                 {
-                    devices.Add(BlackRestraintInventory(kind));
-                    devices.Add(BlackRestraintRendered(kind));
-                    continue;
+                    var source = sources.ExpansionArmor(BondageColours.SourceInventory(colour, kind));
+                    var device = BuildDevice(mod, BondageColours.Spec(colour, kind), source);
+                    device.Rendered.Armature.Add(new FormLink<IArmorAddonGetter>(BondageColours.Armature(colour, kind)));
                 }
 
-                var spec = BondageColours.Spec(colour, kind);
-                var source = sources.ExpansionArmor(BondageColours.SourceInventory(colour, kind));
-                var device = BuildDevice(mod, spec, BondageColours.Kind(kind), keywords, soulKey, source);
-                device.Rendered.Armature.Add(new FormLink<IArmorAddonGetter>(BondageColours.Armature(colour, kind)));
-                devices.Add(spec.InventoryKey);
-                devices.Add(spec.RenderedKey);
+                devices.Add(BondageColours.InventoryKey(colour, kind));
+                devices.Add(BondageColours.RenderedKey(colour, kind));
             }
         }
 
         devices.Add(FormIds.SoulGooBindingInventory);
         devices.Add(FormIds.SoulGooBindingRendered);
-        var list = new FormList(FormIds.BondageRestraintsList, SkyrimRelease.SkyrimSE)
-        {
-            EditorID = "GooBelt_BondageRestraints",
-            Items = [.. devices.Select(device => new FormLink<ISkyrimMajorRecordGetter>(device))],
-        };
-        mod.FormLists.Add(list);
+        NewRenderedList(mod, FormIds.BondageRestraintsList, "GooBelt_BondageRestraints", [.. devices]);
     }
-
-    private static FormKey BlackRestraintInventory(BondageKind kind) => kind switch
-    {
-        BondageKind.Armbinder => FormIds.SoulGooArmbinderInventory,
-        BondageKind.Boxbinder => FormIds.SoulGooBoxbinderInventory,
-        _ => FormIds.SoulGooButterflyInventory,
-    };
-
-    private static FormKey BlackRestraintRendered(BondageKind kind) => kind switch
-    {
-        BondageKind.Armbinder => FormIds.SoulGooArmbinderRendered,
-        BondageKind.Boxbinder => FormIds.SoulGooBoxbinderRendered,
-        _ => FormIds.SoulGooButterflyRendered,
-    };
 }

@@ -318,27 +318,22 @@ internal static class GameForms
     public const string GooSteelBraNormalPath = @"devious\devices\Naaitsab\lustrous\braPadded_ls_n.dds";
     public const string GooSteelBraEnvironmentMaskPath = @"devious\devices\Naaitsab\lustrous\braPadded_ls_em.dds";
     public const string DdEnvironmentPath = @"devious\cubemaps\zad_chitin_e.dds";
-    // Warded texture sets: one constant per slot so each can be repointed in one place.
+    // Warded texture sets: one constant per slot so each can be repointed in one place (all use DdEnvironmentPath).
     public const string WardedBeltDiffusePath = @"goobelt\warded1\belt_wards_d.dds";
     public const string WardedBeltNormalPath = @"goobelt\warded1\belt_wards_n.dds";
     public const string WardedBeltEnvironmentMaskPath = @"goobelt\warded1\belt_wards_em.dds";
-    public const string WardedBeltEnvironmentPath = DdEnvironmentPath;
     public const string WardedBraDiffusePath = @"goobelt\warded1\bra_wards_d.dds";
     public const string WardedBraNormalPath = @"goobelt\warded1\bra_wards_n.dds";
     public const string WardedBraEnvironmentMaskPath = @"goobelt\warded1\bra_wards_em.dds";
-    public const string WardedBraEnvironmentPath = DdEnvironmentPath;
     public const string WardedCollarDiffusePath = @"goobelt\warded1\collar_ward_d.dds";
     public const string WardedCollarNormalPath = @"goobelt\warded1\collar_ward_n.dds";
     public const string WardedCollarEnvironmentMaskPath = @"goobelt\warded1\collar_ward_em.dds";
-    public const string WardedCollarEnvironmentPath = DdEnvironmentPath;
     public const string WardedArmCuffsDiffusePath = @"goobelt\warded1\armcuffs_ward_d.dds";
     public const string WardedArmCuffsNormalPath = @"goobelt\warded1\armcuffs_ward_n.dds";
     public const string WardedArmCuffsEnvironmentMaskPath = @"goobelt\warded1\armcuffs_ward_em.dds";
-    public const string WardedArmCuffsEnvironmentPath = DdEnvironmentPath;
     public const string WardedLegCuffsDiffusePath = @"goobelt\warded1\legcuffs_ward_d.dds";
     public const string WardedLegCuffsNormalPath = @"goobelt\warded1\legcuffs_ward_n.dds";
     public const string WardedLegCuffsEnvironmentMaskPath = @"goobelt\warded1\legcuffs_ward_em.dds";
-    public const string WardedLegCuffsEnvironmentPath = DdEnvironmentPath;
 
     // Vanilla spells and perks Nicole's profile gives her (Npcs.Spells and Npcs.Perks); the DLC ones come from Dawnguard and Dragonborn.
     // Spells:

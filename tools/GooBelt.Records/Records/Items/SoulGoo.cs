@@ -31,62 +31,58 @@ internal static partial class Items
     private static FormKey SoulGooHoodArmature(FormKey source) =>
         SoulGooHoodArmatures.Single(entry => entry.Source == source).Copy;
 
-    public static void BuildSoulGooSet(SkyrimMod mod, KeywordSet keywords, Key soulKey, SourceMods sources)
+    public static void BuildSoulGooSet(SkyrimMod mod, SourceMods sources)
     {
-        // The rendered ARMOs link DD Expansion's own ARMAs directly (it is a master), except the hoods' own copies.
-        var pieces = new (DeviceSpec Spec, DeviceKind Kind, IArmorGetter Source, FormKey[] Armatures)[]
+        // The rendered ARMOs link DD Expansion's own ARMAs directly (it is a master), except the hoods' own copies. The Black catsuit,
+        // gloves and hood take their DD sources from the armored set's Black column (ArmouredSoulGoo); the set's ballet boots are a
+        // different DD record from the armored Black boots, so they name their own.
+        (DeviceSpec Spec, FormKey Source, FormKey[] Armatures) black(ArmourPiece piece, DeviceSpec spec) =>
+            (spec, ArmouredSoulGoo.SourceInventory(ArmourColour.Black, piece), ArmouredSoulGoo.Armatures(ArmourColour.Black, piece));
+        var pieces = new (DeviceSpec Spec, FormKey Source, FormKey[] Armatures)[]
         {
-            (DeviceCatalog.SoulGooBelt, DeviceCatalog.Belt, sources.SoulGooBeltInventory, [GameForms.SoulGooBeltArmature]),
+            (DeviceCatalog.SoulGooBelt, GameForms.SoulGooBeltInventorySource, [GameForms.SoulGooBeltArmature]),
             // The Red and White belts: the same Kind and behavior with DD's Red and White Ebonite belt looks.
-            (DeviceCatalog.SoulGooBeltRed, DeviceCatalog.Belt, sources.ExpansionArmor(GameForms.SoulGooBeltRedInventorySource), [GameForms.SoulGooBeltRedArmature]),
-            (DeviceCatalog.SoulGooBeltWhite, DeviceCatalog.Belt, sources.ExpansionArmor(GameForms.SoulGooBeltWhiteInventorySource), [GameForms.SoulGooBeltWhiteArmature]),
+            (DeviceCatalog.SoulGooBeltRed, GameForms.SoulGooBeltRedInventorySource, [GameForms.SoulGooBeltRedArmature]),
+            (DeviceCatalog.SoulGooBeltWhite, GameForms.SoulGooBeltWhiteInventorySource, [GameForms.SoulGooBeltWhiteArmature]),
             // The Pure Goo Belt quest's prototype belt: the same source and armature as the Black Soul-Goo belt.
-            (DeviceCatalog.PureGooBelt, DeviceCatalog.Belt, sources.SoulGooBeltInventory, [GameForms.SoulGooBeltArmature]),
-            (DeviceCatalog.SoulGooCatsuit, DeviceCatalog.SoulGooCatsuitKind, sources.SoulGooCatsuitInventory, [GameForms.SoulGooCatsuitArmature]),
-            (DeviceCatalog.SoulGooGloves, DeviceCatalog.SoulGooGlovesKind, sources.SoulGooGlovesInventory, [GameForms.SoulGooGlovesArmature]),
-            (DeviceCatalog.SoulGooBoots, DeviceCatalog.SoulGooBootsKind, sources.SoulGooBootsInventory, [GameForms.SoulGooBootsArmature]),
-            // Default races, then Argonian, Khajiit and Orc.
-            (DeviceCatalog.SoulGooHood, DeviceCatalog.SoulGooHoodKind, sources.SoulGooHoodInventory,
-                [GameForms.SoulGooHoodArmature, GameForms.SoulGooHoodArgonianArmature, GameForms.SoulGooHoodKhajiitArmature, GameForms.SoulGooHoodOrcArmature]),
+            (DeviceCatalog.PureGooBelt, GameForms.SoulGooBeltInventorySource, [GameForms.SoulGooBeltArmature]),
+            black(ArmourPiece.Catsuit, DeviceCatalog.SoulGooCatsuit),
+            black(ArmourPiece.Gloves, DeviceCatalog.SoulGooGloves),
+            (DeviceCatalog.SoulGooBoots, GameForms.SoulGooBootsInventorySource, [GameForms.SoulGooBootsArmature]),
+            black(ArmourPiece.Hood, DeviceCatalog.SoulGooHood),
             // The Pure Goo Suit quest's spare suit for the player: the Black pieces' sources and armatures.
-            (DeviceCatalog.SpareCatsuit, DeviceCatalog.SoulGooCatsuitKind, sources.SoulGooCatsuitInventory, [GameForms.SoulGooCatsuitArmature]),
-            (DeviceCatalog.SpareGloves, DeviceCatalog.SoulGooGlovesKind, sources.SoulGooGlovesInventory, [GameForms.SoulGooGlovesArmature]),
-            (DeviceCatalog.SpareBoots, DeviceCatalog.SoulGooBootsKind, sources.SoulGooBootsInventory, [GameForms.SoulGooBootsArmature]),
-            (DeviceCatalog.SpareHood, DeviceCatalog.SoulGooHoodKind, sources.SoulGooHoodInventory,
-                [GameForms.SoulGooHoodArmature, GameForms.SoulGooHoodArgonianArmature, GameForms.SoulGooHoodKhajiitArmature, GameForms.SoulGooHoodOrcArmature]),
+            black(ArmourPiece.Catsuit, DeviceCatalog.SpareCatsuit),
+            black(ArmourPiece.Gloves, DeviceCatalog.SpareGloves),
+            (DeviceCatalog.SpareBoots, GameForms.SoulGooBootsInventorySource, [GameForms.SoulGooBootsArmature]),
+            black(ArmourPiece.Hood, DeviceCatalog.SpareHood),
         };
-        foreach (var (spec, kind, source, armatures) in pieces)
+        foreach (var (spec, source, armatures) in pieces)
         {
-            var device = BuildDevice(mod, spec, kind, keywords, soulKey, source);
-            foreach (var armature in armatures)
-            {
-                var linked = kind == DeviceCatalog.SoulGooHoodKind ? SoulGooHoodArmature(armature) : armature;
-                device.Rendered.Armature.Add(new FormLink<IArmorAddonGetter>(linked));
-            }
+            LinkArmatures(BuildDevice(mod, spec, sources.ExpansionArmor(source)), spec, armatures);
         }
     }
 
     // The Soul-Goo panel gag (bondage mode). Built like the set's pieces; the rendered armor links DD Expansion's
     // own ARMA.
-    public static void BuildSoulGooGag(SkyrimMod mod, KeywordSet keywords, Key soulKey, SourceMods sources)
+    public static void BuildSoulGooGag(SkyrimMod mod, SourceMods sources)
     {
-        var device = BuildDevice(mod, DeviceCatalog.SoulGooGag, DeviceCatalog.SoulGooGagKind, keywords, soulKey, sources.SoulGooGagInventory);
+        var device = BuildDevice(mod, DeviceCatalog.SoulGooGag, sources.ExpansionArmor(GameForms.SoulGooGagInventorySource));
         device.Rendered.Armature.Add(new FormLink<IArmorAddonGetter>(GameForms.SoulGooGagArmature));
     }
 
     // The arm restraints of bondage mode. Like the gag they link DD Expansion's own ARMAs; the binding has none.
-    public static void BuildSoulGooRestraints(SkyrimMod mod, KeywordSet keywords, Key soulKey, SourceMods sources)
+    public static void BuildSoulGooRestraints(SkyrimMod mod, SourceMods sources)
     {
-        var restraints = new (DeviceSpec Spec, DeviceKind Kind, IArmorGetter? Source, FormKey? Armature)[]
+        var restraints = new (DeviceSpec Spec, IArmorGetter? Source, FormKey? Armature)[]
         {
-            (DeviceCatalog.SoulGooArmbinder, DeviceCatalog.SoulGooArmbinderKind, sources.SoulGooArmbinderInventory, GameForms.SoulGooArmbinderArmature),
-            (DeviceCatalog.SoulGooBoxbinder, DeviceCatalog.SoulGooBoxbinderKind, sources.SoulGooBoxbinderInventory, GameForms.SoulGooBoxbinderArmature),
-            (DeviceCatalog.SoulGooButterfly, DeviceCatalog.SoulGooButterflyKind, sources.SoulGooButterflyInventory, GameForms.SoulGooButterflyArmature),
-            (DeviceCatalog.SoulGooBinding, DeviceCatalog.SoulGooBindingKind, null, null),
+            (DeviceCatalog.SoulGooArmbinder, sources.ExpansionArmor(GameForms.SoulGooArmbinderInventorySource), GameForms.SoulGooArmbinderArmature),
+            (DeviceCatalog.SoulGooBoxbinder, sources.ExpansionArmor(GameForms.SoulGooBoxbinderInventorySource), GameForms.SoulGooBoxbinderArmature),
+            (DeviceCatalog.SoulGooButterfly, sources.ExpansionArmor(GameForms.SoulGooButterflyInventorySource), GameForms.SoulGooButterflyArmature),
+            (DeviceCatalog.SoulGooBinding, null, null),
         };
-        foreach (var (spec, kind, source, armature) in restraints)
+        foreach (var (spec, source, armature) in restraints)
         {
-            var device = BuildDevice(mod, spec, kind, keywords, soulKey, source);
+            var device = BuildDevice(mod, spec, source);
             if (armature is { } link)
             {
                 device.Rendered.Armature.Add(new FormLink<IArmorAddonGetter>(link));

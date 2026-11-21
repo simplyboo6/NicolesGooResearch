@@ -64,7 +64,8 @@ internal static class ArmouredSoulGoo
         new(GameForms.SoulGlovesRedInventorySource, [GameForms.SoulGlovesRedArmature]),
         new(GameForms.SoulGlovesWhiteInventorySource, [GameForms.SoulGlovesWhiteArmature]),
     ];
-    // DD has Argonian, Khajiit and Orc hood armatures for the black hood only; red and white use the default mesh there.
+    // DD has Argonian, Khajiit and Orc hood armatures for the black hood only; red and white use the default mesh there. The Black
+    // Soul-Goo set's hood and the spare suit's take this column too (Items.BuildSoulGooSet).
     private static readonly Source[] Hoods =
     [
         new(
@@ -129,9 +130,9 @@ internal static class ArmouredSoulGoo
             "",
             FormIds.ArmouredInventory(armourClass, colour, piece),
             FormIds.ArmouredRendered(armourClass, colour, piece),
+            Kind(piece),
             null,
             HasGooProtectionQuest: false,
-            ObeysWardedLockout: true,
             EnchantSlotKeyword: slotKeyword,
             // Devious Interests unequips an item with ArmorCuirass at its naked time; the equip script hides it around equips.
             HideOnEquipKeyword: piece == ArmourPiece.Catsuit ? slotKeyword : null,
@@ -157,7 +158,7 @@ internal static partial class Items
 {
     // The 24 armored devices, then the four form lists of rendered pieces that the monitors read: each holds the
     // Black Soul-Goo piece of its type first, then the armored ones in ArmouredSoulGoo.All order, then the player's spare piece.
-    public static void BuildArmouredSoulGoo(SkyrimMod mod, KeywordSet keywords, Key soulKey, SourceMods sources)
+    public static void BuildArmouredSoulGoo(SkyrimMod mod, SourceMods sources)
     {
         var lists = new Dictionary<ArmourPiece, FormList>
         {
@@ -172,12 +173,7 @@ internal static partial class Items
         {
             var spec = ArmouredSoulGoo.Spec(armourClass, colour, piece);
             var source = sources.ExpansionArmor(ArmouredSoulGoo.SourceInventory(colour, piece));
-            var device = BuildDevice(mod, spec, ArmouredSoulGoo.Kind(piece), keywords, soulKey, source);
-            foreach (var armature in ArmouredSoulGoo.Armatures(colour, piece))
-            {
-                var linked = piece == ArmourPiece.Hood ? SoulGooHoodArmature(armature) : armature;
-                device.Rendered.Armature.Add(new FormLink<IArmorAddonGetter>(linked));
-            }
+            LinkArmatures(BuildDevice(mod, spec, source), spec, ArmouredSoulGoo.Armatures(colour, piece));
 
             lists[piece].Items!.Add(new FormLink<ISkyrimMajorRecordGetter>(spec.RenderedKey));
             if (piece == ArmourPiece.Catsuit)
@@ -219,27 +215,25 @@ internal static partial class Items
         foreach (var (armourClass, colour, piece) in ArmouredSoulGoo.All())
         {
             var inventoryEditorId = ArmouredSoulGoo.EditorIdPrefix(armourClass, colour, piece);
-            var recipe = mod.ConstructibleObjects.AddNew().WithFormKey(FormIds.ArmouredRecipe(armourClass, colour, piece));
-            recipe.EditorID = "GooBelt_Recipe_" + inventoryEditorId["GooBelt_".Length..];
-            recipe.WorkbenchKeyword = new FormLinkNullable<IKeywordGetter>(GameForms.CraftingSmithingForge);
-            recipe.CreatedObject = new FormLinkNullable<IConstructibleGetter>(FormIds.ArmouredInventory(armourClass, colour, piece));
-            recipe.CreatedObjectCount = 1;
-            var items = new ExtendedList<ContainerEntry>
+            var ingredients = new List<(FormKey Item, short Count)>
             {
-                BuildHelpers.ContainerEntry(GameForms.BlackSoulGemFilled, 1),
-                BuildHelpers.ContainerEntry(GameForms.ConcentratedGoo, RecipeGoo[(int)piece]),
-                BuildHelpers.ContainerEntry(
-                    GameForms.IngotEbony,
-                    armourClass == ArmourClass.Heavy ? RecipeHeavyIngots[(int)piece] : RecipeLightIngots[(int)piece]),
+                (GameForms.BlackSoulGemFilled, 1),
+                (GameForms.ConcentratedGoo, RecipeGoo[(int)piece]),
+                (GameForms.IngotEbony, armourClass == ArmourClass.Heavy ? RecipeHeavyIngots[(int)piece] : RecipeLightIngots[(int)piece]),
             };
             if (colour != ArmourColour.Black)
             {
                 var extra = colour == ArmourColour.Red ? GameForms.MountainFlower01Red : GameForms.TundraCotton;
-                items.Add(BuildHelpers.ContainerEntry(extra, RecipeColourExtra[(int)piece]));
+                ingredients.Add((extra, RecipeColourExtra[(int)piece]));
             }
 
-            recipe.Items = items;
-            AddUnlockCondition(recipe, FormIds.SoulGooArmorRecipesUnlocked);
+            NewForgeRecipe(
+                mod,
+                FormIds.ArmouredRecipe(armourClass, colour, piece),
+                "GooBelt_Recipe_" + inventoryEditorId["GooBelt_".Length..],
+                FormIds.ArmouredInventory(armourClass, colour, piece),
+                FormIds.SoulGooArmorRecipesUnlocked,
+                [.. ingredients]);
         }
     }
 

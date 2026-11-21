@@ -40,14 +40,6 @@ internal static class PapyrusFormIds
         new("DcWardCharmId", GameForms.DcWardCharm, "Devious Curses' ward charm; resolved at runtime, never a master."),
     ];
 
-    // Kind order of BondageRestraint's aiKind: the BondageKind values, then the invisible binding.
-    private static readonly (string Label, FormKey Inventory, FormKey Rendered)[] BlackRestraints =
-    [
-        ("armbinder", FormIds.SoulGooArmbinderInventory, FormIds.SoulGooArmbinderRendered),
-        ("boxbinder", FormIds.SoulGooBoxbinderInventory, FormIds.SoulGooBoxbinderRendered),
-        ("butterfly", FormIds.SoulGooButterflyInventory, FormIds.SoulGooButterflyRendered),
-    ];
-
     // Nicole's own Soul-Goo renders by piece kind (0 catsuit, 1 gloves, 2 boots, 3 hood) and whether Red; she has no Red hood.
     // They are in none of the Soul-Goo rendered lists (those hold the player-facing pieces), so the monitor looks them up here.
     private static readonly (int Kind, bool Red, NicolePiece Piece)[] NicoleSoulGoo =
@@ -71,9 +63,7 @@ internal static class PapyrusFormIds
             {
                 foreach (var colour in Enum.GetValues<ArmourColour>())
                 {
-                    var key = colour == ArmourColour.Black
-                        ? (rendered ? BlackRestraints[(int)kind].Rendered : BlackRestraints[(int)kind].Inventory)
-                        : (rendered ? FormIds.BondageColourRendered(colour, kind) : FormIds.BondageColourInventory(colour, kind));
+                    var key = rendered ? BondageColours.RenderedKey(colour, kind) : BondageColours.InventoryKey(colour, kind);
                     yield return ((int)kind, (int)colour, rendered, key);
                 }
             }
