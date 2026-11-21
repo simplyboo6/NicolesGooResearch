@@ -178,7 +178,8 @@ internal static class SuitDevicesVerifier
 
             context.Check($"{label} inventory keywords equal the source's (plus zad_QuestItem)",
                 Keywords(inventory).SetEquals(expectedInventory) && Keywords(inventory).Contains(GameForms.ZadQuestItem));
-            context.Check($"{label} rendered keywords equal the source's (plus zad_QuestItem)",
+            expectedRendered.Add(GameForms.ZadNoHide); // Every Nicole render carries NoHide (asserted exactly once in SoulGooVerifier).
+            context.Check($"{label} rendered keywords equal the source's (plus zad_QuestItem and zad_NoHide)",
                 Keywords(rendered).SetEquals(expectedRendered) && Keywords(rendered).Contains(GameForms.ZadQuestItem));
             context.Check($"{label} slots, armor type, rating and armatures equal the source's",
                 inventory.BodyTemplate?.FirstPersonFlags == sourceInventory.BodyTemplate?.FirstPersonFlags

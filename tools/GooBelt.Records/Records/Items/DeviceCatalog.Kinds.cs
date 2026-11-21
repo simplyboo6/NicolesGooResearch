@@ -107,6 +107,10 @@ internal static partial class DeviceCatalog
             GameForms.ZadPiercingsNipple,
             GameForms.ZadDeviousArmCuffs,
             GameForms.ZadDeviousHarness,
+            // DD NG's device hider skips a worn zad_Lockable armor when a worn armor's slot mask filters one of its
+            // slots, and DD's default filters hide slot 58 under slot 32 (zadDevicesUnderneathScript.psc:62-77). The
+            // catsuit holds both, so without this keyword it would hide itself (Hider.cpp:45-49, 125-129).
+            GameForms.ZadNoHide,
             GameForms.ZadLockable,
             GameForms.ZadQuestItem,
             GameForms.UdUnforgivingDevice,

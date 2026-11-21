@@ -231,6 +231,22 @@ Float Function UDRemovalWaitSeconds() Global
     return 10.0
 EndFunction
 
+; UD's inventory lookup always fails for an NPC outside its slots (UDCustomDeviceMain.psc:2427 reads a StorageUtil key that
+; UD_CustomDevice_EquipScript.psc:323 never writes on the actor), so unregistered wearers are looked up by the rendered
+; device instead. The item-count guard avoids UD's error log when the render is gone.
+UD_CustomDevice_RenderScript Function FindUdDevice(Actor akActor, UDCustomDeviceMain akMain, Armor akInventory, \
+    Armor akRendered) Global
+    if !akMain
+        return None
+    endif
+    if akMain.isRegistered(akActor)
+        return akMain.getDeviceByInventory(akActor, akInventory)
+    elseif akRendered && akActor.GetItemCount(akRendered) > 0
+        return akMain.getDeviceScriptByRender(akActor, akRendered)
+    endif
+    return None
+EndFunction
+
 ; UD often never runs removeDevice after scripted removals, leaving an entry marked unlocked that a later re-lock sits
 ; behind (getDeviceByInventory returns the first match). Waits for UD's own removal first: forcing removeDevice and
 ; unregisterDevice while UD's was still in flight (0.3.121 play-test, boots and gloves) is reasoned, unverified, to leave
@@ -244,13 +260,13 @@ Function FinishUDRemoval(Actor akActor, UDCustomDeviceMain akMain, UD_CustomDevi
 
     ; Finished means UD marked the device removed or dropped its entry from the actor's slot.
     Float loc_waited = 0.0
-    while !akDevice._isRemoved && akMain.getDeviceByInventory(akActor, akDevice.deviceInventory) == akDevice \
+    while !akDevice._isRemoved && FindUdDevice(akActor, akMain, akDevice.deviceInventory, akDevice.deviceRendered) == akDevice \
         && loc_waited < UDRemovalWaitSeconds()
         Utility.Wait(0.2)
         loc_waited += 0.2
     endwhile
 
-    if akDevice._isRemoved || akMain.getDeviceByInventory(akActor, akDevice.deviceInventory) != akDevice
+    if akDevice._isRemoved || FindUdDevice(akActor, akMain, akDevice.deviceInventory, akDevice.deviceRendered) != akDevice
         Debug.Trace("GooBelt: " + asLabel + " UD finished removing " + akDevice.deviceInventory + " itself after " \
             + loc_waited + " s; no forcing needed")
         return
@@ -279,17 +295,13 @@ Function RemoveDeviceOnce(Actor akActor, UDCustomDeviceMain akMain, Armor akInve
     ; akRendered is None for devices without a rendered item (Goo Evolution, The Pure Goo Belt); they have no orphan case.
     if akRendered && akActor.GetItemCount(akRendered) > 0 && akActor.GetItemCount(akInventory) == 0
         ; A stale UD entry may still exist; FinishUDRemoval cleans it up once the device is gone.
-        if akMain
-            loc_device = akMain.getDeviceByInventory(akActor, akInventory)
-        endif
+        loc_device = FindUdDevice(akActor, akMain, akInventory, akRendered)
         Debug.Trace("GooBelt: " + asLabel + " found orphaned " + akRendered \
             + " with no inventory item; removing it directly")
         akActor.UnequipItem(akRendered, False, True)
         akActor.RemoveItem(akRendered, akActor.GetItemCount(akRendered), True)
     elseif IsDeviceWorn(akActor, akRendered, akKeyword)
-        if akMain
-            loc_device = akMain.getDeviceByInventory(akActor, akInventory)
-        endif
+        loc_device = FindUdDevice(akActor, akMain, akInventory, akRendered)
 
         if loc_device
             loc_device.unlockRestrain(abDestroy, True, True)

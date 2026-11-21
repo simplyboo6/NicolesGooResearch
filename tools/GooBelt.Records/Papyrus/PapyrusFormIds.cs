@@ -48,6 +48,19 @@ internal static class PapyrusFormIds
         ("butterfly", FormIds.SoulGooButterflyInventory, FormIds.SoulGooButterflyRendered),
     ];
 
+    // Nicole's own Soul-Goo renders by piece kind (0 catsuit, 1 gloves, 2 boots, 3 hood) and whether Red; she has no Red hood.
+    // They are in none of the Soul-Goo rendered lists (those hold the player-facing pieces), so the monitor looks them up here.
+    private static readonly (int Kind, bool Red, NicolePiece Piece)[] NicoleSoulGoo =
+    [
+        (0, false, NicolePiece.BlackCatsuit),
+        (1, false, NicolePiece.BlackGloves),
+        (2, false, NicolePiece.BlackBoots),
+        (3, false, NicolePiece.BlackHood),
+        (0, true, NicolePiece.RedCatsuit),
+        (1, true, NicolePiece.RedGloves),
+        (2, true, NicolePiece.RedBoots),
+    ];
+
     /// <summary>Every (kind, color, rendered) of BondageRestraint with the FormKey the builder creates for it.</summary>
     internal static IEnumerable<(int Kind, int Colour, bool Rendered, FormKey Key)> RestraintTable()
     {
@@ -71,7 +84,9 @@ internal static class PapyrusFormIds
     }
 
     internal static IEnumerable<FormKey> AllKeys() =>
-        Entries.Select(entry => entry.Key).Concat(RestraintTable().Select(row => row.Key));
+        Entries.Select(entry => entry.Key)
+            .Concat(RestraintTable().Select(row => row.Key))
+            .Concat(NicoleSoulGoo.Select(row => FormIds.NicoleRendered(row.Piece)));
 
     private static string Hex(FormKey key) => $"0x{key.ID & 0xFFFFFF:X}";
 
@@ -126,6 +141,21 @@ internal static class PapyrusFormIds
                 + (rendered ? " && abRendered" : " && !abRendered");
             Line($"    {(first ? "if" : "elseif")} {condition}");
             Line($"        return {Hex(key)}");
+            first = false;
+        }
+
+        Line("    endif");
+        Line("    return 0");
+        Line("EndFunction");
+        Line("");
+        Line("; Nicole's own Soul-Goo rendered record by piece kind (0 catsuit, 1 gloves, 2 boots, 3 hood) and whether it is the");
+        Line("; Red one (she has no Red hood); 0 when there is none.");
+        Line("Int Function NicoleSoulGooRendered(Int aiKind, Bool abRed) Global");
+        first = true;
+        foreach (var (kind, red, piece) in NicoleSoulGoo)
+        {
+            Line($"    {(first ? "if" : "elseif")} aiKind == {kind} && {(red ? "abRed" : "!abRed")}");
+            Line($"        return {Hex(FormIds.NicoleRendered(piece))}");
             first = false;
         }
 

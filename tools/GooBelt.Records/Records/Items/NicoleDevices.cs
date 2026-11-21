@@ -75,6 +75,13 @@ internal static partial class Items
                 device.Rendered.Armature.Add(new FormLink<IArmorAddonGetter>(armature.FormKey));
             }
 
+            // Nicole never wears normal armor over her devices except her robes in the Warded stage, and the user accepts them
+            // showing there, so none of her renders may be hidden by DD NG's hider. The catsuit kinds already carry NoHide.
+            if (device.Rendered.Keywords is { } renderedKeywords && !renderedKeywords.Any(keyword => keyword.FormKey == GameForms.ZadNoHide))
+            {
+                renderedKeywords.Add(new FormLink<IKeywordGetter>(GameForms.ZadNoHide));
+            }
+
             device.Inventory.WorldModel = CopyWorldModel(sourceInventory);
             device.Rendered.WorldModel = CopyWorldModel(sourceRendered);
         }

@@ -136,3 +136,24 @@ Int Function BondageRestraint(Int aiKind, Int aiColour, Bool abRendered) Global
     endif
     return 0
 EndFunction
+
+; Nicole's own Soul-Goo rendered record by piece kind (0 catsuit, 1 gloves, 2 boots, 3 hood) and whether it is the
+; Red one (she has no Red hood); 0 when there is none.
+Int Function NicoleSoulGooRendered(Int aiKind, Bool abRed) Global
+    if aiKind == 0 && !abRed
+        return 0x97E
+    elseif aiKind == 1 && !abRed
+        return 0x980
+    elseif aiKind == 2 && !abRed
+        return 0x982
+    elseif aiKind == 3 && !abRed
+        return 0x984
+    elseif aiKind == 0 && abRed
+        return 0x986
+    elseif aiKind == 1 && abRed
+        return 0x988
+    elseif aiKind == 2 && abRed
+        return 0x98A
+    endif
+    return 0
+EndFunction

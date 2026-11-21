@@ -97,8 +97,8 @@ internal static class SoulGooVerifier
             [
                 GameForms.ZadDeviousSuit, GameForms.ZadDeviousBelt, GameForms.ZadDeviousBra, GameForms.ZadPlugAnal,
                 GameForms.ZadPlugVaginal, GameForms.ZadPiercingsVaginal, GameForms.ZadPiercingsNipple,
-                GameForms.ZadDeviousArmCuffs, GameForms.ZadDeviousHarness, GameForms.ZadLockable, GameForms.ZadQuestItem,
-                GameForms.UdUnforgivingDevice,
+                GameForms.ZadDeviousArmCuffs, GameForms.ZadDeviousHarness, GameForms.ZadNoHide, GameForms.ZadLockable,
+                GameForms.ZadQuestItem, GameForms.UdUnforgivingDevice,
             ],
             null),
         new(
@@ -239,6 +239,7 @@ internal static class SoulGooVerifier
 
         VerifyEnchantKeywords(context);
         VerifyRenderedLists(context);
+        VerifyNoHide(context);
         VerifyHideOnEquip(context);
         VerifyMonitor(context);
     }
@@ -350,6 +351,45 @@ internal static class SoulGooVerifier
             ];
             context.Check($"{editorId} holds the Black piece, the six armored pieces' rendered records and the spare suit piece, in order",
                 expected.Length == 8 && list?.Items?.Select(item => item.FormKey).SequenceEqual(expected) == true);
+        }
+    }
+
+    // DD NG's hider would hide a worn catsuit through its own slot 58 under slot 32's default filter, so every catsuit render
+    // carries NoHide, and so does every one of Nicole's own renders (she never wears normal armor over them). The player's belts and
+    // bras stay hideable by the user's hider settings (user decision), so none of them may carry it.
+    private static void VerifyNoHide(VerificationContext context)
+    {
+        var mod = context.Mod;
+        var catsuitList = mod.FormLists.SingleOrDefault(candidate => candidate.EditorID == "GooBelt_SoulGooCatsuitsRendered");
+        var catsuitIds = (catsuitList?.Items ?? []).Select(item => item.FormKey)
+            .Concat(
+                mod.Armors
+                    .Where(armor => armor.EditorID is "GooBelt_NicoleBlackCatsuit_Rendered" or "GooBelt_NicoleRedCatsuit_Rendered" or "GooBelt_SpareCatsuit_Rendered")
+                    .Select(armor => armor.FormKey))
+            .ToHashSet();
+        context.Check("catsuit rendered NoHide set is the list's 8 records (Black, six armored, spare) plus Nicole's two", catsuitIds.Count == 10);
+        foreach (var id in catsuitIds)
+        {
+            var armor = mod.Armors.SingleOrDefault(candidate => candidate.FormKey == id);
+            context.Check($"{armor?.EditorID ?? id.ToString()} carries DD's NoHide keyword so DD NG's hider never hides it",
+                armor is not null && context.HasKeyword(armor, GameForms.ZadNoHide));
+        }
+
+        const BipedObjectFlag beltOrBraSlot = (BipedObjectFlag)(0x80000 | 0x04000000);
+        var nicoleRendered = SuitDevicesVerifier.NicoleRenderedEditorIds.ToHashSet();
+        context.Check("Nicole has 13 rendered devices", nicoleRendered.Count == 13);
+        foreach (var editorId in nicoleRendered)
+        {
+            var armor = mod.Armors.SingleOrDefault(candidate => candidate.EditorID == editorId);
+            context.Check($"{editorId} carries DD's NoHide keyword exactly once",
+                armor?.Keywords?.Count(keyword => keyword.FormKey == GameForms.ZadNoHide) == 1);
+        }
+
+        foreach (var armor in mod.Armors.Where(armor => armor.EditorID?.EndsWith("_Rendered", StringComparison.Ordinal) == true
+                     && !nicoleRendered.Contains(armor.EditorID)
+                     && ((armor.BodyTemplate?.FirstPersonFlags ?? 0) & beltOrBraSlot) != 0))
+        {
+            context.Check($"{armor.EditorID} (player belt or bra slot) stays hideable and lacks NoHide", !context.HasKeyword(armor, GameForms.ZadNoHide));
         }
     }
 

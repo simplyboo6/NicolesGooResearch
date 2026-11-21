@@ -136,6 +136,7 @@ internal static class GameForms
     public static readonly FormKey ZadDeviousButterfly = Key(DeviousExpansion, 0xA100A9);
     public static readonly FormKey ZadHideHands = Key(DeviousIntegration, 0xA200BB);
     public static readonly FormKey ZadHideArms = Key(DeviousExpansion, 0xA10036);
+    // DD NG's device hider never hides an armor with this keyword (Hider.cpp:45-49, IsValidForHide :125-129).
     public static readonly FormKey ZadNoHide = Key(DeviousIntegration, 0x00043F84);
     public static readonly FormKey UdInvisibleHeavyBondage = Key(UnforgivingDevices, 0x00156EEE);
     public static readonly FormKey ZadPlugAnal = Key(DeviousAssets, 0x0001DD7D);

@@ -8,7 +8,7 @@ Event OnItemRemoved(Form akBaseItem, int aiItemCount, ObjectReference akItemRefe
     endif
 
     GooBelt_QuestController controller = GooProtection as GooBelt_QuestController
-    ; Only the pieces of the set she should be wearing now are pulled back; a swapped-out belt is not.
+    ; Only the pieces of the set she should be wearing now are pulled back; a swapped-out piece is not.
     if !controller || !controller.IsNicoleSetPiece(akBaseItem)
         return
     endif
