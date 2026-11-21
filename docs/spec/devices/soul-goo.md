@@ -182,10 +182,11 @@ that locks onto any actor (the player, Nicole in her own Soul-Goo outfit, a foll
   anal and vaginal plugs, vaginal and nipple piercings, harnesses and corsets (DD's Plug (Pair) carries both plug keywords
   and is one removal); gloves, mittens; boots, hobble skirts and ankle shackles; hood, gags and blindfolds. The Soul-Goo
   never blocks the removal of a plug or piercing.
-- Migration (0.3.128): a save from 0.3.127 or earlier may still list devices the old lock-suppression cover zeroed
-  (`GooBelt_CoverSuppressed` on the monitor quest). On every load `RestoreCoveredDevices` restores each such device the
-  player still wears (saved lock accessibility as a delta, `UD_durability_damage_base`, `UD_CutChance`) and forgets all
-  entries, so the list ends empty and later loads do nothing.
+- Migration (0.3.128): a save from 0.3.127 or earlier may still list plugs and piercings whose lock accessibility,
+  durability damage and cut chance the monitor zeroed while they were under a Soul-Goo piece (`GooBelt_CoverSuppressed` on
+  the monitor quest). On every load `RestoreCoveredDevices` restores each listed device the player still wears (saved lock
+  accessibility as a delta, `UD_durability_damage_base`, `UD_CutChance`) and forgets it, forgets devices no longer worn,
+  and keeps a worn device UD cannot find yet for the next load. Once the list is empty, later loads do nothing.
 - Deliberate player equips are allowed: a DD inventory device (not ours) the player equips while the inventory or a
   container menu is open is not removed (the player alias stamps it with `OnObjectEquipped`; the stamp counts for 30 real
   seconds and is cleared on unlock). The equip succeeds whenever DD, UD and our own `CheckConflict` and the slots allow it
@@ -203,10 +204,9 @@ that locks onto any actor (the player, Nicole in her own Soul-Goo outfit, a foll
 
 ## Covered devices
 
-Removed in 0.3.128. The Soul-Goo catsuits used to make a nipple piercing under a catsuit with no bra inaccessible
-(lock accessibility 0, no struggle or cut) and were put-back covers. They no longer cover anything: plugs and piercings
-under a catsuit are as removable as without one (UD's own rules, UD's belt and bra checks aside), and the monitor pushes
-off those a non-player source locks on.
+The Soul-Goo catsuits cover nothing (0.3.128): they are not put-back covers, and plugs and piercings under a catsuit are
+as removable as without one (UD's own rules, UD's belt and bra checks aside). The monitor pushes off those a non-player
+source locks on.
 
 ## Accepted side effects
 

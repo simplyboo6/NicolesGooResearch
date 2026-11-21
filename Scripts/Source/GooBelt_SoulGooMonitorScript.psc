@@ -4,8 +4,8 @@ Scriptname GooBelt_SoulGooMonitorScript extends Quest
  mittens; for the boots, hobbles and shackles; for the hood, gags and blindfolds) that locks onto any actor wearing the
  piece (the player, Nicole in her own Soul-Goo outfit, or a follower) is removed again, unless it is ours, a quest
  device or a generic-blocked one, or the player equipped it deliberately. The catsuit has no chastity function and
- covers nothing. Setup also migrates saves from 0.3.127 and earlier, whose old lock-suppression cover may have left
- device values zeroed (RestoreCoveredDevices).}
+ covers nothing. Setup also migrates saves from 0.3.127 and earlier, which may have left plugs' and piercings'
+ values zeroed (RestoreCoveredDevices).}
 
 zadLibs Property libs Auto
 UDCustomDeviceMain Property UDCDmain Auto
@@ -29,7 +29,7 @@ String Property Po3Plugin = "po3_PapyrusExtender.dll" AutoReadOnly
 Float Property KeywordRestoreSeconds = 5.0 AutoReadOnly
 
 ; State is StorageUtil only (no script-level arrays: they cannot be created on an old save's instance).
-; MIGRATION from 0.3.127 and earlier, whose lock-suppression cover saved these (read by RestoreCoveredDevices only;
+; MIGRATION from 0.3.127 and earlier, which saved these while it zeroed devices (read by RestoreCoveredDevices only;
 ; nothing writes them any more). The covered rendered devices, as a form list on this quest. Per rendered device R, on
 ; R itself: the original accessibility of each lock, the original durability damage and the original cut chance.
 String Property SuppressedKey = "GooBelt_CoverSuppressed" AutoReadOnly
@@ -222,11 +222,11 @@ Event OnUDDeviceUnlocked(String asSource, Form akActor, Form akInventory, Form a
     StorageUtil.UnsetFloatValue(Game.GetPlayer(), DeliberateKey + akInventory)
 EndEvent
 
-; MIGRATION from 0.3.127 and earlier: the old lock-suppression cover made a covered nipple piercing's locks inaccessible
+; MIGRATION from 0.3.127 and earlier: those builds made a covered nipple piercing's locks inaccessible
 ; and zeroed its durability damage and cut chance, saving the originals per device. A save made then may still list
 ; such devices; this restores each one the player still wears (the saved lock accessibility as a delta from the current
-; value, the durability damage and the cut chance) and forgets every entry, so the list is empty afterwards and later
-; loads do nothing. A worn device UD does not know yet (UD may not have registered it this early in a load) stays
+; value, the durability damage and the cut chance) and forgets it; once the list is empty, later loads do nothing.
+; A worn device UD does not know yet (UD may not have registered it this early in a load) stays
 ; listed for the next load; one the player no longer wears is forgotten without a restore.
 Function RestoreCoveredDevices()
     Int loc_listed = StorageUtil.FormListCount(self, SuppressedKey)
