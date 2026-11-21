@@ -17,25 +17,25 @@ var commands = new Command[]
     {
         var fullPath = commandArgs.Length >= 2 ? Path.GetFullPath(commandArgs[1]) : DefaultOutputPath();
         var sourcePath = commandArgs.Length >= 3 ? Path.GetFullPath(commandArgs[2]) : DefaultManualSourcePath();
-        ManualSource.Bootstrap(fullPath, sourcePath);
+        ManualSourceRepair.Bootstrap(fullPath, sourcePath);
         Console.WriteLine($"Wrote manual source: {sourcePath}");
         return 0;
     }),
     new(["--add-source-stubs"], 2, commandArgs =>
     {
         var sourcePath = SourcePathArgument(commandArgs);
-        ManualSource.EnsureStubs(sourcePath);
+        ManualSourceRepair.EnsureStubs(sourcePath);
         Console.WriteLine($"Source stubs present: {sourcePath}");
         return 0;
     }),
     new(["--prune-test-overrides"], 2, commandArgs =>
     {
-        ManualSource.PruneTestOverrides(SourcePathArgument(commandArgs));
+        ManualSourceRepair.PruneTestOverrides(SourcePathArgument(commandArgs));
         return 0;
     }),
     new(["--repair-house-marker"], 2, commandArgs =>
     {
-        ManualSource.RepairHouseMarker(SourcePathArgument(commandArgs));
+        ManualSourceRepair.RepairHouseMarker(SourcePathArgument(commandArgs));
         return 0;
     }),
     new(["--verify-source"], 2, commandArgs =>
@@ -69,9 +69,8 @@ var commands = new Command[]
     new(["--dump"], 2, commandArgs =>
     {
         var dumpPath = commandArgs.Length == 2 ? Path.GetFullPath(commandArgs[1]) : DefaultOutputPath();
-        if (!File.Exists(dumpPath))
+        if (!PluginExists(dumpPath))
         {
-            Console.Error.WriteLine($"error: plugin not found: {dumpPath}");
             return 1;
         }
 
@@ -88,9 +87,8 @@ var commands = new Command[]
         }
 
         var dumpPath = commandArgs.Length == 3 ? Path.GetFullPath(commandArgs[2]) : DefaultOutputPath();
-        if (!File.Exists(dumpPath))
+        if (!PluginExists(dumpPath))
         {
-            Console.Error.WriteLine($"error: plugin not found: {dumpPath}");
             return 1;
         }
 
@@ -100,24 +98,15 @@ var commands = new Command[]
     new(["--verify"], 2, commandArgs =>
     {
         var verifyPath = commandArgs.Length == 2 ? Path.GetFullPath(commandArgs[1]) : DefaultOutputPath();
-        if (!File.Exists(verifyPath))
-        {
-            Console.Error.WriteLine($"error: plugin not found: {verifyPath}");
-            return 1;
-        }
-
-        return VerifyAndReport(verifyPath);
+        return PluginExists(verifyPath) ? VerifyAndReport(verifyPath) : 1;
     }),
+    // The build, with an optional output path; the invocation without arguments (below) builds to the default one.
+    new(["--output"], 2, commandArgs => Build(commandArgs[1]), MinArgs: 2),
 };
 
 if (args.Length == 0)
 {
-    return Build(null);
-}
-
-if (args.Length == 2 && args[0] == "--output")
-{
-    return Build(args[1]);
+    return Run(new Command([], 0, _ => Build(null), MinArgs: 0), args);
 }
 
 var command = commands.FirstOrDefault(candidate => candidate.Flags.Contains(args[0]));
@@ -148,6 +137,17 @@ static int Run(Command command, string[] args)
     }
 }
 
+static bool PluginExists(string path)
+{
+    if (File.Exists(path))
+    {
+        return true;
+    }
+
+    Console.Error.WriteLine($"error: plugin not found: {path}");
+    return false;
+}
+
 static string SourcePathArgument(string[] commandArgs) =>
     commandArgs.Length == 2 ? Path.GetFullPath(commandArgs[1]) : DefaultManualSourcePath();
 
@@ -168,20 +168,12 @@ static int Build(string? outputArgument)
         loadOrder.Add(new ModListing<ISkyrimModGetter>(master, new SkyrimMod(master, SkyrimRelease.SkyrimSE), true, string.Empty));
     }
 
-    try
-    {
-        var result = GooBeltBuilder.Build();
-        result.Mod.BeginWrite.ToPath(output).WithLoadOrder(loadOrder).Write();
-        HeaderFix.FixRecordCount(output);
-        HeaderFix.FixNextFormId(output, result.NextFormId);
-        SeqFile.Write(result.Mod, output);
-        return VerifyAndReport(output);
-    }
-    catch (Exception ex) when (ex is FileNotFoundException or InvalidDataException or InvalidOperationException)
-    {
-        Console.Error.WriteLine($"error: {ex.Message}");
-        return 1;
-    }
+    var result = GooBeltBuilder.Build();
+    result.Mod.BeginWrite.ToPath(output).WithLoadOrder(loadOrder).Write();
+    HeaderFix.FixRecordCount(output);
+    HeaderFix.FixNextFormId(output, result.NextFormId);
+    SeqFile.Write(result.Mod, output);
+    return VerifyAndReport(output);
 }
 
 static int VerifyAndReport(string output)

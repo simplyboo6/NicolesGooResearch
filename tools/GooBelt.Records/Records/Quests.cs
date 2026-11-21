@@ -1,6 +1,7 @@
 using Mutagen.Bethesda;
 using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Skyrim;
+using static GooBelt.Records.BuildHelpers;
 
 namespace GooBelt.Records;
 
@@ -63,12 +64,9 @@ internal static class Quests
 
     public static Quest BuildInitQuest(SkyrimMod mod, FormKey removalToken)
     {
-        var quest = mod.Quests.AddNew().WithFormKey(FormIds.InitQuest);
-        quest.EditorID = "GooBelt_InitQuest";
-        quest.QuestFormVersion = 0;
-        quest.Name = "Goo Belt Init";
-        quest.Flags = Quest.Flag.StartGameEnabled | Quest.Flag.RunOnce;
-        quest.Priority = 0;
+        var quest = NewQuest(
+            mod, FormIds.InitQuest, "GooBelt_InitQuest", name: "Goo Belt Init",
+            flags: Quest.Flag.StartGameEnabled | Quest.Flag.RunOnce, priority: 0);
 
         var script = BuildHelpers.Script("GooBelt_InitScript");
         script.Properties.Add(BuildHelpers.ObjectProperty("RemovalToken", removalToken));
@@ -78,14 +76,10 @@ internal static class Quests
 
     public static Quest BuildMainQuest(SkyrimMod mod, Items.BeltSet belts)
     {
-        var quest = mod.Quests.AddNew().WithFormKey(FormIds.GooProtectionQuest);
-        quest.EditorID = "GooProtection";
-        quest.QuestFormVersion = 0;
-        quest.Name = "Goo Protection";
-        quest.Description = "A reclusive researcher near Yngol Barrow may know more about the goo. Read her journal, craft her belt, and earn her help.";
-        quest.Type = Quest.TypeEnum.SideQuest;
-        quest.Priority = 50;
-        quest.NextAliasID = 5;
+        var quest = NewQuest(
+            mod, FormIds.GooProtectionQuest, "GooProtection", name: "Goo Protection",
+            description: "A reclusive researcher near Yngol Barrow may know more about the goo. Read her journal, craft her belt, and earn her help.",
+            type: Quest.TypeEnum.SideQuest, priority: 50, nextAliasId: 5);
 
         var script = BuildHelpers.Script("GooBelt_QuestController");
         script.Properties.Add(BuildHelpers.ObjectProperty("BeltRecipeUnlocked", FormIds.BeltRecipeUnlocked));
@@ -152,13 +146,7 @@ internal static class Quests
             Flags = QuestAlias.Flag.AllowDisabled | QuestAlias.Flag.AllowReserved,
             ForcedReference = new FormLinkNullable<IPlacedGetter>(GameForms.WylandriahRef),
         });
-        quest.Aliases.Add(new QuestAlias
-        {
-            ID = 2,
-            Name = "Nicole",
-            Type = QuestAlias.TypeEnum.Reference,
-            Flags = QuestAlias.Flag.AllowDisabled | QuestAlias.Flag.Optional,
-        });
+        quest.Aliases.Add(NicoleAlias(2));
         quest.Aliases.Add(new QuestAlias
         {
             ID = 3,
@@ -179,12 +167,9 @@ internal static class Quests
 
     public static Quest BuildGuardMonitor(SkyrimMod mod, Globals globals, Quest main)
     {
-        var quest = mod.Quests.AddNew().WithFormKey(FormIds.GuardMonitor);
-        quest.EditorID = "GooBelt_GuardMonitor";
-        quest.QuestFormVersion = 0;
-        quest.Flags = Quest.Flag.StartGameEnabled | Quest.Flag.RunOnce;
-        quest.Type = Quest.TypeEnum.None;
-        quest.Priority = 0;
+        var quest = NewQuest(
+            mod, FormIds.GuardMonitor, "GooBelt_GuardMonitor",
+            type: Quest.TypeEnum.None, flags: Quest.Flag.StartGameEnabled | Quest.Flag.RunOnce, priority: 0);
 
         var script = BuildHelpers.Script("GooBelt_GuardMonitorScript");
         script.Properties.Add(BuildHelpers.ObjectProperty("VisibleDD", globals.VisibleDd.FormKey));
@@ -198,53 +183,24 @@ internal static class Quests
     // is Nicole; alias 1 is the player, only so the quest sees game loads.
     public static Quest BuildEvolutionQuest(SkyrimMod mod, Globals globals)
     {
-        var quest = mod.Quests.AddNew().WithFormKey(FormIds.GooEvolutionQuest);
-        quest.EditorID = "GooBelt_GooEvolution";
-        quest.QuestFormVersion = 0;
-        quest.Name = "Goo Evolution";
-        quest.Description = "Nicole has an experiment for the Goo-Steel belt, and wants to see what exposure to magic does to it.";
-        quest.Type = Quest.TypeEnum.SideQuest;
-        quest.Flags = 0;
-        quest.Priority = 50;
-        quest.NextAliasID = 2;
+        var quest = NewQuest(
+            mod, FormIds.GooEvolutionQuest, "GooBelt_GooEvolution", name: "Goo Evolution",
+            description: "Nicole has an experiment for the Goo-Steel belt, and wants to see what exposure to magic does to it.",
+            type: Quest.TypeEnum.SideQuest, flags: 0, priority: 50, nextAliasId: 2);
 
         var script = BuildHelpers.Script("GooBelt_EvolutionQuestScript");
-        script.Properties.Add(BuildHelpers.ObjectProperty("libs", GameForms.DdLibsQuest));
-        script.Properties.Add(BuildHelpers.ObjectProperty("UDCDmain", GameForms.UdCustomDeviceQuest));
-        script.Properties.Add(BuildHelpers.ObjectProperty("PlugAnalInventory", GameForms.UdCursedAnalPlugInventory));
-        script.Properties.Add(BuildHelpers.ObjectProperty("PlugVaginalInventory", GameForms.UdCursedVaginalPlugInventory));
-        script.Properties.Add(BuildHelpers.ObjectProperty("PiercingInventory", GameForms.UdJeweledClitoralPiercingInventory));
-        script.Properties.Add(BuildHelpers.ObjectProperty("EvolvingBeltInventory", FormIds.EvolvingBeltInventory));
-        script.Properties.Add(BuildHelpers.ObjectProperty("WardedBeltInventory", FormIds.WardedBeltInventory));
-        script.Properties.Add(BuildHelpers.ObjectProperty("PlugAnalKeyword", GameForms.ZadPlugAnal));
-        script.Properties.Add(BuildHelpers.ObjectProperty("PlugVaginalKeyword", GameForms.ZadPlugVaginal));
-        script.Properties.Add(BuildHelpers.ObjectProperty("PiercingKeyword", GameForms.ZadPiercingsVaginal));
-        script.Properties.Add(BuildHelpers.ObjectProperty("BeltKeyword", GameForms.ZadDeviousBelt));
-        script.Properties.Add(BuildHelpers.ObjectProperty("LockableKeyword", GameForms.ZadLockable));
+        AddDeviceTestProperties(
+            script,
+            ObjectProperty("EvolvingBeltInventory", FormIds.EvolvingBeltInventory),
+            ObjectProperty("WardedBeltInventory", FormIds.WardedBeltInventory));
         script.Properties.Add(BuildHelpers.ObjectProperty("ThresholdOverride", globals.EvolutionThresholdOverride.FormKey));
         script.Properties.Add(BuildHelpers.ObjectProperty("WardedRecipesUnlocked", globals.WardedRecipesUnlocked.FormKey));
         script.Properties.Add(BuildHelpers.ObjectProperty("AnalysisSpell", FormIds.AnalysisSpell));
         script.Properties.Add(BuildHelpers.ObjectProperty("EvolveExplosion", GameForms.UdEvolveExplosionSpell));
         script.Properties.Add(BuildHelpers.ObjectProperty("GooProtection", FormIds.GooProtectionQuest));
-        script.Properties.Add(new ScriptObjectProperty
-        {
-            Name = "NicoleAlias",
-            Object = new FormLink<ISkyrimMajorRecordGetter>(FormIds.GooEvolutionQuest),
-            Alias = 0,
-        });
+        script.Properties.Add(AliasProperty(FormIds.GooEvolutionQuest, "NicoleAlias", 0));
         var adapter = BuildHelpers.QuestAdapter(script);
-        adapter.Aliases.Add(new QuestFragmentAlias
-        {
-            Property = new ScriptObjectProperty
-            {
-                Name = "Player",
-                Object = new FormLink<ISkyrimMajorRecordGetter>(FormIds.GooEvolutionQuest),
-                Alias = 1,
-            },
-            Version = 5,
-            ObjectFormat = 2,
-            Scripts = { BuildHelpers.Script("GooBelt_EvolutionPlayerAlias") },
-        });
+        adapter.Aliases.Add(AliasScript(FormIds.GooEvolutionQuest, "Player", 1, "GooBelt_EvolutionPlayerAlias"));
         quest.VirtualMachineAdapter = adapter;
 
         // Stage 10 is the hidden fitting. Stage 50 follows the analysis spell and shows the objective for the result talk.
@@ -260,20 +216,8 @@ internal static class Quests
         quest.Objectives.Add(Objective(40, "Return to Nicole", 0));
         quest.Objectives.Add(Objective(50, "Talk to Nicole", 0));
 
-        quest.Aliases.Add(new QuestAlias
-        {
-            ID = 0,
-            Name = "Nicole",
-            Type = QuestAlias.TypeEnum.Reference,
-            Flags = QuestAlias.Flag.AllowDisabled | QuestAlias.Flag.Optional,
-        });
-        quest.Aliases.Add(new QuestAlias
-        {
-            ID = 1,
-            Name = "Player",
-            Type = QuestAlias.TypeEnum.Reference,
-            ForcedReference = new FormLinkNullable<IPlacedGetter>(GameForms.PlayerRef),
-        });
+        quest.Aliases.Add(NicoleAlias(0));
+        quest.Aliases.Add(ForcedReference(1, "Player", GameForms.PlayerRef));
         return quest;
     }
 
@@ -281,51 +225,20 @@ internal static class Quests
     // is Nicole; alias 1 is the player, only so the quest sees game loads.
     public static Quest BuildPureGooBeltQuest(SkyrimMod mod, Globals globals)
     {
-        var quest = mod.Quests.AddNew().WithFormKey(FormIds.PureGooBeltQuest);
-        quest.EditorID = "GooBelt_PureGooBelt";
-        quest.QuestFormVersion = 0;
-        quest.Name = "The Pure Goo Belt";
-        quest.Description = "Nicole has a prototype belt made only of goo, and wants me to test it.";
-        quest.Type = Quest.TypeEnum.SideQuest;
-        quest.Flags = 0;
-        quest.Priority = 50;
-        quest.NextAliasID = 2;
+        var quest = NewQuest(
+            mod, FormIds.PureGooBeltQuest, "GooBelt_PureGooBelt", name: "The Pure Goo Belt",
+            description: "Nicole has a prototype belt made only of goo, and wants me to test it.",
+            type: Quest.TypeEnum.SideQuest, flags: 0, priority: 50, nextAliasId: 2);
 
         var script = BuildHelpers.Script("GooBelt_PureGooBeltQuestScript");
-        script.Properties.Add(BuildHelpers.ObjectProperty("libs", GameForms.DdLibsQuest));
-        script.Properties.Add(BuildHelpers.ObjectProperty("UDCDmain", GameForms.UdCustomDeviceQuest));
-        script.Properties.Add(BuildHelpers.ObjectProperty("PlugAnalInventory", GameForms.UdCursedAnalPlugInventory));
-        script.Properties.Add(BuildHelpers.ObjectProperty("PlugVaginalInventory", GameForms.UdCursedVaginalPlugInventory));
-        script.Properties.Add(BuildHelpers.ObjectProperty("PiercingInventory", GameForms.UdJeweledClitoralPiercingInventory));
-        script.Properties.Add(BuildHelpers.ObjectProperty("PureGooBeltInventory", FormIds.PureGooBeltInventory));
-        script.Properties.Add(BuildHelpers.ObjectProperty("PlugAnalKeyword", GameForms.ZadPlugAnal));
-        script.Properties.Add(BuildHelpers.ObjectProperty("PlugVaginalKeyword", GameForms.ZadPlugVaginal));
-        script.Properties.Add(BuildHelpers.ObjectProperty("PiercingKeyword", GameForms.ZadPiercingsVaginal));
-        script.Properties.Add(BuildHelpers.ObjectProperty("BeltKeyword", GameForms.ZadDeviousBelt));
-        script.Properties.Add(BuildHelpers.ObjectProperty("LockableKeyword", GameForms.ZadLockable));
+        AddDeviceTestProperties(script, ObjectProperty("PureGooBeltInventory", FormIds.PureGooBeltInventory));
         script.Properties.Add(BuildHelpers.ObjectProperty("ConcentratedGoo", GameForms.ConcentratedGoo));
         script.Properties.Add(BuildHelpers.ObjectProperty("ThresholdOverride", globals.PureGooThresholdOverride.FormKey));
         script.Properties.Add(BuildHelpers.ObjectProperty("RecipeUnlocked", globals.SoulGooBeltRecipeUnlocked.FormKey));
         script.Properties.Add(BuildHelpers.ObjectProperty("GooProtection", FormIds.GooProtectionQuest));
-        script.Properties.Add(new ScriptObjectProperty
-        {
-            Name = "NicoleAlias",
-            Object = new FormLink<ISkyrimMajorRecordGetter>(FormIds.PureGooBeltQuest),
-            Alias = 0,
-        });
+        script.Properties.Add(AliasProperty(FormIds.PureGooBeltQuest, "NicoleAlias", 0));
         var adapter = BuildHelpers.QuestAdapter(script);
-        adapter.Aliases.Add(new QuestFragmentAlias
-        {
-            Property = new ScriptObjectProperty
-            {
-                Name = "Player",
-                Object = new FormLink<ISkyrimMajorRecordGetter>(FormIds.PureGooBeltQuest),
-                Alias = 1,
-            },
-            Version = 5,
-            ObjectFormat = 2,
-            Scripts = { BuildHelpers.Script("GooBelt_PureGooBeltPlayerAlias") },
-        });
+        adapter.Aliases.Add(AliasScript(FormIds.PureGooBeltQuest, "Player", 1, "GooBelt_PureGooBeltPlayerAlias"));
         quest.VirtualMachineAdapter = adapter;
 
         // Stages 10 (belt being fitted), 30 (goo equipping) and 40 (refitting) are hidden: they have no log entry.
@@ -345,20 +258,8 @@ internal static class Quests
         quest.Objectives.Add(Objective(50, "Let the belt absorb twice as much magicka as the Goo-Steel belt"));
         quest.Objectives.Add(Objective(60, "Return to Nicole", 0));
 
-        quest.Aliases.Add(new QuestAlias
-        {
-            ID = 0,
-            Name = "Nicole",
-            Type = QuestAlias.TypeEnum.Reference,
-            Flags = QuestAlias.Flag.AllowDisabled | QuestAlias.Flag.Optional,
-        });
-        quest.Aliases.Add(new QuestAlias
-        {
-            ID = 1,
-            Name = "Player",
-            Type = QuestAlias.TypeEnum.Reference,
-            ForcedReference = new FormLinkNullable<IPlacedGetter>(GameForms.PlayerRef),
-        });
+        quest.Aliases.Add(NicoleAlias(0));
+        quest.Aliases.Add(ForcedReference(1, "Player", GameForms.PlayerRef));
         return quest;
     }
 
@@ -367,15 +268,10 @@ internal static class Quests
     // is Nicole, the target of both objectives.
     public static Quest BuildTrappedInWardsQuest(SkyrimMod mod)
     {
-        var quest = mod.Quests.AddNew().WithFormKey(FormIds.TrappedInWardsQuest);
-        quest.EditorID = "GooBelt_TrappedInWards";
-        quest.QuestFormVersion = 0;
-        quest.Name = "Trapped in Wards";
-        quest.Description = "The goo in my Warded set has sealed its locks, and Nicole may know why.";
-        quest.Type = Quest.TypeEnum.SideQuest;
-        quest.Flags = 0;
-        quest.Priority = 50;
-        quest.NextAliasID = 1;
+        var quest = NewQuest(
+            mod, FormIds.TrappedInWardsQuest, "GooBelt_TrappedInWards", name: "Trapped in Wards",
+            description: "The goo in my Warded set has sealed its locks, and Nicole may know why.",
+            type: Quest.TypeEnum.SideQuest, flags: 0, priority: 50, nextAliasId: 1);
 
         quest.Stages.Add(Stage(10, "I locked a Warded piece on over devices it is meant to block, and the goo sealed the locks. Nicole might know what happened."));
         quest.Stages.Add(Stage(20, "Nicole thinks the goo still has some awareness and sealed the locks to protect me. She can guess how long it will take to relax."));
@@ -384,13 +280,7 @@ internal static class Quests
         quest.Objectives.Add(Objective(10, "Talk to Nicole", 0));
         quest.Objectives.Add(Objective(20, "Ask Nicole how long until the goo relaxes", 0));
 
-        quest.Aliases.Add(new QuestAlias
-        {
-            ID = 0,
-            Name = "Nicole",
-            Type = QuestAlias.TypeEnum.Reference,
-            Flags = QuestAlias.Flag.AllowDisabled | QuestAlias.Flag.Optional,
-        });
+        quest.Aliases.Add(NicoleAlias(0));
         return quest;
     }
 
@@ -398,13 +288,9 @@ internal static class Quests
     // start of the game so a load with a piece already worn resyncs through the alias script.
     public static Quest BuildWardedMonitor(SkyrimMod mod)
     {
-        var quest = mod.Quests.AddNew().WithFormKey(FormIds.WardedMonitor);
-        quest.EditorID = "GooBelt_WardedMonitor";
-        quest.QuestFormVersion = 0;
-        quest.Flags = Quest.Flag.StartGameEnabled | Quest.Flag.RunOnce;
-        quest.Type = Quest.TypeEnum.None;
-        quest.Priority = 0;
-        quest.NextAliasID = 3;
+        var quest = NewQuest(
+            mod, FormIds.WardedMonitor, "GooBelt_WardedMonitor",
+            type: Quest.TypeEnum.None, flags: Quest.Flag.StartGameEnabled | Quest.Flag.RunOnce, priority: 0, nextAliasId: 3);
 
         var script = BuildHelpers.Script("GooBelt_WardedMonitorScript");
         script.Properties.Add(new ScriptObjectProperty
@@ -433,28 +319,10 @@ internal static class Quests
         script.Properties.Add(BuildHelpers.ObjectProperty("SoulGooBeltWhiteRendered", FormIds.SoulGooBeltWhiteRendered));
         var adapter = BuildHelpers.QuestAdapter(script);
 
-        var playerScript = BuildHelpers.Script("GooBelt_WardedPlayerAlias");
-        adapter.Aliases.Add(new QuestFragmentAlias
-        {
-            Property = new ScriptObjectProperty
-            {
-                Name = "Player",
-                Object = new FormLink<ISkyrimMajorRecordGetter>(FormIds.WardedMonitor),
-                Alias = 0,
-            },
-            Version = 5,
-            ObjectFormat = 2,
-            Scripts = { playerScript },
-        });
+        adapter.Aliases.Add(AliasScript(FormIds.WardedMonitor, "Player", 0, "GooBelt_WardedPlayerAlias"));
         quest.VirtualMachineAdapter = adapter;
 
-        quest.Aliases.Add(new QuestAlias
-        {
-            ID = 0,
-            Name = "Player",
-            Type = QuestAlias.TypeEnum.Reference,
-            ForcedReference = new FormLinkNullable<IPlacedGetter>(GameForms.PlayerRef),
-        });
+        quest.Aliases.Add(ForcedReference(0, "Player", GameForms.PlayerRef));
         // Filled by script with the granted charm. QuestObject makes the engine refuse to drop or
         // sell it; AllowReuseInQuest lets the same alias take a replacement after a re-grant.
         quest.Aliases.Add(new QuestAlias
@@ -471,13 +339,9 @@ internal static class Quests
     // start of the game; its player alias script re-registers the UD mod events on every load.
     public static Quest BuildSoulGooMonitor(SkyrimMod mod)
     {
-        var quest = mod.Quests.AddNew().WithFormKey(FormIds.SoulGooMonitor);
-        quest.EditorID = "GooBelt_SoulGooMonitor";
-        quest.QuestFormVersion = 0;
-        quest.Flags = Quest.Flag.StartGameEnabled | Quest.Flag.RunOnce;
-        quest.Type = Quest.TypeEnum.None;
-        quest.Priority = 0;
-        quest.NextAliasID = 1;
+        var quest = NewQuest(
+            mod, FormIds.SoulGooMonitor, "GooBelt_SoulGooMonitor",
+            type: Quest.TypeEnum.None, flags: Quest.Flag.StartGameEnabled | Quest.Flag.RunOnce, priority: 0, nextAliasId: 1);
 
         var script = BuildHelpers.Script("GooBelt_SoulGooMonitorScript");
         script.Properties.Add(BuildHelpers.ObjectProperty("libs", GameForms.DdLibsQuest));
@@ -492,27 +356,10 @@ internal static class Quests
         script.Properties.Add(BuildHelpers.ObjectProperty("ArmouredCatsuitList", FormIds.SoulGooArmouredCatsuitsList));
         var adapter = BuildHelpers.QuestAdapter(script);
 
-        adapter.Aliases.Add(new QuestFragmentAlias
-        {
-            Property = new ScriptObjectProperty
-            {
-                Name = "Player",
-                Object = new FormLink<ISkyrimMajorRecordGetter>(FormIds.SoulGooMonitor),
-                Alias = 0,
-            },
-            Version = 5,
-            ObjectFormat = 2,
-            Scripts = { BuildHelpers.Script("GooBelt_SoulGooPlayerAlias") },
-        });
+        adapter.Aliases.Add(AliasScript(FormIds.SoulGooMonitor, "Player", 0, "GooBelt_SoulGooPlayerAlias"));
         quest.VirtualMachineAdapter = adapter;
 
-        quest.Aliases.Add(new QuestAlias
-        {
-            ID = 0,
-            Name = "Player",
-            Type = QuestAlias.TypeEnum.Reference,
-            ForcedReference = new FormLinkNullable<IPlacedGetter>(GameForms.PlayerRef),
-        });
+        quest.Aliases.Add(ForcedReference(0, "Player", GameForms.PlayerRef));
         return quest;
     }
 
@@ -520,13 +367,9 @@ internal static class Quests
     // the start of the game; its player alias script resumes the loop on every load.
     public static Quest BuildBondageMonitor(SkyrimMod mod)
     {
-        var quest = mod.Quests.AddNew().WithFormKey(FormIds.BondageMonitor);
-        quest.EditorID = "GooBelt_BondageMonitor";
-        quest.QuestFormVersion = 0;
-        quest.Flags = Quest.Flag.StartGameEnabled | Quest.Flag.RunOnce;
-        quest.Type = Quest.TypeEnum.None;
-        quest.Priority = 0;
-        quest.NextAliasID = 1;
+        var quest = NewQuest(
+            mod, FormIds.BondageMonitor, "GooBelt_BondageMonitor",
+            type: Quest.TypeEnum.None, flags: Quest.Flag.StartGameEnabled | Quest.Flag.RunOnce, priority: 0, nextAliasId: 1);
 
         var script = BuildHelpers.Script("GooBelt_BondageMonitorScript");
         script.Properties.Add(BuildHelpers.ObjectProperty("GagRendered", FormIds.SoulGooGagRendered));
@@ -538,27 +381,10 @@ internal static class Quests
         script.Properties.Add(BuildHelpers.ObjectProperty("RestraintList", FormIds.BondageRestraintsList));
         var adapter = BuildHelpers.QuestAdapter(script);
 
-        adapter.Aliases.Add(new QuestFragmentAlias
-        {
-            Property = new ScriptObjectProperty
-            {
-                Name = "Player",
-                Object = new FormLink<ISkyrimMajorRecordGetter>(FormIds.BondageMonitor),
-                Alias = 0,
-            },
-            Version = 5,
-            ObjectFormat = 2,
-            Scripts = { BuildHelpers.Script("GooBelt_BondagePlayerAlias") },
-        });
+        adapter.Aliases.Add(AliasScript(FormIds.BondageMonitor, "Player", 0, "GooBelt_BondagePlayerAlias"));
         quest.VirtualMachineAdapter = adapter;
 
-        quest.Aliases.Add(new QuestAlias
-        {
-            ID = 0,
-            Name = "Player",
-            Type = QuestAlias.TypeEnum.Reference,
-            ForcedReference = new FormLinkNullable<IPlacedGetter>(GameForms.PlayerRef),
-        });
+        quest.Aliases.Add(ForcedReference(0, "Player", GameForms.PlayerRef));
         return quest;
     }
 
@@ -581,33 +407,5 @@ internal static class Quests
         {
             controller.Properties.Add(BuildHelpers.ObjectProperty("NicoleRef", nicoleRef));
         }
-    }
-
-    private static QuestStage Stage(ushort index, string text, bool complete = false)
-    {
-        var stage = new QuestStage { Index = index };
-        if (!string.IsNullOrEmpty(text) || complete)
-        {
-            stage.LogEntries.Add(new QuestLogEntry
-            {
-                Entry = text,
-                // Always set: Mutagen only writes the QSDT log entry header when Flags is non-null, and every
-                // vanilla log entry has one.
-                Flags = complete ? QuestLogEntry.Flag.CompleteQuest : 0,
-            });
-        }
-
-        return stage;
-    }
-
-    private static QuestObjective Objective(ushort index, string text, int? targetAlias = null)
-    {
-        var objective = new QuestObjective { Index = index, DisplayText = text };
-        if (targetAlias is not null)
-        {
-            objective.Targets.Add(new QuestObjectiveTarget { AliasID = targetAlias.Value });
-        }
-
-        return objective;
     }
 }

@@ -32,12 +32,9 @@ internal static partial class Dialogue
 
     private static void BuildNicoleFollower(SkyrimMod mod, Quest main, Quest suit, Npc nicole)
     {
-        var quest = mod.Quests.AddNew().WithFormKey(FormIds.NicoleFollowerQuest);
-        quest.EditorID = "GooBelt_NicoleFollower";
-        quest.QuestFormVersion = 0;
-        quest.Type = Quest.TypeEnum.None;
-        quest.Flags = Quest.Flag.StartGameEnabled;
-        quest.Priority = 60;
+        var quest = BuildHelpers.NewQuest(
+            mod, FormIds.NicoleFollowerQuest, "GooBelt_NicoleFollower",
+            type: Quest.TypeEnum.None, flags: Quest.Flag.StartGameEnabled, priority: 60);
         quest.Filter = "GooBelt\\";
 
         var follow = BuildFollowerMenuTopic(
@@ -146,18 +143,12 @@ internal static partial class Dialogue
         info.LinkTo.Add(new FormLink<IDialogTopicGetter>(yes.FormKey));
         info.LinkTo.Add(new FormLink<IDialogTopicGetter>(no.FormKey));
 
-        var yesInfo = NewInfo(mod, yes, FormIds.NicoleFollowFavorContinueInfo, "GooBelt_NicoleFollowFavorContinueInfo");
-        yesInfo.Conditions.Add(SubjectIsCondition(nicole.FormKey));
+        var yesInfo = NewNicoleInfo(mod, yes, FormIds.NicoleFollowFavorContinueInfo, "GooBelt_NicoleFollowFavorContinueInfo", nicole, goodbye: true, "Show me.");
         yesInfo.Conditions.Add(FollowerCondition(1));
-        yesInfo.Flags = new DialogResponseFlags { Flags = DialogResponses.Flag.Goodbye };
-        AddResponses(yesInfo, "Show me.");
         yes.Responses.Add(yesInfo);
 
-        var noInfo = NewInfo(mod, no, FormIds.NicoleFollowFavorEndInfo, "GooBelt_NicoleFollowFavorEndInfo");
-        noInfo.Conditions.Add(SubjectIsCondition(nicole.FormKey));
+        var noInfo = NewNicoleInfo(mod, no, FormIds.NicoleFollowFavorEndInfo, "GooBelt_NicoleFollowFavorEndInfo", nicole, goodbye: true, "All right.");
         noInfo.Conditions.Add(FollowerCondition(1));
-        noInfo.Flags = new DialogResponseFlags { Flags = DialogResponses.Flag.Goodbye };
-        AddResponses(noInfo, "All right.");
         AttachFragment(noInfo, FollowerEndFavorScript);
         no.Responses.Add(noInfo);
         return branch;
@@ -201,7 +192,7 @@ internal static partial class Dialogue
         info.Conditions.Add(PotentialHirelingCondition(0));
         info.Conditions.Add(GlobalCondition(GameForms.PlayerFollowerCount, CompareOperator.EqualTo, followerCount));
         info.Conditions.Add(FollowerCondition(0));
-        info.Conditions.Add(FactionCondition(GameForms.PotentialFollowerFaction));
+        info.Conditions.Add(InFactionCondition(GameForms.PotentialFollowerFaction));
         // No target NPC: GetRelationshipRank compares her with the player.
         info.Conditions.Add(SimpleCondition(new GetRelationshipRankConditionData(), CompareOperator.GreaterThanOrEqualTo, 1));
     }
@@ -434,13 +425,6 @@ internal static partial class Dialogue
     private static ConditionFloat PotentialHirelingCondition(float value) => InFactionCondition(GameForms.PotentialHireling, value);
 
     private static ConditionFloat CurrentHirelingCondition(float value) => InFactionCondition(GameForms.CurrentHireling, value);
-
-    private static ConditionFloat InFactionCondition(FormKey faction, float value)
-    {
-        var data = new GetInFactionConditionData();
-        data.Faction = new FormLinkOrIndex<IFactionGetter>(data, faction);
-        return SimpleCondition(data, CompareOperator.EqualTo, value);
-    }
 
     // The follower state vanilla keeps in the WaitingForPlayer actor value: 1 while she was told to wait, 0 while she follows.
     private static ConditionFloat WaitingCondition(float value) =>

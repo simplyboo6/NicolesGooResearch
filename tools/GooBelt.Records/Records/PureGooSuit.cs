@@ -2,6 +2,7 @@ using Mutagen.Bethesda;
 using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Skyrim;
 using Noggog;
+using static GooBelt.Records.BuildHelpers;
 
 namespace GooBelt.Records;
 
@@ -65,21 +66,16 @@ internal static class PureGooSuit
 
     public static Quest BuildQuest(SkyrimMod mod, GlobalInt state, Package follow, Package wait)
     {
-        var quest = mod.Quests.AddNew().WithFormKey(FormIds.PureGooSuitQuest);
-        quest.EditorID = "GooBelt_PureGooSuit";
-        quest.QuestFormVersion = 0;
-        quest.Name = "The Pure Goo Suit";
-        quest.Description = "Nicole wants to field-test her Black Soul-Goo suit, and has offered to come with me to Yngol Barrow.";
-        quest.Type = Quest.TypeEnum.SideQuest;
         // No Run Once flag: Stop() then Start() refills the aliases, so the quest can run again.
-        quest.Flags = 0;
-        quest.Priority = 50;
-        quest.NextAliasID = 5;
+        var quest = NewQuest(
+            mod, FormIds.PureGooSuitQuest, "GooBelt_PureGooSuit", name: "The Pure Goo Suit",
+            description: "Nicole wants to field-test her Black Soul-Goo suit, and has offered to come with me to Yngol Barrow.",
+            type: Quest.TypeEnum.SideQuest, flags: 0, priority: 50, nextAliasId: 5);
 
         var script = BuildHelpers.Script("GooBelt_PureGooSuitQuestScript");
-        script.Properties.Add(AliasProperty("NicoleAlias", NicoleAliasId));
-        script.Properties.Add(AliasProperty("Ruin", RuinAliasId));
-        script.Properties.Add(AliasProperty("Boss", BossAliasId));
+        script.Properties.Add(AliasProperty(FormIds.PureGooSuitQuest, "NicoleAlias", NicoleAliasId));
+        script.Properties.Add(AliasProperty(FormIds.PureGooSuitQuest, "Ruin", RuinAliasId));
+        script.Properties.Add(AliasProperty(FormIds.PureGooSuitQuest, "Boss", BossAliasId));
         script.Properties.Add(BuildHelpers.ObjectProperty("CompanionState", state.FormKey));
         script.Properties.Add(BuildHelpers.ObjectProperty("RecipeUnlocked", FormIds.SoulGooArmorRecipesUnlocked));
         script.Properties.Add(BuildHelpers.ObjectProperty("PotentialFollowerFaction", GameForms.PotentialFollowerFaction));
@@ -92,8 +88,8 @@ internal static class PureGooSuit
         script.Properties.Add(BuildHelpers.ObjectProperty("SpareBootsInventory", FormIds.SpareBootsInventory));
         script.Properties.Add(BuildHelpers.ObjectProperty("SpareHoodInventory", FormIds.SpareHoodInventory));
         var adapter = BuildHelpers.QuestAdapter(script);
-        adapter.Aliases.Add(AliasScript("Player", PlayerAliasId, "GooBelt_PureGooSuitPlayerAlias"));
-        adapter.Aliases.Add(AliasScript("Boss", BossAliasId, "GooBelt_PureGooSuitBossAlias"));
+        adapter.Aliases.Add(AliasScript(FormIds.PureGooSuitQuest, "Player", PlayerAliasId, "GooBelt_PureGooSuitPlayerAlias"));
+        adapter.Aliases.Add(AliasScript(FormIds.PureGooSuitQuest, "Boss", BossAliasId, "GooBelt_PureGooSuitBossAlias"));
         quest.VirtualMachineAdapter = adapter;
 
         quest.Stages.Add(Stage(10, "Nicole came with me to test her Black Soul-Goo suit at <Alias=Ruin>. I should defeat its guardian."));
@@ -110,20 +106,8 @@ internal static class PureGooSuit
         quest.Objectives.Add(Objective(60, "Visit Nicole in a few days", targetAlias: null));
         quest.Objectives.Add(Objective(70, "I wonder how Nicole's doing. I should go and check on her.", NicoleAliasId));
 
-        quest.Aliases.Add(new QuestAlias
-        {
-            ID = (uint)PlayerAliasId,
-            Name = "Player",
-            Type = QuestAlias.TypeEnum.Reference,
-            ForcedReference = new FormLinkNullable<IPlacedGetter>(GameForms.PlayerRef),
-        });
-        var nicoleAlias = new QuestAlias
-        {
-            ID = (uint)NicoleAliasId,
-            Name = "Nicole",
-            Type = QuestAlias.TypeEnum.Reference,
-            Flags = QuestAlias.Flag.AllowDisabled | QuestAlias.Flag.Optional,
-        };
+        quest.Aliases.Add(ForcedReference(PlayerAliasId, "Player", GameForms.PlayerRef));
+        var nicoleAlias = NicoleAlias((uint)NicoleAliasId);
         nicoleAlias.PackageData.Add(new FormLink<IPackageGetter>(follow.FormKey));
         nicoleAlias.PackageData.Add(new FormLink<IPackageGetter>(wait.FormKey));
         quest.Aliases.Add(nicoleAlias);
@@ -149,34 +133,6 @@ internal static class PureGooSuit
     public static void BindNicole(Quest quest, FormKey nicoleRef) =>
         quest.Aliases.Single(alias => alias.ID == NicoleAliasId).ForcedReference = new FormLinkNullable<IPlacedGetter>(nicoleRef);
 
-    private static QuestAlias ForcedReference(int id, string name, FormKey reference) => new()
-    {
-        ID = (uint)id,
-        Name = name,
-        Type = QuestAlias.TypeEnum.Reference,
-        ForcedReference = new FormLinkNullable<IPlacedGetter>(reference),
-    };
-
-    private static ScriptObjectProperty AliasProperty(string name, int aliasId) => new()
-    {
-        Name = name,
-        Object = new FormLink<ISkyrimMajorRecordGetter>(FormIds.PureGooSuitQuest),
-        Alias = (short)aliasId,
-    };
-
-    private static QuestFragmentAlias AliasScript(string propertyName, int aliasId, string scriptName) => new()
-    {
-        Property = new ScriptObjectProperty
-        {
-            Name = propertyName,
-            Object = new FormLink<ISkyrimMajorRecordGetter>(FormIds.PureGooSuitQuest),
-            Alias = (short)aliasId,
-        },
-        Version = 5,
-        ObjectFormat = 2,
-        Scripts = { BuildHelpers.Script(scriptName) },
-    };
-
     private static Package Copy(SkyrimMod skyrim, FormKey sourceKey, FormKey targetKey, string editorId)
     {
         var source = skyrim.Packages.SingleOrDefault(package => package.FormKey == sourceKey)
@@ -198,28 +154,5 @@ internal static class PureGooSuit
         }
 
         boolean.Data = value;
-    }
-
-    private static QuestStage Stage(ushort index, string text, bool complete = false)
-    {
-        var stage = new QuestStage { Index = index };
-        stage.LogEntries.Add(new QuestLogEntry
-        {
-            Entry = text,
-            // Always set: Mutagen only writes the QSDT log entry header when Flags is non-null.
-            Flags = complete ? QuestLogEntry.Flag.CompleteQuest : 0,
-        });
-        return stage;
-    }
-
-    private static QuestObjective Objective(ushort index, string text, int? targetAlias)
-    {
-        var objective = new QuestObjective { Index = index, DisplayText = text };
-        if (targetAlias is { } alias)
-        {
-            objective.Targets.Add(new QuestObjectiveTarget { AliasID = alias });
-        }
-
-        return objective;
     }
 }

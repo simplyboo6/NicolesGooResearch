@@ -1,6 +1,7 @@
 using Mutagen.Bethesda;
 using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Skyrim;
+using static GooBelt.Records.Conditions;
 
 namespace GooBelt.Records;
 
@@ -91,13 +92,9 @@ internal static partial class Dialogue
     // anyone but Nicole, so the quest does not start for other followers.
     private static void BuildCommentQuest(SkyrimMod mod, Npc nicole, CommentType type)
     {
-        var quest = mod.Quests.AddNew().WithFormKey(type.Quest);
-        quest.EditorID = $"GooBelt_NicoleCommentary{type.Key}";
-        quest.QuestFormVersion = 0;
-        quest.Name = type.Name;
-        quest.Type = Quest.TypeEnum.None;
-        quest.Flags = 0;
-        quest.Priority = 0;
+        var quest = BuildHelpers.NewQuest(
+            mod, type.Quest, $"GooBelt_NicoleCommentary{type.Key}", name: type.Name,
+            type: Quest.TypeEnum.None, flags: 0, priority: 0);
         quest.Filter = "GooBelt\\";
         quest.Event = new RecordType(ScriptEvent);
 
