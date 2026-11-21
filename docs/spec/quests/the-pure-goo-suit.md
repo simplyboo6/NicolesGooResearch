@@ -372,7 +372,8 @@ refused for every actor, and only the mod's own authorized swaps remove them. Th
 records are ordinary playable records (user decision 2026-11-19): the pieces are visible in her
 inventory and trade menu but cannot be removed, because a piece the player takes is returned to her
 (`GooBelt_NicoleScript.OnItemRemoved`). The Warded copies never start or extend a lockout and have no ward charm. The copies
-cover the Goo-Steel belt, the five Warded pieces, the Black Soul-Goo catsuit, gloves, ballet boots
+cover the Goo-Steel belt, the five Warded pieces (since 0.3.126 she wears the Goo-Steel belt and the Warded bra never, and the Warded belt only in the Soul-Goo outfit;
+in the Warded stage she wears only the collar and cuffs), the Black Soul-Goo catsuit, gloves, ballet boots
 and hood, and the Light Red catsuit, gloves and ballet boots. Saves from before 0.3.118 are not
 supported for Nicole's devices: nothing swaps the real devices an earlier build gave her. The spare
 suit is deleted when Nicole removes it. Her pickpocket recovery ignores UD's own item moves, so it
@@ -380,7 +381,8 @@ cannot race a UD operation again. Every piece that comes off her (the hood, the 
 goes through UD's authorized unlock with the mod's removal token, like the player's spare suit, never a plain item removal, and every
 piece that goes on her is locked through DD's lock flow (`zadLibs.LockDevice`, one piece at a time, waiting for UD's device-locked
 event) so UD registers it and the authorized removal finds it. A stolen piece is pulled back and re-equipped through the same path. UD's
-own removal is given up to 10 seconds to finish before the mod forces its cleanup.
+own removal is given up to 10 seconds to finish before the mod forces its cleanup. Every one of Nicole's rendered pieces carries DD's `zad_NoHide`
+keyword (user decision), so DD NG's hider never hides her devices; she wears no normal armor over them except her robes before the Soul-Goo outfit, which are allowed to show.
 
 ## Recipes
 

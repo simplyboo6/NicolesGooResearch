@@ -140,8 +140,8 @@ catsuit covers all of them (it carries all four keywords).
   back (a single trace line). The keyword is restored whether or not the lock succeeds, and after a
   game load.
 - Every worn cover carrying the device's blocked keyword (the catsuit included) has it stripped for
-  the re-lock and restored afterward ([Soul-Goo set](soul-goo.md#soul-goo-set)). Covered devices also have zero lock accessibility and no
-  struggle or cut while covered ([Soul-Goo set, "Covered devices"](soul-goo.md#covered-devices)).
+  the re-lock and restored afterward ([Soul-Goo set](soul-goo.md#soul-goo-set)). Plugs and piercings under the Warded belt and bra are
+  inaccessible through UD's own belt/bra checks, not a cover of ours ([Soul-Goo set, "Covered devices"](soul-goo.md#covered-devices)).
 - The re-lock never starts, extends or changes the Warded removal lockout or the held lockout, never
   changes the ward charm, and never counts toward Goo Evolution.
 - The copy is fresh: UD state on the device (inflation, modifiers and so on) starts again, and

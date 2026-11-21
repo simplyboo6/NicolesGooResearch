@@ -6,8 +6,8 @@ environment commands: `BUILDING.md`; live MO2 path and sibling-repo facts: `WORK
 
 ## Status
 
-As of 0.3.125: verifier PASS 6661, 62 PEX, 146 voice files, ESP sha256
-a06be1771e16c6183859504a54c9f79f3edc212d6ad4ead28cfec671df0ad848. Nicole comments with her own lines at vanilla's follower-comment triggers (branch `nicole-location-comments`). Nicole is voiced (all 146 lines, synthetic voice, own voice type `GooBelt_NicoleVoice`; batch 2 added her own follower quest `GooBelt_NicoleFollower` with the menu, re-recruit, greetings and barks; in-game tests NV9-NV16 pending). Nicole's devices go on through DD's lock flow and come off through UD's authorized unlock; removals wait up to 10 s for UD. The Pure Goo Suit is fixed to Yngol Barrow and hints at the coral dragon claw. Saves from before 0.3.110 are not supported
+As of 0.3.126: verifier PASS 6700, 62 PEX, 146 voice files, ESP sha256
+ea9584bb14acf9fbc2b26f2a95752c9cf0a586816c5c8a3d55d4cfe5c7de742c. 0.3.126 finds Nicole's UD devices by their rendered item when UD has dropped her from its NPC slots (in-game recheck of her Soul-Goo set pending). Nicole comments with her own lines at vanilla's follower-comment triggers (branch `nicole-location-comments`). Nicole is voiced (all 146 lines, synthetic voice, own voice type `GooBelt_NicoleVoice`; batch 2 added her own follower quest `GooBelt_NicoleFollower` with the menu, re-recruit, greetings and barks; in-game tests NV9-NV16 pending). Nicole's devices go on through DD's lock flow and come off through UD's authorized unlock; removals wait up to 10 s for UD. The Pure Goo Suit is fixed to Yngol Barrow and hints at the coral dragon claw. Saves from before 0.3.110 are not supported
 (old-save compatibility code was removed). Implemented: the Goo-Steel belt
 and bra, the Phase 2 quest, Nicole's NPC (exported face, voice, daily routine), the CK farmhouse with
 its map marker, the full Warded set (belt, bra, collar, both cuffs, procedural rune textures,
@@ -113,8 +113,8 @@ on branch `maintainability`; the ESP is unchanged. Its in-game smoke test, TESTP
   is reusable, and since 0.3.73 authorizes a removal only during UD's key unlock.
 - Nicole uses a custom Alteration/Conjuration/Restoration class and `csHumanMagic`-derived
   combat style, a static tiered spell list (no runtime swaps) and a code-owned four-package daily
-  routine. Her belt cannot be kept by pickpocketing: the placed-NPC script recovers the inventory
-  or rendered belt and re-equips it (the Warded belt is no longer handed over at all, 0.3.73).
+  routine. Her set pieces cannot be kept by pickpocketing: the placed-NPC script recovers the inventory
+  or rendered piece that is due now and re-equips it (she wears no belt in her robes since 0.3.126).
 - Manual CK work lives in the CK-editable partial source `assets/ck/GooBelt.esp` (same ModKey as
   the output) and is the only place manual placement, navmesh, decoration, the house interior and
   Nicole's appearance are authored; layout and rules in `assets/ck/README.md`. Code IDs stay below
@@ -407,8 +407,8 @@ requires an in-game check.
       set stays on her (E9).
 - [ ] **[test]** Nicole's new Dawnguard/Dragonborn spells (0.3.73): she casts them without errors in
       the log (Poison Rune in NPC AI is unverified); no Destruction spells.
-- [ ] **[test]** Nicole wears all five Warded pieces a day after completion and the pickpocket
-      recovery works with the five-piece set (E9).
+- [ ] **[test]** Nicole wears only the Warded collar and both cuffs a day after completion (no belt, no bra) and the pickpocket
+      recovery works with those three pieces (E9).
 - [ ] **[test]** Save and reload at each Goo Evolution stage (E10).
 - [ ] **[test]** Trapped in Wards: the first lockout after Goo Evolution is held across time and
       reload, the "I, err..." release starts the countdown, and "How long..." shows "Less than a
@@ -487,6 +487,8 @@ Evidence is `file:line` into `Scripts/Source` and the pinned `tools/deps` source
 
 ### Tooling and records
 
+- **UD already makes plugs and piercings inaccessible under belts, harnesses and bras:** a plug is inaccessible when the wearer is belted (`UD_CustomPlug_RenderScript.psc:101-108`; `ActorBelted` counts the catsuit's harness keyword in slot 58, `UDCustomDeviceMain.psc:2218-2238`), a piercing through `wearerHaveBelt` (belt or harness keyword, `UD_CustomDevice_RenderScript.psc:1180-1184`) or `wearerHaveBra` (`UD_CustomPiercing_RenderScript.psc:47`). Accessibility 0 blocks struggle (`UD_CustomDevice_RenderScript.psc:1228`), cut (`:4082`) and key/lockpick/repair (`:4131`). The only gap is a nipple piercing under a suit with no bra (UD gives 0.75, `UD_CustomPiercing_RenderScript.psc:56-57`), so the Soul-Goo cover (`SuppressionCoverBlocks`) covers only that case (0.3.126).
+- **UD's inventory lookup fails for unregistered NPCs:** `UDCustomDeviceMain.getDeviceByInventory` (`UnforgivingDevices/Scripts/Source/UDCustomDeviceMain.psc:2423-2429`) falls back, for an actor outside UD's NPC slots, to `StorageUtil.GetFormValue(akActor, "UD_RenderDevice" + inventory)`, but UD only writes `UD_RenderDevice` on the inventory form (`UD_CustomDevice_EquipScript.psc:323`), so it always returns None and logs `getDeviceScriptByRender() - deviceRendered = None!!`. Seen 2026-11-20: Nicole's Goo-Steel belt, locked through DD at 10:39, could not be removed at 11:44 and the Warded belt was refused. `getDeviceScriptByRender(actor, rendered)` (`UDCustomDeviceMain.psc:2718`) finds the script natively, and `unlockRestrain` (`UD_CustomDevice_RenderScript.psc:1422`) needs no slot; `GooBelt_Utils.FindUdDevice` uses it for unregistered wearers.
 - **Follower comment triggers (probed with Mutagen 2026-11-19, `Skyrim.esm`/`Dawnguard.esm`/`Dragonborn.esm`):** placed
   triggers run `WICommentTriggerScript` (`Data/Source/Scripts/WICommentTriggerScript.psc`: fires once for
   `FollowerFaction` or `FollowerPackage`, then `CommentKeyword.SendStoryEvent(akRef1 = actor)`); base `defaultWICommentTRIG`
@@ -574,8 +576,8 @@ Evidence is `file:line` into `Scripts/Source` and the pinned `tools/deps` source
   `GooBelt_NicoleHouseFaction` at rank 0 at stage 50 and again on load for saves at stage 50 or
   later (`Scripts/Source/GooBelt_QuestController.psc:157`, `Records/Quests.cs:60`).
 - **Belt recovery:** `GooBelt_NicoleScript` on `GooBelt_NicoleRef` watches `OnItemRemoved` and
-  returns/re-equips either the inventory or rendered belt; `GooBelt_QuestController` re-equips on
-  player load. The quest-object flag is alias-based, so the script guard is the reliable block.
+  returns/re-equips either the inventory or rendered form of a piece she should wear now;
+  `GooBelt_QuestController` re-equips on player load. The quest-object flag is alias-based, so the script guard is the reliable block.
 - **Dialogue:** player topics require a `DialogBranch`/`DialogView`; topics carry `SNAM`; linked
   choices need at least one NPC response line. `build/seq/GooBelt.seq` covers start-game-enabled
   quests and is regenerated automatically.
@@ -1131,6 +1133,7 @@ Evidence is `file:line` into `Scripts/Source` and the pinned `tools/deps` source
   `0110F2` (rendered `0110F1`) / `0110EE`; White armbinder `zadx_WTEarmbinderInventory` `00F016` (`00F015`) / `00F014`; Red
   boxbinder `zadNG_BoxbinderEboniteRed_ID` `A20074` (`A20075`) / `A20072`; White `A20076` (`A20077`) / `A20073`; Red butterfly
   `zadNG_ButterflyRedEbonite_ID` `A100A5` (`A100A6`) / `A100A3`; White `A100A7` (`A100A8`) / `A100A4`. The verifier asserts each.
+- **DD NG's hider hides a worn `zad_Lockable` armor through a slot filter unless it carries NoHide (0.3.126):** DeviceHider skips an armor with Integration's NoHide keyword `0x043F84` (DD NG `src/Hider.cpp:45-49`, `IsValidForHide` `:125-129`), and otherwise hides a worn `zad_Lockable` (or plug) armor whose slots match a filter of any worn armor (`Hider.cpp:149-175`, `:277-301`). DD's default filters make slot 32 hide slots 49, 51, 56 and 58 (`zadDevicesUnderneathScript.psc:62-77`), and our Soul-Goo catsuits hold 32 and 58, so a worn catsuit hid itself. `SoulGooCatsuitKind` rendered records carry NoHide (`DeviceCatalog.Kinds.cs`); all 13 of Nicole's own renders carry it too (`Items.BuildNicoleDevices`; she never wears normal armor over them but her Warded-stage robes, which the user accepts showing); the player's belts and bras deliberately do not (user decision). Verifier: `SoulGooVerifier.VerifyNoHide`.
 - **Missing: red and white panel gags.** `zadx_RDEGagEbHarnPanelInventory` `011130` and `zadx_WTEGagEbHarnPanelInventory`
   `00F054` exist, but their rendered records `01112E` and `00F052` have no ARMA (and no `zadx_*Panel*AA` exists for them); the
   black one's is `0116DE`. The gag stays black.

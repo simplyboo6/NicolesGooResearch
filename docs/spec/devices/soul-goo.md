@@ -57,6 +57,9 @@ not have. The Black Soul-Goo pieces above are unchanged. Obtained only with `pla
   should stop the game counting the rating; verified in game on 0.3.106/0.3.107: the inventory armor total rises with the pieces
   locked on, Heavy/Light Armor skill XP is gained when hit, and Well Fitted, Custom Fit, Juggernaut and Agile Defender raise the
   armor value. Matching Set did not before the material keyword (TESTPLAN AR3, to test on 0.3.108).
+- Every catsuit rendered record (Black, armored, spare and Nicole's) carries DD's `zad_NoHide` keyword (Integration `0x043F84`), and so do all 13 of Nicole's own device renders, so DD NG's device hider never hides
+  the catsuit (or any of her devices): with DD's default filters a worn armor in slot 32 hides slots 49, 51, 56 and 58, and the catsuit holds both 32 and 58. The player's belts, bras and
+  piercings worn under it are still hidden according to DD's hider settings.
 - The monitors recognize the pieces through four form lists (`GooBelt_SoulGooCatsuitsRendered`,
   `GooBelt_SoulGooGlovesRendered`, `GooBelt_SoulGooBootsRendered`, `GooBelt_SoulGooHoodsRendered`), each holding the Black rendered piece first, then the six armored ones, then the rendered piece of Nicole's Spare Soul-Goo set from The Pure Goo Suit (0.3.118; the player's quest-only copy of the Black piece). Every catsuit in `GooBelt_SoulGooCatsuitsRendered` is a
   put-back cover and a lock-suppression cover.
@@ -133,8 +136,8 @@ occupy most spare slots, another device in that slot would knock ours off, and D
   Soul Lock and are removed only with the Soul Key, like the Goo-Steel belt. They obey a Warded removal lockout (sealed) but
   never start or extend one, carry no ward charm (`ObeysWardedLockout` only). The belt and every Soul-Goo catsuit (the Black
   one and the Heavy and Light ones in all colors, the entries of `GooBelt_SoulGooCatsuitsRendered`) are put-back covers
-  ([put-back](warded.md#covered-devices-are-put-back)); lock-suppression (Covered devices, below) covers the Warded belt and bra, the Goo Evolution belt, the Prototype
-  Soul-Goo Chastity Belt ([The Pure Goo Belt](../quests/the-pure-goo-belt.md)) and every Soul-Goo catsuit.
+  ([put-back](warded.md#covered-devices-are-put-back)); lock-suppression (Covered devices, below) is only needed for a nipple piercing under a Soul-Goo catsuit with no bra; UD
+  already makes plugs and piercings unreachable under the belts, the Warded bra and the catsuit.
 - **Primary keyword and slots.** Each rendered device's primary (UD/DD type) keyword and worn slots
   are those of its DD source: belt `zad_DeviousBelt` slot 49; catsuit `zad_DeviousSuit` slots 32, 34
   and 38 plus slot 58 (below); gloves `zad_DeviousGloves` slot 33; boots `zad_DeviousBoots` slot 37; hood `zad_DeviousHood`
@@ -158,8 +161,8 @@ occupy most spare slots, another device in that slot would knock ours off, and D
   so the wearer counts as belted (plugs stay unreachable) with or without one of our belts. A slot
   cannot be shared, so the catsuit refuses to go on while another mod's device is in slot 58 ("The
   Soul-Goo cannot close over the <device>."), the one exception to "devices already worn stay on".
-- **Plugs and piercings under the catsuit** are also made inaccessible by the mod itself (see
-  "Covered devices" below); DD's SexLab checks still look for a belt in slot 49
+- **Plugs and piercings under the catsuit** are unreachable through UD's own belt/harness/bra checks; the mod only adds
+  a cover for a nipple piercing when no bra is worn (see "Covered devices" below). DD's SexLab checks still look for a belt in slot 49
   (`zadBQ00.psc:815-858`).
 - **Wearing the families together.** Our equip script overrides `CheckConflict` for our own
   devices only. A Soul-Goo, Goo-Steel or Warded device is not refused because of a keyword carried by
@@ -174,29 +177,35 @@ occupy most spare slots, another device in that slot would knock ours off, and D
 ## Monitor
 
 A monitor quest (fallback ladder step 2, `PLAN.md`) removes a device in a monitor-blocked category
-that locks onto the player while the covering Soul-Goo piece (the Black piece or an armored Heavy or Light piece of that type) is worn:
+that locks onto any actor (the player, Nicole in her own Soul-Goo outfit, a follower) while that actor wears the covering Soul-Goo piece (the Black piece, an armored Heavy or Light piece or Nicole's own copy of that type):
 
 - Triggers: UD's `UDEvent_DeviceLocked` (after UD registered the device) for UD devices, DD's
   `DDI_DeviceEquipped` for DD-only devices.
 - Leaves alone (never removes) any device whose inventory or rendered form carries
   `zad_QuestItem` or `zad_BlockGeneric`, or a keyword in `UDCustomDeviceMain.UD_QuestKeywords`,
-  and our own devices. Players only.
+  and our own devices. The covered-device cover below stays player-only (its saved state is keyed per rendered form).
 - Removal: UD devices through `UDCDmain.getDeviceByInventory(...).unlockRestrain()` (the path that
-  unregisters the device from UD's slot) after a short settle wait; DD-only devices through
+  unregisters the device from UD's slot; an actor outside UD's slots, such as Nicole, is looked up by the rendered item through `GooBelt_Utils.FindUdDevice`) after a short settle wait; DD-only devices through
   `libs.UnlockDevice(actor, inventory, rendered, keyword)`. The removed item stays in the player's
   inventory (user decision 2026-11-13) unless the device itself is destroy-on-remove (its
   `DestroyOnRemove` property or UD's "DOR" modifier, for example Abadon devices): the monitor
   unlocks without forcing destruction and leaves that decision to UD/DD's own unlock path. A stale UD entry afterward is cleaned with `getNPCSlot(actor).removeUnusedDevices`.
-- The player sees "The Soul-Goo pushes the <device> off." once per removal.
+- The player sees "The Soul-Goo pushes the <device> off." once per removal; for another actor the notification reads
+  "... off <actor name>." and shows only while that actor is loaded.
 - A blocked device can be visible for a moment before it comes off.
 
 ## Covered devices
 
-- A plug or piercing worn under any Soul-Goo catsuit, or under the Warded belt or bra, the Goo Evolution belt or the Prototype Soul-Goo Chastity Belt
-  ([put-back](warded.md#covered-devices-are-put-back)), has every
-  lock's accessibility set to 0 and its struggle and cut disabled (`UD_durability_damage_base` and
-  `UD_CutChance` 0) while covered. The original values are stored and restored when the last cover
-  over it is removed, and re-applied after a re-lock (a new device instance starts fresh).
+- UD's own checks make plugs and piercings unreachable under our devices: a plug is inaccessible while the wearer is
+  belted (`UD_CustomPlug_RenderScript.psc:101-108`; our belts carry the belt keyword and the catsuit's harness keyword
+  in slot 58 counts as belted), and a piercing is inaccessible under a belt, harness or bra keyword
+  (`UD_CustomPiercing_RenderScript.psc:47`, `UD_CustomDevice_RenderScript.psc:1180-1184`). Accessibility 0 already
+  blocks struggle, cut, key and lockpick, so the Warded belt and bra, the Goo Evolution belt and the Prototype
+  Soul-Goo Chastity Belt need no cover from the mod.
+- The one gap is a **nipple piercing under a Soul-Goo catsuit with no bra** (UD gives 0.75 for a suit,
+  `UD_CustomPiercing_RenderScript.psc:56-57`). There the mod sets every lock's accessibility to 0 and the struggle and cut
+  values (`UD_durability_damage_base` and `UD_CutChance`) to 0. The original values are stored and restored when the
+  catsuit comes off or any bra is worn, and re-applied after a re-lock (a new device instance starts fresh).
 - This stops the wearer alone. A free-handed helper or telekinesis still reaches the locks; that is
   UD's own rule and is accepted.
 - The put-back rule ([put-back](warded.md#covered-devices-are-put-back)) also works while any Soul-Goo catsuit is worn, and each is itself a cover:

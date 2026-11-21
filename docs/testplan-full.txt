@@ -546,11 +546,18 @@ S5 — Monitor blocking
       removed.
 
 S6 — Covered devices
-  Do: lock a plug and a piercing, then put on the catsuit (no belt). Open each device's UD menu.
-      Repeat with a Warded belt plus the catsuit. Then remove the catsuit/belt with the Soul Key.
-  Expect: while covered, no Locks/struggle/cut options for the wearer alone (log "GooBelt: cover
-      suppressing ..."); after the cover comes off, the device's original options return (log
-      "cover restored"). Save/reload while covered keeps them inaccessible.
+  Do: lock a plug, a vaginal piercing and a nipple piercing, then put on the catsuit (no belt, no bra). Open each
+      device's UD menu. Repeat with a Warded belt plus the catsuit. Then remove the catsuit/belt with the Soul Key.
+  Expect: while covered, no Locks/struggle/cut options for the wearer alone. Only the nipple piercing under the
+      catsuit alone is covered by the mod (log "GooBelt: cover suppressing ..."); UD itself makes the plug and
+      vaginal piercing inaccessible (no cover log). After the catsuit comes off, the nipple piercing's original
+      options return (log "cover restored"). Save/reload while covered keeps them inaccessible.
+S6b — Narrowed cover
+  Do: put a plug and a clitoral piercing back under the Prototype Soul-Goo belt (The Pure Goo Belt), then remove the
+      belt. Separately, lock a nipple piercing with only the catsuit worn (no bra), try to struggle it, then remove
+      the catsuit.
+  Expect: after the belt is removed the plug and piercing show normal Difficulty and locks. The nipple piercing is not
+      struggle-able under the catsuit alone, and is normal again after the catsuit is removed.
 
 S7 — Put-back with the catsuit
   Do: wear the Warded belt and the catsuit over a plug, then use the Devious Curses Magic Key or
@@ -969,12 +976,11 @@ P5 — Confession and repeatable key sale
       Key; no key recipe is added; first purchase completes the quest; later
       purchases still work.
 
-P5b — Nicole's belt and pickpocket guard
-  Do: at stage 70+, inspect Nicole. Confirm she wears the belt. Try to pickpocket
-      the inventory belt and the rendered belt, including with Perfect Touch.
-      Also test console `removeitem` to move either belt from Nicole to the player.
-  Expect: the belt is returned and Nicole re-equips the complete device; the player
-      keeps no duplicate belt. Save/reload and confirm Nicole still wears it.
+P5b — Nicole wears no belt (flavor text) and pickpocket guard
+  Do: at stage 70+ (before the Warded set), inspect Nicole.   Expect: she wears nothing of ours (no belt, no bra); her dialogue
+      still refers to the belt. Save/reload and confirm the same. After the Warded swap (E9) she wears the collar and cuffs only;
+      try to pickpocket one of those, including with Perfect Touch, and use console `removeitem` to move one to the player.
+  Expect: the piece is returned and re-equipped; the player keeps no duplicate.
   Do: observe Nicole near the farmhouse and in combat with hostile creatures.
   Expect: she works around the forge/smelter area (P5c covers the routine), levels with the player,
       uses Alteration armor/utility, Conjuration summons/undead, and Restoration
@@ -1091,17 +1097,16 @@ E8 — Completion
       Also: weapons can be drawn right after; Papyrus.log shows one removal per piece and no 'forced after the timeout' line.
 E9 — Nicole's set
   Do: wait a game day after completion (or `setstage` and wait), then look at Nicole.   Expect: she
-      wears the Warded belt, bra, collar and both cuffs under her robes instead of the Goo-Steel belt,
+      wears only the Warded collar and both cuffs over her robes (no belt, no bra, no Goo-Steel belt),
       with no removal lockout on her (no "lockout ... extended" for Nicole in the log) and no ward
       charm added to you.
   Do: pickpocket one of the pieces.   Expect: it is returned and re-equipped, and the trace shows
-      "recovered Nicole's set piece". The old Goo-Steel belt is not recovered after the swap.
+      "recovered Nicole's set piece".
 E9b — Warded belt pickpocket window
   Do: complete Goo Evolution (E8), then straight away look at Nicole's inventory and pickpocket her
       (try Perfect Touch too) before the game day is up.
-  Expect: she does not hold the Warded belt (it is added to her only when the set is due), so there is
-      nothing to steal, and the Goo-Steel belt stays on. If a Warded belt is put in her inventory by
-      console before the swap and then taken from her, it is returned to her ("recovered Nicole's set piece") and the Goo-Steel belt stays equipped.
+  Expect: she holds no Warded piece yet (they are added to her only when the set is due), so there is
+      nothing to steal. A Warded belt put in her inventory by console and taken from her is not returned: she never wears one in her robes.
   Do: after the swap, steal a Warded piece with Perfect Touch.   Expect: it is returned and re-equipped.
 
 E10 — Save and reload
@@ -1307,6 +1312,9 @@ PS4 — Nicole follows
       as your follower: `getfactionrank` in `CurrentFollowerFaction` is not set and your follower slot is
       free. She keeps the Black Soul-Goo catsuit, gloves and ballet boots and her Warded collar, cuffs and belt, and puts
       on the Black Soul-Goo hood (PS22).
+  Do: in Yngol Barrow, with Nicole in her Soul-Goo outfit and hood, let a UD trap lock an armbinder, gag and blindfold
+      on her.   Expect: all three are pushed off her within a few seconds ("The Soul-Goo pushes the ... off Nicole."
+      while she is near) and her suit stays visible; the Papyrus log shows the removals for Nicole.
 PS5 — Leaving early and resuming
   Do: enter the ruin, then leave its location before the boss dies. (Leaving the farmhouse on the way there
       must not count.)   Expect: Nicole stops following, walks to the ruin's map marker and stays there; the
@@ -1583,6 +1591,9 @@ RS5 — Soul-Goo suppression cover
   Do: S6: lock a plug and a piercing, then put on the Soul-Goo catsuit.
   Expect: the covered devices lose their Locks/struggle/cut options ("GooBelt: cover suppressing ...")
       and regain them when the catsuit comes off ("cover restored").
+RS5b — Catsuit stays visible (DD device hider)
+  Do: with DD's device hider enabled (default), wear the Soul-Goo catsuit, then load a save and put on gloves; also look at Nicole in hers.
+  Expect: the player's and Nicole's catsuit stays visible after the load and with gloves on; Nicole's devices always show, while the player's belt worn under it follows DD's hider setting.
 RS6 — Existing save
   Do: load a save made on 0.3.109 with bondage mode active and a Warded lockout running. Wait a minute,
       then check the lockout (`GooBelt_WardedLockUntil`) and the bondage state in the Special menu.

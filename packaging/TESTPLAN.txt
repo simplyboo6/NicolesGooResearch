@@ -122,7 +122,7 @@ SM4 — Goo Protection: Nicole, the goo test, the key (~3 min)
     [ ] The "The test worked..." topic only appears after the goo has finished (stage 65); after it
         `getstage GooProtection` is 70.
     [ ] The key sale takes the gem and the 500 septims and gives one Soul Key ("Nicole hands you a Soul
-        Key."); `getstage GooProtection` is 100; Nicole wears the belt.
+        Key."); `getstage GooProtection` is 100; Nicole wears nothing of ours (her dialogue still refers to the belt).
   If it fails: docs/testplan-full.txt P4, P4b, P5, P5b, T10.
 
 SM5 — Goo-Steel bra (~2 min)
@@ -279,6 +279,12 @@ SM12 — The Pure Goo Belt (~4 min)  (save first)
     [ ] "The belt has absorbed 10% of the magicka." and so on, then "The belt has absorbed 100% of the
         magicka."; the objective is "Return to Nicole"; the belt does not evolve; Nicole changes into the
         Soul-Goo catsuit, gloves, boots, Warded collar, cuffs and belt (no hood, no bra, no robes).
+    [ ] A plug and the clitoral piercing put back under the belt show normal Difficulty and locks after the belt
+        is removed; a nipple piercing under the catsuit alone is not struggle-able, and is normal again once
+        the catsuit is removed.
+    [ ] With DD's device hider enabled (default), the player's and Nicole's Soul-Goo catsuit stays visible after a load and with
+        gloves on; Nicole's devices always show, while a belt worn
+        under it by the player follows DD's hider setting.
     [ ] After the release the belt is gone, the plugs and piercing stay on, the quest completes, and
         "Nicole's findings have unlocked the Black Soul-Goo Chastity Belt recipe." shows after the dialogue
         closes; the forge lists the Black Soul-Goo Chastity Belt.
@@ -312,6 +318,8 @@ PS — The Pure Goo Suit  (save first; run after SM12, before SM14)
         work, and on a later run the boss is alive again even if you had killed it before.
     [ ] The player wears Nicole's Spare Soul-Goo catsuit, gloves, ballet boots and hood; no key, struggle or cut
         removes them; Nicole wears the Black Soul-Goo hood while she follows.
+    [ ] In Yngol Barrow, a UD trap that locks an armbinder, gag and blindfold on Nicole (in her Soul-Goo outfit with
+        hood) has them pushed off her within a few seconds, and her suit stays visible.
     [ ] Nicole follows you, fights and uses load doors; she is not in your follower slot.
     [ ] After you leave the ruin early she waits at its map marker and the objective is "Return to Nicole at
         <ruin>"; "Let's carry on." gives "Lead the way." and she follows again.

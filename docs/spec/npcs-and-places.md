@@ -98,7 +98,7 @@ responses):
 - **"I'm happy to hear the test was a success."**
 - **"If you give me a filled Black Soul Gem and five hundred septims, I'll craft you a key."**
 
-Choosing it advances the quest to stage 70, equips Nicole's belt, and unlocks the key purchase
+Choosing it advances the quest to stage 70 and unlocks the key purchase
 and the three stage-70 top-level topics. The stage-65 topic is removed once the quest reaches
 stage 70.
 
@@ -136,10 +136,9 @@ It disappears once `GooBelt_BraRecipeUnlocked` is set.
 
 ### Nicole's belt
 
-After the forced goo test, Nicole equips the Goo-Steel Chastity Belt and wears it
-permanently. Her outfit and rendered equipment must show the belt. This is narrative payoff for
-the test and must persist across save/reload. The player must not be able to take the belt by
-pickpocketing; any theft of the inventory or rendered belt is reverted and Nicole re-equips it.
+After the forced goo test, Nicole's belt is flavor text only (user decision, 0.3.126): in her robes she wears no belt
+and no bra. Before the Warded set she wears nothing of ours; in the Warded stage she wears only the Warded collar and both
+cuffs. Her dialogue still refers to the belt. The Warded belt and the Soul-Goo pieces come only with her Soul-Goo outfit.
 
 Since 0.3.118 every device Nicole wears is her own quest-unique copy ("Nicole's Warded Goo-Steel Collar" and so on) that
 no key, lockpick, struggle or cut can remove, and that shows in her inventory and trade menu but cannot be taken (a piece the

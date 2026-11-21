@@ -80,8 +80,8 @@ If a goo device blocks one of these (for example a device carrying `zad_DeviousB
 plug), Nicole removes that device only, then carries on. Every other goo device stays on
 (user decision 2026-11-15).
 
-While the belt is on, it covers the plugs and piercing as the Goo Evolution belt does: it is both a
-put-back cover and a lock-suppression cover
+While the belt is on, it covers the plugs and piercing as the Goo Evolution belt does: it is a
+put-back cover, and UD's own belt checks make them inaccessible
 ([Covered devices](../devices/soul-goo.md#covered-devices)), so they cannot be struggled off or
 removed until Nicole takes the belt off (user decision 2026-11-15).
 

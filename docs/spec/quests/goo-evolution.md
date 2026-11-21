@@ -75,9 +75,8 @@ the player asks "What did you find?". She says:
 She takes (removes) the player's Warded belt; the plugs and piercing stay on the player and are
 removed through Unforgiving Devices afterward, a deliberate complication. The Warded recipes
 unlock ("Nicole's findings have unlocked the Warded Goo-Steel recipes.") and the quest completes.
-A day later Nicole gets her own full Warded set (belt, bra, collar and both cuffs) in place of her
-Goo-Steel belt, under her mage robes; the visible collar and cuffs hint at the set. Pickpocket
-recovery covers the Warded belt from stage 100 and every worn piece after that.
+A day later Nicole gets her own Warded collar and both cuffs over her mage robes (user decision, 0.3.126: she wears no belt and no
+bra in her robes; the chastity is flavor text). Pickpocket recovery covers every worn piece after that.
 
 **Warded recipes.** At a forge, gated by one unlock global:
 
@@ -137,5 +136,5 @@ starts both conversations from the quest objectives.
   suppresses the evolving belt's own unlock modifiers.
 - The threshold override global is `GooBelt_EvolutionThresholdOverride` (default 0).
 - Trapped in Wards objective 20 reads "Ask Nicole how long until the goo relaxes".
-- Nicole's set is chosen by `GooBelt_QuestController.EquipNicoleSet`, which swaps in the five Warded
-  pieces once `GooBelt_NicoleSetTime` (stored on Nicole, one game day after completion) has passed.
+- Nicole's set is chosen by `GooBelt_QuestController.EquipNicoleSet`, which swaps in the Warded collar and
+  cuffs (no belt, no bra) once `GooBelt_NicoleSetTime` (stored on Nicole, one game day after completion) has passed.
