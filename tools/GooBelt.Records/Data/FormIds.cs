@@ -438,6 +438,15 @@ internal static class FormIds
     public static readonly FormKey NicoleLostTargetTopic = Id(0x0009E5);
     public static readonly FormKey NicoleLostTargetInfo = Id(0x0009E6);
 
+    // 0.3.128: the Red and White Soul-Goo Chastity Belts (the Black belt in DD's Red and White Ebonite): inventory and rendered per
+    // color, then one forge recipe per color (unlocked with the armored recipes).
+    public static readonly FormKey SoulGooBeltRedInventory = Id(0x0009E7);
+    public static readonly FormKey SoulGooBeltRedRendered = Id(0x0009E8);
+    public static readonly FormKey SoulGooBeltWhiteInventory = Id(0x0009E9);
+    public static readonly FormKey SoulGooBeltWhiteRendered = Id(0x0009EA);
+    public static readonly FormKey SoulGooBeltRedRecipe = Id(0x0009EB);
+    public static readonly FormKey SoulGooBeltWhiteRecipe = Id(0x0009EC);
+
     // Nicole's own voice type (synthetic voice, tools/voice): its EditorID is the voice folder name.
     public static readonly FormKey NicoleVoiceType = Id(0x0009A3);
 

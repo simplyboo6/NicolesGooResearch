@@ -126,7 +126,7 @@ internal static class EspVerifier
     private static void VerifyRecordCounts(VerificationContext context)
     {
         var mod = context.Mod;
-        context.Check("132 armor records (98, plus the four spare suit pairs and Nicole's thirteen pairs)", mod.Armors.Count == 132);
+        context.Check("136 armor records (98, plus the four spare suit pairs, Nicole's thirteen pairs and the Red and White Soul-Goo belt pairs)", mod.Armors.Count == 136);
         context.Check("eight form lists (four rendered-piece lists, two catsuit color lists, the restraint list, the armored catsuit inventories)", mod.FormLists.Count == 8);
         context.Check("thirteen armor addon records (seven, plus six Soul-Goo hood copies)", mod.ArmorAddons.Count == 13);
         context.Check("seven texture set records", mod.TextureSets.Count == 7);
@@ -134,7 +134,7 @@ internal static class EspVerifier
         context.Check("two keyword records", mod.Keywords.Count == 2);
         context.Check("one key record", mod.Keys.Count == 1);
         context.Check("fourteen quest records (ten, plus the three commentary quests and Nicole's follower quest)", mod.Quests.Count == 14);
-        context.Check("thirty-two constructible object records (eight, plus the 24 armored Soul-Goo recipes)", mod.ConstructibleObjects.Count == 32);
+        context.Check("thirty-four constructible object records (eight, plus the 24 armored Soul-Goo recipes and the Red and White Soul-Goo belt recipes)", mod.ConstructibleObjects.Count == 34);
         context.Check("one journal book", mod.Books.Count == 1);
         context.Check("Nicole NPC record appears once", mod.Npcs.Count(npc => npc.EditorID == "GooBelt_Nicole") == 1);
         context.Check("Nicole is the only NPC record, with no vanilla NPC overrides", mod.Npcs.Count == 1);

@@ -143,6 +143,7 @@ internal static class GooBeltBuilder
         Items.BuildNicoleDevices(context.Mod, keywords, soulKey);
         Items.BuildWardedRecipes(context.Mod);
         Items.BuildSoulGooBeltRecipe(context.Mod);
+        Items.BuildSoulGooBeltColourRecipes(context.Mod);
         Items.BuildArmouredSoulGooRecipes(context.Mod);
         Items.BuildJournal(context.Mod);
         Factions.BuildNicoleHouseFaction(context.Mod);

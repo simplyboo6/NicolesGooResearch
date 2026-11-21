@@ -38,10 +38,13 @@ internal static class SoulGooRecipesVerifier
                 .Select(recipe => recipe.CreatedObject.FormKey)
                 .Distinct()
                 .Count() == 24);
-        // Only the Black belt recipe and the 24 armored ones teach Soul-Goo pieces.
-        context.Check("no Soul-Goo recipes except the Black Soul-Goo belt's and the 24 armored pieces'",
-            mod.ConstructibleObjects.Count(recipe => recipe.EditorID?.Contains("SoulGoo", StringComparison.Ordinal) == true) == 25
+        // Only the Black, Red and White belt recipes and the 24 armored ones teach Soul-Goo pieces.
+        context.Check("no Soul-Goo recipes except the three Soul-Goo belts' and the 24 armored pieces'",
+            mod.ConstructibleObjects.Count(recipe => recipe.EditorID?.Contains("SoulGoo", StringComparison.Ordinal) == true) == 27
             && mod.ConstructibleObjects.Any(recipe => recipe.EditorID == "GooBelt_Recipe_SoulGooBelt"));
+
+        VerifyBeltRecipe(context, unlocked, "Red", FormIds.SoulGooBeltRedRecipe, 0x0009EB, FormIds.SoulGooBeltRedInventory, GameForms.MountainFlower01Red);
+        VerifyBeltRecipe(context, unlocked, "White", FormIds.SoulGooBeltWhiteRecipe, 0x0009EC, FormIds.SoulGooBeltWhiteInventory, GameForms.TundraCotton);
 
         var index = 0u;
         for (var classIndex = 0; classIndex < Classes.Length; classIndex++)
@@ -56,6 +59,38 @@ internal static class SoulGooRecipesVerifier
         }
 
         VerifyIngredientSources(context);
+    }
+
+    // The Red and White Soul-Goo belt recipes: one filled Black Soul Gem, one Concentrated Black Goo and one Red Mountain Flower or
+    // Tundra Cotton, at the forge, gated by the armored recipes' global (not the Black belt's).
+    private static void VerifyBeltRecipe(VerificationContext context, IGlobalGetter? unlocked, string colour, FormKey recipeId, uint expectedId, FormKey inventoryId, FormKey extra)
+    {
+        var label = $"GooBelt_Recipe_SoulGooBelt{colour}";
+        var recipe = context.Mod.ConstructibleObjects.SingleOrDefault(candidate => candidate.EditorID == label);
+        context.Check($"{label} exists at {expectedId:X6}", recipe?.FormKey == recipeId && recipeId.ID == expectedId);
+        if (recipe is null)
+        {
+            return;
+        }
+
+        context.Check($"{label} creates one {colour} Soul-Goo belt inventory item",
+            recipe.CreatedObject.FormKey == inventoryId && recipe.CreatedObjectCount == 1);
+        context.Check($"{label} workbench is the forge", recipe.WorkbenchKeyword.FormKey == GameForms.CraftingSmithingForge);
+        var actual = recipe.Items?.Select(entry => (entry.Item.Item.FormKey, entry.Item.Count)).ToList() ?? [];
+        var expected = new List<(FormKey Item, int Count)>
+        {
+            (GameForms.BlackSoulGemFilled, 1),
+            (GameForms.ConcentratedGoo, 1),
+            (extra, 1),
+        };
+        context.Check($"{label} has exactly a filled Black Soul Gem, a Concentrated Goo and the color extra, one each",
+            actual.Count == expected.Count
+            && expected.All(item => actual.Count(entry => entry.FormKey == item.Item && entry.Count == item.Count) == 1));
+        context.Check($"{label} has exactly one condition, GooBelt_SoulGooArmorRecipesUnlocked == 1",
+            recipe.Conditions.Count == 1
+            && recipe.Conditions[0] is ConditionFloat { CompareOperator: CompareOperator.EqualTo, ComparisonValue: 1 } condition
+            && condition.Data is GetGlobalValueConditionData global
+            && global.Global.Link.FormKey == unlocked?.FormKey);
     }
 
     private static void VerifyRecipe(VerificationContext context, IGlobalGetter? unlocked, int classIndex, int colourIndex, int pieceIndex, FormKey recipeId)

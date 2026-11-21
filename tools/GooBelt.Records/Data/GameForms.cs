@@ -112,8 +112,8 @@ internal static class GameForms
     public static readonly FormKey ZadDeviousGloves = Key(DeviousAssets, 0x0002AFA1);
     public static readonly FormKey ZadDeviousBoots = Key(DeviousAssets, 0x00027F29);
     public static readonly FormKey ZadDeviousHood = Key(DeviousAssets, 0x0002AFA2);
-    // The Soul-Goo catsuit carries both keywords because it occupies slot 58, which UD's ActorBelted looks in
-    // whenever the harness keyword is worn (docs/spec/devices/soul-goo.md "Soul-Goo set").
+    // The harness and corset keywords: the Soul-Goo monitor pushes scripted harnesses and corsets off a catsuit wearer
+    // (docs/spec/devices/soul-goo.md "Soul-Goo set").
     public static readonly FormKey ZadDeviousHarness = Key(DeviousAssets, 0x00017C43);
     public static readonly FormKey ZadDeviousCorset = Key(DeviousAssets, 0x00027F28);
     public static readonly FormKey ZadPermitOral = Key(DeviousAssets, 0x0000FAC9);
@@ -168,6 +168,12 @@ internal static class GameForms
     public static readonly FormKey SoulGooBootsInventorySource = Key(DeviousExpansion, 0x03D2D4); // zadx_catsuit_balletboots_black_Inventory
     public static readonly FormKey SoulGooHoodInventorySource = Key(DeviousExpansion, 0x03D859); // zadx_hood_rubber_openeyesmouth_black_Inventory
     public static readonly FormKey SoulGooBeltArmature = Key(DeviousExpansion, 0xA20020);
+    // DD's Red and White Ebonite belts behind the Red and White Soul-Goo Chastity Belts (0.3.128). Their rendered ARMOs
+    // (0xA20027, 0xA20029) are not used: the build links the ARMAs below from our own rendered records.
+    public static readonly FormKey SoulGooBeltRedInventorySource = Key(DeviousExpansion, 0xA20026); // zadNG_beltEboniteRed_ID
+    public static readonly FormKey SoulGooBeltRedArmature = Key(DeviousExpansion, 0xA20024); // zadNG_beltEboniteRed_AA
+    public static readonly FormKey SoulGooBeltWhiteInventorySource = Key(DeviousExpansion, 0xA20028); // zadNG_beltEboniteWhite_ID
+    public static readonly FormKey SoulGooBeltWhiteArmature = Key(DeviousExpansion, 0xA20025); // zadNG_beltEboniteWhite_AA
     public static readonly FormKey SoulGooCatsuitArmature = Key(DeviousExpansion, 0xA1001D);
     public static readonly FormKey SoulGooGlovesArmature = Key(DeviousExpansion, 0x03D2C2);
     public static readonly FormKey SoulGooBootsArmature = Key(DeviousExpansion, 0x03D2D3);

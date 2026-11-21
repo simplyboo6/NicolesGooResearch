@@ -70,6 +70,32 @@ internal static partial class Items
         AddUnlockCondition(recipe, FormIds.SoulGooBeltRecipeUnlocked);
     }
 
+    // Taught with the armored recipes by The Pure Goo Suit quest (GooBelt_SoulGooArmorRecipesUnlocked): the Red or White
+    // Soul-Goo belt from a filled Black Soul Gem, Concentrated Black Goo and a Red Mountain Flower or Tundra Cotton.
+    public static void BuildSoulGooBeltColourRecipes(SkyrimMod mod)
+    {
+        (FormKey Recipe, string EditorId, FormKey Created, FormKey Extra)[] recipes =
+        [
+            (FormIds.SoulGooBeltRedRecipe, "GooBelt_Recipe_SoulGooBeltRed", FormIds.SoulGooBeltRedInventory, GameForms.MountainFlower01Red),
+            (FormIds.SoulGooBeltWhiteRecipe, "GooBelt_Recipe_SoulGooBeltWhite", FormIds.SoulGooBeltWhiteInventory, GameForms.TundraCotton),
+        ];
+        foreach (var (key, editorId, created, extra) in recipes)
+        {
+            var recipe = mod.ConstructibleObjects.AddNew().WithFormKey(key);
+            recipe.EditorID = editorId;
+            recipe.WorkbenchKeyword = new FormLinkNullable<IKeywordGetter>(GameForms.CraftingSmithingForge);
+            recipe.CreatedObject = new FormLinkNullable<IConstructibleGetter>(created);
+            recipe.CreatedObjectCount = 1;
+            recipe.Items = new ExtendedList<ContainerEntry>
+            {
+                BuildHelpers.ContainerEntry(GameForms.BlackSoulGemFilled, 1),
+                BuildHelpers.ContainerEntry(GameForms.ConcentratedGoo, 1),
+                BuildHelpers.ContainerEntry(extra, 1),
+            };
+            AddUnlockCondition(recipe, FormIds.SoulGooArmorRecipesUnlocked);
+        }
+    }
+
     private static void AddUnlockCondition(ConstructibleObject recipe, FormKey global)
     {
         var data = new GetGlobalValueConditionData();

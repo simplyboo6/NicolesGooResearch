@@ -111,6 +111,28 @@ internal static partial class DeviceCatalog
         HasGooProtectionQuest: false,
         ObeysWardedLockout: true);
 
+    // The Red and White Soul-Goo belts: the Black belt in DD's Red and White Ebonite, with its Kind, keywords and scripts. The
+    // forge teaches them with the armored recipes (The Pure Goo Suit).
+    public static readonly DeviceSpec SoulGooBeltRed = new(
+        "GooBelt_SoulGooBeltRed",
+        "Red Soul-Goo Chastity Belt",
+        "Red goo charged with soul energy sets into a seamless belt, stopping any goo from entering under it and blocking plugs and piercings.",
+        FormIds.SoulGooBeltRedInventory,
+        FormIds.SoulGooBeltRedRendered,
+        null,
+        HasGooProtectionQuest: false,
+        ObeysWardedLockout: true);
+
+    public static readonly DeviceSpec SoulGooBeltWhite = new(
+        "GooBelt_SoulGooBeltWhite",
+        "White Soul-Goo Chastity Belt",
+        "White goo charged with soul energy sets into a seamless belt, stopping any goo from entering under it and blocking plugs and piercings.",
+        FormIds.SoulGooBeltWhiteInventory,
+        FormIds.SoulGooBeltWhiteRendered,
+        null,
+        HasGooProtectionQuest: false,
+        ObeysWardedLockout: true);
+
     // The Pure Goo Belt quest's belt, "Prototype Soul-Goo Chastity Belt": the Black Soul-Goo belt under its own records, so
     // only it totals magic exposure and the quest lock seals it. Not in any Soul-Goo list, recipe or merchant list, and it
     // never starts a Warded lockout.
@@ -129,7 +151,7 @@ internal static partial class DeviceCatalog
     public static readonly DeviceSpec SoulGooCatsuit = new(
         "GooBelt_SoulGooCatsuit",
         "Black Soul-Goo Catsuit",
-        "A skin of soul-charged black goo that seals the wearer like a chastity belt and bra and keeps other restraints from closing on the body and arms.",
+        "A skin of soul-charged black goo that pushes off plugs, piercings, harnesses and corsets forced on the wearer and keeps other restraints from closing on the body and arms.",
         FormIds.SoulGooCatsuitInventory,
         FormIds.SoulGooCatsuitRendered,
         null,

@@ -87,29 +87,19 @@ internal static partial class DeviceCatalog
     public static readonly DeviceKind SoulGooCatsuitKind = new(
         "GooBelt_SoulGooRenderScript",
         GameForms.ZadDeviousSuit,
-        // Body, Forearms and Calves (slots 32, 34, 38) plus slot 58. UD's ActorBelted looks in slot 58 whenever the
-        // harness keyword is worn (UDCustomDeviceMain.psc:2218-2238) and DD maps harness and corset to slot 58
-        // (zadLibs.psc:612-655), so with the catsuit there that lookup finds the catsuit.
-        // Slot 58 is kept for UD's ActorBelted harness lookup and the harness refusal, even though no slot-58
-        // mesh renders. The catsuit carries the harness keyword but not the corset keyword: corsets are refused
-        // through UD's own check, which refuses a corset while zad_DeviousHarness is worn
-        // (UD_CustomDevice_EquipScript.psc:482). Plain DD (non-UD) corsets are unverified (reasoned, unverified).
-        (BipedObjectFlag)0x10000114,
+        // Body, Forearms and Calves (slots 32, 34, 38). The catsuit has no chastity function: it carries no belt, bra,
+        // plug, piercing or harness keyword and does not hold slot 58 (the harness and corset slot). UD counts a worn
+        // harness keyword as a belt for piercings (UD_CustomDevice_RenderScript.psc:1180-1184) and ActorBelted
+        // (UDCustomDeviceMain.psc:2218-2238) looks in slot 58 for it, which only the old chastity cover needed.
+        // Plugs, piercings, harnesses and corsets forced on the wearer are pushed off by the Soul-Goo monitor instead.
+        (BipedObjectFlag)0x114,
         [
             GameForms.ZadDeviousSuit,
-            // Chastity belt and bra keywords without their slots, like UD's Punisher Suit, plus the harness
-            // keyword: the catsuit holds slot 58.
-            GameForms.ZadDeviousBelt,
-            GameForms.ZadDeviousBra,
-            GameForms.ZadPlugAnal,
-            GameForms.ZadPlugVaginal,
-            GameForms.ZadPiercingsVaginal,
-            GameForms.ZadPiercingsNipple,
             GameForms.ZadDeviousArmCuffs,
-            GameForms.ZadDeviousHarness,
             // DD NG's device hider skips a worn zad_Lockable armor when a worn armor's slot mask filters one of its
-            // slots, and DD's default filters hide slot 58 under slot 32 (zadDevicesUnderneathScript.psc:62-77). The
-            // catsuit holds both, so without this keyword it would hide itself (Hider.cpp:45-49, 125-129).
+            // slots, and the catsuit's slot 32 body is filtered under other armor by DD's default filters
+            // (zadDevicesUnderneathScript.psc:62-77), so without this keyword it could hide itself
+            // (Hider.cpp:45-49, 125-129).
             GameForms.ZadNoHide,
             GameForms.ZadLockable,
             GameForms.ZadQuestItem,

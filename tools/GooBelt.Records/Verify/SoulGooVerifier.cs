@@ -90,14 +90,12 @@ internal static class SoulGooVerifier
         new(
             "soul-goo catsuit", "GooBelt_SoulGooCatsuit", FormIds.SoulGooCatsuitInventory, FormIds.SoulGooCatsuitRendered,
             "Black Soul-Goo Catsuit",
-            "A skin of soul-charged black goo that seals the wearer like a chastity belt and bra and keeps other restraints from closing on the body and arms.",
+            "A skin of soul-charged black goo that pushes off plugs, piercings, harnesses and corsets forced on the wearer and keeps other restraints from closing on the body and arms.",
             GameForms.SoulGooCatsuitInventorySource,
             [GameForms.SoulGooCatsuitArmature],
-            GameForms.ZadDeviousSuit, (BipedObjectFlag)0x10000114, "GooBelt_SoulGooRenderScript",
+            GameForms.ZadDeviousSuit, (BipedObjectFlag)0x114, "GooBelt_SoulGooRenderScript",
             [
-                GameForms.ZadDeviousSuit, GameForms.ZadDeviousBelt, GameForms.ZadDeviousBra, GameForms.ZadPlugAnal,
-                GameForms.ZadPlugVaginal, GameForms.ZadPiercingsVaginal, GameForms.ZadPiercingsNipple,
-                GameForms.ZadDeviousArmCuffs, GameForms.ZadDeviousHarness, GameForms.ZadNoHide, GameForms.ZadLockable,
+                GameForms.ZadDeviousSuit, GameForms.ZadDeviousArmCuffs, GameForms.ZadNoHide, GameForms.ZadLockable,
                 GameForms.ZadQuestItem, GameForms.UdUnforgivingDevice,
             ],
             null),
@@ -147,7 +145,38 @@ internal static class SoulGooVerifier
            select ArmouredExpectation(classIndex, colourIndex, pieceIndex),
     ];
 
-    private static readonly Expectation[] Expectations = [.. BlackExpectations, .. ArmouredExpectations];
+    // The Red and White Soul-Goo belts (0.3.128): the Black belt's keyword, slot, render script and keywords with their own names,
+    // DD Red/White Ebonite sources and armatures, and no enchant keywords.
+    private static readonly Expectation[] BeltColourExpectations =
+    [
+        BeltColourExpectation(
+            "Red", FormIds.SoulGooBeltRedInventory, FormIds.SoulGooBeltRedRendered,
+            GameForms.SoulGooBeltRedInventorySource, GameForms.SoulGooBeltRedArmature),
+        BeltColourExpectation(
+            "White", FormIds.SoulGooBeltWhiteInventory, FormIds.SoulGooBeltWhiteRendered,
+            GameForms.SoulGooBeltWhiteInventorySource, GameForms.SoulGooBeltWhiteArmature),
+    ];
+
+    private static readonly Expectation[] Expectations = [.. BlackExpectations, .. ArmouredExpectations, .. BeltColourExpectations];
+
+    private static Expectation BeltColourExpectation(string colour, FormKey inventory, FormKey rendered, FormKey source, FormKey armature)
+    {
+        var black = BlackExpectations[0];
+        return new Expectation(
+            $"{colour.ToLowerInvariant()} soul-goo belt",
+            $"GooBelt_SoulGooBelt{colour}",
+            inventory,
+            rendered,
+            $"{colour} Soul-Goo Chastity Belt",
+            $"{colour} goo charged with soul energy sets into a seamless belt, stopping any goo from entering under it and blocking plugs and piercings.",
+            source,
+            [armature],
+            black.DeviousKeyword,
+            black.RenderedSlot,
+            black.RenderScript,
+            black.RenderedKeywords,
+            null);
+    }
 
     private static Expectation ArmouredExpectation(int classIndex, int colourIndex, int pieceIndex)
     {
@@ -227,8 +256,13 @@ internal static class SoulGooVerifier
             VerifyKeywords(context, label, inventory, rendered, expected, removalToken, deviceKeyword);
             if (expected.Label == "soul-goo catsuit")
             {
-                context.Check($"{label} rendered has the harness keyword (it holds slot 58) and not the corset keyword",
-                    context.HasKeyword(rendered, GameForms.ZadDeviousHarness) && !context.HasKeyword(rendered, GameForms.ZadDeviousCorset));
+                context.Check($"{label} rendered has no chastity keyword (belt, bra, plug, piercing, harness, corset) and no slot 58",
+                    new[]
+                    {
+                        GameForms.ZadDeviousBelt, GameForms.ZadDeviousBra, GameForms.ZadPlugAnal, GameForms.ZadPlugVaginal,
+                        GameForms.ZadPiercingsVaginal, GameForms.ZadPiercingsNipple, GameForms.ZadDeviousHarness, GameForms.ZadDeviousCorset,
+                    }.All(keyword => !context.HasKeyword(rendered, keyword))
+                    && ((rendered.BodyTemplate?.FirstPersonFlags ?? 0) & (BipedObjectFlag)0x10000000) == 0);
             }
 
             VerifyWorldModel(context, $"{label} inventory", inventory, sourceInventory);
@@ -354,7 +388,7 @@ internal static class SoulGooVerifier
         }
     }
 
-    // DD NG's hider would hide a worn catsuit through its own slot 58 under slot 32's default filter, so every catsuit render
+    // DD NG's hider could hide a worn catsuit under other armor through slot 32's default filter, so every catsuit render
     // carries NoHide, and so does every one of Nicole's own renders (she never wears normal armor over them). The player's belts and
     // bras stay hideable by the user's hider settings (user decision), so none of them may carry it.
     private static void VerifyNoHide(VerificationContext context)
@@ -421,10 +455,6 @@ internal static class SoulGooVerifier
                 ("libs", GameForms.DdLibsQuest),
                 ("UDCDmain", GameForms.UdCustomDeviceQuest),
                 ("GooBeltDeviceKeyword", FormIds.DeviceKeyword),
-                ("WardedBeltRendered", FormIds.WardedBeltRendered),
-                ("WardedBraRendered", FormIds.WardedBraRendered),
-                ("EvolvingBeltRendered", FormIds.EvolvingBeltRendered),
-                ("PureGooBeltRendered", FormIds.PureGooBeltRendered),
                 ("SoulGooCatsuitList", FormIds.SoulGooCatsuitsRenderedList),
                 ("SoulGooGlovesList", FormIds.SoulGooGlovesRenderedList),
                 ("SoulGooBootsList", FormIds.SoulGooBootsRenderedList),

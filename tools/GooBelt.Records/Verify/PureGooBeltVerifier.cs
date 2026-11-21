@@ -223,7 +223,6 @@ internal static class PureGooBeltVerifier
         foreach (var (editorId, scriptName) in new[]
         {
             ("GooBelt_WardedMonitor", "GooBelt_WardedMonitorScript"),
-            ("GooBelt_SoulGooMonitor", "GooBelt_SoulGooMonitorScript"),
         })
         {
             var script = mod.Quests.SingleOrDefault(candidate => candidate.EditorID == editorId)?.VirtualMachineAdapter?.Scripts

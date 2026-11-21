@@ -424,13 +424,13 @@ internal static class Quests
         script.Properties.Add(BuildHelpers.ObjectProperty("libs", GameForms.DdLibsQuest));
         script.Properties.Add(BuildHelpers.ObjectProperty("EvolvingBeltRendered", FormIds.EvolvingBeltRendered));
         script.Properties.Add(BuildHelpers.ObjectProperty("GooBeltDeviceKeyword", FormIds.DeviceKeyword));
-        // The Goo-Steel and Soul-Goo belts, the Goo-Steel bra and the Soul-Goo
-        // catsuits (the Black one and the armored ones, as a form list) are put-back covers like the Warded belt and bra.
+        // The Goo-Steel and Soul-Goo belts and the Goo-Steel bra are put-back covers like the Warded belt and bra.
         script.Properties.Add(BuildHelpers.ObjectProperty("GooSteelBeltRendered", FormIds.GooResistantRendered));
         script.Properties.Add(BuildHelpers.ObjectProperty("GooSteelBraRendered", FormIds.GooSteelBraRendered));
         script.Properties.Add(BuildHelpers.ObjectProperty("SoulGooBeltRendered", FormIds.SoulGooBeltRendered));
         script.Properties.Add(BuildHelpers.ObjectProperty("PureGooBeltRendered", FormIds.PureGooBeltRendered));
-        script.Properties.Add(BuildHelpers.ObjectProperty("SoulGooCatsuitList", FormIds.SoulGooCatsuitsRenderedList));
+        script.Properties.Add(BuildHelpers.ObjectProperty("SoulGooBeltRedRendered", FormIds.SoulGooBeltRedRendered));
+        script.Properties.Add(BuildHelpers.ObjectProperty("SoulGooBeltWhiteRendered", FormIds.SoulGooBeltWhiteRendered));
         var adapter = BuildHelpers.QuestAdapter(script);
 
         var playerScript = BuildHelpers.Script("GooBelt_WardedPlayerAlias");
@@ -467,7 +467,7 @@ internal static class Quests
         return quest;
     }
 
-    // Covered devices (docs/spec/devices/soul-goo.md "Covered devices"): makes plugs and piercings under a cover inaccessible. Runs from the
+    // Soul-Goo monitor (docs/spec/devices/soul-goo.md "Monitor"): pushes blocked devices off a Soul-Goo wearer. Runs from the
     // start of the game; its player alias script re-registers the UD mod events on every load.
     public static Quest BuildSoulGooMonitor(SkyrimMod mod)
     {
@@ -483,10 +483,6 @@ internal static class Quests
         script.Properties.Add(BuildHelpers.ObjectProperty("libs", GameForms.DdLibsQuest));
         script.Properties.Add(BuildHelpers.ObjectProperty("UDCDmain", GameForms.UdCustomDeviceQuest));
         script.Properties.Add(BuildHelpers.ObjectProperty("GooBeltDeviceKeyword", FormIds.DeviceKeyword));
-        script.Properties.Add(BuildHelpers.ObjectProperty("WardedBeltRendered", FormIds.WardedBeltRendered));
-        script.Properties.Add(BuildHelpers.ObjectProperty("WardedBraRendered", FormIds.WardedBraRendered));
-        script.Properties.Add(BuildHelpers.ObjectProperty("EvolvingBeltRendered", FormIds.EvolvingBeltRendered));
-        script.Properties.Add(BuildHelpers.ObjectProperty("PureGooBeltRendered", FormIds.PureGooBeltRendered));
         // Form lists of every rendered Soul-Goo piece of a type (the Black one and the armored ones).
         script.Properties.Add(BuildHelpers.ObjectProperty("SoulGooCatsuitList", FormIds.SoulGooCatsuitsRenderedList));
         script.Properties.Add(BuildHelpers.ObjectProperty("SoulGooGlovesList", FormIds.SoulGooGlovesRenderedList));

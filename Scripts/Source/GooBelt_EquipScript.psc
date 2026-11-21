@@ -132,8 +132,7 @@ Int Function CollectWornArmors(Actor akActor, Armor[] akWorn)
 EndFunction
 
 ; Our own devices (Goo-Steel, Warded and Soul-Goo) do not refuse each other because of the keywords they
-; carry; the Soul-Goo catsuit carries belt, bra, plug and piercing keywords for its blocking. A device that
-; is not ours is refused as normal. Returns True when the device must be refused.
+; carry. A device that is not ours is refused as normal. Returns True when the device must be refused.
 Bool Function CheckConflict(Actor akActor)
     Keyword loc_ours = GetOurKeyword()
     if !loc_ours || !deviceRendered || !deviceRendered.HasKeyword(loc_ours)
@@ -152,7 +151,7 @@ Bool Function CheckConflict(Actor akActor)
                 return parent.CheckConflict(akActor)
             endif
             ; Slot 49: one of our belts is already worn, so a second belt (Soul-Goo against
-            ; Goo-Steel, Warded or evolving) is refused. The catsuit has the belt keyword but not the slot.
+            ; Goo-Steel, Warded or evolving) is refused.
             if loc_isBelt && Math.LogicalAnd(loc_armor.GetSlotMask(), 0x80000) != 0
                 Debug.Trace("GooBelt: CheckConflict refuses " + deviceName + ": our belt " + loc_armor \
                     + " is already worn")
@@ -166,9 +165,7 @@ Bool Function CheckConflict(Actor akActor)
     return False
 EndFunction
 
-; The Soul-Goo catsuit occupies slot 58, the harness and corset slot. Another mod's device already there is not
-; ours to push off, and the catsuit's own harness keyword must not be allowed to close over it. UD
-; refuses on any filter result of 1 or more and also unequips the item on 2, for silent and non-silent locks
+; UD refuses on any filter result of 1 or more and also unequips the item on 2, for silent and non-silent locks
 ; alike (UD_CustomDevice_EquipScript.psc:715-725), so 2 refuses both.
 int Function OnEquippedFilter(actor akActor, bool silent=false)
     ; 2 refuses and unequips, for silent and non-silent locks alike (see below).
@@ -178,23 +175,6 @@ int Function OnEquippedFilter(actor akActor, bool silent=false)
         endif
         Debug.Trace("GooBelt: OnEquippedFilter refuses " + deviceName + ": not equipped by bondage mode")
         return 2
-    endif
-
-    Keyword loc_ours = GetOurKeyword()
-    if loc_ours && deviceRendered && deviceRendered.HasKeyword(loc_ours) \
-        && Math.LogicalAnd(deviceRendered.GetSlotMask(), 0x10000000) != 0
-        Armor loc_worn = akActor.GetWornForm(0x10000000) as Armor
-        if loc_worn && !loc_worn.HasKeyword(loc_ours)
-            String loc_name = loc_worn.GetName()
-            if loc_name == ""
-                loc_name = "harness"
-            endif
-            if !silent
-                libs.NotifyActor("The Soul-Goo cannot close over the " + loc_name + ".", akActor, True)
-            endif
-            Debug.Trace("GooBelt: OnEquippedFilter refuses " + deviceName + ": slot 58 holds " + loc_worn)
-            return 2
-        endif
     endif
     return parent.OnEquippedFilter(akActor, silent)
 EndFunction
@@ -218,8 +198,8 @@ Int Function CountBlockedDevices(Actor akActor)
 
     ; Only DD's canonical plug and piercing slots are scanned (zadLibs.psc GetSlotMaskForDeviceType): 48 anal plug,
     ; 57 vaginal plug, 50 vaginal piercing, 51 nipple piercing. A plug or piercing worn in any other slot is
-    ; deliberately not counted. Our own devices are never counted (the Soul-Goo catsuit carries plug and piercing
-    ; keywords), and an armor with two of the keywords (DD's Plug (Pair)) is one device.
+    ; deliberately not counted. Our own devices are never counted, and an armor with two of the keywords (DD's
+    ; Plug (Pair)) is one device.
     Keyword loc_ours = GetOurKeyword()
     Armor[] loc_seen = new Armor[4]
     Int[] loc_slots = new Int[4]

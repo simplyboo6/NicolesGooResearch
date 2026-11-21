@@ -80,8 +80,8 @@ internal static class WardedLockoutVerifier
             }
         }
 
-        context.Check("ObeysWardedLockout is true on exactly the five Warded, four obey-only, five Black Soul-Goo, four spare suit, 24 armored Soul-Goo, Soul-Goo gag, nine colored restraint and binding rendered records (Nicole's devices do not obey it)",
-            mod.Armors.Count(armor => armor.VirtualMachineAdapter?.Scripts.Any(script => context.BoolProperty(script, "ObeysWardedLockout") == true) == true) == 53);
+        context.Check("ObeysWardedLockout is true on exactly the five Warded, four obey-only, five Black Soul-Goo, two Red and White Soul-Goo belt, four spare suit, 24 armored Soul-Goo, Soul-Goo gag, nine colored restraint and binding rendered records (Nicole's devices do not obey it)",
+            mod.Armors.Count(armor => armor.VirtualMachineAdapter?.Scripts.Any(script => context.BoolProperty(script, "ObeysWardedLockout") == true) == true) == 55);
     }
 
     public static void VerifyWardedMonitor(VerificationContext context)
@@ -130,7 +130,8 @@ internal static class WardedLockoutVerifier
             context.Check("warded monitor GooSteelBeltRendered link", context.ObjectProperty(script, "GooSteelBeltRendered") == FormIds.GooResistantRendered);
             context.Check("warded monitor GooSteelBraRendered link", context.ObjectProperty(script, "GooSteelBraRendered") == FormIds.GooSteelBraRendered);
             context.Check("warded monitor SoulGooBeltRendered link", context.ObjectProperty(script, "SoulGooBeltRendered") == FormIds.SoulGooBeltRendered);
-            context.Check("warded monitor SoulGooCatsuitList link", context.ObjectProperty(script, "SoulGooCatsuitList") == FormIds.SoulGooCatsuitsRenderedList);
+            context.Check("warded monitor SoulGooBeltRedRendered link", context.ObjectProperty(script, "SoulGooBeltRedRendered") == FormIds.SoulGooBeltRedRendered);
+            context.Check("warded monitor SoulGooBeltWhiteRendered link", context.ObjectProperty(script, "SoulGooBeltWhiteRendered") == FormIds.SoulGooBeltWhiteRendered);
         }
 
         var aliasScript = quest.VirtualMachineAdapter?.Aliases.SingleOrDefault(candidate => candidate.Property.Alias == 0);

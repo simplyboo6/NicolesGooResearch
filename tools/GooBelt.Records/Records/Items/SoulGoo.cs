@@ -37,6 +37,9 @@ internal static partial class Items
         var pieces = new (DeviceSpec Spec, DeviceKind Kind, IArmorGetter Source, FormKey[] Armatures)[]
         {
             (DeviceCatalog.SoulGooBelt, DeviceCatalog.Belt, sources.SoulGooBeltInventory, [GameForms.SoulGooBeltArmature]),
+            // The Red and White belts: the same Kind and behavior with DD's Red and White Ebonite belt looks.
+            (DeviceCatalog.SoulGooBeltRed, DeviceCatalog.Belt, sources.ExpansionArmor(GameForms.SoulGooBeltRedInventorySource), [GameForms.SoulGooBeltRedArmature]),
+            (DeviceCatalog.SoulGooBeltWhite, DeviceCatalog.Belt, sources.ExpansionArmor(GameForms.SoulGooBeltWhiteInventorySource), [GameForms.SoulGooBeltWhiteArmature]),
             // The Pure Goo Belt quest's prototype belt: the same source and armature as the Black Soul-Goo belt.
             (DeviceCatalog.PureGooBelt, DeviceCatalog.Belt, sources.SoulGooBeltInventory, [GameForms.SoulGooBeltArmature]),
             (DeviceCatalog.SoulGooCatsuit, DeviceCatalog.SoulGooCatsuitKind, sources.SoulGooCatsuitInventory, [GameForms.SoulGooCatsuitArmature]),

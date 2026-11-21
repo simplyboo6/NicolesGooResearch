@@ -1,22 +1,16 @@
 Scriptname GooBelt_SoulGooMonitorScript extends Quest
-{Soul-Goo monitor (docs/spec/devices/soul-goo.md "Soul-Goo set"). Covered devices: UD itself makes a plug or piercing
- that is not ours inaccessible under a belt, harness or bra keyword, so the cover only handles the one gap: a nipple
- piercing under a Soul-Goo catsuit with no bra. Its locks are made inaccessible and it cannot be struggled or cut; the
- original values are restored when the catsuit is removed or a bra is worn. Blocking:
- a device in a category a worn Soul-Goo piece blocks (heavy bondage for the catsuit; harnesses are refused by keyword,
- since the catsuit carries the harness keyword, and corsets through UD's harness check; mittens, hobbles and shackles,
- gags and blindfolds) that locks onto any actor wearing the piece (the player, Nicole in her own Soul-Goo outfit, or a
- follower) is removed again, unless it is ours or a quest device. The cover and its sweeps stay player-only: their saved
- state is keyed per rendered form.}
+{Soul-Goo monitor (docs/spec/devices/soul-goo.md "Soul-Goo set" and "Monitor"). Blocking: a device in a category a worn
+ Soul-Goo piece blocks (for the catsuit: heavy bondage, plugs, piercings, harnesses and corsets; for the gloves,
+ mittens; for the boots, hobbles and shackles; for the hood, gags and blindfolds) that locks onto any actor wearing the
+ piece (the player, Nicole in her own Soul-Goo outfit, or a follower) is removed again, unless it is ours, a quest
+ device or a generic-blocked one, or the player equipped it deliberately. The catsuit has no chastity function and
+ covers nothing. Setup also migrates saves from 0.3.127 and earlier, whose old lock-suppression cover may have left
+ device values zeroed (RestoreCoveredDevices).}
 
 zadLibs Property libs Auto
 UDCustomDeviceMain Property UDCDmain Auto
-; On every rendered and inventory record of ours, so our own devices are never covered.
+; On every rendered and inventory record of ours, so our own devices are never blocked.
 Keyword Property GooBeltDeviceKeyword Auto
-Armor Property WardedBeltRendered Auto
-Armor Property WardedBraRendered Auto
-Armor Property EvolvingBeltRendered Auto
-Armor Property PureGooBeltRendered Auto
 ; Every rendered Soul-Goo piece of a type: the Black piece, the armored Heavy/Light ones and the player's spare suit
 ; piece. A piece of the list is "worn" while the wearer holds it (rendered devices are in the inventory exactly while
 ; locked). Nicole's own renders are in none of them; WearsKind adds them (GooBelt_FormIds.NicoleSoulGooRendered).
@@ -35,14 +29,13 @@ String Property Po3Plugin = "po3_PapyrusExtender.dll" AutoReadOnly
 Float Property KeywordRestoreSeconds = 5.0 AutoReadOnly
 
 ; State is StorageUtil only (no script-level arrays: they cannot be created on an old save's instance).
-; The suppressed rendered devices, as a form list on this quest. Per rendered device R, on R itself:
-; the original accessibility of each lock, the original durability damage and the original cut chance.
+; MIGRATION from 0.3.127 and earlier, whose lock-suppression cover saved these (read by RestoreCoveredDevices only;
+; nothing writes them any more). The covered rendered devices, as a form list on this quest. Per rendered device R, on
+; R itself: the original accessibility of each lock, the original durability damage and the original cut chance.
 String Property SuppressedKey = "GooBelt_CoverSuppressed" AutoReadOnly
 String Property AccessKey = "GooBelt_CoverAccess" AutoReadOnly
 String Property DurabilityKey = "GooBelt_CoverDurability" AutoReadOnly
 String Property CutKey = "GooBelt_CoverCut" AutoReadOnly
-; Real seconds UD gets to finish registering a freshly locked device before it is swept.
-Float Property LockedSettleSeconds = 0.5 AutoReadOnly
 
 ; Soul-Goo blocking queue: four parallel StorageUtil lists on this quest (inventory form, rendered form, 1 when the
 ; entry came from DD's DDI_DeviceEquipped rather than UD's event, and the wearer). Stale entries after a load are dropped in Setup.
@@ -64,20 +57,10 @@ Float Property BlockPollSeconds = 0.25 AutoReadOnly
 String Property DeliberateKey = "GooBelt_DeliberateEquip" AutoReadOnly
 Float Property DeliberateSeconds = 30.0 AutoReadOnly
 
-Bool _busy = False
-Bool _dirty = False
 Bool _blocking = False
 ; Devious Interests compatibility: whether DeviousInterests.esp is loaded, looked up once per game load (Setup).
 Bool _diChecked = False
 Bool _diInstalled = False
-; Which covers the player wears, read once per sweep (one GetItemCount each) rather than once per keyword per device.
-Bool _hasWardedBelt = False
-Bool _hasEvolvingBelt = False
-Bool _hasPureGooBelt = False
-Bool _hasWardedBra = False
-Bool _hasCatsuit = False
-; Any bra keyword worn (UD makes a nipple piercing under a bra inaccessible itself, so it needs no cover).
-Bool _hasOtherBra = False
 ; The inventory form and wearer being removed now, so a second event for them is not queued again.
 Armor _activeBlock = None
 Actor _activeWearer = None
@@ -94,12 +77,16 @@ Keyword _kwHobbleSkirtRelaxed = None
 Keyword _kwAnkleShackles = None
 Keyword _kwGag = None
 Keyword _kwBlindfold = None
+Keyword _kwPlugAnal = None
+Keyword _kwPlugVaginal = None
+Keyword _kwPiercingsVaginal = None
+Keyword _kwPiercingsNipple = None
+Keyword _kwHarness = None
+Keyword _kwCorset = None
 
 ; Runs at startup and on every game load (from the alias).
 Function Setup()
-    ; A sweep thread lost to the load would leave these set and disable the monitor.
-    _busy = False
-    _dirty = False
+    ; A blocking thread lost to the load would leave this set and disable the monitor.
     _blocking = False
     _activeBlock = None
     _activeWearer = None
@@ -113,7 +100,7 @@ Function Setup()
     RegisterForModEvent("DDI_DeviceEquipped", "OnDDDeviceEquipped")
     RegisterForModEvent("UDEvent_DeviceLocked", "OnUDDeviceLocked")
     RegisterForModEvent("UDEvent_DeviceUnlocked", "OnUDDeviceUnlocked")
-    Sweep()
+    RestoreCoveredDevices()
 EndFunction
 
 ; Reads the blocked-device keywords from libs; per game load, from Setup, and lazily when a check runs before Setup has.
@@ -131,6 +118,12 @@ Function SetupBlockKeywords()
     _kwAnkleShackles = libs.zad_DeviousAnkleShackles
     _kwGag = libs.zad_DeviousGag
     _kwBlindfold = libs.zad_DeviousBlindfold
+    _kwPlugAnal = libs.zad_DeviousPlugAnal
+    _kwPlugVaginal = libs.zad_DeviousPlugVaginal
+    _kwPiercingsVaginal = libs.zad_DeviousPiercingsVaginal
+    _kwPiercingsNipple = libs.zad_DeviousPiercingsNipple
+    _kwHarness = libs.zad_DeviousHarness
+    _kwCorset = libs.zad_DeviousCorset
 EndFunction
 
 ; Devious Interests compatibility: True when DeviousInterests.esp is loaded. Looked up once per game load; without it
@@ -186,43 +179,12 @@ Event OnUDDeviceLocked(String asSource, Form akActor, Form akInventory, Form akR
     if !libs || !UDCDmain
         return
     endif
-    if loc_actor != Game.GetPlayer()
-        ; Blocking only: the cover, its sweeps and Forget stay player-only, because their saved state is keyed per rendered
-        ; form. The cheap check comes first, since this event fires for every actor UD locks a device on.
-        if WearsAnySoulGoo(loc_actor) && QueueIfBlocked(loc_actor, akInventory as Armor, loc_rendered, False)
-            ProcessBlocks()
-        endif
+    ; The cheap check first, since this event fires for every actor UD locks a device on; the player's pieces are
+    ; checked in IsBlockedBySoulGoo.
+    if loc_actor != Game.GetPlayer() && !WearsAnySoulGoo(loc_actor)
         return
     endif
-
-    ; Covers are ours too, so they are told apart first: a cover being locked changes what is covered.
-    Bool loc_isCover = IsSuppressionCover(loc_rendered)
-    Bool loc_ours = loc_isCover || loc_rendered.HasKeyword(GooBeltDeviceKeyword)
-    Bool loc_sweep = loc_isCover
-    Bool loc_block = False
-    if !loc_ours
-        if StorageUtil.FormListFind(self, SuppressedKey, loc_rendered) >= 0
-            ; UD's event can arrive late, after a sweep already covered this very instance (a put-back re-lock): the
-            ; device then holds the cover's values and the saved originals are the real ones, so they are kept. Only a
-            ; fresh instance (not cover-applied) makes the saved originals stale.
-            UD_CustomDevice_RenderScript loc_device = UDCDmain.getDeviceByRender(Game.GetPlayer(), loc_rendered)
-            if loc_device && IsCoverApplied(loc_device)
-                Debug.Trace("GooBelt: cover keeping saved state of " + loc_rendered \
-                    + "; the lock event came after the sweep")
-            else
-                Debug.Trace("GooBelt: cover forgetting stale state of re-locked " + loc_rendered)
-                Forget(loc_rendered)
-            endif
-        endif
-        loc_sweep = GooBelt_Utils.HasAnyKeyword(loc_rendered, GooBelt_Utils.BlockableKeywords(libs))
-        ; Queued before the settle wait, which belongs to the sweep; the processor does its own waiting.
-        loc_block = QueueIfBlocked(loc_actor, akInventory as Armor, loc_rendered, False)
-    endif
-    if loc_sweep
-        Utility.Wait(LockedSettleSeconds)
-        Sweep()
-    endif
-    if loc_block
+    if QueueIfBlocked(loc_actor, akInventory as Armor, loc_rendered, False)
         ProcessBlocks()
     endif
 EndEvent
@@ -256,194 +218,57 @@ Event OnUDDeviceUnlocked(String asSource, Form akActor, Form akInventory, Form a
     if akActor != Game.GetPlayer()
         return
     endif
-    Armor loc_rendered = akRendered as Armor
-    if !loc_rendered
-        return
-    endif
     ; A later scripted re-lock of the same device is blocked again.
     StorageUtil.UnsetFloatValue(Game.GetPlayer(), DeliberateKey + akInventory)
-    if IsSuppressionCover(loc_rendered)
-        ; Removing a cover restores what it covered.
-        Sweep()
-    elseif StorageUtil.FormListFind(self, SuppressedKey, loc_rendered) >= 0
-        ; A covered device that is gone is forgotten, never restored.
-        Debug.Trace("GooBelt: cover forgetting removed device " + loc_rendered)
-        Forget(loc_rendered)
-    endif
 EndEvent
 
-; SUPPRESSION COVERS: the events that trigger a sweep. The members are the Warded belt and bra, the Goo Evolution belt,
-; the prototype Soul-Goo belt and any Soul-Goo catsuit, although only a nipple piercing under a catsuit with no bra is
-; covered (see SuppressionCoverBlocks); the belt and bra events stay members because a bra changes that case and a
-; device that is no longer covered must be restored. GooBelt_WardedMonitorScript has a separate put-back cover list
-; (PutBackCoverAt) that differs on purpose: it also holds the Goo-Steel belt and bra and the Soul-Goo belt. See
-; docs/spec/devices/soul-goo.md "Covered devices" and docs/spec/devices/warded.md "Covered devices are put back".
-; True for one of the suppression covers.
-Bool Function IsSuppressionCover(Armor akRendered)
-    return akRendered == WardedBeltRendered || akRendered == EvolvingBeltRendered || akRendered == PureGooBeltRendered \
-        || akRendered == WardedBraRendered || (SoulGooCatsuitList && SoulGooCatsuitList.HasForm(akRendered))
-EndFunction
-
-; True when the keyword needs our cover, from the state SweepOnce read. UD already makes the device inaccessible under
-; our belts, the Warded bra and a catsuit with a harness keyword: plugs through ActorBelted
-; (UD_CustomPlug_RenderScript.psc:101-108, the catsuit's harness keyword counts as belted), vaginal piercings and nipple
-; piercings through wearerHaveBelt / wearerHaveBra (UD_CustomPiercing_RenderScript.psc:47). The only gap is a nipple
-; piercing under a catsuit with no bra (UD gives 0.75 for a suit, UD_CustomPiercing_RenderScript.psc:56-57). The bra
-; check uses the fixed _hasWardedBra as well as _hasOtherBra, because the Warded monitor strips the keyword from a
-; cover with PO3 for the duration of a put-back re-lock.
-Bool Function SuppressionCoverBlocks(Keyword akKeyword)
-    return akKeyword == libs.zad_DeviousPiercingsNipple && _hasCatsuit && !_hasWardedBra && !_hasOtherBra
-EndFunction
-
-; Callers have already excluded our own devices.
-Bool Function IsSuppressionCovered(Armor akRendered, Keyword[] akKeywords)
-    if !_hasCatsuit
-        return False
-    endif
-    Int loc_index = 0
-    while loc_index < akKeywords.Length
-        if SuppressionCoverBlocks(akKeywords[loc_index]) && akRendered.HasKeyword(akKeywords[loc_index])
-            return True
-        endif
-        loc_index += 1
-    endwhile
-    return False
-EndFunction
-
-; Idempotent. Concurrent events only ask the running loop to go round again.
-Function Sweep()
-    _dirty = True
-    if _busy
-        return
-    endif
-
-    _busy = True
-    while True
-        while _dirty
-            _dirty = False
-            SweepOnce()
-        endwhile
-        _busy = False
-        ; A caller that arrived after the last check saw _busy and returned, so look again before leaving.
-        if !_dirty
-            return
-        endif
-        _busy = True
-    endwhile
-EndFunction
-
-Function SweepOnce()
-    if !libs || !UDCDmain
-        Debug.Trace("GooBelt: cover sweep skipped; libs=" + libs + " UDCDmain=" + UDCDmain)
-        return
-    endif
-
-    Actor loc_player = Game.GetPlayer()
-    _hasWardedBelt = WardedBeltRendered && loc_player.GetItemCount(WardedBeltRendered) > 0
-    _hasEvolvingBelt = EvolvingBeltRendered && loc_player.GetItemCount(EvolvingBeltRendered) > 0
-    _hasPureGooBelt = PureGooBeltRendered && loc_player.GetItemCount(PureGooBeltRendered) > 0
-    _hasWardedBra = WardedBraRendered && loc_player.GetItemCount(WardedBraRendered) > 0
-    _hasCatsuit = WearsAny(loc_player, SoulGooCatsuitList)
-    _hasOtherBra = loc_player.WornHasKeyword(libs.zad_DeviousBra)
-    Keyword[] loc_keywords = GooBelt_Utils.BlockableKeywords(libs)
-    UD_CustomDevice_NPCSlot loc_slot = UDCDmain.getNPCSlot(loc_player)
-    if loc_slot
-        UD_CustomDevice_RenderScript[] loc_devices = loc_slot.UD_equipedCustomDevices
-        Int loc_index = 0
-        while loc_devices && loc_index < loc_devices.Length && loc_devices[loc_index]
-            SweepDevice(loc_devices[loc_index], loc_keywords)
-            loc_index += 1
-        endwhile
-    endif
-
-    ; Devices the player no longer holds are gone; their saved values are never restored.
+; MIGRATION from 0.3.127 and earlier: the old lock-suppression cover made a covered nipple piercing's locks inaccessible
+; and zeroed its durability damage and cut chance, saving the originals per device. A save made then may still list
+; such devices; this restores each one the player still wears (the saved lock accessibility as a delta from the current
+; value, the durability damage and the cut chance) and forgets every entry, so the list is empty afterwards and later
+; loads do nothing. A worn device UD does not know yet (UD may not have registered it this early in a load) stays
+; listed for the next load; one the player no longer wears is forgotten without a restore.
+Function RestoreCoveredDevices()
     Int loc_listed = StorageUtil.FormListCount(self, SuppressedKey)
+    if loc_listed == 0
+        return
+    endif
+    if !libs || !UDCDmain
+        Debug.Trace("GooBelt: cover migration skipped; libs=" + libs + " UDCDmain=" + UDCDmain)
+        return
+    endif
+    Actor loc_player = Game.GetPlayer()
     while loc_listed > 0
         loc_listed -= 1
-        Armor loc_gone = StorageUtil.FormListGet(self, SuppressedKey, loc_listed) as Armor
-        if !loc_gone || loc_player.GetItemCount(loc_gone) == 0
-            Debug.Trace("GooBelt: cover forgetting removed device " + loc_gone)
-            if loc_gone
-                Forget(loc_gone)
+        Armor loc_rendered = StorageUtil.FormListGet(self, SuppressedKey, loc_listed) as Armor
+        if !loc_rendered
+            StorageUtil.FormListRemoveAt(self, SuppressedKey, loc_listed)
+        elseif loc_player.GetItemCount(loc_rendered) == 0
+            Debug.Trace("GooBelt: cover migration forgetting removed device " + loc_rendered)
+            Forget(loc_rendered)
+        else
+            UD_CustomDevice_RenderScript loc_device = UDCDmain.getDeviceByRender(loc_player, loc_rendered)
+            if loc_device
+                Int loc_saved = StorageUtil.IntListCount(loc_rendered, AccessKey)
+                Int loc_locks = loc_device.GetLockNumber()
+                Int loc_lock = 0
+                while loc_lock < loc_saved && loc_lock < loc_locks
+                    ; A delta from the current value (0 after the old cover's clamp), so a lock another mod changed is
+                    ; still restored exactly.
+                    loc_device.UpdateLockAccessibility(loc_lock, StorageUtil.IntListGet(loc_rendered, AccessKey, loc_lock) \
+                        - loc_device.GetNthLockAccessibility(loc_lock))
+                    loc_lock += 1
+                endwhile
+                loc_device.UD_durability_damage_base = StorageUtil.GetFloatValue(loc_rendered, DurabilityKey, \
+                    loc_device.UD_durability_damage_base)
+                loc_device.UD_CutChance = StorageUtil.GetFloatValue(loc_rendered, CutKey, loc_device.UD_CutChance)
+                Debug.Trace("GooBelt: cover migration restored " + loc_rendered)
+                Forget(loc_rendered)
             else
-                StorageUtil.FormListRemoveAt(self, SuppressedKey, loc_listed)
+                Debug.Trace("GooBelt: cover migration waiting for UD to know " + loc_rendered)
             endif
         endif
     endwhile
-EndFunction
-
-Function SweepDevice(UD_CustomDevice_RenderScript akDevice, Keyword[] akKeywords)
-    Armor loc_rendered = akDevice.deviceRendered
-    if !loc_rendered
-        return
-    endif
-    ; Our own devices are never covered; skipped before any other keyword check.
-    if loc_rendered.HasKeyword(GooBeltDeviceKeyword)
-        return
-    endif
-    Bool loc_covered = IsSuppressionCovered(loc_rendered, akKeywords)
-    Bool loc_listed = StorageUtil.FormListFind(self, SuppressedKey, loc_rendered) >= 0
-
-    if loc_covered && !loc_listed
-        StorageUtil.IntListClear(loc_rendered, AccessKey)
-        Int loc_locks = akDevice.GetLockNumber()
-        Int loc_lock = 0
-        while loc_lock < loc_locks
-            StorageUtil.IntListAdd(loc_rendered, AccessKey, akDevice.GetNthLockAccessibility(loc_lock), True)
-            loc_lock += 1
-        endwhile
-        StorageUtil.SetFloatValue(loc_rendered, DurabilityKey, akDevice.UD_durability_damage_base)
-        StorageUtil.SetFloatValue(loc_rendered, CutKey, akDevice.UD_CutChance)
-        StorageUtil.FormListAdd(self, SuppressedKey, loc_rendered, False)
-        Debug.Trace("GooBelt: cover suppressing " + loc_rendered + ", " + loc_locks + " lock(s)")
-        ApplyCover(akDevice, loc_locks)
-    elseif loc_covered
-        ApplyCover(akDevice, akDevice.GetLockNumber())
-    elseif loc_listed
-        Int loc_saved = StorageUtil.IntListCount(loc_rendered, AccessKey)
-        Int loc_locks = akDevice.GetLockNumber()
-        Int loc_lock = 0
-        while loc_lock < loc_saved && loc_lock < loc_locks
-            ; A delta from the current value (0 after the suppression clamp), so a lock another mod changed is still
-            ; restored exactly.
-            akDevice.UpdateLockAccessibility(loc_lock, StorageUtil.IntListGet(loc_rendered, AccessKey, loc_lock) \
-                - akDevice.GetNthLockAccessibility(loc_lock))
-            loc_lock += 1
-        endwhile
-        akDevice.UD_durability_damage_base = StorageUtil.GetFloatValue(loc_rendered, DurabilityKey, \
-            akDevice.UD_durability_damage_base)
-        akDevice.UD_CutChance = StorageUtil.GetFloatValue(loc_rendered, CutKey, akDevice.UD_CutChance)
-        Debug.Trace("GooBelt: cover restored " + loc_rendered)
-        Forget(loc_rendered)
-    endif
-EndFunction
-
-Function ApplyCover(UD_CustomDevice_RenderScript akDevice, Int aiLocks)
-    Int loc_lock = 0
-    while loc_lock < aiLocks
-        ; Already inaccessible locks are skipped so a sweep does not take UD's lock mutex for nothing.
-        if akDevice.GetNthLockAccessibility(loc_lock) != 0
-            akDevice.UpdateLockAccessibility(loc_lock, -100)
-        endif
-        loc_lock += 1
-    endwhile
-    akDevice.UD_durability_damage_base = 0.0
-    akDevice.UD_CutChance = 0.0
-EndFunction
-
-; True when the device holds exactly the values ApplyCover sets.
-Bool Function IsCoverApplied(UD_CustomDevice_RenderScript akDevice)
-    if akDevice.UD_durability_damage_base != 0.0 || akDevice.UD_CutChance != 0.0
-        return False
-    endif
-    Int loc_lock = akDevice.GetLockNumber()
-    while loc_lock > 0
-        loc_lock -= 1
-        if akDevice.GetNthLockAccessibility(loc_lock) != 0
-            return False
-        endif
-    endwhile
-    return True
 EndFunction
 
 ; Clears the saved originals and the list entry without touching the device.
@@ -540,12 +365,15 @@ Bool Function IsBlockedBySoulGoo(Actor akWearer, Armor akRendered)
     endif
 
     if WearsKind(akWearer, SoulGooCatsuitList, 0)
-        ; Harnesses and corsets are not listed: the catsuit carries the harness keyword, so UD refuses a harness as a
-        ; worn device of the same type and a corset through its harness check (and GooBelt_EquipScript.OnEquippedFilter
-        ; guards slot 58 the other way round).
+        ; The catsuit has no chastity function, so the plugs, piercings, harnesses and corsets that a trap or script
+        ; forces on its wearer are pushed off like the heavy bondage. DD's Plug (Pair) carries both plug keywords and
+        ; is one removal.
         if akRendered.HasKeyword(_kwHeavyBondage) || akRendered.HasKeyword(_kwStraitJacket) \
             || akRendered.HasKeyword(_kwYoke) || akRendered.HasKeyword(_kwElbowTie) \
-            || akRendered.HasKeyword(_kwPetSuit)
+            || akRendered.HasKeyword(_kwPetSuit) \
+            || akRendered.HasKeyword(_kwPlugAnal) || akRendered.HasKeyword(_kwPlugVaginal) \
+            || akRendered.HasKeyword(_kwPiercingsVaginal) || akRendered.HasKeyword(_kwPiercingsNipple) \
+            || akRendered.HasKeyword(_kwHarness) || akRendered.HasKeyword(_kwCorset)
             return True
         endif
     endif
@@ -631,7 +459,7 @@ Bool Function EnqueueBlock(Actor akWearer, Armor akInventory, Armor akRendered, 
     return True
 EndFunction
 
-; Serial, like Sweep: concurrent callers only drain the queue that the running loop is already draining.
+; Serial: concurrent callers only drain the queue that the running loop is already draining.
 Function ProcessBlocks()
     if _blocking
         return
