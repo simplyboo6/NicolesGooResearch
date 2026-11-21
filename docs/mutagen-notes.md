@@ -6,7 +6,7 @@ confirmed it; label anything else "reasoned, unverified".
 
 ## Environment
 
-- .NET SDK 10.0.403 at `~/.dotnet/dotnet` on this box; `dotnet` may not be on `PATH`.
+- .NET SDK pinned by `global.json` (installed at `~/.dotnet/dotnet` on this box); `dotnet` may not be on `PATH`.
 - `Mutagen.Bethesda.Skyrim` 0.54.4. It requires net9/net10; net8 is incompatible.
 - Records tool: `tools/GooBelt.Records` (`net10.0`).
 - Game source: `GOOBELT_SKYRIM_SOURCE`; fallback `tools/deps/Skyrim.esm`, then `../Skyrim.esm`.

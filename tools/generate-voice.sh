@@ -18,10 +18,11 @@ set -euo pipefail
 SCRIPT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)
 ROOT=$(cd "$SCRIPT_DIR/.." && pwd -P)
 PYTHON="$ROOT/tools/voice/.venv/bin/python"
-DOTNET=${DOTNET:-dotnet}
+source "$SCRIPT_DIR/lib/common.sh"
 
 if [[ "${1:-}" == "--help" || "${1:-}" == "-h" ]]; then
-    sed -n 2,15p "${BASH_SOURCE[0]}"
+    # Print the leading comment block only (up to the first non-comment line).
+    sed -n '2,/^[^#]/{/^#/s/^# \{0,1\}//p}' "${BASH_SOURCE[0]}"
     exit 0
 fi
 
@@ -56,16 +57,10 @@ if [[ "$needs_tools" == 1 ]]; then
 fi
 
 if [[ "${SKIP_MANIFEST:-0}" != 1 && "$rebuild_manifest" == 1 ]]; then
-    if ! command -v "$DOTNET" >/dev/null 2>&1; then
-        if [[ -x "$HOME/.dotnet/dotnet" ]]; then
-            DOTNET="$HOME/.dotnet/dotnet"
-        else
-            echo "error: dotnet not found (install the .NET SDK, run tools/bootstrap-deps.sh --install-dotnet, or set DOTNET)" >&2
-            exit 1
-        fi
-    fi
+    find_dotnet
+    setup_deps_env
     echo "Building records tool and writing the voice manifest..."
-    "$DOTNET" build "$ROOT/tools/GooBelt.Records/GooBelt.Records.csproj" --nologo -v:minimal
+    "$DOTNET" build "$ROOT/tools/GooBelt.Records/GooBelt.Records.csproj" --nologo -v:minimal -p:RestoreLockedMode=true
     "$DOTNET" run --project "$ROOT/tools/GooBelt.Records" --no-build -- --write-voice-manifest
 fi
 

@@ -8,6 +8,7 @@
 # Optional environment:
 #   OUTPUT=...          Output zip path (default: build/NicolesGooResearch-<version>.zip)
 #   SKIP_COMPILE=1      Reuse existing Scripts/*.pex instead of running the compiler
+#                       (only together with NO_PACKAGE=1; a package always compiles)
 #   NO_PACKAGE=1        Generate + compile + verify only; skip staging and the ZIP
 #   TEXTURE_SOURCE=...  Texture root (default: assets/textures)
 #   MESH_SOURCE=...     Mesh root (default: assets/meshes)
@@ -17,6 +18,7 @@ set -euo pipefail
 
 SCRIPT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)
 ROOT=$(cd "$SCRIPT_DIR/.." && pwd -P)
+source "$SCRIPT_DIR/lib/common.sh"
 
 VERSION=${1:-}
 if [[ -z "$VERSION" ]]; then
@@ -28,6 +30,11 @@ if [[ ! "$VERSION" =~ ^[0-9A-Za-z._-]+$ ]]; then
     exit 2
 fi
 
+if [[ "${SKIP_COMPILE:-0}" == "1" && "${NO_PACKAGE:-0}" != "1" ]]; then
+    echo "error: SKIP_COMPILE=1 is only allowed with NO_PACKAGE=1; a package must ship freshly compiled scripts" >&2
+    exit 2
+fi
+
 OUTPUT=$(realpath -m -- "${OUTPUT:-"$ROOT/build/NicolesGooResearch-$VERSION.zip"}")
 TEXTURE_SOURCE=${TEXTURE_SOURCE:-"$ROOT/assets/textures"}
 MESH_SOURCE=${MESH_SOURCE:-"$ROOT/assets/meshes"}
@@ -35,21 +42,20 @@ SOUND_SOURCE=${SOUND_SOURCE:-"$ROOT/assets/sound"}
 FACE_GEOM="meshes/actors/character/facegendata/facegeom/GooBelt.esp/00000811.nif"
 FACE_TINT="textures/actors/character/facegendata/facetint/GooBelt.esp/00000811.dds"
 TEMPLATE_DIR="$ROOT/packaging"
-DOTNET=${DOTNET:-dotnet}
+# The hand-listed Warded textures: checked in the sources and again in the archive.
+WARDED_TEXTURES=(
+    goobelt/warded1/belt_wards_d.dds goobelt/warded1/belt_wards_n.dds goobelt/warded1/belt_wards_em.dds
+    goobelt/warded1/bra_wards_d.dds goobelt/warded1/bra_wards_n.dds goobelt/warded1/bra_wards_em.dds
+    goobelt/warded1/collar_ward_d.dds goobelt/warded1/collar_ward_n.dds goobelt/warded1/collar_ward_em.dds
+    goobelt/warded1/armcuffs_ward_d.dds goobelt/warded1/armcuffs_ward_n.dds goobelt/warded1/armcuffs_ward_em.dds
+    goobelt/warded1/legcuffs_ward_d.dds goobelt/warded1/legcuffs_ward_n.dds goobelt/warded1/legcuffs_ward_em.dds
+)
 SEVEN_ZIP=${SEVEN_ZIP:-7z}
 if ! command -v "$SEVEN_ZIP" >/dev/null 2>&1 && [[ "$SEVEN_ZIP" == "7z" ]] && command -v 7zz >/dev/null 2>&1; then
     SEVEN_ZIP=7zz
 fi
 
-# The pinned checkouts live in tools/deps by default; bootstrap creates them there.
-if [[ -z "${DEPS_DIR:-}" && -d "$ROOT/tools/deps/PAPYRUS" ]]; then
-    DEPS_DIR="$ROOT/tools/deps"
-fi
-if [[ -n "${DEPS_DIR:-}" ]]; then
-    export PAPYRUS_DIR=${PAPYRUS_DIR:-"$DEPS_DIR/PAPYRUS"}
-    export UD_SRC_DIR=${UD_SRC_DIR:-"$DEPS_DIR/UnforgivingDevices/Scripts/Source"}
-    export GOOBELT_DD_SOURCE=${GOOBELT_DD_SOURCE:-"$DEPS_DIR/DeviousDevicesNG/Devious Devices - Expansion.esm"}
-fi
+setup_deps_env
 mkdir -p "$ROOT/build"
 if [[ -z "${GOOBELT_CK_SOURCE:-}" ]]; then
     export GOOBELT_CK_SOURCE="$ROOT/assets/ck/GooBelt.esp"
@@ -64,38 +70,20 @@ TMP_ZIP="${OUTPUT}.tmp.$$"
 GEN_LOG=$(mktemp)
 trap 'if [[ -n "$STAGE" ]]; then rm -rf "$STAGE"; fi; rm -f "$TMP_ZIP" "$GEN_LOG"' EXIT
 
-fail() {
-    echo "error: $*" >&2
-    exit 1
-}
-
 command -v sha256sum >/dev/null 2>&1 || fail "sha256sum not found"
 if [[ "${NO_PACKAGE:-0}" != "1" ]]; then
     command -v "$SEVEN_ZIP" >/dev/null 2>&1 || fail "$SEVEN_ZIP not found (install 7-Zip)"
     command -v unzip >/dev/null 2>&1 || fail "unzip not found"
 fi
 
-if ! command -v "$DOTNET" >/dev/null 2>&1; then
-    if [[ -n "${DEPS_DIR:-}" && -x "$DEPS_DIR/dotnet/dotnet" ]]; then
-        DOTNET="$DEPS_DIR/dotnet/dotnet"
-    elif [[ -x "$HOME/.dotnet/dotnet" ]]; then
-        DOTNET="$HOME/.dotnet/dotnet"
-    else
-        fail "dotnet not found (install the .NET SDK, run tools/bootstrap-deps.sh --install-dotnet, or set DOTNET)"
-    fi
-fi
+find_dotnet
 
 if [[ "${NO_PACKAGE:-0}" != "1" ]]; then
     for file in "$TEMPLATE_DIR/README.txt" "$TEMPLATE_DIR/TESTPLAN.txt"; do
         [[ -f "$file" ]] || fail "missing packaging template: $file"
     done
-    for file in \
-        belt_wards_d.dds belt_wards_n.dds belt_wards_em.dds \
-        bra_wards_d.dds bra_wards_n.dds bra_wards_em.dds \
-        collar_ward_d.dds collar_ward_n.dds collar_ward_em.dds \
-        armcuffs_ward_d.dds armcuffs_ward_n.dds armcuffs_ward_em.dds \
-        legcuffs_ward_d.dds legcuffs_ward_n.dds legcuffs_ward_em.dds; do
-        [[ -f "$TEXTURE_SOURCE/goobelt/warded1/$file" ]] || fail "missing texture: $TEXTURE_SOURCE/goobelt/warded1/$file"
+    for file in "${WARDED_TEXTURES[@]}"; do
+        [[ -f "$TEXTURE_SOURCE/$file" ]] || fail "missing texture: $TEXTURE_SOURCE/$file"
     done
     # Nicole's generated voice (tools/generate-voice.sh); an archive without it would play her silent.
     [[ -d "$SOUND_SOURCE" ]] || fail "missing sound directory: $SOUND_SOURCE (run tools/generate-voice.sh)"
@@ -110,6 +98,11 @@ if [[ "${NO_PACKAGE:-0}" != "1" ]]; then
 fi
 
 cd "$ROOT"
+
+check_deps_pinned
+
+# Remove the previous outputs so the existence checks below cannot pass on leftovers.
+rm -f "$ROOT/build/GooBelt.esp" "$ROOT/build/seq/GooBelt.seq"
 
 echo "Generating ESP..."
 "$DOTNET" restore "$ROOT/tools/GooBelt.Records/GooBelt.Records.csproj" --locked-mode
@@ -180,25 +173,13 @@ EXPECTED_ENTRIES=(
     "GooBelt.esp"
     "README.txt"
     "TESTPLAN.txt"
-    "textures/goobelt/warded1/belt_wards_d.dds"
-    "textures/goobelt/warded1/belt_wards_n.dds"
-    "textures/goobelt/warded1/belt_wards_em.dds"
-    "textures/goobelt/warded1/bra_wards_d.dds"
-    "textures/goobelt/warded1/bra_wards_n.dds"
-    "textures/goobelt/warded1/bra_wards_em.dds"
-    "textures/goobelt/warded1/collar_ward_d.dds"
-    "textures/goobelt/warded1/collar_ward_n.dds"
-    "textures/goobelt/warded1/collar_ward_em.dds"
-    "textures/goobelt/warded1/armcuffs_ward_d.dds"
-    "textures/goobelt/warded1/armcuffs_ward_n.dds"
-    "textures/goobelt/warded1/armcuffs_ward_em.dds"
-    "textures/goobelt/warded1/legcuffs_ward_d.dds"
-    "textures/goobelt/warded1/legcuffs_ward_n.dds"
-    "textures/goobelt/warded1/legcuffs_ward_em.dds"
     "$FACE_GEOM"
     "$FACE_TINT"
     "seq/GooBelt.seq"
 )
+for file in "${WARDED_TEXTURES[@]}"; do
+    EXPECTED_ENTRIES+=("textures/$file")
+done
 for file in "${PEX_FILES[@]}"; do
     EXPECTED_ENTRIES+=("Scripts/$file")
 done
@@ -217,6 +198,19 @@ ARCHIVE_ENTRIES=$(unzip -Z1 "$TMP_ZIP")
 for entry in "${EXPECTED_ENTRIES[@]}"; do
     grep -Fxq "$entry" <<<"$ARCHIVE_ENTRIES" || fail "archive is missing $entry"
 done
+
+# Every staged file must be in the archive with identical content, and the archive must hold
+# nothing else (directory entries are ignored; only files are compared).
+mkdir "$STAGE/unzipped"
+unzip -q "$TMP_ZIP" -d "$STAGE/unzipped"
+hash_tree() {
+    (cd "$1" && find . -type f -print0 | LC_ALL=C sort -z | xargs -0 -r sha256sum)
+}
+diff <(hash_tree "$STAGE/GooBelt") <(hash_tree "$STAGE/unzipped") >/dev/null \
+    || fail "archive contents differ from the staged files (missing, extra or changed entries)"
+ARCHIVE_FILES=$(unzip -Z1 "$TMP_ZIP" | grep -vc '/$' || true)
+STAGED_FILES=$(find "$STAGE/GooBelt" -type f | wc -l)
+[[ "$ARCHIVE_FILES" == "$STAGED_FILES" ]] || fail "archive has $ARCHIVE_FILES file entries, expected $STAGED_FILES"
 
 mv "$TMP_ZIP" "$OUTPUT"
 ESP_HASH=$expected_esp

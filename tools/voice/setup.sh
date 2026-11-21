@@ -16,7 +16,8 @@ case "${1:-}" in
     "") ;;
     --download-models) DOWNLOAD=1 ;;
     --help|-h)
-        sed -n 2,8p "${BASH_SOURCE[0]}"
+        # Print the leading comment block only (up to the first non-comment line).
+        sed -n '2,/^[^#]/{/^#/s/^# \{0,1\}//p}' "${BASH_SOURCE[0]}"
         exit 0
         ;;
     *)

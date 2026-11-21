@@ -26,7 +26,7 @@ tools/bootstrap-deps.sh --install-dotnet
 ```sh
 export GOOBELT_SKYRIM_SOURCE="/path/to/Skyrim Special Edition/Data/Skyrim.esm"
 tools/bootstrap-deps.sh --pin
-tools/build-package.sh <version>   # for example 0.3.73
+tools/build-package.sh <version>
 ```
 
 `GOOBELT_SKYRIM_SOURCE` is required for source records copied by the generator
@@ -92,8 +92,9 @@ tools/quick-check.sh --verify-only
 # Full generate + Papyrus compile + verify, without packaging
 NO_PACKAGE=1 tools/build-package.sh <version>
 
-# Reuse already-compiled PEX files (faster; no compiler check)
-SKIP_COMPILE=1 tools/build-package.sh <version>
+# Reuse already-compiled PEX files (faster; no compiler check). Only allowed together with
+# NO_PACKAGE=1: a package always compiles, so it cannot ship stale PEX files.
+SKIP_COMPILE=1 NO_PACKAGE=1 tools/build-package.sh <version>
 
 # Use an isolated dependency checkout
 DEPS_DIR=/tmp/goobelt-deps tools/bootstrap-deps.sh --pin
@@ -117,6 +118,36 @@ Its local archive is kept in the parent `skyrim_ae/` folder.
 right after `Skyrim.esm` (`GameForms.Masters`, which also fixes the SEQ master index). The generator
 only writes their FormKeys and needs neither file on disk, so CI needs nothing extra.
 
+## Environment variables
+
+Every knob the scripts read; all are optional unless noted.
+
+| Variable | Read by | Meaning |
+| --- | --- | --- |
+| `GOOBELT_SKYRIM_SOURCE` | generator, `generate-voice.sh` | Path to the game's `Data/Skyrim.esm` (required unless `tools/deps/Skyrim.esm` or `../Skyrim.esm` exists) |
+| `GOOBELT_DD_SOURCE` | generator | Devious Devices `Devious Devices - Expansion.esm` (default: the pinned `tools/deps/DeviousDevicesNG` checkout) |
+| `GOOBELT_CK_SOURCE` | generator | CK-editable manual source plugin (default `assets/ck/GooBelt.esp`) |
+| `GOOBELT_SKYRIM_LIPGEN` | `generate-voice.sh`, `generate.py` | The game's `Tools/LipGen/LipGenerator` directory (default: derived from `GOOBELT_SKYRIM_SOURCE`) |
+| `DOTNET` | build scripts | dotnet executable (default `dotnet` on `PATH`, then `DEPS_DIR/dotnet`, `tools/deps/dotnet`, `~/.dotnet`); must satisfy `global.json` |
+| `DOTNET_VERSION` | `bootstrap-deps.sh` | SDK version to install (default: read from `global.json`) |
+| `DEPS_DIR` | build scripts, `bootstrap-deps.sh` | Dependency checkout directory (default `tools/deps`) |
+| `PAPYRUS_DIR` | `compile-papyrus.sh` | PAPYRUS checkout (default `DEPS_DIR/PAPYRUS`) |
+| `UD_SRC_DIR` | `compile-papyrus.sh` | Unforgiving Devices script sources (default `DEPS_DIR/UnforgivingDevices/Scripts/Source`) |
+| `SRC_DIR` | `compile-papyrus.sh` | Our script sources (default `Scripts/Source`) |
+| `OUT_DIR` | `compile-papyrus.sh` | PEX output directory (default `Scripts`) |
+| `COMPAT_DIR` | `compile-papyrus.sh` | Compile-only soft-dependency stubs (default `Scripts/Compat`) |
+| `WINEPREFIX` | `compile-papyrus.sh`, `generate.py` | Wine prefix (defaults `~/.wine-papyrus` for Papyrus, `~/.wine-goobelt-voice` for voice) |
+| `PAPYRUS_JOBS` | `compile-papyrus.sh` | Parallel compile jobs (default `nproc`) |
+| `PAPYRUS_FORCE` | `compile-papyrus.sh` | `1` recompiles every script |
+| `NO_PACKAGE` | `build-package.sh` | `1` stops after generate, compile and verify |
+| `SKIP_COMPILE` | `build-package.sh` | `1` reuses existing PEX files; only allowed with `NO_PACKAGE=1` |
+| `OUTPUT` | `build-package.sh` | Output zip path (default `build/NicolesGooResearch-<version>.zip`) |
+| `SEVEN_ZIP` | `build-package.sh`, `bootstrap-deps.sh` | 7-Zip binary (default `7z`, then `7zz`) |
+| `TEXTURE_SOURCE` | `build-package.sh` | Texture root (default `assets/textures`) |
+| `MESH_SOURCE` | `build-package.sh` | Mesh root (default `assets/meshes`) |
+| `SOUND_SOURCE` | `build-package.sh` | Sound root, staged as `Sound/` (default `assets/sound`) |
+| `SKIP_MANIFEST` | `generate-voice.sh` | `1` skips the voice manifest rebuild |
+
 ## Voice generation (local only)
 
 Nicole's lines are synthetic voice acting, generated locally (GPU plus wine) and committed as `.fuz` files under
@@ -125,7 +156,7 @@ Nicole's lines are synthetic voice acting, generated locally (GPU plus wine) and
 mood-mapping problems and on a spoken INFO with no speaker. Detail: `tools/voice/README.md`.
 
 ```sh
-tools/voice/setup.sh [--download-models]   # venv, pinned models, dedicated wine prefix ~/.wine-goobelt-voice
+tools/voice/setup.sh [--download-models]   # venv and (optionally) the pinned models; generate.py creates the wine prefix ~/.wine-goobelt-voice on first use
 export GOOBELT_SKYRIM_SOURCE="/path/to/Skyrim Special Edition/Data/Skyrim.esm"   # or GOOBELT_SKYRIM_LIPGEN=<game>/Tools/LipGen
 tools/generate-voice.sh                    # manifest, then generate missing/stale lines
 tools/generate-voice.sh check              # missing/stale/orphan report, no GPU

@@ -285,8 +285,7 @@ internal static class GameForms
         }
     }
 
-    // Same fallback order as SkyrimSource: the shared tools/deps copy first, then the
-    // sibling layout the pinned DeviousDevicesNG checkout used to sit in.
+    // GOOBELT_DD_SOURCE first, then the pinned tools/deps checkout (tools/bootstrap-deps.sh).
     public static string DeviousExpansionSource
     {
         get
@@ -296,10 +295,7 @@ internal static class GameForms
             {
                 return configured;
             }
-            var shared = Path.Combine("tools", "deps", "DeviousDevicesNG", "Devious Devices - Expansion.esm");
-            return File.Exists(shared)
-                ? shared
-                : Path.Combine("..", "DeviousDevicesNG", "Devious Devices - Expansion.esm");
+            return Path.Combine("tools", "deps", "DeviousDevicesNG", "Devious Devices - Expansion.esm");
         }
     }
     public const string SoulKeyModel = @"Clutter\Key01.nif";

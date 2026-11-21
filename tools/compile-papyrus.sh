@@ -57,9 +57,6 @@ OUT_DIR=$(abs_dir "$OUT_DIR")
 PAPYRUS_JOBS=${PAPYRUS_JOBS:-$(nproc)}
 [[ "$PAPYRUS_JOBS" =~ ^[0-9]+$ ]] && (( PAPYRUS_JOBS >= 1 )) || PAPYRUS_JOBS=1
 
-command -v mono >/dev/null 2>&1 || fail "mono not found on PATH (install mono-runtime)"
-command -v wine >/dev/null 2>&1 || fail "wine not found on PATH (install wine/wine64)"
-
 COMPILER="$PAPYRUS_DIR/PapyrusCompiler.exe"
 ASSEMBLER="$PAPYRUS_DIR/PapyrusAssembler.exe"
 FLAGS="$PAPYRUS_DIR/Flags.flg"
@@ -234,6 +231,9 @@ if (( ${#STALE[@]} == 0 )); then
     echo "All ${#NAMES[@]} script(s) up to date in $OUT_DIR"
     exit 0
 fi
+
+command -v mono >/dev/null 2>&1 || fail "mono not found on PATH (install mono-runtime)"
+command -v wine >/dev/null 2>&1 || fail "wine not found on PATH (install wine/wine64)"
 
 echo "Compiling ${#STALE[@]} of ${#NAMES[@]} script(s) from $SRC_DIR ($PAPYRUS_JOBS job(s))"
 printf '%s\0' "${STALE[@]}" | xargs -0 -n1 -P "$PAPYRUS_JOBS" bash -c 'compile_one "$1"' _

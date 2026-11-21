@@ -22,7 +22,10 @@ ROOT=$(cd "$SCRIPT_DIR/.." && pwd -P)
 LOCK="$ROOT/tools/deps.lock"
 DEFAULT_DEPS_DIR="$ROOT/tools/deps"
 DEPS_DIR=${DEPS_DIR:-"$DEFAULT_DEPS_DIR"}
-DOTNET_VERSION=${DOTNET_VERSION:-10.0.403}
+# The SDK version has one source of truth: global.json (no jq dependency).
+DOTNET_VERSION=${DOTNET_VERSION:-$(sed -n 's/.*"version"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' "$ROOT/global.json" | head -n 1)}
+[[ -n "$DOTNET_VERSION" ]] || { echo "error: cannot read the SDK version from $ROOT/global.json" >&2; exit 1; }
+source "$SCRIPT_DIR/lib/common.sh"
 PIN=0
 CHECK=0
 REFRESH=0
@@ -31,11 +34,6 @@ INSTALL_DOTNET=0
 
 usage() {
     echo "usage: $0 [--pin] [--check] [--refresh[=NAME]] [--install-dotnet]" >&2
-}
-
-fail() {
-    echo "error: $*" >&2
-    exit 1
 }
 
 for argument in "$@"; do
@@ -112,30 +110,6 @@ else
     missing_tools+=("7z/7zz")
 fi
 
-has_sdk() {
-    # Let global.json's rollForward rule decide whether this SDK satisfies the repo.
-    (cd "$ROOT" && "$1" --version >/dev/null 2>&1)
-}
-
-find_dotnet() {
-    if [[ -n "${DOTNET:-}" ]] && command -v "$DOTNET" >/dev/null 2>&1 && has_sdk "$DOTNET"; then
-        return 0
-    fi
-    for candidate in "$DEPS_DIR/dotnet/dotnet" "$HOME/.dotnet/dotnet"; do
-        if [[ -x "$candidate" ]] && has_sdk "$candidate"; then
-            DOTNET="$candidate"
-            return 0
-        fi
-    done
-    local command_path
-    command_path=$(command -v dotnet 2>/dev/null || true)
-    if [[ -n "$command_path" ]] && has_sdk "$command_path"; then
-        DOTNET="$command_path"
-        return 0
-    fi
-    return 1
-}
-
 install_dotnet() {
     command -v curl >/dev/null 2>&1 || fail "curl not found; install curl or set DOTNET"
     local installer="$DEPS_DIR/dotnet-install.sh"
@@ -154,11 +128,11 @@ if [[ "$CHECK" == "0" ]]; then
         exit 1
     fi
 
-    if [[ "$INSTALL_DOTNET" == "1" ]] && ! find_dotnet; then
+    if [[ "$INSTALL_DOTNET" == "1" ]] && ! locate_dotnet; then
         install_dotnet
     fi
 
-    if ! find_dotnet; then
+    if ! locate_dotnet; then
         fail "dotnet SDK $DOTNET_VERSION not found; run with --install-dotnet or install the SDK"
     fi
 fi
@@ -201,11 +175,16 @@ check_dep() {
 
     local created=0
     if [[ ! -d "$dest/.git" ]]; then
+        # Only a directory this run creates may be removed on a failed clone.
+        local dest_existed=0
+        [[ -e "$dest" ]] && dest_existed=1
         echo "Cloning $name into $dest"
         # A blobless partial clone keeps the fetch to trees plus the sparse files;
         # servers without partial-clone support reject --filter, so retry plainly.
         if ! git clone --filter=blob:none --no-checkout --sparse "$url" "$dest"; then
-            rm -rf "$dest"
+            if [[ "$dest_existed" == "0" ]]; then
+                rm -rf "$dest"
+            fi
             git clone --no-checkout --sparse "$url" "$dest"
         fi
         created=1
@@ -221,8 +200,8 @@ check_dep() {
         git -C "$dest" sparse-checkout set --no-cone "${patterns[@]}"
         # Some servers refuse fetching a bare SHA, so fall back to a full ref fetch.
         # With --filter=blob:none that still downloads commits and trees only.
-        git -C "$dest" fetch --depth 1 origin "$sha" 2>/dev/null || git -C "$dest" fetch origin
-        git -C "$dest" checkout --detach "$sha" >/dev/null 2>&1 \
+        git -C "$dest" fetch --depth 1 origin "$sha" || git -C "$dest" fetch origin
+        git -C "$dest" checkout -q --detach "$sha" \
             || fail "$name: cannot check out $sha from $url (check $LOCK)"
     else
         local actual

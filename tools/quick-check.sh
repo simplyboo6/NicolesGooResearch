@@ -12,7 +12,7 @@ set -euo pipefail
 
 SCRIPT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)
 ROOT=$(cd "$SCRIPT_DIR/.." && pwd -P)
-DOTNET=${DOTNET:-dotnet}
+source "$SCRIPT_DIR/lib/common.sh"
 MODE=generate
 
 usage() {
@@ -41,19 +41,13 @@ if [[ $# -gt 1 ]]; then
     exit 2
 fi
 
-if ! command -v "$DOTNET" >/dev/null 2>&1; then
-    if [[ -x "$HOME/.dotnet/dotnet" ]]; then
-        DOTNET="$HOME/.dotnet/dotnet"
-    else
-        echo "error: dotnet not found (install the .NET SDK, run tools/bootstrap-deps.sh --install-dotnet, or set DOTNET)" >&2
-        exit 1
-    fi
-fi
+find_dotnet
+setup_deps_env
 
 cd "$ROOT"
 
 echo "Building records tool..."
-"$DOTNET" build "$ROOT/tools/GooBelt.Records/GooBelt.Records.csproj" --nologo -v:minimal
+"$DOTNET" build "$ROOT/tools/GooBelt.Records/GooBelt.Records.csproj" --nologo -v:minimal -p:RestoreLockedMode=true
 
 if [[ "$MODE" == "verify" ]]; then
     [[ -f "$ROOT/build/GooBelt.esp" ]] || {
