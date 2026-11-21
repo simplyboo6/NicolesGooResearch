@@ -34,11 +34,13 @@ internal static class RecipeChecks
         FormKey? createdKey,
         (FormKey Item, short Count)[] ingredients,
         bool gated,
-        FormKey? gateGlobalKey = null)
+        FormKey? gateGlobalKey = null,
+        FormKey? workbench = null)
     {
         var label = recipe.EditorID;
+        var expectedWorkbench = workbench ?? GameForms.CraftingSmithingForge;
         context.Check($"{label} creates the expected item", createdKey is not null && recipe.CreatedObject.FormKey == createdKey);
-        context.Check($"{label} workbench is the forge", recipe.WorkbenchKeyword.FormKey == GameForms.CraftingSmithingForge);
+        context.Check($"{label} workbench is {expectedWorkbench}", recipe.WorkbenchKeyword.FormKey == expectedWorkbench);
         context.Check($"{label} creates one item", recipe.CreatedObjectCount == 1);
         context.Check($"{label} has exactly {ingredients.Length} ingredients", recipe.Items?.Count == ingredients.Length);
         foreach (var (item, count) in ingredients)

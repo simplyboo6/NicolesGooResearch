@@ -1,17 +1,11 @@
-# Soul-Goo set: enchanting facts and the open tempering design
+# Soul-Goo set: enchanting facts
 
-Status: the armored Heavy and Light sets, their enchanting and their forge recipes are built; only tempering (improvement at a
-workbench) is open. Authoritative text: `docs/spec/devices/soul-goo.md` ("Enchanting", "Armored sets", "Recipes"), `PLAN.md`
-verified facts, TESTPLAN EN1-EN8, AR1-AR9, DI1.
+Status: the armored Heavy and Light sets, their enchanting, forge recipes and tempering are built. Authoritative text:
+`docs/spec/devices/soul-goo.md` ("Enchanting", "Armored sets", "Recipes", "Tempering"), `PLAN.md` verified facts, TESTPLAN EN1-EN8,
+AR1-AR9, DI1, TM1-TM8.
 
-## Open: tempering
-
-With the armor rating on the rendered copy, a workbench improvement would land on the slotless inventory instance, which the
-game ignores, and it would not carry over: DD replaces the rendered copy on every unlock and relock. Plan: add temper COBJ
-recipes plus a script that copies the inventory item's improvement onto the worn rendered copy (SKSE
-`WornObject.SetItemHealthPercent` by slot). Reading the inventory instance's improvement from script is reasoned,
-unverified and needs an in-game probe first. Rejected: giving the inventory item a spare biped slot, because DD and UD
-occupy most spare slots, another device in that slot would knock ours off, and DD would re-equip it in a loop.
+Rejected for tempering: giving the inventory item a spare biped slot, because DD and UD occupy most spare slots, another device
+in that slot would knock ours off, and DD would re-equip it in a loop.
 
 ## Facts the design rests on
 

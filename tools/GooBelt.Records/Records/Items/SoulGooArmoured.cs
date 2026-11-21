@@ -237,6 +237,20 @@ internal static partial class Items
         }
     }
 
+    // The 24 tempering recipes: one Ebony Ingot per piece at the armor workbench, always available (no unlock global).
+    public static void BuildArmouredSoulGooTemperRecipes(SkyrimMod mod)
+    {
+        foreach (var (armourClass, colour, piece) in ArmouredSoulGoo.All())
+        {
+            var inventoryEditorId = ArmouredSoulGoo.EditorIdPrefix(armourClass, colour, piece);
+            NewArmouredTemperRecipe(
+                mod,
+                FormIds.ArmouredTemperRecipe(armourClass, colour, piece),
+                "GooBelt_Temper_" + inventoryEditorId["GooBelt_".Length..],
+                FormIds.ArmouredInventory(armourClass, colour, piece));
+        }
+    }
+
     private static FormKey[] CatsuitsOf(ArmourColour colour) =>
     [
         FormIds.ArmouredRendered(ArmourClass.Heavy, colour, ArmourPiece.Catsuit),

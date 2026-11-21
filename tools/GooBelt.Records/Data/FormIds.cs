@@ -447,6 +447,13 @@ internal static class FormIds
     public static readonly FormKey SoulGooBeltRedRecipe = Id(0x0009EB);
     public static readonly FormKey SoulGooBeltWhiteRecipe = Id(0x0009EC);
 
+    private const uint ArmouredTemperBase = 0x0009ED;
+
+    // One tempering recipe per armored piece at the armor workbench (docs/spec/devices/soul-goo.md "Tempering"), in the same
+    // order as ArmouredRecipe, 0x0009ED-0x000A04.
+    public static FormKey ArmouredTemperRecipe(ArmourClass armourClass, ArmourColour colour, ArmourPiece piece) =>
+        Id(ArmouredTemperBase + ArmouredIndex(armourClass, colour, piece));
+
     // Nicole's own voice type (synthetic voice, tools/voice): its EditorID is the voice folder name.
     public static readonly FormKey NicoleVoiceType = Id(0x0009A3);
 
@@ -475,6 +482,7 @@ internal static class FormIds
                     keys.Add(ArmouredInventory(armourClass, colour, piece));
                     keys.Add(ArmouredRendered(armourClass, colour, piece));
                     keys.Add(ArmouredRecipe(armourClass, colour, piece));
+                    keys.Add(ArmouredTemperRecipe(armourClass, colour, piece));
                 }
             }
 

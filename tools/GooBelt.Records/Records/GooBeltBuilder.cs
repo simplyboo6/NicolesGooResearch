@@ -92,6 +92,7 @@ internal static class GooBeltBuilder
         Items.BuildSoulGooBeltRecipe(mod);
         Items.BuildSoulGooBeltColourRecipes(mod);
         Items.BuildArmouredSoulGooRecipes(mod);
+        Items.BuildArmouredSoulGooTemperRecipes(mod);
         Items.BuildJournal(mod);
         Factions.BuildNicoleHouseFaction(mod);
         var main = Quests.BuildMainQuest(mod, belts);

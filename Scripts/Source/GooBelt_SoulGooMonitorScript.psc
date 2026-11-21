@@ -97,6 +97,7 @@ Function Setup()
     ; ArmorCuirass hidden. A no-op when it is present, so it runs without Devious Interests too.
     _diChecked = False
     RestoreCuirassKeyword()
+    TraceWornTemper()
     RegisterForModEvent("DDI_DeviceEquipped", "OnDDDeviceEquipped")
     RegisterForModEvent("UDEvent_DeviceLocked", "OnUDDeviceLocked")
     RegisterForModEvent("UDEvent_DeviceUnlocked", "OnUDDeviceUnlocked")
@@ -163,6 +164,32 @@ Function RestoreCuirassKeyword()
             PO3_SKSEFunctions.AddKeywordToForm(loc_catsuit, loc_keyword)
             Debug.Trace("GooBelt: restored " + loc_keyword + " on " + loc_catsuit)
         endif
+    endwhile
+EndFunction
+
+; Tempering: traces the improvement of each armored Soul-Goo piece the player wears (their rendered copies carry the
+; armor rating), to show whether it survived the save and load (PLAN.md T-probe 3). It only reads: the inventory instance's
+; improvement is copied by GooBelt_EquipScript.ApplyTemper on lock and after the crafting menu closes.
+Function TraceWornTemper()
+    Actor loc_player = Game.GetPlayer()
+    FormList[] loc_lists = new FormList[4]
+    loc_lists[0] = SoulGooCatsuitList
+    loc_lists[1] = SoulGooGlovesList
+    loc_lists[2] = SoulGooBootsList
+    loc_lists[3] = SoulGooHoodList
+    Int loc_listIndex = 0
+    while loc_listIndex < loc_lists.Length
+        FormList loc_list = loc_lists[loc_listIndex]
+        Int loc_index = 0
+        while loc_list && loc_index < loc_list.GetSize()
+            Armor loc_rendered = loc_list.GetAt(loc_index) as Armor
+            if loc_rendered && loc_rendered.GetArmorRating() > 0 && loc_player.IsEquipped(loc_rendered)
+                Debug.Trace("GooBelt: temper on load " + loc_rendered + " rendered=" \
+                    + WornObject.GetItemHealthPercent(loc_player, 0, loc_rendered.GetSlotMask()))
+            endif
+            loc_index += 1
+        endwhile
+        loc_listIndex += 1
     endwhile
 EndFunction
 

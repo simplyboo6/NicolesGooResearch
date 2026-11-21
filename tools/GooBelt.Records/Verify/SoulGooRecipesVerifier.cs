@@ -31,16 +31,17 @@ internal static class SoulGooRecipesVerifier
             .Select(armor => armor.FormKey)
             .ToHashSet();
         context.Check("24 armored Soul-Goo inventory records exist", armoured.Count == 24);
-        context.Check("exactly 24 recipes create an armored Soul-Goo inventory record, one per piece",
-            mod.ConstructibleObjects.Count(recipe => armoured.Contains(recipe.CreatedObject.FormKey)) == 24
+        // The 24 forge recipes and the 24 tempering recipes (VerifyTemperRecipes) both name the inventory record.
+        context.Check("exactly 48 recipes create an armored Soul-Goo inventory record, 24 forge and 24 tempering, one of each per piece",
+            mod.ConstructibleObjects.Count(recipe => armoured.Contains(recipe.CreatedObject.FormKey)) == 48
             && mod.ConstructibleObjects
                 .Where(recipe => armoured.Contains(recipe.CreatedObject.FormKey))
                 .Select(recipe => recipe.CreatedObject.FormKey)
                 .Distinct()
                 .Count() == 24);
-        // Only the Black, Red and White belt recipes and the 24 armored ones teach Soul-Goo pieces.
-        context.Check("no Soul-Goo recipes except the three Soul-Goo belts' and the 24 armored pieces'",
-            mod.ConstructibleObjects.Count(recipe => recipe.EditorID?.Contains("SoulGoo", StringComparison.Ordinal) == true) == 27
+        // Only the Black, Red and White belt recipes, the 24 armored ones and their 24 tempering recipes mention Soul-Goo.
+        context.Check("no Soul-Goo recipes except the three Soul-Goo belts', the 24 armored pieces' and their 24 tempering recipes",
+            mod.ConstructibleObjects.Count(recipe => recipe.EditorID?.Contains("SoulGoo", StringComparison.Ordinal) == true) == 51
             && mod.ConstructibleObjects.Any(recipe => recipe.EditorID == "GooBelt_Recipe_SoulGooBelt"));
 
         VerifyBeltRecipe(context, unlocked, "Red", FormIds.SoulGooBeltRedRecipe, 0x0009EB, FormIds.SoulGooBeltRedInventory, GameForms.MountainFlower01Red);
@@ -58,7 +59,64 @@ internal static class SoulGooRecipesVerifier
             }
         }
 
+        VerifyTemperRecipes(context);
         VerifyIngredientSources(context);
+    }
+
+    // The 24 tempering recipes (docs/spec/devices/soul-goo.md "Tempering"): at the armor workbench, improving the armored inventory
+    // record, one Ebony Ingot each, never gated, with vanilla's two conditions (not enchanted, or Arcane Blacksmith).
+    private static void VerifyTemperRecipes(VerificationContext context)
+    {
+        var index = 0u;
+        for (var classIndex = 0; classIndex < Classes.Length; classIndex++)
+        {
+            for (var colourIndex = 0; colourIndex < Colours.Length; colourIndex++)
+            {
+                for (var pieceIndex = 0; pieceIndex < Pieces.Length; pieceIndex++, index++)
+                {
+                    var name = $"SoulGoo{Classes[classIndex]}{Colours[colourIndex]}{Pieces[pieceIndex]}";
+                    var label = $"GooBelt_Temper_{name}";
+                    var recipe = context.Mod.ConstructibleObjects.SingleOrDefault(candidate => candidate.EditorID == label);
+                    context.Check($"{label} exists at {0x0009EDu + index:X6}", recipe?.FormKey == new FormKey(GameForms.GooBelt, 0x0009ED + index));
+                    if (recipe is null)
+                    {
+                        continue;
+                    }
+
+                    var improved = context.Mod.Armors.SingleOrDefault(armor => armor.EditorID == $"GooBelt_{name}_Inventory");
+                    RecipeChecks.VerifyRecipe(
+                        context,
+                        recipe,
+                        improved?.FormKey,
+                        [(GameForms.IngotEbony, 1)],
+                        gated: false,
+                        workbench: GameForms.CraftingSmithingArmorTable);
+                    VerifyTemperConditions(context, recipe);
+                }
+            }
+        }
+    }
+
+    // Exactly vanilla's: EPTemperingItemIsEnchanted != 1 (OR with the next), then HasPerk(ArcaneBlacksmith) == 1, both on the subject.
+    private static void VerifyTemperConditions(VerificationContext context, ConstructibleObject recipe)
+    {
+        var label = recipe.EditorID;
+        var conditions = recipe.Conditions;
+        context.Check($"{label} has exactly two conditions", conditions.Count == 2);
+        if (conditions.Count != 2)
+        {
+            return;
+        }
+
+        context.Check($"{label} condition 1 is EPTemperingItemIsEnchanted != 1, OR-ed, on the subject",
+            conditions[0] is ConditionFloat { CompareOperator: CompareOperator.NotEqualTo, ComparisonValue: 1 } first
+            && first.Flags.HasFlag(Condition.Flag.OR)
+            && first.Data is EPTemperingItemIsEnchantedConditionData { RunOnType: Condition.RunOnType.Subject });
+        context.Check($"{label} condition 2 is HasPerk(ArcaneBlacksmith) == 1, AND-ed, on the subject",
+            conditions[1] is ConditionFloat { CompareOperator: CompareOperator.EqualTo, ComparisonValue: 1 } second
+            && !second.Flags.HasFlag(Condition.Flag.OR)
+            && second.Data is HasPerkConditionData { RunOnType: Condition.RunOnType.Subject } perk
+            && perk.Perk.Link.FormKey == GameForms.ArcaneBlacksmithPerk);
     }
 
     // The Red and White Soul-Goo belt recipes: one filled Black Soul Gem, one Concentrated Black Goo and one Red Mountain Flower or
@@ -127,6 +185,10 @@ internal static class SoulGooRecipesVerifier
         var skyrim = SkyrimMod.CreateFromBinary(skyrimPath, SkyrimRelease.SkyrimSE);
         context.Check("Skyrim.esm 05AD9D is IngotEbony",
             skyrim.MiscItems.Any(item => item.FormKey == GameForms.IngotEbony && item.EditorID == "IngotEbony"));
+        context.Check("Skyrim.esm 0ADB78 is CraftingSmithingArmorTable",
+            skyrim.Keywords.Any(item => item.FormKey == GameForms.CraftingSmithingArmorTable && item.EditorID == "CraftingSmithingArmorTable"));
+        context.Check("Skyrim.esm 05218E is ArcaneBlacksmith",
+            skyrim.Perks.Any(item => item.FormKey == GameForms.ArcaneBlacksmithPerk && item.EditorID == "ArcaneBlacksmith"));
         context.Check("Skyrim.esm 077E1D is MountainFlower01Red",
             skyrim.Ingredients.Any(item => item.FormKey == GameForms.MountainFlower01Red && item.EditorID == "MountainFlower01Red"));
         context.Check("Skyrim.esm 03F7F8 is TundraCotton",

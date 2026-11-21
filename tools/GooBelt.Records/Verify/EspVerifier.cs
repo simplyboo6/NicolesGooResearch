@@ -134,7 +134,7 @@ internal static class EspVerifier
         context.Check("two keyword records", mod.Keywords.Count == 2);
         context.Check("one key record", mod.Keys.Count == 1);
         context.Check("fourteen quest records (ten, plus the three commentary quests and Nicole's follower quest)", mod.Quests.Count == 14);
-        context.Check("thirty-four constructible object records (eight, plus the 24 armored Soul-Goo recipes and the Red and White Soul-Goo belt recipes)", mod.ConstructibleObjects.Count == 34);
+        context.Check("fifty-eight constructible object records (eight, plus the 24 armored Soul-Goo recipes, the Red and White Soul-Goo belt recipes and the 24 armored tempering recipes)", mod.ConstructibleObjects.Count == 58);
         context.Check("one journal book", mod.Books.Count == 1);
         context.Check("Nicole NPC record appears once", mod.Npcs.Count(npc => npc.EditorID == "GooBelt_Nicole") == 1);
         context.Check("Nicole is the only NPC record, with no vanilla NPC overrides", mod.Npcs.Count == 1);

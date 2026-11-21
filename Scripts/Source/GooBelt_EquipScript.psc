@@ -106,6 +106,70 @@ Event LockDevice(Actor akActor, Bool abUseMutex = True)
     if loc_blocked > 0 && akActor.GetItemCount(deviceRendered) > 0
         WardedMonitor.ExtendLockout(akActor, loc_blocked)
     endif
+
+    if akActor == Game.GetPlayer() && IsArmoredPiece()
+        ; The parent equips the rendered copy asynchronously, so give it a moment before copying the improvement.
+        Int loc_tries = 0
+        while loc_tries < 10 && !akActor.IsEquipped(deviceRendered)
+            Utility.Wait(0.2)
+            loc_tries += 1
+        endwhile
+        ApplyTemper()
+        RegisterForMenu("Crafting Menu")
+    endif
+EndEvent
+
+; TEMPERING. The armor rating sits on the slotted rendered copy, which DD replaces on every lock and unlock, while a
+; workbench improvement lands on this inventory instance (the one in the player's inventory, slotless, which the game
+; ignores for the armor total). ApplyTemper copies the inventory instance's improvement onto the worn rendered copy.
+; Whether GetItemHealthPercent on this scripted instance returns the workbench temper, and whether the written value
+; raises the counted rating, is unverified (PLAN.md T-probes 1 and 2).
+
+; True for the armored Soul-Goo pieces: their rendered record has an armor rating, which no other device of ours has.
+Bool Function IsArmoredPiece()
+    Armor loc_rendered = deviceRendered as Armor
+    return loc_rendered && loc_rendered.GetArmorRating() > 0
+EndFunction
+
+Function ApplyTemper()
+    Actor loc_player = Game.GetPlayer()
+    Armor loc_rendered = deviceRendered as Armor
+    if !loc_rendered || !IsArmoredPiece() || !loc_player.IsEquipped(loc_rendered)
+        return
+    endif
+    Int loc_slotMask = loc_rendered.GetSlotMask()
+    Float loc_inventory = GetItemHealthPercent()
+    Float loc_before = WornObject.GetItemHealthPercent(loc_player, 0, loc_slotMask)
+    Float loc_ratingBefore = loc_player.GetActorValue("DamageResist")
+    ; An exact 1.0 is still written: after a relock it restores the untempered state. A read below 1.0 (zero, as an
+    ; unreadable instance returns, or a damaged item) is left alone rather than written. SKSE's worn setter does not refresh the armor rating itself.
+    if loc_inventory >= 1.0
+        WornObject.SetItemHealthPercent(loc_player, 0, loc_slotMask, loc_inventory)
+    endif
+    Float loc_after = WornObject.GetItemHealthPercent(loc_player, 0, loc_slotMask)
+    String loc_note = ""
+    if loc_inventory < 1.0
+        loc_note = " inventory<1.0 (unreadable, not written)"
+    elseif loc_inventory == 1.0
+        loc_note = " inventory=1.0 (untempered or unreadable)"
+    endif
+    Debug.Trace("GooBelt: temper " + deviceName + " inventory=" + loc_inventory + " rendered-before=" + loc_before \
+        + " rendered-after=" + loc_after + " armor-rating-before=" + loc_ratingBefore + " armor-rating-after=" \
+        + loc_player.GetActorValue("DamageResist") + loc_note)
+EndFunction
+
+; Registered when an armored piece locks on the player, so tempering a worn piece applies at once. Unregisters itself
+; once the piece is no longer worn.
+Event OnMenuClose(String asMenuName)
+    if asMenuName != "Crafting Menu"
+        return
+    endif
+    Actor loc_player = Game.GetPlayer()
+    if !deviceRendered || !loc_player.IsEquipped(deviceRendered)
+        UnregisterForMenu("Crafting Menu")
+        return
+    endif
+    ApplyTemper()
 EndEvent
 
 ; GooBelt_DeviceKeyword, resolved at runtime rather than held in a property.

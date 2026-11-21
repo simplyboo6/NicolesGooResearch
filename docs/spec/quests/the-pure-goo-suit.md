@@ -371,8 +371,8 @@ keyword, so DD NG's hider never hides her devices; she wears no normal armor ove
 ## Recipes
 
 Unlocked by one global, `GooBelt_SoulGooArmorRecipesUnlocked`. Twenty-four forge recipes, one per
-armored piece, with no smithing perk requirement. There are no tempering recipes
-(`docs/soul-goo-enchanting-plan.md`).
+armored piece, with no smithing perk requirement. The armored pieces are also temperable at an armor workbench for one
+Ebony Ingot, always available ([Tempering](../devices/soul-goo.md#tempering)).
 
 | Piece | Every recipe | Light: Ebony Ingots | Heavy: Ebony Ingots | Red adds | White adds |
 | --- | --- | --- | --- | --- | --- |

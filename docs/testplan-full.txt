@@ -690,6 +690,46 @@ AR9 — Black pieces unchanged
   Do: repeat S1, S4-S7 and EN1 with the original Black Soul-Goo catsuit, gloves, boots and hood.
   Expect: they behave exactly as before, including the "catsuit" put-back message and blocking.
 
+TM — Armored Soul-Goo tempering (0.3.130; docs/spec/devices/soul-goo.md "Tempering"; reasoned, unverified)
+-----------------------------------------------------------------------------------------------------------
+Setup: a fresh save, `player.additem` the Heavy Red catsuit and a Light White glove (`help "Heavy Red Soul-Goo" 4`), 10 Ebony Ingots
+(`player.additem 0005AD9D 10`), a workbench-capable smith's armor table (any "Armor Workbench", e.g. Warmaiden's), Papyrus logging on.
+Search Papyrus.0.log for "GooBelt: temper". SKSE is required.
+
+TM1 — Temper at the armor table
+  Do: unworn, open the armor workbench, Improve tab.
+  Expect: every armored piece (all 24 over the session) is listed for one Ebony Ingot; the Black originals are not listed (they have no
+      armor); no unlock quest is needed. Improving takes one ingot and the item name gains the quality ("Fine", "Superior", ...).
+TM2 — Armor total rises while worn
+  Do: lock the tempered piece on (equip it), compare the inventory armor total with an untempered one.
+  Expect: the total is higher by the improvement, and the log shows "GooBelt: temper <name> inventory=<x> rendered-before=1.0
+      rendered-after=<x> armor-rating-before=... armor-rating-after=..." with x above 1.0. T-probe 1: if it shows inventory=1.0 after
+      you tempered the piece, REPORT it (the design needs a fallback). T-probe 2: if rendered-after is above 1.0 but the armor rating
+      did not rise until you re-equipped or reloaded, report that too.
+TM3 — Temper while worn
+  Do: with the piece worn, open the armor workbench and improve it again, then close the menu.
+  Expect: after the menu closes the log shows a new "GooBelt: temper" line with the higher value, and the total rises at once.
+TM4 — Persistence
+  Do: unlock the piece with the Soul Key, lock it again; then save, quit, load.
+  Expect: after the relock a "temper" line shows the same inventory and rendered-after values; after the load "GooBelt: temper on
+      load <piece> rendered=<x>" shows the same value, and the armor total is unchanged.
+TM5 — Enchanted piece
+  Do: enchant a piece (EN1-EN3), then try to improve it at the table without, and then with, the Arcane Blacksmith perk
+      (`player.addperk 0005218E`).
+  Expect: without the perk the recipe is not offered (T-probe 5); with it, it is.
+TM6 — Perk boost
+  Do: with and without the Daedric Armor (Heavy) or Dragon Armor (Light) perk (`player.addperk`), improve the same piece and
+      compare the quality.
+  Expect (T-probe 4, either result is useful): note whether the perk doubles the improvement; the material keywords are only on the
+      rendered record, so no boost is the likelier result. Report which.
+TM7 — Unaffected devices
+  Do: lock the Black catsuit and a Goo-Steel belt.
+  Expect: no "GooBelt: temper" line for them.
+TM8 — Log lines
+  Do: after TM2-TM4, search the log.
+  Expect: one "GooBelt: temper <name> inventory=... rendered-before=... rendered-after=..." per lock and per menu close, and no
+      Papyrus errors from GooBelt_EquipScript. Send the lines back whether or not they look right.
+
 Black Soul-Goo Panel Gag and bondage monitor (reached through bondage mode since 0.3.95; 0.3.94; BG1-BG12; docs/spec/devices/bondage-mode.md "Black Soul-Goo Panel Gag")
 ------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 Setup: a NEW save (old items keep old script instances); the gag now comes from bondage mode (BM1). Have the Soul Key, a lockpick, a Soul-Goo
