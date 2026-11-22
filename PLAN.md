@@ -66,10 +66,80 @@ their steps in `docs/testplan-full.txt` and the shipped smoke run `packaging/TES
 - [ ] **Phase 5 — Nicole's Ring (`docs/spec/quests/nicoles-ring.md`):** spec written; not built.
   - [x] Research: vanilla/HearthFires marriage flow, spouse lines, slot survey, UD ring device, NFF, Devious Curses
     follower selection and lock-source detection (findings and evidence in the spec).
-  - [ ] Probe batch: slotless UD device in game, ring finger visual, NFF Wait/teammate, break-up alias fill.
-  - [ ] Build: timer and proposal; wedding and spouse lines; ring device and conversation; device controls; watcher;
-    voice, verifier and TESTPLAN NR1-NRn.
-  - [ ] In-game acceptance.
+  - [ ] **P1 — headless probes** (Mutagen dumps of the vanilla, HearthFires, Kallax and NFF plugins; record results in the
+    spec and in Verified facts). If a check fails, the next step is in parentheses.
+    - [ ] Break-up quest `07431B`: how its love-interest alias fills and when it starts after a failed wedding. (If Nicole can't
+      fill it, use our own blocking, reconcile and hurtful topics in `GooBelt_NicoleMarriage`.)
+    - [ ] Kallax's "How are the kids?" topic: quest, branch, conditions and SharedInfo use, as the template for ours.
+    - [ ] HearthFires house-choice and move-later fragments, and the `CCHouseTopic01`-`20` INFOs: the exact fragment code to
+      copy and the condition lists.
+    - [ ] Wedding scene `074791`: which phase waits on the vow line, and whether it has a timeout. (If it can stall
+      without audio, the vow voice file becomes mandatory.)
+    - [ ] Vanilla cooking TIF: its daily limit, which we copy.
+    - [ ] `02137B` hello INFOs: confirm which are the store announcement, so we leave those out.
+    - [ ] Master change: adding `HearthFires.esm` between `Dawnguard.esm` and `Dragonborn.esm` regenerates cleanly.
+      FormIDs keep their local indexes, and the master order matches the load order.
+  - [ ] **P2 — in-game probe build.** A throwaway debug ESP or console script, not packaged; write TESTPLAN NR-P steps.
+    Each check and what we do if it fails:
+    - [ ] Slotless UD ring on the player: equips, shows UD's menu with the Special button, survives a save reload, and isn't
+      stripped by UD undress or SexLab. (If it fails: an invisible slotless plain ring opened by a lesser power, the
+      spec's option b.)
+    - [ ] Ring finger visual: an art object on a finger node, following the Jewelry Limiter 3.0 tutorial. (If it fails: no
+      visual on the hand.)
+    - [ ] NFF Wait keeps Nicole a player teammate. (If not: also count `nwsFF_WaitFaction` time, using its runtime form.)
+    - [ ] NFF outfit reset on dismiss, and whether `EquipNicoleSet` recovers.
+    - [ ] Arrival stamp: trading a device through DD's container path and UD's in-menu equip prompt both stamp before the
+      lock event. (If not: add a ContainerMenu-close check.)
+  - [ ] **B1 — timer and proposal.**
+    - Quest `GooBelt_NicoleMarriage` (hidden, start-game enabled) with Player and Nicole aliases, the state variables and
+      the 14-day teammate timer.
+    - The proposal topic and its three choices, with the runtime factions (`PotentialMarriageFaction`, `JobMiscFaction`,
+      `MarriageAskedFaction`), the courting alias and stage 20, the gag notice, and the declined state.
+    - **Accept:** after 14 teammate days the proposal appears; accepting it shows Maramal's booking line with no amulet.
+  - [ ] **B2 — wedding and spouse lines.**
+    - Add the `HearthFires.esm` master.
+    - Topic overrides with our Nicole INFOs: courting hellos, wedding blocking, the break-up topics (including the
+      hurtful-choice spurn: dismiss, `PotentialFollowerFaction`, `GooBelt_NicoleHouseFaction`), the post-wedding
+      greeting with the ring lines, the player-house choices (cities and CC houses), "Stay at your farmhouse for now",
+      moving later, greetings, cooking, goodbye, and the HearthFires kids, wedding-with-children, kidnapping and skeever
+      lines.
+    - The vow voice file.
+    - Re-hire after the wedding, and the `EquipNicoleSet` re-run after each wedding dismiss.
+    - **Accept:** a full wedding run with Nicole voiced throughout. Lover's Comfort works while she follows and with the
+      farmhouse choice. There's no store income.
+  - [ ] **B3 — the ring.**
+    - `GooBelt_DeviousRing` keyword, the slotless ring pair, the optional visual, the lock after the post-wedding
+      greeting, and the authorized-removal path.
+    - The "I really love the ring" topic with its follow-up, and the controls-unlocked flag.
+    - The Special-menu button.
+    - **Accept:** the ring locks after the ceremony, can't be removed, and the button appears only after the conversation.
+  - [ ] **B4 — device controls.**
+    - New Nicole-only `SoulGooBelt` and `GooSteelBra` copies (FormIDs).
+    - The MESG menu chain (belt, bra, cuffs, catsuit pieces, hood modes, wards, sealed collar).
+    - StorageUtil choices read by `EquipNicoleSet`; a queued `WearNicolePiece` with the busy guard; removed pieces
+      destroyed.
+    - The barks.
+    - **Accept:** every choice applies and survives reload and dismiss; she wears her best armor when the catsuit is off;
+      the collar can never be removed.
+  - [ ] **B5 — protection watcher and the NFF paths.**
+    - The arrival stamp on `GooBelt_NicoleScript.OnItemAdded`.
+    - The lock-event listeners, the quest-item skip, and the reject queue (UD/DD unlock, destroy, notification). Add a DD
+      fallback to `RemoveDeviceWithRetries` for foreign devices.
+    - The wards toggle.
+    - NFF as a soft dependency: the Elope detection and forcegreet package with its lines, and Divorce detection
+      (ring removed, controls cleared, stage set restored).
+    - **Accept:** a scripted lock from another mod is rejected with the notification; a player trade is allowed; Elope
+      and Divorce behave as specified.
+  - [ ] **B6 — voice, verifier, docs, package.**
+    - About 60 lines in `tools/voice/nicole-moods.tsv`, generated with `tools/generate-voice.sh`.
+    - `Verify/NicoleMarriageVerifier.cs` (the spec's Implementation list), and TESTPLAN NR1-NRn in
+      `docs/testplan-full.txt` and the shipped smoke test.
+    - Player-doc note: don't give Nicole an NFF outfit, and Lover's Comfort works only after a house choice.
+    - `CHANGELOG.md`, and a packaged `0.3.x` build through `tools/build-package.sh`.
+  - [ ] **In-game acceptance** (TESTPLAN NR1-NRn), including runs with and without NFF, and with and without
+    Devious Curses follower curses.
+  - Not required for Phase 5: the farmhouse interior door is still owned by vanilla `TownLoreiusFarmFaction`
+    (`0284B8`), left over from the Loreius cell copy. This is a CK fix to make separately.
 
 ## Locked decisions
 
