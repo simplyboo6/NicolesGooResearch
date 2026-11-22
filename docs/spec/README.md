@@ -23,6 +23,7 @@ sources.
 | [quests/trapped-in-wards.md](quests/trapped-in-wards.md) | The Trapped in Wards quest (Phase 3). |
 | [quests/the-pure-goo-belt.md](quests/the-pure-goo-belt.md) | The Pure Goo Belt quest: the Soul-Goo belt test, the doubled magic threshold, the Black Soul-Goo belt recipe and Nicole's Soul-Goo outfit. |
 | [quests/the-pure-goo-suit.md](quests/the-pure-goo-suit.md) | The Pure Goo Suit quest: the ruin field test with Nicole as a temporary companion, her Red Soul-Goo outfit, the 24 armored Soul-Goo recipes and Nicole as a vanilla follower. |
+| [quests/nicoles-ring.md](quests/nicoles-ring.md) | Nicole's Ring (Phase 5): marrying Nicole after 14 days together, the vanilla ceremony and spouse lines, her permanent ring, the player's control of her devices, and the protection watcher. |
 
 ## Phases
 
@@ -34,6 +35,8 @@ sources.
 3. **Phase 3 — Belt evolution:** the Warded Goo-Steel set, the Goo Evolution quest and the
    Trapped in Wards quest.
 4. **Phase 4 — Packaging and walkthrough:** FOMOD packaging, CI, and the player walkthrough.
+5. **Phase 5 — Marriage:** Nicole's Ring: the proposal, the vanilla wedding and spouse features,
+   the ring and its control of Nicole's devices.
 
 ## Dependencies and compatibility
 
@@ -44,10 +47,14 @@ sources.
   `Devious Devices - Assets.esm`, `Devious Devices - Integration.esm`,
   `Devious Devices - Expansion.esm` (the DD NG version, for the Black Soul-Goo
   items, [Soul-Goo set](devices/soul-goo.md#soul-goo-set); also a master of Unforgiving Devices), `UnforgivingDevices.esp`.
+  Phase 5 adds `HearthFires.esm` between `Dawnguard.esm` and `Dragonborn.esm`
+  ([Nicole's Ring](quests/nicoles-ring.md#dependencies)).
 - **Optional:** Devious Curses (soft dependency: the plugin does not master it, and runtime code
   guards use of it with `Game.GetModByName("Devious Curses.esp") != 255`); Fuz Ro D-oh (covers
   the unvoiced Wylandriah and guard lines; Nicole's lines are voiced); powerofthree's Papyrus Extender (puts back plugs and piercings removed from
-  under the Warded belt and bra, [put-back](devices/warded.md#covered-devices-are-put-back)).
+  under the Warded belt and bra, [put-back](devices/warded.md#covered-devices-are-put-back)); Nether's Follower Framework
+  (soft dependency, guarded with `Game.GetModByName("nwsFollowerFramework.esp") != 255`; its Elope and Divorce paths,
+  [Nicole's Ring](quests/nicoles-ring.md#nff-paths)).
 - **No other-mod edits:** do not edit the UnforgivingDevices, DeviousDevicesNG, or Devious
   Curses checkouts, or any other external mod. The only intended fallback that would
   touch another mod is a PR into Unforgiving Devices, and only with explicit user approval.

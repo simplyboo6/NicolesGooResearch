@@ -63,6 +63,13 @@ their steps in `docs/testplan-full.txt` and the shipped smoke run `packaging/TES
     (`0x00098E`-`0x0009A2`, one-line scenes, 12 lines) and the `WIFollowerCommentNode` override, Serana-style.
   - [ ] In-game acceptance of the location comments (TESTPLAN LC1-LC6).
 - [ ] **Phase 4 — packaging and walkthrough:** FOMOD, release workflow, and walkthrough.
+- [ ] **Phase 5 — Nicole's Ring (`docs/spec/quests/nicoles-ring.md`):** spec written; not built.
+  - [x] Research: vanilla/HearthFires marriage flow, spouse lines, slot survey, UD ring device, NFF, Devious Curses
+    follower selection and lock-source detection (findings and evidence in the spec).
+  - [ ] Probe batch: slotless UD device in game, ring finger visual, NFF Wait/teammate, break-up alias fill.
+  - [ ] Build: timer and proposal; wedding and spouse lines; ring device and conversation; device controls; watcher;
+    voice, verifier and TESTPLAN NR1-NRn.
+  - [ ] In-game acceptance.
 
 ## Locked decisions
 
@@ -117,6 +124,9 @@ their steps in `docs/testplan-full.txt` and the shipped smoke run `packaging/TES
 ## Active known-unknowns
 
 In-game, unless stated. Test steps are in "Open work" below and `docs/testplan-full.txt`.
+
+- Nicole's Ring (Phase 5, not built): the reasoned, unverified claims are listed in the spec's "Unverified until play-tested"
+  section; resolve them in the probe batch before building on them.
 
 - Armored Soul-Goo tempering (0.3.130, TESTPLAN TM1-TM8; reasoned, unverified; the trace line `GooBelt: temper ...` answers 1 and 2):
   - T-probe 1: does `GetItemHealthPercent()` on the scripted inventory reference return the workbench improvement? A 2012 CK wiki
