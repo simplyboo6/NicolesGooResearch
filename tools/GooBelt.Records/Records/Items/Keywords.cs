@@ -15,6 +15,12 @@ internal static partial class Items
         var deviceKeyword = mod.Keywords.AddNew().WithFormKey(FormIds.DeviceKeyword);
         deviceKeyword.EditorID = "GooBelt_DeviceKeyword";
         deviceKeyword.Color = Color.Black;
+
+        // Nicole's ring is a device of this "type", which is the zad_DeviousDevice property of its equip script and never a keyword on
+        // the armor: a real zad_Devious* type would block or swap real devices (spec "The ring").
+        var deviousRing = mod.Keywords.AddNew().WithFormKey(FormIds.DeviousRing);
+        deviousRing.EditorID = "GooBelt_DeviousRing";
+        deviousRing.Color = Color.Black;
     }
 
     public static void BuildSoulKey(SkyrimMod mod)

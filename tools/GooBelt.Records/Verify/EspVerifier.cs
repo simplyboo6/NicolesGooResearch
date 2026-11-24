@@ -127,12 +127,12 @@ internal static class EspVerifier
     private static void VerifyRecordCounts(VerificationContext context)
     {
         var mod = context.Mod;
-        context.Check("136 armor records (98, plus the four spare suit pairs, Nicole's thirteen pairs and the Red and White Soul-Goo belt pairs)", mod.Armors.Count == 136);
+        context.Check("138 armor records (98, plus the four spare suit pairs, Nicole's thirteen pairs, the Red and White Soul-Goo belt pairs and Nicole's ring pair)", mod.Armors.Count == 138);
         context.Check("eight form lists (four rendered-piece lists, two catsuit color lists, the restraint list, the armored catsuit inventories)", mod.FormLists.Count == 8);
-        context.Check("thirteen armor addon records (seven, plus six Soul-Goo hood copies)", mod.ArmorAddons.Count == 13);
+        context.Check("fourteen armor addon records (seven, plus six Soul-Goo hood copies and the ring's empty one)", mod.ArmorAddons.Count == 14);
         context.Check("seven texture set records", mod.TextureSets.Count == 7);
         context.Check("no DD 000D62 override", mod.TextureSets.All(textureSet => textureSet.FormKey != GameForms.DdBeltTextureSetOverride));
-        context.Check("two keyword records", mod.Keywords.Count == 2);
+        context.Check("three keyword records (the removal token, the device keyword and the ring's device type)", mod.Keywords.Count == 3);
         context.Check("one key record", mod.Keys.Count == 1);
         context.Check("fifteen quest records (ten, plus the three commentary quests, Nicole's follower quest and the marriage quest)", mod.Quests.Count == 15);
         context.Check("fifty-eight constructible object records (eight, plus the 24 armored Soul-Goo recipes, the Red and White Soul-Goo belt recipes and the 24 armored tempering recipes)", mod.ConstructibleObjects.Count == 58);
@@ -140,7 +140,7 @@ internal static class EspVerifier
         context.Check("Nicole NPC record appears once", mod.Npcs.Count(npc => npc.EditorID == "GooBelt_Nicole") == 1);
         context.Check("Nicole is the only NPC record, with no vanilla NPC overrides", mod.Npcs.Count == 1);
         context.Check("eleven globals", mod.Globals.Count == 11);
-        context.Check("142 dialogue topics (29, plus nine for The Pure Goo Suit, the dismiss topic override, the fallback topic, the three commentary topics, the 21 of Nicole's follower quest, the four of the marriage proposal, the farmhouse choice, the kids topic and the 72 marriage topic overrides)", mod.DialogTopics.Count == 142);
+        context.Check("144 dialogue topics (29, plus nine for The Pure Goo Suit, the dismiss topic override, the fallback topic, the three commentary topics, the 21 of Nicole's follower quest, the four of the marriage proposal, the farmhouse choice, the kids topic the 72 marriage topic overrides and the two ring conversation topics)", mod.DialogTopics.Count == 144);
         context.Check("two spell records (the analysis spell and the bondage combat ability)", mod.Spells.Count == 2);
         context.Check("two magic effect records (the analysis effect and the bondage combat effect)", mod.MagicEffects.Count == 2);
         context.Check("six package records (Nicole's four routines and The Pure Goo Suit's follow and wait packages)", mod.Packages.Count == 6);

@@ -641,17 +641,18 @@ internal static partial class NicoleMarriageVerifier
             && Body("TIF_GooBelt_MarriageGreeting").Contains("Marriage.RequestRingLock()", StringComparison.Ordinal));
 
         var quest = ReadScript(repoRoot, "GooBelt_NicoleMarriageScript");
-        context.Check("RequestRingLock only records ringLockPending (a stub until batch B4)",
-            Regex.IsMatch(quest, @"Function RequestRingLock\(\)\s+_ringLockPending = True\s+Debug\.Trace\([^\n]*\)\s+EndFunction"));
+        context.Check("RequestRingLock records ringLockPending and arms the shared update (the lock itself is checked by VerifyRingScriptSources)",
+            Regex.IsMatch(quest, @"Function RequestRingLock\(\)\s+_ringLockPending = True\s+RegisterForSingleUpdate\(RingLockDelaySeconds\)\s+Debug\.Trace\([^\n]*\)\s+EndFunction"));
         context.Check("the wedding poll is RegisterForSingleUpdate(PollSeconds) with PollSeconds 3.0, armed while the wedding quest runs and stopped when it stops",
             quest.Contains("Float Property PollSeconds = 3.0 AutoReadOnly", StringComparison.Ordinal)
             && quest.Contains("Event OnUpdate()", StringComparison.Ordinal)
-            && Regex.IsMatch(quest, @"Event OnUpdate\(\)\s+if !WeddingQuest \|\| !WeddingQuest\.IsRunning\(\)\s+return")
+            && Regex.IsMatch(quest, @"Function PollWedding\(\)\s+if !WeddingQuest \|\| !WeddingQuest\.IsRunning\(\)\s+return")
             && Regex.Matches(quest, @"RegisterForSingleUpdate\(PollSeconds\)").Count == 2);
-        context.Check("the poll handles stage 10 (the gag warning, then the set) and stage 100 (the set, then SetFollower) once each",
+        context.Check("the poll handles stage 10 (the gag warning, then the set) and stage 100 (the set; the re-hire waits for the ring lock) once each",
             quest.Contains("Debug.Notification(\"A gag will block your vows.\")", StringComparison.Ordinal)
             && Regex.IsMatch(quest, @"Function HandleCeremonyStart\(\)[\s\S]*?WornHasKeyword\(GagKeyword\)[\s\S]*?ReapplyNicoleSet\(\)")
-            && Regex.IsMatch(quest, @"Function HandleVowsDone\(\)\s+ReapplyNicoleSet\(\)[\s\S]*?_followedBeforeWedding[\s\S]*?SetFollower\(loc_nicole\)")
+            && Regex.IsMatch(quest, @"Function HandleVowsDone\(\)\s+ReapplyNicoleSet\(\)\s+EndFunction")
+            && Regex.IsMatch(quest, @"Function RehireAfterWedding\(\)[\s\S]*?_followedBeforeWedding[\s\S]*?SetFollower\(loc_nicole\)")
             && quest.Contains("_startHandled = True", StringComparison.Ordinal) && quest.Contains("_doneHandled = True", StringComparison.Ordinal)
             && quest.Contains("EquipNicoleSet()", StringComparison.Ordinal));
         context.Check("the hourly tick snapshots IsPlayerTeammate into the followed-before-wedding flag only while engaged with the wedding booked (stage 30)",

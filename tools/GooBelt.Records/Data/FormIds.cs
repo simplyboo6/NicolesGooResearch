@@ -472,6 +472,19 @@ internal static class FormIds
     public static readonly FormKey MarriageKidsTopic = Id(0x000A7A);
     public static readonly FormKey MarriageKidsBranch = Id(0x000A7B);
 
+    // Nicole's Ring batch B4 (docs/spec/quests/nicoles-ring.md "The ring" and "I really love the ring"), 0x000A7C-0x000A85: the ring's
+    // device keyword, the slotless ring pair and its ARMA, the Special menu, and the "I really love the ring." topic with its follow-up.
+    public static readonly FormKey DeviousRing = Id(0x000A7C);
+    public static readonly FormKey NicoleRingInventory = Id(0x000A7D);
+    public static readonly FormKey NicoleRingRendered = Id(0x000A7E);
+    public static readonly FormKey NicoleRingArmature = Id(0x000A7F);
+    public static readonly FormKey RingSpecialMsg = Id(0x000A80);
+    public static readonly FormKey MarriageRingLoveTopic = Id(0x000A81);
+    public static readonly FormKey MarriageRingLoveBranch = Id(0x000A82);
+    public static readonly FormKey MarriageRingLoveInfo = Id(0x000A83);
+    public static readonly FormKey MarriageRingCollarTopic = Id(0x000A84);
+    public static readonly FormKey MarriageRingCollarInfo = Id(0x000A85);
+
     // Nicole's Ring batch B3a: "Stay at your farmhouse for now." (a topic of the marriage quest that her post-wedding INFO links to), its
     // blocking branch and its INFO (0x000A10-0x000A12).
     public static readonly FormKey MarriageFarmhouseTopic = Id(0x000A10);

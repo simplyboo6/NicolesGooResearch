@@ -272,3 +272,10 @@ GooBelt_MarriageKidsManyMarkarthInfo	1	warm	They're fine, though I worry. Betwee
 GooBelt_MarriageKidsManyRiftenInfo	1	warm	Fine, my love, though I keep an eye on their pockets. Riften teaches bad habits.
 GooBelt_MarriageKidsManyWhiterunInfo	1	warm	Happy. Plenty of children to play with and plenty of sunshine.
 GooBelt_MarriageKidsManyHomesteadInfo	1	warm	Wonderful. Fresh air, open space, and room for them to explore.
+
+# --- Nicole's Ring: "I really love the ring." and "Even the collar?" (B4) ---
+GooBelt_NicoleMarriageRingLoveInfo	1	warm	I'm glad. It isn't just jewelry, though.
+GooBelt_NicoleMarriageRingLoveInfo	2	clinical	It's bound to the ward in my collar. While you wear it, the collar can't be removed. Not by me, not by anyone.
+GooBelt_NicoleMarriageRingLoveInfo	3	warm	And everything else I wear is yours to decide. The belts, the cuffs, the suit. All of it.
+GooBelt_NicoleMarriageRingLoveInfo	4	warm	It's how I'm telling you I trust you completely. I know you'll keep me safe.
+GooBelt_NicoleMarriageRingCollarInfo	1	playful	Especially the collar. That one stays. It's the part that makes the rest mean something.

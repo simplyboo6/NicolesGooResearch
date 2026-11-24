@@ -89,6 +89,7 @@ internal static partial class NicoleMarriageVerifier
         VerifyEveryInfo(context, quest, nicole.FormKey);
         VerifyNicoleRecord(context, nicole);
         VerifyScripts(context, repoRoot);
+        VerifyRing(context, quest, nicole.FormKey, repoRoot);
         VerifyOverrides(context, repoRoot, nicole.FormKey);
     }
 
@@ -107,7 +108,7 @@ internal static partial class NicoleMarriageVerifier
         var script = adapter?.Scripts.SingleOrDefault(candidate => candidate.Name == "GooBelt_NicoleMarriageScript");
         context.Check("the quest carries exactly GooBelt_NicoleMarriageScript", adapter?.Scripts.Count == 1 && script is not null);
         var properties = script?.Properties.OfType<IScriptObjectPropertyGetter>().ToList() ?? [];
-        context.Check("the script has exactly seven properties, all objects", script?.Properties.Count == 7 && properties.Count == 7);
+        context.Check("the script has exactly nine properties, all objects", script?.Properties.Count == 9 && properties.Count == 9);
         (string Name, FormKey Key)[] questProperties =
         [
             ("RelationshipMarriage", new FormKey(Skyrim, 0x074793)),
@@ -115,6 +116,8 @@ internal static partial class NicoleMarriageVerifier
             ("DialogueFollower", new FormKey(Skyrim, 0x0750BA)),
             ("GooProtection", new FormKey(GooBelt, 0x812)),
             ("GagKeyword", new FormKey(DeviousAssets, 0x007EB8)),
+            ("RingInventory", new FormKey(GooBelt, 0xA7D)),
+            ("RingRendered", new FormKey(GooBelt, 0xA7E)),
         ];
         foreach (var (propertyName, key) in questProperties)
         {
@@ -221,17 +224,17 @@ internal static partial class NicoleMarriageVerifier
     {
         var mod = context.Mod;
         var branches = mod.DialogBranches.Where(branch => branch.Quest.FormKey == quest.FormKey).ToList();
-        context.Check("the marriage quest owns exactly two branches: the proposal and the farmhouse choice", branches.Count == 2);
+        context.Check("the marriage quest owns exactly three branches: the proposal, the farmhouse choice and the ring talk", branches.Count == 3);
         var branch = branches.SingleOrDefault(candidate => candidate.FormKey == new FormKey(GooBelt, 0xA07));
         context.Check("branch 000A07 is a top-level player branch starting at the proposal topic 000A06",
             branch?.FormKey == new FormKey(GooBelt, 0xA07) && branch.Category == DialogBranch.CategoryType.Player
             && branch.Flags == DialogBranch.Flag.TopLevel && branch.StartingTopic.FormKeyNullable == new FormKey(GooBelt, 0xA06));
         var view = mod.DialogViews.SingleOrDefault(candidate => candidate.FormKey == new FormKey(GooBelt, 0xA0F));
-        context.Check("view 000A0F is GooBelt_NicoleMarriageView on the marriage quest and lists branches 000A07 and 000A11",
+        context.Check("view 000A0F is GooBelt_NicoleMarriageView on the marriage quest and lists branches 000A07, 000A11 and 000A82",
             view?.EditorID == "GooBelt_NicoleMarriageView" && view.Quest.FormKey == quest.FormKey
-            && view.Branches.Select(link => link.FormKey).SequenceEqual([new FormKey(GooBelt, 0xA07), new FormKey(GooBelt, 0xA11)]));
-        context.Check("the marriage quest owns exactly its four topics and the farmhouse choice (000A10)",
-            mod.DialogTopics.Count(topic => topic.Quest.FormKeyNullable == quest.FormKey) == Topics.Length + 1);
+            && view.Branches.Select(link => link.FormKey).SequenceEqual([new FormKey(GooBelt, 0xA07), new FormKey(GooBelt, 0xA11), new FormKey(GooBelt, 0xA82)]));
+        context.Check("the marriage quest owns exactly its four topics, the farmhouse choice (000A10) and the two ring talk topics (000A81, 000A84)",
+            mod.DialogTopics.Count(topic => topic.Quest.FormKeyNullable == quest.FormKey) == Topics.Length + 3);
     }
 
     // Independent of the table: every INFO of the quest is Nicole's speaker test first, has at least one response, and legal line lengths.
@@ -317,6 +320,7 @@ internal static partial class NicoleMarriageVerifier
             IIsInDialogueWithPlayerConditionDataGetter => "IsInDialogueWithPlayer",
             IGetInCurrentLocAliasConditionDataGetter location => $"GetInCurrentLocAlias {location.LocationAliasIndex}",
             IGetRestrainedConditionDataGetter => "GetRestrained",
+            IGetItemCountConditionDataGetter count => $"GetItemCount {Key(count.ItemOrList.Link.FormKey, nicole)}",
             IGetVMQuestVariableConditionDataGetter variable => $"GetVMQuestVariable {Key(variable.Quest.Link.FormKey, nicole)} {variable.VariableName}",
             _ => data.GetType().Name,
         };

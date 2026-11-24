@@ -95,9 +95,9 @@ internal static class BondageVerifier
                 .Select(armor => armor.EditorID ?? "")
                 .Order()
                 .SequenceEqual(new[] { "GooBelt_SoulGooGag_Rendered" }.Concat(RestraintPrefixes.Select(prefix => $"{prefix}_Rendered"))
-                    .Concat(SuitDevicesVerifier.SpareRenderedEditorIds).Concat(SuitDevicesVerifier.NicoleRenderedEditorIds).Order()));
-        context.Check("KeyUnlockable is declared on exactly those 28 records",
-            mod.Armors.Count(armor => armor.VirtualMachineAdapter?.Scripts.Any(script => script.Properties.Any(property => property.Name == "KeyUnlockable")) == true) == 28);
+                    .Concat(SuitDevicesVerifier.SpareRenderedEditorIds).Concat(SuitDevicesVerifier.NicoleRenderedEditorIds).Append("GooBelt_NicoleRing_Rendered").Order()));
+        context.Check("KeyUnlockable is declared on exactly those 29 records",
+            mod.Armors.Count(armor => armor.VirtualMachineAdapter?.Scripts.Any(script => script.Properties.Any(property => property.Name == "KeyUnlockable")) == true) == 29);
         context.Check("gag is in no recipe of ours",
             !mod.ConstructibleObjects.Any(recipe => recipe.CreatedObject.FormKeyNullable == GagInventoryId
                 || recipe.Items?.Any(entry => entry.Item.Item.FormKey == GagInventoryId) == true));

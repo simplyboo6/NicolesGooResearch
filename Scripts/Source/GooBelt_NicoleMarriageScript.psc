@@ -16,6 +16,9 @@ Quest Property DialogueFollower Auto
 Quest Property GooProtection Auto
 ; zad_DeviousGag: a gag blocks the player's vows.
 Keyword Property GagKeyword Auto
+; Nicole's ring (GooBelt_NicoleRing_Inventory and _Rendered): locked on the player after the wedding, removed again by a divorce.
+Armor Property RingInventory Auto
+Armor Property RingRendered Auto
 
 ; The marriage state (spec "Implementation").
 Int Property StateNone = 0 AutoReadOnly
@@ -29,6 +32,12 @@ Int Property StateSpurned = 5 AutoReadOnly
 Int Property SuitCompleteStage = 100 AutoReadOnly
 ; The proposal topic's condition tests the timer against 14.0 (the spec's "Relationship timer"); the trace marks the day it passes.
 Float Property ProposalDays = 14.0 AutoReadOnly
+; The ring lock starts this long after the request, in real seconds. Updates do not fire in menu mode, so it runs once the greeting has closed.
+Float Property RingLockDelaySeconds = 2.0 AutoReadOnly
+; The ring lock's UD event, and the StorageUtil list of rendered devices UD reported (as the other quests keep).
+String Property LockedDevicesKey = "GooBelt_NicoleRingUDLocked" AutoReadOnly
+String Property LockedEventName = "UDEvent_DeviceLocked" AutoReadOnly
+Int Property MaxTrackedDevices = 16 AutoReadOnly
 ; One game hour between ticks.
 Float Property TickHours = 1.0 AutoReadOnly
 ; The wedding poll interval, in real seconds.
@@ -41,16 +50,20 @@ Int Property WeddingDoneStage = 100 AutoReadOnly
 
 ; No arrays (script-level arrays added after a save cannot be created on it). These two are Auto properties because the proposal
 ; topic's GetVMQuestVariable conditions read their compiler-generated backing variables ("::MarriageState_var" and
-; "::TeammateDays_var", like DD's "::canTalk_var"; a plain variable has no such name): rename them in Records/NicoleMarriage.cs too.
+; "::TeammateDays_var", like DD's "::canTalk_var"; a plain variable has no such name): rename them in Records/NicoleMarriage.cs too. ControlsUnlocked
+; is the third: the "I really love the ring" topic tests it.
 ; Write them through the functions below; the properties are Hidden because nothing else sets them.
 Int Property MarriageState = 0 Auto Hidden
 ; Game days Nicole has been the player's teammate since The Pure Goo Suit completed. It keeps counting after 14.
 Float Property TeammateDays = 0.0 Auto Hidden
+; Set by the "I really love the ring" conversation; it shows the ring's "Nicole's devices" button.
+Bool Property ControlsUnlocked = False Auto Hidden
 
 Bool _followedBeforeWedding = False
-Bool _controlsUnlocked = False
-; Set by RequestRingLock. Nothing locks the ring yet (batch B4).
+; Set by RequestRingLock, cleared once the ring is worn; a game load starts the lock again while it is set.
 Bool _ringLockPending = False
+; True while a lock attempt runs, so a game load in the middle does not start a second one.
+Bool _lockingRing = False
 ; Each wedding step runs once per ceremony: set when the poll sees the stage, cleared when it sees the quest running before stage 10.
 Bool _startHandled = False
 Bool _doneHandled = False
@@ -64,6 +77,10 @@ EndEvent
 ; Called by the Player alias script on every load; re-registers the timer in case the registration was lost.
 Function OnGameLoaded()
     Tick()
+    ; After Tick, whose wedding poll would otherwise replace this registration (the poll runs after the lock).
+    if _ringLockPending
+        RegisterForSingleUpdate(RingLockDelaySeconds)
+    endif
 EndFunction
 
 Event OnUpdateGameTime()
@@ -111,7 +128,15 @@ Function ArmWeddingPoll()
     endif
 EndFunction
 
+; One update registration serves both jobs: a pending ring lock runs first, then the wedding poll re-arms itself while the wedding runs.
 Event OnUpdate()
+    if _ringLockPending
+        LockRing()
+    endif
+    PollWedding()
+EndEvent
+
+Function PollWedding()
     if !WeddingQuest || !WeddingQuest.IsRunning()
         return
     endif
@@ -129,7 +154,7 @@ Event OnUpdate()
         HandleVowsDone()
     endif
     RegisterForSingleUpdate(PollSeconds)
-EndEvent
+EndFunction
 
 ; Stage 10 dismissed her if she was following: warn about the gag, and put her set back, since a dismiss may reset her outfit (NFF).
 Function HandleCeremonyStart()
@@ -139,16 +164,20 @@ Function HandleCeremonyStart()
     ReapplyNicoleSet()
 EndFunction
 
-; Stage 100 dismissed her again. Put her set back and, when she was traveling with the player, take her back as a follower. Batch B4 moves
-; the follow step to after the ring is locked.
+; Stage 100 dismissed her again. Put her set back; she is taken back as a follower once the ring is locked (RehireAfterWedding).
 Function HandleVowsDone()
     ReapplyNicoleSet()
-    if _followedBeforeWedding
-        Actor loc_nicole = NicoleAlias.GetActorReference()
-        if loc_nicole
-            (DialogueFollower as DialogueFollowerScript).SetFollower(loc_nicole)
-            Debug.Trace("GooBelt: Nicole follows the player again after the wedding")
-        endif
+EndFunction
+
+; The wedding dismissed her; when she was traveling with the player before it, she follows again.
+Function RehireAfterWedding()
+    if !_followedBeforeWedding
+        return
+    endif
+    Actor loc_nicole = NicoleAlias.GetActorReference()
+    if loc_nicole && !loc_nicole.IsPlayerTeammate()
+        (DialogueFollower as DialogueFollowerScript).SetFollower(loc_nicole)
+        Debug.Trace("GooBelt: Nicole follows the player again after the wedding")
     endif
 EndFunction
 
@@ -196,20 +225,81 @@ Function SetFollowerBeforeWedding(Bool abValue)
 EndFunction
 
 Bool Function AreControlsUnlocked()
-    return _controlsUnlocked
+    return ControlsUnlocked
 EndFunction
 
 Function SetControlsUnlocked(Bool abValue)
-    _controlsUnlocked = abValue
+    ControlsUnlocked = abValue
 EndFunction
 
-; Called from the post-wedding greeting (TIF_GooBelt_MarriageGreeting). Stub for batch B3a: it only records the request. Batch B4 locks
-; Nicole's ring on the player here (GooBelt_Utils.FitDeviceAndWait from a RegisterForSingleUpdate) and then takes her back as a follower.
+; The ring's "Nicole's devices" button. The control menu is batch B5; until then this only traces. True closes UD's device menu.
+Bool Function OpenDeviceControls()
+    Debug.Trace("GooBelt: device controls not built yet")
+    return True
+EndFunction
+
+; Called from the post-wedding greeting (TIF_GooBelt_MarriageGreeting). Locks Nicole's ring on the player a moment later, off the dialogue thread,
+; and then takes her back as a follower. The request stays pending until the ring is worn, so a game load retries it.
 Function RequestRingLock()
     _ringLockPending = True
-    Debug.Trace("GooBelt: the ring lock was requested (not implemented yet; batch B4)")
+    RegisterForSingleUpdate(RingLockDelaySeconds)
+    Debug.Trace("GooBelt: the ring lock was requested")
 EndFunction
 
 Bool Function IsRingLockPending()
     return _ringLockPending
+EndFunction
+
+; UD sends this once it has set a device up. Mod event registrations are not saved, so LockRing registers before every lock.
+Event OnRingDeviceLocked(String asSource, Form akWearer, Form akInventory, Form akRendered)
+    GooBelt_Utils.TrackLockedDevice(self, LockedDevicesKey, akWearer, akRendered, MaxTrackedDevices)
+EndEvent
+
+; Locks the ring on the player through DD's lock flow (so UD registers it and the authorized removal finds it), as Nicole's own pieces are.
+Function LockRing()
+    if _lockingRing
+        return
+    endif
+    zadLibs loc_libs = GooBelt_Utils.DdLibs()
+    if !RingInventory || !RingRendered || !loc_libs
+        Debug.Trace("GooBelt: cannot lock the ring (ring records or zadLibs missing); it stays pending")
+        return
+    endif
+    _lockingRing = True
+    Actor loc_player = Game.GetPlayer()
+    Bool loc_worn = loc_player.GetItemCount(RingRendered) > 0
+    if !loc_worn
+        RegisterForModEvent(LockedEventName, "OnRingDeviceLocked")
+        Int loc_attempt = 0
+        while !loc_worn && loc_attempt < GooBelt_Utils.MaxRemoveAttempts()
+            loc_attempt += 1
+            loc_worn = GooBelt_Utils.FitDeviceAndWait(self, LockedDevicesKey, loc_player, loc_libs, RingInventory, RingRendered, None, "", \
+                GooBelt_Utils.DeviceTimeoutSeconds(), GooBelt_Utils.DevicePollSeconds(), "Nicole's ring")
+            if !loc_worn
+                Debug.Trace("GooBelt: ring lock attempt " + loc_attempt + "/" + GooBelt_Utils.MaxRemoveAttempts() + " failed")
+            endif
+        endwhile
+    endif
+    _lockingRing = False
+    if loc_worn
+        _ringLockPending = False
+        Debug.Trace("GooBelt: Nicole's ring is locked on the player")
+        RehireAfterWedding()
+    endif
+EndFunction
+
+; Takes the ring off for a divorce: authorized removal (the ring is sealed against every other route) and the item destroyed. True once it is gone.
+Bool Function RemoveRing()
+    UDCustomDeviceMain loc_main = GooBelt_Utils.UdMain()
+    if !RingInventory || !RingRendered || !loc_main
+        Debug.Trace("GooBelt: cannot remove the ring (ring records or UD missing)")
+        return False
+    endif
+    Bool loc_gone = GooBelt_Utils.RemoveDeviceWithRetries(Game.GetPlayer(), loc_main, RingInventory, RingRendered, None, True, True, \
+        GooBelt_Utils.MaxRemoveAttempts(), GooBelt_Utils.DeviceTimeoutSeconds(), GooBelt_Utils.DevicePollSeconds(), \
+        GooBelt_Utils.RemoveSettleSeconds(), "Nicole's ring", True)
+    if loc_gone
+        _ringLockPending = False
+    endif
+    return loc_gone
 EndFunction

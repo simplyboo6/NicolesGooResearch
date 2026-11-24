@@ -56,7 +56,7 @@ internal static class WardedMenu
 
     // Encoded exactly like UD's own conditional buttons (UD_DefaultCustomPanelGag_SpecialInteractionMsg):
     // GetVMQuestVariable on the subject, UDCustomDeviceMain, EqualTo 1, no flags.
-    private static MessageButton Button(string text, int? switchNumber)
+    internal static MessageButton Button(string text, int? switchNumber)
     {
         var button = new MessageButton { Text = text };
         if (switchNumber is { } number)

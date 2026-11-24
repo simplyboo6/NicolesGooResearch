@@ -69,16 +69,16 @@ internal static class WardedMenuVerifier
                 && lockout.MenuButtons.All(button => button.Conditions.Count == 0));
         }
 
-        context.Check("three message records", mod.Messages.Count == 3);
+        context.Check("four message records (the Warded menu, the restraints' menu, the lockout picker and the ring's menu)", mod.Messages.Count == 4);
 
         foreach (var armor in mod.Armors)
         {
             var script = armor.VirtualMachineAdapter?.Scripts
                 .FirstOrDefault(candidate => candidate.Properties.Any(property => MenuProperties.Contains(property.Name)));
-            if (armor.EditorID is "GooBelt_SoulGooGag_Rendered" or "GooBelt_SoulGooBinding_Rendered"
+            if (armor.EditorID is "GooBelt_SoulGooGag_Rendered" or "GooBelt_SoulGooBinding_Rendered" or "GooBelt_NicoleRing_Rendered"
                 || (armor.EditorID is { } editorId && System.Text.RegularExpressions.Regex.IsMatch(editorId, "^GooBelt_SoulGoo(Red|White)?(Armbinder|Boxbinder|Butterfly)_Rendered$")))
             {
-                // The panel gag uses UD's own Special menu and the restraints their own; BondageVerifier checks them.
+                // The panel gag uses UD's own Special menu and the restraints their own, the ring its own; BondageVerifier and NicoleMarriageVerifier check them.
                 continue;
             }
 

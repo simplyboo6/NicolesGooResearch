@@ -30,6 +30,7 @@ internal static partial class Dialogue
     // "::canTalk_var" (verified in the compiled PEX: Auto properties get it, a plain variable does not).
     internal const string MarriageTeammateDaysVariable = "::TeammateDays_var";
     internal const string MarriageStateVariable = "::MarriageState_var";
+    internal const string MarriageControlsUnlockedVariable = "::ControlsUnlocked_var";
 
     private static void BuildNicoleMarriage(SkyrimMod mod, Npc nicole)
     {
@@ -48,6 +49,8 @@ internal static partial class Dialogue
         script.Properties.Add(BuildHelpers.ObjectProperty("DialogueFollower", GameForms.DialogueFollowerQuest));
         script.Properties.Add(BuildHelpers.ObjectProperty("GooProtection", FormIds.GooProtectionQuest));
         script.Properties.Add(BuildHelpers.ObjectProperty("GagKeyword", GameForms.ZadDeviousGag));
+        script.Properties.Add(BuildHelpers.ObjectProperty("RingInventory", FormIds.NicoleRingInventory));
+        script.Properties.Add(BuildHelpers.ObjectProperty("RingRendered", FormIds.NicoleRingRendered));
         var adapter = BuildHelpers.QuestAdapter(script);
         adapter.Aliases.Add(
             BuildHelpers.AliasScript(FormIds.NicoleMarriageQuest, "Player", MarriagePlayerAliasId, "GooBelt_NicoleMarriagePlayerAlias"));
@@ -123,7 +126,8 @@ internal static partial class Dialogue
 
         // Her post-wedding greeting links to the farmhouse choice, so its branch is in the view too.
         var farmhouseBranch = BuildMarriageFarmhouse(mod, nicole);
-        CreateView(mod, quest, FormIds.NicoleMarriageView, "GooBelt_NicoleMarriageView", branch, farmhouseBranch);
+        var ringTalkBranch = BuildMarriageRingTalk(mod, quest, nicole);
+        CreateView(mod, quest, FormIds.NicoleMarriageView, "GooBelt_NicoleMarriageView", branch, farmhouseBranch, ringTalkBranch);
         BuildNicoleMarriageOverrides(mod, nicole);
     }
 
