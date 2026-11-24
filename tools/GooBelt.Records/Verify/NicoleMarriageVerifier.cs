@@ -5,9 +5,9 @@ using Mutagen.Bethesda.Skyrim;
 namespace GooBelt.Records;
 
 // Nicole's Ring batch B2 (docs/spec/quests/nicoles-ring.md "Relationship timer" and "Proposal"): the hidden GooBelt_NicoleMarriage quest and
-// the proposal topic. Expectations are written out independently of the builder (literal FormIDs, text and conditions as text).
+// the proposal topic; batch B3a adds the overrides of the vanilla and HearthFires marriage topics (NicoleMarriageVerifier.Overrides.cs). Expectations are written out independently of the builder (literal FormIDs, text and conditions as text).
 // Vanilla IDs were read from Skyrim.esm on 2026-11-24 (PLAN.md "Nicole's Ring (Phase 5)").
-internal static class NicoleMarriageVerifier
+internal static partial class NicoleMarriageVerifier
 {
     private const int MaxLineLength = 150;
     private const int MaxPromptLength = 80;
@@ -89,6 +89,7 @@ internal static class NicoleMarriageVerifier
         VerifyEveryInfo(context, quest, nicole.FormKey);
         VerifyNicoleRecord(context, nicole);
         VerifyScripts(context, repoRoot);
+        VerifyOverrides(context, repoRoot, nicole.FormKey);
     }
 
     private static void VerifyAliasesAndScript(VerificationContext context, Quest quest)
@@ -106,7 +107,21 @@ internal static class NicoleMarriageVerifier
         var script = adapter?.Scripts.SingleOrDefault(candidate => candidate.Name == "GooBelt_NicoleMarriageScript");
         context.Check("the quest carries exactly GooBelt_NicoleMarriageScript", adapter?.Scripts.Count == 1 && script is not null);
         var properties = script?.Properties.OfType<IScriptObjectPropertyGetter>().ToList() ?? [];
-        context.Check("the script has exactly two properties, both objects", script?.Properties.Count == 2 && properties.Count == 2);
+        context.Check("the script has exactly seven properties, all objects", script?.Properties.Count == 7 && properties.Count == 7);
+        (string Name, FormKey Key)[] questProperties =
+        [
+            ("RelationshipMarriage", new FormKey(Skyrim, 0x074793)),
+            ("WeddingQuest", new FormKey(Skyrim, 0x07404E)),
+            ("DialogueFollower", new FormKey(Skyrim, 0x0750BA)),
+            ("GooProtection", new FormKey(GooBelt, 0x812)),
+            ("GagKeyword", new FormKey(DeviousAssets, 0x007EB8)),
+        ];
+        foreach (var (propertyName, key) in questProperties)
+        {
+            context.Check($"script property {propertyName} is {key.ModKey.FileName}:{key.ID:X6}",
+                properties.SingleOrDefault(property => property.Name == propertyName)?.Object.FormKey == key);
+        }
+
         var aliasProperty = properties.SingleOrDefault(property => property.Name == "NicoleAlias");
         context.Check("script property NicoleAlias is alias 1 of this quest",
             aliasProperty?.Alias == 1 && aliasProperty.Object.FormKey == quest.FormKey);
@@ -206,17 +221,17 @@ internal static class NicoleMarriageVerifier
     {
         var mod = context.Mod;
         var branches = mod.DialogBranches.Where(branch => branch.Quest.FormKey == quest.FormKey).ToList();
-        context.Check("the marriage quest owns exactly one branch", branches.Count == 1);
-        var branch = branches.SingleOrDefault();
+        context.Check("the marriage quest owns exactly two branches: the proposal and the farmhouse choice", branches.Count == 2);
+        var branch = branches.SingleOrDefault(candidate => candidate.FormKey == new FormKey(GooBelt, 0xA07));
         context.Check("branch 000A07 is a top-level player branch starting at the proposal topic 000A06",
             branch?.FormKey == new FormKey(GooBelt, 0xA07) && branch.Category == DialogBranch.CategoryType.Player
             && branch.Flags == DialogBranch.Flag.TopLevel && branch.StartingTopic.FormKeyNullable == new FormKey(GooBelt, 0xA06));
         var view = mod.DialogViews.SingleOrDefault(candidate => candidate.FormKey == new FormKey(GooBelt, 0xA0F));
-        context.Check("view 000A0F is GooBelt_NicoleMarriageView on the marriage quest and lists branch 000A07",
+        context.Check("view 000A0F is GooBelt_NicoleMarriageView on the marriage quest and lists branches 000A07 and 000A11",
             view?.EditorID == "GooBelt_NicoleMarriageView" && view.Quest.FormKey == quest.FormKey
-            && view.Branches.Select(link => link.FormKey).SequenceEqual([new FormKey(GooBelt, 0xA07)]));
-        context.Check("the marriage quest owns exactly its four topics",
-            mod.DialogTopics.Count(topic => topic.Quest.FormKeyNullable == quest.FormKey) == Topics.Length);
+            && view.Branches.Select(link => link.FormKey).SequenceEqual([new FormKey(GooBelt, 0xA07), new FormKey(GooBelt, 0xA11)]));
+        context.Check("the marriage quest owns exactly its four topics and the farmhouse choice (000A10)",
+            mod.DialogTopics.Count(topic => topic.Quest.FormKeyNullable == quest.FormKey) == Topics.Length + 1);
     }
 
     // Independent of the table: every INFO of the quest is Nicole's speaker test first, has at least one response, and legal line lengths.
@@ -284,6 +299,7 @@ internal static class NicoleMarriageVerifier
             CompareOperator.EqualTo => "==",
             CompareOperator.LessThanOrEqualTo => "<=",
             CompareOperator.GreaterThanOrEqualTo => ">=",
+            CompareOperator.NotEqualTo => "!=",
             var other => other.ToString(),
         };
         var value = condition is IConditionFloatGetter number ? number.ComparisonValue.ToString(CultureInfo.InvariantCulture) : "(global)";
@@ -294,6 +310,10 @@ internal static class NicoleMarriageVerifier
             IGetInFactionConditionDataGetter faction => $"GetInFaction {Key(faction.Faction.Link.FormKey, nicole)}",
             IWornHasKeywordConditionDataGetter worn => $"WornHasKeyword {Key(worn.Keyword.Link.FormKey, nicole)}",
             IGetStageDoneConditionDataGetter stage => $"GetStageDone {Key(stage.Quest.Link.FormKey, nicole)} {stage.Stage}",
+            IGetStageConditionDataGetter stage => $"GetStage {Key(stage.Quest.Link.FormKey, nicole)}",
+            IGetIsAliasRefConditionDataGetter alias => $"GetIsAliasRef {alias.ReferenceAliasIndex}",
+            IGetInCellConditionDataGetter cell => $"GetInCell {Key(cell.Cell.Link.FormKey, nicole)}",
+            IIsInDialogueWithPlayerConditionDataGetter => "IsInDialogueWithPlayer",
             IGetVMQuestVariableConditionDataGetter variable => $"GetVMQuestVariable {Key(variable.Quest.Link.FormKey, nicole)} {variable.VariableName}",
             _ => data.GetType().Name,
         };

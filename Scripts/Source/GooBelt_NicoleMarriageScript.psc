@@ -5,6 +5,17 @@ Scriptname GooBelt_NicoleMarriageScript extends Quest
 ReferenceAlias Property NicoleAlias Auto
 ; The Pure Goo Suit quest: the timer starts at its stage 100.
 Quest Property PureGooSuit Auto
+; Vanilla's courting quest RelationshipMarriage (074793): its stage 30 means Maramal has booked the wedding.
+Quest Property RelationshipMarriage Auto
+; Vanilla's wedding quest RelationshipMarriageWedding (07404E). It runs from the booking; stage 10 is the ceremony starting (it dismisses a
+; following spouse) and stage 100 the vows done (a second dismiss, and it starts the post-wedding quest).
+Quest Property WeddingQuest Auto
+; The follower quest (DialogueFollower, 0750BA): SetFollower makes her follow again after the ceremony dismissed her.
+Quest Property DialogueFollower Auto
+; The Goo Protection quest, whose script (GooBelt_QuestController) re-applies her set.
+Quest Property GooProtection Auto
+; zad_DeviousGag: a gag blocks the player's vows.
+Keyword Property GagKeyword Auto
 
 ; The marriage state (spec "Implementation").
 Int Property StateNone = 0 AutoReadOnly
@@ -20,6 +31,13 @@ Int Property SuitCompleteStage = 100 AutoReadOnly
 Float Property ProposalDays = 14.0 AutoReadOnly
 ; One game hour between ticks.
 Float Property TickHours = 1.0 AutoReadOnly
+; The wedding poll interval, in real seconds.
+Float Property PollSeconds = 3.0 AutoReadOnly
+; RelationshipMarriage stage 30: booked at Maramal.
+Int Property BookedStage = 30 AutoReadOnly
+; RelationshipMarriageWedding stages: 10 is the ceremony starting, 100 the vows done.
+Int Property WeddingStartStage = 10 AutoReadOnly
+Int Property WeddingDoneStage = 100 AutoReadOnly
 
 ; No arrays (script-level arrays added after a save cannot be created on it). These two are Auto properties because the proposal
 ; topic's GetVMQuestVariable conditions read their compiler-generated backing variables ("::MarriageState_var" and
@@ -31,6 +49,11 @@ Float Property TeammateDays = 0.0 Auto Hidden
 
 Bool _followedBeforeWedding = False
 Bool _controlsUnlocked = False
+; Set by RequestRingLock. Nothing locks the ring yet (batch B4).
+Bool _ringLockPending = False
+; Each wedding step runs once per ceremony: set when the poll sees the stage, cleared when it sees the quest running before stage 10.
+Bool _startHandled = False
+Bool _doneHandled = False
 ; Game time (Utility.GetCurrentGameTime, in days) of the last tick, or 0.0 before the first.
 Float _lastTick = 0.0
 
@@ -58,7 +81,82 @@ Function Tick()
         endif
     endif
     _lastTick = loc_now
+    RecordFollowing()
+    ArmWeddingPoll()
     RegisterForSingleUpdateGameTime(TickHours)
+EndFunction
+
+; While engaged with the wedding booked, remembers whether she is the player's teammate, so that after the ceremony dismisses her the quest
+; can take her back. Stops at the ceremony: the dismiss would record that she is not following.
+Function RecordFollowing()
+    if MarriageState != StateEngaged || _startHandled || !RelationshipMarriage || !RelationshipMarriage.GetStageDone(BookedStage)
+        return
+    endif
+    Actor loc_nicole = NicoleAlias.GetActorReference()
+    if !loc_nicole
+        return
+    endif
+    Bool loc_following = loc_nicole.IsPlayerTeammate()
+    ; Read the stage after the teammate flag: a dismiss that landed in between is not recorded.
+    if !WeddingQuest || !WeddingQuest.IsRunning() || !WeddingQuest.GetStageDone(WeddingStartStage)
+        _followedBeforeWedding = loc_following
+    endif
+EndFunction
+
+; Polls the wedding quest while it runs, because vanilla gives no event for its stages. Stops when the quest stops; the hourly tick and a
+; game load start it again.
+Function ArmWeddingPoll()
+    if WeddingQuest && WeddingQuest.IsRunning()
+        RegisterForSingleUpdate(PollSeconds)
+    endif
+EndFunction
+
+Event OnUpdate()
+    if !WeddingQuest || !WeddingQuest.IsRunning()
+        return
+    endif
+    if !WeddingQuest.GetStageDone(WeddingStartStage)
+        ; A ceremony that has not started: arm both steps for it and keep the following flag current.
+        _startHandled = False
+        _doneHandled = False
+        RecordFollowing()
+    elseif !_startHandled
+        _startHandled = True
+        HandleCeremonyStart()
+    endif
+    if WeddingQuest.GetStageDone(WeddingDoneStage) && !_doneHandled
+        _doneHandled = True
+        HandleVowsDone()
+    endif
+    RegisterForSingleUpdate(PollSeconds)
+EndEvent
+
+; Stage 10 dismissed her if she was following: warn about the gag, and put her set back, since a dismiss may reset her outfit (NFF).
+Function HandleCeremonyStart()
+    if Game.GetPlayer().WornHasKeyword(GagKeyword)
+        Debug.Notification("A gag will block your vows.")
+    endif
+    ReapplyNicoleSet()
+EndFunction
+
+; Stage 100 dismissed her again. Put her set back and, when she was traveling with the player, take her back as a follower. Batch B4 moves
+; the follow step to after the ring is locked.
+Function HandleVowsDone()
+    ReapplyNicoleSet()
+    if _followedBeforeWedding
+        Actor loc_nicole = NicoleAlias.GetActorReference()
+        if loc_nicole
+            (DialogueFollower as DialogueFollowerScript).SetFollower(loc_nicole)
+            Debug.Trace("GooBelt: Nicole follows the player again after the wedding")
+        endif
+    endif
+EndFunction
+
+Function ReapplyNicoleSet()
+    GooBelt_QuestController loc_controller = GooProtection as GooBelt_QuestController
+    if loc_controller
+        loc_controller.EquipNicoleSet()
+    endif
 EndFunction
 
 ; Time counts only after The Pure Goo Suit is complete and only while she is the player's teammate (following, or told to wait),
@@ -103,4 +201,15 @@ EndFunction
 
 Function SetControlsUnlocked(Bool abValue)
     _controlsUnlocked = abValue
+EndFunction
+
+; Called from the post-wedding greeting (TIF_GooBelt_MarriageGreeting). Stub for batch B3a: it only records the request. Batch B4 locks
+; Nicole's ring on the player here (GooBelt_Utils.FitDeviceAndWait from a RegisterForSingleUpdate) and then takes her back as a follower.
+Function RequestRingLock()
+    _ringLockPending = True
+    Debug.Trace("GooBelt: the ring lock was requested (not implemented yet; batch B4)")
+EndFunction
+
+Bool Function IsRingLockPending()
+    return _ringLockPending
 EndFunction

@@ -1,6 +1,7 @@
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
+using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Skyrim;
 
 namespace GooBelt.Records;
@@ -18,7 +19,7 @@ internal static class VoiceVerifier
 
     private sealed record ManifestFile(List<ManifestEntry> Lines);
 
-    private sealed record ManifestEntry(string File, string InfoEditorId, int ResponseNumber, string Mood, string Text, string TextSha256);
+    private sealed record ManifestEntry(string File, string? Plugin, string InfoEditorId, int ResponseNumber, string Mood, string Text, string TextSha256);
 
     private sealed record StateFile(Dictionary<string, StateEntry> Lines);
 
@@ -209,7 +210,6 @@ internal static class VoiceVerifier
         string cloneRevision)
     {
         const string Fix = "fix: tools/generate-voice.sh";
-        var directory = Path.Combine(repoRoot, VoiceManifest.AudioRelativeDirectory);
         var statePath = Path.Combine(repoRoot, VoiceManifest.StateRelativePath);
         StateFile? state;
         try
@@ -225,9 +225,16 @@ internal static class VoiceVerifier
         }
 
         var stateLines = state?.Lines ?? [];
-        var files = Directory.Exists(directory)
-            ? Directory.EnumerateFiles(directory, "*.fuz").Select(Path.GetFileName).OfType<string>().ToHashSet(StringComparer.Ordinal)
-            : [];
+        // A line's file is under the plugin that defines its INFO: ours, or Skyrim.esm for the wedding vow. The orphan check reads each folder
+        // the manifest uses.
+        string DirectoryOf(ManifestEntry line) =>
+            Path.Combine(repoRoot, line.Plugin is null ? VoiceManifest.AudioRelativeDirectory : VoiceManifest.AudioDirectory(ModKey.FromFileName(line.Plugin)));
+        var directories = lines.Select(DirectoryOf).Append(Path.Combine(repoRoot, VoiceManifest.AudioRelativeDirectory)).Distinct().ToList();
+        var filesByDirectory = directories.ToDictionary(
+            directory => directory,
+            directory => Directory.Exists(directory)
+                ? Directory.EnumerateFiles(directory, "*.fuz").Select(Path.GetFileName).OfType<string>().ToHashSet(StringComparer.Ordinal)
+                : []);
         var expected = lines.Select(line => line.File).ToHashSet(StringComparer.Ordinal);
         context.Check("voice manifest file names are unique", expected.Count == lines.Count);
 
@@ -239,7 +246,7 @@ internal static class VoiceVerifier
         var guardMissing = new List<string>();
         foreach (var line in lines)
         {
-            if (!files.Contains(line.File))
+            if (!filesByDirectory[DirectoryOf(line)].Contains(line.File))
             {
                 missing.Add(line.File);
                 continue;
@@ -266,7 +273,7 @@ internal static class VoiceVerifier
                 guardFailed.Add(line.File);
             }
 
-            var bytes = File.ReadAllBytes(Path.Combine(directory, line.File));
+            var bytes = File.ReadAllBytes(Path.Combine(DirectoryOf(line), line.File));
             if (!bytes.AsSpan().StartsWith("FUZE"u8))
             {
                 badHeader.Add(line.File);
@@ -278,7 +285,7 @@ internal static class VoiceVerifier
             }
         }
 
-        var orphanFiles = files.Where(file => !expected.Contains(file)).Order(StringComparer.Ordinal).ToList();
+        var orphanFiles = filesByDirectory.Values.SelectMany(files => files).Where(file => !expected.Contains(file)).Order(StringComparer.Ordinal).ToList();
         var orphanState = stateLines.Keys.Where(file => !expected.Contains(file)).Order(StringComparer.Ordinal).ToList();
 
         Report(context, "voice files missing for manifest lines", missing, Fix);

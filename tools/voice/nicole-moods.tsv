@@ -171,3 +171,81 @@ GooBelt_NicoleMarriageProposeInfo	3	warm	A ring of mine, not the temple's. Once 
 GooBelt_NicoleMarriageAcceptInfo	1	warm	Then yes. Speak to Maramal at the Temple of Mara. I'll be there.
 GooBelt_NicoleMarriageRingQuestionInfo	1	warm	The kind that means something. I'll explain once it's on you, I promise.
 GooBelt_NicoleMarriageDeclineInfo	1	warm	Then I can't say yes. Not yet. Ask me again when you can.
+# --- Nicole's Ring: engagement, wedding, break-up and houses (B3a) ---
+GooBelt_MarriageCourtingEngagedInfo	1	warm	Have you spoken to Maramal yet? I've already planned what to wear. Within limits.
+GooBelt_MarriageCourtingBookedInfo	1	playful	I'll see you at the temple. Try not to be late; I keep careful records.
+GooBelt_MarriageBlockingWeddingDayInfo	1	warm	I never pictured this in a temple. I pictured it in a laboratory, frankly. This is better.
+GooBelt_MarriageBlockingWalkedOutInfo	1	angry	You asked me. Remember that. Just go.
+GooBelt_MarriageBreakUpBlockingInfo	1	angry	You left me at the temple. I don't know what to say to you.
+GooBelt_MarriageBreakUpReconcileInfo	1	warm	All right. Because it's you, we'll try again.
+GooBelt_MarriageBreakUpHurtfulInfo	1	angry	Then get out of my sight.
+GooBelt_MarriagePostWeddingInfo	1	warm	Give me your hand. Maramal's ring is for everyone else.
+GooBelt_MarriagePostWeddingInfo	2	warm	This one is just for us.
+GooBelt_MarriagePostWeddingInfo	3	warm	There. It's sealed now. There's no clasp to look for.
+GooBelt_MarriagePostWeddingInfo	4	warm	Married. It feels less like an experiment than I thought it would. Where are we living, then?
+GooBelt_MarriagePostWeddingChildrenInfo	1	warm	Give me your hand. Maramal's ring is for everyone else.
+GooBelt_MarriagePostWeddingChildrenInfo	2	warm	This one is just for us.
+GooBelt_MarriagePostWeddingChildrenInfo	3	warm	There. It's sealed now. There's no clasp to look for.
+GooBelt_MarriagePostWeddingChildrenInfo	4	warm	This is the happiest day of my life. Where shall we live?
+GooBelt_MarriageAdoptionLimiterInfo	1	warm	But you have children. We'll need somewhere with room for all of us.
+GooBelt_MarriageWeddingOwnHouseInfo	1	warm	Living with you would suit me perfectly.
+GooBelt_MarriageWeddingWhiterunInfo	1	warm	Then I'll move my things there. Some of my notes may come with me. Most of them.
+GooBelt_MarriageWeddingRiftenInfo	1	warm	Then I'll move my things there. Some of my notes may come with me. Most of them.
+GooBelt_MarriageWeddingMarkarthInfo	1	warm	Then I'll move my things there. Some of my notes may come with me. Most of them.
+GooBelt_MarriageWeddingWindhelmInfo	1	warm	Then I'll move my things there. Some of my notes may come with me. Most of them.
+GooBelt_MarriageWeddingSolitudeInfo	1	warm	Then I'll move my things there. Some of my notes may come with me. Most of them.
+GooBelt_MarriageWeddingFalkreathInfo	1	warm	Then I'll move my things there. Some of my notes may come with me. Most of them.
+GooBelt_MarriageWeddingHjaalmarchInfo	1	warm	Then I'll move my things there. Some of my notes may come with me. Most of them.
+GooBelt_MarriageWeddingPaleInfo	1	warm	Then I'll move my things there. Some of my notes may come with me. Most of them.
+GooBelt_MarriageWeddingCcHouse01Info	1	warm	Then I'll move my things there. Some of my notes may come with me. Most of them.
+GooBelt_MarriageWeddingCcHouse02Info	1	warm	Then I'll move my things there. Some of my notes may come with me. Most of them.
+GooBelt_MarriageWeddingCcHouse03Info	1	warm	Then I'll move my things there. Some of my notes may come with me. Most of them.
+GooBelt_MarriageWeddingCcHouse04Info	1	warm	Then I'll move my things there. Some of my notes may come with me. Most of them.
+GooBelt_MarriageWeddingCcHouse05Info	1	warm	Then I'll move my things there. Some of my notes may come with me. Most of them.
+GooBelt_MarriageWeddingCcHouse06Info	1	warm	Then I'll move my things there. Some of my notes may come with me. Most of them.
+GooBelt_MarriageWeddingCcHouse07Info	1	warm	Then I'll move my things there. Some of my notes may come with me. Most of them.
+GooBelt_MarriageWeddingCcHouse08Info	1	warm	Then I'll move my things there. Some of my notes may come with me. Most of them.
+GooBelt_MarriageWeddingCcHouse09Info	1	warm	Then I'll move my things there. Some of my notes may come with me. Most of them.
+GooBelt_MarriageWeddingCcHouse10Info	1	warm	Then I'll move my things there. Some of my notes may come with me. Most of them.
+GooBelt_MarriageWeddingCcHouse11Info	1	warm	Then I'll move my things there. Some of my notes may come with me. Most of them.
+GooBelt_MarriageWeddingCcHouse12Info	1	warm	Then I'll move my things there. Some of my notes may come with me. Most of them.
+GooBelt_MarriageWeddingCcHouse13Info	1	warm	Then I'll move my things there. Some of my notes may come with me. Most of them.
+GooBelt_MarriageWeddingCcHouse14Info	1	warm	Then I'll move my things there. Some of my notes may come with me. Most of them.
+GooBelt_MarriageWeddingCcHouse15Info	1	warm	Then I'll move my things there. Some of my notes may come with me. Most of them.
+GooBelt_MarriageWeddingCcHouse16Info	1	warm	Then I'll move my things there. Some of my notes may come with me. Most of them.
+GooBelt_MarriageWeddingCcHouse17Info	1	warm	Then I'll move my things there. Some of my notes may come with me. Most of them.
+GooBelt_MarriageWeddingCcHouse18Info	1	warm	Then I'll move my things there. Some of my notes may come with me. Most of them.
+GooBelt_MarriageWeddingCcHouse19Info	1	warm	Then I'll move my things there. Some of my notes may come with me. Most of them.
+GooBelt_MarriageWeddingCcHouse20Info	1	warm	Then I'll move my things there. Some of my notes may come with me. Most of them.
+GooBelt_NicoleMarriageFarmhouseInfo	1	warm	I'll keep the forge warm. Come and find me whenever you like.
+GooBelt_MarriageMoveChoiceInfo	1	warm	Oh? Where would you like us to go?
+GooBelt_MarriageMoveOwnHouseInfo	1	warm	I'll get everything ready and meet you there, my love.
+GooBelt_MarriageMoveWhiterunInfo	1	warm	I'll get everything ready and meet you there, my love.
+GooBelt_MarriageMoveRiftenInfo	1	warm	I'll get everything ready and meet you there, my love.
+GooBelt_MarriageMoveMarkarthInfo	1	warm	I'll get everything ready and meet you there, my love.
+GooBelt_MarriageMoveWindhelmInfo	1	warm	I'll get everything ready and meet you there, my love.
+GooBelt_MarriageMoveSolitudeInfo	1	warm	I'll get everything ready and meet you there, my love.
+GooBelt_MarriageMoveFalkreathInfo	1	warm	I'll get everything ready and meet you there, my love.
+GooBelt_MarriageMoveHjaalmarchInfo	1	warm	I'll get everything ready and meet you there, my love.
+GooBelt_MarriageMovePaleInfo	1	warm	I'll get everything ready and meet you there, my love.
+GooBelt_MarriageMoveCcHouse01Info	1	warm	I'll get everything ready and meet you there, my love.
+GooBelt_MarriageMoveCcHouse02Info	1	warm	I'll get everything ready and meet you there, my love.
+GooBelt_MarriageMoveCcHouse03Info	1	warm	I'll get everything ready and meet you there, my love.
+GooBelt_MarriageMoveCcHouse04Info	1	warm	I'll get everything ready and meet you there, my love.
+GooBelt_MarriageMoveCcHouse05Info	1	warm	I'll get everything ready and meet you there, my love.
+GooBelt_MarriageMoveCcHouse06Info	1	warm	I'll get everything ready and meet you there, my love.
+GooBelt_MarriageMoveCcHouse07Info	1	warm	I'll get everything ready and meet you there, my love.
+GooBelt_MarriageMoveCcHouse08Info	1	warm	I'll get everything ready and meet you there, my love.
+GooBelt_MarriageMoveCcHouse09Info	1	warm	I'll get everything ready and meet you there, my love.
+GooBelt_MarriageMoveCcHouse10Info	1	warm	I'll get everything ready and meet you there, my love.
+GooBelt_MarriageMoveCcHouse11Info	1	warm	I'll get everything ready and meet you there, my love.
+GooBelt_MarriageMoveCcHouse12Info	1	warm	I'll get everything ready and meet you there, my love.
+GooBelt_MarriageMoveCcHouse13Info	1	warm	I'll get everything ready and meet you there, my love.
+GooBelt_MarriageMoveCcHouse14Info	1	warm	I'll get everything ready and meet you there, my love.
+GooBelt_MarriageMoveCcHouse15Info	1	warm	I'll get everything ready and meet you there, my love.
+GooBelt_MarriageMoveCcHouse16Info	1	warm	I'll get everything ready and meet you there, my love.
+GooBelt_MarriageMoveCcHouse17Info	1	warm	I'll get everything ready and meet you there, my love.
+GooBelt_MarriageMoveCcHouse18Info	1	warm	I'll get everything ready and meet you there, my love.
+GooBelt_MarriageMoveCcHouse19Info	1	warm	I'll get everything ready and meet you there, my love.
+GooBelt_MarriageMoveCcHouse20Info	1	warm	I'll get everything ready and meet you there, my love.
+GooBelt_MarriageVowInfo	1	warm	I do. Now and forever.

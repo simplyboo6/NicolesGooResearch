@@ -468,6 +468,25 @@ internal static class FormIds
     public static readonly FormKey MarriageDeclineInfo = Id(0x000A0E);
     public static readonly FormKey NicoleMarriageView = Id(0x000A0F);
 
+    // Nicole's Ring batch B3a: "Stay at your farmhouse for now." (a topic of the marriage quest that her post-wedding INFO links to), its
+    // blocking branch and its INFO (0x000A10-0x000A12).
+    public static readonly FormKey MarriageFarmhouseTopic = Id(0x000A10);
+    public static readonly FormKey MarriageFarmhouseBranch = Id(0x000A11);
+    public static readonly FormKey MarriageFarmhouseInfo = Id(0x000A12);
+
+    // Nicole's own INFO in each overridden vanilla or HearthFires marriage topic (Records/NicoleMarriageOverrides.cs), 0x000A20-0x000A64: one
+    // slot per topic, numbered as MarriageInfoSlot says. Never renumber a slot.
+    private const uint MarriageOverrideInfoBase = 0x000A20;
+
+    public static FormKey MarriageOverrideInfo(MarriageInfoSlot slot) => Id(MarriageOverrideInfoBase + (uint)slot);
+
+    // The Creation Club house topics, 01-20, after the named slots: WeddingCcHouse01 + (number - 1) and MoveCcHouse01 + (number - 1).
+    public static FormKey MarriageWeddingCcHouseInfo(int number) =>
+        MarriageOverrideInfo(MarriageInfoSlot.WeddingCcHouse01 + (number - 1));
+
+    public static FormKey MarriageMoveCcHouseInfo(int number) =>
+        MarriageOverrideInfo(MarriageInfoSlot.MoveCcHouse01 + (number - 1));
+
     // Nicole's own voice type (synthetic voice, tools/voice): its EditorID is the voice folder name.
     public static readonly FormKey NicoleVoiceType = Id(0x0009A3);
 
@@ -519,8 +538,64 @@ internal static class FormIds
             keys.Add(NicoleRendered(piece));
         }
 
+        // The slots of the Creation Club houses are the range after WeddingCcHouse01 and MoveCcHouse01, not named members.
+        for (var slot = 0; slot < MarriageInfoSlotCount; slot++)
+        {
+            keys.Add(MarriageOverrideInfo((MarriageInfoSlot)slot));
+        }
+
         return keys;
     }
 
+    /// <summary>The number of marriage override INFO slots, 0 to 68.</summary>
+    internal const int MarriageInfoSlotCount = 69;
+
     private static FormKey Id(uint id) => new(GameForms.GooBelt, id);
+}
+
+/// <summary>
+/// The slot of each of Nicole's INFOs in the overridden marriage topics (FormIds.MarriageOverrideInfo: 0x000A20 plus the slot). The values
+/// are explicit and never change: a released save refers to the INFOs by FormID.
+/// </summary>
+internal enum MarriageInfoSlot
+{
+    // Courting hello 026AF5 and the wedding blocking topic 075CA1.
+    CourtingEngaged = 0,
+    CourtingBooked = 1,
+    BlockingWeddingDay = 2,
+    BlockingWalkedOut = 3,
+    // The break-up topics 074315, 074314 and 074313.
+    BreakUpBlocking = 4,
+    BreakUpReconcile = 5,
+    BreakUpHurtful = 6,
+    // The post-wedding greeting 02E118 and the children variant 003D71 and 003D72.
+    PostWedding = 7,
+    PostWeddingChildren = 8,
+    AdoptionLimiter = 9,
+    // Wedding-day house choices: 0C57DF, the five city houses (0C57E0-0C57E3, 0C57E5) and the three HearthFires homesteads (003D6E-003D70).
+    WeddingOwnHouse = 10,
+    WeddingWhiterun = 11,
+    WeddingRiften = 12,
+    WeddingMarkarth = 13,
+    WeddingWindhelm = 14,
+    WeddingSolitude = 15,
+    WeddingFalkreath = 16,
+    WeddingHjaalmarch = 17,
+    WeddingPale = 18,
+    // RelationshipMarriageWeddingCCHouseTopic01-20: 19-38.
+    WeddingCcHouse01 = 19,
+    // "I'd like us to move somewhere else." 0C57EE, and its destinations: 0C57E7, the five city houses (0C57E8-0C57EB, 0C57ED) and the
+    // three homesteads (003D6B-003D6D).
+    MoveChoice = 39,
+    MoveOwnHouse = 40,
+    MoveWhiterun = 41,
+    MoveRiften = 42,
+    MoveMarkarth = 43,
+    MoveWindhelm = 44,
+    MoveSolitude = 45,
+    MoveFalkreath = 46,
+    MoveHjaalmarch = 47,
+    MovePale = 48,
+    // RelationshipMarriageFINCCHouseTopic01-20: 49-68.
+    MoveCcHouse01 = 49,
 }

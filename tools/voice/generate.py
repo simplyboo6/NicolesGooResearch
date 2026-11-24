@@ -96,10 +96,14 @@ class Context:
         self.lines: list[dict[str, Any]] = manifest["lines"]
 
     def fuz_path(self, line: dict[str, Any]) -> Path:
-        return self.assets_root / self.plugin / line["voiceType"] / line["file"]
+        return self.voice_dir(line) / line["file"]
 
-    def voice_type_dir(self, voice_type: str) -> Path:
-        return self.assets_root / self.plugin / voice_type
+    def voice_dir(self, line: dict[str, Any]) -> Path:
+        # A line for an INFO of another plugin (the wedding vow, Skyrim.esm's) names that plugin; every other line is under ours.
+        return self.assets_root / (line.get("plugin") or self.plugin) / line["voiceType"]
+
+    def voice_dirs(self) -> list[Path]:
+        return sorted({self.voice_dir(line) for line in self.lines})
 
 
 def load_state(ctx: Context) -> dict[str, Any]:
@@ -141,8 +145,7 @@ def check_problems(ctx: Context, state: dict[str, Any]) -> dict[str, list[str]]:
         with path.open("rb") as handle:
             if handle.read(4) != FUZ_MAGIC:
                 problems["badHeader"].append(name)
-    for voice_type in sorted({line["voiceType"] for line in ctx.lines}):
-        directory = ctx.voice_type_dir(voice_type)
+    for directory in ctx.voice_dirs():
         if directory.is_dir():
             problems["orphan"].extend(
                 sorted(p.name for p in directory.glob("*.fuz") if p.name not in wanted)
@@ -591,8 +594,8 @@ def command_lines(ctx: Context, args: argparse.Namespace) -> int:
 
     pruned = check_problems(ctx, state)["orphan"]
     if pruned and args.prune:
-        for voice_type in sorted({line["voiceType"] for line in ctx.lines}):
-            for path in ctx.voice_type_dir(voice_type).glob("*.fuz"):
+        for directory in ctx.voice_dirs():
+            for path in directory.glob("*.fuz"):
                 if path.name in pruned:
                     print(f"prune {path}")
                     if not args.dry_run:

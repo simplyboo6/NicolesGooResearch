@@ -1,0 +1,544 @@
+using System.Text.RegularExpressions;
+using Mutagen.Bethesda.Plugins;
+using Mutagen.Bethesda.Skyrim;
+
+namespace GooBelt.Records;
+
+// Nicole's Ring batch B3a: the overrides of the vanilla and HearthFires marriage topics, and the farmhouse choice. The expectations are written
+// out here independently of Records/NicoleMarriageOverrides.cs: literal FormIDs, header values, lines, conditions as text and fragment
+// properties, from docs/nicoles-ring-probes.md and the HearthFires.esm / Dragonborn.esm / Skyrim.esm re-read of 2026-11-24.
+//
+// What is asserted for every override: the topic is a record of the vanilla or HearthFires plugin with the winning header, holds exactly one INFO,
+// that INFO is ours (FormID 000A20 + its slot), has GetIsID Nicole first and then exactly the vanilla INFO's conditions without its voice type,
+// at least one response of legal length, the vanilla flags, the links, and the fragment script with exactly its properties.
+internal static partial class NicoleMarriageVerifier
+{
+    private static readonly ModKey HearthFires = ModKey.FromNameAndExtension("HearthFires.esm");
+    private static readonly ModKey Dawnguard = ModKey.FromNameAndExtension("Dawnguard.esm");
+    private static readonly ModKey Dragonborn = ModKey.FromNameAndExtension("Dragonborn.esm");
+
+    private const string Fin = "Skyrim.esm:021382";
+    private const string Wedding = "Skyrim.esm:07404E";
+    private const string BreakUp = "Skyrim.esm:07431B";
+    private const string AdoptionFaction = "HearthFires.esm:0042B0";
+    private const string Adoptable = "HearthFires.esm:004291";
+    private const string CcHouses = "HearthFires.esm:000DDB";
+    private const string HousePurchase = "Skyrim.esm:0A7B33";
+    private const string FinBlockingBranch = "Skyrim.esm:02E436";
+    private const string FinMoveBranch = "Skyrim.esm:0C57FF";
+    private const string AdoptionBranch = "HearthFires.esm:003F71";
+    private const string Farmhouse = "GooBelt.esp:000A10";
+
+    private const string Alias0 = "GetIsAliasRef 0 == 1";
+    private const string NoChildOnPlayer = "GetInFaction " + AdoptionFaction + " == 0 OR" + PlayerRunOn;
+
+    private const string HouseLine = "Then I'll move my things there. Some of my notes may come with me. Most of them.";
+    private const string MoveLine = "I'll get everything ready and meet you there, my love.";
+
+    // The ring lines, in the order the greeting speaks them.
+    private static readonly string[] RingLines =
+    [
+        "Give me your hand. Maramal's ring is for everyone else.",
+        "This one is just for us.",
+        "There. It's sealed now. There's no clasp to look for.",
+        "Married. It feels less like an experiment than I thought it would. Where are we living, then?",
+    ];
+
+    private sealed record OverrideInfo(
+        int Slot,
+        string EditorId,
+        string[] Lines,
+        DialogResponses.Flag Flags,
+        string[] Conditions,
+        string[] Links,
+        string? Script,
+        bool OnBegin,
+        string[] Properties,
+        float ResetHours = 0);
+
+    // Header exactly as the winning plugin has it; Category and Subtype are Topic/Custom unless it is the courting hello.
+    private sealed record OverrideTopic(
+        string Key,
+        string? EditorId,
+        string Name,
+        string Quest,
+        string? Branch,
+        float Priority,
+        ushort Version2,
+        int Unknown,
+        OverrideInfo Info,
+        bool IsHello = false);
+
+    // The topics' vanilla INFO lists of links, in HearthFires' order.
+    private static readonly string[] CcWeddingTopics =
+    [
+        "C58", "C57", "C56", "C43", "C42", "C1D", "BD9", "BD8", "BCB", "BC4", "BC1", "B7D", "B7C", "B7B", "B7A", "B79", "B78", "B77", "B76", "B75",
+    ];
+
+    private static readonly string[] CcMoveTopics =
+    [
+        "B60", "B5F", "B56", "B53", "B52", "B50", "B4E", "B4C", "B4B", "A1A", "A16", "A15", "A0A", "A07", "9F9", "9F4", "9EF", "9EE", "9B9", "9AD",
+    ];
+
+    private static readonly string[] CcNames =
+    [
+        "Tundra Homestead", "Myrwatch", "Shadowfoot Sanctum", "Nchuanthumz", "Hendraheim", "Gallows Hall", "Bloodchill Manor", "Dead Man's Dread",
+        string.Empty, "Goldenhills Plantation",
+    ];
+
+    private static string SkyrimId(string id) => $"Skyrim.esm:{id.PadLeft(6, '0')}";
+
+    private static string HearthId(string id) => $"HearthFires.esm:{id.PadLeft(6, '0')}";
+
+    private static string Property(string name, string key, int alias) => $"{name}={key}#{alias}";
+
+    private static string Object(string name, string key) => $"{name}={key}";
+
+    private static string Var(string quest, string variable, string op, int value, bool or = false) =>
+        $"GetVMQuestVariable {quest} {variable} {op} {value}{(or ? " OR" : string.Empty)}";
+
+    private static string[] WeddingGreetingLinks(bool includeOwn)
+    {
+        var links = new List<string> { SkyrimId("C57E5"), SkyrimId("C57E3"), SkyrimId("C57E2"), SkyrimId("C57E1"), SkyrimId("C57E0") };
+        if (includeOwn)
+        {
+            links.Add(SkyrimId("C57DF"));
+        }
+
+        links.AddRange([HearthId("3D6E"), HearthId("3D6F"), HearthId("3D70")]);
+        links.AddRange(CcWeddingTopics.Select(HearthId));
+        return [.. links];
+    }
+
+    // The city and homestead families: label, wedding and move topics, FIN alias, the move-later "current home" value, and the three headers.
+    private sealed record House(
+        string Label, string WeddingId, string WeddingEditorId, string WeddingName, ushort WeddingVersion2, int WeddingUnknown,
+        string MoveId, string MoveEditorId, string MoveName, ushort MoveVersion2, int MoveUnknown, int Alias, int Home, int Slot, bool Homestead);
+
+    private static readonly House[] Houses =
+    [
+        new("Whiterun", "C57E0", "RelationshipMarriageWeddingWhiterunHouse", "We could live in my house in Whiterun.", 6, 165,
+            "C57E8", "RelationshipMarriageFINWhiterunHouse", "Breezehome, my house in Whiterun.", 5, 156, 4, 5, 11, false),
+        new("Riften", "C57E1", "RelationshipMarriageWeddingRiftenHouse", "I have a house in Riften.", 6, 150,
+            "C57E9", "RelationshipMarriageFINRiftenHouse", "Honeyside, my house in Riften.", 5, 151, 8, 4, 12, false),
+        new("Markarth", "C57E2", "RelationshipMarriageWeddingMarkarthHouse", "My house in Markarth would be perfect.", 6, 165,
+            "C57EA", "RelationshipMarriageFINMarkarthHouse", "Vlindrel Hall, my house in Markarth.", 5, 159, 5, 3, 13, false),
+        new("Windhelm", "C57E3", "RelationshipMarriageWeddingHouseWindhelm", "How about my house in Windhelm?", 6, 158,
+            "C57EB", "RelationshipMarriageFINWindhelmHouse", "Hjerim, my house in Windhelm.", 5, 152, 6, 2, 14, false),
+        new("Solitude", "C57E5", "RelationshipMarriageWeddingHouseSolitude", "Let's live in my house in Solitude.", 6, 162,
+            "C57ED", "RelationshipMarriageFINSolitudeHouse", "Proudspire Manor, my house in Solitude.", 5, 162, 7, 1, 15, false),
+        new("Falkreath", "3D6E", "RelationshipMarriageWeddingFalkreathHouse", "How about my house in Falkreath?", 4, 147,
+            "3D6B", "RelationshipMarriageFINFalkreathHouse", "Lakeview Manor, my house in Falkreath.", 5, 133, 14, 6, 16, true),
+        new("Hjaalmarch", "3D6F", "RelationshipMarriageWeddingHjaalmarchHouse", "We could live in my house in Hjaalmarch.", 4, 156,
+            "3D6C", "RelationshipMarriageFINHjaalmarchHouse", "Windstad Manor, my house in Hjaalmarch.", 5, 135, 16, 7, 17, true),
+        new("Pale", "3D70", "RelationshipMarriageWeddingPaleHouse", "I have a house in the Pale.", 4, 137,
+            "3D6D", "RelationshipMarriageFINPaleHouse", "Heljarchen Hall, my house in the Pale.", 5, 127, 15, 8, 18, true),
+    ];
+
+    private static IEnumerable<OverrideTopic> BuildOverrideTable()
+    {
+        const string hello = "Skyrim.esm:074793";
+        yield return new(SkyrimId("26AF5"), null, string.Empty, hello, null, 50, 2, 50,
+            new(0, "GooBelt_MarriageCourtingEngagedInfo",
+                ["Have you spoken to Maramal yet? I've already planned what to wear. Within limits."], 0,
+                [IsNicole, $"GetStageDone {hello} 30 == 0", $"GetStageDone {hello} 20 == 1", Alias0], [], null, false, [], 0.49988556f),
+            IsHello: true);
+        yield return new(SkyrimId("26AF5"), null, string.Empty, hello, null, 50, 2, 50,
+            new(1, "GooBelt_MarriageCourtingBookedInfo", ["I'll see you at the temple. Try not to be late; I keep careful records."], 0,
+                [IsNicole, "IsInDialogueWithPlayer == 1", $"GetStageDone {hello} 100 == 0", $"GetStageDone {Wedding} 10 == 0",
+                    $"GetStageDone {hello} 30 == 1", Alias0], [], null, false, [], 0.49988556f),
+            IsHello: true);
+
+        const string blockingTopic = "Skyrim.esm:075CA1";
+        yield return new(blockingTopic, "RelationshipMarriageWeddingSceneBlockingTopic", string.Empty, Wedding, "Skyrim.esm:075CBF", 90, 2, 102,
+            new(2, "GooBelt_MarriageBlockingWeddingDayInfo",
+                ["I never pictured this in a temple. I pictured it in a laboratory, frankly. This is better."], DialogResponses.Flag.Goodbye,
+                [IsNicole, $"GetStageDone {Wedding} 10 == 1", $"GetStageDone {Wedding} 150 == 0", "GetInCell Skyrim.esm:016BD7 == 1", Alias0],
+                [], null, false, []));
+        yield return new(blockingTopic, "RelationshipMarriageWeddingSceneBlockingTopic", string.Empty, Wedding, "Skyrim.esm:075CBF", 90, 2, 102,
+            new(3, "GooBelt_MarriageBlockingWalkedOutInfo", ["You asked me. Remember that. Just go."], DialogResponses.Flag.Goodbye,
+                [IsNicole, $"GetStageDone {Wedding} 10 == 1", $"GetStageDone {Wedding} 150 == 1", Alias0], [], null, false, []));
+
+        const string breakUpBranch = "Skyrim.esm:07431E";
+        yield return new(SkyrimId("74315"), "RelationshipMarriageBreakUpBlockingTopic", string.Empty, BreakUp, breakUpBranch, 50, 1, 97,
+            new(4, "GooBelt_MarriageBreakUpBlockingInfo", ["You left me at the temple. I don't know what to say to you."], 0,
+                [IsNicole, $"GetStage {BreakUp} == 0", Alias0], [SkyrimId("74314"), SkyrimId("74313")], null, false, []));
+        yield return new(SkyrimId("74314"), "RelationshipMarriageBreakUpReconcile", "It was a mistake. Can we start over?", BreakUp, breakUpBranch, 50, 5, 138,
+            new(5, "GooBelt_MarriageBreakUpReconcileInfo", ["All right. Because it's you, we'll try again."], DialogResponses.Flag.Goodbye,
+                [IsNicole, Alias0], [], "TIF_GooBelt_MarriageReconcile", false, []));
+        yield return new(SkyrimId("74313"), "RelationshipMarriageBreakUpHurtful", "I never loved you, anyway.", BreakUp, breakUpBranch, 50, 4, 124,
+            new(6, "GooBelt_MarriageBreakUpHurtfulInfo", ["Then get out of my sight."], DialogResponses.Flag.Goodbye,
+                [IsNicole, Alias0], [], "TIF_GooBelt_MarriageHurtful", false,
+                [Object("Marriage", "GooBelt.esp:000A05"), Object("pDialogueFollower", "Skyrim.esm:0750BA"),
+                    Object("CurrentFollowerFaction", "Skyrim.esm:05C84E"), Object("PotentialFollowerFaction", "Skyrim.esm:05C84D"),
+                    Object("NicoleHouseFaction", "GooBelt.esp:000854")]));
+
+        yield return new(SkyrimId("2E118"), "RelationshipMarriagePostWeddingLoveInterestBlockingTopic",
+            "RelationshipMarriagePostWeddingLoveInterestBlockingTopic", Fin, FinBlockingBranch, 90, 11, 199,
+            new(7, "GooBelt_MarriagePostWeddingInfo", RingLines, 0,
+                [IsNicole, $"GetStageDone {Wedding} 100 == 1", $"GetStageDone {Wedding} 200 == 0", $"GetStageDone {Fin} 10 == 0", Alias0,
+                    NoChildOnPlayer],
+                [.. WeddingGreetingLinks(includeOwn: true), Farmhouse], "TIF_GooBelt_MarriageGreeting", true,
+                [Object("Marriage", "GooBelt.esp:000A05")]));
+        yield return new(HearthId("3D71"), "RelationshipMarriageCeremonyPostLoveInterestBlockingWithAdoptionTopic", string.Empty, Fin, AdoptionBranch, 50, 1, 136,
+            new(8, "GooBelt_MarriagePostWeddingChildrenInfo",
+                [RingLines[0], RingLines[1], RingLines[2], "This is the happiest day of my life. Where shall we live?"], DialogResponses.Flag.InvisibleContinue,
+                [IsNicole, "GetInFaction " + AdoptionFaction + " == 1" + PlayerRunOn, $"GetStageDone {Wedding} 100 == 1",
+                    $"GetStageDone {Wedding} 200 == 0", $"GetStageDone {Fin} 10 == 0", Alias0],
+                [HearthId("3D72")], "TIF_GooBelt_MarriageGreeting", true, [Object("Marriage", "GooBelt.esp:000A05")]));
+        yield return new(HearthId("3D72"), "RelationshipMarriageAdoptionLimiterTopic", string.Empty, Fin, AdoptionBranch, 50, 2, 107,
+            new(9, "GooBelt_MarriageAdoptionLimiterInfo", ["But you have children. We'll need somewhere with room for all of us."], 0,
+                [IsNicole, Alias0], WeddingGreetingLinks(includeOwn: false), null, false, []));
+
+        yield return new(SkyrimId("C57DF"), "RelationshipMarriageWeddingSpouseHouse", "Living with you would be perfect.", Fin, FinBlockingBranch, 50, 7, 158,
+            new(10, "GooBelt_MarriageWeddingOwnHouseInfo", ["Living with you would suit me perfectly."], DialogResponses.Flag.Goodbye,
+                [IsNicole, NoChildOnPlayer.Replace(" OR", string.Empty), Alias0], [], "TIF_GooBelt_MarriageWeddingOwnHouse", false,
+                [Property("SpouseHouse", Fin, 9)]));
+
+        foreach (var house in Houses)
+        {
+            var owns = house.Homestead
+                ? Var(Adoptable, $"::BYOHAdoption_PlayerOwns_BYOH{house.Label}_var", ">=", 1)
+                : Var(HousePurchase, $"::{house.Label}HouseVar_var", ">=", 1);
+            var bedroom = house.Homestead
+                ? Var(Adoptable, $"::BYOHAdoption_HasChildBedroom_BYOH{house.Label}_var", "==", 1, or: true)
+                : Var(Adoptable, $"::BYOHAdoption_HasChildBedroom_{house.Label}_var", "==", 1, or: true);
+            // The cities test the bedroom before the no-child faction; the homesteads the other way round.
+            string[] pair = house.Homestead ? [NoChildOnPlayer, bedroom] : [bedroom, NoChildOnPlayer];
+            yield return new(
+                house.Homestead ? HearthId(house.WeddingId) : SkyrimId(house.WeddingId), house.WeddingEditorId, house.WeddingName, Fin, FinBlockingBranch, 50,
+                house.WeddingVersion2, house.WeddingUnknown,
+                new(house.Slot, $"GooBelt_MarriageWedding{house.Label}Info", [HouseLine], DialogResponses.Flag.Goodbye,
+                    [IsNicole, Alias0, owns, .. pair], [], "TIF_GooBelt_MarriageWeddingHouse", false, [Property("House", Fin, house.Alias)]));
+        }
+
+        for (var number = 1; number <= 20; number++)
+        {
+            var name = number <= CcNames.Length && CcNames[number - 1].Length > 0 ? $"We could live in {CcNames[number - 1]}." : string.Empty;
+            yield return new(
+                HearthId(CcWeddingTopics[number - 1]), $"RelationshipMarriageWeddingCCHouseTopic{number:00}", name, Fin, FinBlockingBranch, 50, CcVersion(number), 0,
+                new(18 + number, $"GooBelt_MarriageWeddingCcHouse{number:00}Info", [HouseLine], DialogResponses.Flag.Goodbye,
+                    [IsNicole, Alias0, Var(CcHouses, $"PlayerOwns_CCHouse{number:00}", ">=", 1), NoChildOnPlayer,
+                        Var(CcHouses, $"HasChildBedroom_CCHouse{number:00}", "==", 1, or: true)],
+                    [], "TIF_GooBelt_MarriageWeddingHouse", false, [Property("House", Fin, 16 + number)]));
+        }
+
+        const string home = "::SpouseCurrentHome_var";
+        yield return new(SkyrimId("C57E7"), "RelationshipMarriageFINSpouseHouse", "Your old place would suit us just fine.", Fin, FinMoveBranch, 50, 5, 160,
+            new(40, "GooBelt_MarriageMoveOwnHouseInfo", [MoveLine], 0,
+                [IsNicole, Var(Fin, home, "!=", -1), NoChildOnPlayer.Replace(" OR", string.Empty), Alias0], [], "TIF_GooBelt_MarriageMoveOwnHouse", false,
+                [Property("SpouseHouse", Fin, 9)]));
+
+        foreach (var house in Houses)
+        {
+            var current = Var(Fin, home, "!=", house.Home);
+            var owns = house.Homestead
+                ? Var(Adoptable, $"::BYOHAdoption_PlayerOwns_BYOH{house.Label}_var", ">=", 1)
+                : Var(HousePurchase, $"::{house.Label}HouseVar_var", ">=", 1);
+            var bedroom = house.Homestead
+                ? Var(Adoptable, $"::BYOHAdoption_HasChildBedroom_BYOH{house.Label}_var", "==", 1, or: true)
+                : Var(Adoptable, $"::BYOHAdoption_HasChildBedroom_{house.Label}_var", "==", 1, or: true);
+            // Solitude's INFO tests the alias before the ownership.
+            string[] middle = house.Label == "Solitude" ? [Alias0, owns] : [owns, Alias0];
+            yield return new(
+                house.Homestead ? HearthId(house.MoveId) : SkyrimId(house.MoveId), house.MoveEditorId, house.MoveName, Fin, FinMoveBranch, 50,
+                house.MoveVersion2, house.MoveUnknown,
+                new(house.Slot + 30, $"GooBelt_MarriageMove{house.Label}Info", [MoveLine], 0,
+                    [IsNicole, current, .. middle, NoChildOnPlayer, bedroom], [], "TIF_GooBelt_MarriageMoveHouse", false,
+                    [Property("House", Fin, house.Alias)]));
+        }
+
+        for (var number = 1; number <= 20; number++)
+        {
+            var name = number <= CcNames.Length && CcNames[number - 1].Length > 0 ? $"{CcNames[number - 1]}." : string.Empty;
+            yield return new(
+                HearthId(CcMoveTopics[number - 1]), $"RelationshipMarriageFINCCHouseTopic{number:00}", name, Fin, FinMoveBranch, 50, CcVersion(number), 0,
+                new(48 + number, $"GooBelt_MarriageMoveCcHouse{number:00}Info", [MoveLine], 0,
+                    [IsNicole, Var(Fin, home, "!=", 100 + number), Var(CcHouses, $"PlayerOwns_CCHouse{number:00}", ">=", 1), Alias0, NoChildOnPlayer,
+                        Var(CcHouses, $"HasChildBedroom_CCHouse{number:00}", "==", 1, or: true)],
+                    [], "TIF_GooBelt_MarriageMoveHouse", false, [Property("House", Fin, 16 + number)]));
+        }
+
+        const string byohMultiple = "::BYOHAdoption_HasChildBedroom_Multiple_var";
+        const string noChildOnSpeaker = "GetInFaction " + AdoptionFaction + " == 0 OR";
+        yield return new(SkyrimId("C57EE"), "RelationshipMarriageFINHouseChoiceTopic", "I'd like us to move somewhere else.", Fin, FinMoveBranch, 50, 6, 161,
+            new(39, "GooBelt_MarriageMoveChoiceInfo", ["Oh? Where would you like us to go?"], 0,
+                [IsNicole,
+                    Var(Adoptable, "::BYOHAdoption_PlayerOwnsAnyHouse_var", "==", 1, or: true),
+                    Var(CcHouses, "PlayerOwns_AnyCCHouse", "==", 1),
+                    Alias0,
+                    noChildOnSpeaker,
+                    Var(Adoptable, byohMultiple, "==", 1, or: true),
+                    Var(CcHouses, "HasChildBedroom_Multiple", "==", 1, or: true),
+                    Var(Adoptable, "::BYOHAdoption_HasChildBedroom_Any_var", "==", 1),
+                    noChildOnSpeaker,
+                    Var(Adoptable, byohMultiple, "==", 1, or: true),
+                    Var(CcHouses, "HasChildBedroom_Multiple", "==", 1, or: true),
+                    Var(CcHouses, "HasChildBedroom_Any", "==", 1, or: true)],
+                [SkyrimId("C57ED"), SkyrimId("C57EB"), SkyrimId("C57EA"), SkyrimId("C57E9"), SkyrimId("C57E8"), SkyrimId("C57E7"),
+                    HearthId("3D6B"), HearthId("3D6C"), HearthId("3D6D"), .. CcMoveTopics.Select(HearthId)], null, false, []));
+    }
+
+    // HearthFires' header versions of the Creation Club topics: house 01 is 2, 02-08 and 10 are 3, the others 0.
+    private static ushort CcVersion(int number) => number == 1 ? (ushort)2 : number is >= 2 and <= 8 or 10 ? (ushort)3 : (ushort)0;
+
+    private static string Describe(ScriptObjectProperty property) =>
+        property.Alias >= 0 && property.Alias != short.MaxValue
+            ? $"{property.Name}={property.Object.FormKey.ModKey.FileName}:{property.Object.FormKey.ID:X6}#{property.Alias}"
+            : $"{property.Name}={property.Object.FormKey.ModKey.FileName}:{property.Object.FormKey.ID:X6}";
+
+    private static void VerifyOverrides(VerificationContext context, string repoRoot, FormKey nicole)
+    {
+        var mod = context.Mod;
+        var table = BuildOverrideTable().ToList();
+        context.Check("the override table covers 69 INFOs in 67 topics (the courting and the wedding blocking topics hold two each)",
+            table.Count == 69 && table.Select(entry => entry.Key).Distinct().Count() == 67);
+        context.Check("the override INFO slots are 0 to 68, each once, as MarriageInfoSlot says",
+            table.Select(entry => entry.Info.Slot).Order().SequenceEqual(Enumerable.Range(0, 69)));
+
+        VerifyMasters(context);
+
+        // The Pure Goo Suit's dismiss topic override (05C80C) is verified by PureGooSuitVerifier.
+        var overrides = mod.DialogTopics.Where(topic => topic.FormKey.ModKey != GooBelt && topic.FormKey != new FormKey(Skyrim, 0x05C80C)).ToList();
+        context.Check("the plugin overrides exactly 67 vanilla and HearthFires topics for the marriage, besides the dismiss topic", overrides.Count == 67);
+        context.Check("no vanilla topic is overridden twice", overrides.Select(topic => topic.FormKey).Distinct().Count() == overrides.Count);
+        context.Check("the overridden topics are exactly the marriage topics of the table",
+            overrides.Select(topic => Describe(topic.FormKey)).Order(StringComparer.Ordinal)
+                .SequenceEqual(table.Select(entry => entry.Key).Distinct().Order(StringComparer.Ordinal)));
+        context.Check("every override holds only our INFOs (no INFO of Skyrim, Dawnguard, Dragonborn or HearthFires)",
+            overrides.SelectMany(topic => topic.Responses).All(info => info.FormKey.ModKey == GooBelt));
+        context.Check("every override holds one or two INFOs, as the table says",
+            overrides.All(topic => topic.Responses.Count == table.Count(entry => entry.Key == Describe(topic.FormKey))));
+
+        foreach (var expected in table)
+        {
+            VerifyOverride(context, overrides, expected, nicole);
+        }
+
+        VerifyChildrenVariant(context, overrides);
+        VerifyFarmhouse(context, nicole, repoRoot);
+        VerifyOverrideScripts(context, repoRoot);
+        VerifyVowLine(context, repoRoot);
+    }
+
+    private static string Describe(FormKey key) => $"{key.ModKey.FileName}:{key.ID:X6}";
+
+    private static readonly Lazy<HashSet<string>> OverrideKeys = new(() => BuildOverrideTable().Select(entry => entry.Key).ToHashSet(StringComparer.Ordinal));
+
+    /// <summary>True for the 67 vanilla and HearthFires marriage topics Nicole's Ring overrides; the older verifiers' "only override" checks skip them.</summary>
+    internal static bool IsMarriageOverride(FormKey key) => OverrideKeys.Value.Contains(Describe(key));
+
+    private static void VerifyMasters(VerificationContext context)
+    {
+        var masters = context.Mod.ModHeader.MasterReferences.Select(reference => reference.Master).ToList();
+        var index = masters.IndexOf(HearthFires);
+        context.Check("HearthFires.esm is a master, between Dawnguard.esm and Dragonborn.esm",
+            index > 0 && masters[index - 1] == Dawnguard && masters[index + 1] == Dragonborn);
+        context.Check("the master list is Skyrim, Dawnguard, HearthFires, Dragonborn first (the SEQ's master byte counts it)",
+            masters.Take(4).SequenceEqual([Skyrim, Dawnguard, HearthFires, Dragonborn]) && masters.Count == 9);
+    }
+
+    private static void VerifyOverride(VerificationContext context, List<DialogTopic> overrides, OverrideTopic expected, FormKey nicole)
+    {
+        var topic = overrides.SingleOrDefault(candidate => Describe(candidate.FormKey) == expected.Key);
+        var label = $"override {expected.Key} ({expected.EditorId ?? "no EditorID"}) INFO {expected.Info.EditorId}";
+        if (topic is null)
+        {
+            context.Check($"{label}: the topic exists", false);
+            return;
+        }
+
+        context.Check($"{label}: the topic header matches the winning one (EditorID, prompt, quest, branch, priority, Version2 {expected.Version2}, Unknown {expected.Unknown})",
+            topic.EditorID == expected.EditorId
+            && (topic.Name?.String ?? string.Empty) == expected.Name
+            && Describe(topic.Quest.FormKey) == expected.Quest
+            && (topic.Branch.IsNull ? null : Describe(topic.Branch.FormKey)) == expected.Branch
+            && topic.Priority == expected.Priority
+            && topic.Version2 == expected.Version2 && topic.Unknown == expected.Unknown);
+        context.Check($"{label}: the topic is {(expected.IsHello ? "Misc/HELO" : "Topic/CUST")} with no topic flags",
+            expected.IsHello
+                ? topic.Category == DialogTopic.CategoryEnum.Misc && topic.Subtype == DialogTopic.SubtypeEnum.Hello && topic.SubtypeName.Type == "HELO"
+                : topic.Category == DialogTopic.CategoryEnum.Topic && topic.Subtype == DialogTopic.SubtypeEnum.Custom && topic.SubtypeName.Type == "CUST");
+        context.Check($"{label}: prompt is at most {MaxPromptLength} characters", (topic.Name?.String ?? string.Empty).Length <= MaxPromptLength);
+
+        var info = topic.Responses.SingleOrDefault(candidate => candidate.EditorID == expected.Info.EditorId);
+        if (info is null)
+        {
+            context.Check($"{label}: the INFO exists", false);
+            return;
+        }
+
+        context.Check($"{label}: is FormID 000A{0x20 + expected.Info.Slot:X2}", info.FormKey == new FormKey(GooBelt, (uint)(0xA20 + expected.Info.Slot)));
+        context.Check($"{label}: says exactly its {expected.Info.Lines.Length} line(s), numbered in order",
+            info.Responses.Select(response => response.Text.String).SequenceEqual(expected.Info.Lines)
+            && info.Responses.Select(response => (int)response.ResponseNumber).SequenceEqual(Enumerable.Range(1, expected.Info.Lines.Length)));
+        context.Check($"{label}: every line is 1 to {MaxLineLength} characters",
+            info.Responses.All(response => (response.Text.String ?? string.Empty).Length is > 0 and <= MaxLineLength));
+        context.Check($"{label}: has the flags {expected.Info.Flags}", (info.Flags?.Flags ?? 0) == expected.Info.Flags);
+        context.Check($"{label}: has the reset field {expected.Info.ResetHours}", (info.Flags?.ResetHours ?? 0) == expected.Info.ResetHours);
+        context.Check($"{label}: has exactly the conditions [{string.Join("; ", expected.Info.Conditions)}]",
+            info.Conditions.Select(condition => Describe(condition, nicole)).SequenceEqual(expected.Info.Conditions));
+        context.Check($"{label}: has no voice-type condition and speaks for no one but Nicole",
+            info.Conditions.All(condition => condition.Data is not IGetIsVoiceTypeConditionDataGetter) && info.Speaker.IsNull && info.Topic.IsNull);
+        context.Check($"{label}: links to exactly [{string.Join(", ", expected.Info.Links)}]",
+            info.LinkTo.Select(link => Describe(link.FormKey)).SequenceEqual(expected.Info.Links));
+
+        if (expected.Info.Script is null)
+        {
+            context.Check($"{label}: has no fragment", info.VirtualMachineAdapter is null);
+            return;
+        }
+
+        var adapter = info.VirtualMachineAdapter as IDialogResponsesAdapterGetter;
+        var script = adapter?.Scripts.SingleOrDefault();
+        var fragments = adapter?.ScriptFragments;
+        context.Check($"{label}: runs {expected.Info.Script}.Fragment_0 {(expected.Info.OnBegin ? "when the line starts" : "at the end of the line")}",
+            script?.Name == expected.Info.Script && fragments?.FileName == expected.Info.Script
+            && (expected.Info.OnBegin
+                ? fragments.OnBegin?.FragmentName == "Fragment_0" && fragments.OnEnd is null
+                : fragments.OnEnd?.FragmentName == "Fragment_0" && fragments.OnBegin is null));
+        var properties = script?.Properties.OfType<ScriptObjectProperty>().Select(Describe).ToList() ?? [];
+        context.Check($"{label}: fragment properties are exactly [{string.Join(", ", expected.Info.Properties)}]",
+            script?.Properties.Count == expected.Info.Properties.Length && properties.SequenceEqual(expected.Info.Properties));
+    }
+
+    // The children variant: 003D71 only chains to 003D72, which offers every house but the player's own and not our farmhouse choice; the
+    // farmhouse choice is offered by 02E118 alone, last.
+    private static void VerifyChildrenVariant(VerificationContext context, List<DialogTopic> overrides)
+    {
+        DialogResponses? Only(string key) => overrides.SingleOrDefault(topic => Describe(topic.FormKey) == key)?.Responses.SingleOrDefault();
+        var greeting = Only(SkyrimId("2E118"));
+        var chain = Only(HearthId("3D71"));
+        var limiter = Only(HearthId("3D72"));
+        context.Check("the children variant's 003D71 links only to 003D72",
+            chain is not null && chain.LinkTo.Select(link => Describe(link.FormKey)).SequenceEqual([HearthId("3D72")])
+            && chain.Flags?.Flags == DialogResponses.Flag.InvisibleContinue);
+        context.Check("the children variant's 003D72 does not offer the farmhouse choice or the player's own house (0C57DF)",
+            limiter is not null && limiter.LinkTo.Count == 28
+            && limiter.LinkTo.All(link => Describe(link.FormKey) != Farmhouse && Describe(link.FormKey) != SkyrimId("C57DF")));
+        context.Check("the greeting offers the farmhouse choice last, after the 29 vanilla houses",
+            greeting is not null && greeting.LinkTo.Count == 30 && Describe(greeting.LinkTo[^1].FormKey) == Farmhouse
+            && greeting.LinkTo.Count(link => Describe(link.FormKey) == Farmhouse) == 1);
+        context.Check("the children variant keeps the first three ring lines",
+            chain is not null && chain.Responses.Take(3).Select(response => response.Text.String).SequenceEqual(RingLines.Take(3)));
+        context.Check("the children variant's INFOs are conditioned on the player having a child (003D71) or not at all beyond the alias (003D72)",
+            chain is not null && chain.Conditions.Any(condition => condition.Data is IGetInFactionConditionDataGetter faction
+                && faction.Faction.Link.FormKey == new FormKey(HearthFires, 0x42B0) && condition is IConditionFloatGetter { ComparisonValue: 1 }));
+    }
+
+    private static void VerifyFarmhouse(VerificationContext context, FormKey nicole, string repoRoot)
+    {
+        var mod = context.Mod;
+        var topic = mod.DialogTopics.SingleOrDefault(candidate => candidate.FormKey == new FormKey(GooBelt, 0xA10));
+        context.Check("the farmhouse topic 000A10 is \"Stay at your farmhouse for now.\" in the marriage quest",
+            topic?.EditorID == "GooBelt_NicoleMarriageFarmhouseTopic" && topic.Name?.String == "Stay at your farmhouse for now."
+            && topic.Quest.FormKeyNullable == new FormKey(GooBelt, 0xA05));
+        var branch = mod.DialogBranches.SingleOrDefault(candidate => candidate.FormKey == new FormKey(GooBelt, 0xA11));
+        context.Check("the farmhouse branch 000A11 is a blocking player branch, not top-level, starting at the farmhouse topic",
+            branch?.Flags == DialogBranch.Flag.Blocking && branch.Category == DialogBranch.CategoryType.Player
+            && branch.StartingTopic.FormKeyNullable == new FormKey(GooBelt, 0xA10) && topic?.Branch.FormKeyNullable == branch.FormKey);
+        var info = topic?.Responses.SingleOrDefault();
+        context.Check("the farmhouse INFO 000A12 is Nicole-only and a goodbye with the spec's line",
+            info?.FormKey == new FormKey(GooBelt, 0xA12) && info.EditorID == "GooBelt_NicoleMarriageFarmhouseInfo"
+            && info.Conditions.Select(condition => Describe(condition, nicole)).SequenceEqual([IsNicole])
+            && info.Flags?.Flags == DialogResponses.Flag.Goodbye
+            && info.Responses.Select(response => response.Text.String).SequenceEqual(["I'll keep the forge warm. Come and find me whenever you like."]));
+        var script = (info?.VirtualMachineAdapter as IDialogResponsesAdapterGetter)?.Scripts.SingleOrDefault();
+        context.Check("the farmhouse fragment is TIF_GooBelt_MarriageFarmhouse with only FIN = RelationshipMarriageFIN",
+            script?.Name == "TIF_GooBelt_MarriageFarmhouse" && script.Properties.OfType<ScriptObjectProperty>().Select(Describe).SequenceEqual([Object("FIN", Fin)])
+            && script.Properties.Count == 1);
+
+        var source = ReadScript(repoRoot, "TIF_GooBelt_MarriageFarmhouse");
+        context.Check("the farmhouse fragment sets FIN stage 10 only: no MoveSpouse, no other stage",
+            source.Contains("FIN.SetStage(10)", StringComparison.Ordinal) && !source.Contains("MoveSpouse", StringComparison.Ordinal)
+            && Regex.Matches(source, @"SetStage\(").Count == 1);
+        var anyMove = mod.DialogTopics.Where(candidate => candidate.FormKey == new FormKey(GooBelt, 0xA10))
+            .SelectMany(candidate => candidate.Responses)
+            .Select(candidate => (candidate.VirtualMachineAdapter as IDialogResponsesAdapterGetter)?.Scripts.SingleOrDefault()?.Name)
+            .Any(name => name is not null && name.Contains("House", StringComparison.Ordinal));
+        context.Check("the farmhouse choice runs none of the house-moving scripts", !anyMove);
+    }
+
+    private static string ReadScript(string repoRoot, string name)
+    {
+        var path = Path.Combine(repoRoot, "Scripts", "Source", $"{name}.psc");
+        // Without its comment lines, so a comment cannot satisfy or break a check of what the script does.
+        return File.Exists(path)
+            ? string.Join('\n', File.ReadAllLines(path).Where(line => !line.TrimStart().StartsWith(';')))
+            : string.Empty;
+    }
+
+    private static void VerifyOverrideScripts(VerificationContext context, string repoRoot)
+    {
+        foreach (var name in new[]
+        {
+            "TIF_GooBelt_MarriageWeddingHouse", "TIF_GooBelt_MarriageWeddingOwnHouse", "TIF_GooBelt_MarriageMoveHouse", "TIF_GooBelt_MarriageMoveOwnHouse",
+            "TIF_GooBelt_MarriageReconcile", "TIF_GooBelt_MarriageHurtful", "TIF_GooBelt_MarriageGreeting", "TIF_GooBelt_MarriageFarmhouse",
+        })
+        {
+            var text = ReadScript(repoRoot, name);
+            context.Check($"{name}.psc extends TopicInfo with Fragment_0",
+                text.Contains($"Scriptname {name} extends TopicInfo", StringComparison.Ordinal)
+                && text.Contains("Function Fragment_0(ObjectReference akSpeakerRef)", StringComparison.Ordinal));
+        }
+
+        string Body(string name) => ReadScript(repoRoot, name);
+        context.Check("the wedding house fragment is vanilla's: stage 10, then MoveSpouse, and no stage 20",
+            Body("TIF_GooBelt_MarriageWeddingHouse").Contains("SetStage(10)", StringComparison.Ordinal)
+            && Body("TIF_GooBelt_MarriageWeddingHouse").Contains("MoveSpouse(loc_speaker, House)", StringComparison.Ordinal)
+            && !Body("TIF_GooBelt_MarriageWeddingHouse").Contains("SetStage(20)", StringComparison.Ordinal));
+        context.Check("the player's own house fragment is stage 10, MoveSpouse, then stage 20",
+            Regex.IsMatch(Body("TIF_GooBelt_MarriageWeddingOwnHouse"), @"SetStage\(10\)[\s\S]*MoveSpouse\(loc_speaker, SpouseHouse\)[\s\S]*SetStage\(20\)"));
+        context.Check("the move-later fragments do not set stage 10; the own-house one sets stage 20",
+            !Body("TIF_GooBelt_MarriageMoveHouse").Contains("SetStage", StringComparison.Ordinal)
+            && Body("TIF_GooBelt_MarriageMoveHouse").Contains("MoveSpouse(loc_speaker, House)", StringComparison.Ordinal)
+            && !Body("TIF_GooBelt_MarriageMoveOwnHouse").Contains("SetStage(10)", StringComparison.Ordinal)
+            && Body("TIF_GooBelt_MarriageMoveOwnHouse").Contains("SetStage(20)", StringComparison.Ordinal));
+        context.Check("the break-up fragments are vanilla's stages 100 and 200; the hurtful one also dismisses her if she follows, removes her from "
+            + "PotentialFollowerFaction, removes the player from NicoleHouseFaction and sets the spurned state",
+            Body("TIF_GooBelt_MarriageReconcile").Contains("SetStage(100)", StringComparison.Ordinal)
+            && Body("TIF_GooBelt_MarriageHurtful").Contains("SetStage(200)", StringComparison.Ordinal)
+            && Body("TIF_GooBelt_MarriageHurtful").Contains("DismissFollower(0, 0)", StringComparison.Ordinal)
+            && Body("TIF_GooBelt_MarriageHurtful").Contains("IsInFaction(CurrentFollowerFaction)", StringComparison.Ordinal)
+            && Body("TIF_GooBelt_MarriageHurtful").Contains("RemoveFromFaction(PotentialFollowerFaction)", StringComparison.Ordinal)
+            && Body("TIF_GooBelt_MarriageHurtful").Contains("Game.GetPlayer().RemoveFromFaction(NicoleHouseFaction)", StringComparison.Ordinal)
+            && Body("TIF_GooBelt_MarriageHurtful").Contains("SetMarriageState(Marriage.StateSpurned)", StringComparison.Ordinal));
+        context.Check("the greeting fragment sets FIN stage 5, the married state and requests the ring lock",
+            Body("TIF_GooBelt_MarriageGreeting").Contains("SetStage(5)", StringComparison.Ordinal)
+            && Body("TIF_GooBelt_MarriageGreeting").Contains("SetMarriageState(Marriage.StateMarried)", StringComparison.Ordinal)
+            && Body("TIF_GooBelt_MarriageGreeting").Contains("Marriage.RequestRingLock()", StringComparison.Ordinal));
+
+        var quest = ReadScript(repoRoot, "GooBelt_NicoleMarriageScript");
+        context.Check("RequestRingLock only records ringLockPending (a stub until batch B4)",
+            Regex.IsMatch(quest, @"Function RequestRingLock\(\)\s+_ringLockPending = True\s+Debug\.Trace\([^\n]*\)\s+EndFunction"));
+        context.Check("the wedding poll is RegisterForSingleUpdate(PollSeconds) with PollSeconds 3.0, armed while the wedding quest runs and stopped when it stops",
+            quest.Contains("Float Property PollSeconds = 3.0 AutoReadOnly", StringComparison.Ordinal)
+            && quest.Contains("Event OnUpdate()", StringComparison.Ordinal)
+            && Regex.IsMatch(quest, @"Event OnUpdate\(\)\s+if !WeddingQuest \|\| !WeddingQuest\.IsRunning\(\)\s+return")
+            && Regex.Matches(quest, @"RegisterForSingleUpdate\(PollSeconds\)").Count == 2);
+        context.Check("the poll handles stage 10 (the gag warning, then the set) and stage 100 (the set, then SetFollower) once each",
+            quest.Contains("Debug.Notification(\"A gag will block your vows.\")", StringComparison.Ordinal)
+            && Regex.IsMatch(quest, @"Function HandleCeremonyStart\(\)[\s\S]*?WornHasKeyword\(GagKeyword\)[\s\S]*?ReapplyNicoleSet\(\)")
+            && Regex.IsMatch(quest, @"Function HandleVowsDone\(\)\s+ReapplyNicoleSet\(\)[\s\S]*?_followedBeforeWedding[\s\S]*?SetFollower\(loc_nicole\)")
+            && quest.Contains("_startHandled = True", StringComparison.Ordinal) && quest.Contains("_doneHandled = True", StringComparison.Ordinal)
+            && quest.Contains("EquipNicoleSet()", StringComparison.Ordinal));
+        context.Check("the hourly tick snapshots IsPlayerTeammate into the followed-before-wedding flag only while engaged with the wedding booked (stage 30)",
+            quest.Contains("Int Property BookedStage = 30 AutoReadOnly", StringComparison.Ordinal)
+            && Regex.IsMatch(quest, @"Function RecordFollowing\(\)\s+if MarriageState != StateEngaged[^\n]*GetStageDone\(BookedStage\)")
+            && Regex.IsMatch(quest, @"_followedBeforeWedding = loc_following")
+            && Regex.IsMatch(quest, @"_lastTick = loc_now\s+RecordFollowing\(\)\s+ArmWeddingPoll\(\)"));
+    }
+
+    // The vow line is voiced for Skyrim.esm's INFO 07478E: the manifest names Skyrim.esm and the committed file sits under it.
+    private static void VerifyVowLine(VerificationContext context, string repoRoot)
+    {
+        var path = Path.Combine(repoRoot, VoiceManifest.ManifestRelativePath);
+        var manifest = File.Exists(path) ? File.ReadAllText(path) : string.Empty;
+        context.Check("the voice manifest has the vow line for Skyrim.esm's INFO 07478E: relationsh__0007478e_1.fuz, warm, \"I do. Now and forever.\"",
+            manifest.Contains("\"file\": \"relationsh__0007478e_1.fuz\",\n      \"plugin\": \"Skyrim.esm\"", StringComparison.Ordinal)
+            && manifest.Contains("\"text\": \"I do. Now and forever.\"", StringComparison.Ordinal)
+            && manifest.Contains("\"infoEditorId\": \"GooBelt_MarriageVowInfo\"", StringComparison.Ordinal));
+        context.Check("the vow file belongs under Sound/Voice/Skyrim.esm/GooBelt_NicoleVoice, where the engine finds a vanilla INFO's voice",
+            VoiceManifest.AudioDirectory(Skyrim) == "assets/sound/voice/Skyrim.esm/GooBelt_NicoleVoice");
+    }
+}

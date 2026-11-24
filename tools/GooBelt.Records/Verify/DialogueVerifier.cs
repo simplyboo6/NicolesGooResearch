@@ -143,8 +143,8 @@ internal static class DialogueVerifier
             }
         }
         context.Check("lore topics have distinct branches", loreBranchKeys.Count == 4 && loreBranchKeys.Distinct().Count() == 4);
-        context.Check("thirty-four player dialogue branches (27, plus the six of Nicole's follower quest and the marriage proposal's)",
-            mod.DialogBranches.Count == 34
+        context.Check("thirty-five player dialogue branches (27, plus the six of Nicole's follower quest, the marriage proposal's and the farmhouse choice's)",
+            mod.DialogBranches.Count == 35
             && mod.DialogBranches.All(branch => branch.Category == DialogBranch.CategoryType.Player)
             // The gag branch and the follower quest's favor branch are the two Blocking branches (VerifyNicoleGag, NicoleFollowerVerifier); every other branch is top level.
             && mod.DialogBranches.Count(branch => branch.Flags?.HasFlag(DialogBranch.Flag.TopLevel) == true) == 32);

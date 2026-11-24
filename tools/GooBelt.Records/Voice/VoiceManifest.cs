@@ -2,6 +2,7 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.Encodings.Web;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Skyrim;
 
@@ -19,14 +20,35 @@ internal static class VoiceManifest
     public const string ManifestRelativePath = "tools/voice/lines.json";
     public const string StateRelativePath = "tools/voice/state.json";
     // Sound/Voice/<plugin that defines the INFO>/<VoiceType EditorID>/, here under the repo's assets folder.
-    public static readonly string AudioRelativeDirectory = $"assets/sound/voice/{GameForms.GooBelt.FileName}/{NicoleVoiceTypeEditorId}";
+    public static readonly string AudioRelativeDirectory = AudioDirectory(GameForms.GooBelt);
     public const string VoiceName = "nicole";
 
+    // The folder of voice files for INFOs defined by the plugin: the engine looks under the owning plugin's name.
+    public static string AudioDirectory(ModKey plugin) => $"assets/sound/voice/{plugin.FileName}/{NicoleVoiceTypeEditorId}";
+
     // Quests of vanilla topics we override, whose records are not in this mod. The voice file name needs the quest's EditorID.
+    // Nicole's Ring: the four quests whose marriage topics are overridden (docs/nicoles-ring-probes.md "Quest EditorIDs").
     private static readonly Dictionary<FormKey, string> VanillaQuestEditorIds = new()
     {
         [GameForms.DialogueFollowerQuest] = "DialogueFollower",
+        [GameForms.RelationshipMarriageQuest] = "RelationshipMarriage",
+        [GameForms.RelationshipMarriageWeddingQuest] = "RelationshipMarriageWedding",
+        [GameForms.RelationshipMarriageBreakUpQuest] = "RelationshipMarriageBreakUp",
+        [GameForms.RelationshipMarriageFinQuest] = "RelationshipMarriageFIN",
     };
+
+    /// <summary>
+    /// A line of Nicole's for an INFO that is not in this mod: it needs only her voice file, under the INFO's plugin. The wedding vow (INFO
+    /// 07478E of topic 074785, spoken by scene action 9) has no conditions, so no override of ours can carry it.
+    /// </summary>
+    private sealed record ExternalLine(ModKey Plugin, FormKey Quest, string Topic, FormKey Info, string InfoEditorId, int ResponseNumber, string Text);
+
+    // The INFO has no EditorID in Skyrim.esm and its topic has none either; InfoEditorId is the key of its row in nicole-moods.tsv.
+    private static readonly ExternalLine[] ExternalLines =
+    [
+        new(GameForms.Skyrim, GameForms.RelationshipMarriageWeddingQuest, string.Empty, GameForms.MarriageVowInfo, "GooBelt_MarriageVowInfo", 1,
+            "I do. Now and forever."),
+    ];
 
     // The pipeline reads this with a plain JSON parser, so only the layout matters; property order follows the records.
     private static readonly JsonSerializerOptions JsonOptions = new()
@@ -41,6 +63,8 @@ internal static class VoiceManifest
 
     private sealed record ManifestLine(
         string File,
+        // The plugin folder of the voice file when it is not this mod's (the vow, Skyrim.esm's INFO); omitted otherwise.
+        [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Plugin,
         string VoiceType,
         string Voice,
         string Mood,
@@ -146,6 +170,7 @@ internal static class VoiceManifest
                 var mood = moods.TryGetValue((info.EditorID ?? string.Empty, response.ResponseNumber), out var row) ? row.Mood : string.Empty;
                 lines.Add(new ManifestLine(
                     FileName(quest, topicEditorId, info.FormKey.ID, response.ResponseNumber),
+                    null,
                     NicoleVoiceTypeEditorId,
                     VoiceName,
                     mood,
@@ -157,6 +182,25 @@ internal static class VoiceManifest
                     text,
                     Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(text))).ToLowerInvariant()));
             }
+        }
+
+        foreach (var external in ExternalLines)
+        {
+            var questEditorId = VanillaQuestEditorIds[external.Quest];
+            var mood = moods.TryGetValue((external.InfoEditorId, external.ResponseNumber), out var row) ? row.Mood : string.Empty;
+            lines.Add(new ManifestLine(
+                FileName(questEditorId, external.Topic, external.Info.ID, external.ResponseNumber),
+                external.Plugin.FileName,
+                NicoleVoiceTypeEditorId,
+                VoiceName,
+                mood,
+                $"{external.Info.ID & 0xFFFFFF:X8}",
+                external.InfoEditorId,
+                questEditorId,
+                external.Topic,
+                external.ResponseNumber,
+                external.Text,
+                Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(external.Text))).ToLowerInvariant()));
         }
 
         lines.Sort((left, right) => string.CompareOrdinal(left.File, right.File));

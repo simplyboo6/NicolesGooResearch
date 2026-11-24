@@ -194,8 +194,8 @@ internal static class NicoleFollowerVerifier
         var voiceType = mod.VoiceTypes.SingleOrDefault(candidate => candidate.EditorID == "GooBelt_NicoleVoice");
         // With AllowDefaultDialog she would be eligible for about 600 generic no-condition INFOs of other voices, which would play silent.
         context.Check("Nicole's voice type does not allow default dialog", voiceType is not null && !voiceType.Flags.HasFlag(VoiceType.Flag.AllowDefaultDialog));
-        context.Check("the dismiss topic is still the only vanilla topic overridden",
-            mod.DialogTopics.Count(topic => topic.FormKey.ModKey != GooBelt) == 1);
+        context.Check("the dismiss topic is still the only vanilla topic overridden, apart from the 67 marriage topics (NicoleMarriageVerifier)",
+            mod.DialogTopics.Count(topic => topic.FormKey.ModKey != GooBelt && !NicoleMarriageVerifier.IsMarriageOverride(topic.FormKey)) == 1);
     }
 
     private static void VerifyTopic(VerificationContext context, Quest quest, Topic expected, FormKey nicole)

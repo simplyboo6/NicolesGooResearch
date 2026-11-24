@@ -7,6 +7,7 @@ internal static class GameForms
     public static readonly ModKey GooBelt = ModKey.FromNameAndExtension("GooBelt.esp");
     public static readonly ModKey Skyrim = ModKey.FromNameAndExtension("Skyrim.esm");
     public static readonly ModKey Dawnguard = ModKey.FromNameAndExtension("Dawnguard.esm");
+    public static readonly ModKey HearthFires = ModKey.FromNameAndExtension("HearthFires.esm");
     public static readonly ModKey Dragonborn = ModKey.FromNameAndExtension("Dragonborn.esm");
     public static readonly ModKey SexLab = ModKey.FromNameAndExtension("SexLab.esm");
     public static readonly ModKey DeviousAssets = ModKey.FromNameAndExtension("Devious Devices - Assets.esm");
@@ -19,6 +20,9 @@ internal static class GameForms
     [
         Skyrim,
         Dawnguard,
+        // Nicole's Ring overrides HearthFires' winning marriage topics (docs/nicoles-ring-probes.md), so it is a master. Mutagen only writes
+        // masters that a record references; the topic overrides and the BYOH conditions do.
+        HearthFires,
         Dragonborn,
         SexLab,
         DeviousAssets,
@@ -65,6 +69,31 @@ internal static class GameForms
     public static readonly FormKey MarriageAskedFaction = Key(Skyrim, 0x000FF7F3);
     public static readonly FormKey MarriageExcludedFaction = Key(Skyrim, 0x00047A01);
     public static readonly FormKey PlayerMarriedFaction = Key(Skyrim, 0x000C6472);
+
+    // Nicole's Ring batch B3a (docs/nicoles-ring-probes.md, read from Skyrim.esm, Dragonborn.esm and HearthFires.esm on 2026-11-24): the quests,
+    // branches and cell the marriage topic overrides name.
+    // The post-wedding quest RelationshipMarriageFIN, its post-wedding blocking branch (02E118's) and its move-later branch (0C57EE's).
+    public static readonly FormKey RelationshipMarriageFinQuest = Key(Skyrim, 0x00021382);
+    public static readonly FormKey MarriageFinBlockingBranch = Key(Skyrim, 0x0002E436);
+    public static readonly FormKey MarriageFinHouseChoiceBranch = Key(Skyrim, 0x000C57FF);
+    // The wedding quest RelationshipMarriageWedding and the blocking branch of its scene topic 075CA1.
+    public static readonly FormKey RelationshipMarriageWeddingQuest = Key(Skyrim, 0x0007404E);
+    public static readonly FormKey MarriageWeddingBlockingBranch = Key(Skyrim, 0x00075CBF);
+    // The break-up quest RelationshipMarriageBreakUp and its blocking branch.
+    public static readonly FormKey RelationshipMarriageBreakUpQuest = Key(Skyrim, 0x0007431B);
+    public static readonly FormKey MarriageBreakUpBranch = Key(Skyrim, 0x0007431E);
+    // RiftenTempleofMara, the cell the wedding blocking line tests.
+    public static readonly FormKey RiftenTempleOfMaraCell = Key(Skyrim, 0x00016BD7);
+    // HousePurchase: vanilla's house-ownership quest, whose <City>HouseVar variables the city house topics test.
+    public static readonly FormKey HousePurchaseQuest = Key(Skyrim, 0x000A7B33);
+    // HearthFires: BYOHRelationshipAdoptionFaction (the player is in it once a child lives with them), the BYOHRelationshipAdoptable and
+    // CCHouseQuest quests (homestead and Creation Club house ownership), and the adoption wedding branch (003D71 and 003D72's).
+    public static readonly FormKey ByohAdoptionFaction = Key(HearthFires, 0x000042B0);
+    public static readonly FormKey ByohAdoptableQuest = Key(HearthFires, 0x00004291);
+    public static readonly FormKey CcHouseQuest = Key(HearthFires, 0x00000DDB);
+    public static readonly FormKey MarriageAdoptionBlockingBranch = Key(HearthFires, 0x00003F71);
+    // The wedding vow INFO "I do. Now and forever." (Skyrim.esm 07478E, the only INFO of topic 074785): only Nicole's voice file is shipped for it.
+    public static readonly FormKey MarriageVowInfo = Key(Skyrim, 0x0007478E);
     // A vanilla Sandbox-template package (Aerin's Riften home sandbox) copied for the companion's wait package.
     public static readonly FormKey SandboxPackageSource = Key(Skyrim, 0x00101CD0);
     public static readonly FormKey DefaultRace = Key(Skyrim, 0x00000019);

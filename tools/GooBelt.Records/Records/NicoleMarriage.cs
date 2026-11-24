@@ -43,6 +43,11 @@ internal static partial class Dialogue
         var script = BuildHelpers.Script("GooBelt_NicoleMarriageScript");
         script.Properties.Add(BuildHelpers.AliasProperty(FormIds.NicoleMarriageQuest, "NicoleAlias", MarriageNicoleAliasId));
         script.Properties.Add(BuildHelpers.ObjectProperty("PureGooSuit", FormIds.PureGooSuitQuest));
+        script.Properties.Add(BuildHelpers.ObjectProperty("RelationshipMarriage", GameForms.RelationshipMarriageQuest));
+        script.Properties.Add(BuildHelpers.ObjectProperty("WeddingQuest", GameForms.RelationshipMarriageWeddingQuest));
+        script.Properties.Add(BuildHelpers.ObjectProperty("DialogueFollower", GameForms.DialogueFollowerQuest));
+        script.Properties.Add(BuildHelpers.ObjectProperty("GooProtection", FormIds.GooProtectionQuest));
+        script.Properties.Add(BuildHelpers.ObjectProperty("GagKeyword", GameForms.ZadDeviousGag));
         var adapter = BuildHelpers.QuestAdapter(script);
         adapter.Aliases.Add(
             BuildHelpers.AliasScript(FormIds.NicoleMarriageQuest, "Player", MarriagePlayerAliasId, "GooBelt_NicoleMarriagePlayerAlias"));
@@ -116,20 +121,15 @@ internal static partial class Dialogue
         AttachFragment(declineInfo, MarriageDeclineScript, BuildHelpers.ObjectProperty("Marriage", FormIds.NicoleMarriageQuest));
         decline.Responses.Add(declineInfo);
 
-        CreateView(mod, quest, FormIds.NicoleMarriageView, "GooBelt_NicoleMarriageView", branch);
+        // Her post-wedding greeting links to the farmhouse choice, so its branch is in the view too.
+        var farmhouseBranch = BuildMarriageFarmhouse(mod, nicole);
+        CreateView(mod, quest, FormIds.NicoleMarriageView, "GooBelt_NicoleMarriageView", branch, farmhouseBranch);
+        BuildNicoleMarriageOverrides(mod, nicole);
     }
 
     // GetVMQuestVariable on the marriage quest, encoded like DD's canTalk test (Dialogue.cs BuildNicoleGagDialogue).
-    private static ConditionFloat MarriageVariableCondition(string variable, CompareOperator op, float value)
-    {
-        var data = new GetVMQuestVariableConditionData
-        {
-            RunOnType = Condition.RunOnType.Subject,
-            VariableName = variable,
-        };
-        data.Quest = new FormLinkOrIndex<IQuestGetter>(data, FormIds.NicoleMarriageQuest);
-        return SimpleCondition(data, op, value);
-    }
+    private static ConditionFloat MarriageVariableCondition(string variable, CompareOperator op, float value) =>
+        QuestVariableCondition(FormIds.NicoleMarriageQuest, variable, op, value);
 
     // GetInFaction on the player (the speaker's own test is InFactionCondition).
     private static ConditionFloat PlayerInFactionCondition(FormKey faction, float value)

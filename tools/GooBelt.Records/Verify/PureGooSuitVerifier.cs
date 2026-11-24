@@ -411,8 +411,9 @@ internal static class PureGooSuitVerifier
     {
         var mod = context.Mod;
         var nicole = mod.Npcs.SingleOrDefault(npc => npc.EditorID == "GooBelt_Nicole")?.FormKey;
-        var overrides = mod.DialogTopics.Where(topic => topic.FormKey.ModKey != GooBelt).ToList();
-        context.Check("the only dialogue topic override in the plugin is vanilla's DialogueFollowerDismissTopic 05C80C",
+        // The 67 marriage topic overrides are verified by NicoleMarriageVerifier.
+        var overrides = mod.DialogTopics.Where(topic => topic.FormKey.ModKey != GooBelt && !NicoleMarriageVerifier.IsMarriageOverride(topic.FormKey)).ToList();
+        context.Check("the only dialogue topic override in the plugin, apart from the marriage topics, is vanilla's DialogueFollowerDismissTopic 05C80C",
             overrides.Count == 1 && overrides[0].FormKey == Vanilla(0x5C80C) && overrides[0].EditorID == "DialogueFollowerDismissTopic");
         context.Check("no INFO of Skyrim, Dawnguard or Dragonborn is overridden anywhere in the plugin",
             mod.DialogTopics.SelectMany(topic => topic.Responses).All(info => info.FormKey.ModKey == GooBelt));
