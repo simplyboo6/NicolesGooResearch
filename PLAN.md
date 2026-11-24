@@ -12,7 +12,7 @@ Last packaged build 0.3.129 (`review-cleanup`): verifier PASS 7008, ESP sha256
 `5b83d8fc3aac5dc59055ac79396ed5b9ce252f6c79cf55d44ab592b103eab712`, not yet packaged). Only part of the mod has been play-tested: the open in-game checks are listed in "Open work" below, with
 their steps in `docs/testplan-full.txt` and the shipped smoke run `packaging/TESTPLAN.txt`.
 
-Phase 5 (Nicole's Ring) is in progress on `nicole-marriage`: P1 and B1-B6 are committed, B6b (forcegreet line chaining) is in progress, and B7
+Phase 5 (Nicole's Ring) is in progress on `nicole-marriage`: P1, B1-B6 and B6b are committed; B7
 (voice, package, docs) remains. Each batch's `tools/quick-check.sh` passes except the voice-files-missing check: about 116
 new Nicole lines are not generated, because `tools/generate-voice.sh` needs 6 GB of free VRAM and the GPU was busy. To
 resume: free the GPU, run `tools/generate-voice.sh` and `tools/generate-voice.sh check`, then B7 (`CHANGELOG.md` entry,
@@ -172,7 +172,7 @@ the packaged build through `tools/build-package.sh`, the smoke-test and player-d
       wears her best armor when the catsuit is off; the collar can never be removed; wards off lets a curse through and
       wards on again keeps it but blocks the next one.
   - [x] **B6 — the NFF paths.** (066bc26 cuffs-group menu fix, a5cb0bd NFF paths; divorce detection runs only with NFF installed)
-  - [ ] **B6b — forcegreet line chaining.** A force-greet plays only the first line of a multi-line INFO (`Data/FormIds.cs:121-122`),
+  - [x] **B6b — forcegreet line chaining.** (88bdb0d) A force-greet plays only the first line of a multi-line INFO (`Data/FormIds.cs:121-122`),
     so the post-wedding `02E118` INFO, its children variant and the Elope INFO become one-line INFOs chained with `InvisibleContinue`.
     - All NFF use guarded with `Game.GetModByName("nwsFollowerFramework.esp") != 255`.
     - Elope: detection on the tick, on load and on location change (`OnLocationChange` on the Player alias); the
