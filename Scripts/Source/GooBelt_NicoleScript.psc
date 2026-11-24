@@ -100,3 +100,214 @@ Event OnCombatStateChanged(Actor akTarget, Int aeCombatState)
         loc_controller.SetNicoleInCombat(aeCombatState != 0)
     endif
 EndEvent
+
+; ---- Protection watcher -------------------------------------------------------------------------------------------------
+; Rejects devices other mods lock on Nicole (Devious Curses' follower curses, console scripts) while the quests have her Warded
+; collar on her and her "Wards" flag is on; a device the player hands her through the container menu is kept. Neither DD nor UD
+; records who locked a device, so the watcher keys on how the device arrived (docs/spec/quests/nicoles-ring.md "Protection
+; watcher"). It lives on this script because its listeners need their own OnUpdate: the controller's only one is the hood timer,
+; and the marriage quest the spec names does not exist yet.
+
+; Per-device stamp on Nicole (this key plus the item): the real seconds at which the player's inventory handed it over. The list
+; holds the stamped items so the stamps can be cleared (real time restarts at every load).
+String Property PlayerGivenKey = "GooBelt_PlayerGiven" AutoReadOnly
+String Property PlayerGivenItemsKey = "GooBelt_PlayerGivenItems" AutoReadOnly
+; Inventory devices waiting to be removed.
+String Property RejectQueueKey = "GooBelt_NicoleRejectQueue" AutoReadOnly
+String Property LockedEventName = "UDEvent_DeviceLocked" AutoReadOnly
+String Property EquippedEventName = "DDI_DeviceEquipped" AutoReadOnly
+
+; A stamp older than this no longer vouches for a device. UD can send its lock event only after the menu closes
+; (UD_CustomDevice_RenderScript.psc:915-918).
+Float Property GivenStampSeconds = 60.0 AutoReadOnly
+Float Property RejectDelaySeconds = 0.5 AutoReadOnly
+
+; True while OnUpdate works through the queue, so the next update does not start a second pass over it.
+Bool _rejecting = False
+
+Event OnInit()
+    RegisterWatcherEvents()
+EndEvent
+
+; Mod event registrations are not saved: this runs on init and, through GooBelt_QuestController.NicoleWatcherLoaded, on every
+; game load. UDEvent_DeviceLocked is UD's (UD_Events.psc:22-30: source "UD_Events", wearer, inventory, rendered).
+; DDI_DeviceEquipped is DD's (zadLibs.psc:1390-1397, sent from zadEquipScript.psc:267): inventory device, device keyword,
+; wearer. A UD device sends both.
+Function RegisterWatcherEvents()
+    RegisterForModEvent(LockedEventName, "OnWatcherDeviceLocked")
+    RegisterForModEvent(EquippedEventName, "OnWatcherDeviceEquipped")
+EndFunction
+
+; Real time restarts at every load, so a stamp from the last session would look recent or future-dated: all are dropped.
+; Queued rejections survive in StorageUtil and are resumed.
+Function WatcherLoaded()
+    RegisterWatcherEvents()
+    Form loc_item = StorageUtil.FormListShift(Self, PlayerGivenItemsKey)
+    while loc_item
+        StorageUtil.UnsetFloatValue(Self, PlayerGivenKey + loc_item)
+        loc_item = StorageUtil.FormListShift(Self, PlayerGivenItemsKey)
+    endwhile
+    _rejecting = False
+    if StorageUtil.FormListCount(Self, RejectQueueKey) > 0
+        RegisterForSingleUpdate(RejectDelaySeconds)
+    endif
+EndFunction
+
+; Drops stamps that have run out (or lie in the future, from before a load) so the list stays short.
+Function SweepStamps()
+    Float loc_now = Utility.GetCurrentRealTime()
+    Int loc_index = StorageUtil.FormListCount(Self, PlayerGivenItemsKey)
+    while loc_index > 0
+        loc_index -= 1
+        Form loc_item = StorageUtil.FormListGet(Self, PlayerGivenItemsKey, loc_index)
+        Float loc_age = loc_now - StorageUtil.GetFloatValue(Self, PlayerGivenKey + loc_item, -1000.0)
+        if loc_age < 0.0 || loc_age >= GivenStampSeconds
+            StorageUtil.UnsetFloatValue(Self, PlayerGivenKey + loc_item)
+            StorageUtil.FormListRemoveAt(Self, PlayerGivenItemsKey, loc_index)
+        endif
+    endwhile
+EndFunction
+
+; Stamps a device the player hands her through the container menu: both DD's and UD's trade paths lock only then
+; (zadEquipScript.psc:401-420, UD_CustomDevice_EquipScript.psc:57, 1025-1048). A script lock adds the item from nowhere, so its
+; source container is None. There is no inventory event filter: it would also narrow OnItemRemoved, which her set recovery needs
+; unfiltered, so the keyword is checked here after the cheap source test.
+Event OnItemAdded(Form akBaseItem, Int aiItemCount, ObjectReference akItemReference, ObjectReference akSourceContainer)
+    if !akSourceContainer || akSourceContainer != Game.GetPlayer() || !UI.IsMenuOpen("ContainerMenu")
+        return
+    endif
+    zadLibs loc_libs = GooBelt_Utils.DdLibs()
+    if !loc_libs || !akBaseItem.HasKeyword(loc_libs.zad_InventoryDevice)
+        return
+    endif
+    SweepStamps()
+    StorageUtil.SetFloatValue(Self, PlayerGivenKey + akBaseItem, Utility.GetCurrentRealTime())
+    StorageUtil.FormListAdd(Self, PlayerGivenItemsKey, akBaseItem, False)
+    Debug.Trace("GooBelt: stamped " + akBaseItem + " as given to Nicole by the player")
+EndEvent
+
+Event OnWatcherDeviceLocked(String asSource, Form akWearer, Form akInventory, Form akRendered)
+    if akWearer == Self
+        JudgeDevice(akInventory as Armor, akRendered as Armor, "UD lock")
+    endif
+EndEvent
+
+Event OnWatcherDeviceEquipped(Form akInventory, Form akKeyword, Form akWearer)
+    if akWearer == Self
+        JudgeDevice(akInventory as Armor, None, "DD equip")
+    endif
+EndEvent
+
+; Decides on the event thread and does nothing slow: a rejected device only joins the queue. Both events can arrive for one UD
+; device, so an allowed stamp is not consumed here (SweepStamps drops it once it runs out) and a queued device is listed once.
+Function JudgeDevice(Armor akInventory, Armor akRendered, String asSource)
+    GooBelt_QuestController loc_controller = GooProtection as GooBelt_QuestController
+    zadLibs loc_libs = GooBelt_Utils.DdLibs()
+    if !akInventory || !loc_controller || !loc_libs
+        return
+    endif
+    ; Inactive: the collar is not on her yet, or her wards are switched off.
+    if !loc_controller.IsNicoleCollarDue() || StorageUtil.GetIntValue(Self, GooBelt_Utils.NicoleWardsKey(), 1) == 0
+        return
+    endif
+    ; Her own set going on, and the recovery from a theft, lock devices of ours.
+    if loc_controller.IsNicoleSetBusy() || StorageUtil.GetIntValue(Self, GooBelt_Utils.NicoleBeltRecoveryKey(), 0) > 0
+        return
+    endif
+    Armor loc_rendered = akRendered
+    if !loc_rendered
+        loc_rendered = loc_libs.GetRenderedDevice(akInventory)
+    endif
+    ; Every device of ours is a quest item; so are other mods' own quest devices, which only their mod removes.
+    if akInventory.HasKeyword(loc_libs.zad_QuestItem) || (loc_rendered && loc_rendered.HasKeyword(loc_libs.zad_QuestItem))
+        return
+    endif
+
+    Float loc_age = Utility.GetCurrentRealTime() - StorageUtil.GetFloatValue(Self, PlayerGivenKey + akInventory, -1000.0)
+    if loc_age >= 0.0 && loc_age < GivenStampSeconds
+        Debug.Trace("GooBelt: allowed " + akInventory + " on Nicole (" + asSource + "), given by the player " + loc_age + " s ago")
+        return
+    endif
+
+    Debug.Trace("GooBelt: rejecting " + akInventory + " on Nicole (" + asSource + "), not given by the player")
+    StorageUtil.FormListAdd(Self, RejectQueueKey, akInventory, False)
+    RegisterForSingleUpdate(RejectDelaySeconds)
+EndFunction
+
+Event OnUpdate()
+    if _rejecting
+        return
+    endif
+    _rejecting = True
+    Form loc_item = StorageUtil.FormListShift(Self, RejectQueueKey)
+    while loc_item
+        RejectDevice(loc_item as Armor)
+        loc_item = StorageUtil.FormListShift(Self, RejectQueueKey)
+    endwhile
+    SweepStamps()
+    _rejecting = False
+    ; A device queued after the last look above is not lost.
+    if StorageUtil.FormListCount(Self, RejectQueueKey) > 0
+        RegisterForSingleUpdate(RejectDelaySeconds)
+    endif
+EndEvent
+
+; Takes one rejected device off her once UD is done with her, then tells the player. UD's own unlock runs its removal and
+; events normally: the third argument stays False because the evolution flag would skip the unlock event
+; (UD_CustomDevice_RenderScript.psc:1422-1430). A plain DD device has no UD script, so DD's own unlock removes it
+; (zadLibs.psc:406); both refuse a quest item, which JudgeDevice has already excluded. Our removal authorization is not needed:
+; it only covers devices of ours.
+Function RejectDevice(Armor akInventory)
+    zadLibs loc_libs = GooBelt_Utils.DdLibs()
+    if !akInventory || !loc_libs
+        return
+    endif
+    Armor loc_rendered = loc_libs.GetRenderedDevice(akInventory)
+    UDCustomDeviceMain loc_ud = GooBelt_Utils.UdMain()
+
+    Float loc_waited = 0.0
+    while IsUdBusy(akInventory, None) && loc_waited < GooBelt_Utils.DeviceTimeoutSeconds()
+        Utility.Wait(GooBelt_Utils.DevicePollSeconds())
+        loc_waited += GooBelt_Utils.DevicePollSeconds()
+    endwhile
+    if loc_waited >= GooBelt_Utils.DeviceTimeoutSeconds()
+        Debug.Trace("GooBelt: UD was still busy with Nicole after " + loc_waited + " s; removing " + akInventory + " anyway")
+    endif
+
+    ; Gone already (the other mod took it off again, or a second event for it was handled first).
+    if !GooBelt_Utils.IsDevicePresent(Self, akInventory, loc_rendered, None, True)
+        Debug.Trace("GooBelt: " + akInventory + " is no longer on Nicole; nothing to reject")
+        return
+    endif
+
+    String loc_name = akInventory.GetName()
+    UD_CustomDevice_RenderScript loc_device = GooBelt_Utils.FindUdDevice(Self, loc_ud, akInventory, loc_rendered)
+    if loc_device
+        loc_name = loc_device.getDeviceName()
+        loc_device.unlockRestrain(False, True, False)
+    else
+        loc_libs.UnlockDevice(Self, akInventory, loc_rendered, None, True)
+    endif
+
+    loc_waited = 0.0
+    while GooBelt_Utils.IsDevicePresent(Self, akInventory, loc_rendered, None, True) \
+        && loc_waited < GooBelt_Utils.DeviceTimeoutSeconds()
+        Utility.Wait(GooBelt_Utils.DevicePollSeconds())
+        loc_waited += GooBelt_Utils.DevicePollSeconds()
+    endwhile
+    if loc_device
+        GooBelt_Utils.FinishUDRemoval(Self, loc_ud, loc_device, "Nicole's watcher")
+    endif
+
+    ; UD's unlock keeps the inventory item unless the device asks to be destroyed: it must not stay in her inventory.
+    Int loc_left = Self.GetItemCount(akInventory)
+    if loc_left > 0
+        Self.RemoveItem(akInventory, loc_left, True)
+    endif
+    if GooBelt_Utils.IsDevicePresent(Self, akInventory, loc_rendered, None, True)
+        Debug.Trace("GooBelt: Nicole's watcher could not remove " + akInventory + " from her")
+    else
+        Debug.Trace("GooBelt: Nicole's watcher removed " + akInventory)
+    endif
+    Debug.Notification("Nicole's devices reject the " + loc_name + ".")
+EndFunction

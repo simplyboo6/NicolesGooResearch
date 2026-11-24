@@ -545,6 +545,12 @@ String Function WardedLockHeldDaysKey() Global
     return "GooBelt_WardedLockHeldDays"
 EndFunction
 
+; Integer on Nicole: 0 turns her protection watcher off (the "Wards" choice of Nicole's ring menu); absent means on, so read it
+; with a default of 1. The divorce resets it. Read by GooBelt_NicoleScript.
+String Function NicoleWardsKey() Global
+    return "GooBelt_RingCtl_Wards"
+EndFunction
+
 ; A counter on Nicole: above zero means a belt recovery or a set equip is in progress on some thread.
 String Function NicoleBeltRecoveryKey() Global
     return "GooBelt_NicoleBeltRecovery"
