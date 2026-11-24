@@ -135,9 +135,9 @@ internal static partial class Dialogue
         // Her post-wedding greeting links to the farmhouse choice, so its branch is in the view too.
         var farmhouseBranch = BuildMarriageFarmhouse(mod, nicole);
         var ringTalkBranch = BuildMarriageRingTalk(mod, quest, nicole);
-        var elopeBranch = BuildMarriageElope(mod, skyrim, quest, nicole, nicoleAlias);
-        CreateView(mod, quest, FormIds.NicoleMarriageView, "GooBelt_NicoleMarriageView", branch, farmhouseBranch, ringTalkBranch, elopeBranch);
-        BuildNicoleMarriageOverrides(mod, nicole);
+        var elopeBranches = BuildMarriageElope(mod, skyrim, quest, nicole, nicoleAlias);
+        var overrideChainBranches = BuildNicoleMarriageOverrides(mod, nicole);
+        CreateView(mod, quest, FormIds.NicoleMarriageView, "GooBelt_NicoleMarriageView", [branch, farmhouseBranch, ringTalkBranch, .. elopeBranches, .. overrideChainBranches]);
         BuildMarriageControlBarks(mod, quest, nicole, script);
         BuildMarriageDivorceLines(mod, quest, nicole, script);
     }

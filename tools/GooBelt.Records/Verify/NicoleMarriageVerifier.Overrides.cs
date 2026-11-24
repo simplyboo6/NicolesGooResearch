@@ -184,17 +184,16 @@ internal static partial class NicoleMarriageVerifier
 
         yield return new(SkyrimId("2E118"), "RelationshipMarriagePostWeddingLoveInterestBlockingTopic",
             "RelationshipMarriagePostWeddingLoveInterestBlockingTopic", Fin, FinBlockingBranch, 90, 11, 199,
-            new(7, "GooBelt_MarriagePostWeddingInfo", RingLines, 0,
+            new(7, "GooBelt_MarriagePostWeddingInfo", [RingLines[0]], DialogResponses.Flag.InvisibleContinue,
                 [IsNicole, $"GetStageDone {Wedding} 100 == 1", $"GetStageDone {Wedding} 200 == 0", $"GetStageDone {Fin} 10 == 0", Alias0,
                     NoChildOnPlayer],
-                [.. WeddingGreetingLinks(includeOwn: true), Farmhouse], "TIF_GooBelt_MarriageGreeting", true,
+                [PostWeddingChain[0].Topic], "TIF_GooBelt_MarriageGreeting", true,
                 [Object("Marriage", "GooBelt.esp:000A05")]));
         yield return new(HearthId("3D71"), "RelationshipMarriageCeremonyPostLoveInterestBlockingWithAdoptionTopic", string.Empty, Fin, AdoptionBranch, 50, 1, 136,
-            new(8, "GooBelt_MarriagePostWeddingChildrenInfo",
-                [RingLines[0], RingLines[1], RingLines[2], "This is the happiest day of my life. Where shall we live?"], DialogResponses.Flag.InvisibleContinue,
+            new(8, "GooBelt_MarriagePostWeddingChildrenInfo", [RingLines[0]], DialogResponses.Flag.InvisibleContinue,
                 [IsNicole, "GetInFaction " + AdoptionFaction + " == 1" + PlayerRunOn, $"GetStageDone {Wedding} 100 == 1",
                     $"GetStageDone {Wedding} 200 == 0", $"GetStageDone {Fin} 10 == 0", Alias0],
-                [HearthId("3D72")], "TIF_GooBelt_MarriageGreeting", true, [Object("Marriage", "GooBelt.esp:000A05")]));
+                [ChildrenChain[0].Topic], "TIF_GooBelt_MarriageGreeting", true, [Object("Marriage", "GooBelt.esp:000A05")]));
         yield return new(HearthId("3D72"), "RelationshipMarriageAdoptionLimiterTopic", string.Empty, Fin, AdoptionBranch, 50, 2, 107,
             new(9, "GooBelt_MarriageAdoptionLimiterInfo", ["But you have children. We'll need somewhere with room for all of us."], 0,
                 [IsNicole, Alias0], WeddingGreetingLinks(includeOwn: false), null, false, []));
@@ -367,6 +366,7 @@ internal static partial class NicoleMarriageVerifier
         }
 
         VerifyChildrenVariant(context, overrides);
+        VerifyForceGreetChains(context, nicole);
         VerifyKidsTopic(context, nicole);
         VerifyFarmhouse(context, nicole, repoRoot);
         VerifyOverrideScripts(context, repoRoot);
@@ -456,26 +456,17 @@ internal static partial class NicoleMarriageVerifier
             script?.Properties.Count == expected.Info.Properties.Length && properties.SequenceEqual(expected.Info.Properties));
     }
 
-    // The children variant: 003D71 only chains to 003D72, which offers every house but the player's own and not our farmhouse choice; the
-    // farmhouse choice is offered by 02E118 alone, last.
+    // The children variant: 003D72 offers every house but the player's own and not our farmhouse choice; the farmhouse choice is offered by the
+    // end of 02E118's chain alone, last (the chains themselves: VerifyForceGreetChains).
     private static void VerifyChildrenVariant(VerificationContext context, List<DialogTopic> overrides)
     {
         DialogResponses? Only(string key) => overrides.SingleOrDefault(topic => Describe(topic.FormKey) == key)?.Responses.SingleOrDefault();
-        var greeting = Only(SkyrimId("2E118"));
         var chain = Only(HearthId("3D71"));
         var limiter = Only(HearthId("3D72"));
-        context.Check("the children variant's 003D71 links only to 003D72",
-            chain is not null && chain.LinkTo.Select(link => Describe(link.FormKey)).SequenceEqual([HearthId("3D72")])
-            && chain.Flags?.Flags == DialogResponses.Flag.InvisibleContinue);
         context.Check("the children variant's 003D72 does not offer the farmhouse choice or the player's own house (0C57DF)",
             limiter is not null && limiter.LinkTo.Count == 28
             && limiter.LinkTo.All(link => Describe(link.FormKey) != Farmhouse && Describe(link.FormKey) != SkyrimId("C57DF")));
-        context.Check("the greeting offers the farmhouse choice last, after the 29 vanilla houses",
-            greeting is not null && greeting.LinkTo.Count == 30 && Describe(greeting.LinkTo[^1].FormKey) == Farmhouse
-            && greeting.LinkTo.Count(link => Describe(link.FormKey) == Farmhouse) == 1);
-        context.Check("the children variant keeps the first three ring lines",
-            chain is not null && chain.Responses.Take(3).Select(response => response.Text.String).SequenceEqual(RingLines.Take(3)));
-        context.Check("the children variant's INFOs are conditioned on the player having a child (003D71) or not at all beyond the alias (003D72)",
+        context.Check("the children variant's 003D71 is conditioned on the player having a child",
             chain is not null && chain.Conditions.Any(condition => condition.Data is IGetInFactionConditionDataGetter faction
                 && faction.Faction.Link.FormKey == new FormKey(HearthFires, 0x42B0) && condition is IConditionFloatGetter { ComparisonValue: 1 }));
     }

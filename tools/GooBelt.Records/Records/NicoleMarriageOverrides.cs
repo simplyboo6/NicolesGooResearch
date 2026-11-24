@@ -315,14 +315,16 @@ internal static partial class Dialogue
     ];
 
     // The overrides of the vanilla and HearthFires topics; the farmhouse topic they link to is built with the quest (BuildMarriageFarmhouse).
-    private static void BuildNicoleMarriageOverrides(SkyrimMod mod, Npc nicole)
+    // Returns the branches of the chained force-greet lines, for the quest's view.
+    private static DialogBranch[] BuildNicoleMarriageOverrides(SkyrimMod mod, Npc nicole)
     {
         BuildMarriageCourtingAndWedding(mod, nicole);
         BuildMarriageBreakUp(mod, nicole);
-        BuildMarriagePostWedding(mod, nicole);
+        var chainBranches = BuildMarriagePostWedding(mod, nicole);
         BuildMarriageWeddingHouses(mod, nicole);
         BuildMarriageMoveTopics(mod, nicole);
         BuildMarriageSpouseLines(mod, nicole);
+        return chainBranches;
     }
 
     // The courting hello 026AF5 (Dragonborn.esm's header wins) and the wedding blocking topic 075CA1.
@@ -408,8 +410,58 @@ internal static partial class Dialogue
             BuildHelpers.ObjectProperty("NicoleHouseFaction", FormIds.NicoleHouseFaction));
     }
 
-    // The post-wedding greeting 02E118, HearthFires' variant for a player with children (003D71 and 003D72) and our farmhouse choice.
-    private static void BuildMarriagePostWedding(SkyrimMod mod, Npc nicole)
+    // One line of a chained force-greet speech: its topic and INFO keys, the editor ID stem of both and the line.
+    private sealed record ChainLine(FormKey Topic, FormKey Info, string Name, string Line);
+
+    // A force-greet plays only the first line of an INFO, so the lines after the first are chained one per INFO, like vanilla's 003D71 to 003D72:
+    // each INFO but the last is an InvisibleContinue that links to the next topic. The topics are ours, in one blocking branch of the marriage quest
+    // that starts at the first of them and is reached only through the link. The last INFO gets lastFlags, and the caller adds its links.
+    private static (DialogBranch Branch, List<DialogResponses> Infos) BuildMarriageChain(
+        SkyrimMod mod, Npc nicole, FormKey branchKey, string branchEditorId, DialogResponses.Flag lastFlags, params ChainLine[] lines)
+    {
+        var quest = mod.Quests.Single(candidate => candidate.FormKey == FormIds.NicoleMarriageQuest);
+        var branch = mod.DialogBranches.AddNew().WithFormKey(branchKey);
+        branch.EditorID = branchEditorId;
+        branch.Quest = new FormLink<IQuestGetter>(quest.FormKey);
+        branch.Category = DialogBranch.CategoryType.Player;
+        branch.Flags = DialogBranch.Flag.Blocking;
+
+        var infos = new List<DialogResponses>();
+        for (var index = 0; index < lines.Length; index++)
+        {
+            var chained = lines[index];
+            var topic = mod.DialogTopics.AddNew().WithFormKey(chained.Topic);
+            topic.EditorID = $"GooBelt_Nicole{chained.Name}Topic";
+            topic.Version2 = 3;
+            topic.Priority = 50;
+            topic.Quest = new FormLinkNullable<IQuestGetter>(quest.FormKey);
+            topic.Category = DialogTopic.CategoryEnum.Topic;
+            topic.Subtype = DialogTopic.SubtypeEnum.Custom;
+            topic.SubtypeName = "CUST";
+            topic.Branch = new FormLinkNullable<IDialogBranchGetter>(branch.FormKey);
+            if (index == 0)
+            {
+                branch.StartingTopic = new FormLinkNullable<IDialogTopicGetter>(topic.FormKey);
+            }
+
+            var info = NewNicoleInfo(mod, topic, chained.Info, $"GooBelt_Nicole{chained.Name}Info", nicole, goodbye: false, chained.Line);
+            info.Flags = new DialogResponseFlags { Flags = index == lines.Length - 1 ? lastFlags : DialogResponses.Flag.InvisibleContinue };
+            if (index > 0)
+            {
+                LinkTopics(infos[^1], [topic.FormKey]);
+            }
+
+            topic.Responses.Add(info);
+            infos.Add(info);
+        }
+
+        return (branch, infos);
+    }
+
+    // The post-wedding greeting 02E118, HearthFires' variant for a player with children (003D71 and 003D72) and our farmhouse choice. Each says
+    // its first line in the vanilla topic and the rest in chained topics of ours, because a force-greet plays only the first line of an INFO.
+    // Returns the two chains' branches for the quest's view.
+    private static DialogBranch[] BuildMarriagePostWedding(SkyrimMod mod, Npc nicole)
     {
         var fin = GameForms.RelationshipMarriageFinQuest;
         var wedding = GameForms.RelationshipMarriageWeddingQuest;
@@ -417,37 +469,52 @@ internal static partial class Dialogue
             SkyrimKey(0x02E118), "RelationshipMarriagePostWeddingLoveInterestBlockingTopic",
             "RelationshipMarriagePostWeddingLoveInterestBlockingTopic", fin, GameForms.MarriageFinBlockingBranch, 90, 11, 199));
         var greetingInfo = OverrideInfo(
-            mod, greeting, FormIds.MarriageOverrideInfo(MarriageInfoSlot.PostWedding), "GooBelt_MarriagePostWeddingInfo", nicole, 0, MarriageRingLines,
+            mod, greeting, FormIds.MarriageOverrideInfo(MarriageInfoSlot.PostWedding), "GooBelt_MarriagePostWeddingInfo", nicole,
+            DialogResponses.Flag.InvisibleContinue, [MarriageRingLines[0]],
             StageDoneCondition(wedding, 100, 1),
             StageDoneCondition(wedding, 200, 0),
             StageDoneCondition(fin, WeddingStartStage, 0),
             AliasIsCondition(LoveInterestAlias),
             Or(PlayerHasNoAdoptedChild()));
-        // The vanilla fragment runs when the line starts (OnBegin), as ours does.
+        // The vanilla fragment runs when the line starts (OnBegin), as ours does: the ring lock is requested once, with the first line.
         AttachFragment(greetingInfo, GreetingScript, onBegin: true, BuildHelpers.ObjectProperty("Marriage", FormIds.NicoleMarriageQuest));
-        // Her choices: the houses in HearthFires' order, then ours. The farmhouse is only for a player with no children.
-        LinkTopics(greetingInfo, [.. WeddingHouseChoices(includeOwnHouse: true), FormIds.MarriageFarmhouseTopic]);
+        var (greetingBranch, greetingChain) = BuildMarriageChain(
+            mod, nicole, FormIds.PostWeddingChainBranch, "GooBelt_NicolePostWeddingChainBranch", 0,
+            new(FormIds.PostWeddingLine2Topic, FormIds.PostWeddingLine2Info, "MarriagePostWeddingLine2", MarriageRingLines[1]),
+            new(FormIds.PostWeddingLine3Topic, FormIds.PostWeddingLine3Info, "MarriagePostWeddingLine3", MarriageRingLines[2]),
+            new(FormIds.PostWeddingLine4Topic, FormIds.PostWeddingLine4Info, "MarriagePostWeddingLine4", MarriageRingLines[3]));
+        LinkTopics(greetingInfo, [FormIds.PostWeddingLine2Topic]);
+        // Her choices, on the last line: the houses in HearthFires' order, then ours. The farmhouse is only for a player with no children.
+        LinkTopics(greetingChain[^1], [.. WeddingHouseChoices(includeOwnHouse: true), FormIds.MarriageFarmhouseTopic]);
 
         var children = OverrideTopic(mod, CustomHeader(
             HearthFiresKey(0x003D71), "RelationshipMarriageCeremonyPostLoveInterestBlockingWithAdoptionTopic", string.Empty, fin,
             GameForms.MarriageAdoptionBlockingBranch, 50, 1, 136));
         var limiter = OverrideTopic(mod, CustomHeader(
             HearthFiresKey(0x003D72), "RelationshipMarriageAdoptionLimiterTopic", string.Empty, fin, GameForms.MarriageAdoptionBlockingBranch, 50, 2, 107));
-        // HearthFires' INFO is an InvisibleContinue that links on to the limiter, which offers every house but the player's own.
+        // HearthFires' INFO is an InvisibleContinue that links on to the limiter, which offers every house but the player's own. Ours chains
+        // the remaining lines first and the last of them links to the limiter.
         var childrenInfo = OverrideInfo(
             mod, children, FormIds.MarriageOverrideInfo(MarriageInfoSlot.PostWeddingChildren), "GooBelt_MarriagePostWeddingChildrenInfo", nicole,
-            DialogResponses.Flag.InvisibleContinue, [.. MarriageRingLines.Take(3), MarriageChildrenWhereLine],
+            DialogResponses.Flag.InvisibleContinue, [MarriageRingLines[0]],
             PlayerInFactionCondition(GameForms.ByohAdoptionFaction, 1),
             StageDoneCondition(wedding, 100, 1),
             StageDoneCondition(wedding, 200, 0),
             StageDoneCondition(fin, WeddingStartStage, 0),
             AliasIsCondition(LoveInterestAlias));
         AttachFragment(childrenInfo, GreetingScript, onBegin: true, BuildHelpers.ObjectProperty("Marriage", FormIds.NicoleMarriageQuest));
-        LinkTopics(childrenInfo, [limiter.FormKey]);
+        var (childrenBranch, childrenChain) = BuildMarriageChain(
+            mod, nicole, FormIds.ChildrenChainBranch, "GooBelt_NicoleChildrenChainBranch", DialogResponses.Flag.InvisibleContinue,
+            new(FormIds.ChildrenLine2Topic, FormIds.ChildrenLine2Info, "MarriageChildrenLine2", MarriageRingLines[1]),
+            new(FormIds.ChildrenLine3Topic, FormIds.ChildrenLine3Info, "MarriageChildrenLine3", MarriageRingLines[2]),
+            new(FormIds.ChildrenLine4Topic, FormIds.ChildrenLine4Info, "MarriageChildrenLine4", MarriageChildrenWhereLine));
+        LinkTopics(childrenInfo, [FormIds.ChildrenLine2Topic]);
+        LinkTopics(childrenChain[^1], [limiter.FormKey]);
         var limiterInfo = OverrideInfo(
             mod, limiter, FormIds.MarriageOverrideInfo(MarriageInfoSlot.AdoptionLimiter), "GooBelt_MarriageAdoptionLimiterInfo", nicole, 0,
             [MarriageChildrenRoomLine], AliasIsCondition(LoveInterestAlias));
         LinkTopics(limiterInfo, WeddingHouseChoices(includeOwnHouse: false));
+        return [greetingBranch, childrenBranch];
     }
 
     // The wedding-day house choices: the player's own house, the five city houses, the homesteads and the 20 Creation Club houses.

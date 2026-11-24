@@ -563,6 +563,31 @@ internal static class FormIds
     public static readonly FormKey DivorceLineTwoTopic = Id(0x000AA8);
     public static readonly FormKey DivorceLineTwoInfo = Id(0x000AA9);
 
+    // Force-greet chains (docs/spec/quests/nicoles-ring.md "The ring is locked on" and "NFF paths"), 0x000AAA-0x000ABE: a force-greet plays only the
+    // first line of an INFO, so lines 2-4 of the post-wedding greeting (02E118), of the children variant (003D71) and of the Elope INFO each sit in
+    // their own chained topic (InvisibleContinue, like vanilla's 003D71 to 003D72), in a blocking branch per chain.
+    public static readonly FormKey PostWeddingLine2Topic = Id(0x000AAA);
+    public static readonly FormKey PostWeddingLine2Info = Id(0x000AAB);
+    public static readonly FormKey PostWeddingLine3Topic = Id(0x000AAC);
+    public static readonly FormKey PostWeddingLine3Info = Id(0x000AAD);
+    public static readonly FormKey PostWeddingLine4Topic = Id(0x000AAE);
+    public static readonly FormKey PostWeddingLine4Info = Id(0x000AAF);
+    public static readonly FormKey PostWeddingChainBranch = Id(0x000AB0);
+    public static readonly FormKey ChildrenLine2Topic = Id(0x000AB1);
+    public static readonly FormKey ChildrenLine2Info = Id(0x000AB2);
+    public static readonly FormKey ChildrenLine3Topic = Id(0x000AB3);
+    public static readonly FormKey ChildrenLine3Info = Id(0x000AB4);
+    public static readonly FormKey ChildrenLine4Topic = Id(0x000AB5);
+    public static readonly FormKey ChildrenLine4Info = Id(0x000AB6);
+    public static readonly FormKey ChildrenChainBranch = Id(0x000AB7);
+    public static readonly FormKey ElopeLine2Topic = Id(0x000AB8);
+    public static readonly FormKey ElopeLine2Info = Id(0x000AB9);
+    public static readonly FormKey ElopeLine3Topic = Id(0x000ABA);
+    public static readonly FormKey ElopeLine3Info = Id(0x000ABB);
+    public static readonly FormKey ElopeLine4Topic = Id(0x000ABC);
+    public static readonly FormKey ElopeLine4Info = Id(0x000ABD);
+    public static readonly FormKey ElopeChainBranch = Id(0x000ABE);
+
     /// <summary>Every FormKey declared above, named fields and computed tables alike.</summary>
     internal static IReadOnlyList<FormKey> All { get; } = BuildAll();
 

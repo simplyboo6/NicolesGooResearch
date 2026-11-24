@@ -140,7 +140,7 @@ internal static class EspVerifier
         context.Check("Nicole NPC record appears once", mod.Npcs.Count(npc => npc.EditorID == "GooBelt_Nicole") == 1);
         context.Check("Nicole is the only NPC record, with no vanilla NPC overrides", mod.Npcs.Count == 1);
         context.Check("eleven globals", mod.Globals.Count == 11);
-        context.Check("154 dialogue topics (29, plus nine for The Pure Goo Suit, the dismiss topic override, the fallback topic, the three commentary topics, the 21 of Nicole's follower quest, the four of the marriage proposal, the farmhouse choice, the kids topic the 72 marriage topic overrides and the two ring conversation topics the seven device-control barks, the Elope topic and the two divorce lines)", mod.DialogTopics.Count == 154);
+        context.Check("163 dialogue topics (29, plus nine for The Pure Goo Suit, the dismiss topic override, the fallback topic, the three commentary topics, the 21 of Nicole's follower quest, the four of the marriage proposal, the farmhouse choice, the kids topic the 72 marriage topic overrides and the two ring conversation topics the seven device-control barks, the Elope topic, the two divorce lines and the nine chained force-greet topics)", mod.DialogTopics.Count == 163);
         context.Check("two spell records (the analysis spell and the bondage combat ability)", mod.Spells.Count == 2);
         context.Check("two magic effect records (the analysis effect and the bondage combat effect)", mod.MagicEffects.Count == 2);
         context.Check("seven package records (Nicole's four routines, The Pure Goo Suit's follow and wait packages and the Elope forcegreet)", mod.Packages.Count == 7);

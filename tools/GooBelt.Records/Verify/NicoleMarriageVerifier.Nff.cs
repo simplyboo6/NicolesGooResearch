@@ -64,22 +64,8 @@ internal static partial class NicoleMarriageVerifier
             && branch?.Flags == DialogBranch.Flag.Blocking && branch.StartingTopic.FormKeyNullable == new FormKey(GooBelt, 0xAA3));
         var view = mod.DialogViews.SingleOrDefault(candidate => candidate.EditorID == "GooBelt_NicoleMarriageView");
         context.Check("the marriage quest's view lists the Elope branch", view?.Branches.Any(link => link.FormKey == new FormKey(GooBelt, 0xAA5)) == true);
-        var info = topic?.Responses.SingleOrDefault();
-        context.Check("the Elope INFO 000AA4 GooBelt_NicoleElopeInfo: GetIsID Nicole and the eloped state only, Goodbye, the four lines in order",
-            info is not null && info.FormKey == new FormKey(GooBelt, 0xAA4) && info.EditorID == "GooBelt_NicoleElopeInfo"
-            && info.Conditions.Select(condition => Describe(condition, nicole))
-                .SequenceEqual([IsNicole, "GetVMQuestVariable GooBelt.esp:000A05 ::MarriageState_var == 4"])
-            && (info.Flags?.Flags ?? 0) == DialogResponses.Flag.Goodbye
-            && info.Responses.Select(response => response.Text.String).SequenceEqual(ElopeLines)
-            && info.Responses.Select(response => (int)response.ResponseNumber).SequenceEqual(Enumerable.Range(1, ElopeLines.Length))
-            && info.LinkTo.Count == 0);
         context.Check("every Elope line is within the 150-character limit", ElopeLines.All(line => line.Length <= MaxLineLength));
-        var fragment = info?.VirtualMachineAdapter as IDialogResponsesAdapterGetter;
-        context.Check("the Elope INFO's fragment script is TIF_GooBelt_MarriageElope, run at the end, linked to the marriage quest",
-            fragment?.Scripts.Count == 1 && fragment.Scripts[0].Name == "TIF_GooBelt_MarriageElope"
-            && fragment.ScriptFragments?.OnEnd?.ScriptName == "TIF_GooBelt_MarriageElope" && fragment.ScriptFragments.OnBegin is null
-            && fragment.Scripts[0].Properties.OfType<IScriptObjectPropertyGetter>().Select(property => (property.Name, property.Object.FormKey))
-                .SequenceEqual([("Marriage", quest.FormKey)]));
+        // The INFOs and their fragment: VerifyForceGreetChains (the first line is the force-greeted INFO's, lines 2-4 are chained).
     }
 
     private static void VerifyDivorceLines(VerificationContext context, Quest quest, FormKey nicole)

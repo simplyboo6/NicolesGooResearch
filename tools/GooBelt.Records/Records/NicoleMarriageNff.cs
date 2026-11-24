@@ -30,9 +30,10 @@ internal static partial class Dialogue
             "The ring comes off. My collar stays, and so do my decisions about everything else."),
     ];
 
-    // Returns the Elope branch for the quest's view. The topic is a blocking branch's topic like the vanilla greeting's 02E118; the package
-    // runs it when the quest's state is "eloped".
-    private static DialogBranch BuildMarriageElope(SkyrimMod mod, SkyrimMod skyrim, Quest quest, Npc nicole, QuestAlias nicoleAlias)
+    // Returns the Elope branch and the branch of its chained lines for the quest's view. The topic is a blocking branch's topic like the vanilla
+    // greeting's 02E118; the package runs it when the quest's state is "eloped". A force-greet plays only the first line of an INFO, so the first
+    // line is the INFO's and lines 2-4 are chained, one per INFO; the fragment runs at the end of the last, after the speech.
+    private static DialogBranch[] BuildMarriageElope(SkyrimMod mod, SkyrimMod skyrim, Quest quest, Npc nicole, QuestAlias nicoleAlias)
     {
         var topic = mod.DialogTopics.AddNew().WithFormKey(FormIds.ElopeTopic);
         topic.EditorID = "GooBelt_NicoleElopeTopic";
@@ -51,15 +52,23 @@ internal static partial class Dialogue
         branch.Flags = DialogBranch.Flag.Blocking;
         topic.Branch = new FormLinkNullable<IDialogBranchGetter>(branch.FormKey);
 
-        // Goodbye closes the conversation once the lines are said: nothing is left to choose.
-        var info = NewNicoleInfo(mod, topic, FormIds.ElopeInfo, "GooBelt_NicoleElopeInfo", nicole, goodbye: true, MarriageElopeLines);
+        var info = NewNicoleInfo(mod, topic, FormIds.ElopeInfo, "GooBelt_NicoleElopeInfo", nicole, goodbye: false, MarriageElopeLines[0]);
+        info.Flags = new DialogResponseFlags { Flags = DialogResponses.Flag.InvisibleContinue };
         info.Conditions.Add(MarriageVariableCondition(MarriageStateVariable, CompareOperator.EqualTo, MarriageStateEloped));
-        AttachFragment(info, MarriageElopeScript, BuildHelpers.ObjectProperty("Marriage", FormIds.NicoleMarriageQuest));
+        info.LinkTo.Add(new FormLink<IDialogTopicGetter>(FormIds.ElopeLine2Topic));
         topic.Responses.Add(info);
+
+        // Goodbye closes the conversation once the lines are said: nothing is left to choose.
+        var (chainBranch, chain) = BuildMarriageChain(
+            mod, nicole, FormIds.ElopeChainBranch, "GooBelt_NicoleElopeChainBranch", DialogResponses.Flag.Goodbye,
+            new(FormIds.ElopeLine2Topic, FormIds.ElopeLine2Info, "ElopeLine2", MarriageElopeLines[1]),
+            new(FormIds.ElopeLine3Topic, FormIds.ElopeLine3Info, "ElopeLine3", MarriageElopeLines[2]),
+            new(FormIds.ElopeLine4Topic, FormIds.ElopeLine4Info, "ElopeLine4", MarriageElopeLines[3]));
+        AttachFragment(chain[^1], MarriageElopeScript, BuildHelpers.ObjectProperty("Marriage", FormIds.NicoleMarriageQuest));
 
         var package = Packages.BuildElopeForcegreet(mod, skyrim, FormIds.ElopeTopic, MarriageVariableCondition(MarriageStateVariable, CompareOperator.EqualTo, MarriageStateEloped));
         nicoleAlias.PackageData.Add(new FormLink<IPackageGetter>(package.FormKey));
-        return branch;
+        return [branch, chainBranch];
     }
 
     private static void BuildMarriageDivorceLines(SkyrimMod mod, Quest quest, Npc nicole, ScriptEntry marriageScript)
