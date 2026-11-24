@@ -659,7 +659,7 @@ internal static partial class NicoleMarriageVerifier
             quest.Contains("Int Property BookedStage = 30 AutoReadOnly", StringComparison.Ordinal)
             && Regex.IsMatch(quest, @"Function RecordFollowing\(\)\s+if MarriageState != StateEngaged[^\n]*GetStageDone\(BookedStage\)")
             && Regex.IsMatch(quest, @"_followedBeforeWedding = loc_following")
-            && Regex.IsMatch(quest, @"_lastTick = loc_now\s+RecordFollowing\(\)\s+ArmWeddingPoll\(\)"));
+            && Regex.IsMatch(quest, @"_lastTick = loc_now\s+RecordFollowing\(\)\s+CheckMarriage\(\)\s+ArmWeddingPoll\(\)"));
     }
 
     // The vow line is voiced for Skyrim.esm's INFO 07478E: the manifest names Skyrim.esm and the committed file sits under it.

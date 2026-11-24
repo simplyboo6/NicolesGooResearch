@@ -19,6 +19,11 @@ Keyword Property GagKeyword Auto
 ; Nicole's ring (GooBelt_NicoleRing_Inventory and _Rendered): locked on the player after the wedding, removed again by a divorce.
 Armor Property RingInventory Auto
 Armor Property RingRendered Auto
+; PlayerMarriedFaction (0C6472): vanilla adds a spouse at the wedding. NFF's Elope adds her without our proposal, and its divorce removes her.
+Faction Property PlayerMarriedFaction Auto
+; Nicole's two divorce lines (GooBelt_NicoleMarriage topics, said with Say one after the other: Say plays one response of a topic).
+Topic Property DivorceLineOne Auto
+Topic Property DivorceLineTwo Auto
 
 ; The device-control menus (Records/NicoleControlsMenu.cs; spec "Device controls"): the main menu and one message box per group. The
 ; buttons are resolved by index, so each Menu* constant follows its MESG's button order.
@@ -69,6 +74,10 @@ Int Property StateSpurned = 5 AutoReadOnly
 Int Property SuitCompleteStage = 100 AutoReadOnly
 ; The proposal topic's condition tests the timer against 14.0 (the spec's "Relationship timer"); the trace marks the day it passes.
 Float Property ProposalDays = 14.0 AutoReadOnly
+; The soft dependency on Nether's Follower Framework (never a master: no compile dependency on its scripts).
+String Property NffPluginName = "nwsFollowerFramework.esp" AutoReadOnly
+; Real seconds between the two divorce lines, and from the lines to the ring removal.
+Float Property DivorceLineSeconds = 4.0 AutoReadOnly
 ; The ring lock starts this long after the request, in real seconds. Updates do not fire in menu mode, so it runs once the greeting has closed.
 Float Property RingLockDelaySeconds = 2.0 AutoReadOnly
 ; The ring lock's UD event, and the StorageUtil list of rendered devices UD reported (as the other quests keep).
@@ -108,6 +117,9 @@ Bool _barkWardsOn = False
 Bool _barkHood = False
 
 Bool _followedBeforeWedding = False
+; Set when a divorce was detected; OnUpdate runs it off the detecting thread. _divorcing guards a divorce already running.
+Bool _divorcePending = False
+Bool _divorcing = False
 ; Set by RequestRingLock, cleared once the ring is worn; a game load starts the lock again while it is set.
 Bool _ringLockPending = False
 ; True while a lock attempt runs, so a game load in the middle does not start a second one.
@@ -126,7 +138,7 @@ EndEvent
 Function OnGameLoaded()
     Tick()
     ; After Tick, whose wedding poll would otherwise replace this registration (the poll runs after the lock).
-    if _ringLockPending
+    if _ringLockPending || _divorcePending
         RegisterForSingleUpdate(RingLockDelaySeconds)
     elseif _applyPending
         RegisterForSingleUpdate(ApplyDelaySeconds)
@@ -149,8 +161,77 @@ Function Tick()
     endif
     _lastTick = loc_now
     RecordFollowing()
+    CheckMarriage()
     ArmWeddingPoll()
     RegisterForSingleUpdateGameTime(TickHours)
+EndFunction
+
+; True when Nether's Follower Framework is installed; resolved at runtime, like Devious Curses.
+Bool Function IsNffInstalled()
+    return Game.GetModByName(NffPluginName) != 255
+EndFunction
+
+; Called from the tick, a game load (through Tick) and the Player alias's OnLocationChange. Compares Nicole's PlayerMarriedFaction membership with
+; our state, which sees a marriage or divorce another mod made.
+Function CheckMarriage()
+    Actor loc_nicole = NicoleAlias.GetActorReference()
+    if !loc_nicole || !PlayerMarriedFaction
+        return
+    endif
+    Bool loc_inFaction = loc_nicole.IsInFaction(PlayerMarriedFaction)
+    if loc_inFaction
+        ; Elope. Not gated on NFF: the faction test is cheap and it does not matter who married her. Only from none or declined: our own wedding
+        ; adds her to the faction at its stage 100, while the state is still engaged and before the greeting sets married.
+        if MarriageState == StateNone || MarriageState == StateDeclined
+            SetMarriageState(StateEloped)
+            ; Starts her forcegreet package now rather than at her next package evaluation.
+            loc_nicole.EvaluatePackage()
+        endif
+    elseif MarriageState == StateEloped
+        ; Divorced before her forcegreet ran: nothing was locked yet.
+        SetMarriageState(StateNone)
+    elseif MarriageState == StateMarried && IsNffInstalled() && !_divorcePending && !_divorcing
+        ; Divorce: only NFF takes her out of the faction, so it is gated on NFF.
+        Debug.Trace("GooBelt: Nicole left PlayerMarriedFaction while married; the divorce is pending")
+        _divorcePending = True
+        RegisterForSingleUpdate(RingLockDelaySeconds)
+    endif
+EndFunction
+
+; The divorce (spec "NFF paths"): her two lines, the authorized ring removal, her choices cleared, the wards on, the controls revoked, the state
+; back to "none" and her stage-based set. The timer keeps its value. If the ring cannot be removed the state stays "married" and the next check
+; tries again.
+Function Divorce()
+    _divorcePending = False
+    if _divorcing || MarriageState != StateMarried
+        return
+    endif
+    Actor loc_nicole = NicoleAlias.GetActorReference()
+    if !loc_nicole || loc_nicole.IsInFaction(PlayerMarriedFaction)
+        return
+    endif
+    _divorcing = True
+    if loc_nicole.Is3DLoaded()
+        SayBark(DivorceLineOne)
+        Utility.Wait(DivorceLineSeconds)
+        SayBark(DivorceLineTwo)
+        Utility.Wait(DivorceLineSeconds)
+    endif
+    if !RemoveRing()
+        Debug.Trace("GooBelt: the divorce could not remove the ring; it is retried at the next check")
+        _divorcing = False
+        return
+    endif
+    GooBelt_QuestController loc_controller = GooProtection as GooBelt_QuestController
+    if loc_controller
+        loc_controller.ClearNicoleChoices()
+    endif
+    ; Also lets the "I really love the ring" topic show after a future remarriage.
+    SetControlsUnlocked(False)
+    SetMarriageState(StateNone)
+    ReapplyNicoleSet()
+    _divorcing = False
+    Debug.Trace("GooBelt: the divorce is complete")
 EndFunction
 
 ; While engaged with the wedding booked, remembers whether she is the player's teammate, so that after the ceremony dismisses her the quest
@@ -182,6 +263,9 @@ EndFunction
 Event OnUpdate()
     if _ringLockPending
         LockRing()
+    endif
+    if _divorcePending
+        Divorce()
     endif
     if _applyPending
         ApplyControls()

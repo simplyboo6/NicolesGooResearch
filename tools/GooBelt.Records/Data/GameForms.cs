@@ -117,6 +117,8 @@ internal static class GameForms
     // Concrete vanilla routines copied and retargeted by the generator. Alvor's work package
     // uses the SandboxWorking template, which includes work furniture; the sleep and eat
     // packages use the matching vanilla templates.
+    // MarriageLoveInterestPostWeddingForcegreet: MustComplete, OncePerDay, forcegreet template 03C1C4, topic 02E118, target the player.
+    public static readonly FormKey MarriageForcegreetPackageSource = Key(Skyrim, 0x0007D3A8);
     public static readonly FormKey NicoleWorkPackageSource = Key(Skyrim, 0x0001CB07); // AlvorWork8x12
     public static readonly FormKey NicoleEatPackageSource = Key(Skyrim, 0x0001CB09); // AlvorSigridDortheEat20x1
     public static readonly FormKey NicoleSleepPackageSource = Key(Skyrim, 0x000350FB); // AlvorSleepPackage

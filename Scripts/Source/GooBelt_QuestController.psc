@@ -449,6 +449,24 @@ Int Function GetNicoleChoice(String asGroup)
     return DefaultNicoleChoice(asGroup)
 EndFunction
 
+; The divorce: forgets every stored choice (the stage-based set applies again) and turns the wards back on.
+Function ClearNicoleChoices()
+    Actor loc_nicole = NicoleRef as Actor
+    if !loc_nicole
+        return
+    endif
+    StorageUtil.UnsetIntValue(loc_nicole, GooBelt_Utils.RingCtlKey(GroupBelt))
+    StorageUtil.UnsetIntValue(loc_nicole, GooBelt_Utils.RingCtlKey(GroupBra))
+    StorageUtil.UnsetIntValue(loc_nicole, GooBelt_Utils.RingCtlKey(GroupArmCuffs))
+    StorageUtil.UnsetIntValue(loc_nicole, GooBelt_Utils.RingCtlKey(GroupLegCuffs))
+    StorageUtil.UnsetIntValue(loc_nicole, GooBelt_Utils.RingCtlKey(GroupCatsuit))
+    StorageUtil.UnsetIntValue(loc_nicole, GooBelt_Utils.RingCtlKey(GroupGloves))
+    StorageUtil.UnsetIntValue(loc_nicole, GooBelt_Utils.RingCtlKey(GroupBoots))
+    StorageUtil.UnsetIntValue(loc_nicole, GooBelt_Utils.RingCtlKey(GroupHood))
+    StorageUtil.UnsetIntValue(loc_nicole, GooBelt_Utils.NicoleWardsKey())
+    StorageUtil.SetIntValue(loc_nicole, GooBelt_Utils.NicoleWardsKey(), 1)
+EndFunction
+
 Function SetNicoleChoice(String asGroup, Int aiValue)
     Actor loc_nicole = NicoleRef as Actor
     if loc_nicole

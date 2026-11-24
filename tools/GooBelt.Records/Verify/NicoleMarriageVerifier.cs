@@ -91,6 +91,7 @@ internal static partial class NicoleMarriageVerifier
         VerifyScripts(context, repoRoot);
         VerifyRing(context, quest, nicole.FormKey, repoRoot);
         VerifyOverrides(context, repoRoot, nicole.FormKey);
+        VerifyNffPaths(context, quest, nicole.FormKey, repoRoot);
     }
 
     private static void VerifyAliasesAndScript(VerificationContext context, Quest quest)
@@ -108,7 +109,7 @@ internal static partial class NicoleMarriageVerifier
         var script = adapter?.Scripts.SingleOrDefault(candidate => candidate.Name == "GooBelt_NicoleMarriageScript");
         context.Check("the quest carries exactly GooBelt_NicoleMarriageScript", adapter?.Scripts.Count == 1 && script is not null);
         var properties = script?.Properties.OfType<IScriptObjectPropertyGetter>().ToList() ?? [];
-        context.Check("the script has exactly 25 properties, all objects (the nine of the timer and ring, the nine control menus and the seven bark topics)", script?.Properties.Count == 25 && properties.Count == 25);
+        context.Check("the script has exactly 28 properties, all objects (the ten of the timer, ring and faction, the nine control menus, the seven bark topics and the two divorce lines)", script?.Properties.Count == 28 && properties.Count == 28);
         (string Name, FormKey Key)[] questProperties =
         [
             ("RelationshipMarriage", new FormKey(Skyrim, 0x074793)),
@@ -224,17 +225,17 @@ internal static partial class NicoleMarriageVerifier
     {
         var mod = context.Mod;
         var branches = mod.DialogBranches.Where(branch => branch.Quest.FormKey == quest.FormKey).ToList();
-        context.Check("the marriage quest owns exactly three branches: the proposal, the farmhouse choice and the ring talk", branches.Count == 3);
+        context.Check("the marriage quest owns exactly four branches: the proposal, the farmhouse choice, the ring talk and the Elope", branches.Count == 4);
         var branch = branches.SingleOrDefault(candidate => candidate.FormKey == new FormKey(GooBelt, 0xA07));
         context.Check("branch 000A07 is a top-level player branch starting at the proposal topic 000A06",
             branch?.FormKey == new FormKey(GooBelt, 0xA07) && branch.Category == DialogBranch.CategoryType.Player
             && branch.Flags == DialogBranch.Flag.TopLevel && branch.StartingTopic.FormKeyNullable == new FormKey(GooBelt, 0xA06));
         var view = mod.DialogViews.SingleOrDefault(candidate => candidate.FormKey == new FormKey(GooBelt, 0xA0F));
-        context.Check("view 000A0F is GooBelt_NicoleMarriageView on the marriage quest and lists branches 000A07, 000A11 and 000A82",
+        context.Check("view 000A0F is GooBelt_NicoleMarriageView on the marriage quest and lists branches 000A07, 000A11, 000A82 and 000AA5",
             view?.EditorID == "GooBelt_NicoleMarriageView" && view.Quest.FormKey == quest.FormKey
-            && view.Branches.Select(link => link.FormKey).SequenceEqual([new FormKey(GooBelt, 0xA07), new FormKey(GooBelt, 0xA11), new FormKey(GooBelt, 0xA82)]));
-        context.Check("the marriage quest owns exactly its four topics, the farmhouse choice (000A10), the two ring talk topics (000A81, 000A84) and the seven device-control barks (000A94-000AA0)",
-            mod.DialogTopics.Count(topic => topic.Quest.FormKeyNullable == quest.FormKey) == Topics.Length + 3 + ControlsBarks.Length);
+            && view.Branches.Select(link => link.FormKey).SequenceEqual([new FormKey(GooBelt, 0xA07), new FormKey(GooBelt, 0xA11), new FormKey(GooBelt, 0xA82), new FormKey(GooBelt, 0xAA5)]));
+        context.Check("the marriage quest owns exactly its four topics, the farmhouse choice (000A10), the two ring talk topics (000A81, 000A84) and the seven device-control barks (000A94-000AA0), the Elope topic (000AA3) and the two divorce lines (000AA6, 000AA8)",
+            mod.DialogTopics.Count(topic => topic.Quest.FormKeyNullable == quest.FormKey) == Topics.Length + 3 + ControlsBarks.Length + 1 + DivorceLines.Length);
     }
 
     // Independent of the table: every INFO of the quest is Nicole's speaker test first, has at least one response, and legal line lengths.

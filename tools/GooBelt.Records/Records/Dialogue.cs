@@ -67,7 +67,7 @@ internal static partial class Dialogue
 
         BuildNicoleCommentary(mod, nicole);
         BuildNicoleFollower(mod, main, pureGooSuit, nicole);
-        BuildNicoleMarriage(mod, nicole);
+        BuildNicoleMarriage(mod, skyrim, nicole);
 
         var trappedBranches = BuildTrappedDialogue(mod, trapped, nicole);
         CreateView(mod, trapped, FormIds.TrappedInWardsView, "GooBelt_TrappedInWardsView", [.. trappedBranches]);

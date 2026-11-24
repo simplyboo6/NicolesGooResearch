@@ -288,3 +288,11 @@ GooBelt_NicoleControlsWardsOffInfo	1	curious	The wards are down. Other people's 
 GooBelt_NicoleControlsWardsOnInfo	1	clinical	Wards restored. Nothing gets locked on me unless you say so.
 GooBelt_NicoleControlsHoodInfo	1	wry	I'll decide when I need the hood. I usually do.
 GooBelt_NicoleControlsCollarInfo	1	warm	Not the collar. Never the collar.
+
+# --- Nicole's Ring: NFF paths (B6) ---
+GooBelt_NicoleElopeInfo	1	curious	That was rather sudden. I'm not complaining.
+GooBelt_NicoleElopeInfo	2	clinical	But I still want what I asked for. Give me your hand.
+GooBelt_NicoleElopeInfo	3	warm	This one is just for us.
+GooBelt_NicoleElopeInfo	4	warm	There. It's sealed now. There's no clasp to look for.
+GooBelt_NicoleDivorceLineOneInfo	1	warm	Then it's over. Hold out your hand.
+GooBelt_NicoleDivorceLineTwoInfo	1	clinical	The ring comes off. My collar stays, and so do my decisions about everything else.

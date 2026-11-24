@@ -212,7 +212,7 @@ internal static partial class NicoleMarriageVerifier
         context.Check("the marriage script has exactly one OnUpdate (the wedding poll and the ring lock share it)",
             quest.Split("Event OnUpdate()", StringSplitOptions.None).Length == 2 && quest.Contains("LockRing()", StringComparison.Ordinal));
         context.Check("the ring lock retries on game load while pending and re-hires only after it",
-            quest.Contains("if _ringLockPending\n        RegisterForSingleUpdate(RingLockDelaySeconds)", StringComparison.Ordinal)
+            quest.Contains("if _ringLockPending || _divorcePending\n        RegisterForSingleUpdate(RingLockDelaySeconds)", StringComparison.Ordinal)
             && quest.Contains("RehireAfterWedding()", StringComparison.Ordinal)
             && !quest.Contains("HandleVowsDone()\n    ReapplyNicoleSet()\n    if", StringComparison.Ordinal));
         context.Check("RemoveRing is the authorized, destroying removal for divorce (RemoveDeviceWithRetries with abDestroy and abAuthorize true)",

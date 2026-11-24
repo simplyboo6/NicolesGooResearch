@@ -69,6 +69,30 @@ internal static class Packages
         ];
     }
 
+    /// <summary>
+    /// Nicole's Elope forcegreet: vanilla's post-wedding forcegreet (07D3A8: MustComplete, OncePerDay, the forcegreet template, the player as
+    /// target) pointed at our own topic and gated on the marriage state alone (the copy's own condition tested a vanilla stage).
+    /// </summary>
+    public static Package BuildElopeForcegreet(SkyrimMod mod, SkyrimMod skyrim, FormKey topic, Condition stateCondition)
+    {
+        var package = Copy(mod, skyrim, GameForms.MarriageForcegreetPackageSource, FormIds.ElopePackage, "GooBelt_NicoleElopeForcegreetPackage");
+        package.OwnerQuest = new FormLinkNullable<IQuestGetter>(FormIds.NicoleMarriageQuest);
+        package.Conditions.Clear();
+        package.Conditions.Add(stateCondition);
+        if (!package.Data.TryGetValue(ForcegreetTopicIndex, out var data) || data is not PackageDataTopic topics)
+        {
+            throw new InvalidDataException($"Package {package.EditorID} has no topic data at index {ForcegreetTopicIndex}.");
+        }
+
+        topics.Topics.Clear();
+        topics.Topics.Add(new TopicReference { Reference = new FormLink<IDialogTopicGetter>(topic) });
+        mod.Packages.Add(package);
+        return package;
+    }
+
+    // The forcegreet package's topic data entry (verified by --dump on 07D3A8: data[7] is its one PackageDataTopic).
+    private const sbyte ForcegreetTopicIndex = 7;
+
     private static Package Copy(
         SkyrimMod mod,
         SkyrimMod skyrim,

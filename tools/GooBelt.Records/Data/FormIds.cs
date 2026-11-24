@@ -552,6 +552,17 @@ internal static class FormIds
     public static readonly FormKey ControlsCollarTopic = Id(0x000AA0);
     public static readonly FormKey ControlsCollarInfo = Id(0x000AA1);
 
+    // Nicole's Ring batch B6 (docs/spec/quests/nicoles-ring.md "NFF paths"), 0x000AA2-0x000AA9: the Elope forcegreet package, its topic, INFO and
+    // branch, and the two Divorce lines (one Say topic each, because Say plays only one response of a topic).
+    public static readonly FormKey ElopePackage = Id(0x000AA2);
+    public static readonly FormKey ElopeTopic = Id(0x000AA3);
+    public static readonly FormKey ElopeInfo = Id(0x000AA4);
+    public static readonly FormKey ElopeBranch = Id(0x000AA5);
+    public static readonly FormKey DivorceLineOneTopic = Id(0x000AA6);
+    public static readonly FormKey DivorceLineOneInfo = Id(0x000AA7);
+    public static readonly FormKey DivorceLineTwoTopic = Id(0x000AA8);
+    public static readonly FormKey DivorceLineTwoInfo = Id(0x000AA9);
+
     /// <summary>Every FormKey declared above, named fields and computed tables alike.</summary>
     internal static IReadOnlyList<FormKey> All { get; } = BuildAll();
 

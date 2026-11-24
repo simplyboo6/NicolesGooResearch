@@ -32,7 +32,7 @@ internal static partial class Dialogue
     internal const string MarriageStateVariable = "::MarriageState_var";
     internal const string MarriageControlsUnlockedVariable = "::ControlsUnlocked_var";
 
-    private static void BuildNicoleMarriage(SkyrimMod mod, Npc nicole)
+    private static void BuildNicoleMarriage(SkyrimMod mod, SkyrimMod skyrim, Npc nicole)
     {
         // Priority below DialogueFollower's 50: nothing here competes with the follower topics for a subtype, and a menu topic shows
         // whatever the priority. No name, journal entry or objectives: the courting quest shows the player's tasks.
@@ -51,6 +51,7 @@ internal static partial class Dialogue
         script.Properties.Add(BuildHelpers.ObjectProperty("GagKeyword", GameForms.ZadDeviousGag));
         script.Properties.Add(BuildHelpers.ObjectProperty("RingInventory", FormIds.NicoleRingInventory));
         script.Properties.Add(BuildHelpers.ObjectProperty("RingRendered", FormIds.NicoleRingRendered));
+        script.Properties.Add(BuildHelpers.ObjectProperty("PlayerMarriedFaction", GameForms.PlayerMarriedFaction));
         // The device-control menus and barks (batch B5).
         script.Properties.Add(BuildHelpers.ObjectProperty("ControlsMainMsg", FormIds.ControlsMainMsg));
         foreach (var (name, key, _, _) in NicoleControlsMenu.Groups)
@@ -134,9 +135,11 @@ internal static partial class Dialogue
         // Her post-wedding greeting links to the farmhouse choice, so its branch is in the view too.
         var farmhouseBranch = BuildMarriageFarmhouse(mod, nicole);
         var ringTalkBranch = BuildMarriageRingTalk(mod, quest, nicole);
-        CreateView(mod, quest, FormIds.NicoleMarriageView, "GooBelt_NicoleMarriageView", branch, farmhouseBranch, ringTalkBranch);
+        var elopeBranch = BuildMarriageElope(mod, skyrim, quest, nicole, nicoleAlias);
+        CreateView(mod, quest, FormIds.NicoleMarriageView, "GooBelt_NicoleMarriageView", branch, farmhouseBranch, ringTalkBranch, elopeBranch);
         BuildNicoleMarriageOverrides(mod, nicole);
         BuildMarriageControlBarks(mod, quest, nicole, script);
+        BuildMarriageDivorceLines(mod, quest, nicole, script);
     }
 
     // GetVMQuestVariable on the marriage quest, encoded like DD's canTalk test (Dialogue.cs BuildNicoleGagDialogue).

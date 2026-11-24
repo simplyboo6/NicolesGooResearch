@@ -397,7 +397,7 @@ internal static class Dump
         IPackageDataObjectListGetter list => $"objectlist={list.Data}",
         IPackageDataLocationGetter location => $"location={DescribeLocation(location.Location)}",
         IPackageDataTargetGetter target => $"targetType={target.Type} target={DescribePackageTarget(target.Target)}",
-        IPackageDataTopicGetter topic => $"topics={topic.Topics.Count}",
+        IPackageDataTopicGetter topic => $"topics={topic.Topics.Count} [{string.Join(", ", topic.Topics.Select(entry => entry is ITopicReferenceGetter reference ? reference.Reference.FormKey.ToString() : entry.GetType().Name))}]",
         _ => data.GetType().Name,
     };
 
