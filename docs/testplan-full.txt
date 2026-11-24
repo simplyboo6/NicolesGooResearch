@@ -1941,6 +1941,30 @@ NR31 — The collar and the wards
       (for example a Devious Curses curse or a console-locked DD item); turn the wards on again; then lock another foreign device.
   Expect: the collar can never be removed. With the wards off the foreign lock stays on her and she is not otherwise changed (the collar stays, nothing
       is swept). With the wards on again the device already on her stays, and the next one is rejected ("Nicole's devices reject the ...").
+NR32 — Elope via NFF
+  Do: with NFF installed, married to nobody and Nicole as a follower who has not been proposed to (or who declined), use NFF's Elope with her
+      (its dialogue option or the Command Followers power). Save first. Watch Papyrus.0.log.
+  Expect: within an hour of game time or on the next location change the log shows "Nicole's marriage state 0 -> 4" (1 -> 4 after a decline). Her
+      forcegreet starts the next time she evaluates her packages (the script calls EvaluatePackage) and she walks up and says, closing the
+      conversation after the four lines: "That was rather sudden. I'm not complaining." (curious), "But I still want what I asked for. Give me your
+      hand." (clinical), "This one is just for us." (warm), "There. It's sealed now. There's no clasp to look for." (warm). Then the ring is locked on
+      you ("the ring lock was requested", "Nicole's ring is locked on the player"), the state is 3 and she follows again. Note whether all four lines
+      play (a force-greet may play only the first line of a multi-line INFO). The "I really love the ring" topic then appears; our own wedding
+      (engaged, then the temple) still gives the normal greeting and never the Elope lines.
+NR33 — Divorce via NFF
+  Do: married to Nicole (NR32 or the temple wedding), the ring locked on you, the controls unlocked (NR25) with a changed set, then use NFF's
+      divorce with her. Change location or wait an hour.
+  Expect: the log shows "Nicole left PlayerMarriedFaction while married; the divorce is pending". With her loaded she says (warm) "Then it's over. Hold
+      out your hand." and, a few seconds later, (clinical) "The ring comes off. My collar stays, and so do my decisions about everything else." The
+      ring is removed with authorization and destroyed ("GooBelt: authorized unlock of"), "the divorce is complete" is logged, and the state is 0. Her
+      set returns to the stage-based set (Red pieces and the Warded belt, cuffs and collar), the collar stays, the wards are on, and "Nicole's devices"
+      is gone from the ring menu until the talk is held again (no ring: the ring menu is gone). The 14-day teammate timer keeps its value, so she can
+      be proposed to again, and after a new marriage "I really love the ring." is offered again.
+NR34 — Without NFF
+  Do: with NFF not installed (or its plugin disabled), play the normal courtship and wedding, and a save with Nicole married.
+  Expect: nothing NFF-related happens: no Elope lines, and the divorce check never fires even if she leaves the married faction (the log shows no
+      "left PlayerMarriedFaction" line). Only the Elope detection runs without NFF (it needs her in PlayerMarriedFaction while the state is none or
+      declined, which only another marriage mod can cause).
 
 Report
 ------

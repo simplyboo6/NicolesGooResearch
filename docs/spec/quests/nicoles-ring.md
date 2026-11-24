@@ -469,9 +469,17 @@ actor exclusion hook. No other mod's settings are changed.
     3. (warm) "This one is just for us."
     4. (warm) "There. It's sealed now. There's no clasp to look for."
   - Then the ring is locked and the state becomes "married".
+  - The detection runs on every hourly tick, game load and location change (`OnLocationChange` on the
+    Player alias). It is not gated on NFF (the faction test is cheap), and runs only from the states
+    none and declined: our own wedding adds her to the faction at its stage 100 while the state is still
+    engaged, before the greeting sets "married". If she leaves the faction before the forcegreet ran,
+    the state returns to "none".
   - Whether NFF's Elope gives Lover's Comfort is NFF's behavior (its notes say it does).
 - **Divorce.** The quest script detects Nicole leaving `PlayerMarriedFaction` while the state is
-  "married". The check runs on load, location change and the hourly tick.
+  "married". The check runs on load, location change and the hourly tick, and only while NFF is
+  installed (`Game.GetModByName("nwsFollowerFramework.esp") != 255`). Her two lines are two one-line
+  topics said with `Say`, a few seconds apart; a failed ring removal leaves the state "married" and is
+  retried at the next check.
   1. She says (warm) "Then it's over. Hold out your hand." and (clinical) "The ring comes off. My
      collar stays, and so do my decisions about everything else."
   2. The ring is removed with authorization and destroyed.
