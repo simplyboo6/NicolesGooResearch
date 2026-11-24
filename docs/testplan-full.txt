@@ -1702,6 +1702,41 @@ RL7 — No migration residue
   Expect: no "cover migration" lines and no missing-property or missing-function warnings from
       GooBelt_SoulGooMonitorScript.
 
+Nicole's protection watcher (0.3.131; NR-W1..NR-W6)
+---------------------------------------------------
+Setup: Nicole wears her Warded collar and cuffs (Goo Evolution complete and a game day passed, or a later set), so the
+watcher is active; her wards are on (the default; the menu that switches them off arrives later). Neither the console nor
+UD has a "lock this on her" command, so foreign locks come from another mod: Devious Curses' follower bondage curse with
+Nicole a player teammate (its MCM can trigger one), or a scratch script or mod that calls zadLibs.LockDevice(Nicole, <a
+Devious Devices inventory item>) (reasoned, unverified: the Devious Curses trigger option and name). Console additem and
+UD's debug equip are accepted misses and are not tests. Reasoned, unverified in game; search Papyrus.0.log for "GooBelt:
+rejecting", "GooBelt: allowed" and "GooBelt: stamped".
+
+NR-W1 — Foreign lock rejected
+  Do: have Nicole follow you, then trigger a Devious Curses follower curse (or lock a plain DD gag on her through a scratch
+      script).
+  Expect: within a few seconds "Nicole's devices reject the <device>." and the device is gone from her (no worn render, no
+      inventory item, gone from UD's NPC menu); "GooBelt: rejecting ... (UD lock)" or "(DD equip)" in the log; she says nothing.
+NR-W2 — Plain DD device
+  Do: lock a non-UD DD device on her (a script lock of a DD gag or armbinder from a mod that does not register with UD).
+  Expect: the same notification and removal through DD's UnlockDevice; the log shows "(DD equip)" and no UD unlock for it.
+NR-W3 — Device traded to her is kept
+  Do: open Nicole's trade menu (Trade dialogue; the container menu) and give her one of your own DD devices, let her equip it
+      from the UD or DD prompt.
+  Expect: it locks and stays; "GooBelt: stamped <item> as given to Nicole by the player" then "GooBelt: allowed <item> on
+      Nicole", no rejection. A device that a script locks on her more than a minute later is rejected as in NR-W1.
+NR-W4 — Her own set changes are untouched
+  Do: dismiss her, wait for her to re-equip her set; in the Soul-Goo or Red outfit, start and end a combat so her hood goes on
+      and off; reload a save with her in the cell.
+  Expect: no "GooBelt: rejecting" line and no rejection notification for any of her own pieces (they are quest items).
+NR-W5 — Works before the marriage, from the Warded collar stage
+  Do: repeat NR-W1 right after the Goo Evolution Warded swap (collar and cuffs, no belt), then before it (still in her robes
+      with only the Goo-Steel belt off).
+  Expect: rejected after the swap; before the swap (collar not due) the foreign device stays and nothing is logged.
+NR-W6 — Save and load
+  Do: repeat NR-W1 after a save and load (the mod event registrations are not saved).
+  Expect: still rejected; "GooBelt: stamped" lines from before the load are not honored (stamps are cleared on load).
+
 Report
 ------
 For each failure: test number, exact console/MCM step, what happened, and the
