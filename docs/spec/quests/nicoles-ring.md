@@ -185,6 +185,13 @@ The fragment:
 - sets the state to "married";
 - links to the house choices.
 
+A force-greet plays only the first line of an INFO, so the lines are chained one per INFO: line 1
+stays in the `02E118` INFO (with the fragment, so the ring lock is requested as early as before), lines
+2 to 4 are our own topics of the marriage quest in a blocking branch, each an InvisibleContinue INFO
+that links to the next, as vanilla's `003D71` links to `003D72`. The last one links to the house
+choices and the farmhouse choice. The children variant (`003D71`) chains the same way: its first line
+and the fragment stay in `003D71`, its last chained INFO links to `003D72`.
+
 ## Where she lives
 
 The house topics come from HearthFires' winning versions; the fragment logic is copied from those
@@ -468,7 +475,10 @@ actor exclusion hook. No other mod's settings are changed.
     2. (clinical) "But I still want what I asked for. Give me your hand."
     3. (warm) "This one is just for us."
     4. (warm) "There. It's sealed now. There's no clasp to look for."
-  - Then the ring is locked and the state becomes "married".
+  - Then the ring is locked and the state becomes "married". The lines are chained one per INFO
+    because a force-greet plays only the first line: line 1 is the force-greeted INFO's, lines 2 to 4
+    are chained InvisibleContinue INFOs in topics of ours, and the fragment that sets the state and
+    requests the ring lock runs at the end of the last INFO, after the speech.
   - The detection runs on every hourly tick, game load and location change (`OnLocationChange` on the
     Player alias). It is not gated on NFF (the faction test is cheap), and runs only from the states
     none and declined: our own wedding adds her to the faction at its stage 100 while the state is still

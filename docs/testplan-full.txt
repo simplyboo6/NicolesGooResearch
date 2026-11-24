@@ -1830,8 +1830,9 @@ NR14 — The post-wedding greeting and the ring-lock stub
   Do: finish the wedding (no children) and wait for her to speak to you.
   Expect: four warm lines: "Give me your hand. Maramal's ring is for everyone else." / "This one is just for us." / "There. It's
       sealed now. There's no clasp to look for." / "Married. It feels less like an experiment than I thought it would. Where
-      are we living, then?" The log shows "Nicole's marriage state 2 -> 3" and "the ring lock was requested (not implemented yet;
-      batch B4)". No ring is locked on the player yet. Then the house choices appear.
+      are we living, then?" Every line plays, in this order, with no line skipped (a force-greet plays only the first line of an
+      INFO, so the lines are chained one per INFO) and the house choices appear only after the last. The log shows "Nicole's
+      marriage state 2 -> 3" and "the ring lock was requested (not implemented yet; batch B4)". No ring is locked on the player yet. Then the house choices appear.
 NR15 — Where she lives
   Do: from the greeting pick, on separate saves, "Stay at your farmhouse for now.", a city house the player owns (buy one first),
       a homestead the player built, and (if installed) a Creation Club house, and for the player's own house "Living with you
@@ -1844,7 +1845,7 @@ NR15 — Where she lives
 NR16 — Wedding with children
   Do: adopt a child through HearthFires (the player is in BYOHRelationshipAdoptionFaction), then marry her.
   Expect: the greeting is the children variant: the first three ring lines, "This is the happiest day of my life. Where shall we
-      live?", then "But you have children. We'll need somewhere with room for all of us." and the house choices without "Stay
+      live?" (all four play, in order, none skipped: they are chained one per INFO), then "But you have children. We'll need somewhere with room for all of us." and the house choices without "Stay
       at your farmhouse for now." and without the player's own-house choice.
 NR17 — Moving later
   Do: after the wedding, talk to her and pick "I'd like us to move somewhere else.", then a destination the player owns.
@@ -1948,8 +1949,9 @@ NR32 — Elope via NFF
       forcegreet starts the next time she evaluates her packages (the script calls EvaluatePackage) and she walks up and says, closing the
       conversation after the four lines: "That was rather sudden. I'm not complaining." (curious), "But I still want what I asked for. Give me your
       hand." (clinical), "This one is just for us." (warm), "There. It's sealed now. There's no clasp to look for." (warm). Then the ring is locked on
-      you ("the ring lock was requested", "Nicole's ring is locked on the player"), the state is 3 and she follows again. Note whether all four lines
-      play (a force-greet may play only the first line of a multi-line INFO). The "I really love the ring" topic then appears; our own wedding
+      you ("the ring lock was requested", "Nicole's ring is locked on the player"), the state is 3 and she follows again. All four lines must play, in this
+      order, with none skipped (they are chained one per INFO because a force-greet plays only the first line of an INFO), and the ring lock
+      and the state 3 come only after the fourth. The "I really love the ring" topic then appears; our own wedding
       (engaged, then the temple) still gives the normal greeting and never the Elope lines.
 NR33 — Divorce via NFF
   Do: married to Nicole (NR32 or the temple wedding), the ring locked on you, the controls unlocked (NR25) with a changed set, then use NFF's
