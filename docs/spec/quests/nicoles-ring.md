@@ -323,7 +323,7 @@ The menu is a chain of MESG message boxes:
 | Gloves | Black, Red, off |
 | Boots | Black, Red, off |
 | Hood | Nicole chooses, on, off |
-| Wards | on, off |
+| Wards | on, off (the watcher only; the collar stays on) |
 
 ### What the choices do
 
@@ -337,6 +337,8 @@ The menu is a chain of MESG message boxes:
 - **Applying them.** `GooBelt_QuestController.EquipNicoleSet` reads the stored choices once the
   controls are unlocked, instead of the stage-based set. A future quest may override the choices;
   it must say so in its own spec.
+- **When she is away.** The menu works from anywhere: a choice is stored at once and applied now if
+  Nicole's 3D is loaded, otherwise on her next `OnLoad`, which already runs `EquipNicoleSet`.
 - **One piece at a time.** Changes are queued and applied through `WearNicolePiece` (lock via
   `FitDeviceAndWait`, removal via `RemoveDeviceWithRetries`). The busy guard is
   `GooBelt_NicoleScript.IsUdBusy`.
@@ -372,8 +374,14 @@ Neither DD nor UD records who locked a device:
 - `UDEvent_DeviceLocked`'s source is always the literal `"UD_Events"` (`UD_Events.psc:24`);
 - no locker is stored anywhere.
 
-The watcher therefore keys on how the device arrived. It runs on Nicole's alias while the wards are
-on: the default, and always while she wears the Warded collar.
+The watcher therefore keys on how the device arrived. It runs on Nicole's alias from the moment the
+quests first put her Warded collar on her (`IsWardedSetDue` or any later set), so it protects her
+before the marriage too. The menu's "Wards" choice is the only way to switch it off; the collar
+itself stays on either way.
+
+- **Wards off.** The watcher ignores new locks. Turning the wards back on does not sweep: devices
+  other mods locked on her meanwhile stay on, and only new locks are rejected.
+- **Divorce** turns the wards back on (see "NFF paths").
 
 - **Arrival stamp.** `GooBelt_NicoleScript.OnItemAdded` (with an inventory-event filter for
   `zad_InventoryDevice`) stamps an item that comes from the player's inventory while the
@@ -425,7 +433,8 @@ actor exclusion hook. No other mod's settings are changed.
   1. She says (warm) "Then it's over. Hold out your hand." and (clinical) "The ring comes off. My
      collar stays, and so do my decisions about everything else."
   2. The ring is removed with authorization and destroyed.
-  3. The control choices and flags are cleared, and the state returns to "none".
+  3. The control choices and flags are cleared, the wards are turned back on, and the state returns
+     to "none".
   4. `EquipNicoleSet` restores her stage-based set: the Red pieces with the Warded belt, collar
      and cuffs. The 14-day timer keeps its value.
 - **NFF outfits.** The player docs say not to give Nicole an NFF outfit, because it would fight

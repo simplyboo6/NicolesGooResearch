@@ -66,74 +66,116 @@ their steps in `docs/testplan-full.txt` and the shipped smoke run `packaging/TES
 - [ ] **Phase 5 — Nicole's Ring (`docs/spec/quests/nicoles-ring.md`):** spec written; not built.
   - [x] Research: vanilla/HearthFires marriage flow, spouse lines, slot survey, UD ring device, NFF, Devious Curses
     follower selection and lock-source detection (findings and evidence in the spec).
+  - Batch rules: each build batch brings its own records, scripts, verifier assertions (in a new
+    `Verify/NicoleMarriageVerifier.cs`, except B1) and voice lines (`tools/voice/nicole-moods.tsv`), runs
+    `tools/quick-check.sh` once, and ends with one packaged `0.3.13x` build. The voice-manifest check probably fails a
+    Nicole INFO without audio (reasoned, unverified), so voice cannot wait for the last batch. The next free FormID is
+    `0x000A05`.
+  - Decisions (2026-11-24): the protection watcher starts when the quests first put the Warded collar on her, not at the
+    marriage; the menu's "Wards" choice switches only the watcher; turning the wards back on does not sweep devices
+    locked meanwhile; divorce turns the wards back on; menu choices made while she is away apply on her next `OnLoad`.
   - [ ] **P1 — headless probes** (Mutagen dumps of the vanilla, HearthFires, Kallax and NFF plugins; record results in the
     spec and in Verified facts). If a check fails, the next step is in parentheses.
     - [ ] Break-up quest `07431B`: how its love-interest alias fills and when it starts after a failed wedding. (If Nicole can't
       fill it, use our own blocking, reconcile and hurtful topics in `GooBelt_NicoleMarriage`.)
+    - [ ] Alias fill conditions of the courting (`074793`), wedding (`07404E`) and post-wedding (`021382`) quests for a
+      runtime-faction love interest.
     - [ ] Kallax's "How are the kids?" topic: quest, branch, conditions and SharedInfo use, as the template for ours.
     - [ ] HearthFires house-choice and move-later fragments, and the `CCHouseTopic01`-`20` INFOs: the exact fragment code to
-      copy and the condition lists.
+      copy, the condition lists, and which plugin owns the CC topics (`Skyrim.esm` or `Update.esm`).
     - [ ] Wedding scene `074791`: which phase waits on the vow line, and whether it has a timeout. (If it can stall
       without audio, the vow voice file becomes mandatory.)
     - [ ] Vanilla cooking TIF: its daily limit, which we copy.
     - [ ] `02137B` hello INFOs: confirm which are the store announcement, so we leave those out.
+    - [ ] EditorIDs of every vanilla/HearthFires quest whose topics we override (for `VoiceManifest.VanillaQuestEditorIds`).
     - [ ] Master change: adding `HearthFires.esm` between `Dawnguard.esm` and `Dragonborn.esm` regenerates cleanly.
       FormIDs keep their local indexes, and the master order matches the load order.
+    - [ ] `zadLibs.LockDevice` with an inventory item the actor does not hold: adds it or fails. (If it fails,
+      `WearNicolePiece` adds the item first; needed because removed pieces are destroyed.)
   - [ ] **P2 — in-game probe build.** A throwaway debug ESP or console script, not packaged; write TESTPLAN NR-P steps.
     Each check and what we do if it fails:
     - [ ] Slotless UD ring on the player: equips, shows UD's menu with the Special button, survives a save reload, and isn't
-      stripped by UD undress or SexLab. (If it fails: an invisible slotless plain ring opened by a lesser power, the
-      spec's option b.)
+      stripped by UD undress or SexLab. (If it fails: an invisible slotless plain ring whose menu opens from a lesser
+      power.)
     - [ ] Ring finger visual: an art object on a finger node, following the Jewelry Limiter 3.0 tutorial. (If it fails: no
       visual on the hand.)
     - [ ] NFF Wait keeps Nicole a player teammate. (If not: also count `nwsFF_WaitFaction` time, using its runtime form.)
     - [ ] NFF outfit reset on dismiss, and whether `EquipNicoleSet` recovers.
     - [ ] Arrival stamp: trading a device through DD's container path and UD's in-menu equip prompt both stamp before the
       lock event. (If not: add a ContainerMenu-close check.)
-  - [ ] **B1 — timer and proposal.**
-    - Quest `GooBelt_NicoleMarriage` (hidden, start-game enabled) with Player and Nicole aliases, the state variables and
-      the 14-day teammate timer.
-    - The proposal topic and its three choices, with the runtime factions (`PotentialMarriageFaction`, `JobMiscFaction`,
-      `MarriageAskedFaction`), the courting alias and stage 20, the gag notice, and the declined state.
+  - [ ] **B1 — protection watcher** (independent of the marriage; changes the earlier phases' behavior, so it ships and is
+    play-tested first).
+    - `GooBelt_NicoleScript`: an inventory event filter for `zad_InventoryDevice` and `OnItemAdded` stamping items from the
+      player while the ContainerMenu is open (StorageUtil `GooBelt_PlayerGiven`); stale stamps cleared on load.
+    - Listeners for `UDEvent_DeviceLocked` (wearer Nicole) and `DDI_DeviceEquipped`, active while the collar is due
+      (`IsWardedSetDue` or a later set) and the wards flag (StorageUtil, default on) is set. Skip `zad_QuestItem` and
+      events during `EquipNicoleSet`/`SetNicoleHood`.
+    - The reject queue (`RegisterForSingleUpdate`): wait out `IsUdBusy`, UD `unlockRestrain(False, True, False)` or the
+      DD `UnlockDevice(..., destroyDevice = true)` fallback added to `GooBelt_Utils.RemoveDeviceWithRetries`, destroy the
+      leftover item, notify. That helper is shared, so re-run the Warded and Soul-Goo removal tests.
+    - Verifier: the script properties the watcher needs are filled.
+    - **Accept:** a Devious Curses follower curse or a console-script lock on Nicole is removed with the notification; a
+      device traded to her is kept; her own set changes are untouched. Earlier-phase test plans gain this check.
+  - [ ] **B2 — timer and proposal.**
+    - `Records/NicoleMarriage.cs` (new): quest `GooBelt_NicoleMarriage` (hidden, start-game enabled) with Player and
+      Nicole aliases, and the proposal topic with its three choices. Vanilla factions and quests go in
+      `Data/GameForms.cs`.
+    - `GooBelt_NicoleMarriageScript.psc` (new): the state int, flags and 14-day teammate timer (hourly tick plus the load
+      hook on a Player alias script). `TIF_GooBelt_MarriagePropose`/`Decline`: the runtime factions
+      (`PotentialMarriageFaction`, `JobMiscFaction`, `MarriageAskedFaction`), the courting alias and stage 20, the gag
+      notice, the declined state.
+    - `Verify/NicoleMarriageVerifier.cs` (new): quest flags and aliases; the proposal conditions; every INFO has
+      `GetIsID` Nicole, at least one response and legal line lengths; her NPC record lacks `PotentialMarriageFaction` and
+      `JobMiscFaction`.
     - **Accept:** after 14 teammate days the proposal appears; accepting it shows Maramal's booking line with no amulet.
-  - [ ] **B2 — wedding and spouse lines.**
-    - Add the `HearthFires.esm` master.
-    - Topic overrides with our Nicole INFOs: courting hellos, wedding blocking, the break-up topics (including the
-      hurtful-choice spurn: dismiss, `PotentialFollowerFaction`, `GooBelt_NicoleHouseFaction`), the post-wedding
-      greeting with the ring lines, the player-house choices (cities and CC houses), "Stay at your farmhouse for now",
-      moving later, greetings, cooking, goodbye, and the HearthFires kids, wedding-with-children, kidnapping and skeever
-      lines.
-    - The vow voice file.
-    - Re-hire after the wedding, and the `EquipNicoleSet` re-run after each wedding dismiss.
+  - [ ] **B3 — wedding and spouse lines.**
+    - Add the `HearthFires.esm` master (`GameForms.Masters`); verifier asserts the master order.
+    - One override helper (the `DialoguePureGooSuit.cs` dismiss-override pattern: copy the winning header, drop copied
+      INFOs) for every vanilla and HearthFires topic in the spec: courting hellos, wedding blocking, break-up topics
+      (with the hurtful-choice spurn), the post-wedding greeting with the ring lines, player-house and CC-house choices,
+      "Stay at your farmhouse for now", moving later, greetings, cooking, goodbye, kids, wedding-with-children,
+      kidnapping and skeever lines. Fragments copy the P1 code.
+    - Wedding tracking in the quest script: while the wedding quest runs, a few-second `RegisterForSingleUpdate` check
+      (the hourly tick misses stage 10) for the gag notice, the `EquipNicoleSet` re-run after each dismiss, and re-hire
+      through `DialogueFollower.SetFollower`; whether she follows is snapshotted on every tick while the wedding is booked.
+    - `VoiceManifest`: the new vanilla quest EditorIDs, and output under `Skyrim.esm/` for the vow file (today it only
+      writes `GooBelt.esp/`).
+    - Verifier: each override holds only our INFOs, mirrors the vanilla conditions minus the voice-type check, and has the
+      right fragment script; the farmhouse choice has no `MoveSpouse`.
     - **Accept:** a full wedding run with Nicole voiced throughout. Lover's Comfort works while she follows and with the
       farmhouse choice. There's no store income.
-  - [ ] **B3 — the ring.**
-    - `GooBelt_DeviousRing` keyword, the slotless ring pair, the optional visual, the lock after the post-wedding
-      greeting, and the authorized-removal path.
+  - [ ] **B4 — the ring.**
+    - `GooBelt_DeviousRing` keyword (`Items/Keywords.cs`); the slotless ring pair through `DeviceFactory` (`NoLocks`,
+      `zad_QuestItem`, sealed, Special menu; no biped flags on the ARMO or ARMA); the visual only if P2 passed.
+    - `GooBelt_RingRenderScript.psc` (new, extends `GooBelt_DeviceRenderScript`): the "Nicole's devices" Special button,
+      gated on the controls-unlocked flag. The post-wedding fragment locks the ring through the quest script
+      (`RegisterForSingleUpdate`, `FitDeviceAndWait`); the authorized-removal path for divorce.
     - The "I really love the ring" topic with its follow-up, and the controls-unlocked flag.
-    - The Special-menu button.
+    - Verifier: no biped flags, `zad_DeviousDevice` = `GooBelt_DeviousRing`, the keywords and seal flags.
     - **Accept:** the ring locks after the ceremony, can't be removed, and the button appears only after the conversation.
-  - [ ] **B4 — device controls.**
-    - New Nicole-only `SoulGooBelt` and `GooSteelBra` copies (FormIDs).
-    - The MESG menu chain (belt, bra, cuffs, catsuit pieces, hood modes, wards, sealed collar).
-    - StorageUtil choices read by `EquipNicoleSet`; a queued `WearNicolePiece` with the busy guard; removed pieces
-      destroyed.
-    - The barks.
-    - **Accept:** every choice applies and survives reload and dismiss; she wears her best armor when the catsuit is off;
-      the collar can never be removed.
-  - [ ] **B5 — protection watcher and the NFF paths.**
-    - The arrival stamp on `GooBelt_NicoleScript.OnItemAdded`.
-    - The lock-event listeners, the quest-item skip, and the reject queue (UD/DD unlock, destroy, notification). Add a DD
-      fallback to `RemoveDeviceWithRetries` for foreign devices.
-    - The wards toggle.
-    - NFF as a soft dependency: the Elope detection and forcegreet package with its lines, and Divorce detection
-      (ring removed, controls cleared, stage set restored).
-    - **Accept:** a scripted lock from another mod is rejected with the notification; a player trade is allowed; Elope
-      and Divorce behave as specified.
-  - [ ] **B6 — voice, verifier, docs, package.**
-    - About 60 lines in `tools/voice/nicole-moods.tsv`, generated with `tools/generate-voice.sh`.
-    - `Verify/NicoleMarriageVerifier.cs` (the spec's Implementation list), and TESTPLAN NR1-NRn in
-      `docs/testplan-full.txt` and the shipped smoke test.
+  - [ ] **B5 — device controls.**
+    - New Nicole-only `SoulGooBelt` and `GooSteelBra` copies in `Items/NicoleDevices.cs`; the menu MESGs in
+      `Records/RingMenu.cs` (after `WardedMenu.cs`); the bark topics.
+    - `GooBelt_QuestController`: a first `EquipNicoleSet` branch that reads the `GooBelt_RingCtl_<Group>` choices once the
+      controls unlock; `IsNicoleSetPiece` and `IsHoodDue` follow the choices (else `OnItemRemoved` theft recovery pulls a
+      removed piece back); `WearNicolePiece` adds a missing inventory item if P1 says it must; the change queue with the
+      `IsUdBusy` guard. Choices made while she is away are stored and applied on her next `OnLoad`. The Wards choice
+      flips the B1 watcher flag only.
+    - Verifier: the new pieces carry the same flags as the existing thirteen; the MESG button counts and the
+      "Collar (sealed)" entry.
+    - **Accept:** every choice applies and survives reload and dismiss, including choices made while she is away; she
+      wears her best armor when the catsuit is off; the collar can never be removed; wards off lets a curse through and
+      wards on again keeps it but blocks the next one.
+  - [ ] **B6 — the NFF paths.**
+    - All NFF use guarded with `Game.GetModByName("nwsFollowerFramework.esp") != 255`.
+    - Elope: detection on the tick, on load and on location change (`OnLocationChange` on the Player alias); the
+      forcegreet package on the Nicole alias (copying `07D3A8`) with its lines; then the ring lock.
+    - Divorce: the lines, the authorized ring removal, choices cleared, the wards turned back on, `EquipNicoleSet` restores
+      the stage-based set.
+    - Verifier: the forcegreet package flags (MustComplete, OncePerDay) and alias.
+    - **Accept:** Elope and Divorce behave as specified; without NFF nothing NFF-related runs.
+  - [ ] **B7 — integration.**
+    - Generate any voice lines still missing; TESTPLAN NR1-NRn in `docs/testplan-full.txt` and the shipped smoke test.
     - Player-doc note: don't give Nicole an NFF outfit, and Lover's Comfort works only after a house choice.
     - `CHANGELOG.md`, and a packaged `0.3.x` build through `tools/build-package.sh`.
   - [ ] **In-game acceptance** (TESTPLAN NR1-NRn), including runs with and without NFF, and with and without
