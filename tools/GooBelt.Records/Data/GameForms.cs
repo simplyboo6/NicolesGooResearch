@@ -57,6 +57,14 @@ internal static class GameForms
     public static readonly FormKey PlayerFollowerCount = Key(Skyrim, 0x000BCC98);
     public static readonly FormKey PotentialHireling = Key(Skyrim, 0x000BCC9A);
     public static readonly FormKey CurrentHireling = Key(Skyrim, 0x000BD738);
+    // Vanilla marriage (Phase 5, probed in Skyrim.esm 2026-11-24): the courting quest RelationshipMarriage with its LoveInterest alias 0,
+    // and the factions the proposal reads or sets. Her NPC record lists none of them; the TIF fragment adds them at runtime.
+    public static readonly FormKey RelationshipMarriageQuest = Key(Skyrim, 0x00074793);
+    public static readonly FormKey PotentialMarriageFaction = Key(Skyrim, 0x00019809);
+    public static readonly FormKey JobMiscFaction = Key(Skyrim, 0x00051599);
+    public static readonly FormKey MarriageAskedFaction = Key(Skyrim, 0x000FF7F3);
+    public static readonly FormKey MarriageExcludedFaction = Key(Skyrim, 0x00047A01);
+    public static readonly FormKey PlayerMarriedFaction = Key(Skyrim, 0x000C6472);
     // A vanilla Sandbox-template package (Aerin's Riften home sandbox) copied for the companion's wait package.
     public static readonly FormKey SandboxPackageSource = Key(Skyrim, 0x00101CD0);
     public static readonly FormKey DefaultRace = Key(Skyrim, 0x00000019);

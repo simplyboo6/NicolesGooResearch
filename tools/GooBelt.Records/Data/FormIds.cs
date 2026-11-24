@@ -454,6 +454,20 @@ internal static class FormIds
     public static FormKey ArmouredTemperRecipe(ArmourClass armourClass, ArmourColour colour, ArmourPiece piece) =>
         Id(ArmouredTemperBase + ArmouredIndex(armourClass, colour, piece));
 
+    // Nicole's Ring, batch B2 (docs/spec/quests/nicoles-ring.md "Proposal"): the hidden marriage quest, her proposal topic with its three
+    // choices (accept, "What kind of ring", decline), and the quest's view (0x000A05-0x000A0F).
+    public static readonly FormKey NicoleMarriageQuest = Id(0x000A05);
+    public static readonly FormKey MarriageProposeTopic = Id(0x000A06);
+    public static readonly FormKey MarriageProposeBranch = Id(0x000A07);
+    public static readonly FormKey MarriageProposeInfo = Id(0x000A08);
+    public static readonly FormKey MarriageAcceptTopic = Id(0x000A09);
+    public static readonly FormKey MarriageAcceptInfo = Id(0x000A0A);
+    public static readonly FormKey MarriageRingQuestionTopic = Id(0x000A0B);
+    public static readonly FormKey MarriageRingQuestionInfo = Id(0x000A0C);
+    public static readonly FormKey MarriageDeclineTopic = Id(0x000A0D);
+    public static readonly FormKey MarriageDeclineInfo = Id(0x000A0E);
+    public static readonly FormKey NicoleMarriageView = Id(0x000A0F);
+
     // Nicole's own voice type (synthetic voice, tools/voice): its EditorID is the voice folder name.
     public static readonly FormKey NicoleVoiceType = Id(0x0009A3);
 

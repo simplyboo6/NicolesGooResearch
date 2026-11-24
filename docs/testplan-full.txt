@@ -1737,6 +1737,62 @@ NR-W6 — Save and load
   Do: repeat NR-W1 after a save and load (the mod event registrations are not saved).
   Expect: still rejected; "GooBelt: stamped" lines from before the load are not honored (stamps are cleared on load).
 
+Nicole's Ring timer and proposal (0.3.132; NR1..NR8)
+----------------------------------------------------
+Setup: Goo Protection and The Pure Goo Suit complete (stage 100), Nicole recruited as a follower ("Follow me. I need your
+help."). Search Papyrus.0.log for "GooBelt: Nicole's marriage state" and "GooBelt: Nicole has traveled with the player".
+The quest keeps its counter in script variables, which the console cannot set, so there are two shortcuts (neither is in the
+plugin, nothing debug-only was added): (a) Wait (T) 24 hours with Nicole following, 14 times: each wait fires one hourly
+tick that adds the whole gap while she is a teammate (reasoned, unverified); (b) a console `set GameDaysPassed to <current
++ 14>` (`show GameDaysPassed` for the current value) then Wait one hour: the next tick adds the whole jump. (b) also moves
+every other game-time timer (the Goo Evolution and Pure Goo Suit research waits, Warded lockouts), so use it on a throwaway
+save. The log line "traveled with the player for 14.0 days" marks the moment the proposal unlocks. Reasoned, unverified in
+game throughout.
+
+NR1 — Quest runs
+  Do: load a save and open the console, `sqv GooBelt_NicoleMarriage` (or `getstage`); look in the log.
+  Expect: the quest is running with no objective, journal entry or notification; no "marriage state" line yet (the state
+      stays 0). After loading again, no error or missing-property lines for GooBelt_NicoleMarriageScript.
+NR2 — Time counts only after the suit and only as a teammate
+  Do: with The Pure Goo Suit below stage 100 (earlier save, or `setstage`-free: use a save before it) travel with Nicole 14
+      days; separately, on a stage-100 save, dismiss her ("Wait here" then dismiss to the farmhouse) and Wait 14 days.
+  Expect: in both, no "has traveled with the player" line and no proposal topic. Counting stops while she is dismissed home.
+NR3 — Timer unlocks the proposal at 14 days
+  Do: on a stage-100 save with Nicole following, use shortcut (a) or (b) for 14 days, staying a teammate throughout (Wait
+      here is fine: she stays a teammate).
+  Expect: "GooBelt: Nicole has traveled with the player for 14.0 days; the proposal is available" in the log once; before
+      that, talking to her does not list "Nicole, will you marry me?"; after, it does (NR4). Reload after the 13th day and
+      continue: the count survives the load.
+NR4 — The topic and its conditions
+  Do: with the topic available, open her follower menu; then check it hides under each condition: wear a gag (any DD gag);
+      `player.addtofaction 000C6472 0`; select Nicole and `addtofaction 000C6472 0`; `setstage 00074793 20`; select Nicole
+      and `addtofaction 00047A01 0` (undo each with `removefromfaction` before the next).
+  Expect: the topic shows next to "Follow me." / "Trade" with no condition set, and is absent with each one set (gag,
+      either marriage faction, courting stage 20 done, MarriageExcludedFaction). Also absent when her state is engaged or
+      later (NR6).
+NR5 — The three lines and the loop
+  Do: pick "Nicole, will you marry me?".
+  Expect: three warm lines: "Marry you? I'd hoped you might ask." / "I'll say yes, but I want one thing from you first." /
+      "A ring of mine, not the temple's. Once it's on, it stays on.", with voice, then the choices "I'll wear it. Always.",
+      "What kind of ring never comes off?" and "I can't promise that." Choose the middle one: she answers "The kind that
+      means something. I'll explain once it's on you, I promise." and the other two choices return.
+NR6 — Accept
+  Do: choose "I'll wear it. Always." (select Nicole first for the console checks).
+  Expect: "Then yes. Speak to Maramal at the Temple of Mara. I'll be there."; the topic is gone afterwards; log "Nicole's
+      marriage state 0 -> 2"; console on Nicole: `getinfaction 00019809` 1, `getinfaction 00051599` 1, `getinfaction 000FF7F3` 1;
+      `getstage 00074793` 20 and the journal shows vanilla's "Speak to Maramal about arranging your wedding" (no Amulet of
+      Mara needed). The gag notice ("You can't speak the wedding vows while you're gagged.") is not testable through the
+      topic, which hides while gagged; it only fires if a gag goes on during the line.
+NR7 — Decline and ask again
+  Do: on another save pick "I can't promise that.", then reopen her menu.
+  Expect: "Then I can't say yes. Not yet. Ask me again when you can."; log "Nicole's marriage state 0 -> 1"; the topic is
+      offered again immediately (declined behaves like none); no factions were added (`getinfaction 00019809` 0, courting
+      stage not 20).
+NR8 — No vanilla marriage lines for her
+  Do: before the proposal, talk to Nicole as a follower and as a non-follower.
+  Expect: no vanilla "Interested in me?" marriage topic, and no new greeting; her normal lines are unchanged (the topic
+      lives in its own quest and her NPC record is in neither PotentialMarriageFaction nor JobMiscFaction).
+
 Report
 ------
 For each failure: test number, exact console/MCM step, what happened, and the

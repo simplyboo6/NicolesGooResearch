@@ -164,3 +164,10 @@ GooBelt_NicoleCombatEnd1Info	1	warm	Is everyone in one piece?
 GooBelt_NicoleCombatEnd2Info	1	wry	That's done. Let me catch my breath.
 GooBelt_NicoleAlertEndInfo	1	clinical	Must have been nothing.
 GooBelt_NicoleLostTargetInfo	1	alert	Gone. Or hiding. Neither is comforting.
+# --- Nicole's Ring: the proposal ---
+GooBelt_NicoleMarriageProposeInfo	1	warm	Marry you? I'd hoped you might ask.
+GooBelt_NicoleMarriageProposeInfo	2	warm	I'll say yes, but I want one thing from you first.
+GooBelt_NicoleMarriageProposeInfo	3	warm	A ring of mine, not the temple's. Once it's on, it stays on.
+GooBelt_NicoleMarriageAcceptInfo	1	warm	Then yes. Speak to Maramal at the Temple of Mara. I'll be there.
+GooBelt_NicoleMarriageRingQuestionInfo	1	warm	The kind that means something. I'll explain once it's on you, I promise.
+GooBelt_NicoleMarriageDeclineInfo	1	warm	Then I can't say yes. Not yet. Ask me again when you can.
