@@ -95,6 +95,7 @@ internal static partial class NicoleMarriageVerifier
         VerifyRingMenu(context);
         VerifyRingTalk(context, quest, nicole);
         VerifyRingScriptSources(context, repoRoot);
+        VerifyControls(context, quest, nicole, repoRoot);
     }
 
     private static void VerifyRingScripts(VerificationContext context, Armor inventory, Armor rendered)
@@ -218,9 +219,8 @@ internal static partial class NicoleMarriageVerifier
             quest.Contains("Bool Function RemoveRing()", StringComparison.Ordinal)
             && quest.Contains("RingInventory, RingRendered, None, True, True, \\", StringComparison.Ordinal)
             && quest.Contains("\"Nicole's ring\", True)", StringComparison.Ordinal));
-        context.Check("OpenDeviceControls is a traced no-op returning True and shows no notification",
-            quest.Contains("Debug.Trace(\"GooBelt: device controls not built yet\")", StringComparison.Ordinal)
-            && !quest.Contains("Debug.Notification(\"Device", StringComparison.Ordinal));
+        context.Check("OpenDeviceControls returns True after the menu loop, which closes UD's device menu",
+            quest.Contains("    FinishControls()\n    return True\nEndFunction", StringComparison.Ordinal));
         context.Check("the marriage script declares ControlsUnlocked as a Bool Auto property (the topic's condition reads ::ControlsUnlocked_var)",
             quest.Contains("\nBool Property ControlsUnlocked = False Auto", StringComparison.Ordinal));
 

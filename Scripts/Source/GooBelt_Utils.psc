@@ -551,6 +551,12 @@ String Function NicoleWardsKey() Global
     return "GooBelt_RingCtl_Wards"
 EndFunction
 
+; The integer on Nicole that stores one group of her device controls (GooBelt_QuestController.GroupBelt and the other Group*
+; properties; the Wards group is NicoleWardsKey). The divorce clears them.
+String Function RingCtlKey(String asGroup) Global
+    return "GooBelt_RingCtl_" + asGroup
+EndFunction
+
 ; A counter on Nicole: above zero means a belt recovery or a set equip is in progress on some thread.
 String Function NicoleBeltRecoveryKey() Global
     return "GooBelt_NicoleBeltRecovery"

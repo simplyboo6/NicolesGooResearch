@@ -4,7 +4,7 @@ using Mutagen.Bethesda.Skyrim;
 namespace GooBelt.Records;
 
 // The suit devices: the player's quest-only spare suit (docs/spec/quests/the-pure-goo-suit.md "The player's suit") and Nicole's own
-// thirteen pairs ("Nicole's worn pieces"). Expectations are written out independently of the builder: literal FormIDs, names and
+// fifteen pairs ("Nicole's worn pieces"). Expectations are written out independently of the builder: literal FormIDs, names and
 // source EditorIDs.
 internal static class SuitDevicesVerifier
 {
@@ -19,7 +19,7 @@ internal static class SuitDevicesVerifier
         ("GooBelt_SpareHood", "Nicole's Spare Soul-Goo Hood", "GooBelt_SoulGooHood", 0x96B),
     ];
 
-    // NicolePiece order (FormID order from 000971, an inventory then a rendered record per piece): the piece name, the source's EditorID
+    // NicolePiece order (FormID order from 000971, then 000A86 for the last two, an inventory then a rendered record per piece): the piece name, the source's EditorID
     // prefix and the source's name. Red pieces are the armored Light Red ones, whose class, material and slot keywords Nicole's copies omit.
     private static readonly (string Piece, string Source, string SourceName, bool Armoured)[] Nicole =
     [
@@ -36,7 +36,13 @@ internal static class SuitDevicesVerifier
         ("RedCatsuit", "GooBelt_SoulGooLightRedCatsuit", "Light Red Soul-Goo Catsuit", true),
         ("RedGloves", "GooBelt_SoulGooLightRedGloves", "Light Red Soul-Goo Gloves", true),
         ("RedBoots", "GooBelt_SoulGooLightRedBoots", "Light Red Soul-Goo Ballet Boots", true),
+        // Batch B5: after the ring's records, at 000A86 to 000A89 (NicoleInventoryId).
+        ("SoulGooBelt", "GooBelt_SoulGooBelt", "Black Soul-Goo Chastity Belt", false),
+        ("GooSteelBra", "GooBelt_GooSteelBra", "Goo-Steel Chastity Bra", false),
     ];
+
+    // The FormID of a piece's inventory record by its index in Nicole: the first thirteen run on from 000971, the later ones from 000A86.
+    internal static uint NicoleInventoryId(int index) => index < 13 ? 0x971u + 2u * (uint)index : 0xA86u + 2u * (uint)(index - 13);
 
     internal static IEnumerable<string> NicolePieceNames => Nicole.Select(entry => entry.Piece);
     internal static IEnumerable<string> SpareRenderedEditorIds => Spare.Select(entry => $"{entry.Prefix}_Rendered");
@@ -148,7 +154,7 @@ internal static class SuitDevicesVerifier
             var rendered = mod.Armors.SingleOrDefault(armor => armor.EditorID == $"{prefix}_Rendered");
             var sourceInventory = mod.Armors.SingleOrDefault(armor => armor.EditorID == $"{sourcePrefix}_Inventory");
             var sourceRendered = mod.Armors.SingleOrDefault(armor => armor.EditorID == $"{sourcePrefix}_Rendered");
-            var inventoryId = 0x971u + 2u * (uint)index;
+            var inventoryId = NicoleInventoryId(index);
             context.Check($"Nicole's {piece} records exist at {inventoryId:X6} and {inventoryId + 1:X6}",
                 inventory?.FormKey == new FormKey(GameForms.GooBelt, inventoryId) && rendered?.FormKey == new FormKey(GameForms.GooBelt, inventoryId + 1));
             if (inventory is null || rendered is null || sourceInventory is null || sourceRendered is null)
@@ -214,7 +220,7 @@ internal static class SuitDevicesVerifier
                 && mod.FormLists.All(list => list.Items?.All(item => item.FormKey != inventory.FormKey && item.FormKey != rendered.FormKey) != false));
         }
 
-        context.Check("NicoleOnly is set only on Nicole's thirteen rendered records",
+        context.Check("NicoleOnly is set only on Nicole's fifteen rendered records",
             mod.Armors
                 .Where(armor => armor.VirtualMachineAdapter?.Scripts.Any(script => context.BoolProperty(script, "NicoleOnly") == true) == true)
                 .Select(armor => armor.EditorID ?? "")

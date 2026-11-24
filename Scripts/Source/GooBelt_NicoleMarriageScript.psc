@@ -20,6 +20,45 @@ Keyword Property GagKeyword Auto
 Armor Property RingInventory Auto
 Armor Property RingRendered Auto
 
+; The device-control menus (Records/NicoleControlsMenu.cs; spec "Device controls"): the main menu and one message box per group. The
+; buttons are resolved by index, so each Menu* constant follows its MESG's button order.
+Message Property ControlsMainMsg Auto
+Message Property ControlsBeltMsg Auto
+Message Property ControlsBraMsg Auto
+Message Property ControlsArmCuffsMsg Auto
+Message Property ControlsLegCuffsMsg Auto
+Message Property ControlsCatsuitMsg Auto
+Message Property ControlsGlovesMsg Auto
+Message Property ControlsBootsMsg Auto
+Message Property ControlsHoodMsg Auto
+Message Property ControlsWardsMsg Auto
+; Nicole's barks (GooBelt_NicoleMarriage topics, said with Say): applying, UD busy, belt or catsuit off, wards off, wards on, hood set to
+; "Nicole chooses", and the sealed collar.
+Topic Property BarkApplying Auto
+Topic Property BarkBusy Auto
+Topic Property BarkOff Auto
+Topic Property BarkWardsOff Auto
+Topic Property BarkWardsOn Auto
+Topic Property BarkHood Auto
+Topic Property BarkCollar Auto
+
+; The main menu's buttons: one per group, the sealed collar, and Done.
+Int Property MainBelt = 0 AutoReadOnly
+Int Property MainBra = 1 AutoReadOnly
+Int Property MainArmCuffs = 2 AutoReadOnly
+Int Property MainLegCuffs = 3 AutoReadOnly
+Int Property MainCatsuit = 4 AutoReadOnly
+Int Property MainGloves = 5 AutoReadOnly
+Int Property MainBoots = 6 AutoReadOnly
+Int Property MainHood = 7 AutoReadOnly
+Int Property MainWards = 8 AutoReadOnly
+Int Property MainCollar = 9 AutoReadOnly
+; Real seconds between the Done button and the change, and between retries while UD is busy with her.
+Float Property ApplyDelaySeconds = 1.0 AutoReadOnly
+Float Property ApplyRetrySeconds = 5.0 AutoReadOnly
+; Retries before the change is left for her next load.
+Int Property ApplyMaxTries = 24 AutoReadOnly
+
 ; The marriage state (spec "Implementation").
 Int Property StateNone = 0 AutoReadOnly
 Int Property StateDeclined = 1 AutoReadOnly
@@ -59,6 +98,17 @@ Float Property TeammateDays = 0.0 Auto Hidden
 ; Set by the "I really love the ring" conversation; it shows the ring's "Nicole's devices" button.
 Bool Property ControlsUnlocked = False Auto Hidden
 
+; Set by Done in the control menu while Nicole is loaded; OnUpdate then applies her set. Cleared once it ran, or when she is no longer loaded.
+Bool _applyPending = False
+Int _applyTries = 0
+; A group other than the wards changed during this visit, so her set must be applied.
+Bool _setChanged = False
+; The barks owed for this visit's changes; only one is said (BarkWardsOff, BarkWardsOn, BarkOff, then BarkHood).
+Bool _barkOff = False
+Bool _barkWardsOff = False
+Bool _barkWardsOn = False
+Bool _barkHood = False
+
 Bool _followedBeforeWedding = False
 ; Set by RequestRingLock, cleared once the ring is worn; a game load starts the lock again while it is set.
 Bool _ringLockPending = False
@@ -80,6 +130,8 @@ Function OnGameLoaded()
     ; After Tick, whose wedding poll would otherwise replace this registration (the poll runs after the lock).
     if _ringLockPending
         RegisterForSingleUpdate(RingLockDelaySeconds)
+    elseif _applyPending
+        RegisterForSingleUpdate(ApplyDelaySeconds)
     endif
 EndFunction
 
@@ -132,6 +184,9 @@ EndFunction
 Event OnUpdate()
     if _ringLockPending
         LockRing()
+    endif
+    if _applyPending
+        ApplyControls()
     endif
     PollWedding()
 EndEvent
@@ -228,14 +283,221 @@ Bool Function AreControlsUnlocked()
     return ControlsUnlocked
 EndFunction
 
+; Unlocking stores her current set as the choices (GooBelt_QuestController.StoreDefaultNicoleChoices), so nothing changes until the player does.
 Function SetControlsUnlocked(Bool abValue)
+    if abValue && !ControlsUnlocked
+        GooBelt_QuestController loc_controller = GooProtection as GooBelt_QuestController
+        if loc_controller
+            loc_controller.StoreDefaultNicoleChoices()
+        endif
+    endif
     ControlsUnlocked = abValue
 EndFunction
 
-; The ring's "Nicole's devices" button. The control menu is batch B5; until then this only traces. True closes UD's device menu.
+; The ring's "Nicole's devices" button: shows the main menu in a loop (each group's menu stores its choice at once and shows it in a
+; notification: a MESG button cannot show a value) until Done, then applies her set off this thread. Back in a group menu returns to the
+; main menu. Like the Warded lockout picker, the menus open inside UD's menu callback. True closes UD's device menu.
 Bool Function OpenDeviceControls()
-    Debug.Trace("GooBelt: device controls not built yet")
+    GooBelt_QuestController loc_controller = GooProtection as GooBelt_QuestController
+    if !loc_controller || !ControlsMainMsg
+        Debug.Trace("GooBelt: cannot open Nicole's device controls (controller or menu missing)")
+        return True
+    endif
+    _setChanged = False
+    Bool loc_done = False
+    while !loc_done
+        Int loc_pick = ControlsMainMsg.Show()
+        if loc_pick == MainBelt
+            PickBelt(loc_controller)
+        elseif loc_pick == MainBra
+            PickBra(loc_controller)
+        elseif loc_pick == MainArmCuffs
+            PickCuffs(loc_controller, loc_controller.GroupArmCuffs, ControlsArmCuffsMsg, "Arm cuffs")
+        elseif loc_pick == MainLegCuffs
+            PickCuffs(loc_controller, loc_controller.GroupLegCuffs, ControlsLegCuffsMsg, "Leg cuffs")
+        elseif loc_pick == MainCatsuit
+            PickColor(loc_controller, loc_controller.GroupCatsuit, ControlsCatsuitMsg, "Catsuit")
+        elseif loc_pick == MainGloves
+            PickColor(loc_controller, loc_controller.GroupGloves, ControlsGlovesMsg, "Gloves")
+        elseif loc_pick == MainBoots
+            PickColor(loc_controller, loc_controller.GroupBoots, ControlsBootsMsg, "Boots")
+        elseif loc_pick == MainHood
+            PickHood(loc_controller)
+        elseif loc_pick == MainWards
+            PickWards(loc_controller)
+        elseif loc_pick == MainCollar
+            SayBark(BarkCollar)
+        else
+            loc_done = True
+        endif
+    endwhile
+    FinishControls()
     return True
+EndFunction
+
+; Stores one choice and tells the player; the barks and the apply flag follow from what changed.
+Function Choose(GooBelt_QuestController akController, String asGroup, String asLabel, String asName, Int aiValue)
+    Debug.Notification(asLabel + ": " + asName + ".")
+    if akController.GetNicoleChoice(asGroup) == aiValue
+        return
+    endif
+    akController.SetNicoleChoice(asGroup, aiValue)
+    if asGroup == akController.GroupWards
+        ; Only the watcher reads it, so nothing needs applying.
+        _barkWardsOff = aiValue == 0
+        _barkWardsOn = aiValue != 0
+        return
+    endif
+    _setChanged = True
+    if aiValue == 0 && (asGroup == akController.GroupBelt || asGroup == akController.GroupCatsuit)
+        _barkOff = True
+    elseif asGroup == akController.GroupHood && aiValue == 0
+        _barkHood = True
+    endif
+EndFunction
+
+Function PickBelt(GooBelt_QuestController akController)
+    Int loc_pick = ControlsBeltMsg.Show()
+    if loc_pick == 0
+        Choose(akController, akController.GroupBelt, "Belt", "Warded", 1)
+    elseif loc_pick == 1
+        Choose(akController, akController.GroupBelt, "Belt", "Goo-Steel", 2)
+    elseif loc_pick == 2
+        Choose(akController, akController.GroupBelt, "Belt", "Soul-Goo", 3)
+    elseif loc_pick == 3
+        Choose(akController, akController.GroupBelt, "Belt", "none", 0)
+    endif
+EndFunction
+
+Function PickBra(GooBelt_QuestController akController)
+    Int loc_pick = ControlsBraMsg.Show()
+    if loc_pick == 0
+        Choose(akController, akController.GroupBra, "Bra", "Warded", 1)
+    elseif loc_pick == 1
+        Choose(akController, akController.GroupBra, "Bra", "Goo-Steel", 2)
+    elseif loc_pick == 2
+        Choose(akController, akController.GroupBra, "Bra", "none", 0)
+    endif
+EndFunction
+
+; The two cuff groups: on, off, Back.
+Function PickCuffs(GooBelt_QuestController akController, String asGroup, Message akMsg, String asLabel)
+    Int loc_pick = akMsg.Show()
+    if loc_pick == 0
+        Choose(akController, asGroup, asLabel, "on", 1)
+    elseif loc_pick == 1
+        Choose(akController, asGroup, asLabel, "off", 0)
+    endif
+EndFunction
+
+; The catsuit, gloves and boots: Black, Red, off, Back.
+Function PickColor(GooBelt_QuestController akController, String asGroup, Message akMsg, String asLabel)
+    Int loc_pick = akMsg.Show()
+    if loc_pick == 0
+        Choose(akController, asGroup, asLabel, "Black", 1)
+    elseif loc_pick == 1
+        Choose(akController, asGroup, asLabel, "Red", 2)
+    elseif loc_pick == 2
+        Choose(akController, asGroup, asLabel, "off", 0)
+    endif
+EndFunction
+
+Function PickHood(GooBelt_QuestController akController)
+    Int loc_pick = ControlsHoodMsg.Show()
+    if loc_pick == 0
+        Choose(akController, akController.GroupHood, "Hood", "Nicole chooses", 0)
+    elseif loc_pick == 1
+        Choose(akController, akController.GroupHood, "Hood", "on", 1)
+    elseif loc_pick == 2
+        Choose(akController, akController.GroupHood, "Hood", "off", 2)
+    endif
+EndFunction
+
+Function PickWards(GooBelt_QuestController akController)
+    Int loc_pick = ControlsWardsMsg.Show()
+    if loc_pick == 0
+        Choose(akController, akController.GroupWards, "Wards", "on", 1)
+    elseif loc_pick == 1
+        Choose(akController, akController.GroupWards, "Wards", "off", 0)
+    endif
+EndFunction
+
+; Nicole says a bark when she is loaded; away, there is nobody to hear it.
+Function SayBark(Topic akTopic)
+    Actor loc_nicole = NicoleAlias.GetActorReference()
+    if loc_nicole && akTopic && loc_nicole.Is3DLoaded()
+        loc_nicole.Say(akTopic)
+    endif
+EndFunction
+
+; True while UD or the controller is still working on her devices.
+Bool Function IsNicoleBusy(Actor akNicole)
+    GooBelt_NicoleScript loc_script = akNicole as GooBelt_NicoleScript
+    GooBelt_QuestController loc_controller = GooProtection as GooBelt_QuestController
+    return (loc_script && loc_script.IsUdBusy(None, None)) || (loc_controller && loc_controller.IsNicoleSetBusy())
+EndFunction
+
+; After Done. A change to the set is applied now when her 3D is loaded (off this thread, from OnUpdate); away, it is only stored and her
+; next load applies it (GooBelt_NicoleScript.OnLoad). A wards-only change needs no apply, so its bark is said at once.
+Function FinishControls()
+    Actor loc_nicole = NicoleAlias.GetActorReference()
+    Bool loc_loaded = loc_nicole && loc_nicole.Is3DLoaded()
+    if !loc_loaded
+        ClearBarks()
+        return
+    endif
+    if !_setChanged
+        SayPendingBark()
+        return
+    endif
+    if IsNicoleBusy(loc_nicole)
+        SayBark(BarkBusy)
+    else
+        SayBark(BarkApplying)
+    endif
+    _applyPending = True
+    _applyTries = 0
+    RegisterForSingleUpdate(ApplyDelaySeconds)
+EndFunction
+
+; Runs from OnUpdate: applies her set once UD is free (retrying every ApplyRetrySeconds, up to ApplyMaxTries), then says the bark.
+Function ApplyControls()
+    Actor loc_nicole = NicoleAlias.GetActorReference()
+    if !loc_nicole || !loc_nicole.Is3DLoaded()
+        ; Her load applies the stored choices.
+        _applyPending = False
+        ClearBarks()
+        return
+    endif
+    if IsNicoleBusy(loc_nicole) && _applyTries < ApplyMaxTries
+        _applyTries += 1
+        RegisterForSingleUpdate(ApplyRetrySeconds)
+        return
+    endif
+    _applyPending = False
+    ReapplyNicoleSet()
+    SayPendingBark()
+EndFunction
+
+; Says the most important owed bark, and forgets the rest.
+Function SayPendingBark()
+    if _barkWardsOff
+        SayBark(BarkWardsOff)
+    elseif _barkWardsOn
+        SayBark(BarkWardsOn)
+    elseif _barkOff
+        SayBark(BarkOff)
+    elseif _barkHood
+        SayBark(BarkHood)
+    endif
+    ClearBarks()
+EndFunction
+
+Function ClearBarks()
+    _barkOff = False
+    _barkWardsOff = False
+    _barkWardsOn = False
+    _barkHood = False
 EndFunction
 
 ; Called from the post-wedding greeting (TIF_GooBelt_MarriageGreeting). Locks Nicole's ring on the player a moment later, off the dialogue thread,

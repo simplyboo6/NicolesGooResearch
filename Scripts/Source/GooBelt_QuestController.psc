@@ -58,6 +58,28 @@ Armor Property NicoleRedGlovesRendered Auto
 Armor Property NicoleRedBootsInventory Auto
 Armor Property NicoleRedBootsRendered Auto
 
+; Nicole's ring: the marriage quest holds the controls-unlocked flag. Once it is set, EquipNicoleSet wears the stored choices
+; (GooBelt_Utils.RingCtlKey, one integer per group on Nicole) instead of the stage-based set.
+GooBelt_NicoleMarriageScript Property NicoleMarriage Auto
+; The cosmetic Soul-Goo belt and the Goo-Steel bra she can be set to wear (Nicole's device controls); the other pieces are above.
+Armor Property NicoleSoulGooBeltInventory Auto
+Armor Property NicoleSoulGooBeltRendered Auto
+Armor Property NicoleGooSteelBraInventory Auto
+Armor Property NicoleGooSteelBraRendered Auto
+
+; The groups of her device controls. Values: Belt 0 none, 1 Warded, 2 Goo-Steel, 3 Soul-Goo; Bra 0 none, 1 Warded, 2 Goo-Steel;
+; ArmCuffs and LegCuffs 0 off, 1 on; Catsuit, Gloves and Boots 0 off, 1 Black, 2 Red; Hood 0 Nicole chooses, 1 on, 2 off;
+; Wards 0 off, 1 on (the protection watcher's flag, GooBelt_Utils.NicoleWardsKey).
+String Property GroupBelt = "Belt" AutoReadOnly
+String Property GroupBra = "Bra" AutoReadOnly
+String Property GroupArmCuffs = "ArmCuffs" AutoReadOnly
+String Property GroupLegCuffs = "LegCuffs" AutoReadOnly
+String Property GroupCatsuit = "Catsuit" AutoReadOnly
+String Property GroupGloves = "Gloves" AutoReadOnly
+String Property GroupBoots = "Boots" AutoReadOnly
+String Property GroupHood = "Hood" AutoReadOnly
+String Property GroupWards = "Wards" AutoReadOnly
+
 ; Set on Nicole once her outfit is the empty one, so SetOutfit is not repeated on every EquipNicoleSet.
 String Property NicoleSoulGooOutfitKey = "GooBelt_NicoleSoulGooOutfit" AutoReadOnly
 
@@ -280,6 +302,15 @@ EndFunction
 ; True while The Pure Goo Suit has Nicole follow or wait, or while she is in combat in the Soul-Goo or Red outfit (and for
 ; CombatHoodLingerSeconds after it): her hood is on for exactly that time.
 Bool Function IsHoodDue()
+    if AreNicoleControlsUnlocked()
+        ; The hood choice overrides the combat and adventure rule; "Nicole chooses" (0) keeps it.
+        Int loc_hood = GetNicoleChoice(GroupHood)
+        if loc_hood == 1
+            return True
+        elseif loc_hood == 2
+            return False
+        endif
+    endif
     if _nicoleCombatHood && (IsSoulGooOutfitDue() || IsRedOutfitDue())
         return True
     endif
@@ -331,6 +362,9 @@ EndFunction
 ; bra is not hers then, and her Soul-Goo hood only while the adventure needs it or she is in combat. In the Red outfit the three Soul-Goo pieces
 ; are the Light Red ones, not the Black ones. Only her own devices count; the player-facing ones are never hers.
 Bool Function IsNicoleSetPiece(Form akItem)
+    if AreNicoleControlsUnlocked()
+        return IsChosenNicolePiece(akItem)
+    endif
     if IsSoulGooOutfitDue() || IsRedOutfitDue()
         if akItem == NicoleWardedBeltInventory || akItem == NicoleWardedBeltRendered \
             || akItem == NicoleWardedCollarInventory || akItem == NicoleWardedCollarRendered \
@@ -356,6 +390,110 @@ Bool Function IsNicoleSetPiece(Form akItem)
             || akItem == NicoleWardedLegCuffsInventory || akItem == NicoleWardedLegCuffsRendered
     endif
     return False
+EndFunction
+
+; Once her device controls are unlocked: true for the pieces her stored choices put on her (the Warded collar always), and for her hood
+; while IsHoodDue says so.
+Bool Function IsChosenNicolePiece(Form akItem)
+    if akItem == NicoleWardedCollarInventory || akItem == NicoleWardedCollarRendered
+        return True
+    endif
+    Int loc_belt = GetNicoleChoice(GroupBelt)
+    if (loc_belt == 1 && (akItem == NicoleWardedBeltInventory || akItem == NicoleWardedBeltRendered)) \
+        || (loc_belt == 2 && (akItem == NicoleGooSteelBeltInventory || akItem == NicoleGooSteelBeltRendered)) \
+        || (loc_belt == 3 && (akItem == NicoleSoulGooBeltInventory || akItem == NicoleSoulGooBeltRendered))
+        return True
+    endif
+    Int loc_bra = GetNicoleChoice(GroupBra)
+    if (loc_bra == 1 && (akItem == NicoleWardedBraInventory || akItem == NicoleWardedBraRendered)) \
+        || (loc_bra == 2 && (akItem == NicoleGooSteelBraInventory || akItem == NicoleGooSteelBraRendered))
+        return True
+    endif
+    if GetNicoleChoice(GroupArmCuffs) == 1 && (akItem == NicoleWardedArmCuffsInventory || akItem == NicoleWardedArmCuffsRendered)
+        return True
+    endif
+    if GetNicoleChoice(GroupLegCuffs) == 1 && (akItem == NicoleWardedLegCuffsInventory || akItem == NicoleWardedLegCuffsRendered)
+        return True
+    endif
+    Int loc_catsuit = GetNicoleChoice(GroupCatsuit)
+    if (loc_catsuit == 1 && (akItem == NicoleBlackCatsuitInventory || akItem == NicoleBlackCatsuitRendered)) \
+        || (loc_catsuit == 2 && (akItem == NicoleRedCatsuitInventory || akItem == NicoleRedCatsuitRendered))
+        return True
+    endif
+    Int loc_gloves = GetNicoleChoice(GroupGloves)
+    if (loc_gloves == 1 && (akItem == NicoleBlackGlovesInventory || akItem == NicoleBlackGlovesRendered)) \
+        || (loc_gloves == 2 && (akItem == NicoleRedGlovesInventory || akItem == NicoleRedGlovesRendered))
+        return True
+    endif
+    Int loc_boots = GetNicoleChoice(GroupBoots)
+    if (loc_boots == 1 && (akItem == NicoleBlackBootsInventory || akItem == NicoleBlackBootsRendered)) \
+        || (loc_boots == 2 && (akItem == NicoleRedBootsInventory || akItem == NicoleRedBootsRendered))
+        return True
+    endif
+    return IsHoodDue() && (akItem == NicoleBlackHoodInventory || akItem == NicoleBlackHoodRendered)
+EndFunction
+
+; True once the "I really love the ring" conversation has unlocked her device controls (and a divorce has not locked them again).
+Bool Function AreNicoleControlsUnlocked()
+    return NicoleMarriage && NicoleMarriage.AreControlsUnlocked()
+EndFunction
+
+; One group of her controls: the stored integer, or the stage-based default while none is stored (before the controls unlock, and after a
+; divorce clears them).
+Int Function GetNicoleChoice(String asGroup)
+    Actor loc_nicole = NicoleRef as Actor
+    String loc_key = GooBelt_Utils.RingCtlKey(asGroup)
+    if loc_nicole && StorageUtil.HasIntValue(loc_nicole, loc_key)
+        return StorageUtil.GetIntValue(loc_nicole, loc_key, 0)
+    endif
+    return DefaultNicoleChoice(asGroup)
+EndFunction
+
+Function SetNicoleChoice(String asGroup, Int aiValue)
+    Actor loc_nicole = NicoleRef as Actor
+    if loc_nicole
+        StorageUtil.SetIntValue(loc_nicole, GooBelt_Utils.RingCtlKey(asGroup), aiValue)
+    endif
+EndFunction
+
+; Her current stage-based set as a choice: the Warded belt in the Soul-Goo and Red outfits, no bra, the cuffs once her collar is on,
+; Red or Black catsuit, gloves and boots by stage, "Nicole chooses" for the hood and the wards on.
+Int Function DefaultNicoleChoice(String asGroup)
+    Bool loc_goo = IsSoulGooOutfitDue() || IsRedOutfitDue()
+    if asGroup == GroupBelt
+        if loc_goo
+            return 1
+        endif
+        return 0
+    elseif asGroup == GroupArmCuffs || asGroup == GroupLegCuffs
+        if IsNicoleCollarDue()
+            return 1
+        endif
+        return 0
+    elseif asGroup == GroupCatsuit || asGroup == GroupGloves || asGroup == GroupBoots
+        if IsRedOutfitDue()
+            return 2
+        elseif loc_goo
+            return 1
+        endif
+        return 0
+    elseif asGroup == GroupWards
+        return 1
+    endif
+    return 0
+EndFunction
+
+; The marriage quest calls this when the controls unlock: writes today's set as the choices.
+Function StoreDefaultNicoleChoices()
+    SetNicoleChoice(GroupBelt, DefaultNicoleChoice(GroupBelt))
+    SetNicoleChoice(GroupBra, DefaultNicoleChoice(GroupBra))
+    SetNicoleChoice(GroupArmCuffs, DefaultNicoleChoice(GroupArmCuffs))
+    SetNicoleChoice(GroupLegCuffs, DefaultNicoleChoice(GroupLegCuffs))
+    SetNicoleChoice(GroupCatsuit, DefaultNicoleChoice(GroupCatsuit))
+    SetNicoleChoice(GroupGloves, DefaultNicoleChoice(GroupGloves))
+    SetNicoleChoice(GroupBoots, DefaultNicoleChoice(GroupBoots))
+    SetNicoleChoice(GroupHood, DefaultNicoleChoice(GroupHood))
+    SetNicoleChoice(GroupWards, DefaultNicoleChoice(GroupWards))
 EndFunction
 
 ; Puts Nicole in whichever set she should wear: from stage 70 only the Goo-Steel belt comes off (she wears her robes and
@@ -389,7 +527,9 @@ Function EquipNicoleSet()
     ; while the set is restored. A counter, not a flag: overlapping threads each hold one count.
     StorageUtil.AdjustIntValue(loc_nicole, GooBelt_Utils.NicoleBeltRecoveryKey(), 1)
 
-    if IsSoulGooOutfitDue() || IsRedOutfitDue()
+    if AreNicoleControlsUnlocked()
+        EquipNicoleChosenSet(loc_nicole)
+    elseif IsSoulGooOutfitDue() || IsRedOutfitDue()
         ; The robes are the NPC's default outfit, which Skyrim re-equips, so an empty outfit replaces it (once).
         if NicoleEmptyOutfit && StorageUtil.GetIntValue(loc_nicole, NicoleSoulGooOutfitKey, 0) == 0
             loc_nicole.SetOutfit(NicoleEmptyOutfit, False)
@@ -426,6 +566,52 @@ Function EquipNicoleSet()
 
     ; SetNicoleHood calls that arrived during the run returned early, so the hood is applied again from fresh state now.
     SetNicoleHood()
+EndFunction
+
+; Wears exactly the stored choices of her device controls, and always the Warded collar. Each group takes its other pieces off first
+; (they share slots: belt 49, bra 56, catsuit 32/34/38, gloves 33, boots 37), and a removed piece is destroyed by WearNicolePiece. A catsuit
+; set to off leaves her outfit empty, so the engine and NFF dress her in her best armor. Called by EquipNicoleSet, which holds the guards.
+Function EquipNicoleChosenSet(Actor akNicole)
+    if (IsSoulGooOutfitDue() || IsRedOutfitDue()) && NicoleEmptyOutfit && StorageUtil.GetIntValue(akNicole, NicoleSoulGooOutfitKey, 0) == 0
+        akNicole.SetOutfit(NicoleEmptyOutfit, False)
+        StorageUtil.SetIntValue(akNicole, NicoleSoulGooOutfitKey, 1)
+    endif
+    ; The belt group goes first: a Goo-Steel piece left on while the Warded one locks would count as a blocked device.
+    WearNicoleChoice(akNicole, GetNicoleChoice(GroupBelt), NicoleWardedBeltInventory, NicoleWardedBeltRendered, \
+        NicoleGooSteelBeltInventory, NicoleGooSteelBeltRendered, NicoleSoulGooBeltInventory, NicoleSoulGooBeltRendered)
+    WearNicoleChoice(akNicole, GetNicoleChoice(GroupBra), NicoleWardedBraInventory, NicoleWardedBraRendered, \
+        NicoleGooSteelBraInventory, NicoleGooSteelBraRendered, None, None)
+    WearNicolePiece(akNicole, NicoleWardedCollarInventory, NicoleWardedCollarRendered, True)
+    WearNicolePiece(akNicole, NicoleWardedArmCuffsInventory, NicoleWardedArmCuffsRendered, GetNicoleChoice(GroupArmCuffs) == 1)
+    WearNicolePiece(akNicole, NicoleWardedLegCuffsInventory, NicoleWardedLegCuffsRendered, GetNicoleChoice(GroupLegCuffs) == 1)
+    WearNicoleChoice(akNicole, GetNicoleChoice(GroupCatsuit), NicoleBlackCatsuitInventory, NicoleBlackCatsuitRendered, \
+        NicoleRedCatsuitInventory, NicoleRedCatsuitRendered, None, None)
+    WearNicoleChoice(akNicole, GetNicoleChoice(GroupGloves), NicoleBlackGlovesInventory, NicoleBlackGlovesRendered, \
+        NicoleRedGlovesInventory, NicoleRedGlovesRendered, None, None)
+    WearNicoleChoice(akNicole, GetNicoleChoice(GroupBoots), NicoleBlackBootsInventory, NicoleBlackBootsRendered, \
+        NicoleRedBootsInventory, NicoleRedBootsRendered, None, None)
+    WearNicolePiece(akNicole, NicoleBlackHoodInventory, NicoleBlackHoodRendered, IsHoodDue())
+EndFunction
+
+; One group of up to three alternatives that share a slot: the choice (1 to 3, 0 for none) is the one worn; the others come off first.
+Function WearNicoleChoice(Actor akNicole, Int aiChoice, Armor akInventory1, Armor akRendered1, Armor akInventory2, Armor akRendered2, \
+    Armor akInventory3, Armor akRendered3)
+    if aiChoice != 1
+        WearNicolePiece(akNicole, akInventory1, akRendered1, False)
+    endif
+    if aiChoice != 2
+        WearNicolePiece(akNicole, akInventory2, akRendered2, False)
+    endif
+    if aiChoice != 3
+        WearNicolePiece(akNicole, akInventory3, akRendered3, False)
+    endif
+    if aiChoice == 1
+        WearNicolePiece(akNicole, akInventory1, akRendered1, True)
+    elseif aiChoice == 2
+        WearNicolePiece(akNicole, akInventory2, akRendered2, True)
+    elseif aiChoice == 3
+        WearNicolePiece(akNicole, akInventory3, akRendered3, True)
+    endif
 EndFunction
 
 ; The Pure Goo Suit calls this whenever Nicole's companion state changes: the hood goes on for the adventure and off again when

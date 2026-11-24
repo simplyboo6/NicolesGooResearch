@@ -511,10 +511,46 @@ internal static class FormIds
     // Nicole's own voice type (synthetic voice, tools/voice): its EditorID is the voice folder name.
     public static readonly FormKey NicoleVoiceType = Id(0x0009A3);
 
-    // Nicole's own devices: per piece an inventory armor then its rendered armor, in NicolePiece order, 0x000971-0x00098A.
-    public static FormKey NicoleInventory(NicolePiece piece) => Id(NicoleBase + 2u * (uint)piece);
+    // Nicole's own devices: per piece an inventory armor then its rendered armor, in NicolePiece order, 0x000971-0x00098A for the first
+    // thirteen pieces and 0x000A86-0x000A89 for the Soul-Goo belt and the Goo-Steel bra (batch B5, after the ring's records).
+    internal const NicolePiece NicoleExtraFirstPiece = NicolePiece.SoulGooBelt;
+    private const uint NicoleExtraBase = 0x000A86;
 
-    public static FormKey NicoleRendered(NicolePiece piece) => Id(NicoleBase + 2u * (uint)piece + 1u);
+    public static FormKey NicoleInventory(NicolePiece piece) => Id(NicolePieceBase(piece));
+
+    public static FormKey NicoleRendered(NicolePiece piece) => Id(NicolePieceBase(piece) + 1u);
+
+    private static uint NicolePieceBase(NicolePiece piece) =>
+        piece >= NicoleExtraFirstPiece
+            ? NicoleExtraBase + 2u * (uint)(piece - NicoleExtraFirstPiece)
+            : NicoleBase + 2u * (uint)piece;
+
+    // Nicole's Ring batch B5 (docs/spec/quests/nicoles-ring.md "Device controls"), 0x000A8A-0x000AA1: the control menu's main MESG and one per
+    // group, then the bark topics and their INFOs. The pieces' pairs are 0x000A86-0x000A89 (NicoleExtraBase).
+    public static readonly FormKey ControlsMainMsg = Id(0x000A8A);
+    public static readonly FormKey ControlsBeltMsg = Id(0x000A8B);
+    public static readonly FormKey ControlsBraMsg = Id(0x000A8C);
+    public static readonly FormKey ControlsArmCuffsMsg = Id(0x000A8D);
+    public static readonly FormKey ControlsLegCuffsMsg = Id(0x000A8E);
+    public static readonly FormKey ControlsCatsuitMsg = Id(0x000A8F);
+    public static readonly FormKey ControlsGlovesMsg = Id(0x000A90);
+    public static readonly FormKey ControlsBootsMsg = Id(0x000A91);
+    public static readonly FormKey ControlsHoodMsg = Id(0x000A92);
+    public static readonly FormKey ControlsWardsMsg = Id(0x000A93);
+    public static readonly FormKey ControlsApplyingTopic = Id(0x000A94);
+    public static readonly FormKey ControlsApplyingInfo = Id(0x000A95);
+    public static readonly FormKey ControlsBusyTopic = Id(0x000A96);
+    public static readonly FormKey ControlsBusyInfo = Id(0x000A97);
+    public static readonly FormKey ControlsOffTopic = Id(0x000A98);
+    public static readonly FormKey ControlsOffInfo = Id(0x000A99);
+    public static readonly FormKey ControlsWardsOffTopic = Id(0x000A9A);
+    public static readonly FormKey ControlsWardsOffInfo = Id(0x000A9B);
+    public static readonly FormKey ControlsWardsOnTopic = Id(0x000A9C);
+    public static readonly FormKey ControlsWardsOnInfo = Id(0x000A9D);
+    public static readonly FormKey ControlsHoodTopic = Id(0x000A9E);
+    public static readonly FormKey ControlsHoodInfo = Id(0x000A9F);
+    public static readonly FormKey ControlsCollarTopic = Id(0x000AA0);
+    public static readonly FormKey ControlsCollarInfo = Id(0x000AA1);
 
     /// <summary>Every FormKey declared above, named fields and computed tables alike.</summary>
     internal static IReadOnlyList<FormKey> All { get; } = BuildAll();

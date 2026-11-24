@@ -99,6 +99,8 @@ internal static class Quests
         script.Properties.Add(BuildHelpers.ObjectProperty("NicoleEmptyOutfit", FormIds.NicoleEmptyOutfit));
         // The Pure Goo Suit quest changes her again from its stage 70: the Light Red armored catsuit, gloves and ballet boots.
         script.Properties.Add(BuildHelpers.ObjectProperty("PureGooSuit", FormIds.PureGooSuitQuest));
+        // Nicole's ring: the marriage quest's controls-unlocked flag switches EquipNicoleSet to her stored choices.
+        script.Properties.Add(BuildHelpers.ObjectProperty("NicoleMarriage", FormIds.NicoleMarriageQuest));
         // Nicole wears her own devices, never the player-facing ones; GooBeltInventory above is the player's own belt.
         foreach (var piece in Enum.GetValues<NicolePiece>())
         {

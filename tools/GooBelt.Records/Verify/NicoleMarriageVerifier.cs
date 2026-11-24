@@ -108,7 +108,7 @@ internal static partial class NicoleMarriageVerifier
         var script = adapter?.Scripts.SingleOrDefault(candidate => candidate.Name == "GooBelt_NicoleMarriageScript");
         context.Check("the quest carries exactly GooBelt_NicoleMarriageScript", adapter?.Scripts.Count == 1 && script is not null);
         var properties = script?.Properties.OfType<IScriptObjectPropertyGetter>().ToList() ?? [];
-        context.Check("the script has exactly nine properties, all objects", script?.Properties.Count == 9 && properties.Count == 9);
+        context.Check("the script has exactly 26 properties, all objects (the nine of the timer and ring, the ten control menus and the seven bark topics)", script?.Properties.Count == 26 && properties.Count == 26);
         (string Name, FormKey Key)[] questProperties =
         [
             ("RelationshipMarriage", new FormKey(Skyrim, 0x074793)),
@@ -233,8 +233,8 @@ internal static partial class NicoleMarriageVerifier
         context.Check("view 000A0F is GooBelt_NicoleMarriageView on the marriage quest and lists branches 000A07, 000A11 and 000A82",
             view?.EditorID == "GooBelt_NicoleMarriageView" && view.Quest.FormKey == quest.FormKey
             && view.Branches.Select(link => link.FormKey).SequenceEqual([new FormKey(GooBelt, 0xA07), new FormKey(GooBelt, 0xA11), new FormKey(GooBelt, 0xA82)]));
-        context.Check("the marriage quest owns exactly its four topics, the farmhouse choice (000A10) and the two ring talk topics (000A81, 000A84)",
-            mod.DialogTopics.Count(topic => topic.Quest.FormKeyNullable == quest.FormKey) == Topics.Length + 3);
+        context.Check("the marriage quest owns exactly its four topics, the farmhouse choice (000A10), the two ring talk topics (000A81, 000A84) and the seven device-control barks (000A94-000AA0)",
+            mod.DialogTopics.Count(topic => topic.Quest.FormKeyNullable == quest.FormKey) == Topics.Length + 3 + ControlsBarks.Length);
     }
 
     // Independent of the table: every INFO of the quest is Nicole's speaker test first, has at least one response, and legal line lengths.

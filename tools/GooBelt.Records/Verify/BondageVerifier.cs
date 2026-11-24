@@ -89,15 +89,15 @@ internal static class BondageVerifier
         }
 
         // Key unlocking is disabled on the gag, the nine colored restraints and the binding, the four spare suit pieces and Nicole's
-        // thirteen devices, and nowhere else.
+        // fifteen devices, and nowhere else.
         context.Check("KeyUnlockable is set (false) only on the gag, the nine colored restraints, the binding, the spare suit and Nicole's devices (rendered records)",
             mod.Armors.Where(armor => armor.VirtualMachineAdapter?.Scripts.Any(script => context.BoolProperty(script, "KeyUnlockable") == false) == true)
                 .Select(armor => armor.EditorID ?? "")
                 .Order()
                 .SequenceEqual(new[] { "GooBelt_SoulGooGag_Rendered" }.Concat(RestraintPrefixes.Select(prefix => $"{prefix}_Rendered"))
                     .Concat(SuitDevicesVerifier.SpareRenderedEditorIds).Concat(SuitDevicesVerifier.NicoleRenderedEditorIds).Append("GooBelt_NicoleRing_Rendered").Order()));
-        context.Check("KeyUnlockable is declared on exactly those 29 records",
-            mod.Armors.Count(armor => armor.VirtualMachineAdapter?.Scripts.Any(script => script.Properties.Any(property => property.Name == "KeyUnlockable")) == true) == 29);
+        context.Check("KeyUnlockable is declared on exactly those 31 records",
+            mod.Armors.Count(armor => armor.VirtualMachineAdapter?.Scripts.Any(script => script.Properties.Any(property => property.Name == "KeyUnlockable")) == true) == 31);
         context.Check("gag is in no recipe of ours",
             !mod.ConstructibleObjects.Any(recipe => recipe.CreatedObject.FormKeyNullable == GagInventoryId
                 || recipe.Items?.Any(entry => entry.Item.Item.FormKey == GagInventoryId) == true));

@@ -194,7 +194,7 @@ internal static class EvolutionVerifier
                 [FormIds.NicoleWorkForgePackage, FormIds.NicoleWorkSmelterPackage, FormIds.NicoleRelaxPackage, FormIds.NicoleSleepPackage]));
     }
 
-    // Nicole's set: the controller links her own thirteen pairs, and her script does not name the Goo-Steel belt.
+    // Nicole's set: the controller links her own fifteen pairs, and her script does not name the Goo-Steel belt.
     private static void VerifyNicoleSet(VerificationContext context)
     {
         var mod = context.Mod;
@@ -203,11 +203,11 @@ internal static class EvolutionVerifier
         context.Check("the quest controller links Goo Evolution", controller is not null && context.ObjectProperty(controller, "GooEvolution") == FormIds.GooEvolutionQuest);
         context.Check("the quest controller links UD's main script (Nicole's authorized removals)",
             controller is not null && context.ObjectProperty(controller, "UDCDmain") == GameForms.UdCustomDeviceQuest);
-        // Nicole wears her own devices: the controller links all thirteen pairs, one inventory and one rendered record each.
+        // Nicole wears her own devices: the controller links all fifteen pairs, one inventory and one rendered record each.
         foreach (var (piece, index) in SuitDevicesVerifier.NicolePieceNames.Select((name, index) => (name, index)))
         {
-            var inventory = new FormKey(GameForms.GooBelt, 0x971u + 2u * (uint)index);
-            var rendered = new FormKey(GameForms.GooBelt, 0x971u + 2u * (uint)index + 1u);
+            var inventory = new FormKey(GameForms.GooBelt, SuitDevicesVerifier.NicoleInventoryId(index));
+            var rendered = new FormKey(GameForms.GooBelt, SuitDevicesVerifier.NicoleInventoryId(index) + 1u);
             context.Check($"quest controller Nicole{piece} links her own pair ({inventory.ID:X6}, {rendered.ID:X6})",
                 controller is not null
                 && context.ObjectProperty(controller, $"Nicole{piece}Inventory") == inventory

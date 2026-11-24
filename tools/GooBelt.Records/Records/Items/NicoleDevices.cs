@@ -25,6 +25,8 @@ internal static class NicoleDevices
         new(NicolePiece.RedCatsuit, ArmouredSoulGoo.Spec(ArmourClass.Light, ArmourColour.Red, ArmourPiece.Catsuit)),
         new(NicolePiece.RedGloves, ArmouredSoulGoo.Spec(ArmourClass.Light, ArmourColour.Red, ArmourPiece.Gloves)),
         new(NicolePiece.RedBoots, ArmouredSoulGoo.Spec(ArmourClass.Light, ArmourColour.Red, ArmourPiece.Boots)),
+        new(NicolePiece.SoulGooBelt, DeviceCatalog.SoulGooBelt),
+        new(NicolePiece.GooSteelBra, DeviceCatalog.GooSteelBra),
     ];
 
     // The device spec of Nicole's copy: the source's look and name with "Nicole's " in front, and none of its quest, Warded or

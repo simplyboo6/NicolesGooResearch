@@ -51,6 +51,13 @@ internal static partial class Dialogue
         script.Properties.Add(BuildHelpers.ObjectProperty("GagKeyword", GameForms.ZadDeviousGag));
         script.Properties.Add(BuildHelpers.ObjectProperty("RingInventory", FormIds.NicoleRingInventory));
         script.Properties.Add(BuildHelpers.ObjectProperty("RingRendered", FormIds.NicoleRingRendered));
+        // The device-control menus and barks (batch B5).
+        script.Properties.Add(BuildHelpers.ObjectProperty("ControlsMainMsg", FormIds.ControlsMainMsg));
+        foreach (var (name, key, _, _) in NicoleControlsMenu.Groups)
+        {
+            script.Properties.Add(BuildHelpers.ObjectProperty($"Controls{name}Msg", key));
+        }
+
         var adapter = BuildHelpers.QuestAdapter(script);
         adapter.Aliases.Add(
             BuildHelpers.AliasScript(FormIds.NicoleMarriageQuest, "Player", MarriagePlayerAliasId, "GooBelt_NicoleMarriagePlayerAlias"));
@@ -129,6 +136,7 @@ internal static partial class Dialogue
         var ringTalkBranch = BuildMarriageRingTalk(mod, quest, nicole);
         CreateView(mod, quest, FormIds.NicoleMarriageView, "GooBelt_NicoleMarriageView", branch, farmhouseBranch, ringTalkBranch);
         BuildNicoleMarriageOverrides(mod, nicole);
+        BuildMarriageControlBarks(mod, quest, nicole, script);
     }
 
     // GetVMQuestVariable on the marriage quest, encoded like DD's canTalk test (Dialogue.cs BuildNicoleGagDialogue).

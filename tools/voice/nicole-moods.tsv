@@ -279,3 +279,12 @@ GooBelt_NicoleMarriageRingLoveInfo	2	clinical	It's bound to the ward in my colla
 GooBelt_NicoleMarriageRingLoveInfo	3	warm	And everything else I wear is yours to decide. The belts, the cuffs, the suit. All of it.
 GooBelt_NicoleMarriageRingLoveInfo	4	warm	It's how I'm telling you I trust you completely. I know you'll keep me safe.
 GooBelt_NicoleMarriageRingCollarInfo	1	playful	Especially the collar. That one stays. It's the part that makes the rest mean something.
+
+# --- Nicole's Ring: device controls (B5) ---
+GooBelt_NicoleControlsApplyingInfo	1	clinical	Hold on. One piece at a time.
+GooBelt_NicoleControlsBusyInfo	1	wry	I'm still being fitted. Give me a moment.
+GooBelt_NicoleControlsOffInfo	1	playful	I'll find something else to wear. Or not.
+GooBelt_NicoleControlsWardsOffInfo	1	curious	The wards are down. Other people's toys can reach me now. Be sure that's what you want.
+GooBelt_NicoleControlsWardsOnInfo	1	clinical	Wards restored. Nothing gets locked on me unless you say so.
+GooBelt_NicoleControlsHoodInfo	1	wry	I'll decide when I need the hood. I usually do.
+GooBelt_NicoleControlsCollarInfo	1	warm	Not the collar. Never the collar.

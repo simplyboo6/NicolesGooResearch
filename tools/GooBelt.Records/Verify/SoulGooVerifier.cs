@@ -437,7 +437,7 @@ internal static class SoulGooVerifier
 
         const BipedObjectFlag beltOrBraSlot = (BipedObjectFlag)(0x80000 | 0x04000000);
         var nicoleRendered = SuitDevicesVerifier.NicoleRenderedEditorIds.ToHashSet();
-        context.Check("Nicole has 13 rendered devices", nicoleRendered.Count == 13);
+        context.Check("Nicole has 15 rendered devices", nicoleRendered.Count == 15);
         foreach (var editorId in nicoleRendered)
         {
             var armor = mod.Armors.SingleOrDefault(candidate => candidate.EditorID == editorId);
