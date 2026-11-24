@@ -1882,6 +1882,32 @@ NR22 — Skeevers
   Do: trigger HearthFires' skeever infestation in the house the player owns and walk in with her there.
   Expect: "Could you look in the basement? Something is scratching down there, and it isn't my research." (not repeated for
       about four hours). Not added: Dawnguard's vampire-spouse thanks and the Goldenhills steward lines (silent subtitles).
+NR23 — The ring locks
+  Do: finish the wedding and let her post-wedding greeting play to the end; close the dialogue; wait a few seconds. If she was following you
+      before the wedding, note whether she follows again.
+  Expect: shortly after the dialogue closes the ring is in your inventory as "Nicole's Ring" (a gold ring icon) and worn, with no
+      visible ring on your hand; Papyrus.0.log has "GooBelt: the ring lock was requested" then "GooBelt: Nicole's ring is locked on the player".
+      She follows again only after that line (when she followed before). Save and reload in the first seconds: the lock still completes.
+NR24 — The ring cannot come off
+  Do: try to unequip the ring from the inventory, drop it, and open UD's device menu on it (the wearable-devices list).
+  Expect: it stays on (DD refuses the unequip); the UD menu has no Locks, key, lockpick or repair entries; a Soul Key does not release it.
+NR25 — "I really love the ring."
+  Do: before the talk, open the ring's UD menu; then talk to Nicole and pick "I really love the ring."; afterward pick "Even the collar?".
+      Open the ring's menu again.
+  Expect: before the talk no "Nicole's devices" button (no Special menu entry at all); the topic is offered only while married and wearing the ring, and
+      not after you have had the talk; her four lines are "I'm glad. It isn't just jewelry, though." (warm), "It's bound to the ward in my collar.
+      While you wear it, the collar can't be removed. Not by me, not by anyone." (clinical), "And everything else I wear is yours to decide.
+      The belts, the cuffs, the suit. All of it.", "It's how I'm telling you I trust you completely. I know you'll keep me safe."; then the
+      choice "Even the collar?" answers "Especially the collar. That one stays. It's the part that makes the rest mean something." After the
+      talk the ring's menu has a Special entry with "Nicole's devices" and (Back).
+NR26 — "Nicole's devices" placeholder
+  Do: press "Nicole's devices" in the ring's menu.
+  Expect: the device menu closes and nothing is shown; Papyrus.0.log has "GooBelt: device controls not built yet" (the control menu is batch B5).
+NR27 — Removing the ring (console)
+  Do: with the console, run `cgf "GooBelt_NicoleMarriageScript.RemoveRing"` on the marriage quest (selected by its ID), or leave this until divorce
+      (batch B6).
+  Expect: the ring is removed and gone from the inventory (destroyed); Papyrus.0.log shows "GooBelt: authorized unlock of" for it.
+      Not yet reachable in normal play.
 
 Report
 ------

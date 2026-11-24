@@ -307,21 +307,35 @@ the vanilla INFO it mirrors, without the voice-type check.
   - "Unlimited Rings and Amulets Collection" relies on slotless rings equipping.
 - **Visual (optional).** A constant-effect ability that attaches a vanilla ring model to a finger
   as an art object, as Jewelry Limiter 3.0 does. If that proves impractical, the ring stays
-  invisible when worn; its inventory model is the vanilla gold ring either way.
+  invisible when worn; its inventory model is the vanilla gold ring either way. Batch B4 builds only
+  the invisible ring: the ARMA has no model, and the inventory and rendered ARMOs use the gold ring's
+  world model `Armor\AmuletsandRings\GoldRingGO.nif` (`JewelryRingGold`, `Skyrim.esm` MOD2).
 - **Lock.** On the player after the post-wedding greeting, or after the Elope greeting.
+  `RequestRingLock()` registers the quest script's single update; `OnUpdate` then locks the ring through
+  `GooBelt_Utils.FitDeviceAndWait` (up to three attempts) and, once it is worn, re-hires Nicole (see "Re-hiring after the wedding").
+  The request stays pending until the ring is worn, and a game load starts it again.
 - **Removal.** Only on divorce, through our authorized removal (`GooBelt_RemovalAuthorized`),
-  with the item destroyed.
+  with the item destroyed: `GooBelt_NicoleMarriageScript.RemoveRing()` calls
+  `GooBelt_Utils.RemoveDeviceWithRetries(..., abDestroy True, ..., abAuthorize True)`.
 - **The Special menu.** The rendered script extends `GooBelt_DeviceRenderScript` and reuses the
   Warded Special-menu plumbing: `UD_SpecialMenuInteraction`/`WH` from `DeviceFactory.cs:321-329`,
   `onDeviceMenuInitPost`/`WH` and `proccesSpecialMenu`/`WH` (`GooBelt_DeviceRenderScript.psc:166-209`,
   `271-301`).
-  - Its single "Nicole's devices" button appears once the ring conversation below has happened. It
-    opens the control menu and returns True.
+  - Its single "Nicole's devices" button appears once the ring conversation below has happened (the quest script's `ControlsUnlocked`
+    flag, an Auto property so the topic can test it). It calls `OpenDeviceControls()` on the marriage quest script and returns True.
+    Until batch B5 builds the control menu, that function only traces "GooBelt: device controls not built yet".
+  - The button is the first of two in `GooBelt_RingSpecialMsg` (`(Back)` is the second); UD's `currentDeviceMenu_switch1` shows it.
 
 ## "I really love the ring"
 
-Player topic in `GooBelt_NicoleMarriage`, shown while the state is "married", the ring is worn, and
+Player topic in `GooBelt_NicoleMarriage`, shown while the state is "married" (3) or "eloped" (4), the ring is worn, and
 the conversation has not happened yet.
+
+- **Conditions.** The ring is "worn" when the player has the rendered ring in their inventory (`GetItemCount` of
+  `GooBelt_NicoleRing_Rendered` is at least 1), which is exactly while it is locked on (`GooBelt_Utils.IsDeviceWorn` counts the same way). Decision for batch B4:
+  `GetEquipped` on the rendered ring was not used, because whether a slotless device registers as equipped is itself unverified (see "Unverified until
+  play-tested"); `WornHasKeyword GooBelt_DeviousRing` does not apply because the keyword is not on the armor. The conversation has not
+  happened when the quest script's `ControlsUnlocked` is false (`GetVMQuestVariable ::ControlsUnlocked_var == 0`).
 
 - **"I really love the ring."**
   1. (warm) "I'm glad. It isn't just jewelry, though."
@@ -510,7 +524,8 @@ actor exclusion hook. No other mod's settings are changed.
 
 - A UD device with no body slot equips, renders its menu, survives a save reload and is not
   stripped. (*Reasoned* from UD's slot checks finding nothing.)
-- The finger visual can be attached as an art object.
+- The finger visual can be attached as an art object. Not built in B4: the ring is invisible when worn.
+- The `GetItemCount` of the rendered ring is 1 exactly while it is locked on (the topic's "worn" test).
 - The vow scene advances with her voice file. *Reasoned:* an unconditioned scene line advances
   as a timed subtitle even without audio. Probed: the phase waits only on the line's action and has no timer, so the voice file stays mandatory if it stalls.
 - Nicole's "farmhouse for now" fragment setting FIN stage 10 without `MoveSpouse` leaves FIN in a
