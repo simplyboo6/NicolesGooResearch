@@ -108,7 +108,7 @@ internal static partial class NicoleMarriageVerifier
         var script = adapter?.Scripts.SingleOrDefault(candidate => candidate.Name == "GooBelt_NicoleMarriageScript");
         context.Check("the quest carries exactly GooBelt_NicoleMarriageScript", adapter?.Scripts.Count == 1 && script is not null);
         var properties = script?.Properties.OfType<IScriptObjectPropertyGetter>().ToList() ?? [];
-        context.Check("the script has exactly 26 properties, all objects (the nine of the timer and ring, the ten control menus and the seven bark topics)", script?.Properties.Count == 26 && properties.Count == 26);
+        context.Check("the script has exactly 25 properties, all objects (the nine of the timer and ring, the nine control menus and the seven bark topics)", script?.Properties.Count == 25 && properties.Count == 25);
         (string Name, FormKey Key)[] questProperties =
         [
             ("RelationshipMarriage", new FormKey(Skyrim, 0x074793)),

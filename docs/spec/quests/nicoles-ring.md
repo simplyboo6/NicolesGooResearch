@@ -360,8 +360,7 @@ The menu is a chain of MESG message boxes:
 | --- | --- |
 | Belt | Warded, Goo-Steel, Soul-Goo, none |
 | Bra | Warded, Goo-Steel, none |
-| Arm cuffs | on, off |
-| Leg cuffs | on, off |
+| Cuffs | both, arms only, legs only, none (sets the arm and leg cuffs' two stored choices) |
 | Catsuit | Black, Red, off |
 | Gloves | Black, Red, off |
 | Boots | Black, Red, off |

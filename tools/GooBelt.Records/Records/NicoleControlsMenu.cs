@@ -16,15 +16,14 @@ internal static class NicoleControlsMenu
 
     // The main menu's group buttons, in the script's Main* order, then the collar and Done.
     internal static readonly string[] MainButtons =
-        ["Belt", "Bra", "Arm cuffs", "Leg cuffs", "Catsuit", "Gloves", "Boots", "Hood", "Wards", CollarButton, DoneButton];
+        ["Belt", "Bra", "Cuffs", "Catsuit", "Gloves", "Boots", "Hood", "Wards", CollarButton, DoneButton];
 
     // EditorID suffix, record, prompt and choices (each group menu ends with Back) in the script's Pick* order.
     internal static readonly (string Name, FormKey Key, string Prompt, string[] Choices)[] Groups =
     [
         ("Belt", FormIds.ControlsBeltMsg, "Which belt?", ["Warded", "Goo-Steel", "Soul-Goo", "None", BackButton]),
         ("Bra", FormIds.ControlsBraMsg, "Which bra?", ["Warded", "Goo-Steel", "None", BackButton]),
-        ("ArmCuffs", FormIds.ControlsArmCuffsMsg, "Arm cuffs?", ["On", "Off", BackButton]),
-        ("LegCuffs", FormIds.ControlsLegCuffsMsg, "Leg cuffs?", ["On", "Off", BackButton]),
+        ("Cuffs", FormIds.ControlsCuffsMsg, "Which cuffs?", ["Both", "Arms only", "Legs only", "None", BackButton]),
         ("Catsuit", FormIds.ControlsCatsuitMsg, "Which catsuit?", ["Black", "Red", "Off", BackButton]),
         ("Gloves", FormIds.ControlsGlovesMsg, "Which gloves?", ["Black", "Red", "Off", BackButton]),
         ("Boots", FormIds.ControlsBootsMsg, "Which boots?", ["Black", "Red", "Off", BackButton]),

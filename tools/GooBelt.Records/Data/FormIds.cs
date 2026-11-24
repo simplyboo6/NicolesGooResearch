@@ -530,8 +530,8 @@ internal static class FormIds
     public static readonly FormKey ControlsMainMsg = Id(0x000A8A);
     public static readonly FormKey ControlsBeltMsg = Id(0x000A8B);
     public static readonly FormKey ControlsBraMsg = Id(0x000A8C);
-    public static readonly FormKey ControlsArmCuffsMsg = Id(0x000A8D);
-    public static readonly FormKey ControlsLegCuffsMsg = Id(0x000A8E);
+    public static readonly FormKey ControlsCuffsMsg = Id(0x000A8D);
+    // 0x000A8E was the separate leg-cuffs menu, merged into the Cuffs menu (0x000A8D) to keep the main menu at ten buttons; it stays retired.
     public static readonly FormKey ControlsCatsuitMsg = Id(0x000A8F);
     public static readonly FormKey ControlsGlovesMsg = Id(0x000A90);
     public static readonly FormKey ControlsBootsMsg = Id(0x000A91);

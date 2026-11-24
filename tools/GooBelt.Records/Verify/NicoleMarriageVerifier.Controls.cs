@@ -10,15 +10,14 @@ internal static partial class NicoleMarriageVerifier
 {
     // The main menu: one button per group, the sealed collar (a normal button) and Done.
     private static readonly string[] ControlsMainButtons =
-        ["Belt", "Bra", "Arm cuffs", "Leg cuffs", "Catsuit", "Gloves", "Boots", "Hood", "Wards", "Collar (sealed)", "Done"];
+        ["Belt", "Bra", "Cuffs", "Catsuit", "Gloves", "Boots", "Hood", "Wards", "Collar (sealed)", "Done"];
 
-    // Group menus in FormID order from 000A8B: EditorID, choices (each ends with Back).
+    // Group menus in FormID order from 000A8B (000A8E is retired): EditorID, choices (each ends with Back).
     private static readonly (uint Id, string EditorId, string[] Buttons)[] ControlsGroups =
     [
         (0xA8B, "GooBelt_ControlsBeltMsg", ["Warded", "Goo-Steel", "Soul-Goo", "None", "(Back)"]),
         (0xA8C, "GooBelt_ControlsBraMsg", ["Warded", "Goo-Steel", "None", "(Back)"]),
-        (0xA8D, "GooBelt_ControlsArmCuffsMsg", ["On", "Off", "(Back)"]),
-        (0xA8E, "GooBelt_ControlsLegCuffsMsg", ["On", "Off", "(Back)"]),
+        (0xA8D, "GooBelt_ControlsCuffsMsg", ["Both", "Arms only", "Legs only", "None", "(Back)"]),
         (0xA8F, "GooBelt_ControlsCatsuitMsg", ["Black", "Red", "Off", "(Back)"]),
         (0xA90, "GooBelt_ControlsGlovesMsg", ["Black", "Red", "Off", "(Back)"]),
         (0xA91, "GooBelt_ControlsBootsMsg", ["Black", "Red", "Off", "(Back)"]),
@@ -52,7 +51,7 @@ internal static partial class NicoleMarriageVerifier
         var main = mod.Messages.SingleOrDefault(message => message.FormKey == new FormKey(GooBelt, 0xA8A));
         context.Check("the controls main MESG is GooBelt_ControlsMainMsg at 000A8A with text",
             main is not null && main.EditorID == "GooBelt_ControlsMainMsg" && !string.IsNullOrWhiteSpace(main.Description.String));
-        context.Check("the main menu is a message box with 11 buttons: nine groups, \"Collar (sealed)\" at index 9 and \"Done\" last, none conditioned",
+        context.Check("the main menu is a message box with 10 buttons: eight groups (arm and leg cuffs merged), \"Collar (sealed)\" at index 9 and \"Done\" last, none conditioned",
             main is not null && main.Flags.HasFlag(Message.Flag.MessageBox)
             && main.MenuButtons.Select(button => button.Text.String).SequenceEqual(ControlsMainButtons)
             && main.MenuButtons.All(button => button.Conditions.Count == 0));
@@ -65,8 +64,8 @@ internal static partial class NicoleMarriageVerifier
                 && menu.MenuButtons.All(button => button.Conditions.Count == 0));
         }
 
-        context.Check("fourteen message records (the Warded menu, the restraints' menu, the lockout picker, the ring's menu, the controls main menu and nine group menus)",
-            mod.Messages.Count == 14);
+        context.Check("thirteen message records (the Warded menu, the restraints' menu, the lockout picker, the ring's menu, the controls main menu and eight group menus)",
+            mod.Messages.Count == 13);
     }
 
     private static void VerifyControlsBarks(VerificationContext context, Quest quest, FormKey nicole)
@@ -91,7 +90,7 @@ internal static partial class NicoleMarriageVerifier
     {
         var mod = context.Mod;
         var marriage = quest.VirtualMachineAdapter?.Scripts.SingleOrDefault(script => script.Name == "GooBelt_NicoleMarriageScript");
-        context.Check("the marriage script links the controls main menu, the nine group menus and the seven bark topics",
+        context.Check("the marriage script links the controls main menu, the eight group menus and the seven bark topics",
             marriage is not null && context.ObjectProperty(marriage, "ControlsMainMsg") == new FormKey(GooBelt, 0xA8A)
             && ControlsGroups.All(group => context.ObjectProperty(marriage, group.EditorId.Replace("GooBelt_", string.Empty)) == new FormKey(GooBelt, group.Id))
             && ControlsBarks.All(bark => context.ObjectProperty(marriage, bark.Property) == new FormKey(GooBelt, bark.Topic)));

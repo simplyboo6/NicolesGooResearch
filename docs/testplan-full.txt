@@ -1902,11 +1902,11 @@ NR25 — "I really love the ring."
       talk the ring's menu has a Special entry with "Nicole's devices" and (Back).
 NR26 — "Nicole's devices" menu
   Do: press "Nicole's devices" in the ring's menu (Nicole beside you, then again with her away).
-  Expect: the device menu closes and a message box opens with eleven buttons: Belt, Bra, Arm cuffs, Leg cuffs, Catsuit, Gloves, Boots, Hood, Wards,
-      "Collar (sealed)" and Done. Each group opens its own box (Belt: Warded, Goo-Steel, Soul-Goo, None; Bra: Warded, Goo-Steel, None; cuffs: On, Off;
+  Expect: the device menu closes and a message box opens with ten buttons: Belt, Bra, Cuffs, Catsuit, Gloves, Boots, Hood, Wards,
+      "Collar (sealed)" and Done. Each group opens its own box (Belt: Warded, Goo-Steel, Soul-Goo, None; Bra: Warded, Goo-Steel, None; Cuffs: Both, Arms only, Legs only, None;
       Catsuit, Gloves and Boots: Black, Red, Off; Hood: Nicole chooses, On, Off; Wards: On, Off) ending with (Back), which returns to the main box.
       Each pick shows a notification such as "Belt: Goo-Steel." (the boxes cannot show the current value). Nothing is worn or removed until Done.
-      Note whether the eleven-button box shows every button (a long box may scroll).
+      Note whether the ten-button box shows every button (a long box may scroll). Each cuffs pick shows "Cuffs: Arms only." and so on.
 NR27 — Removing the ring (console)
   Do: with the console, run `cgf "GooBelt_NicoleMarriageScript.RemoveRing"` on the marriage quest (selected by its ID), or leave this until divorce
       (batch B6).
@@ -1914,7 +1914,7 @@ NR27 — Removing the ring (console)
       Not yet reachable in normal play.
 NR28 — Defaults, and every choice applies
   Do: unlock the controls (NR25) and open the menu. Note nothing changes if you press Done at once. Then, with Nicole beside you, change one group at a
-      time and press Done after each: Belt to Goo-Steel, Soul-Goo, none, then Warded; Bra to Warded, Goo-Steel, none; each cuff group off and on;
+      time and press Done after each: Belt to Goo-Steel, Soul-Goo, none, then Warded; Bra to Warded, Goo-Steel, none; Cuffs to Arms only, Legs only, None, then Both;
       Catsuit, Gloves and Boots to Black, Red and off; Hood to on, off and Nicole chooses.
   Expect: the defaults are her current set (Warded belt, no bra, both cuffs, Red or Black catsuit, gloves and boots by stage, Nicole chooses, wards on).
       After Done she says "Hold on. One piece at a time." (clinical) and one piece at a time changes: the alternatives in a slot come off first (belt 49,

@@ -25,8 +25,7 @@ Armor Property RingRendered Auto
 Message Property ControlsMainMsg Auto
 Message Property ControlsBeltMsg Auto
 Message Property ControlsBraMsg Auto
-Message Property ControlsArmCuffsMsg Auto
-Message Property ControlsLegCuffsMsg Auto
+Message Property ControlsCuffsMsg Auto
 Message Property ControlsCatsuitMsg Auto
 Message Property ControlsGlovesMsg Auto
 Message Property ControlsBootsMsg Auto
@@ -45,14 +44,13 @@ Topic Property BarkCollar Auto
 ; The main menu's buttons: one per group, the sealed collar, and Done.
 Int Property MainBelt = 0 AutoReadOnly
 Int Property MainBra = 1 AutoReadOnly
-Int Property MainArmCuffs = 2 AutoReadOnly
-Int Property MainLegCuffs = 3 AutoReadOnly
-Int Property MainCatsuit = 4 AutoReadOnly
-Int Property MainGloves = 5 AutoReadOnly
-Int Property MainBoots = 6 AutoReadOnly
-Int Property MainHood = 7 AutoReadOnly
-Int Property MainWards = 8 AutoReadOnly
-Int Property MainCollar = 9 AutoReadOnly
+Int Property MainCuffs = 2 AutoReadOnly
+Int Property MainCatsuit = 3 AutoReadOnly
+Int Property MainGloves = 4 AutoReadOnly
+Int Property MainBoots = 5 AutoReadOnly
+Int Property MainHood = 6 AutoReadOnly
+Int Property MainWards = 7 AutoReadOnly
+Int Property MainCollar = 8 AutoReadOnly
 ; Real seconds between the Done button and the change, and between retries while UD is busy with her.
 Float Property ApplyDelaySeconds = 1.0 AutoReadOnly
 Float Property ApplyRetrySeconds = 5.0 AutoReadOnly
@@ -311,10 +309,8 @@ Bool Function OpenDeviceControls()
             PickBelt(loc_controller)
         elseif loc_pick == MainBra
             PickBra(loc_controller)
-        elseif loc_pick == MainArmCuffs
-            PickCuffs(loc_controller, loc_controller.GroupArmCuffs, ControlsArmCuffsMsg, "Arm cuffs")
-        elseif loc_pick == MainLegCuffs
-            PickCuffs(loc_controller, loc_controller.GroupLegCuffs, ControlsLegCuffsMsg, "Leg cuffs")
+        elseif loc_pick == MainCuffs
+            PickCuffs(loc_controller)
         elseif loc_pick == MainCatsuit
             PickColor(loc_controller, loc_controller.GroupCatsuit, ControlsCatsuitMsg, "Catsuit")
         elseif loc_pick == MainGloves
@@ -338,6 +334,11 @@ EndFunction
 ; Stores one choice and tells the player; the barks and the apply flag follow from what changed.
 Function Choose(GooBelt_QuestController akController, String asGroup, String asLabel, String asName, Int aiValue)
     Debug.Notification(asLabel + ": " + asName + ".")
+    StoreChoice(akController, asGroup, aiValue)
+EndFunction
+
+; Stores a choice without telling the player (the merged cuffs menu tells once for its two groups).
+Function StoreChoice(GooBelt_QuestController akController, String asGroup, Int aiValue)
     if akController.GetNicoleChoice(asGroup) == aiValue
         return
     endif
@@ -380,13 +381,26 @@ Function PickBra(GooBelt_QuestController akController)
     endif
 EndFunction
 
-; The two cuff groups: on, off, Back.
-Function PickCuffs(GooBelt_QuestController akController, String asGroup, Message akMsg, String asLabel)
-    Int loc_pick = akMsg.Show()
+; The merged cuffs menu (the main menu is limited to ten buttons): Both, Arms only, Legs only, None, Back. It sets the arm and leg cuffs'
+; two stored choices, so EquipNicoleSet still reads one key per piece.
+Function PickCuffs(GooBelt_QuestController akController)
+    Int loc_pick = ControlsCuffsMsg.Show()
     if loc_pick == 0
-        Choose(akController, asGroup, asLabel, "on", 1)
+        Debug.Notification("Cuffs: Both.")
+        StoreChoice(akController, akController.GroupArmCuffs, 1)
+        StoreChoice(akController, akController.GroupLegCuffs, 1)
     elseif loc_pick == 1
-        Choose(akController, asGroup, asLabel, "off", 0)
+        Debug.Notification("Cuffs: Arms only.")
+        StoreChoice(akController, akController.GroupArmCuffs, 1)
+        StoreChoice(akController, akController.GroupLegCuffs, 0)
+    elseif loc_pick == 2
+        Debug.Notification("Cuffs: Legs only.")
+        StoreChoice(akController, akController.GroupArmCuffs, 0)
+        StoreChoice(akController, akController.GroupLegCuffs, 1)
+    elseif loc_pick == 3
+        Debug.Notification("Cuffs: None.")
+        StoreChoice(akController, akController.GroupArmCuffs, 0)
+        StoreChoice(akController, akController.GroupLegCuffs, 0)
     endif
 EndFunction
 
