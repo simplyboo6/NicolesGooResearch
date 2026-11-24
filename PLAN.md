@@ -12,6 +12,12 @@ Last packaged build 0.3.129 (`review-cleanup`): verifier PASS 7008, ESP sha256
 `5b83d8fc3aac5dc59055ac79396ed5b9ce252f6c79cf55d44ab592b103eab712`, not yet packaged). Only part of the mod has been play-tested: the open in-game checks are listed in "Open work" below, with
 their steps in `docs/testplan-full.txt` and the shipped smoke run `packaging/TESTPLAN.txt`.
 
+Phase 5 (Nicole's Ring) is in progress on `nicole-marriage`: P1 and B1-B5 are committed, B6 is in progress, and B7
+(voice, package, docs) remains. Each batch's `tools/quick-check.sh` passes except the voice-files-missing check: about 116
+new Nicole lines are not generated, because `tools/generate-voice.sh` needs 6 GB of free VRAM and the GPU was busy. To
+resume: free the GPU, run `tools/generate-voice.sh` and `tools/generate-voice.sh check`, then B7 (`CHANGELOG.md` entry,
+the packaged build through `tools/build-package.sh`, the smoke-test and player-doc notes). Nothing in Phase 5 is play-tested.
+
 ## Phase status
 
 - [x] **Phase 0 — tooling spike:** Mutagen generation/read-back, Mono+Wine Papyrus compile,
@@ -90,7 +96,8 @@ their steps in `docs/testplan-full.txt` and the shipped smoke run `packaging/TES
     - [x] Master change: adding `HearthFires.esm` between `Dawnguard.esm` and `Dragonborn.esm` regenerates cleanly.
       FormIDs keep their local indexes, and the master order matches the load order. Result: PASS 7230 once a record references the master (Mutagen drops an unreferenced master); object IDs unchanged, file-index byte 8 to 9.
     - [x] `zadLibs.LockDevice` with an inventory item the actor does not hold: adds it or fails. Result: adds it (`zadLibs.psc:391-393`, UD's patched copy `zadlibs_UDPatch.psc:121-123`), so `WearNicolePiece` needs no `AddItem`.
-  - [ ] **P2 — in-game probe build.** A throwaway debug ESP or console script, not packaged; write TESTPLAN NR-P steps.
+  - [ ] **P2 — in-game probe build.** Deferred (2026-11-24): no game on this host; each check is folded into the final
+    play-test, and the batches were built on the spec's assumption with the listed fallback. A throwaway debug ESP or console script, not packaged; write TESTPLAN NR-P steps.
     Each check and what we do if it fails:
     - [ ] Slotless UD ring on the player: equips, shows UD's menu with the Special button, survives a save reload, and isn't
       stripped by UD undress or SexLab. (If it fails: an invisible slotless plain ring whose menu opens from a lesser
@@ -101,7 +108,7 @@ their steps in `docs/testplan-full.txt` and the shipped smoke run `packaging/TES
     - [ ] NFF outfit reset on dismiss, and whether `EquipNicoleSet` recovers.
     - [ ] Arrival stamp: trading a device through DD's container path and UD's in-menu equip prompt both stamp before the
       lock event. (If not: add a ContainerMenu-close check.)
-  - [ ] **B1 — protection watcher** (independent of the marriage; changes the earlier phases' behavior, so it ships and is
+  - [x] **B1 — protection watcher** (4bc97d3, 0.3.131 packaged in a worktree, not released) (independent of the marriage; changes the earlier phases' behavior, so it ships and is
     play-tested first).
     - `GooBelt_NicoleScript`: an inventory event filter for `zad_InventoryDevice` and `OnItemAdded` stamping items from the
       player while the ContainerMenu is open (StorageUtil `GooBelt_PlayerGiven`); stale stamps cleared on load.
@@ -114,7 +121,7 @@ their steps in `docs/testplan-full.txt` and the shipped smoke run `packaging/TES
     - Verifier: the script properties the watcher needs are filled.
     - **Accept:** a Devious Curses follower curse or a console-script lock on Nicole is removed with the notification; a
       device traded to her is kept; her own set changes are untouched. Earlier-phase test plans gain this check.
-  - [ ] **B2 — timer and proposal.**
+  - [x] **B2 — timer and proposal.** (d4afe45)
     - `Records/NicoleMarriage.cs` (new): quest `GooBelt_NicoleMarriage` (hidden, start-game enabled) with Player and
       Nicole aliases, and the proposal topic with its three choices. Vanilla factions and quests go in
       `Data/GameForms.cs`.
@@ -126,7 +133,7 @@ their steps in `docs/testplan-full.txt` and the shipped smoke run `packaging/TES
       `GetIsID` Nicole, at least one response and legal line lengths; her NPC record lacks `PotentialMarriageFaction` and
       `JobMiscFaction`.
     - **Accept:** after 14 teammate days the proposal appears; accepting it shows Maramal's booking line with no amulet.
-  - [ ] **B3 — wedding and spouse lines.**
+  - [x] **B3 — wedding and spouse lines.** (3d3e52e, fa125a4)
     - Add the `HearthFires.esm` master (`GameForms.Masters`); verifier asserts the master order.
     - One override helper (the `DialoguePureGooSuit.cs` dismiss-override pattern: copy the winning header, drop copied
       INFOs) for every vanilla and HearthFires topic in the spec: courting hellos, wedding blocking, break-up topics
@@ -142,7 +149,7 @@ their steps in `docs/testplan-full.txt` and the shipped smoke run `packaging/TES
       right fragment script; the farmhouse choice has no `MoveSpouse`.
     - **Accept:** a full wedding run with Nicole voiced throughout. Lover's Comfort works while she follows and with the
       farmhouse choice. There's no store income.
-  - [ ] **B4 — the ring.**
+  - [x] **B4 — the ring.** (37fcacd; finger visual not built)
     - `GooBelt_DeviousRing` keyword (`Items/Keywords.cs`); the slotless ring pair through `DeviceFactory` (`NoLocks`,
       `zad_QuestItem`, sealed, Special menu; no biped flags on the ARMO or ARMA); the visual only if P2 passed.
     - `GooBelt_RingRenderScript.psc` (new, extends `GooBelt_DeviceRenderScript`): the "Nicole's devices" Special button,
@@ -151,7 +158,7 @@ their steps in `docs/testplan-full.txt` and the shipped smoke run `packaging/TES
     - The "I really love the ring" topic with its follow-up, and the controls-unlocked flag.
     - Verifier: no biped flags, `zad_DeviousDevice` = `GooBelt_DeviousRing`, the keywords and seal flags.
     - **Accept:** the ring locks after the ceremony, can't be removed, and the button appears only after the conversation.
-  - [ ] **B5 — device controls.**
+  - [x] **B5 — device controls.** (b44a8ae; B6 merges the arm and leg cuff groups to keep the main menu at 10 buttons)
     - New Nicole-only `SoulGooBelt` and `GooSteelBra` copies in `Items/NicoleDevices.cs`; the menu MESGs in
       `Records/RingMenu.cs` (after `WardedMenu.cs`); the bark topics.
     - `GooBelt_QuestController`: a first `EquipNicoleSet` branch that reads the `GooBelt_RingCtl_<Group>` choices once the
@@ -164,7 +171,7 @@ their steps in `docs/testplan-full.txt` and the shipped smoke run `packaging/TES
     - **Accept:** every choice applies and survives reload and dismiss, including choices made while she is away; she
       wears her best armor when the catsuit is off; the collar can never be removed; wards off lets a curse through and
       wards on again keeps it but blocks the next one.
-  - [ ] **B6 — the NFF paths.**
+  - [ ] **B6 — the NFF paths.** In progress (2026-11-24), with the cuffs-group menu fix as its first commit.
     - All NFF use guarded with `Game.GetModByName("nwsFollowerFramework.esp") != 255`.
     - Elope: detection on the tick, on load and on location change (`OnLocationChange` on the Player alias); the
       forcegreet package on the Nicole alias (copying `07D3A8`) with its lines; then the ring lock.
