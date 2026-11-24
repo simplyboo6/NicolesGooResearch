@@ -257,6 +257,26 @@ Bool Function IsRedOutfitDue()
     return PureGooSuit && PureGooSuit.GetStage() >= 70
 EndFunction
 
+; True from the moment the quests put Nicole's Warded collar on her: every set from the Warded one on includes it
+; (EquipNicoleWardedSet), so this is the protection watcher's activation test (GooBelt_NicoleScript).
+Bool Function IsNicoleCollarDue()
+    return IsWardedSetDue() || IsSoulGooOutfitDue() || IsRedOutfitDue()
+EndFunction
+
+; True while EquipNicoleSet or SetNicoleHood runs on some thread, so the watcher does not mistake the devices they lock for foreign ones.
+Bool Function IsNicoleSetBusy()
+    return _equippingNicoleSet || _settingNicoleHood
+EndFunction
+
+; Goo Evolution's load handler calls this (its player alias is the one that sees every load) so Nicole's watcher re-registers
+; its mod events, which are not saved.
+Function NicoleWatcherLoaded()
+    GooBelt_NicoleScript loc_nicole = NicoleRef as GooBelt_NicoleScript
+    if loc_nicole
+        loc_nicole.WatcherLoaded()
+    endif
+EndFunction
+
 ; True while The Pure Goo Suit has Nicole follow or wait, or while she is in combat in the Soul-Goo or Red outfit (and for
 ; CombatHoodLingerSeconds after it): her hood is on for exactly that time.
 Bool Function IsHoodDue()

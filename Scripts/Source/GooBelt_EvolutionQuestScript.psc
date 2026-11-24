@@ -375,6 +375,10 @@ EndEvent
 Function OnGameLoaded()
     Actor loc_player = Game.GetPlayer()
     RegisterUDEvents()
+    ; Nicole's protection watcher listens for mod events on her own script and needs the same re-registration.
+    if GooProtection
+        GooProtection.NicoleWatcherLoaded()
+    endif
     ; The removal-authorization resets below are recovery from a thread the load lost (a thread that is still in flight
     ; is skipped by its guard); GooBelt_Utils.ResetRemoval clears the count for every holder, and any revoke that
     ; arrives later floors at 0. Events from before the load cannot satisfy a wait that starts after it.
