@@ -249,3 +249,26 @@ GooBelt_MarriageMoveCcHouse18Info	1	warm	I'll get everything ready and meet you 
 GooBelt_MarriageMoveCcHouse19Info	1	warm	I'll get everything ready and meet you there, my love.
 GooBelt_MarriageMoveCcHouse20Info	1	warm	I'll get everything ready and meet you there, my love.
 GooBelt_MarriageVowInfo	1	warm	I do. Now and forever.
+
+# --- Nicole's Ring: spouse lines, the kidnapping, the skeevers and "How are the kids?" (B3b) ---
+GooBelt_MarriageHelloGreetingInfo	1	warm	Hello, my love. Back from another adventure, I see.
+GooBelt_MarriageHelloAskInfo	1	warm	Yes, my love? What do you need?
+GooBelt_MarriageCookingInfo	1	wry	I cook the way I run experiments: precisely, and with no complaints accepted. Here. Another tomorrow.
+GooBelt_MarriageGoodbyeInfo	1	warm	Be careful out there, my love.
+GooBelt_MarriageKidnappedGetOutInfo	1	warm	Please, let's get out of here.
+GooBelt_MarriageKidnappedKnewInfo	1	warm	I knew you'd come for me!
+GooBelt_MarriageKidnappedFreedInfo	1	warm	I knew you'd come for me!
+GooBelt_MarriageKidnappedRestrainedInfo	1	warm	I'm so glad to see you. Let's go home.
+GooBelt_MarriageSkeeversInfo	1	wry	Could you look in the basement? Something is scratching down there, and it isn't my research.
+GooBelt_MarriageKidsOneSolitudeInfo	1	warm	They're well. Solitude is safe, and the libraries keep them busy.
+GooBelt_MarriageKidsOneWindhelmInfo	1	warm	Well enough. There's history in every stone here for them to learn.
+GooBelt_MarriageKidsOneMarkarthInfo	1	warm	They're fine, though I worry. Between the Forsworn and the mines, I keep them close.
+GooBelt_MarriageKidsOneRiftenInfo	1	warm	Fine, my love, though I keep an eye on their pockets. Riften teaches bad habits.
+GooBelt_MarriageKidsOneWhiterunInfo	1	warm	Happy. Plenty of children to play with and plenty of sunshine.
+GooBelt_MarriageKidsOneHomesteadInfo	1	warm	Wonderful. Fresh air, open space, and room for them to explore.
+GooBelt_MarriageKidsManySolitudeInfo	1	warm	They're well. Solitude is safe, and the libraries keep them busy.
+GooBelt_MarriageKidsManyWindhelmInfo	1	warm	Well enough. There's history in every stone here for them to learn.
+GooBelt_MarriageKidsManyMarkarthInfo	1	warm	They're fine, though I worry. Between the Forsworn and the mines, I keep them close.
+GooBelt_MarriageKidsManyRiftenInfo	1	warm	Fine, my love, though I keep an eye on their pockets. Riften teaches bad habits.
+GooBelt_MarriageKidsManyWhiterunInfo	1	warm	Happy. Plenty of children to play with and plenty of sunshine.
+GooBelt_MarriageKidsManyHomesteadInfo	1	warm	Wonderful. Fresh air, open space, and room for them to explore.

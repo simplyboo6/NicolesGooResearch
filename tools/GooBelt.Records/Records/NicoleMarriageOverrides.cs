@@ -53,6 +53,44 @@ internal static partial class Dialogue
     private const int WeddingStartStage = 10;
     private const int WeddingBlockedStage = 150;
 
+    // Batch B3b (spec "Spouse lines" and "HearthFires family lines").
+    internal const string FinGreetingLine = "Hello, my love. Back from another adventure, I see.";
+    internal const string FinAskLine = "Yes, my love? What do you need?";
+    internal const string CookingLine = "I cook the way I run experiments: precisely, and with no complaints accepted. Here. Another tomorrow.";
+    internal const string GoodbyeLine = "Be careful out there, my love.";
+    internal const string KidnappedGetOutLine = "Please, let's get out of here.";
+    // Spoken by two INFOs (0008A3, and 0008A4 which shares its line with 000973 in HearthFires).
+    internal const string KidnappedKnewLine = "I knew you'd come for me!";
+    internal const string KidnappedRestrainedLine = "I'm so glad to see you. Let's go home.";
+    internal const string SkeeverLine = "Could you look in the basement? Something is scratching down there, and it isn't my research.";
+
+    // "How are the kids?": one line per home (currentHome_var 1-5 are Solitude, Windhelm, Markarth, Riften, Whiterun; every homestead and
+    // Creation Club house is above 5 and shares the last one).
+    internal static readonly string[] KidsHomeLabels = ["Solitude", "Windhelm", "Markarth", "Riften", "Whiterun", "Homestead"];
+
+    internal static readonly string[] KidsHomeLines =
+    [
+        "They're well. Solitude is safe, and the libraries keep them busy.",
+        "Well enough. There's history in every stone here for them to learn.",
+        "They're fine, though I worry. Between the Forsworn and the mines, I keep them close.",
+        "Fine, my love, though I keep an eye on their pockets. Riften teaches bad habits.",
+        "Happy. Plenty of children to play with and plenty of sunshine.",
+        "Wonderful. Fresh air, open space, and room for them to explore.",
+    ];
+
+    internal const string KidsOnePrompt = "How's <Alias.ShortName=Child1> doing?";
+    internal const string KidsManyPrompt = "How are the kids?";
+
+    // BYOHRelationshipAdoption's alias 24 is CurrentHomeHouse and alias 1 the spouse (external to FIN's love interest); BanditAttack2's alias 19
+    // is the kidnapped spouse and its alias 13 the bandits' hideout; the skeever quest's alias 3 is the house.
+    private const int KidsHomeLocationAlias = 24;
+    private const int KidsSpouseAlias = 1;
+    private const int KidnapSpouseAlias = 19;
+    private const int KidnapHideoutAlias = 13;
+    private const int KidnapRescueStage = 100;
+    private const int KidnapCapturedStage = 10;
+    private const int SkeeverHouseAlias = 3;
+
     // The marriage scripts these INFOs run (Scripts/Source).
     private const string WeddingHouseScript = "TIF_GooBelt_MarriageWeddingHouse";
     private const string WeddingOwnHouseScript = "TIF_GooBelt_MarriageWeddingOwnHouse";
@@ -62,6 +100,8 @@ internal static partial class Dialogue
     private const string HurtfulScript = "TIF_GooBelt_MarriageHurtful";
     private const string GreetingScript = "TIF_GooBelt_MarriageGreeting";
     private const string FarmhouseScript = "TIF_GooBelt_MarriageFarmhouse";
+    private const string CookingScript = "TIF_GooBelt_MarriageCooking";
+    private const string KidnapRescuedScript = "TIF_GooBelt_MarriageKidnapRescued";
 
     // The Creation Club house names HearthFires gives houses 01-10 (houses 09 and 11-20 have none: those topics are blank in HearthFires too).
     private static readonly string[] CcHouseNames =
@@ -134,8 +174,14 @@ internal static partial class Dialogue
     private static ConditionFloat AliasIsCondition(int alias) =>
         SimpleCondition(new GetIsAliasRefConditionData { ReferenceAliasIndex = alias }, CompareOperator.EqualTo, 1);
 
-    private static ConditionFloat InDialogueWithPlayerCondition() =>
-        SimpleCondition(new IsInDialogueWithPlayerConditionData(), CompareOperator.EqualTo, 1);
+    private static ConditionFloat InDialogueWithPlayerCondition(float value = 1) =>
+        SimpleCondition(new IsInDialogueWithPlayerConditionData(), CompareOperator.EqualTo, value);
+
+    private static ConditionFloat InCurrentLocAliasCondition(int alias) =>
+        SimpleCondition(new GetInCurrentLocAliasConditionData { LocationAliasIndex = alias }, CompareOperator.EqualTo, 1);
+
+    private static ConditionFloat RestrainedCondition(float value) =>
+        SimpleCondition(new GetRestrainedConditionData(), CompareOperator.EqualTo, value);
 
     // Joins the condition with the next one with OR, like the conditions of HearthFires' house INFOs.
     private static ConditionFloat Or(ConditionFloat condition)
@@ -276,6 +322,7 @@ internal static partial class Dialogue
         BuildMarriagePostWedding(mod, nicole);
         BuildMarriageWeddingHouses(mod, nicole);
         BuildMarriageMoveTopics(mod, nicole);
+        BuildMarriageSpouseLines(mod, nicole);
     }
 
     // The courting hello 026AF5 (Dragonborn.esm's header wins) and the wedding blocking topic 075CA1.
@@ -587,5 +634,148 @@ internal static partial class Dialogue
             Or(QuestVariableCondition(GameForms.CcHouseQuest, "HasChildBedroom_Multiple", CompareOperator.EqualTo, 1)),
             Or(QuestVariableCondition(GameForms.CcHouseQuest, "HasChildBedroom_Any", CompareOperator.EqualTo, 1)));
         LinkTopics(choiceInfo, destinations);
+    }
+
+    // A Misc-category topic header (hello, goodbye): no EditorID, name or branch, as the winning plugin has it.
+    private static TopicHeader MiscHeader(
+        FormKey topic, FormKey quest, DialogTopic.SubtypeEnum subtype, string subtypeName, ushort version2, int unknown) =>
+        new(topic, null, string.Empty, quest, null, 50, DialogTopic.CategoryEnum.Misc, subtype, subtypeName, version2, unknown);
+
+    // The spouse lines of batch B3b: the FIN hello, cooking and goodbye, the kidnapping, the skeevers and her "How are the kids?" topic.
+    private static void BuildMarriageSpouseLines(SkyrimMod mod, Npc nicole)
+    {
+        BuildMarriageFinLines(mod, nicole);
+        BuildMarriageKidnapped(mod, nicole);
+        BuildMarriageSkeevers(mod, nicole);
+        BuildMarriageKidsTopic(mod, nicole);
+    }
+
+    // FIN hello 02137B (the plain greetings 0C5D0B and 0C644A, not the store announcements), cooking 0C6446 and goodbye 0C57DE.
+    private static void BuildMarriageFinLines(SkyrimMod mod, Npc nicole)
+    {
+        var fin = GameForms.RelationshipMarriageFinQuest;
+        var hello = OverrideTopic(mod, MiscHeader(SkyrimKey(0x02137B), fin, DialogTopic.SubtypeEnum.Hello, "HELO", 1, 50));
+        // Vanilla's reset field of the first greeting (0.49988556, the raw stored float, copied); the second has none.
+        var greeting = OverrideInfo(
+            mod, hello, FormIds.MarriageOverrideInfo(MarriageInfoSlot.HelloGreeting), "GooBelt_MarriageHelloGreetingInfo", nicole, 0,
+            [FinGreetingLine], AliasIsCondition(LoveInterestAlias));
+        greeting.Flags!.ResetHours = 0.49988556f;
+        OverrideInfo(
+            mod, hello, FormIds.MarriageOverrideInfo(MarriageInfoSlot.HelloAsk), "GooBelt_MarriageHelloAskInfo", nicole, 0,
+            [FinAskLine], AliasIsCondition(LoveInterestAlias));
+
+        var cooking = OverrideTopic(mod, CustomHeader(
+            SkyrimKey(0x0C6446), "RelationshipMarriageFINCookingTopic", "Would you mind cooking something for me?", fin,
+            GameForms.MarriageFinCookingBranch, 40, 4, 144));
+        // The daily limit is the INFO's reset field (24 hours), not script; the fragment only hands over the meal.
+        var cookingInfo = OverrideInfo(
+            mod, cooking, FormIds.MarriageOverrideInfo(MarriageInfoSlot.Cooking), "GooBelt_MarriageCookingInfo", nicole, 0,
+            [CookingLine], AliasIsCondition(LoveInterestAlias));
+        cookingInfo.Flags!.ResetHours = 24;
+        AttachFragment(cookingInfo, CookingScript, BuildHelpers.ObjectProperty("FoodMarriageMeal", GameForms.FoodMarriageMeal));
+
+        var goodbye = OverrideTopic(mod, MiscHeader(SkyrimKey(0x0C57DE), fin, DialogTopic.SubtypeEnum.Goodbye, "GBYE", 1, 40));
+        OverrideInfo(
+            mod, goodbye, FormIds.MarriageOverrideInfo(MarriageInfoSlot.Goodbye), "GooBelt_MarriageGoodbyeInfo", nicole, 0,
+            [GoodbyeLine], AliasIsCondition(LoveInterestAlias));
+    }
+
+    // BanditAttack2's spouse topic 000884 (HearthFires.esm): the INFOs 0008A2-0008A5, each Goodbye, with the rescue fragments of 0008A4 and 0008A5.
+    private static void BuildMarriageKidnapped(SkyrimMod mod, Npc nicole)
+    {
+        var quest = GameForms.ByohBanditAttack2Quest;
+        var topic = OverrideTopic(mod, CustomHeader(
+            HearthFiresKey(0x000884), "BYOHHouseBanditAttack2SpouseTopic", "Let's get out of here.", quest,
+            GameForms.ByohBanditAttack2SpouseBranch, 50, 3, 129));
+        OverrideInfo(
+            mod, topic, FormIds.MarriageOverrideInfo(MarriageInfoSlot.KidnappedGetOut), "GooBelt_MarriageKidnappedGetOutInfo", nicole,
+            DialogResponses.Flag.Goodbye, [KidnappedGetOutLine],
+            AliasIsCondition(KidnapSpouseAlias),
+            StageDoneCondition(quest, KidnapCapturedStage, 1),
+            StageDoneCondition(quest, KidnapRescueStage, 1),
+            InCurrentLocAliasCondition(KidnapHideoutAlias));
+        OverrideInfo(
+            mod, topic, FormIds.MarriageOverrideInfo(MarriageInfoSlot.KidnappedKnew), "GooBelt_MarriageKidnappedKnewInfo", nicole,
+            DialogResponses.Flag.Goodbye, [KidnappedKnewLine],
+            AliasIsCondition(KidnapSpouseAlias),
+            StageDoneCondition(quest, KidnapCapturedStage, 1),
+            StageDoneCondition(quest, KidnapRescueStage, 0),
+            InDialogueWithPlayerCondition(0));
+        // Vanilla's 0008A4 has no response of its own: it plays the shared 000973 line. Ours says the same line, voiced for this INFO.
+        var freed = OverrideInfo(
+            mod, topic, FormIds.MarriageOverrideInfo(MarriageInfoSlot.KidnappedFreed), "GooBelt_MarriageKidnappedFreedInfo", nicole,
+            DialogResponses.Flag.Goodbye, [KidnappedKnewLine],
+            AliasIsCondition(KidnapSpouseAlias),
+            StageDoneCondition(quest, KidnapCapturedStage, 1),
+            StageDoneCondition(quest, KidnapRescueStage, 0),
+            RestrainedCondition(0));
+        AttachFragment(freed, KidnapRescuedScript);
+        var restrained = OverrideInfo(
+            mod, topic, FormIds.MarriageOverrideInfo(MarriageInfoSlot.KidnappedRestrained), "GooBelt_MarriageKidnappedRestrainedInfo", nicole,
+            DialogResponses.Flag.Goodbye, [KidnappedRestrainedLine],
+            AliasIsCondition(KidnapSpouseAlias),
+            RestrainedCondition(1),
+            StageDoneCondition(quest, KidnapCapturedStage, 1),
+            StageDoneCondition(quest, KidnapRescueStage, 0),
+            InDialogueWithPlayerCondition());
+        // Vanilla runs this one when the line starts.
+        AttachFragment(restrained, KidnapRescuedScript, onBegin: true);
+    }
+
+    // The skeever hello 000887: 0008A7 has no alias test, so it is the house and the player's marriage (the speaker in PlayerMarriedFaction).
+    private static void BuildMarriageSkeevers(SkyrimMod mod, Npc nicole)
+    {
+        var topic = OverrideTopic(mod, MiscHeader(
+            HearthFiresKey(0x000887), GameForms.ByohSkeeverQuest, DialogTopic.SubtypeEnum.Hello, "HELO", 0, 50));
+        var info = OverrideInfo(
+            mod, topic, FormIds.MarriageOverrideInfo(MarriageInfoSlot.Skeevers), "GooBelt_MarriageSkeeversInfo", nicole, 0, [SkeeverLine],
+            InCurrentLocAliasCondition(SkeeverHouseAlias),
+            InFactionCondition(GameForms.PlayerMarriedFaction));
+        info.Flags!.ResetHours = 3.999817f;
+    }
+
+    // "How are the kids?": our own topic in BYOHRelationshipAdoption, built like Kallax's (a top-level player branch of its own, an empty topic name
+    // and the prompt on each INFO). Vanilla 008772 has one INFO per home and prompt; ours answers each with its own line.
+    private static void BuildMarriageKidsTopic(SkyrimMod mod, Npc nicole)
+    {
+        var quest = GameForms.ByohAdoptionQuest;
+        var topic = mod.DialogTopics.AddNew().WithFormKey(FormIds.MarriageKidsTopic);
+        topic.EditorID = "GooBelt_NicoleAskKidsTopic";
+        topic.Version2 = 3;
+        topic.Priority = 30;
+        topic.Quest = new FormLinkNullable<IQuestGetter>(quest);
+        topic.Category = DialogTopic.CategoryEnum.Topic;
+        topic.Subtype = DialogTopic.SubtypeEnum.Custom;
+        topic.SubtypeName = "CUST";
+
+        var branch = mod.DialogBranches.AddNew().WithFormKey(FormIds.MarriageKidsBranch);
+        branch.EditorID = "GooBelt_NicoleAskKidsBranch";
+        branch.Quest = new FormLink<IQuestGetter>(quest);
+        branch.StartingTopic = new FormLinkNullable<IDialogTopicGetter>(topic.FormKey);
+        branch.Category = DialogBranch.CategoryType.Player;
+        branch.Flags = DialogBranch.Flag.TopLevel;
+        topic.Branch = new FormLinkNullable<IDialogBranchGetter>(branch.FormKey);
+
+        foreach (var many in new[] { false, true })
+        {
+            for (var home = 0; home < KidsHomeLines.Length; home++)
+            {
+                var info = NewInfo(
+                    mod, topic, FormIds.MarriageKidsInfo(many, home), $"GooBelt_MarriageKids{(many ? "Many" : "One")}{KidsHomeLabels[home]}Info");
+                info.Prompt = many ? KidsManyPrompt : KidsOnePrompt;
+                info.Flags = new DialogResponseFlags { Flags = 0 };
+                info.Conditions.Add(InCurrentLocAliasCondition(KidsHomeLocationAlias));
+                info.Conditions.Add(AliasIsCondition(KidsSpouseAlias));
+                info.Conditions.Add(QuestVariableCondition(
+                    quest, "::numChildrenAdopted_var", many ? CompareOperator.GreaterThan : CompareOperator.EqualTo, 1));
+                // The five cities are home 1-5 in HearthFires' order; every homestead and Creation Club house is above them.
+                var last = home == KidsHomeLines.Length - 1;
+                info.Conditions.Add(QuestVariableCondition(
+                    quest, "::currentHome_var", last ? CompareOperator.GreaterThan : CompareOperator.EqualTo, last ? 5 : home + 1));
+                info.Conditions.Add(SubjectIsCondition(nicole.FormKey));
+                AddResponses(info, KidsHomeLines[home]);
+                topic.Responses.Add(info);
+            }
+        }
     }
 }

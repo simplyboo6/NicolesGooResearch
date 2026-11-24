@@ -300,6 +300,7 @@ internal static partial class NicoleMarriageVerifier
             CompareOperator.LessThanOrEqualTo => "<=",
             CompareOperator.GreaterThanOrEqualTo => ">=",
             CompareOperator.NotEqualTo => "!=",
+            CompareOperator.GreaterThan => ">",
             var other => other.ToString(),
         };
         var value = condition is IConditionFloatGetter number ? number.ComparisonValue.ToString(CultureInfo.InvariantCulture) : "(global)";
@@ -314,6 +315,8 @@ internal static partial class NicoleMarriageVerifier
             IGetIsAliasRefConditionDataGetter alias => $"GetIsAliasRef {alias.ReferenceAliasIndex}",
             IGetInCellConditionDataGetter cell => $"GetInCell {Key(cell.Cell.Link.FormKey, nicole)}",
             IIsInDialogueWithPlayerConditionDataGetter => "IsInDialogueWithPlayer",
+            IGetInCurrentLocAliasConditionDataGetter location => $"GetInCurrentLocAlias {location.LocationAliasIndex}",
+            IGetRestrainedConditionDataGetter => "GetRestrained",
             IGetVMQuestVariableConditionDataGetter variable => $"GetVMQuestVariable {Key(variable.Quest.Link.FormKey, nicole)} {variable.VariableName}",
             _ => data.GetType().Name,
         };

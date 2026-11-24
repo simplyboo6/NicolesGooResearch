@@ -27,7 +27,7 @@ internal static class VoiceManifest
     public static string AudioDirectory(ModKey plugin) => $"assets/sound/voice/{plugin.FileName}/{NicoleVoiceTypeEditorId}";
 
     // Quests of vanilla topics we override, whose records are not in this mod. The voice file name needs the quest's EditorID.
-    // Nicole's Ring: the four quests whose marriage topics are overridden (docs/nicoles-ring-probes.md "Quest EditorIDs").
+    // Nicole's Ring: the quests whose marriage topics are overridden (docs/nicoles-ring-probes.md "Quest EditorIDs").
     private static readonly Dictionary<FormKey, string> VanillaQuestEditorIds = new()
     {
         [GameForms.DialogueFollowerQuest] = "DialogueFollower",
@@ -35,6 +35,10 @@ internal static class VoiceManifest
         [GameForms.RelationshipMarriageWeddingQuest] = "RelationshipMarriageWedding",
         [GameForms.RelationshipMarriageBreakUpQuest] = "RelationshipMarriageBreakUp",
         [GameForms.RelationshipMarriageFinQuest] = "RelationshipMarriageFIN",
+        // Batch B3b: HearthFires quests whose topics we override or add to.
+        [GameForms.ByohAdoptionQuest] = "BYOHRelationshipAdoption",
+        [GameForms.ByohBanditAttack2Quest] = "BYOHHouseBanditAttack2",
+        [GameForms.ByohSkeeverQuest] = "BYOHHouseSkeeverInfestation",
     };
 
     /// <summary>

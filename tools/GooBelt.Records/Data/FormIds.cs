@@ -468,14 +468,18 @@ internal static class FormIds
     public static readonly FormKey MarriageDeclineInfo = Id(0x000A0E);
     public static readonly FormKey NicoleMarriageView = Id(0x000A0F);
 
+    // Nicole's Ring batch B3b: her own "How are the kids?" topic in BYOHRelationshipAdoption and its top-level branch, after the last INFO slot.
+    public static readonly FormKey MarriageKidsTopic = Id(0x000A7A);
+    public static readonly FormKey MarriageKidsBranch = Id(0x000A7B);
+
     // Nicole's Ring batch B3a: "Stay at your farmhouse for now." (a topic of the marriage quest that her post-wedding INFO links to), its
     // blocking branch and its INFO (0x000A10-0x000A12).
     public static readonly FormKey MarriageFarmhouseTopic = Id(0x000A10);
     public static readonly FormKey MarriageFarmhouseBranch = Id(0x000A11);
     public static readonly FormKey MarriageFarmhouseInfo = Id(0x000A12);
 
-    // Nicole's own INFO in each overridden vanilla or HearthFires marriage topic (Records/NicoleMarriageOverrides.cs), 0x000A20-0x000A64: one
-    // slot per topic, numbered as MarriageInfoSlot says. Never renumber a slot.
+    // Nicole's own INFO in each overridden vanilla or HearthFires marriage topic (Records/NicoleMarriageOverrides.cs), 0x000A20-0x000A79: one
+    // slot per INFO, numbered as MarriageInfoSlot says. Never renumber a slot.
     private const uint MarriageOverrideInfoBase = 0x000A20;
 
     public static FormKey MarriageOverrideInfo(MarriageInfoSlot slot) => Id(MarriageOverrideInfoBase + (uint)slot);
@@ -486,6 +490,10 @@ internal static class FormIds
 
     public static FormKey MarriageMoveCcHouseInfo(int number) =>
         MarriageOverrideInfo(MarriageInfoSlot.MoveCcHouse01 + (number - 1));
+
+    // The "How are the kids?" INFO of a home (0 Solitude, 1 Windhelm, 2 Markarth, 3 Riften, 4 Whiterun, 5 homesteads and the rest).
+    public static FormKey MarriageKidsInfo(bool manyChildren, int home) =>
+        MarriageOverrideInfo((manyChildren ? MarriageInfoSlot.KidsManySolitude : MarriageInfoSlot.KidsOneSolitude) + home);
 
     // Nicole's own voice type (synthetic voice, tools/voice): its EditorID is the voice folder name.
     public static readonly FormKey NicoleVoiceType = Id(0x0009A3);
@@ -547,8 +555,8 @@ internal static class FormIds
         return keys;
     }
 
-    /// <summary>The number of marriage override INFO slots, 0 to 68.</summary>
-    internal const int MarriageInfoSlotCount = 69;
+    /// <summary>The number of marriage INFO slots, 0 to 89.</summary>
+    internal const int MarriageInfoSlotCount = 90;
 
     private static FormKey Id(uint id) => new(GameForms.GooBelt, id);
 }
@@ -598,4 +606,19 @@ internal enum MarriageInfoSlot
     MovePale = 48,
     // RelationshipMarriageFINCCHouseTopic01-20: 49-68.
     MoveCcHouse01 = 49,
+    // Batch B3b. The FIN hello 02137B (INFOs 0C5D0B and 0C644A), cooking 0C6446 and goodbye 0C57DE.
+    HelloGreeting = 69,
+    HelloAsk = 70,
+    Cooking = 71,
+    Goodbye = 72,
+    // BanditAttack2's spouse topic 000884 (INFOs 0008A2-0008A5) and the skeever hello 000887 (INFO 0008A7).
+    KidnappedGetOut = 73,
+    KidnappedKnew = 74,
+    KidnappedFreed = 75,
+    KidnappedRestrained = 76,
+    Skeevers = 77,
+    // Her own "How are the kids?" topic: one INFO per home (Solitude, Windhelm, Markarth, Riften, Whiterun, homesteads and the rest) for one
+    // child (78-83) and for more than one (84-89).
+    KidsOneSolitude = 78,
+    KidsManySolitude = 84,
 }

@@ -143,11 +143,11 @@ internal static class DialogueVerifier
             }
         }
         context.Check("lore topics have distinct branches", loreBranchKeys.Count == 4 && loreBranchKeys.Distinct().Count() == 4);
-        context.Check("thirty-five player dialogue branches (27, plus the six of Nicole's follower quest, the marriage proposal's and the farmhouse choice's)",
-            mod.DialogBranches.Count == 35
+        context.Check("thirty-six player dialogue branches (27, plus the six of Nicole's follower quest, the marriage proposal's, the farmhouse choice's and the kids topic's)",
+            mod.DialogBranches.Count == 36
             && mod.DialogBranches.All(branch => branch.Category == DialogBranch.CategoryType.Player)
             // The gag branch and the follower quest's favor branch are the two Blocking branches (VerifyNicoleGag, NicoleFollowerVerifier); every other branch is top level.
-            && mod.DialogBranches.Count(branch => branch.Flags?.HasFlag(DialogBranch.Flag.TopLevel) == true) == 32);
+            && mod.DialogBranches.Count(branch => branch.Flags?.HasFlag(DialogBranch.Flag.TopLevel) == true) == 33);
         context.Check("GooProtection dialogue view", mainView is not null && mainView.Quest.FormKey == main?.FormKey);
         context.Check("GooProtection view has eleven branches", mainView?.Branches.Count == 11);
         FormKey?[] expectedMainBranchKeys =

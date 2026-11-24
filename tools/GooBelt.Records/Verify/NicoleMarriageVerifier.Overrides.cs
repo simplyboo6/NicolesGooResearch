@@ -8,6 +8,9 @@ namespace GooBelt.Records;
 // out here independently of Records/NicoleMarriageOverrides.cs: literal FormIDs, header values, lines, conditions as text and fragment
 // properties, from docs/nicoles-ring-probes.md and the HearthFires.esm / Dragonborn.esm / Skyrim.esm re-read of 2026-11-24.
 //
+// Batch B3b adds the FIN hello, cooking and goodbye, the kidnapping (BanditAttack2) and skeever INFOs to the same table, and her own "How are the
+// kids?" topic in BYOHRelationshipAdoption (VerifyKidsTopic).
+//
 // What is asserted for every override: the topic is a record of the vanilla or HearthFires plugin with the winning header, holds exactly one INFO,
 // that INFO is ours (FormID 000A20 + its slot), has GetIsID Nicole first and then exactly the vanilla INFO's conditions without its voice type,
 // at least one response of legal length, the vanilla flags, the links, and the fragment script with exactly its properties.
@@ -28,6 +31,11 @@ internal static partial class NicoleMarriageVerifier
     private const string FinMoveBranch = "Skyrim.esm:0C57FF";
     private const string AdoptionBranch = "HearthFires.esm:003F71";
     private const string Farmhouse = "GooBelt.esp:000A10";
+    private const string BanditAttack2 = "HearthFires.esm:0008A8";
+    private const string SkeeverInfestation = "HearthFires.esm:010A44";
+    private const string Adoption = "HearthFires.esm:0042B4";
+    private const string FoodMarriageMeal = "Skyrim.esm:0CD614";
+    private const string KidnapRescueScript = "TIF_GooBelt_MarriageKidnapRescued";
 
     private const string Alias0 = "GetIsAliasRef 0 == 1";
     private const string NoChildOnPlayer = "GetInFaction " + AdoptionFaction + " == 0 OR" + PlayerRunOn;
@@ -56,7 +64,7 @@ internal static partial class NicoleMarriageVerifier
         string[] Properties,
         float ResetHours = 0);
 
-    // Header exactly as the winning plugin has it; Category and Subtype are Topic/Custom unless it is the courting hello.
+    // Header exactly as the winning plugin has it; Category and Subtype are Topic/Custom unless it is a hello or goodbye topic (Misc).
     private sealed record OverrideTopic(
         string Key,
         string? EditorId,
@@ -67,7 +75,8 @@ internal static partial class NicoleMarriageVerifier
         ushort Version2,
         int Unknown,
         OverrideInfo Info,
-        bool IsHello = false);
+        bool IsHello = false,
+        bool IsGoodbye = false);
 
     // The topics' vanilla INFO lists of links, in HearthFires' order.
     private static readonly string[] CcWeddingTopics =
@@ -277,6 +286,47 @@ internal static partial class NicoleMarriageVerifier
                     Var(CcHouses, "HasChildBedroom_Any", "==", 1, or: true)],
                 [SkyrimId("C57ED"), SkyrimId("C57EB"), SkyrimId("C57EA"), SkyrimId("C57E9"), SkyrimId("C57E8"), SkyrimId("C57E7"),
                     HearthId("3D6B"), HearthId("3D6C"), HearthId("3D6D"), .. CcMoveTopics.Select(HearthId)], null, false, []));
+
+        // Batch B3b. FIN hello 02137B: the two plain greetings only (the store announcements stay vanilla's); none for the store topic 0D0651.
+        yield return new(SkyrimId("2137B"), null, string.Empty, Fin, null, 50, 1, 50,
+            new(69, "GooBelt_MarriageHelloGreetingInfo", ["Hello, my love. Back from another adventure, I see."], 0, [IsNicole, Alias0], [], null, false, [],
+                0.49988556f),
+            IsHello: true);
+        yield return new(SkyrimId("2137B"), null, string.Empty, Fin, null, 50, 1, 50,
+            new(70, "GooBelt_MarriageHelloAskInfo", ["Yes, my love? What do you need?"], 0, [IsNicole, Alias0], [], null, false, []),
+            IsHello: true);
+        yield return new(SkyrimId("C6446"), "RelationshipMarriageFINCookingTopic", "Would you mind cooking something for me?", Fin, "Skyrim.esm:0C646F", 40, 4, 144,
+            new(71, "GooBelt_MarriageCookingInfo",
+                ["I cook the way I run experiments: precisely, and with no complaints accepted. Here. Another tomorrow."], 0, [IsNicole, Alias0], [],
+                "TIF_GooBelt_MarriageCooking", false, [Object("FoodMarriageMeal", FoodMarriageMeal)], 24));
+        yield return new(SkyrimId("C57DE"), null, string.Empty, Fin, null, 50, 1, 40,
+            new(72, "GooBelt_MarriageGoodbyeInfo", ["Be careful out there, my love."], 0, [IsNicole, Alias0], [], null, false, []),
+            IsGoodbye: true);
+
+        // BanditAttack2's spouse topic 000884: 0008A2-0008A5. The first line is not vanilla's text; 0008A4 says 000973's shared line.
+        const string kidnapTopic = "HearthFires.esm:000884";
+        const string captured = $"GetStageDone {BanditAttack2} 10 == 1";
+        const string notRescued = $"GetStageDone {BanditAttack2} 100 == 0";
+        const string spouse = "GetIsAliasRef 19 == 1";
+        yield return new(kidnapTopic, "BYOHHouseBanditAttack2SpouseTopic", "Let's get out of here.", BanditAttack2, "HearthFires.esm:0008B1", 50, 3, 129,
+            new(73, "GooBelt_MarriageKidnappedGetOutInfo", ["Please, let's get out of here."], DialogResponses.Flag.Goodbye,
+                [IsNicole, spouse, captured, $"GetStageDone {BanditAttack2} 100 == 1", "GetInCurrentLocAlias 13 == 1"], [], null, false, []));
+        yield return new(kidnapTopic, "BYOHHouseBanditAttack2SpouseTopic", "Let's get out of here.", BanditAttack2, "HearthFires.esm:0008B1", 50, 3, 129,
+            new(74, "GooBelt_MarriageKidnappedKnewInfo", ["I knew you'd come for me!"], DialogResponses.Flag.Goodbye,
+                [IsNicole, spouse, captured, notRescued, "IsInDialogueWithPlayer == 0"], [], null, false, []));
+        yield return new(kidnapTopic, "BYOHHouseBanditAttack2SpouseTopic", "Let's get out of here.", BanditAttack2, "HearthFires.esm:0008B1", 50, 3, 129,
+            new(75, "GooBelt_MarriageKidnappedFreedInfo", ["I knew you'd come for me!"], DialogResponses.Flag.Goodbye,
+                [IsNicole, spouse, captured, notRescued, "GetRestrained == 0"], [], KidnapRescueScript, false, []));
+        yield return new(kidnapTopic, "BYOHHouseBanditAttack2SpouseTopic", "Let's get out of here.", BanditAttack2, "HearthFires.esm:0008B1", 50, 3, 129,
+            new(76, "GooBelt_MarriageKidnappedRestrainedInfo", ["I'm so glad to see you. Let's go home."], DialogResponses.Flag.Goodbye,
+                [IsNicole, spouse, "GetRestrained == 1", captured, notRescued, "IsInDialogueWithPlayer == 1"], [], KidnapRescueScript, true, []));
+
+        // The skeever hello 000887: 0008A7 has no alias test, so ours adds only GetIsID Nicole to its location and married-faction tests.
+        yield return new(HearthId("887"), null, string.Empty, SkeeverInfestation, null, 50, 0, 50,
+            new(77, "GooBelt_MarriageSkeeversInfo",
+                ["Could you look in the basement? Something is scratching down there, and it isn't my research."], 0,
+                [IsNicole, "GetInCurrentLocAlias 3 == 1", $"GetInFaction {PlayerMarriedFaction} == 1"], [], null, false, [], 3.999817f),
+            IsHello: true);
     }
 
     // HearthFires' header versions of the Creation Club topics: house 01 is 2, 02-08 and 10 are 3, the others 0.
@@ -291,23 +341,24 @@ internal static partial class NicoleMarriageVerifier
     {
         var mod = context.Mod;
         var table = BuildOverrideTable().ToList();
-        context.Check("the override table covers 69 INFOs in 67 topics (the courting and the wedding blocking topics hold two each)",
-            table.Count == 69 && table.Select(entry => entry.Key).Distinct().Count() == 67);
-        context.Check("the override INFO slots are 0 to 68, each once, as MarriageInfoSlot says",
-            table.Select(entry => entry.Info.Slot).Order().SequenceEqual(Enumerable.Range(0, 69)));
+        context.Check("the override table covers 78 INFOs in 72 topics (the courting and the wedding blocking topics hold two each, the FIN hello two, "
+            + "the kidnapping four)",
+            table.Count == 78 && table.Select(entry => entry.Key).Distinct().Count() == 72);
+        context.Check("the override INFO slots are 0 to 77, each once, as MarriageInfoSlot says (78-89 are the kids topic's)",
+            table.Select(entry => entry.Info.Slot).Order().SequenceEqual(Enumerable.Range(0, 78)));
 
         VerifyMasters(context);
 
         // The Pure Goo Suit's dismiss topic override (05C80C) is verified by PureGooSuitVerifier.
         var overrides = mod.DialogTopics.Where(topic => topic.FormKey.ModKey != GooBelt && topic.FormKey != new FormKey(Skyrim, 0x05C80C)).ToList();
-        context.Check("the plugin overrides exactly 67 vanilla and HearthFires topics for the marriage, besides the dismiss topic", overrides.Count == 67);
+        context.Check("the plugin overrides exactly 72 vanilla and HearthFires topics for the marriage, besides the dismiss topic", overrides.Count == 72);
         context.Check("no vanilla topic is overridden twice", overrides.Select(topic => topic.FormKey).Distinct().Count() == overrides.Count);
         context.Check("the overridden topics are exactly the marriage topics of the table",
             overrides.Select(topic => Describe(topic.FormKey)).Order(StringComparer.Ordinal)
                 .SequenceEqual(table.Select(entry => entry.Key).Distinct().Order(StringComparer.Ordinal)));
         context.Check("every override holds only our INFOs (no INFO of Skyrim, Dawnguard, Dragonborn or HearthFires)",
             overrides.SelectMany(topic => topic.Responses).All(info => info.FormKey.ModKey == GooBelt));
-        context.Check("every override holds one or two INFOs, as the table says",
+        context.Check("every override holds one to four INFOs, as the table says",
             overrides.All(topic => topic.Responses.Count == table.Count(entry => entry.Key == Describe(topic.FormKey))));
 
         foreach (var expected in table)
@@ -316,6 +367,7 @@ internal static partial class NicoleMarriageVerifier
         }
 
         VerifyChildrenVariant(context, overrides);
+        VerifyKidsTopic(context, nicole);
         VerifyFarmhouse(context, nicole, repoRoot);
         VerifyOverrideScripts(context, repoRoot);
         VerifyVowLine(context, repoRoot);
@@ -325,7 +377,7 @@ internal static partial class NicoleMarriageVerifier
 
     private static readonly Lazy<HashSet<string>> OverrideKeys = new(() => BuildOverrideTable().Select(entry => entry.Key).ToHashSet(StringComparer.Ordinal));
 
-    /// <summary>True for the 67 vanilla and HearthFires marriage topics Nicole's Ring overrides; the older verifiers' "only override" checks skip them.</summary>
+    /// <summary>True for the 72 vanilla and HearthFires marriage topics Nicole's Ring overrides; the older verifiers' "only override" checks skip them.</summary>
     internal static bool IsMarriageOverride(FormKey key) => OverrideKeys.Value.Contains(Describe(key));
 
     private static void VerifyMasters(VerificationContext context)
@@ -355,10 +407,12 @@ internal static partial class NicoleMarriageVerifier
             && (topic.Branch.IsNull ? null : Describe(topic.Branch.FormKey)) == expected.Branch
             && topic.Priority == expected.Priority
             && topic.Version2 == expected.Version2 && topic.Unknown == expected.Unknown);
-        context.Check($"{label}: the topic is {(expected.IsHello ? "Misc/HELO" : "Topic/CUST")} with no topic flags",
+        context.Check($"{label}: the topic is {(expected.IsHello ? "Misc/HELO" : expected.IsGoodbye ? "Misc/GBYE" : "Topic/CUST")} with no topic flags",
             expected.IsHello
                 ? topic.Category == DialogTopic.CategoryEnum.Misc && topic.Subtype == DialogTopic.SubtypeEnum.Hello && topic.SubtypeName.Type == "HELO"
-                : topic.Category == DialogTopic.CategoryEnum.Topic && topic.Subtype == DialogTopic.SubtypeEnum.Custom && topic.SubtypeName.Type == "CUST");
+                : expected.IsGoodbye
+                    ? topic.Category == DialogTopic.CategoryEnum.Misc && topic.Subtype == DialogTopic.SubtypeEnum.Goodbye && topic.SubtypeName.Type == "GBYE"
+                    : topic.Category == DialogTopic.CategoryEnum.Topic && topic.Subtype == DialogTopic.SubtypeEnum.Custom && topic.SubtypeName.Type == "CUST");
         context.Check($"{label}: prompt is at most {MaxPromptLength} characters", (topic.Name?.String ?? string.Empty).Length <= MaxPromptLength);
 
         var info = topic.Responses.SingleOrDefault(candidate => candidate.EditorID == expected.Info.EditorId);
@@ -424,6 +478,84 @@ internal static partial class NicoleMarriageVerifier
         context.Check("the children variant's INFOs are conditioned on the player having a child (003D71) or not at all beyond the alias (003D72)",
             chain is not null && chain.Conditions.Any(condition => condition.Data is IGetInFactionConditionDataGetter faction
                 && faction.Faction.Link.FormKey == new FormKey(HearthFires, 0x42B0) && condition is IConditionFloatGetter { ComparisonValue: 1 }));
+    }
+
+    // "How are the kids?": our own topic and top-level branch in BYOHRelationshipAdoption (a quest of HearthFires.esm, written as records of this
+    // plugin), with one INFO per prompt and home. Conditions follow Kallax's (location alias, spouse alias, child count) plus the home slot, then
+    // GetIsID Nicole; the prompt is on the INFO, the flags are 0 and there is no fragment.
+    private static void VerifyKidsTopic(VerificationContext context, FormKey nicole)
+    {
+        var mod = context.Mod;
+        var topic = mod.DialogTopics.SingleOrDefault(candidate => candidate.FormKey == new FormKey(GooBelt, 0xA7A));
+        context.Check("the kids topic 000A7A is GooBelt_NicoleAskKidsTopic: a Topic/CUST record of this plugin in BYOHRelationshipAdoption 0042B4, priority 30, "
+            + "no name, so it is not one of the overridden vanilla topics",
+            topic?.EditorID == "GooBelt_NicoleAskKidsTopic" && Describe(topic.Quest.FormKey) == Adoption && topic.Priority == 30
+            && string.IsNullOrEmpty(topic.Name?.String) && topic.Category == DialogTopic.CategoryEnum.Topic
+            && topic.Subtype == DialogTopic.SubtypeEnum.Custom && topic.SubtypeName.Type == "CUST" && topic.FormKey.ModKey == GooBelt);
+        var branch = mod.DialogBranches.SingleOrDefault(candidate => candidate.FormKey == new FormKey(GooBelt, 0xA7B));
+        context.Check("the kids branch 000A7B is a top-level player branch of BYOHRelationshipAdoption starting at the kids topic, and the topic names it",
+            branch?.EditorID == "GooBelt_NicoleAskKidsBranch" && Describe(branch.Quest.FormKey) == Adoption && branch.Category == DialogBranch.CategoryType.Player
+            && branch.Flags == DialogBranch.Flag.TopLevel && branch.StartingTopic.FormKeyNullable == new FormKey(GooBelt, 0xA7A)
+            && topic?.Branch.FormKeyNullable == branch.FormKey);
+        context.Check("the plugin has no other topic or branch in BYOHRelationshipAdoption",
+            mod.DialogTopics.Count(candidate => Describe(candidate.Quest.FormKey) == Adoption) == 1
+            && mod.DialogBranches.Count(candidate => Describe(candidate.Quest.FormKey) == Adoption) == 1);
+        if (topic is null)
+        {
+            return;
+        }
+
+        string[] labels = ["Solitude", "Windhelm", "Markarth", "Riften", "Whiterun", "Homestead"];
+        string[] lines =
+        [
+            "They're well. Solitude is safe, and the libraries keep them busy.",
+            "Well enough. There's history in every stone here for them to learn.",
+            "They're fine, though I worry. Between the Forsworn and the mines, I keep them close.",
+            "Fine, my love, though I keep an eye on their pockets. Riften teaches bad habits.",
+            "Happy. Plenty of children to play with and plenty of sunshine.",
+            "Wonderful. Fresh air, open space, and room for them to explore.",
+        ];
+        context.Check("the kids topic holds exactly twelve INFOs, 000A6E-000A79, in slot order", topic.Responses.Count == 12);
+        var index = 0;
+        foreach (var many in new[] { false, true })
+        {
+            for (var home = 0; home < 6; home++)
+            {
+                var slot = 78 + (many ? 6 : 0) + home;
+                var info = topic.Responses.ElementAtOrDefault(index++);
+                var label = $"kids INFO {slot:X2} ({(many ? "many" : "one")} child, {labels[home]})";
+                var homeCondition = home == 5
+                    ? Var(Adoption, "::currentHome_var", ">", 5)
+                    : Var(Adoption, "::currentHome_var", "==", home + 1);
+                string[] conditions =
+                [
+                    "GetInCurrentLocAlias 24 == 1",
+                    "GetIsAliasRef 1 == 1",
+                    Var(Adoption, "::numChildrenAdopted_var", many ? ">" : "==", 1),
+                    homeCondition,
+                    IsNicole,
+                ];
+                context.Check($"{label}: is FormID 000A{0x20 + slot:X2}, GooBelt_MarriageKids{(many ? "Many" : "One")}{labels[home]}Info",
+                    info?.FormKey == new FormKey(GooBelt, (uint)(0xA20 + slot))
+                    && info.EditorID == $"GooBelt_MarriageKids{(many ? "Many" : "One")}{labels[home]}Info");
+                if (info is null)
+                {
+                    continue;
+                }
+
+                context.Check($"{label}: prompt is vanilla 008772's, at most {MaxPromptLength} characters",
+                    info.Prompt?.String == (many ? "How are the kids?" : "How's <Alias.ShortName=Child1> doing?")
+                    && (info.Prompt?.String ?? string.Empty).Length <= MaxPromptLength);
+                context.Check($"{label}: says exactly the spec's line for the home",
+                    info.Responses.Select(response => response.Text.String).SequenceEqual([lines[home]])
+                    && info.Responses.Select(response => (int)response.ResponseNumber).SequenceEqual([1]));
+                context.Check($"{label}: has exactly the conditions [{string.Join("; ", conditions)}]",
+                    info.Conditions.Select(condition => Describe(condition, nicole)).SequenceEqual(conditions));
+                context.Check($"{label}: has flags 0, no reset, no links, no fragment, no speaker and no voice-type condition",
+                    (info.Flags?.Flags ?? 0) == 0 && (info.Flags?.ResetHours ?? 0) == 0 && info.LinkTo.Count == 0 && info.VirtualMachineAdapter is null
+                    && info.Speaker.IsNull && info.Topic.IsNull && info.Conditions.All(condition => condition.Data is not IGetIsVoiceTypeConditionDataGetter));
+            }
+        }
     }
 
     private static void VerifyFarmhouse(VerificationContext context, FormKey nicole, string repoRoot)

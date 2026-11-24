@@ -92,6 +92,14 @@ internal static class GameForms
     public static readonly FormKey ByohAdoptableQuest = Key(HearthFires, 0x00004291);
     public static readonly FormKey CcHouseQuest = Key(HearthFires, 0x00000DDB);
     public static readonly FormKey MarriageAdoptionBlockingBranch = Key(HearthFires, 0x00003F71);
+    // Nicole's Ring batch B3b (probed 2026-11-24): the cooking topic's branch and its meal (an ingestible), the HearthFires adoption quest her
+    // "How are the kids?" topic joins, and the kidnapping (BanditAttack2) and skeever quests whose spouse lines she gets.
+    public static readonly FormKey MarriageFinCookingBranch = Key(Skyrim, 0x000C646F);
+    public static readonly FormKey FoodMarriageMeal = Key(Skyrim, 0x000CD614);
+    public static readonly FormKey ByohAdoptionQuest = Key(HearthFires, 0x000042B4);
+    public static readonly FormKey ByohBanditAttack2Quest = Key(HearthFires, 0x000008A8);
+    public static readonly FormKey ByohBanditAttack2SpouseBranch = Key(HearthFires, 0x000008B1);
+    public static readonly FormKey ByohSkeeverQuest = Key(HearthFires, 0x00010A44);
     // The wedding vow INFO "I do. Now and forever." (Skyrim.esm 07478E, the only INFO of topic 074785): only Nicole's voice file is shipped for it.
     public static readonly FormKey MarriageVowInfo = Key(Skyrim, 0x0007478E);
     // A vanilla Sandbox-template package (Aerin's Riften home sandbox) copied for the companion's wait package.
