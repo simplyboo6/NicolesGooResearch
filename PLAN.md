@@ -74,24 +74,22 @@ their steps in `docs/testplan-full.txt` and the shipped smoke run `packaging/TES
   - Decisions (2026-11-24): the protection watcher starts when the quests first put the Warded collar on her, not at the
     marriage; the menu's "Wards" choice switches only the watcher; turning the wards back on does not sweep devices
     locked meanwhile; divorce turns the wards back on; menu choices made while she is away apply on her next `OnLoad`.
-  - [ ] **P1 — headless probes** (Mutagen dumps of the vanilla, HearthFires, Kallax and NFF plugins; record results in the
+  - [x] **P1 — headless probes (done 2026-11-24; results in `docs/nicoles-ring-probes.md`, facts under "Nicole's Ring (Phase 5 probes)" below)** (Mutagen dumps of the vanilla, HearthFires, Kallax and NFF plugins; record results in the
     spec and in Verified facts). If a check fails, the next step is in parentheses.
-    - [ ] Break-up quest `07431B`: how its love-interest alias fills and when it starts after a failed wedding. (If Nicole can't
-      fill it, use our own blocking, reconcile and hurtful topics in `GooBelt_NicoleMarriage`.)
-    - [ ] Alias fill conditions of the courting (`074793`), wedding (`07404E`) and post-wedding (`021382`) quests for a
-      runtime-faction love interest.
-    - [ ] Kallax's "How are the kids?" topic: quest, branch, conditions and SharedInfo use, as the template for ours.
-    - [ ] HearthFires house-choice and move-later fragments, and the `CCHouseTopic01`-`20` INFOs: the exact fragment code to
-      copy, the condition lists, and which plugin owns the CC topics (`Skyrim.esm` or `Update.esm`).
-    - [ ] Wedding scene `074791`: which phase waits on the vow line, and whether it has a timeout. (If it can stall
-      without audio, the vow voice file becomes mandatory.)
-    - [ ] Vanilla cooking TIF: its daily limit, which we copy.
-    - [ ] `02137B` hello INFOs: confirm which are the store announcement, so we leave those out.
-    - [ ] EditorIDs of every vanilla/HearthFires quest whose topics we override (for `VoiceManifest.VanillaQuestEditorIds`).
-    - [ ] Master change: adding `HearthFires.esm` between `Dawnguard.esm` and `Dragonborn.esm` regenerates cleanly.
-      FormIDs keep their local indexes, and the master order matches the load order.
-    - [ ] `zadLibs.LockDevice` with an inventory item the actor does not hold: adds it or fails. (If it fails,
-      `WearNicolePiece` adds the item first; needed because removed pieces are destroyed.)
+    - [x] Break-up quest `07431B`: how its love-interest alias fills and when it starts after a failed wedding. Result: external alias to
+      courting alias 0, no conditions, started by `CHRR` when wedding stage 200 sets rank -2; Nicole fills it, so the vanilla topics are used.
+    - [x] Alias fill conditions of the courting (`074793`), wedding (`07404E`) and post-wedding (`021382`) quests for a
+      runtime-faction love interest. Result: courting alias 0 has none (`ForceRefTo` only); wedding and FIN need `GetInFaction(PotentialMarriageFaction) == 1`.
+    - [x] Kallax's "How are the kids?" topic: quest, branch, conditions and SharedInfo use, as the template for ours. Result: installed; own `TopLevel` branch, prompts on the INFOs, SharedInfo, no fragment.
+    - [x] HearthFires house-choice and move-later fragments, and the `CCHouseTopic01`-`20` INFOs: the exact fragment code to
+      copy, the condition lists, and which plugin owns the CC topics. Result: `HearthFires.esm` owns the CC, homestead topics and the winning INFOs of the Skyrim topics; `Update.esm` owns none. `0C57E4`/`0C57E6`/`0C57EC` are not choices.
+    - [x] Wedding scene `074791`: which phase waits on the vow line, and whether it has a timeout. Result: phase 8 on action 9; no timers, so a voiceless line should not stall (reasoned, unverified); the vow file stays shipped.
+    - [x] Vanilla cooking TIF: its daily limit, which we copy. Result: the INFO reset field (24), not script; the fragment only adds `FoodMarriageMeal`.
+    - [x] `02137B` hello INFOs: confirm which are the store announcement, so we leave those out. Result: `0479F5`, `0CCD5A`-`0CCD5F`; `0C5D0B` and `0C644A` are plain greetings.
+    - [x] EditorIDs of every vanilla/HearthFires quest whose topics we override (for `VoiceManifest.VanillaQuestEditorIds`). Result: table in `docs/nicoles-ring-probes.md`.
+    - [x] Master change: adding `HearthFires.esm` between `Dawnguard.esm` and `Dragonborn.esm` regenerates cleanly.
+      FormIDs keep their local indexes, and the master order matches the load order. Result: PASS 7230 once a record references the master (Mutagen drops an unreferenced master); object IDs unchanged, file-index byte 8 to 9.
+    - [x] `zadLibs.LockDevice` with an inventory item the actor does not hold: adds it or fails. Result: adds it (`zadLibs.psc:391-393`, UD's patched copy `zadlibs_UDPatch.psc:121-123`), so `WearNicolePiece` needs no `AddItem`.
   - [ ] **P2 — in-game probe build.** A throwaway debug ESP or console script, not packaged; write TESTPLAN NR-P steps.
     Each check and what we do if it fails:
     - [ ] Slotless UD ring on the player: equips, shows UD's menu with the Special button, survives a save reload, and isn't
@@ -158,7 +156,7 @@ their steps in `docs/testplan-full.txt` and the shipped smoke run `packaging/TES
       `Records/RingMenu.cs` (after `WardedMenu.cs`); the bark topics.
     - `GooBelt_QuestController`: a first `EquipNicoleSet` branch that reads the `GooBelt_RingCtl_<Group>` choices once the
       controls unlock; `IsNicoleSetPiece` and `IsHoodDue` follow the choices (else `OnItemRemoved` theft recovery pulls a
-      removed piece back); `WearNicolePiece` adds a missing inventory item if P1 says it must; the change queue with the
+      removed piece back); `WearNicolePiece` relies on `LockDevice` adding a missing inventory item (P1 verified); the change queue with the
       `IsUdBusy` guard. Choices made while she is away are stored and applied on her next `OnLoad`. The Wards choice
       flips the B1 watcher flag only.
     - Verifier: the new pieces carry the same flags as the existing thirteen; the MESG button counts and the
@@ -237,8 +235,8 @@ their steps in `docs/testplan-full.txt` and the shipped smoke run `packaging/TES
 
 In-game, unless stated. Test steps are in "Open work" below and `docs/testplan-full.txt`.
 
-- Nicole's Ring (Phase 5, not built): the reasoned, unverified claims are listed in the spec's "Unverified until play-tested"
-  section; resolve them in the probe batch before building on them.
+- Nicole's Ring (Phase 5, not built): P1 headless probes are done (`docs/nicoles-ring-probes.md`); the claims still reasoned, unverified are
+  in the spec's "Unverified until play-tested" section (P2 in-game probes next).
 
 - Armored Soul-Goo tempering (0.3.130, TESTPLAN TM1-TM8; reasoned, unverified; the trace line `GooBelt: temper ...` answers 1 and 2):
   - T-probe 1: does `GetItemHealthPercent()` on the scripted inventory reference return the workbench improvement? A 2012 CK wiki
@@ -1318,3 +1316,29 @@ The rule: `docs/spec/devices/warded.md` "Covered devices are put back". Source e
   black one's is `0116DE`. The gag stays black.
 - Color rule and lists: `GooBelt_BondageMonitorScript.psc` `CatsuitColour`/`BindArms`/`IsRelevantForm`, `GooBelt_Utils.psc`
   `BondageRestraintId`/`WornArmRestraintKind`/`WearsAnyOf`; records in `Records/BondageColours.cs`, `Data/FormIds.cs`.
+
+### Nicole's Ring (Phase 5 probes)
+
+Probed 2026-11-24 with a throwaway read-only Mutagen program (`Mutagen.Bethesda.Skyrim` 0.54.4 binary overlays) over the game's `Skyrim.esm`, `Update.esm`,
+`Dawnguard.esm`, `HearthFires.esm`, `Dragonborn.esm`, `kinggathcreations_kallax.esm` and USSEP; Papyrus sources from the CK `Data/Scripts.zip`. Full per-INFO
+conditions and fragment code: `docs/nicoles-ring-probes.md`. HearthFires/Dawnguard/Dragonborn strings are localized, so their texts are unread (conditions, flags and scripts are unaffected).
+
+- `Update.esm` is in no override chain of any probed quest, topic, INFO or scene. `HearthFires.esm` holds the winning INFOs of the `0C57DF`-`0C57EE` topics and of `02137B`, `02E118` and `0C57xx` house choices; `Dragonborn.esm` holds the winning `026AF5` header and INFOs.
+- Break-up quest `Skyrim.esm:07431B` (`RelationshipMarriageBreakUp`): `CHRR` event with two `GetRelationshipRank(Player) < 0` conditions on event data; alias 0 `LoveInterest` is External to `074793` alias 0, no conditions.
+  Wedding fragment `Fragment_1` (`QF_RelationshipMarriageWeddin_0007404E`, stage 200) does `SetRelationshipRank(Game.GetPlayer(), -2)`; break-up stages: 0 removes `MarriageCourtingFaction` and sets courting stage 250,
+  100 (`TIF__00074316`) rank 3 + courting faction + courting stage 20, 200 (`TIF__00074317`) rank -2 + `MarriageExcludedFaction`.
+- Courting `074793` alias 0 (`LoveInterest`): Optional, no conditions or fill type, adds the actor to `MarriageCourtingFaction`; filled only by `LoveInterest.ForceRefTo(akspeaker)` in the yes-INFOs (`TIF__00074DE3`, `TIF__000CDA0A`).
+  Wedding `07404E` and FIN `021382` alias 0: `FindMatchingRefFromEvent` (`SCPT` story events from courting stage 30 and wedding stage 100) with one condition, `GetInFaction(PotentialMarriageFaction `019809`) == 1`. Wedding stage 100 removes `RelationshipCourtingFaction` and `PotentialHireling`, not `PotentialMarriageFaction`.
+- Kallax (`kinggathcreations_kallax.esm`, installed): topic `00A021` in own branch `00A022` (`TopLevel`, Player, `StartingTopic` the topic), quest `BYOHRelationshipAdoption` (`HearthFires.esm:0042B4`), priority 30, INFOs `0091B6`/`0091B7` with the prompt on the INFO, SharedInfo `0091E2`, conditions `GetInCurrentLocAlias(24)`, `GetIsAliasRef(1)`, `numChildrenAdopted_var` `== 1` / `> 1`.
+  The adoption quest's `Spouse` alias (1) is External to FIN alias 0. The HearthFires original is `008772` (branch `008789`, 48 INFOs by `currentHome_var` and child count).
+- House topics: wedding-day `0C57DF`, `0C57E0`-`0C57E3`, `0C57E5` (Skyrim.esm), `HearthFires.esm:003D6E`-`003D70` (homesteads) and `000B75`-`000C58` (`RelationshipMarriageWeddingCCHouseTopic01`-`20`); move-later `0C57E7`-`0C57EB`, `0C57ED`, `HearthFires.esm:003D6B`-`003D6D`,
+  `0009AD`-`000B60` (`RelationshipMarriageFINCCHouseTopic01`-`20`), `0C57EE` (choice). Fragments: `SetStage(10)` then `RelationshipMarriageSpouseHouseScript.MoveSpouse(akspeaker, <alias>)`; `SetStage(20)` only on the player-house topics (e.g. `TIF__000CD52C`).
+  `003D71` and `003D72` are HearthFires topics (adoption variants of `02E118`), not INFOs.
+- Wedding scene `074791`: vow INFO `07478E` (topic `074785`, no conditions) is action 9, phases 8-8; phase 8 completes on `IsSceneActionComplete(action 9)` and its fragment sets quest stage 30; phases have no timers (USSEP adds a 0.35 s timer action in a new phase 10).
+- Cooking `0C6446`: INFO reset field 24, no say-once; fragment `Game.GetPlayer().AddItem(FoodMarriageMeal)` (`FoodMarriageMeal` `Skyrim.esm:0CD614`). FIN hello `02137B`: store announcements `0479F5`, `0CCD5A`-`0CCD5F` (`SayOnce`, `GetRelationshipRank(Player) == 4`, five house locations); greetings `0C5D0B`, `0C644A`.
+- Quest EditorIDs: `RelationshipMarriage` (courting), `RelationshipMarriageWedding`, `RelationshipMarriageBreakUp`, `RelationshipMarriageFIN`, `BYOHRelationshipAdoption`, `BYOHHouseBanditAttack2` (`HearthFires.esm:0008A8`), `BYOHHouseSkeeverInfestation` (`HearthFires.esm:010A44`). The `0008xx`/`0009xx` spec IDs are `HearthFires.esm` local IDs.
+- USSEP overrides `075CAB` (conditions: stage 10 done, 150 not done, FIN stage 10 done, in the temple cell) and the courting, wedding and FIN quests and wedding scene; alias fill conditions and the vow phase are unchanged.
+- Master change (scratch worktree, `GameForms.Masters` with `HearthFires.esm` between Dawnguard and Dragonborn): with no record referencing it the written ESP omits the master and the verifier fails `master HearthFires.esm is present` and `masters are in load order` (2 of 7230); with one reference to `HearthFires.esm:0042B0` the verifier passes (7230), the master list is
+  `Skyrim, Dawnguard, HearthFires, Dragonborn, SexLab, DD Assets, DD Integration, DD Expansion, UnforgivingDevices`, own object IDs unchanged (`0x000809`...), file-index byte 9, and the SEQ (`SeqFile.Write` uses `GameForms.Masters.Count`) matches (`xxd`: `09080009 ...`).
+- `zadLibs.LockDevice` (`DeviousDevicesNG/dist/scripts/source/zadLibs.psc:383-396`, pinned commit `f521932`) does `if akActor.GetItemCount(deviceInventory) <= 0: akActor.AddItem(deviceInventory, 1, true)` (`:391-393`) then `EquipItemEx` (`:394`); with UD the call goes to `LockDevicePatched` (`zadlibs_UDPatch.psc:40`), which does the same (`:121-123`, `:125`)
+  and returns false if the device is none, not a `zad_InventoryDevice`, the actor invalid, or the rendered device already equipped (`:51-71`). `GooBelt_Utils.LockDeviceAndWait` calls it (`Scripts/Source/GooBelt_Utils.psc:422`).

@@ -97,6 +97,9 @@ me?" lines never show for her.
 
 ## Vanilla marriage flow (verified in `Skyrim.esm`, `Update.esm` and `HearthFires.esm`)
 
+Per-INFO conditions, fragment code and winning headers are in [the P1 probe results](../../nicoles-ring-probes.md); the build batches copy from there.
+`Update.esm` overrides none of the probed topics; `HearthFires.esm` (and for `026AF5`, `Dragonborn.esm`) holds the winning versions.
+
 - **Courting.** `RelationshipMarriage` is start-game enabled. Stages 5, 10 and 15 carry no state.
   Its only objectives are 10 (speak to Maramal) and 20 (attend the wedding). Setting stage 20
   without stage 10 is safe.
@@ -128,8 +131,12 @@ the vanilla fragment.
 | Wedding blocking `075CA1` (as `075CAB`) | wedding day, in the temple | (warm) "I never pictured this in a temple. I pictured it in a laboratory, frankly. This is better." |
 | Wedding blocking `075CA1` (as `075CAC`) | the player walked out | (angry) "You asked me. Remember that. Just go." |
 
-- **Vows.** The love interest's vow INFO `07478E` "I do. Now and forever." has no conditions. We
-  ship only her voice and lip files:
+- **Winning versions.** `Dragonborn.esm` overrides the courting hello `026AF5` (its header and INFOs win), so our override
+  copies that header. USSEP rewrites `075CAB`'s conditions (and leaves `075CAC`'s as they are), so our `075CAB` INFO uses
+  conditions that hold with or without USSEP: `GetIsID` Nicole, wedding stage 10 done, stage 150 not done, in the Temple of Mara cell.
+- **Vows.** The love interest's vow INFO `07478E` "I do. Now and forever." has no conditions. It is the only INFO of topic
+  `074785` and is spoken by scene action 9 in phase 8 of `074791`, which completes on `IsSceneActionComplete(action 9)`; the
+  scene's phases have no timers. We ship only her voice and lip files:
   - `Sound/Voice/Skyrim.esm/GooBelt_NicoleVoice/relationsh__0007478e_1.fuz`
   - the file name is verified from the voices BSA.
   - The text stays vanilla, (warm).
@@ -139,6 +146,11 @@ the vanilla fragment.
 ## Jilting (vanilla `RelationshipMarriageBreakUp`, `07431B`)
 
 Our INFOs go in the three break-up topics.
+
+- **What starts it.** Wedding stage 200 (the player walked out or called the wedding off) sets Nicole's relationship rank with the player to
+  -2, which fires the quest's `CHRR` event (rank below 0). Its `LoveInterest` alias is an external alias to courting `074793` alias 0
+  with no conditions, so Nicole fills it as long as our proposal fragment `ForceRefTo`'d her into the courting alias (as the vanilla
+  yes-INFOs do). No faction or rank condition is involved. Stage 0 removes her from `MarriageCourtingFaction` and sets courting stage 250.
 
 | Topic | Nicole | Effect |
 | --- | --- | --- |
@@ -178,12 +190,16 @@ The fragment:
 The house topics come from HearthFires' winning versions; the fragment logic is copied from those
 (for example `TIF__000CD52C.psc`), not from `Skyrim.esm`.
 
-- **Player houses.** Our INFOs go in `0C57DF` and in the city topics `0C57E0`-`0C57E5`, plus the
-  Creation Club house topics `RelationshipMarriageWeddingCCHouseTopic01`-`20`:
+- **Player houses.** Our INFOs go in `0C57DF`, in the city topics `0C57E0`-`0C57E3` and `0C57E5` (`0C57E4` is not a house topic),
+  in the HearthFires homestead topics `RelationshipMarriageWeddingFalkreathHouse`, `...HjaalmarchHouse` and `...PaleHouse`
+  (`HearthFires.esm:003D6E`-`003D70`), plus the Creation Club house topics `RelationshipMarriageWeddingCCHouseTopic01`-`20`
+  (`HearthFires.esm`, `000B75`-`000C58`):
   - All of them share one response: (warm) "Then I'll move my things there. Some of my notes may
     come with me. Most of them."
   - `0C57DF` keeps its own line, (warm) "Living with you would suit me perfectly."
-  - The fragments are the HearthFires ones: FIN stage 10, `MoveSpouse`.
+  - The fragments are the HearthFires ones: FIN stage 10, then `MoveSpouse` to the house alias. Only the player-house topics (`0C57DF`, `0C57E7`) then set stage 20.
+    HearthFires' INFOs carry extra conditions: `GetInFaction(BYOHRelationshipAdoptionFaction)` on the player `== 0`, or the child-bedroom variable, and the house-owned variable
+    (`HousePurchase`, `BYOHRelationshipAdoptable` or `CCHouseQuest`); copy each topic's own set.
 - **Her farmhouse.** No "you can always stay with me" choice is offered; her house is not a spouse
   house. Instead, our own topic in `GooBelt_NicoleMarriage` is linked from her `02E118` INFO:
   - **"Stay at your farmhouse for now."** (warm) "I'll keep the forge warm. Come and find me
@@ -193,8 +209,9 @@ The house topics come from HearthFires' winning versions; the fragment logic is 
   - Because she is in `JobMiscFaction`, `SpouseShop` adds no merchant faction, so no income
     accrues (`LoveInterestFINScript` pays only `JobMerchantFaction`).
 - **Moving later.** The vanilla "I'd like us to move somewhere else." (`0C57EE`) gets
-  (warm) "Oh? Where would you like us to go?". The destinations `0C57E7`-`0C57ED` and the
-  Creation Club equivalents share (warm) "I'll get everything ready and meet you there, my love."
+  (warm) "Oh? Where would you like us to go?". The destinations `0C57E7`-`0C57EB` and `0C57ED` (`0C57EC` is a Misc topic of spoken
+  spouse lines, not a choice), the homestead topics `HearthFires.esm:003D6B`-`003D6D` and the Creation Club topics
+  `RelationshipMarriageFINCCHouseTopic01`-`20` (`HearthFires.esm`, `0009AD`-`000B60`) share (warm) "I'll get everything ready and meet you there, my love."
   Their fragments copy HearthFires'.
 - **Re-hiring after the wedding.** The script remembers whether she was following when wedding
   stage 10 ran. After stage 100 and the ring lock, it calls `DialogueFollower.SetFollower(Nicole)`
@@ -215,7 +232,7 @@ the vanilla INFO it mirrors, without the voice-type check.
 | Cooking `0C6446` ("Would you mind cooking something for me?") | player | (wry) "I cook the way I run experiments: precisely, and with no complaints accepted. Here. Another tomorrow." |
 | Goodbye `0C57DE` | goodbye | (warm) "Be careful out there, my love." |
 
-- **Cooking.** The fragment copies vanilla's: it gives `FoodMarriageMeal`, with the same daily limit.
+- **Cooking.** The fragment copies vanilla's: `Game.GetPlayer().AddItem(FoodMarriageMeal)`. The daily limit is not in the fragment: it is the INFO's reset field, 24 (no say-once flag), which our INFO copies.
 - **Excluded from the hello topic.** `02137B` also holds vanilla's say-once "I'm going to start a
   small store" announcement (`0479F5`, `0CCD5A`-`0CCD5F`). We add nothing for it, and nothing for
   the store topic `0D0651`.
@@ -224,8 +241,11 @@ the vanilla INFO it mirrors, without the voice-type check.
 
 - **"How are the kids?"**
   - Our own topic in `BYOHRelationshipAdoption`, copying the pattern another mod (Kallax,
-    `kgcKalx_DIAL_RelationshipAdoption_AskSpouseReKids`) uses. The adoption quest's spouse alias is
-    force-filled from FIN's love interest (`QF_RelationshipMarriageFIN_00021382.psc:192-195`).
+    `kgcKalx_DIAL_RelationshipAdoption_AskSpouseReKids`, `kinggathcreations_kallax.esm`) uses: its own `TopLevel` branch (category Player,
+    `StartingTopic` the topic), quest `BYOHRelationshipAdoption`, priority 30, category Topic/`CUST`, an empty topic name, and one INFO per prompt
+    with the prompt on the INFO, flags 0, no fragment and a SharedInfo response. The adoption quest's spouse alias (alias 1) is External to
+    FIN's love interest and FIN's fragment also force-fills it (`QF_RelationshipMarriageFIN_00021382.psc:192-195`).
+    Conditions: `GetInCurrentLocAlias(24)` (`CurrentHomeHouse`), `GetIsAliasRef(1)` and `GetVMQuestVariable(numChildrenAdopted_var)`.
   - Two prompts mirror vanilla `008772`: "How's <Alias.ShortName=Child1> doing?" with one child,
     "How are the kids?" with two.
   - There is one response per home slot (`currentHome_var`). Every Creation Club house and
@@ -240,17 +260,20 @@ the vanilla INFO it mirrors, without the voice-type check.
   | Whiterun | "Happy. Plenty of children to play with and plenty of sunshine." |
   | Homesteads and others | "Wonderful. Fresh air, open space, and room for them to explore." |
 
-- **Wedding with children.** When the player is in `BYOHRelationshipAdoptionFaction`, our `02E118`
-  INFO is replaced by a variant mirroring `003D71`/`003D72`:
+- **Wedding with children.** `02E118`'s INFOs do not play when the player is in `BYOHRelationshipAdoptionFaction`; `HearthFires.esm`'s
+  topics `003D71` (`...BlockingWithAdoptionTopic`, INFO flag `InvisibleContinue`, links to `003D72`) and `003D72`
+  (`RelationshipMarriageAdoptionLimiterTopic`, links to every house topic except `0C57DF`) take over. They are topics, not INFOs.
+  Our variant is an INFO in `003D71` and one in `003D72`, each conditioned on `GetIsID` Nicole:
   - (warm) "This is the happiest day of my life. Where shall we live?"
   - (warm) "But you have children. We'll need somewhere with room for all of us."
   - The variant keeps the ring lines. The farmhouse choice is not offered, since there is no room
     for children there.
-- **Kidnapped (BanditAttack2).** Our INFOs mirror `0008A2`-`0008A5`, including their TIF fragments:
+- **Kidnapped (BanditAttack2).** Our INFOs mirror `0008A2`-`0008A5` (`HearthFires.esm`, topic `000884`), including their TIF fragments
+  (`BYOH_TIF__010008A4` and `...A5` set quest stage 100):
   - (warm) "Please, let's get out of here."
   - (warm) "I'm so glad to see you. Let's go home." (restrained)
   - (warm) "I knew you'd come for me!" (shared, as `000973`)
-- **Skeevers.** Our INFO mirrors `0008A7`: (wry) "Could you look in the basement? Something is
+- **Skeevers.** Our INFO mirrors `0008A7` (`HearthFires.esm`; it has no `GetIsAliasRef`, so ours adds `GetIsID` Nicole to its location and married-faction conditions): (wry) "Could you look in the basement? Something is
   scratching down there, and it isn't my research."
 - **Not added:** the Dawnguard vampire-spouse thanks (`014738`) and the Goldenhills steward
   lines. These show as silent subtitles.
@@ -461,7 +484,7 @@ actor exclusion hook. No other mod's settings are changed.
   - our topics and INFOs;
   - the overrides of the vanilla and HearthFires topics listed above, each holding only our INFOs
     (copied topic responses cleared).
-- **Masters.** Add `HearthFires.esm`.
+- **Masters.** Add `HearthFires.esm` between `Dawnguard.esm` and `Dragonborn.esm`. Mutagen lists a master only once a record references it, so the batch must reference a `HearthFires.esm` form (it does: the topic overrides); the SEQ high byte (the master count, 9) must match the written master list.
 - **Voice.** About 60 new lines, entered in `tools/voice/nicole-moods.tsv` with the moods above.
   - Our own INFOs' files go under `Sound/Voice/GooBelt.esp/GooBelt_NicoleVoice/`.
   - Files for INFOs added to vanilla topics follow the owning plugin of the INFO record (ours); the
@@ -483,16 +506,16 @@ actor exclusion hook. No other mod's settings are changed.
   stripped. (*Reasoned* from UD's slot checks finding nothing.)
 - The finger visual can be attached as an art object.
 - The vow scene advances with her voice file. *Reasoned:* an unconditioned scene line advances
-  as a timed subtitle even without audio.
+  as a timed subtitle even without audio. Probed: the phase waits only on the line's action and has no timer, so the voice file stays mandatory if it stalls.
 - Nicole's "farmhouse for now" fragment setting FIN stage 10 without `MoveSpouse` leaves FIN in a
   usable state: Lover's Comfort works, and a later move still works.
 - NFF's Wait keeps her a player teammate, so the timer counts.
 - NFF's home system versus the FIN city-house packages when she is dismissed after moving in.
 - NFF resets her outfit on dismiss, and the re-run of `EquipNicoleSet` recovers it.
-- The break-up quest fills its love-interest alias for Nicole (alias conditions not yet dumped).
+- The break-up quest starts when wedding stage 200 sets rank -2 and fills its alias for Nicole. Probed in the records (external alias, no conditions); not seen in game.
 - The arrival stamp catches every player trade path, including UD's equip prompt inside the
   container menu.
-- Our "How are the kids?" topic in `BYOHRelationshipAdoption` appears under its branch the way
-  Kallax's does.
+- Our "How are the kids?" topic in `BYOHRelationshipAdoption` appears under its own branch the way
+  Kallax's does (Kallax's branch, conditions and SharedInfo are probed; in-game appearance is not).
 
 A play-test checklist (TESTPLAN NR1-NRn) is written with the build.
