@@ -1737,8 +1737,8 @@ NR-W6 — Save and load
   Do: repeat NR-W1 after a save and load (the mod event registrations are not saved).
   Expect: still rejected; "GooBelt: stamped" lines from before the load are not honored (stamps are cleared on load).
 
-Nicole's Ring timer and proposal (0.3.132; NR1..NR8)
-----------------------------------------------------
+Nicole's Ring timer and proposal (0.3.132; NR1..NR8), then the wedding lines (NR9..NR18, batch B3a, not yet packaged)
+----------------------------------------------------------------------------------------------------------------
 Setup: Goo Protection and The Pure Goo Suit complete (stage 100), Nicole recruited as a follower ("Follow me. I need your
 help."). Search Papyrus.0.log for "GooBelt: Nicole's marriage state" and "GooBelt: Nicole has traveled with the player".
 The quest keeps its counter in script variables, which the console cannot set, so there are two shortcuts (neither is in the
@@ -1792,6 +1792,69 @@ NR8 — No vanilla marriage lines for her
   Do: before the proposal, talk to Nicole as a follower and as a non-follower.
   Expect: no vanilla "Interested in me?" marriage topic, and no new greeting; her normal lines are unchanged (the topic
       lives in its own quest and her NPC record is in neither PotentialMarriageFaction nor JobMiscFaction).
+
+NR9 — HearthFires is a master and the plugin loads
+  Do: load a save with the new plugin; open the plugin's masters in MO2 (or SSEEdit) and the log.
+  Expect: masters Skyrim, Dawnguard, HearthFires, Dragonborn, SexLab, DD Assets, DD Integration, DD Expansion, UnforgivingDevices
+      in that order; no "missing master" and no errors for the TIF_GooBelt_Marriage* scripts or GooBelt_NicoleMarriageScript. The
+      voice lines of this batch are not generated yet (tools/generate-voice.sh): until they are, her lines play silent with
+      subtitles, which is the expected state, not a failure.
+NR10 — Courting hellos
+  Do: accept (NR6), then walk up to Nicole and let her greet you (or talk to her as a follower: the hello is a Misc topic, so
+      leave and re-enter her range). Then book the wedding with Maramal ("I'd like to have a wedding at the temple.") and greet
+      her again.
+  Expect: engaged, wedding not booked: "Have you spoken to Maramal yet? I've already planned what to wear. Within limits.";
+      booked: "I'll see you at the temple. Try not to be late; I keep careful records." The two repeat no more often than
+      vanilla's hellos (a reset of about half a day). Neither plays once the wedding has started (wedding stage 10).
+NR11 — The ceremony: gag warning, her set, the walk-out line
+  Do: with the wedding booked, put a gag on the player (any DD gag) and start the ceremony. Watch the log and her equipment.
+      On another save stop the ceremony after it starts (walk out) and talk to her.
+  Expect: when the ceremony starts (wedding stage 10) a notification "A gag will block your vows." appears once (none without a
+      gag); she keeps her Warded collar, cuffs and belt after the vanilla dismiss (the controller re-runs EquipNicoleSet; the log
+      shows her set being applied). On the wedding day in the temple she may say "I never pictured this in a temple. I pictured
+      it in a laboratory, frankly. This is better." In the walked-out case: "You asked me. Remember that. Just go."
+NR12 — Following before the wedding decides whether she follows after
+  Do: run the wedding twice from the same booked save: once with Nicole following the player when the ceremony starts, once with
+      her dismissed to the farmhouse. After the vows (wedding stage 100) look at her.
+  Expect: followed: after the vows the log shows "GooBelt: Nicole follows the player again after the wedding" and she is a
+      follower again (she follows you out of the temple); dismissed: no such line and she stays where she was. Each runs once
+      per ceremony (no repeated notification or set re-equip while the wedding quest keeps running).
+NR13 — Jilting
+  Do: at the wedding choose to walk out or call it off, then talk to her.
+  Expect: "You left me at the temple. I don't know what to say to you." with two choices. "It was a mistake. Can we start
+      over?" -> "All right. Because it's you, we'll try again." (courting is back at stage 20; the break-up quest stops). "I never
+      loved you, anyway." -> "Then get out of my sight." and: she is dismissed if she was following, `getinfaction 0005C84D` on
+      her is 0, the player is out of GooBelt_NicoleHouseFaction (the farmhouse is trespass again), the log shows "Nicole's
+      marriage state 2 -> 5" and the proposal never returns.
+NR14 — The post-wedding greeting and the ring-lock stub
+  Do: finish the wedding (no children) and wait for her to speak to you.
+  Expect: four warm lines: "Give me your hand. Maramal's ring is for everyone else." / "This one is just for us." / "There. It's
+      sealed now. There's no clasp to look for." / "Married. It feels less like an experiment than I thought it would. Where
+      are we living, then?" The log shows "Nicole's marriage state 2 -> 3" and "the ring lock was requested (not implemented yet;
+      batch B4)". No ring is locked on the player yet. Then the house choices appear.
+NR15 — Where she lives
+  Do: from the greeting pick, on separate saves, "Stay at your farmhouse for now.", a city house the player owns (buy one first),
+      a homestead the player built, and (if installed) a Creation Club house, and for the player's own house "Living with you
+      would be perfect."
+  Expect: farmhouse: "I'll keep the forge warm. Come and find me whenever you like."; the player gets no house, she keeps living
+      at her farmhouse, `getstage 00021382` is 10 (not 20) and sleeping in a bed near her gives Lover's Comfort. Own house:
+      "Living with you would suit me perfectly."; she moves in and FIN reaches stage 20. City/homestead/CC: "Then I'll move my
+      things there. Some of my notes may come with me. Most of them."; she moves to that house (stage 10, not 20). Only houses
+      the player owns are offered (the farmhouse choice is always offered).
+NR16 — Wedding with children
+  Do: adopt a child through HearthFires (the player is in BYOHRelationshipAdoptionFaction), then marry her.
+  Expect: the greeting is the children variant: the first three ring lines, "This is the happiest day of my life. Where shall we
+      live?", then "But you have children. We'll need somewhere with room for all of us." and the house choices without "Stay
+      at your farmhouse for now." and without the player's own-house choice.
+NR17 — Moving later
+  Do: after the wedding, talk to her and pick "I'd like us to move somewhere else.", then a destination the player owns.
+  Expect: "Oh? Where would you like us to go?" then the destinations (never the house she is in); the pick answers "I'll get
+      everything ready and meet you there, my love." and she moves (no stage change beyond 20 for the player's own house).
+NR18 — The wedding vows
+  Do: stand through the vows at the altar.
+  Expect: her vow "I do. Now and forever." is subtitled and the scene advances (it advances without audio as well: the vow's
+      voice file is Sound/Voice/Skyrim.esm/GooBelt_NicoleVoice/relationsh__0007478e_1.fuz, which is generated with the rest).
+      Not verifiable in game before voice generation: whether the scene waits on the voice file.
 
 Report
 ------

@@ -1,7 +1,8 @@
 # Voice pipeline
 
 Generates Nicole's spoken lines (`assets/sound/voice/GooBelt.esp/GooBelt_NicoleVoice/*.fuz`) from the response
-texts in `tools/voice/lines.json`. The records tool writes `lines.json` (`--write-voice-manifest`); this pipeline
+texts in `tools/voice/lines.json`. A line for an INFO defined by another plugin (the wedding vow, Skyrim.esm's INFO `07478E`) carries a
+`plugin` field and its file goes under `assets/sound/voice/<plugin>/GooBelt_NicoleVoice/`; the other lines omit the field. The records tool writes `lines.json` (`--write-voice-manifest`); this pipeline
 turns each line into a `.fuz` (xWMA audio plus lip sync) and records how in `state.json`.
 
 The voice is synthetic: a Qwen3-TTS VoiceDesign (Apache-2.0) "posh academic" anchor, which the Qwen3-TTS Base model

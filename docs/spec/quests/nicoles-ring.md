@@ -156,7 +156,7 @@ Our INFOs go in the three break-up topics.
 | --- | --- | --- |
 | Blocking `074315` | (angry) "You left me at the temple. I don't know what to say to you." | none |
 | Reconcile `074314` ("It was a mistake. Can we start over?") | (warm) "All right. Because it's you, we'll try again." | the vanilla fragment: break-up stage 100, rank 3, courting faction, courting stage 20 |
-| Hurtful `074313` ("I never loved you anyway.") | (angry) "Then get out of my sight." | the vanilla fragment: break-up stage 200, rank -2, `MarriageExcludedFaction` |
+| Hurtful `074313` ("I never loved you, anyway.") | (angry) "Then get out of my sight." | the vanilla fragment: break-up stage 200, rank -2, `MarriageExcludedFaction` |
 
 For the hurtful choice, our fragment also:
 - dismisses her if she follows;
@@ -214,8 +214,11 @@ The house topics come from HearthFires' winning versions; the fragment logic is 
   `RelationshipMarriageFINCCHouseTopic01`-`20` (`HearthFires.esm`, `0009AD`-`000B60`) share (warm) "I'll get everything ready and meet you there, my love."
   Their fragments copy HearthFires'.
 - **Re-hiring after the wedding.** The script remembers whether she was following when wedding
-  stage 10 ran. After stage 100 and the ring lock, it calls `DialogueFollower.SetFollower(Nicole)`
-  if she was. NFF replaces `DialogueFollowerScript` but keeps `SetFollower`, `DismissFollower`,
+  stage 10 ran: it records `IsPlayerTeammate()` on the hourly tick (and on each poll) while she is engaged and courting stage 30 (booked) is
+  done, until wedding stage 10 is done. While the wedding quest runs it polls every 3 real seconds (`RegisterForSingleUpdate`): at stage 10
+  it warns about a gag and re-runs `EquipNicoleSet`; at stage 100 it re-runs `EquipNicoleSet` again and, after stage 100 and the ring lock,
+  calls `DialogueFollower.SetFollower(Nicole)` if she was following (until the lock exists, right after stage 100). Each step runs once per
+  ceremony. NFF replaces `DialogueFollowerScript` but keeps `SetFollower`, `DismissFollower`,
   `FollowerWait` and `FollowerFollow` (checked in its PEX strings).
 - **Outfit after dismissals.** NFF may reset follower outfits on dismiss (its update notes). After
   each wedding dismiss the controller re-runs `EquipNicoleSet`.
@@ -264,8 +267,11 @@ the vanilla INFO it mirrors, without the voice-type check.
   topics `003D71` (`...BlockingWithAdoptionTopic`, INFO flag `InvisibleContinue`, links to `003D72`) and `003D72`
   (`RelationshipMarriageAdoptionLimiterTopic`, links to every house topic except `0C57DF`) take over. They are topics, not INFOs.
   Our variant is an INFO in `003D71` and one in `003D72`, each conditioned on `GetIsID` Nicole:
-  - (warm) "This is the happiest day of my life. Where shall we live?"
-  - (warm) "But you have children. We'll need somewhere with room for all of us."
+  - `003D71` (flag `InvisibleContinue`, conditions as vanilla's including the player in `BYOHRelationshipAdoptionFaction`): the first three
+    ring lines, then (warm) "This is the happiest day of my life. Where shall we live?". Its fragment is the same as `02E118`'s (FIN stage 5,
+    state "married", the ring-lock request) and it links to `003D72`.
+  - `003D72`: (warm) "But you have children. We'll need somewhere with room for all of us." It links to the 28 house topics HearthFires'
+    INFOs link to (every house topic but `0C57DF`).
   - The variant keeps the ring lines. The farmhouse choice is not offered, since there is no room
     for children there.
 - **Kidnapped (BanditAttack2).** Our INFOs mirror `0008A2`-`0008A5` (`HearthFires.esm`, topic `000884`), including their TIF fragments
