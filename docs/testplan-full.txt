@@ -1855,6 +1855,33 @@ NR18 — The wedding vows
   Expect: her vow "I do. Now and forever." is subtitled and the scene advances (it advances without audio as well: the vow's
       voice file is Sound/Voice/Skyrim.esm/GooBelt_NicoleVoice/relationsh__0007478e_1.fuz, which is generated with the rest).
       Not verifiable in game before voice generation: whether the scene waits on the voice file.
+NR19 — Spouse hello, cooking and goodbye
+  Do: after the wedding, walk up to her and let her greet you; then pick "Would you mind cooking something for me?" twice; then
+      say goodbye. Wait a day and ask again.
+  Expect: a greeting each time: "Hello, my love. Back from another adventure, I see." (not repeated within half an hour, then
+      "Yes, my love? What do you need?"); cooking gives "I cook the way I run experiments: precisely, and with no complaints
+      accepted. Here. Another tomorrow." and a meal (FoodMarriageMeal) in the player's inventory; the second ask in the same day
+      has no response from her (vanilla's reset field of 24 hours) and a new day gives another meal; the goodbye is "Be careful
+      out there, my love." She never says the store announcement ("I'm going to start a small store").
+NR20 — "How are the kids?"
+  Do: with a HearthFires child living in a house the player owns (Solitude, Windhelm, Markarth, Riften, Whiterun, then a
+      homestead), stand in that house with her and open her menu; repeat with two children.
+  Expect: one child: the prompt "How's <child's name> doing?"; two: "How are the kids?". Each house answers with its own line:
+      Solitude "They're well. Solitude is safe, and the libraries keep them busy.", Windhelm "Well enough. There's history in
+      every stone here for them to learn.", Markarth "They're fine, though I worry. Between the Forsworn and the mines, I keep
+      them close.", Riften "Fine, my love, though I keep an eye on their pockets. Riften teaches bad habits.", Whiterun "Happy.
+      Plenty of children to play with and plenty of sunshine.", a homestead or Creation Club house "Wonderful. Fresh air, open
+      space, and room for them to explore." The topic is not offered elsewhere or without a child.
+NR21 — Kidnapped (BanditAttack2)
+  Do: start HearthFires' kidnapping of the spouse (with Nicole as the spouse and children at home) and rescue her at the
+      bandits' hideout; talk to her while she is still bound, and again once free.
+  Expect: "Please, let's get out of here." before the rescue is done; "I'm so glad to see you. Let's go home." when she is still
+      restrained and you talk to her; "I knew you'd come for me!" when she is free or when she is spoken to without a
+      conversation; the last two advance the quest to stage 100 as vanilla's do.
+NR22 — Skeevers
+  Do: trigger HearthFires' skeever infestation in the house the player owns and walk in with her there.
+  Expect: "Could you look in the basement? Something is scratching down there, and it isn't my research." (not repeated for
+      about four hours). Not added: Dawnguard's vampire-spouse thanks and the Goldenhills steward lines (silent subtitles).
 
 Report
 ------
