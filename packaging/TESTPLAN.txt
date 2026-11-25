@@ -20,6 +20,7 @@ Setup
 2. Load order:
      Skyrim.esm
      Dawnguard.esm
+     HearthFires.esm
      Dragonborn.esm
      SexLab.esm
      Devious Devices - Assets.esm
@@ -65,6 +66,7 @@ Contents
  SM12 The Pure Goo Belt                                  (~4 min)
  SM13 Nicole gag speak                                   (~1 min)
  SM13b Refactor and load-resume checks                   (~6 min)
+ SM15 Nicole's Ring (optional, after PS)                 (~10 min)
  SM14 Log check                                          (~2 min)
  PS   The Pure Goo Suit (optional, after SM12)           (~10 min)
  Report                                                  Total about 36 minutes, about 46 with PS
@@ -384,6 +386,30 @@ PS — The Pure Goo Suit  (save first; run after SM12, before SM14)
         danger spot she says one of her own lines (e.g. "Another barrow. If these draugr are anything like Yngol's,
         they won't stay dead."), never a stock one; at a plain cave she says nothing.
   If it fails: docs/testplan-full.txt PS1-PS25, LC1-LC6.
+
+Nicole's Ring (optional, ~10 min)
+---------------------------------
+
+SM15 — Nicole's Ring  (save first; run after PS, before SM14; needs The Pure Goo Suit complete and Nicole following)
+  Do: (1) Proposal: Nicole counts only the game days she travels with you as a teammate. Wait (T) 24 hours with her following,
+      14 times (or `show GameDaysPassed`, then `set GameDaysPassed to <value + 14>` on a throwaway save and Wait one hour). Talk to
+      her and pick the proposal topic, then accept. (2) Marry her through the vanilla courting and the Temple of Mara wedding; with
+      NFF installed you may use its Elope instead. (3) After the wedding let her post-wedding greeting play to the end and close
+      the dialogue, then choose a house when asked. (4) Open the inventory and the Unforgiving Devices menu for "Nicole's Ring".
+      (5) Talk to Nicole and pick "I really love the ring.", then open the ring's menu. (6) Press "Nicole's devices", change her
+      belt, press Done. (7) Lock a foreign device on her (a Devious Curses follower curse, or a script lock of a DD gag).
+  Check:
+    [ ] (1) The proposal appears after 14 teammate days; "traveled with the player for 14.0 days" is in the log.
+    [ ] (2)-(3) The wedding is voiced in Nicole's voice (every line audible, subtitles match). The post-wedding greeting plays all
+        four lines in order ("Give me your hand..." to "...Where are we living, then?") with none skipped, and the house choices
+        come only after the last.
+    [ ] (4) The ring locks after the greeting: a "Nicole's Ring" item is worn (no visible ring), it cannot be unequipped, and
+        the log shows "Nicole's ring is locked on the player".
+    [ ] (5) Before the talk there is no "Nicole's devices" button; afterward there is one.
+    [ ] (6) The menu has ten buttons; the change applies after Done ("Hold on. One piece at a time.") and survives a reload.
+    [ ] (7) Within a few seconds "Nicole's devices reject the <device>." shows and the device is gone from her (works once her
+        Warded collar is on; a device you hand her through trade is kept; the menu's Wards choice turns the rejection off).
+  If it fails: docs/testplan-full.txt NR1-NR34, NR-W1-NR-W6, NR-P1-NR-P5.
 
 Log check (~2 min)
 ------------------

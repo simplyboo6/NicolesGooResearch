@@ -68,6 +68,9 @@ Quests
   Nicole gag speak                      GS1-GS3                npcs-and-places.md
 Refactor smoke                        RS1-RS7                (cross-cutting)
 Refactor and load-resume checks       RL1-RL7                (cross-cutting)
+Nicole's protection watcher           NR-W1-NR-W6            quests/nicoles-ring.md
+Nicole's Ring                         NR1-NR34               quests/nicoles-ring.md
+Nicole's Ring in-game probes          NR-P1-NR-P5            quests/nicoles-ring.md
 Report
 
 Devices
@@ -1967,6 +1970,38 @@ NR34 — Without NFF
   Expect: nothing NFF-related happens: no Elope lines, and the divorce check never fires even if she leaves the married faction (the log shows no
       "left PlayerMarriedFaction" line). Only the Elope detection runs without NFF (it needs her in PlayerMarriedFaction while the state is none or
       declined, which only another marriage mod can cause).
+
+Phase 5 in-game probes (from P2; NR-P1..NR-P5)
+----------------------------------------------
+These are the checks deferred from PLAN.md P2 (no game on the build host). Each was built on an assumption with a fallback; report
+the result and the matching Papyrus.0.log lines. The ring finger visual (an art object on a finger node) is not built, so it has no
+probe.
+
+NR-P1 — The slotless UD ring: equip, menu, reload, undress
+  Do: after NR23, check the ring is worn; open its UD menu (Special button after NR25); save and reload; then run UD's undress (UD
+      MCM or its "Undress" option) and a SexLab animation that strips the player.
+  Report: whether it equipped, whether the menu and Special button appeared, whether it survived the reload and whether UD undress or
+      SexLab removed or hid it.
+  If it fails: the ring becomes an invisible slotless plain ring whose menu opens from a lesser power.
+NR-P2 — NFF Wait keeps her a teammate
+  Do: with NFF, have Nicole follow, use NFF's Wait on her, travel a few game days, then watch for "GooBelt: Nicole has traveled with the
+      player" and her `IsPlayerTeammate` state (`sqv`/`getplayerteammate`-style check on her reference).
+  Report: whether she stays a player teammate while waiting under NFF and whether the 14-day counter keeps adding.
+  If it fails: also count time in `nwsFF_WaitFaction` (resolved by its runtime form).
+NR-P3 — NFF outfit reset on dismiss, and EquipNicoleSet recovery
+  Do: with NFF, give Nicole an NFF outfit (testing only), dismiss her through NFF, and watch her worn set.
+  Report: whether NFF resets her outfit on dismiss, which pieces were removed, and whether `EquipNicoleSet` (Papyrus.0.log "GooBelt:"
+      set-equip lines) puts her stored set back unaided.
+  If it fails: add an explicit re-equip after NFF dismiss events (and keep the player note not to use NFF outfits).
+NR-P4 — The arrival stamp: DD container path
+  Do: give Nicole a DD device through her trade (ContainerMenu) so DD equips it from the container path; search "GooBelt: stamped" and
+      "GooBelt: allowed" before the lock event.
+  Report: whether the stamp is logged before the lock event and whether the device was kept or rejected.
+  If it fails: add a ContainerMenu-close check that stamps what moved while the menu was open.
+NR-P5 — The arrival stamp: UD in-menu equip prompt
+  Do: open UD's NPC menu on Nicole and equip a device you carry through its equip prompt; search the same log lines.
+  Report: as NR-P4.
+  If it fails: as NR-P4 (the ContainerMenu-close check).
 
 Report
 ------

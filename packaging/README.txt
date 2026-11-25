@@ -2,12 +2,14 @@ Nicole's Goo Research — test build @VERSION@
 ==============================================
 
 Requires: SKSE64, Address Library for SKSE Plugins, PapyrusUtil, SexLab, Devious Devices NG
-(plus the Devious Devices SE/AE 5.2 assets, below) and Unforgiving Devices.
+(plus the Devious Devices SE/AE 5.2 assets, below) and Unforgiving Devices. HearthFires.esm is also a master (Phase 5, Nicole's
+Ring); it ships with every Skyrim SE/AE install.
 
 Install: add this archive/folder in MO2 (mod name "Nicole's Goo Research") and enable it after
 its masters, in this order:
   Skyrim.esm
   Dawnguard.esm                     (Skyrim DLC, included with SE/AE: some of Nicole's spells)
+  HearthFires.esm                   (Skyrim DLC, included with SE/AE: the adoption and house topics of the marriage)
   Dragonborn.esm                    (Skyrim DLC, included with SE/AE: some of Nicole's spells)
   SexLab.esm
   Devious Devices - Assets.esm
@@ -21,6 +23,8 @@ Optional:
   powerofthree's Papyrus Extender   (SKSE plugin; puts back plugs and piercings removed from
                                      under the Warded belt, bra or Goo Evolution belt, including
                                      while the Soul-Goo catsuit is worn)
+  Nether's Follower Framework (NFF)  (soft dependency, detected at runtime: its Elope and Divorce options with Nicole run
+                                     her ring paths. Without it neither Elope nor Divorce happens)
   Fuz Ro D-oh                       (Wylandriah's and the guards' lines are unvoiced; without it they
                                      may skip. Nicole's own lines are voiced)
 
@@ -157,6 +161,19 @@ Manual residue for this build:
   Sound/voice/GooBelt.esp/GooBelt_NicoleVoice/*.fuz. Her voice type replaces the stock one, so her vanilla follower menu
   (wait, follow, trade, favor), re-recruit after dismissal and generic barks are missing until her own follower lines
   are added. Wylandriah's and the guards' added lines stay unvoiced and use Fuz Ro D-oh.
+
+Phase 5 (Nicole's Ring) notes:
+- After The Pure Goo Suit, 14 game days of Nicole traveling with you as a teammate unlock her proposal. The wedding ends with her
+  locking a sealed, invisible ring on you; "I really love the ring." then unlocks the "Nicole's devices" button in the ring's
+  Unforgiving Devices menu (her belt, bra, cuffs, catsuit, gloves, boots, hood and wards).
+- Do not give Nicole an NFF (Nether's Follower Framework) outfit: it fights her devices and her set. Her set is managed
+  through the ring's "Nicole's devices" menu.
+- Lover's Comfort (the marriage perk topic) and the house choice: after the wedding Nicole asks where you are living, and Lover's
+  Comfort needs that choice. Choose a house, including the farmhouse option; without a choice the perk does not apply.
+- NFF is optional. Without it Elope and Divorce do not happen: the ring stays until it is removed another way.
+- Protection watcher: from her Warded collar stage, devices another mod locks on Nicole (for example Devious Curses'
+  follower curses) are removed with a notification. Devices you hand her through her trade menu are kept. The ring menu's
+  Wards choice switches the watcher off (and on again).
 
 Smoke test (about 35 minutes): TESTPLAN.txt
 Log: .../Documents/My Games/Skyrim Special Edition/Logs/Script/Papyrus.0.log
