@@ -12,8 +12,8 @@ Last packaged build 0.3.129 (`review-cleanup`): verifier PASS 7008, ESP sha256
 `5b83d8fc3aac5dc59055ac79396ed5b9ce252f6c79cf55d44ab592b103eab712`, not yet packaged). Only part of the mod has been play-tested: the open in-game checks are listed in "Open work" below, with
 their steps in `docs/testplan-full.txt` and the shipped smoke run `packaging/TESTPLAN.txt`.
 
-Phase 5 (Nicole's Ring) is built on `nicole-marriage` and packaged as 0.3.136 (2026-11-25): verifier PASS 8827, ESP
-sha256 `86263bc295ae3eb0f5272d95418ae461cc0505fcb770f350a54f3e1ed291e497`, ZIP sha256 `9719501ad1330f2c2534b09ee14ff882f7cd25d28ac4d98653d2d27b3d8704c6`, 79 PEX, 268 voice files. 0.3.134 fixed the 0.3.133 in-game bug
+Phase 5 (Nicole's Ring) is built on `nicole-marriage` and packaged as 0.3.137 (2026-11-25): verifier PASS 8840, ESP
+sha256 `f3152cbe149b6e556868c67fc7231ff3b14df84c7458c31572b214957fe95a22`, ZIP sha256 `62b8bde7ac6bd5f0b47626c280e1fdb06b24812275a62e353765593a1b3edc27`, 79 PEX, 268 voice files. 0.3.134 fixed the 0.3.133 in-game bug
 (the Elope chain played on any talk): the four chain and farmhouse branches are plain, not Blocking; 0.3.135 also gates every chained INFO and the farmhouse INFO like vanilla. Nothing in Phase 5 is
 play-tested: TESTPLAN NR1-NR35, NR-W1-NR-W6 and the deferred P2 probes NR-P1-NR-P5 in `docs/testplan-full.txt`, smoke SM15
 in `packaging/TESTPLAN.txt`. One reviewer pass run (2026-11-25), findings applied.
@@ -243,6 +243,8 @@ in `packaging/TESTPLAN.txt`. One reviewer pass run (2026-11-25), findings applie
 ## Active known-unknowns
 
 In-game, unless stated. Test steps are in "Open work" below and `docs/testplan-full.txt`.
+
+- GetVMQuestVariable on our own quest script's variables did not make the proposal show in game (0.3.136; the values were confirmed by sqv: TeammateDays about 38, MarriageState 0); replaced by globals in 0.3.137. Unclear whether the Float type or the lookup failed.
 
 - Nicole's Ring (Phase 5, not built): P1 headless probes are done (`docs/nicoles-ring-probes.md`); the claims still reasoned, unverified are
   in the spec's "Unverified until play-tested" section (P2 in-game probes next).

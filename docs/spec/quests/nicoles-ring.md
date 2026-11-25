@@ -57,13 +57,17 @@ Nicole line is voiced with `tools/generate-voice.sh`; the mood is given in paren
 - Each tick adds the elapsed `GameDaysPassed` to a plain float script variable (no script
   arrays; see AGENTS.md). The proposal unlocks at 14.0 days. The counter keeps running but is
   only compared against 14.
+- The dialogue conditions do not read the script: GetVMQuestVariable on its variables did not make the proposal show in game (0.3.136).
+  The script mirrors its state into three short globals with `SyncGlobals()` (after every state change, at the end of each tick, on game load and
+  at init): `GooBelt_NicoleMarriageState` (`000ABF`, the state), `GooBelt_NicoleProposalReady` (`000AC0`, 1 once the counter is at least 14) and
+  `GooBelt_NicoleRingControls` (`000AC1`, 1 once the device controls are unlocked). Every condition below is a GetGlobalValue on one of them.
 
 ## Proposal
 
 Player topic in `GooBelt_NicoleMarriage`, on Nicole's follower menu. Its conditions:
 
-- the timer is at least 14 days;
-- the marriage state is "none" or "declined";
+- `GooBelt_NicoleProposalReady` is 1 (the timer is at least 14 days);
+- `GooBelt_NicoleMarriageState` is "none" or "declined";
 - the player is not gagged (`WornHasKeyword zad_DeviousGag` on the player is 0);
 - neither Nicole nor the player is in `PlayerMarriedFaction` (`0C6472`);
 - `RelationshipMarriage` (`074793`) stage 20 is not done, so the player is not engaged to anyone
@@ -342,7 +346,7 @@ the conversation has not happened yet.
   `GooBelt_NicoleRing_Rendered` is at least 1), which is exactly while it is locked on (`GooBelt_Utils.IsDeviceWorn` counts the same way). Decision for batch B4:
   `GetEquipped` on the rendered ring was not used, because whether a slotless device registers as equipped is itself unverified (see "Unverified until
   play-tested"); `WornHasKeyword GooBelt_DeviousRing` does not apply because the keyword is not on the armor. The conversation has not
-  happened when the quest script's `ControlsUnlocked` is false (`GetVMQuestVariable ::ControlsUnlocked_var == 0`).
+  happened when the quest script's `ControlsUnlocked` is false (`GetGlobalValue GooBelt_NicoleRingControls == 0`).
 
 - **"I really love the ring."**
   1. (warm) "I'm glad. It isn't just jewelry, though."

@@ -1756,6 +1756,9 @@ NR1 — Quest runs
   Do: load a save and open the console, `sqv GooBelt_NicoleMarriage` (or `getstage`); look in the log.
   Expect: the quest is running with no objective, journal entry or notification; no "marriage state" line yet (the state
       stays 0). After loading again, no error or missing-property lines for GooBelt_NicoleMarriageScript.
+  Console: `show GooBelt_NicoleMarriageState` is 0 and `show GooBelt_NicoleProposalReady` is 0, and 1 after 14 days with her as a teammate after the
+      suit (the hourly tick or a load updates them); `show GooBelt_NicoleRingControls` is 0 until the ring talk. The proposal topic shows once
+      ProposalReady is 1.
 NR2 — Time counts only after the suit and only as a teammate
   Do: with The Pure Goo Suit below stage 100 (earlier save, or `setstage`-free: use a save before it) travel with Nicole 14
       days; separately, on a stage-100 save, dismiss her ("Wait here" then dismiss to the farmhouse) and Wait 14 days.
