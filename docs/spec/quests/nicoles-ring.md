@@ -330,16 +330,15 @@ the vanilla INFO it mirrors, without the voice-type check.
   `GooBelt_Utils.RemoveDeviceWithRetries(..., abDestroy True, ..., abAuthorize True)`.
 - **The Special menu.** The rendered script extends `GooBelt_DeviceRenderScript` and reuses the
   Warded Special-menu plumbing: `UD_SpecialMenuInteraction`/`WH` from `DeviceFactory.cs:321-329`,
-  `onDeviceMenuInitPost`/`WH` and `proccesSpecialMenu`/`WH` (`GooBelt_DeviceRenderScript.psc:166-209`,
-  `271-301`).
+  `onDeviceMenuInitPost`/`WH` (`GooBelt_DeviceRenderScript.psc:166-209`); the ring overrides `_specialMenu`/`_specialMenuWH` itself.
   - The device menu's Special button appears once the ring conversation below has happened (the quest script's `ControlsUnlocked`
     flag, an Auto property so the topic can test it): `GooBelt_RingRenderScript` sets `currentDeviceMenu_allowSpecialMenu` only then.
-  - Pressing it opens the device controls main menu directly. The ring's `UD_SpecialMenuInteraction` and `UD_SpecialMenuInteractionWH` are
-    `GooBelt_ControlsMainMsg` (`000A8A`) itself; UD shows it (`UD_CustomDevice_RenderScript.psc:3091-3097`) and passes the pressed button's
-    absolute index to `proccesSpecialMenu`/`WH`, which hand it to `OpenDeviceControls(aiFirstPick)` as the first pick of the menu loop. The
-    menu's title is UD's body-text override, so the ring script overrides `_GetSpecialActionsMenuText()` to return it. The ring's own
-    `GooBelt_RingSpecialMsg` (`000A80`, "Nicole's devices" and "(Back)") is retired; its FormID is never reused. `OpenDeviceControls` returns True,
-    which closes UD's device menu.
+  - Pressing it opens the device controls main menu directly. The ring overrides UD's `_specialMenu`/`_specialMenuWH`
+    (`GooBelt_RingRenderScript.psc:34-40`) and shows `GooBelt_ControlsMainMsg` (`000A8A`) with `Message.Show` through
+    `GooBelt_NicoleMarriageScript.ShowDeviceControls()`, which hands the pressed button to `OpenDeviceControls(aiFirstPick)` as the first
+    pick of the menu loop. UD's own special-menu box (`UD_SpecialMenuInteraction` through UDNative) is not used: it crashed on a stale
+    retired MESG in the save. The ring's own `GooBelt_RingSpecialMsg` (`000A80`, "Nicole's devices" and "(Back)") is retired; its FormID is
+    never reused. `OpenDeviceControls` returns True, which closes UD's device menu.
 
 ## "I really love the ring"
 
