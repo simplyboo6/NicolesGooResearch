@@ -14,7 +14,7 @@ internal static class NicoleGagVerifier
     private static readonly FormKey GagEnchantment = new(GameForms.DeviousIntegration, 0x02B078);
 
     // Piece, inventory FormID, color, the ArmorAddons the rendered record links (the Black gag also has the race variants).
-    private static readonly (string Piece, uint Id, string Colour, uint[] Armatures)[] Gags =
+    private static readonly (string Piece, uint Id, string Color, uint[] Armatures)[] Gags =
     [
         ("BlackGag", 0xAD6, "Black", [0x047C02, 0x200007, 0x20002F, 0x20010A, 0x2000D0]),
         ("RedGag", 0xAD8, "Red", [0x001D97]),

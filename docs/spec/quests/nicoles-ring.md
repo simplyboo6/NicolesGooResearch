@@ -366,7 +366,7 @@ The menu is a chain of MESG message boxes:
 - a main menu of eight buttons: Belt, Bra, Cuffs, Suit, Color, Wards, Bondage and Done. Belt, Bra, Cuffs, Suit and Color
   open a submenu; Wards and Bondage flip on one click;
 - one message box per submenu;
-- a notification after each change (a MESG cannot show the current value or grey a button), such as "Gloves: off." or
+- a notification after each change (a MESG cannot show the current value or gray a button), such as "Gloves: off." or
   "Color: White.". A toggle flips on one click and its menu stays open.
 
 | Menu | Buttons |

@@ -43,7 +43,7 @@ internal static class NicoleDevices
     ];
 
     /// <summary>One of her large ball gags: its piece, color, the DD inventory record the world model is copied from and the ArmorAddons the rendered record links.</summary>
-    internal sealed record GagPiece(NicolePiece Id, ArmourColour Colour, FormKey Source, FormKey[] Armatures);
+    internal sealed record GagPiece(NicolePiece Id, ArmourColour Color, FormKey Source, FormKey[] Armatures);
 
     // Bondage mode (nicoles-ring.md "Bondage"). No player-facing counterpart: they come straight from DD Expansion's large ball gags.
     internal static readonly GagPiece[] GagPieces =
@@ -57,7 +57,7 @@ internal static class NicoleDevices
     // enchantment is DD's zad_enchGag of the source; there is no panel Special menu and no plug.
     internal static DeviceSpec GagSpec(GagPiece piece)
     {
-        var colour = piece.Colour.ToString();
+        var colour = piece.Color.ToString();
         return new DeviceSpec(
             EditorIdPrefix: $"GooBelt_Nicole{piece.Id}",
             Name: $"Nicole's {colour} Large Ball Gag",

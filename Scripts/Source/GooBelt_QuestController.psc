@@ -134,6 +134,10 @@ Bool _settingNicoleHood = False
 ; Set when EquipNicoleSet or SetNicoleHood arrived during a SetNicoleHood run; that run then re-applies her whole set at the end.
 Bool _nicoleRefreshPending = False
 
+; Set when EquipNicoleSet arrived during an EquipNicoleSet run (for example the ring menu changing her choices); that run then
+; runs the set once more from fresh state at the end, so the change is not lost.
+Bool _nicoleEquipPending = False
+
 ; True while Nicole is in combat (or within CombatHoodLingerSeconds after it) in the Soul-Goo or Red outfit: her hood is on for it.
 ; Reset when she loads (ResetNicoleCombatHood).
 Bool _nicoleCombatHood = False
@@ -672,7 +676,8 @@ Function EquipNicoleSet()
     ; OnLoad, OnItemRemoved, the game-time timer and the load handler can all get here on separate
     ; threads; a second run would race the first over the same equips.
     if _equippingNicoleSet
-        Debug.Trace("GooBelt: Nicole's set is already being equipped; skipping")
+        Debug.Trace("GooBelt: Nicole's set is already being equipped; it will run again when this run finishes")
+        _nicoleEquipPending = True
         return
     endif
     if _settingNicoleHood
@@ -739,6 +744,12 @@ Function EquipNicoleSet()
 
     ; SetNicoleHood calls that arrived during the run returned early, so the hood is applied again from fresh state now.
     SetNicoleHood()
+
+    ; A call that arrived mid-run was dropped by the guard above; run once more from fresh state.
+    if _nicoleEquipPending
+        _nicoleEquipPending = False
+        EquipNicoleSet()
+    endif
 EndFunction
 
 ; Wears exactly the stored choices of her device controls, and always the Warded collar. Each group takes its other pieces off first

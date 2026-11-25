@@ -4,7 +4,7 @@ using Mutagen.Bethesda.Skyrim;
 namespace GooBelt.Records;
 
 // Nicole's device controls (docs/spec/quests/nicoles-ring.md "Device controls"): the main menu and one message box per submenu. MESG text cannot
-// show a current value and a button cannot be greyed, so GooBelt_NicoleMarriageScript shows the new value in a notification after each
+// show a current value and a button cannot be grayed, so GooBelt_NicoleMarriageScript shows the new value in a notification after each
 // change. The scripts resolve buttons by index (their Main* constants and each Pick* function): keep the order.
 internal static class NicoleControlsMenu
 {

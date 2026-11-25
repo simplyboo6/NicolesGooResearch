@@ -490,10 +490,15 @@ Function StoreChoice(GooBelt_QuestController akController, String asGroup, Int a
         return
     endif
     _setChanged = True
-    if aiValue == 0 && (asGroup == akController.GroupBelt || asGroup == akController.GroupCatsuit)
-        _barkOff = True
-    elseif asGroup == akController.GroupHood && aiValue == 0
-        _barkHood = True
+    ; Recomputed rather than only set, so switching a piece back on in the same visit drops its bark.
+    if asGroup == akController.GroupBelt || asGroup == akController.GroupCatsuit
+        if aiValue == 0
+            _barkOff = True
+        elseif akController.GetNicoleChoice(akController.GroupBelt) != 0 && akController.GetNicoleChoice(akController.GroupCatsuit) != 0
+            _barkOff = False
+        endif
+    elseif asGroup == akController.GroupHood
+        _barkHood = aiValue == 0
     endif
 EndFunction
 

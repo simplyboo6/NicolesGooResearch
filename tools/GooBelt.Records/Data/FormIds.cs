@@ -531,8 +531,8 @@ internal static class FormIds
     private const uint NicoleExtraBase = 0x000A86;
 
     // The Light armored pieces of the Color round: nine pairs from 0x000AC2 to 0x000AD3, after the marriage globals.
-    internal const NicolePiece NicoleArmouredFirstPiece = NicolePiece.LightBlackCatsuit;
-    private const uint NicoleArmouredBase = 0x000AC2;
+    internal const NicolePiece NicoleArmoredFirstPiece = NicolePiece.LightBlackCatsuit;
+    private const uint NicoleArmoredBase = 0x000AC2;
 
     // Her bondage mode large ball gags: three pairs from 0x000AD6 to 0x000ADB, after the Color round's two menus (0x000AD4, 0x000AD5).
     internal const NicolePiece NicoleGagFirstPiece = NicolePiece.BlackGag;
@@ -551,8 +551,8 @@ internal static class FormIds
             ? NicoleBeltColorBase + 2u * (uint)(piece - NicoleBeltColorFirstPiece)
             : piece >= NicoleGagFirstPiece
             ? NicoleGagBase + 2u * (uint)(piece - NicoleGagFirstPiece)
-            : piece >= NicoleArmouredFirstPiece
-            ? NicoleArmouredBase + 2u * (uint)(piece - NicoleArmouredFirstPiece)
+            : piece >= NicoleArmoredFirstPiece
+            ? NicoleArmoredBase + 2u * (uint)(piece - NicoleArmoredFirstPiece)
             : piece >= NicoleExtraFirstPiece
                 ? NicoleExtraBase + 2u * (uint)(piece - NicoleExtraFirstPiece)
                 : NicoleBase + 2u * (uint)piece;
@@ -626,7 +626,7 @@ internal static class FormIds
     public static readonly FormKey NicoleRingControls = Id(0x000AC1);
 
     // Nicole's Ring, Color round: the Suit submenu (Catsuit, Gloves and Boots toggles and the Hood submenu) and the Color menu, after the
-    // armored pieces' pairs (0x000AC2-0x000AD3, NicoleArmouredBase).
+    // armored pieces' pairs (0x000AC2-0x000AD3, NicoleArmoredBase).
     public static readonly FormKey ControlsSuitMsg = Id(0x000AD4);
     public static readonly FormKey ControlsColorMsg = Id(0x000AD5);
 
