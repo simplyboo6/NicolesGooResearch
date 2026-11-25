@@ -6,12 +6,11 @@ using static GooBelt.Records.Conditions;
 namespace GooBelt.Records;
 
 // Nicole's Ring, batch B4 (docs/spec/quests/nicoles-ring.md "I really love the ring"): the player topic that explains the ring and unlocks her device
-// controls, and its follow-up "What about the collar?".
+// controls.
 internal static partial class Dialogue
 {
     private const string MarriageRingLoveScript = "TIF_GooBelt_MarriageRingLove";
     private const string MarriageRingLovePrompt = "I really love the ring.";
-    private const string MarriageRingCollarPrompt = "What about the collar?";
 
     // The married (3) and eloped (4) states of GooBelt_NicoleMarriageScript.
     private const float MarriedStateMin = 3;
@@ -25,9 +24,7 @@ internal static partial class Dialogue
         "It's how I'm telling you I trust you completely. I know you'll keep me safe.",
     ];
 
-    internal const string MarriageRingCollarLine = "That one stays. It's the part that makes the rest mean something.";
-
-    // A top-level player topic of its own branch, plus the follow-up choice in the same branch. Returns the branch for the quest's view.
+    // A top-level player topic of its own branch. Returns the branch for the quest's view.
     private static DialogBranch BuildMarriageRingTalk(SkyrimMod mod, Quest quest, Npc nicole)
     {
         var topic = mod.DialogTopics.AddNew().WithFormKey(FormIds.MarriageRingLoveTopic);
@@ -42,8 +39,6 @@ internal static partial class Dialogue
         var branch = AddBranch(mod, quest, topic, FormIds.MarriageRingLoveBranch, "GooBelt_NicoleMarriageRingLoveBranch");
         topic.Branch = new FormLinkNullable<IDialogBranchGetter>(branch.FormKey);
 
-        var collar = NewChoiceTopic(mod, quest, branch, FormIds.MarriageRingCollarTopic, "GooBelt_NicoleMarriageRingCollarTopic", MarriageRingCollarPrompt);
-
         var info = NewNicoleInfo(mod, topic, FormIds.MarriageRingLoveInfo, "GooBelt_NicoleMarriageRingLoveInfo", nicole, goodbye: false, MarriageRingLoveLines);
         info.Conditions.Add(MarriageGlobalCondition(FormIds.NicoleMarriageState, CompareOperator.GreaterThanOrEqualTo, MarriedStateMin));
         info.Conditions.Add(MarriageGlobalCondition(FormIds.NicoleMarriageState, CompareOperator.LessThanOrEqualTo, MarriedStateMax));
@@ -51,12 +46,8 @@ internal static partial class Dialogue
         info.Conditions.Add(PlayerHasItemCondition(FormIds.NicoleRingRendered));
         info.Conditions.Add(MarriageGlobalCondition(FormIds.NicoleRingControls, CompareOperator.EqualTo, 0));
         AttachFragment(info, MarriageRingLoveScript, BuildHelpers.ObjectProperty("Marriage", FormIds.NicoleMarriageQuest));
-        info.LinkTo.Add(new FormLink<IDialogTopicGetter>(collar.FormKey));
         topic.Responses.Add(info);
 
-        var collarInfo = NewNicoleInfo(
-            mod, collar, FormIds.MarriageRingCollarInfo, "GooBelt_NicoleMarriageRingCollarInfo", nicole, goodbye: false, MarriageRingCollarLine);
-        collar.Responses.Add(collarInfo);
         return branch;
     }
 }

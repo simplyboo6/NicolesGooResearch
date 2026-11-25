@@ -4,7 +4,7 @@ using Mutagen.Bethesda.Skyrim;
 namespace GooBelt.Records;
 
 // The suit devices: the player's quest-only spare suit (docs/spec/quests/the-pure-goo-suit.md "The player's suit") and Nicole's own
-// twenty-four pairs ("Nicole's worn pieces"). Expectations are written out independently of the builder: literal FormIDs, names and
+// twenty-six pairs ("Nicole's worn pieces"). Expectations are written out independently of the builder: literal FormIDs, names and
 // source EditorIDs.
 internal static class SuitDevicesVerifier
 {
@@ -49,15 +49,21 @@ internal static class SuitDevicesVerifier
         ("LightWhiteBoots", "GooBelt_SoulGooLightWhiteBoots", "Light White Soul-Goo Ballet Boots", true),
         ("LightWhiteHood", "GooBelt_SoulGooLightWhiteHood", "Light White Soul-Goo Hood", true),
         ("LightRedHood", "GooBelt_SoulGooLightRedHood", "Light Red Soul-Goo Hood", true),
+        // Her Soul-Goo belt in her Color's Red and White, at 000ADC to 000ADF after the gags (NicoleInventoryId).
+        ("SoulGooBeltRed", "GooBelt_SoulGooBeltRed", "Red Soul-Goo Chastity Belt", false),
+        ("SoulGooBeltWhite", "GooBelt_SoulGooBeltWhite", "White Soul-Goo Chastity Belt", false),
     ];
 
-    // The FormID of a piece's inventory record by its index in Nicole: the first thirteen run on from 000971, the next two from 000A86, the last nine from 000AC2.
+    // The FormID of a piece's inventory record by its index in Nicole: the first thirteen run on from 000971, the next two from 000A86, the next nine from 000AC2, the last two (after the gags) from 000ADC.
     internal static uint NicoleInventoryId(int index) =>
-        index < 13 ? 0x971u + 2u * (uint)index : index < 15 ? 0xA86u + 2u * (uint)(index - 13) : 0xAC2u + 2u * (uint)(index - 15);
+        index < 13 ? 0x971u + 2u * (uint)index
+        : index < 15 ? 0xA86u + 2u * (uint)(index - 13)
+        : index < 24 ? 0xAC2u + 2u * (uint)(index - 15)
+        : 0xADCu + 2u * (uint)(index - 24);
 
     internal static IEnumerable<string> NicolePieceNames => Nicole.Select(entry => entry.Piece);
     internal static IEnumerable<string> SpareRenderedEditorIds => Spare.Select(entry => $"{entry.Prefix}_Rendered");
-    // Her three large ball gags (bondage mode) are Nicole-only devices too, so the exact-set checks count them with the other twenty-four.
+    // Her three large ball gags (bondage mode) are Nicole-only devices too, so the exact-set checks count them with the other twenty-six.
     internal static IEnumerable<string> NicoleRenderedEditorIds =>
         Nicole.Select(entry => $"GooBelt_Nicole{entry.Piece}_Rendered").Concat(NicoleGagVerifier.RenderedEditorIds);
 
@@ -234,7 +240,7 @@ internal static class SuitDevicesVerifier
                 && mod.FormLists.All(list => list.Items?.All(item => item.FormKey != inventory.FormKey && item.FormKey != rendered.FormKey) != false));
         }
 
-        context.Check("NicoleOnly is set only on Nicole's twenty-seven rendered records (twenty-four pieces and three gags)",
+        context.Check("NicoleOnly is set only on Nicole's twenty-nine rendered records (twenty-six pieces and three gags)",
             mod.Armors
                 .Where(armor => armor.VirtualMachineAdapter?.Scripts.Any(script => context.BoolProperty(script, "NicoleOnly") == true) == true)
                 .Select(armor => armor.EditorID ?? "")

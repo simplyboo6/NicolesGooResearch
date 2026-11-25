@@ -1328,19 +1328,6 @@
       "textSha256": "a97df090143a92c1d2a0bdd4ab411b857378894b03a134585436bdec6db7c2ad"
     },
     {
-      "file": "goobelt_ni_goobelt_nicolem_00000a85_1.fuz",
-      "voiceType": "GooBelt_NicoleVoice",
-      "voice": "nicole",
-      "mood": "warm",
-      "info": "00000A85",
-      "infoEditorId": "GooBelt_NicoleMarriageRingCollarInfo",
-      "quest": "GooBelt_NicoleMarriage",
-      "topic": "GooBelt_NicoleMarriageRingCollarTopic",
-      "responseNumber": 1,
-      "text": "That one stays. It's the part that makes the rest mean something.",
-      "textSha256": "e5ae4a8bb60eca6d4d625c4a6c53a7c0e93dffd21d8a81ec9c1a40d20e501b75"
-    },
-    {
       "file": "goobelt_ni_goobelt_nicolem_00000aab_1.fuz",
       "voiceType": "GooBelt_NicoleVoice",
       "voice": "nicole",

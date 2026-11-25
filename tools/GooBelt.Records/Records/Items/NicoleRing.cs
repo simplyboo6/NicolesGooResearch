@@ -28,7 +28,7 @@ internal static class NicoleRing
     internal static readonly DeviceSpec Spec = new(
         EditorIdPrefix: "GooBelt_NicoleRing",
         Name: "Nicole's Ring",
-        Description: "Bound to the ward in Nicole's collar. It has no clasp.",
+        Description: "Bound to the wards in Nicole's collar. It's impossible to remove.",
         InventoryKey: FormIds.NicoleRingInventory,
         RenderedKey: FormIds.NicoleRingRendered,
         Kind: Kind,
@@ -38,7 +38,7 @@ internal static class NicoleRing
         ObeysWardedLockout: false,
         NoLocks: true,
         KeyUnlockable: false,
-        SpecialMenu: FormIds.RingSpecialMsg);
+        SpecialMenu: FormIds.ControlsMainMsg);
 }
 
 internal static partial class Items

@@ -17,3 +17,25 @@ Function InitPost()
         UD_DeviceType = "Gag"
     endif
 EndFunction
+
+; Nicole's gag: DD NG shows an NPC's gag expression only from its native update, which sets the mouth once every iNPCUpdateTime frames
+; (DeviousDevices.ini [GagExpression], default 120) and only while GagExpression.bNPCsEnabled is on (DeviousDevicesNG src/UpdateManager.cpp:92-95,
+; src/Expression.cpp:392-424). So the expression is also set here when the gag finishes locking (UD_CustomDevice_RenderScript.psc:1044) and on every
+; UD update of the device, the same zadLibs.ApplyGagEffect call DD makes (zadexpressionlibs.psc:266-275). Only her gag does this: the other
+; devices of this script have no mouth effect, and the player's own gags are updated by DD every 500 ms.
+Function ApplyNicoleGagExpression()
+    Actor loc_wearer = GetWearer()
+    if NicoleOnly && UD_DeviceType == "Gag" && loc_wearer && loc_wearer != Game.GetPlayer()
+        libs.ApplyGagEffect(loc_wearer)
+    endif
+EndFunction
+
+Function InitPostPost()
+    parent.InitPostPost()
+    ApplyNicoleGagExpression()
+EndFunction
+
+Function OnUpdatePost(Float timePassed)
+    parent.OnUpdatePost(timePassed)
+    ApplyNicoleGagExpression()
+EndFunction

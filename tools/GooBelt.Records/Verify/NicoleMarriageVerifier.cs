@@ -281,8 +281,8 @@ internal static partial class NicoleMarriageVerifier
             view?.EditorID == "GooBelt_NicoleMarriageView" && view.Quest.FormKey == quest.FormKey
             && view.Branches.Select(link => link.FormKey).SequenceEqual([new FormKey(GooBelt, 0xA07), new FormKey(GooBelt, 0xA11), new FormKey(GooBelt, 0xA82), new FormKey(GooBelt, 0xAA5),
                 new FormKey(GooBelt, 0xABE), new FormKey(GooBelt, 0xAB0), new FormKey(GooBelt, 0xAB7)]));
-        context.Check("the marriage quest owns exactly its four topics, the farmhouse choice (000A10), the two ring talk topics (000A81, 000A84) and the six device-control barks (000A94-000A9E), the Elope topic (000AA3) the two divorce lines (000AA6, 000AA8) and the nine chained force-greet topics (000AAA-000ABC)",
-            mod.DialogTopics.Count(topic => topic.Quest.FormKeyNullable == quest.FormKey) == Topics.Length + 3 + ControlsBarks.Length + 1 + DivorceLines.Length + 9);
+        context.Check("the marriage quest owns exactly its four topics, the farmhouse choice (000A10), the ring talk topic (000A81) and the six device-control barks (000A94-000A9E), the Elope topic (000AA3) the two divorce lines (000AA6, 000AA8) and the nine chained force-greet topics (000AAA-000ABC)",
+            mod.DialogTopics.Count(topic => topic.Quest.FormKeyNullable == quest.FormKey) == Topics.Length + 2 + ControlsBarks.Length + 1 + DivorceLines.Length + 9);
     }
 
     // Independent of the table: every INFO of the quest is Nicole's speaker test first, has at least one response, and legal line lengths.

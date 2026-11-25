@@ -127,7 +127,7 @@ internal static class EspVerifier
     private static void VerifyRecordCounts(VerificationContext context)
     {
         var mod = context.Mod;
-        context.Check("166 armor records (98, plus the four spare suit pairs, Nicole's twenty-four pairs, her three gag pairs, the Red and White Soul-Goo belt pairs and Nicole's ring pair)", mod.Armors.Count == 166);
+        context.Check("170 armor records (98, plus the four spare suit pairs, Nicole's twenty-six pairs, her three gag pairs, the Red and White Soul-Goo belt pairs and Nicole's ring pair)", mod.Armors.Count == 170);
         context.Check("eight form lists (four rendered-piece lists, two catsuit color lists, the restraint list, the armored catsuit inventories)", mod.FormLists.Count == 8);
         context.Check("fourteen armor addon records (seven, plus six Soul-Goo hood copies and the ring's empty one)", mod.ArmorAddons.Count == 14);
         context.Check("seven texture set records", mod.TextureSets.Count == 7);
@@ -140,7 +140,7 @@ internal static class EspVerifier
         context.Check("Nicole NPC record appears once", mod.Npcs.Count(npc => npc.EditorID == "GooBelt_Nicole") == 1);
         context.Check("Nicole is the only NPC record, with no vanilla NPC overrides", mod.Npcs.Count == 1);
         context.Check("fourteen globals (the eleven of the belt and quests, and the three the marriage script mirrors)", mod.Globals.Count == 14);
-        context.Check("162 dialogue topics (29, plus nine for The Pure Goo Suit, the dismiss topic override, the fallback topic, the three commentary topics, the 21 of Nicole's follower quest, the four of the marriage proposal, the farmhouse choice, the kids topic the 72 marriage topic overrides and the two ring conversation topics the six device-control barks, the Elope topic, the two divorce lines and the nine chained force-greet topics)", mod.DialogTopics.Count == 162);
+        context.Check("161 dialogue topics (29, plus nine for The Pure Goo Suit, the dismiss topic override, the fallback topic, the three commentary topics, the 21 of Nicole's follower quest, the four of the marriage proposal, the farmhouse choice, the kids topic the 72 marriage topic overrides and the one ring conversation topic, the six device-control barks, the Elope topic, the two divorce lines and the nine chained force-greet topics)", mod.DialogTopics.Count == 161);
         context.Check("two spell records (the analysis spell and the bondage combat ability)", mod.Spells.Count == 2);
         context.Check("two magic effect records (the analysis effect and the bondage combat effect)", mod.MagicEffects.Count == 2);
         context.Check("seven package records (Nicole's four routines, The Pure Goo Suit's follow and wait packages and the Elope forcegreet)", mod.Packages.Count == 7);

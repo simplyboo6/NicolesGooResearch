@@ -3,7 +3,7 @@ using Mutagen.Bethesda.Skyrim;
 
 namespace GooBelt.Records;
 
-// Nicole's Ring batch B4 (docs/spec/quests/nicoles-ring.md "The ring" and "I really love the ring"): the slotless ring pair, its menu, the
+// Nicole's Ring batch B4 (docs/spec/quests/nicoles-ring.md "The ring" and "I really love the ring"): the slotless ring pair, its Special menu, the
 // conversation that unlocks the controls and the scripts that lock the ring on. Literal IDs and texts, independent of the builder.
 internal static partial class NicoleMarriageVerifier
 {
@@ -11,7 +11,8 @@ internal static partial class NicoleMarriageVerifier
     private static readonly FormKey RingInventory = new(GooBelt, 0xA7D);
     private static readonly FormKey RingRendered = new(GooBelt, 0xA7E);
     private static readonly FormKey RingArmature = new(GooBelt, 0xA7F);
-    private static readonly FormKey RingMenu = new(GooBelt, 0xA80);
+    // The ring's Special menu is the controls main menu itself (GooBelt_ControlsMainMsg); 0x000A80 was its own MESG and stays retired.
+    private static readonly FormKey RingMenu = new(GooBelt, 0xA8A);
     private static readonly FormKey RemovalToken = new(GooBelt, 0x800);
     private static readonly FormKey DeviceKeyword = new(GooBelt, 0x801);
     private static readonly FormKey SoulKey = new(GooBelt, 0x802);
@@ -54,7 +55,7 @@ internal static partial class NicoleMarriageVerifier
 
         context.Check("the ring inventory is named \"Nicole's Ring\" with its description",
             inventory.Name?.String == "Nicole's Ring"
-            && inventory.Description?.String == "Bound to the ward in Nicole's collar. It has no clasp.");
+            && inventory.Description?.String == "Bound to the wards in Nicole's collar. It's impossible to remove.");
         context.Check("the ring rendered record is nameless like the other rendered devices", string.IsNullOrEmpty(rendered.Name?.String));
         context.Check("the ring ARMO records have no biped flags",
             inventory.BodyTemplate?.FirstPersonFlags == 0 && rendered.BodyTemplate?.FirstPersonFlags == 0);
@@ -122,7 +123,7 @@ internal static partial class NicoleMarriageVerifier
         context.Check("the ring is sealed: KeyUnlockable false and no UD_LockList or UD_LockNameList",
             context.BoolProperty(script, "KeyUnlockable") == false
             && !script.Properties.Any(property => property.Name is "UD_LockList" or "UD_LockNameList"));
-        context.Check("the ring's Special menu is GooBelt_RingSpecialMsg (000A80) for the wearer and the helper",
+        context.Check("the ring's Special menu is the controls main menu GooBelt_ControlsMainMsg (000A8A) for the wearer and the helper",
             context.ObjectProperty(script, "UD_SpecialMenuInteraction") == RingMenu && context.ObjectProperty(script, "UD_SpecialMenuInteractionWH") == RingMenu);
         context.Check("the ring links the marriage quest as Marriage",
             context.ObjectProperty(script, "Marriage") == new FormKey(GooBelt, 0xA05));
@@ -133,21 +134,17 @@ internal static partial class NicoleMarriageVerifier
 
     private static void VerifyRingMenu(VerificationContext context)
     {
-        var menu = context.Mod.Messages.SingleOrDefault(message => message.EditorID == "GooBelt_RingSpecialMsg");
-        context.Check("the ring's special MESG exists at 000A80", menu?.FormKey == RingMenu);
+        var menu = context.Mod.Messages.SingleOrDefault(message => message.EditorID == "GooBelt_ControlsMainMsg");
+        context.Check("the ring's Special menu record is the controls main MESG at 000A8A, and the retired GooBelt_RingSpecialMsg no longer exists",
+            menu?.FormKey == RingMenu && context.Mod.Messages.All(message => message.EditorID != "GooBelt_RingSpecialMsg"));
         if (menu is null)
         {
             return;
         }
 
-        context.Check("the ring's MESG is a message box with text and exactly two buttons: \"Nicole's devices\" then \"(Back)\"",
-            menu.Flags.HasFlag(Message.Flag.MessageBox) && !string.IsNullOrWhiteSpace(menu.Description.String)
-            && menu.MenuButtons.Select(button => button.Text.String).SequenceEqual(["Nicole's devices", "(Back)"]));
-        var devices = menu.MenuButtons.ElementAtOrDefault(0);
-        var data = devices?.Conditions.SingleOrDefault()?.Data as IGetVMQuestVariableConditionDataGetter;
-        context.Check("\"Nicole's devices\" is shown by UD's currentDeviceMenu_switch1 (UnforgivingDevices 15E73C) and (Back) is unconditioned",
-            data?.VariableName == "::currentDeviceMenu_switch1_var" && data.Quest.Link.FormKey == new FormKey(UnforgivingDevices, 0x15E73C)
-            && menu.MenuButtons.ElementAtOrDefault(1)?.Conditions.Count == 0);
+        context.Check("the controls main MESG has the eight unconditioned buttons Belt, Bra, Cuffs, Suit, Color, Wards, Bondage, Done",
+            menu.MenuButtons.Select(button => button.Text.String).SequenceEqual(["Belt", "Bra", "Cuffs", "Suit", "Color", "Wards", "Bondage", "Done"])
+            && menu.MenuButtons.All(button => button.Conditions.Count == 0));
     }
 
     private static void VerifyRingTalk(VerificationContext context, Quest quest, FormKey nicole)
@@ -155,7 +152,6 @@ internal static partial class NicoleMarriageVerifier
         var mod = context.Mod;
         var topic = mod.DialogTopics.SingleOrDefault(candidate => candidate.FormKey == new FormKey(GooBelt, 0xA81));
         var branch = mod.DialogBranches.SingleOrDefault(candidate => candidate.FormKey == new FormKey(GooBelt, 0xA82));
-        var collar = mod.DialogTopics.SingleOrDefault(candidate => candidate.FormKey == new FormKey(GooBelt, 0xA84));
         context.Check("topic 000A81 \"I really love the ring.\" is a Custom topic of the marriage quest in branch 000A82",
             topic?.EditorID == "GooBelt_NicoleMarriageRingLoveTopic" && topic.Name?.String == "I really love the ring."
             && topic.Quest.FormKeyNullable == quest.FormKey && topic.Subtype == DialogTopic.SubtypeEnum.Custom
@@ -163,9 +159,6 @@ internal static partial class NicoleMarriageVerifier
         context.Check("branch 000A82 is a top-level player branch starting at 000A81",
             branch?.Category == DialogBranch.CategoryType.Player && branch.Flags == DialogBranch.Flag.TopLevel
             && branch.StartingTopic.FormKeyNullable == new FormKey(GooBelt, 0xA81) && branch.Quest.FormKey == quest.FormKey);
-        context.Check("topic 000A84 \"What about the collar?\" is a Custom topic of the marriage quest in branch 000A82",
-            collar?.EditorID == "GooBelt_NicoleMarriageRingCollarTopic" && collar.Name?.String == "What about the collar?"
-            && collar.Quest.FormKeyNullable == quest.FormKey && collar.Branch.FormKeyNullable == new FormKey(GooBelt, 0xA82));
 
         var info = topic?.Responses.SingleOrDefault();
         context.Check("\"I really love the ring.\" holds exactly one INFO, 000A83",
@@ -177,8 +170,9 @@ internal static partial class NicoleMarriageVerifier
                 && info.Responses.Select(response => (int)response.ResponseNumber).SequenceEqual([1, 2, 3, 4]));
             context.Check("the ring INFO has exactly the conditions [" + string.Join("; ", RingLoveConditions) + "]",
                 info.Conditions.Select(condition => Describe(condition, nicole)).SequenceEqual(RingLoveConditions));
-            context.Check("the ring INFO links to \"What about the collar?\" (000A84) only and has no goodbye flag",
-                info.LinkTo.Select(link => link.FormKey).SequenceEqual([new FormKey(GooBelt, 0xA84)]) && (info.Flags?.Flags ?? 0) == 0);
+            context.Check("the ring INFO has no link and no goodbye flag, and 000A84 and 000A85 (the removed collar follow-up) no longer exist",
+                info.LinkTo.Count == 0 && (info.Flags?.Flags ?? 0) == 0
+                && mod.DialogTopics.All(candidate => candidate.FormKey != new FormKey(GooBelt, 0xA84)));
             var adapter = info.VirtualMachineAdapter as IDialogResponsesAdapterGetter;
             var fragment = adapter?.Scripts.SingleOrDefault();
             context.Check("the ring INFO runs TIF_GooBelt_MarriageRingLove at the end of the line with Marriage = the marriage quest",
@@ -186,32 +180,23 @@ internal static partial class NicoleMarriageVerifier
                 && adapter.ScriptFragments.OnBegin is null && fragment.Properties.Count == 1
                 && fragment.Properties.OfType<IScriptObjectPropertyGetter>().SingleOrDefault(property => property.Name == "Marriage")?.Object.FormKey == quest.FormKey);
         }
-
-        var collarInfo = collar?.Responses.SingleOrDefault();
-        context.Check("\"What about the collar?\" holds exactly one INFO, 000A85, with its line, only the speaker test, no link and no fragment",
-            collar?.Responses.Count == 1 && collarInfo?.FormKey == new FormKey(GooBelt, 0xA85) && collarInfo.EditorID == "GooBelt_NicoleMarriageRingCollarInfo"
-            && collarInfo.Responses.Select(response => response.Text.String).SequenceEqual(
-                ["That one stays. It's the part that makes the rest mean something."])
-            && collarInfo.Conditions.Select(condition => Describe(condition, nicole)).SequenceEqual([IsNicole])
-            && collarInfo.LinkTo.Count == 0 && collarInfo.VirtualMachineAdapter is null);
     }
 
-    // Every ring line is warm (the voice manifest's moods): the four lines and the collar answer.
+    // Every ring line is warm (the voice manifest's moods): the four lines.
     private static void VerifyRingMoods(VerificationContext context, string repoRoot)
     {
         var path = Path.Combine(repoRoot, "tools", "voice", "nicole-moods.tsv");
         var rows = File.Exists(path)
             ? File.ReadAllLines(path)
                 .Select(line => line.Split('\t'))
-                .Where(columns => columns.Length == 4 && columns[0] is "GooBelt_NicoleMarriageRingLoveInfo" or "GooBelt_NicoleMarriageRingCollarInfo")
+                .Where(columns => columns.Length == 4 && columns[0] is "GooBelt_NicoleMarriageRingLoveInfo")
                 .Select(columns => (columns[0], columns[1], columns[2], columns[3]))
                 .ToList()
             : [];
         var expected = RingLoveLines
             .Select((line, index) => ("GooBelt_NicoleMarriageRingLoveInfo", (index + 1).ToString(), "warm", line))
-            .Append(("GooBelt_NicoleMarriageRingCollarInfo", "1", "warm", "That one stays. It's the part that makes the rest mean something."))
             .ToList();
-        context.Check("the voice moods tsv has the ring's four lines and the collar answer, all warm, with the exact text", rows.SequenceEqual(expected));
+        context.Check("the voice moods tsv has the ring's four lines, all warm, and no collar answer, with the exact text", rows.SequenceEqual(expected) && !File.ReadAllText(path).Contains("RingCollarInfo", StringComparison.Ordinal));
     }
 
     // The ring's scripts: the quest script no longer stubs the lock, and shipped content has no placeholder notification.
@@ -244,12 +229,19 @@ internal static partial class NicoleMarriageVerifier
             quest.Contains("\nBool Property ControlsUnlocked = False Auto", StringComparison.Ordinal));
 
         var render = Read("GooBelt_RingRenderScript");
-        context.Check("GooBelt_RingRenderScript extends GooBelt_DeviceRenderScript and calls OpenDeviceControls from both special-menu hooks",
+        context.Check("GooBelt_RingRenderScript extends GooBelt_DeviceRenderScript and passes the pressed Special button to OpenDeviceControls from both special-menu hooks (no intermediate menu, no switch1)",
             render.Contains("Scriptname GooBelt_RingRenderScript extends GooBelt_DeviceRenderScript", StringComparison.Ordinal)
-            && render.Split("Marriage.OpenDeviceControls()", StringSplitOptions.None).Length == 3
+            && render.Split("Marriage.OpenDeviceControls(msgChoice)", StringSplitOptions.None).Length == 3
             && render.Contains("Function onDeviceMenuInitPost(bool[] aControl)", StringComparison.Ordinal)
             && render.Contains("Function onDeviceMenuInitPostWH(bool[] aControl)", StringComparison.Ordinal)
-            && render.Contains("Marriage.AreControlsUnlocked()", StringComparison.Ordinal));
+            && render.Contains("Marriage.AreControlsUnlocked()", StringComparison.Ordinal)
+            && render.Contains("String Function _GetSpecialActionsMenuText()", StringComparison.Ordinal)
+            && !render.Contains("currentDeviceMenu_switch1 =", StringComparison.Ordinal));
+        var soulGoo = Read("GooBelt_SoulGooRenderScript");
+        context.Check("Nicole's gag sets its expression through zadLibs.ApplyGagEffect when the gag finishes locking and on every UD update, for Nicole-only gags on other actors than the player",
+            soulGoo.Contains("Function InitPostPost()\n    parent.InitPostPost()\n    ApplyNicoleGagExpression()", StringComparison.Ordinal)
+            && soulGoo.Contains("Function OnUpdatePost(Float timePassed)\n    parent.OnUpdatePost(timePassed)\n    ApplyNicoleGagExpression()", StringComparison.Ordinal)
+            && soulGoo.Contains("if NicoleOnly && UD_DeviceType == \"Gag\" && loc_wearer && loc_wearer != Game.GetPlayer()\n        libs.ApplyGagEffect(loc_wearer)", StringComparison.Ordinal));
         var fragment = Read("TIF_GooBelt_MarriageRingLove");
         context.Check("TIF_GooBelt_MarriageRingLove.psc extends TopicInfo and sets the controls unlocked flag",
             fragment.Contains("Scriptname TIF_GooBelt_MarriageRingLove extends TopicInfo", StringComparison.Ordinal)

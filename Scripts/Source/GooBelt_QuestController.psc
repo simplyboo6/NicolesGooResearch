@@ -64,6 +64,10 @@ GooBelt_NicoleMarriageScript Property NicoleMarriage Auto
 ; The cosmetic Soul-Goo belt and the Goo-Steel bra she can be set to wear (Nicole's device controls); the other pieces are above.
 Armor Property NicoleSoulGooBeltInventory Auto
 Armor Property NicoleSoulGooBeltRendered Auto
+Armor Property NicoleSoulGooBeltRedInventory Auto
+Armor Property NicoleSoulGooBeltRedRendered Auto
+Armor Property NicoleSoulGooBeltWhiteInventory Auto
+Armor Property NicoleSoulGooBeltWhiteRendered Auto
 Armor Property NicoleGooSteelBraInventory Auto
 Armor Property NicoleGooSteelBraRendered Auto
 ; The Light armored Soul-Goo pieces her chosen set wears, one per color (the Light Red catsuit, gloves and boots are the NicoleRed* ones above).
@@ -447,7 +451,8 @@ Bool Function IsChosenNicolePiece(Form akItem)
     Int loc_belt = GetNicoleChoice(GroupBelt)
     if (loc_belt == 1 && (akItem == NicoleWardedBeltInventory || akItem == NicoleWardedBeltRendered)) \
         || (loc_belt == 2 && (akItem == NicoleGooSteelBeltInventory || akItem == NicoleGooSteelBeltRendered)) \
-        || (loc_belt == 3 && (akItem == NicoleSoulGooBeltInventory || akItem == NicoleSoulGooBeltRendered))
+        || (loc_belt == 3 && IsColorPiece(akItem, GetNicoleChoice(GroupColor), NicoleSoulGooBeltInventory, NicoleSoulGooBeltRendered, \
+            NicoleSoulGooBeltRedInventory, NicoleSoulGooBeltRedRendered, NicoleSoulGooBeltWhiteInventory, NicoleSoulGooBeltWhiteRendered))
         return True
     endif
     Int loc_bra = GetNicoleChoice(GroupBra)
@@ -694,7 +699,7 @@ Function EquipNicoleSet()
         ; device and start a lockout on Nicole. The Warded bra from an earlier build comes off too.
         WearNicolePiece(loc_nicole, NicoleGooSteelBeltInventory, NicoleGooSteelBeltRendered, False)
         ; Pieces only the chosen set wears (after a divorce) come off too, the belt before the Warded belt locks.
-        WearNicolePiece(loc_nicole, NicoleSoulGooBeltInventory, NicoleSoulGooBeltRendered, False)
+        RemoveNicoleSoulGooBelts(loc_nicole)
         WearNicolePiece(loc_nicole, NicoleGooSteelBraInventory, NicoleGooSteelBraRendered, False)
         WearNicolePiece(loc_nicole, NicoleWardedBraInventory, NicoleWardedBraRendered, False)
         RemoveNicoleChosenOnlySuit(loc_nicole)
@@ -714,7 +719,7 @@ Function EquipNicoleSet()
     elseif IsWardedSetDue()
         ; In her robes she wears no belt and no bra (the chastity is flavor text); a belt or bra from an earlier build comes off.
         WearNicolePiece(loc_nicole, NicoleGooSteelBeltInventory, NicoleGooSteelBeltRendered, False)
-        WearNicolePiece(loc_nicole, NicoleSoulGooBeltInventory, NicoleSoulGooBeltRendered, False)
+        RemoveNicoleSoulGooBelts(loc_nicole)
         WearNicolePiece(loc_nicole, NicoleWardedBeltInventory, NicoleWardedBeltRendered, False)
         WearNicolePiece(loc_nicole, NicoleGooSteelBraInventory, NicoleGooSteelBraRendered, False)
         WearNicolePiece(loc_nicole, NicoleWardedBraInventory, NicoleWardedBraRendered, False)
@@ -723,7 +728,7 @@ Function EquipNicoleSet()
         EquipNicoleWardedSet(loc_nicole, False)
     elseif GetStage() >= 70
         WearNicolePiece(loc_nicole, NicoleGooSteelBeltInventory, NicoleGooSteelBeltRendered, False)
-        WearNicolePiece(loc_nicole, NicoleSoulGooBeltInventory, NicoleSoulGooBeltRendered, False)
+        RemoveNicoleSoulGooBelts(loc_nicole)
         WearNicolePiece(loc_nicole, NicoleGooSteelBraInventory, NicoleGooSteelBraRendered, False)
         RemoveNicoleChosenOnlySuit(loc_nicole)
         RemoveNicoleBondage(loc_nicole)
@@ -745,8 +750,18 @@ Function EquipNicoleChosenSet(Actor akNicole)
         StorageUtil.SetIntValue(akNicole, NicoleSoulGooOutfitKey, 1)
     endif
     ; The belt group goes first: a Goo-Steel piece left on while the Warded one locks would count as a blocked device.
-    WearNicoleChoice(akNicole, GetNicoleChoice(GroupBelt), NicoleWardedBeltInventory, NicoleWardedBeltRendered, \
-        NicoleGooSteelBeltInventory, NicoleGooSteelBeltRendered, NicoleSoulGooBeltInventory, NicoleSoulGooBeltRendered)
+    ; Choice 3 is "a Soul-Goo belt", worn in her Color (Black, Red or White). Every other belt comes off before the chosen one goes on, so two belts
+    ; never share the slot: the Soul-Goo belts first unless one is chosen, then the Warded and Goo-Steel pair, then the chosen Soul-Goo belt.
+    Int loc_belt = GetNicoleChoice(GroupBelt)
+    if loc_belt != 3
+        RemoveNicoleSoulGooBelts(akNicole)
+    endif
+    WearNicoleChoice(akNicole, loc_belt, NicoleWardedBeltInventory, NicoleWardedBeltRendered, \
+        NicoleGooSteelBeltInventory, NicoleGooSteelBeltRendered, None, None)
+    if loc_belt == 3
+        WearNicoleChoice(akNicole, GetNicoleChoice(GroupColor), NicoleSoulGooBeltInventory, NicoleSoulGooBeltRendered, \
+            NicoleSoulGooBeltRedInventory, NicoleSoulGooBeltRedRendered, NicoleSoulGooBeltWhiteInventory, NicoleSoulGooBeltWhiteRendered)
+    endif
     WearNicoleChoice(akNicole, GetNicoleChoice(GroupBra), NicoleWardedBraInventory, NicoleWardedBraRendered, \
         NicoleGooSteelBraInventory, NicoleGooSteelBraRendered, None, None)
     WearNicolePiece(akNicole, NicoleWardedCollarInventory, NicoleWardedCollarRendered, True)
@@ -789,6 +804,13 @@ Function ApplyNicoleHood(Actor akNicole)
     endif
     WearNicoleChoice(akNicole, loc_color, NicoleLightBlackHoodInventory, NicoleLightBlackHoodRendered, \
         NicoleLightRedHoodInventory, NicoleLightRedHoodRendered, NicoleLightWhiteHoodInventory, NicoleLightWhiteHoodRendered)
+EndFunction
+
+; Takes off her Soul-Goo belt in every color.
+Function RemoveNicoleSoulGooBelts(Actor akNicole)
+    WearNicolePiece(akNicole, NicoleSoulGooBeltInventory, NicoleSoulGooBeltRendered, False)
+    WearNicolePiece(akNicole, NicoleSoulGooBeltRedInventory, NicoleSoulGooBeltRedRendered, False)
+    WearNicolePiece(akNicole, NicoleSoulGooBeltWhiteInventory, NicoleSoulGooBeltWhiteRendered, False)
 EndFunction
 
 ; Takes off every suit piece only the chosen set wears (the Light Black and White pieces, the Light Red hood), so a divorce hands her back to

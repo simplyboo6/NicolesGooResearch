@@ -37,6 +37,9 @@ internal static class NicoleDevices
         new(NicolePiece.LightWhiteBoots, ArmouredSoulGoo.Spec(ArmourClass.Light, ArmourColour.White, ArmourPiece.Boots)),
         new(NicolePiece.LightWhiteHood, ArmouredSoulGoo.Spec(ArmourClass.Light, ArmourColour.White, ArmourPiece.Hood)),
         new(NicolePiece.LightRedHood, ArmouredSoulGoo.Spec(ArmourClass.Light, ArmourColour.Red, ArmourPiece.Hood)),
+        // Her Soul-Goo belt in the Red and White of her Color (SoulGooBelt above is the Black one).
+        new(NicolePiece.SoulGooBeltRed, DeviceCatalog.SoulGooBeltRed),
+        new(NicolePiece.SoulGooBeltWhite, DeviceCatalog.SoulGooBeltWhite),
     ];
 
     /// <summary>One of her large ball gags: its piece, color, the DD inventory record the world model is copied from and the ArmorAddons the rendered record links.</summary>

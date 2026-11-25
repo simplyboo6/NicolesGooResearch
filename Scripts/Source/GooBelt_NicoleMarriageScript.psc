@@ -424,10 +424,10 @@ Function SetControlsUnlocked(Bool abValue)
     SyncGlobals()
 EndFunction
 
-; The ring's "Nicole's devices" button: shows the main menu in a loop (each submenu or toggle stores its choice at once and shows it in a
-; notification: a MESG button cannot show a value) until Done, then applies her set off this thread. Back in a submenu returns to the
+; The ring's Special button: UD shows the main menu and passes the pressed button as aiFirstPick, then this runs the main menu in a loop (each
+; submenu or toggle stores its choice at once and shows it in a notification: a MESG button cannot show a value) until Done, then applies her set off this thread. Back in a submenu returns to the
 ; main menu. Like the Warded lockout picker, the menus open inside UD's menu callback. True closes UD's device menu.
-Bool Function OpenDeviceControls()
+Bool Function OpenDeviceControls(Int aiFirstPick)
     GooBelt_QuestController loc_controller = GooProtection as GooBelt_QuestController
     if !loc_controller || !ControlsMainMsg
         Debug.Trace("GooBelt: cannot open Nicole's device controls (controller or menu missing)")
@@ -435,8 +435,8 @@ Bool Function OpenDeviceControls()
     endif
     _setChanged = False
     Bool loc_done = False
+    Int loc_pick = aiFirstPick
     while !loc_done
-        Int loc_pick = ControlsMainMsg.Show()
         if loc_pick == MainBelt
             PickBelt(loc_controller)
         elseif loc_pick == MainBra
@@ -453,6 +453,9 @@ Bool Function OpenDeviceControls()
             ToggleChoice(loc_controller, loc_controller.GroupBondage, "Bondage")
         else
             loc_done = True
+        endif
+        if !loc_done
+            loc_pick = ControlsMainMsg.Show()
         endif
     endwhile
     FinishControls()

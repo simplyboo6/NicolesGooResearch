@@ -1530,21 +1530,6 @@
       "textSha256": "a97df090143a92c1d2a0bdd4ab411b857378894b03a134585436bdec6db7c2ad",
       "voice": "nicole"
     },
-    "goobelt_ni_goobelt_nicolem_00000a85_1.fuz": {
-      "anchorSha256": "f58381c4f13253bf1581539af6b7aa892d5916b23a2901f4e6ce9ff665992f86",
-      "attempt": 1,
-      "baseRevision": "fd4b254389122332181a7c3db7f27e918eec64e3",
-      "durationSeconds": 3.99,
-      "f0": 170.9,
-      "fuzSha256": "e685f28f00ed62e93f742e9ca8e67c9594160c09acb4bf270fb181fa66a1d2f6",
-      "guardsOk": true,
-      "mood": "warm",
-      "rawSha256": "f4289c623f86ea18a72a61c7ff7d19f96e09ef40a8e7907dae4e00fd02d41fda",
-      "seed": 1138612457,
-      "similarity": 0.9889,
-      "textSha256": "e5ae4a8bb60eca6d4d625c4a6c53a7c0e93dffd21d8a81ec9c1a40d20e501b75",
-      "voice": "nicole"
-    },
     "goobelt_ni_goobelt_nicolem_00000aab_1.fuz": {
       "anchorSha256": "f58381c4f13253bf1581539af6b7aa892d5916b23a2901f4e6ce9ff665992f86",
       "attempt": 1,

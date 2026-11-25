@@ -124,4 +124,7 @@ internal enum NicolePiece
     BlackGag,
     RedGag,
     WhiteGag,
+    // Nicole's Soul-Goo belt in the Red and White of her Color (the Black one is SoulGooBelt), from 0x000ADC.
+    SoulGooBeltRed,
+    SoulGooBeltWhite,
 }

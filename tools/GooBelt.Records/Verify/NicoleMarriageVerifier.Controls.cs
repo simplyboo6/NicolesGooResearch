@@ -67,8 +67,8 @@ internal static partial class NicoleMarriageVerifier
         context.Check("no controls menu has a Collar button and no collar bark topic exists",
             main is not null && main.MenuButtons.All(button => button.Text.String?.Contains("Collar", StringComparison.OrdinalIgnoreCase) != true)
             && mod.DialogTopics.All(topic => topic.EditorID != "GooBelt_NicoleControlsCollarTopic"));
-        context.Check("eleven message records (the Warded menu, the restraints' menu, the lockout picker, the ring's menu, the controls main menu and six submenus)",
-            mod.Messages.Count == 11);
+        context.Check("ten message records (the Warded menu, the restraints' menu, the lockout picker, the controls main menu, which is also the ring's Special menu, and six submenus)",
+            mod.Messages.Count == 10);
     }
 
     private static void VerifyControlsBarks(VerificationContext context, Quest quest, FormKey nicole)
@@ -100,12 +100,16 @@ internal static partial class NicoleMarriageVerifier
 
         var main = mod.Quests.SingleOrDefault(candidate => candidate.EditorID == "GooProtection");
         var controller = main?.VirtualMachineAdapter?.Scripts.SingleOrDefault(script => script.Name == "GooBelt_QuestController");
-        context.Check("the quest controller links the marriage quest as NicoleMarriage and the two new pairs (000A86-000A89)",
+        context.Check("the quest controller links the marriage quest as NicoleMarriage and the two new pairs (000A86-000A89) and her Red and White Soul-Goo belts (000ADC-000ADF)",
             controller is not null && context.ObjectProperty(controller, "NicoleMarriage") == quest.FormKey
             && context.ObjectProperty(controller, "NicoleSoulGooBeltInventory") == new FormKey(GooBelt, 0xA86)
             && context.ObjectProperty(controller, "NicoleSoulGooBeltRendered") == new FormKey(GooBelt, 0xA87)
             && context.ObjectProperty(controller, "NicoleGooSteelBraInventory") == new FormKey(GooBelt, 0xA88)
-            && context.ObjectProperty(controller, "NicoleGooSteelBraRendered") == new FormKey(GooBelt, 0xA89));
+            && context.ObjectProperty(controller, "NicoleGooSteelBraRendered") == new FormKey(GooBelt, 0xA89)
+            && context.ObjectProperty(controller, "NicoleSoulGooBeltRedInventory") == new FormKey(GooBelt, 0xADC)
+            && context.ObjectProperty(controller, "NicoleSoulGooBeltRedRendered") == new FormKey(GooBelt, 0xADD)
+            && context.ObjectProperty(controller, "NicoleSoulGooBeltWhiteInventory") == new FormKey(GooBelt, 0xADE)
+            && context.ObjectProperty(controller, "NicoleSoulGooBeltWhiteRendered") == new FormKey(GooBelt, 0xADF));
     }
 
     private static void VerifyControlsScriptSources(VerificationContext context, string repoRoot)
@@ -118,8 +122,9 @@ internal static partial class NicoleMarriageVerifier
 
         var quest = Read("GooBelt_NicoleMarriageScript");
         context.Check("OpenDeviceControls is no longer a stub: it loops the main menu, stores each choice and applies off the menu thread",
-            quest.Contains("Bool Function OpenDeviceControls()", StringComparison.Ordinal)
-            && quest.Contains("ControlsMainMsg.Show()", StringComparison.Ordinal)
+            quest.Contains("Bool Function OpenDeviceControls(Int aiFirstPick)", StringComparison.Ordinal)
+            && quest.Contains("loc_pick = ControlsMainMsg.Show()", StringComparison.Ordinal)
+            && quest.Contains("Int loc_pick = aiFirstPick", StringComparison.Ordinal)
             && quest.Contains("FinishControls()", StringComparison.Ordinal)
             && quest.Contains("RegisterForSingleUpdate(ApplyDelaySeconds)", StringComparison.Ordinal));
         context.Check("Done applies only while Nicole's 3D is loaded and UD is not busy (the busy bark, then a retry from OnUpdate); away, the choice is only stored",
@@ -157,7 +162,9 @@ internal static partial class NicoleMarriageVerifier
         var stageBranch = equipSet.IndexOf("elseif GetStage() >= 70", StringComparison.Ordinal);
         var stageEnd = equipSet.IndexOf("endif", stageBranch < 0 ? 0 : stageBranch, StringComparison.Ordinal);
         bool Removes(int from, int to, string piece) =>
-            from >= 0 && to > from && equipSet[from..to].Contains($"WearNicolePiece(loc_nicole, Nicole{piece}Inventory, Nicole{piece}Rendered, False)", StringComparison.Ordinal);
+            from >= 0 && to > from && equipSet[from..to].Contains(
+                piece == "SoulGooBelt" ? "RemoveNicoleSoulGooBelts(loc_nicole)" : $"WearNicolePiece(loc_nicole, Nicole{piece}Inventory, Nicole{piece}Rendered, False)",
+                StringComparison.Ordinal);
         // The chosen set's suit pieces that no stage-based branch wears: every stage-based branch calls the helper that takes them all off.
         var removeSuit = controller[controller.IndexOf("Function RemoveNicoleChosenOnlySuit(", StringComparison.Ordinal)..];
         removeSuit = removeSuit[..removeSuit.IndexOf("EndFunction", StringComparison.Ordinal)];
@@ -176,6 +183,14 @@ internal static partial class NicoleMarriageVerifier
             new[] { "GooSteelBelt", "SoulGooBelt", "GooSteelBra", "WardedBra" }.All(piece => Removes(redBranch, wardedBranch, piece))
             && new[] { "GooSteelBelt", "SoulGooBelt", "GooSteelBra", "WardedBelt", "WardedBra" }.All(piece => Removes(wardedBranch, stageBranch, piece))
             && new[] { "GooSteelBelt", "SoulGooBelt", "GooSteelBra" }.All(piece => Removes(stageBranch, stageEnd, piece)));
+        var removeBelts = controller[controller.IndexOf("Function RemoveNicoleSoulGooBelts(", StringComparison.Ordinal)..];
+        removeBelts = removeBelts[..removeBelts.IndexOf("EndFunction", StringComparison.Ordinal)];
+        context.Check("her Soul-Goo belt follows her Color: RemoveNicoleSoulGooBelts takes off all three colors, the chosen set takes them off unless the belt choice is 3 and wears the Color's belt after the other belts are off, and IsChosenNicolePiece matches the Color's belt",
+            new[] { "SoulGooBelt", "SoulGooBeltRed", "SoulGooBeltWhite" }.All(piece =>
+                removeBelts.Contains($"WearNicolePiece(akNicole, Nicole{piece}Inventory, Nicole{piece}Rendered, False)", StringComparison.Ordinal))
+            && controller.Contains("    if loc_belt != 3\n        RemoveNicoleSoulGooBelts(akNicole)\n    endif\n    WearNicoleChoice(akNicole, loc_belt, NicoleWardedBeltInventory,", StringComparison.Ordinal)
+            && controller.Contains("    if loc_belt == 3\n        WearNicoleChoice(akNicole, GetNicoleChoice(GroupColor), NicoleSoulGooBeltInventory, NicoleSoulGooBeltRendered, \\\n            NicoleSoulGooBeltRedInventory, NicoleSoulGooBeltRedRendered, NicoleSoulGooBeltWhiteInventory, NicoleSoulGooBeltWhiteRendered)", StringComparison.Ordinal)
+            && controller.Contains("(loc_belt == 3 && IsColorPiece(akItem, GetNicoleChoice(GroupColor), NicoleSoulGooBeltInventory, NicoleSoulGooBeltRendered, \\\n            NicoleSoulGooBeltRedInventory,", StringComparison.Ordinal));
         context.Check("IsNicoleSetPiece and IsHoodDue follow the stored choices once the controls are unlocked",
             controller.Contains("Bool Function IsNicoleSetPiece(Form akItem)\n    if AreNicoleControlsUnlocked()\n        return IsChosenNicolePiece(akItem)", StringComparison.Ordinal)
             && controller.Contains("Bool Function IsHoodDue()\n    if AreNicoleControlsUnlocked()", StringComparison.Ordinal)

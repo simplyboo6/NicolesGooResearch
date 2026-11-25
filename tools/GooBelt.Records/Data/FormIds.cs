@@ -478,12 +478,11 @@ internal static class FormIds
     public static readonly FormKey NicoleRingInventory = Id(0x000A7D);
     public static readonly FormKey NicoleRingRendered = Id(0x000A7E);
     public static readonly FormKey NicoleRingArmature = Id(0x000A7F);
-    public static readonly FormKey RingSpecialMsg = Id(0x000A80);
+    // 0x000A80 was the ring's own Special MESG ("Nicole's devices" and "(Back)"), replaced by the controls main menu (0x000A8A); it stays retired, never reuse it.
     public static readonly FormKey MarriageRingLoveTopic = Id(0x000A81);
     public static readonly FormKey MarriageRingLoveBranch = Id(0x000A82);
     public static readonly FormKey MarriageRingLoveInfo = Id(0x000A83);
-    public static readonly FormKey MarriageRingCollarTopic = Id(0x000A84);
-    public static readonly FormKey MarriageRingCollarInfo = Id(0x000A85);
+    // 0x000A84 and 0x000A85 were the "What about the collar?" topic and its INFO, removed with the follow-up; they stay retired, never reuse them.
 
     // Nicole's Ring batch B3a: "Stay at your farmhouse for now." (a topic of the marriage quest that her post-wedding INFO links to), its
     // blocking branch and its INFO (0x000A10-0x000A12).
@@ -524,12 +523,18 @@ internal static class FormIds
     internal const NicolePiece NicoleGagFirstPiece = NicolePiece.BlackGag;
     private const uint NicoleGagBase = 0x000AD6;
 
+    // Her Red and White Soul-Goo belts: two pairs from 0x000ADC to 0x000ADF, after the gags.
+    internal const NicolePiece NicoleBeltColorFirstPiece = NicolePiece.SoulGooBeltRed;
+    private const uint NicoleBeltColorBase = 0x000ADC;
+
     public static FormKey NicoleInventory(NicolePiece piece) => Id(NicolePieceBase(piece));
 
     public static FormKey NicoleRendered(NicolePiece piece) => Id(NicolePieceBase(piece) + 1u);
 
     private static uint NicolePieceBase(NicolePiece piece) =>
-        piece >= NicoleGagFirstPiece
+        piece >= NicoleBeltColorFirstPiece
+            ? NicoleBeltColorBase + 2u * (uint)(piece - NicoleBeltColorFirstPiece)
+            : piece >= NicoleGagFirstPiece
             ? NicoleGagBase + 2u * (uint)(piece - NicoleGagFirstPiece)
             : piece >= NicoleArmouredFirstPiece
             ? NicoleArmouredBase + 2u * (uint)(piece - NicoleArmouredFirstPiece)
