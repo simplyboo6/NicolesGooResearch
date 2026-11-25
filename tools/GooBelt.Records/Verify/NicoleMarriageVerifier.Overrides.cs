@@ -557,8 +557,8 @@ internal static partial class NicoleMarriageVerifier
             topic?.EditorID == "GooBelt_NicoleMarriageFarmhouseTopic" && topic.Name?.String == "Stay at your farmhouse for now."
             && topic.Quest.FormKeyNullable == new FormKey(GooBelt, 0xA05));
         var branch = mod.DialogBranches.SingleOrDefault(candidate => candidate.FormKey == new FormKey(GooBelt, 0xA11));
-        context.Check("the farmhouse branch 000A11 is a blocking player branch, not top-level, starting at the farmhouse topic",
-            branch?.Flags == DialogBranch.Flag.Blocking && branch.Category == DialogBranch.CategoryType.Player
+        context.Check("the farmhouse branch 000A11 is a plain (flags none) player branch starting at the farmhouse topic",
+            (branch?.Flags ?? 0) == 0 && branch is not null && branch.Category == DialogBranch.CategoryType.Player
             && branch.StartingTopic.FormKeyNullable == new FormKey(GooBelt, 0xA10) && topic?.Branch.FormKeyNullable == branch.FormKey);
         var info = topic?.Responses.SingleOrDefault();
         context.Check("the farmhouse INFO 000A12 is Nicole-only and a goodbye with the spec's line",

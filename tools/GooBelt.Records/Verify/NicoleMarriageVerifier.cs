@@ -230,6 +230,22 @@ internal static partial class NicoleMarriageVerifier
         context.Check("branch 000A07 is a top-level player branch starting at the proposal topic 000A06",
             branch?.FormKey == new FormKey(GooBelt, 0xA07) && branch.Category == DialogBranch.CategoryType.Player
             && branch.Flags == DialogBranch.Flag.TopLevel && branch.StartingTopic.FormKeyNullable == new FormKey(GooBelt, 0xA06));
+        // A Blocking branch's starting topic plays on any activation whose INFO conditions pass (seen in game 0.3.133), so every INFO of one needs a
+        // gate beyond GetIsID. Vanilla's Blocking branches (02E436, 003F71) are FIN-gated.
+        foreach (var blocking in mod.DialogBranches.Where(candidate => candidate.Flags?.HasFlag(DialogBranch.Flag.Blocking) == true))
+        {
+            var start = mod.DialogTopics.SingleOrDefault(candidate => candidate.FormKey == blocking.StartingTopic.FormKeyNullable);
+            context.Check($"Blocking branch {blocking.EditorID} has every INFO of its starting topic gated by a condition other than GetIsID",
+                start is not null && start.Responses.Count > 0
+                && start.Responses.All(info => info.Conditions.Any(condition => condition.Data is not IGetIsIDConditionDataGetter)));
+        }
+
+        foreach (var key in new uint[] { 0xABE, 0xAB0, 0xAB7, 0xA11 })
+        {
+            var plain = mod.DialogBranches.SingleOrDefault(candidate => candidate.FormKey == new FormKey(GooBelt, key));
+            context.Check($"branch 000{key:X}: a plain branch (flags none), so its topic plays only when an INFO links to it", plain is not null && (plain.Flags ?? 0) == 0);
+        }
+
         var view = mod.DialogViews.SingleOrDefault(candidate => candidate.FormKey == new FormKey(GooBelt, 0xA0F));
         context.Check("view 000A0F is GooBelt_NicoleMarriageView on the marriage quest and lists branches 000A07, 000A11, 000A82, 000AA5, 000ABE, 000AB0 and 000AB7",
             view?.EditorID == "GooBelt_NicoleMarriageView" && view.Quest.FormKey == quest.FormKey

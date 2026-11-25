@@ -98,8 +98,8 @@ internal static partial class NicoleMarriageVerifier
             firstLine == (name.StartsWith("Elope", StringComparison.Ordinal) ? ElopeLines[0] : RingLines[0]));
 
         var branch = mod.DialogBranches.SingleOrDefault(candidate => Describe(candidate.FormKey) == branchKey);
-        context.Check($"{name}: chain branch {branchKey} is a blocking player branch of the marriage quest, not top-level, starting at {chain[0].Topic}",
-            branch is not null && branch.Category == DialogBranch.CategoryType.Player && branch.Flags == DialogBranch.Flag.Blocking
+        context.Check($"{name}: chain branch {branchKey} is a plain (flags none) player branch of the marriage quest, starting at {chain[0].Topic}",
+            branch is not null && branch.Category == DialogBranch.CategoryType.Player && (branch.Flags ?? 0) == 0
             && branch.Quest.FormKey == quest && branch.StartingTopic.FormKeyNullable is { } start && Describe(start) == chain[0].Topic);
 
         var lastIndex = chain.Length - 1;

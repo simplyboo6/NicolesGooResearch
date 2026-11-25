@@ -414,8 +414,11 @@ internal static partial class Dialogue
     private sealed record ChainLine(FormKey Topic, FormKey Info, string Name, string Line);
 
     // A force-greet plays only the first line of an INFO, so the lines after the first are chained one per INFO, like vanilla's 003D71 to 003D72:
-    // each INFO but the last is an InvisibleContinue that links to the next topic. The topics are ours, in one blocking branch of the marriage quest
+    // each INFO but the last is an InvisibleContinue that links to the next topic. The topics are ours, in one plain branch of the marriage quest
     // that starts at the first of them and is reached only through the link. The last INFO gets lastFlags, and the caller adds its links.
+    // The branch is plain (neither top-level nor blocking): a Blocking branch's starting topic plays on any activation whose INFO conditions pass, and
+    // these INFOs are gated only by GetIsID Nicole (seen in game 0.3.133). Reasoned, unverified: a plain branch never plays from the dialogue root,
+    // but its topics still play when an INFO links to them.
     private static (DialogBranch Branch, List<DialogResponses> Infos) BuildMarriageChain(
         SkyrimMod mod, Npc nicole, FormKey branchKey, string branchEditorId, DialogResponses.Flag lastFlags, params ChainLine[] lines)
     {
@@ -424,7 +427,7 @@ internal static partial class Dialogue
         branch.EditorID = branchEditorId;
         branch.Quest = new FormLink<IQuestGetter>(quest.FormKey);
         branch.Category = DialogBranch.CategoryType.Player;
-        branch.Flags = DialogBranch.Flag.Blocking;
+        branch.Flags = 0;
 
         var infos = new List<DialogResponses>();
         for (var index = 0; index < lines.Length; index++)
@@ -598,13 +601,14 @@ internal static partial class Dialogue
         topic.Subtype = DialogTopic.SubtypeEnum.Custom;
         topic.SubtypeName = "CUST";
 
-        // Reached only from her greeting, so not top-level; blocking like the vanilla branch of the greeting's choices (02E436).
+        // Reached only from her greeting's link, so neither top-level nor blocking: a Blocking branch would play this INFO (GetIsID Nicole only)
+        // on any activation, and the vanilla Blocking branch of the greeting's choices (02E436) is FIN-gated where ours is not.
         var branch = mod.DialogBranches.AddNew().WithFormKey(FormIds.MarriageFarmhouseBranch);
         branch.EditorID = "GooBelt_NicoleMarriageFarmhouseBranch";
         branch.Quest = new FormLink<IQuestGetter>(quest.FormKey);
         branch.StartingTopic = new FormLinkNullable<IDialogTopicGetter>(topic.FormKey);
         branch.Category = DialogBranch.CategoryType.Player;
-        branch.Flags = DialogBranch.Flag.Blocking;
+        branch.Flags = 0;
         topic.Branch = new FormLinkNullable<IDialogBranchGetter>(branch.FormKey);
 
         var info = NewNicoleInfo(
