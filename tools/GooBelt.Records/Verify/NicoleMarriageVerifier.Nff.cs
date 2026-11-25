@@ -46,9 +46,9 @@ internal static partial class NicoleMarriageVerifier
         context.Check("the Elope package targets the player (a single reference, 000014) like the vanilla forcegreet",
             targets.Count == 1 && targets[0].Type == PackageDataTarget.Types.SingleRef
             && targets[0].Target is IPackageTargetSpecificReferenceGetter reference && reference.Reference.FormKeyNullable == new FormKey(Skyrim, 0x14));
-        context.Check("the Elope package's one condition is GetVMQuestVariable on the marriage state == 4 (eloped)",
+        context.Check("the Elope package's one condition is GetGlobalValue on the marriage state global == 4 (eloped)",
             package is not null && package.Conditions.Select(condition => Describe(condition, nicole))
-                .SequenceEqual(["GetVMQuestVariable GooBelt.esp:000A05 ::MarriageState_var == 4"]));
+                .SequenceEqual(["GetGlobalValue GooBelt.esp:000ABF == 4"]));
         var alias = quest.Aliases.SingleOrDefault(candidate => candidate.ID == 1);
         context.Check("Nicole's alias carries the Elope package and no other",
             alias is not null && alias.PackageData.Select(link => link.FormKey).SequenceEqual([new FormKey(GooBelt, 0xAA2)]));

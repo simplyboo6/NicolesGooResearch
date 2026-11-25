@@ -36,7 +36,7 @@ internal static partial class NicoleMarriageVerifier
     {
         var mod = context.Mod;
         var quest = new FormKey(GooBelt, 0xA05);
-        var elopeState = "GetVMQuestVariable GooBelt.esp:000A05 ::MarriageState_var == 4";
+        var elopeState = "GetGlobalValue GooBelt.esp:000ABF == 4";
         var marriageProperty = Object("Marriage", "GooBelt.esp:000A05");
         // The first line's gate, which every chained line repeats (FIN stage 10, not 5, so it holds through the speech: the house choice sets 10 afterward).
         string[] postWeddingGate = [$"GetStageDone {Wedding} 100 == 1", $"GetStageDone {Wedding} 200 == 0", $"GetStageDone {Fin} 10 == 0", Alias0, NoChildOnPlayer];

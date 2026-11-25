@@ -54,20 +54,20 @@ internal static partial class Dialogue
 
         var info = NewNicoleInfo(mod, topic, FormIds.ElopeInfo, "GooBelt_NicoleElopeInfo", nicole, goodbye: false, MarriageElopeLines[0]);
         info.Flags = new DialogResponseFlags { Flags = DialogResponses.Flag.InvisibleContinue };
-        info.Conditions.Add(MarriageVariableCondition(MarriageStateVariable, CompareOperator.EqualTo, MarriageStateEloped));
+        info.Conditions.Add(MarriageGlobalCondition(FormIds.NicoleMarriageState, CompareOperator.EqualTo, MarriageStateEloped));
         info.LinkTo.Add(new FormLink<IDialogTopicGetter>(FormIds.ElopeLine2Topic));
         topic.Responses.Add(info);
 
         // Goodbye closes the conversation once the lines are said: nothing is left to choose.
         var (chainBranch, chain) = BuildMarriageChain(
             mod, nicole, FormIds.ElopeChainBranch, "GooBelt_NicoleElopeChainBranch", DialogResponses.Flag.Goodbye,
-            () => [MarriageVariableCondition(MarriageStateVariable, CompareOperator.EqualTo, MarriageStateEloped)],
+            () => [MarriageGlobalCondition(FormIds.NicoleMarriageState, CompareOperator.EqualTo, MarriageStateEloped)],
             new(FormIds.ElopeLine2Topic, FormIds.ElopeLine2Info, "ElopeLine2", MarriageElopeLines[1]),
             new(FormIds.ElopeLine3Topic, FormIds.ElopeLine3Info, "ElopeLine3", MarriageElopeLines[2]),
             new(FormIds.ElopeLine4Topic, FormIds.ElopeLine4Info, "ElopeLine4", MarriageElopeLines[3]));
         AttachFragment(chain[^1], MarriageElopeScript, BuildHelpers.ObjectProperty("Marriage", FormIds.NicoleMarriageQuest));
 
-        var package = Packages.BuildElopeForcegreet(mod, skyrim, FormIds.ElopeTopic, MarriageVariableCondition(MarriageStateVariable, CompareOperator.EqualTo, MarriageStateEloped));
+        var package = Packages.BuildElopeForcegreet(mod, skyrim, FormIds.ElopeTopic, MarriageGlobalCondition(FormIds.NicoleMarriageState, CompareOperator.EqualTo, MarriageStateEloped));
         nicoleAlias.PackageData.Add(new FormLink<IPackageGetter>(package.FormKey));
         return [branch, chainBranch];
     }

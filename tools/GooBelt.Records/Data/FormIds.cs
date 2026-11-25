@@ -588,6 +588,12 @@ internal static class FormIds
     public static readonly FormKey ElopeLine4Info = Id(0x000ABD);
     public static readonly FormKey ElopeChainBranch = Id(0x000ABE);
 
+    // Short globals the quest script keeps in sync (SyncGlobals) for the marriage dialogue's conditions: GetVMQuestVariable on the script's own
+    // variables did not make the proposal show in game (0.3.136), so no condition reads the script any more.
+    public static readonly FormKey NicoleMarriageState = Id(0x000ABF);
+    public static readonly FormKey NicoleProposalReady = Id(0x000AC0);
+    public static readonly FormKey NicoleRingControls = Id(0x000AC1);
+
     /// <summary>Every FormKey declared above, named fields and computed tables alike.</summary>
     internal static IReadOnlyList<FormKey> All { get; } = BuildAll();
 

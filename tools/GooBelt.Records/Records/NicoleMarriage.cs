@@ -17,8 +17,6 @@ internal static partial class Dialogue
     private const string MarriageProposeScript = "TIF_GooBelt_MarriagePropose";
     private const string MarriageDeclineScript = "TIF_GooBelt_MarriageDecline";
 
-    // The proposal unlocks at this many teammate days (spec "Relationship timer").
-    private const float ProposalDays = 14;
     // The marriage state values the proposal tests (GooBelt_NicoleMarriageScript): 0 none and 1 declined, the two that may propose.
     private const float ProposableStateMax = 1;
     // RelationshipMarriage stage 20 is "agreed to marry" (vanilla's TIF__000CDA0A sets it).
@@ -26,11 +24,21 @@ internal static partial class Dialogue
     // The courting quest's LoveInterest alias.
     private const int CourtingLoveInterestAliasId = 0;
 
-    // GetVMQuestVariable names of the quest script's two Auto properties: the compiler's backing variable "::<Name>_var", as DD's
-    // "::canTalk_var" (verified in the compiled PEX: Auto properties get it, a plain variable does not).
-    internal const string MarriageTeammateDaysVariable = "::TeammateDays_var";
-    internal const string MarriageStateVariable = "::MarriageState_var";
-    internal const string MarriageControlsUnlockedVariable = "::ControlsUnlocked_var";
+    // The mirrored globals: short, not constant, 0 until the script's first SyncGlobals.
+    private static void BuildMarriageGlobals(SkyrimMod mod)
+    {
+        foreach (var (key, editorId) in new[]
+        {
+            (FormIds.NicoleMarriageState, "GooBelt_NicoleMarriageState"),
+            (FormIds.NicoleProposalReady, "GooBelt_NicoleProposalReady"),
+            (FormIds.NicoleRingControls, "GooBelt_NicoleRingControls"),
+        })
+        {
+            var global = new GlobalShort(mod) { EditorID = editorId, Data = 0 };
+            global.WithFormKey(key);
+            mod.Globals.Add(global);
+        }
+    }
 
     private static void BuildNicoleMarriage(SkyrimMod mod, SkyrimMod skyrim, Npc nicole)
     {
@@ -52,6 +60,10 @@ internal static partial class Dialogue
         script.Properties.Add(BuildHelpers.ObjectProperty("RingInventory", FormIds.NicoleRingInventory));
         script.Properties.Add(BuildHelpers.ObjectProperty("RingRendered", FormIds.NicoleRingRendered));
         script.Properties.Add(BuildHelpers.ObjectProperty("PlayerMarriedFaction", GameForms.PlayerMarriedFaction));
+        script.Properties.Add(BuildHelpers.ObjectProperty("MarriageStateGlobal", FormIds.NicoleMarriageState));
+        script.Properties.Add(BuildHelpers.ObjectProperty("ProposalReadyGlobal", FormIds.NicoleProposalReady));
+        script.Properties.Add(BuildHelpers.ObjectProperty("RingControlsGlobal", FormIds.NicoleRingControls));
+        BuildMarriageGlobals(mod);
         // The device-control menus and barks (batch B5).
         script.Properties.Add(BuildHelpers.ObjectProperty("ControlsMainMsg", FormIds.ControlsMainMsg));
         foreach (var (name, key, _, _) in NicoleControlsMenu.Groups)
@@ -91,8 +103,9 @@ internal static partial class Dialogue
             "Marry you? I'd hoped you might ask.",
             "I'll say yes, but I want one thing from you first.",
             "A ring of mine, not the temple's. Once it's on, it stays on.");
-        info.Conditions.Add(MarriageVariableCondition(MarriageTeammateDaysVariable, CompareOperator.GreaterThanOrEqualTo, ProposalDays));
-        info.Conditions.Add(MarriageVariableCondition(MarriageStateVariable, CompareOperator.LessThanOrEqualTo, ProposableStateMax));
+        // ProposalReady is 1 once TeammateDays >= 14 (spec "Relationship timer").
+        info.Conditions.Add(MarriageGlobalCondition(FormIds.NicoleProposalReady, CompareOperator.EqualTo, 1));
+        info.Conditions.Add(MarriageGlobalCondition(FormIds.NicoleMarriageState, CompareOperator.LessThanOrEqualTo, ProposableStateMax));
         info.Conditions.Add(PlayerWearsKeywordCondition(GameForms.ZadDeviousGag, CompareOperator.EqualTo, 0));
         info.Conditions.Add(InFactionCondition(GameForms.PlayerMarriedFaction, 0));
         info.Conditions.Add(PlayerInFactionCondition(GameForms.PlayerMarriedFaction, 0));
@@ -142,9 +155,9 @@ internal static partial class Dialogue
         BuildMarriageDivorceLines(mod, quest, nicole, script);
     }
 
-    // GetVMQuestVariable on the marriage quest, encoded like DD's canTalk test (Dialogue.cs BuildNicoleGagDialogue).
-    private static ConditionFloat MarriageVariableCondition(string variable, CompareOperator op, float value) =>
-        QuestVariableCondition(FormIds.NicoleMarriageQuest, variable, op, value);
+    // GetGlobalValue on one of the quest script's mirrored globals (GooBelt_NicoleMarriageScript.SyncGlobals).
+    private static ConditionFloat MarriageGlobalCondition(FormKey global, CompareOperator op, float value) =>
+        Conditions.GlobalCondition(global, op, value);
 
     // GetInFaction on the player (the speaker's own test is InFactionCondition).
     private static ConditionFloat PlayerInFactionCondition(FormKey faction, float value)

@@ -28,8 +28,8 @@ internal static partial class NicoleMarriageVerifier
     private static readonly string[] ProposeConditions =
     [
         IsNicole,
-        "GetVMQuestVariable GooBelt.esp:000A05 ::TeammateDays_var >= 14",
-        "GetVMQuestVariable GooBelt.esp:000A05 ::MarriageState_var <= 1",
+        "GetGlobalValue GooBelt.esp:000AC0 == 1",
+        "GetGlobalValue GooBelt.esp:000ABF <= 1",
         "WornHasKeyword Devious Devices - Assets.esm:007EB8 == 0" + PlayerRunOn,
         $"GetInFaction {PlayerMarriedFaction} == 0",
         $"GetInFaction {PlayerMarriedFaction} == 0" + PlayerRunOn,
@@ -90,6 +90,7 @@ internal static partial class NicoleMarriageVerifier
         VerifyNicoleRecord(context, nicole);
         VerifyScripts(context, repoRoot);
         VerifyRing(context, quest, nicole.FormKey, repoRoot);
+        VerifyMarriageGlobals(context, quest, repoRoot);
         VerifyOverrides(context, repoRoot, nicole.FormKey);
         VerifyNffPaths(context, quest, nicole.FormKey, repoRoot);
     }
@@ -109,7 +110,7 @@ internal static partial class NicoleMarriageVerifier
         var script = adapter?.Scripts.SingleOrDefault(candidate => candidate.Name == "GooBelt_NicoleMarriageScript");
         context.Check("the quest carries exactly GooBelt_NicoleMarriageScript", adapter?.Scripts.Count == 1 && script is not null);
         var properties = script?.Properties.OfType<IScriptObjectPropertyGetter>().ToList() ?? [];
-        context.Check("the script has exactly 28 properties, all objects (the ten of the timer, ring and faction, the nine control menus, the seven bark topics and the two divorce lines)", script?.Properties.Count == 28 && properties.Count == 28);
+        context.Check("the script has exactly 31 properties, all objects (the thirteen of the timer, ring, faction and mirrored globals, the nine control menus, the seven bark topics and the two divorce lines)", script?.Properties.Count == 31 && properties.Count == 31);
         (string Name, FormKey Key)[] questProperties =
         [
             ("RelationshipMarriage", new FormKey(Skyrim, 0x074793)),
@@ -311,6 +312,64 @@ internal static partial class NicoleMarriageVerifier
     }
 
     // The timer script and fragment sources exist and keep the variable names the proposal's conditions read.
+    // GetVMQuestVariable on our own quest script's variables did not make the proposal show in game (0.3.136), so the dialogue reads three globals
+    // that GooBelt_NicoleMarriageScript.SyncGlobals keeps in step with the script.
+    private static void VerifyMarriageGlobals(VerificationContext context, Quest quest, string repoRoot)
+    {
+        var mod = context.Mod;
+        (string EditorId, uint Id, string Property)[] expected =
+        [
+            ("GooBelt_NicoleMarriageState", 0xABF, "MarriageStateGlobal"),
+            ("GooBelt_NicoleProposalReady", 0xAC0, "ProposalReadyGlobal"),
+            ("GooBelt_NicoleRingControls", 0xAC1, "RingControlsGlobal"),
+        ];
+        var script = (quest.VirtualMachineAdapter as IQuestAdapterGetter)?.Scripts.SingleOrDefault(candidate => candidate.Name == "GooBelt_NicoleMarriageScript");
+        foreach (var (editorId, id, property) in expected)
+        {
+            var global = mod.Globals.SingleOrDefault(candidate => candidate.EditorID == editorId);
+            context.Check($"{editorId} is a short global at 000{id:X}, 0 by default and not constant, and the quest script's {property}",
+                global is IGlobalShortGetter { Data: 0 } && global.FormKey == new FormKey(GooBelt, id)
+                && (global.MajorFlags & Global.MajorFlag.Constant) == 0
+                && script?.Properties.OfType<IScriptObjectPropertyGetter>().Any(candidate => candidate.Name == property && candidate.Object.FormKey == global.FormKey) == true);
+        }
+
+        var readers = mod.DialogTopics.SelectMany(topic => topic.Responses).Select(info => (info.EditorID, info.Conditions))
+            .Concat(mod.Packages.Select(package => (package.EditorID, package.Conditions)))
+            .Where(item => item.Item2.Any(condition => condition.Data is IGetVMQuestVariableConditionDataGetter variable
+                && variable.Quest.Link.FormKey == FormIds.NicoleMarriageQuest))
+            .Select(item => item.Item1)
+            .ToList();
+        context.Check("no INFO or package condition is GetVMQuestVariable on the marriage quest 000A05" + (readers.Count > 0 ? $": {string.Join(", ", readers)}" : string.Empty),
+            readers.Count == 0);
+
+        var text = ReadSource(repoRoot, "GooBelt_NicoleMarriageScript");
+        string Body(string header)
+        {
+            var start = text.IndexOf(header, StringComparison.Ordinal);
+            var end = start < 0 ? -1 : text.IndexOf("\nEndFunction", start, StringComparison.Ordinal);
+            var endEvent = start < 0 ? -1 : text.IndexOf("\nEndEvent", start, StringComparison.Ordinal);
+            var stop = new[] { end, endEvent }.Where(index => index >= 0).DefaultIfEmpty(-1).Min();
+            return start < 0 || stop < 0 ? string.Empty : text[start..stop];
+        }
+
+        context.Check("SyncGlobals sets all three globals from MarriageState, TeammateDays against ProposalDays and ControlsUnlocked",
+            Body("Function SyncGlobals()") is { Length: > 0 } sync
+            && sync.Contains("MarriageStateGlobal", StringComparison.Ordinal) && sync.Contains("ProposalReadyGlobal", StringComparison.Ordinal)
+            && sync.Contains("RingControlsGlobal", StringComparison.Ordinal) && sync.Contains("TeammateDays >= ProposalDays", StringComparison.Ordinal)
+            && sync.Contains("ControlsUnlocked", StringComparison.Ordinal));
+        foreach (var header in new[] { "Event OnInit()", "Function OnGameLoaded()", "Function Tick()", "Function SetMarriageState(", "Function SetControlsUnlocked(" })
+        {
+            context.Check($"{header.Replace("Function ", string.Empty).Replace("Event ", string.Empty)} calls SyncGlobals",
+                Body(header).Contains("SyncGlobals()", StringComparison.Ordinal));
+        }
+    }
+
+    private static string ReadSource(string repoRoot, string name)
+    {
+        var path = Path.Combine(repoRoot, "Scripts", "Source", $"{name}.psc");
+        return File.Exists(path) ? File.ReadAllText(path).Replace("\r\n", "\n") : string.Empty;
+    }
+
     private static void VerifyScripts(VerificationContext context, string repoRoot)
     {
         string Read(string name)
@@ -370,6 +429,7 @@ internal static partial class NicoleMarriageVerifier
             IGetInCurrentLocAliasConditionDataGetter location => $"GetInCurrentLocAlias {location.LocationAliasIndex}",
             IGetRestrainedConditionDataGetter => "GetRestrained",
             IGetItemCountConditionDataGetter count => $"GetItemCount {Key(count.ItemOrList.Link.FormKey, nicole)}",
+            IGetGlobalValueConditionDataGetter global => $"GetGlobalValue {Key(global.Global.Link.FormKey, nicole)}",
             IGetVMQuestVariableConditionDataGetter variable => $"GetVMQuestVariable {Key(variable.Quest.Link.FormKey, nicole)} {variable.VariableName}",
             _ => data.GetType().Name,
         };

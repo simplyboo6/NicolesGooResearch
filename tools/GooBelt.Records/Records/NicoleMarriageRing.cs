@@ -45,11 +45,11 @@ internal static partial class Dialogue
         var collar = NewChoiceTopic(mod, quest, branch, FormIds.MarriageRingCollarTopic, "GooBelt_NicoleMarriageRingCollarTopic", MarriageRingCollarPrompt);
 
         var info = NewNicoleInfo(mod, topic, FormIds.MarriageRingLoveInfo, "GooBelt_NicoleMarriageRingLoveInfo", nicole, goodbye: false, MarriageRingLoveLines);
-        info.Conditions.Add(MarriageVariableCondition(MarriageStateVariable, CompareOperator.GreaterThanOrEqualTo, MarriedStateMin));
-        info.Conditions.Add(MarriageVariableCondition(MarriageStateVariable, CompareOperator.LessThanOrEqualTo, MarriedStateMax));
+        info.Conditions.Add(MarriageGlobalCondition(FormIds.NicoleMarriageState, CompareOperator.GreaterThanOrEqualTo, MarriedStateMin));
+        info.Conditions.Add(MarriageGlobalCondition(FormIds.NicoleMarriageState, CompareOperator.LessThanOrEqualTo, MarriedStateMax));
         // The device is in the player's inventory exactly while it is locked on (GooBelt_Utils.IsDeviceWorn without a keyword counts the same).
         info.Conditions.Add(PlayerHasItemCondition(FormIds.NicoleRingRendered));
-        info.Conditions.Add(MarriageVariableCondition(MarriageControlsUnlockedVariable, CompareOperator.EqualTo, 0));
+        info.Conditions.Add(MarriageGlobalCondition(FormIds.NicoleRingControls, CompareOperator.EqualTo, 0));
         AttachFragment(info, MarriageRingLoveScript, BuildHelpers.ObjectProperty("Marriage", FormIds.NicoleMarriageQuest));
         info.LinkTo.Add(new FormLink<IDialogTopicGetter>(collar.FormKey));
         topic.Responses.Add(info);

@@ -21,6 +21,12 @@ Armor Property RingInventory Auto
 Armor Property RingRendered Auto
 ; PlayerMarriedFaction (0C6472): vanilla adds a spouse at the wedding. NFF's Elope adds her without our proposal, and its divorce removes her.
 Faction Property PlayerMarriedFaction Auto
+
+; Short globals the dialogue conditions read (GetGlobalValue); SyncGlobals keeps them in step with the state below. GetVMQuestVariable on this
+; script's own variables did not make the proposal show in game (0.3.136), so no condition reads the script.
+GlobalVariable Property MarriageStateGlobal Auto
+GlobalVariable Property ProposalReadyGlobal Auto
+GlobalVariable Property RingControlsGlobal Auto
 ; Nicole's two divorce lines (GooBelt_NicoleMarriage topics, said with Say one after the other: Say plays one response of a topic).
 Topic Property DivorceLineOne Auto
 Topic Property DivorceLineTwo Auto
@@ -94,10 +100,8 @@ Int Property BookedStage = 30 AutoReadOnly
 Int Property WeddingStartStage = 10 AutoReadOnly
 Int Property WeddingDoneStage = 100 AutoReadOnly
 
-; No arrays (script-level arrays added after a save cannot be created on it). These two are Auto properties because the proposal
-; topic's GetVMQuestVariable conditions read their compiler-generated backing variables ("::MarriageState_var" and
-; "::TeammateDays_var", like DD's "::canTalk_var"; a plain variable has no such name): rename them in Records/NicoleMarriage.cs too. ControlsUnlocked
-; is the third: the "I really love the ring" topic tests it.
+; No arrays (script-level arrays added after a save cannot be created on it). These three stay Auto properties for save compatibility; the
+; dialogue reads the globals above, which SyncGlobals sets from them.
 ; Write them through the functions below; the properties are Hidden because nothing else sets them.
 Int Property MarriageState = 0 Auto Hidden
 ; Game days Nicole has been the player's teammate since The Pure Goo Suit completed. It keeps counting after 14.
@@ -133,11 +137,14 @@ Bool _doneHandled = False
 Float _lastTick = 0.0
 
 Event OnInit()
+    SyncGlobals()
     Tick()
 EndEvent
 
 ; Called by the Player alias script on every load; re-registers the timer in case the registration was lost.
 Function OnGameLoaded()
+    ; Also resyncs after a console setpqv or any change made outside the setters.
+    SyncGlobals()
     Tick()
     ; After Tick, whose wedding poll would otherwise replace this registration (the poll runs after the lock).
     if _ringLockPending || _divorcePending
@@ -168,8 +175,30 @@ Function Tick()
     if (_ringLockPending && !_lockingRing) || (_divorcePending && !_divorcing)
         RegisterForSingleUpdate(RingLockDelaySeconds)
     endif
+    SyncGlobals()
     ArmWeddingPoll()
     RegisterForSingleUpdateGameTime(TickHours)
+EndFunction
+
+; Mirrors the script state into the globals the dialogue conditions read: the state, 1 once she has traveled ProposalDays, and 1 once the controls are unlocked.
+Function SyncGlobals()
+    if MarriageStateGlobal
+        MarriageStateGlobal.SetValueInt(MarriageState)
+    endif
+    if ProposalReadyGlobal
+        if TeammateDays >= ProposalDays
+            ProposalReadyGlobal.SetValueInt(1)
+        else
+            ProposalReadyGlobal.SetValueInt(0)
+        endif
+    endif
+    if RingControlsGlobal
+        if ControlsUnlocked
+            RingControlsGlobal.SetValueInt(1)
+        else
+            RingControlsGlobal.SetValueInt(0)
+        endif
+    endif
 EndFunction
 
 ; True when Nether's Follower Framework is installed; resolved at runtime, like Devious Curses.
@@ -360,6 +389,7 @@ EndFunction
 Function SetMarriageState(Int aiState)
     Debug.Trace("GooBelt: Nicole's marriage state " + MarriageState + " -> " + aiState)
     MarriageState = aiState
+    SyncGlobals()
 EndFunction
 
 ; Married in the temple or eloped.
@@ -392,6 +422,7 @@ Function SetControlsUnlocked(Bool abValue)
         endif
     endif
     ControlsUnlocked = abValue
+    SyncGlobals()
 EndFunction
 
 ; The ring's "Nicole's devices" button: shows the main menu in a loop (each group's menu stores its choice at once and shows it in a

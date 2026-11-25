@@ -23,10 +23,10 @@ internal static partial class NicoleMarriageVerifier
     private static readonly string[] RingLoveConditions =
     [
         IsNicole,
-        "GetVMQuestVariable GooBelt.esp:000A05 ::MarriageState_var >= 3",
-        "GetVMQuestVariable GooBelt.esp:000A05 ::MarriageState_var <= 4",
+        "GetGlobalValue GooBelt.esp:000ABF >= 3",
+        "GetGlobalValue GooBelt.esp:000ABF <= 4",
         "GetItemCount GooBelt.esp:000A7E >= 1" + PlayerRunOn,
-        "GetVMQuestVariable GooBelt.esp:000A05 ::ControlsUnlocked_var == 0",
+        "GetGlobalValue GooBelt.esp:000AC1 == 0",
     ];
 
     private static readonly string[] RingLoveLines =
@@ -221,7 +221,7 @@ internal static partial class NicoleMarriageVerifier
             && quest.Contains("\"Nicole's ring\", True)", StringComparison.Ordinal));
         context.Check("OpenDeviceControls returns True after the menu loop, which closes UD's device menu",
             quest.Contains("    FinishControls()\n    return True\nEndFunction", StringComparison.Ordinal));
-        context.Check("the marriage script declares ControlsUnlocked as a Bool Auto property (the topic's condition reads ::ControlsUnlocked_var)",
+        context.Check("the marriage script keeps ControlsUnlocked as a Bool Auto property (save compatibility; SyncGlobals mirrors it)",
             quest.Contains("\nBool Property ControlsUnlocked = False Auto", StringComparison.Ordinal));
 
         var render = Read("GooBelt_RingRenderScript");
