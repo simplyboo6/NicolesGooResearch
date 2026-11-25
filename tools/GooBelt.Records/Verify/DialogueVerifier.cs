@@ -333,6 +333,9 @@ internal static class DialogueVerifier
         var otherIdeas = mod.DialogTopics.SingleOrDefault(topic => topic.EditorID == "GooBelt_NicoleOtherIdeasTopic");
         // The topic also has The Pure Goo Belt's offer INFO (PureGooBeltVerifier checks it), so pick the original by ID.
         var otherIdeasInfo = otherIdeas?.Responses.SingleOrDefault(info => info.EditorID == "GooBelt_NicoleOtherIdeasInfo");
+        var checkInInfo = mod.DialogTopics.SingleOrDefault(topic => topic.EditorID == "GooBelt_NicoleCheckInTopic")?.Responses.SingleOrDefault();
+        context.Check("check-in topic is retired once The Pure Goo Suit completes",
+            HasStage(checkInInfo, FormIds.PureGooSuitQuest, CompareOperator.LessThan, 100));
         context.Check("other-ideas topic needs Goo Protection stage 70 and a complete Goo Evolution",
             HasStage(otherIdeasInfo, main?.FormKey, CompareOperator.GreaterThanOrEqualTo, 70)
             && HasStage(otherIdeasInfo, evolution?.FormKey, CompareOperator.GreaterThanOrEqualTo, 100)

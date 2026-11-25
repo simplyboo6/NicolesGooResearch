@@ -270,6 +270,8 @@ internal static partial class Dialogue
             "I sometimes get to Windhelm, but most days are the same.",
             "At least researching alone means I won't lose anyone else, but yes, it's lonely here.",
             "Thank you, by the way. Your testing really made me feel safer. I'll be wearing the belt from now on.");
+        // Retired once The Pure Goo Suit completes: Nicole can then travel with the player, so "lonely out here" no longer fits.
+        checkIn.Responses.Single().Conditions.Add(StageCondition(FormIds.PureGooSuitQuest, CompareOperator.LessThan, 100));
         var checkInBranch = AddBranch(mod, main, checkIn, FormIds.NicoleCheckInBranch, "GooBelt_NicoleCheckInBranch");
         checkIn.Branch = new FormLinkNullable<IDialogBranchGetter>(checkInBranch.FormKey);
 

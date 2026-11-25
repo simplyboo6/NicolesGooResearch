@@ -278,7 +278,7 @@ All GooBelt FormIDs are fixed in `tools/GooBelt.Records/Data/FormIds.cs`; the ru
 - `GooBelt_NicoleLaterTopic` (stage 50, "Maybe later")
 - `GooBelt_NicoleGooDoneTopic` (stage 65, "The test worked, can I have the key please?")
 - `GooBelt_NicoleKeyTopic` (stage 70+, key sale)
-- `GooBelt_NicoleCheckInTopic` ("How are you doing? It must be lonely out here.")
+- `GooBelt_NicoleCheckInTopic` ("How are you doing? It must be lonely out here."; retired once The Pure Goo Suit reaches stage 100)
 - `GooBelt_NicoleResearchTopic` ("Where do you think the research could go from here?")
 - `GooBelt_NicoleKeyLoreTopic` ("Why does the key need a soul gem?")
 - `GooBelt_NicoleBraTopic` (stage 70+, "Do you know how to make a goo-steel chastity bra to block piercings?")

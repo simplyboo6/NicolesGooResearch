@@ -110,6 +110,9 @@ stage 70.
 - **"At least researching alone means I won't lose anyone else, but yes, it's lonely here."**
 - **"Thank you, by the way. Your testing really made me feel safer. I'll be wearing the belt from now on."**
 
+This topic is retired once [The Pure Goo Suit](quests/the-pure-goo-suit.md) completes (its stage < 100), since Nicole can
+then travel with the player.
+
 **"Where do you think the research could go from here?"**
 
 - **"The goo-infused belt seems to react to plugs and piercings. It gets warmer and resonates slightly."**
