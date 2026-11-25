@@ -211,6 +211,25 @@ From the end of the quest Nicole is a normal vanilla follower: she joins `Curren
   - "I need to trade some things with you." (25): not a potential hireling. She says "What do you need me to carry? Mind the
     soul gems." and the inventory opens.
   - "I need you to do something." (75): enters favor mode. She says "Of course. What is it?"
+- **Gagged.** While Nicole wears a gag (`WornHasKeyword zad_DeviousGag` on her, DD Assets `007EB8`; her Bondage mode, or any gag),
+  talking to her plays a muffled blocking greeting in place of her normal menu, offering only the essentials. It is a
+  `Blocking` branch on `GooBelt_NicoleFollower` (`GooBelt_NicoleGaggedTalkBranch` `000AE1`, topic `000AE0`), not top-level. A
+  Blocking branch's starting topic plays on any activation whose INFO conditions pass, so the starting INFO `000AE2` is gated:
+  `GetIsID` Nicole and the gag == 1. Nicole says "Mmmph! Mmh-mmph." (playful) and links five choices in the same branch. Each choice
+  INFO carries the conditions of the follower topic it mirrors, then the gag == 1, and runs the same `TIF_GooBelt_NicoleFollower*`
+  fragment (the follow and recruit ones with `pDialogueFollower`); none uses an alias condition:
+  - "Follow me." (`000AE3`/`000AE4`): follower, not a potential hireling, waiting. Fragment Follow. "Mmh-hmm." (warm).
+  - "Follow me. I need your help." (`000AE5`/`000AE6`): the recruit topic's conditions with no other follower. Fragment Recruit.
+    "Mmh-hmm." (warm).
+  - "Wait here." (`000AE7`/`000AE8`): follower, not a potential hireling, following. Fragment Wait. "Mmph." (wry).
+  - "I need to trade some things with you." (`000AE9`/`000AEA`): follower, not a potential hireling. Fragment Trade; the
+    conversation stays open behind the inventory. "Mmmh?" (wry).
+  - "Never mind." (`000AEB`/`000AEC`): no fragment, ends the conversation. "Mmph." (playful).
+  Everything else of hers (favors, the Elope and marriage topics, the follower menu) is hidden by the blocking branch while
+  she is gagged. Her force-greet lines (post-wedding, Elope) start their own topics and still play (reasoned, unverified). The
+  six lines are voiced; their speaker-similarity guard failed (muffled non-words), so the takes are marked `accepted` pending a
+  listen (`tools/voice/state.json`). Without the gag she talks as before. The favor-mode and bark INFOs keep their no-gag
+  condition, so a gagged Nicole never plays them.
 - **Favor mode.** While `IsInFavorState` == 1, a blocking branch with no prompt (vanilla's
   `DialogueFollowerDoingFavorBlocking`) plays "Did you still need something?" when the dialogue opens, with the choices "Yes.
   Let me show you." ("Show me.", favor mode stays on) and "No. Never mind." ("All right.", ends favor mode). Her favor

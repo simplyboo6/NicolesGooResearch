@@ -463,9 +463,11 @@ is not a stage-based set: a divorce clears it.
   wears now, but not the restraint while her arms are free for combat, so the combat removal is not "recovered".
 - **Off and divorce.** Bondage off removes the gags and every restraint and forgets the kind. A divorce clears the Bondage key, the kind and the
   Color (`ClearNicoleChoices`), and all three stage-based branches of `EquipNicoleSet` call `RemoveNicoleBondage`, which takes off every gag and restraint.
+- **Gagged talk.** While the gag is on, talking to her plays a muffled greeting with only Follow me, Follow me. I need your help., Wait here.,
+  the trade and Never mind choices (`GooBelt_NicoleGaggedTalkBranch`; [the-pure-goo-suit.md](the-pure-goo-suit.md#follower)).
 - **Follower.** Nothing dismisses her or changes her packages. DD may restrict a bound follower's combat (reasoned, unverified); her arms are free in
   combat anyway.
-- **Voice.** No new lines.
+- **Voice.** The gagged talk adds six muffled lines (see above).
 
 ### Barks
 

@@ -69,7 +69,7 @@ Quests
 Refactor smoke                        RS1-RS7                (cross-cutting)
 Refactor and load-resume checks       RL1-RL7                (cross-cutting)
 Nicole's protection watcher           NR-W1-NR-W6            quests/nicoles-ring.md
-Nicole's Ring                         NR1-NR42               quests/nicoles-ring.md
+Nicole's Ring                         NR1-NR43               quests/nicoles-ring.md
 Nicole's Ring in-game probes          NR-P1-NR-P5            quests/nicoles-ring.md
 Report
 
@@ -2013,6 +2013,13 @@ NR42 — Her gag's expression (probe)
   Expect: her mouth takes the large ball gag's expression (open, tight); it is applied when the gag locks and on each UD update of the device. While she
       speaks she lip-syncs normally (the gag does not block NPC dialogue; a separate design round will gate her dialogue). Report if the mouth stays closed:
       the cause is then outside our records (see PLAN.md "Nicole's gag expression").
+NR43 — Her gagged talk
+  Do: with the controls unlocked, turn Bondage on (gag on), then talk to Nicole: once while she follows, once while she waits, and (if you can
+      reach the state) once as a potential recruit after she was dismissed. Then turn Bondage off and talk again.
+  Expect: with the gag she plays a muffled "Mmmph! Mmh-mmph." and offers only the four choices that fit her state (Follow me. while she waits,
+      "Follow me. I need your help." when she is not a teammate, Wait here. while she follows, the trade choice, and Never mind.). Each works
+      like the normal topic (she follows, waits, opens trade, or the conversation ends) and answers with a muffled line. Her normal menu
+      (favor, and so on) is not shown. With the gag off the normal menu is back. Note whether her marriage and Elope force-greets still play.
 
 Phase 5 in-game probes (from P2; NR-P1..NR-P5)
 ----------------------------------------------

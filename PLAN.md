@@ -12,12 +12,12 @@ Last packaged build 0.3.129 (`review-cleanup`): verifier PASS 7008, ESP sha256
 `5b83d8fc3aac5dc59055ac79396ed5b9ce252f6c79cf55d44ab592b103eab712`, not yet packaged). Only part of the mod has been play-tested: the open in-game checks are listed in "Open work" below, with
 their steps in `docs/testplan-full.txt` and the shipped smoke run `packaging/TESTPLAN.txt`.
 
-Phase 5 (Nicole's Ring) is built on `nicole-marriage` and packaged as 0.3.139 (2026-11-25): verifier PASS 9539, ESP
-sha256 `2776f0923310ff1a2621a73102bcb8caa1efe054a75cfb7288fc9f3c1615ca2e`, ZIP sha256 `8691186a2cbd66d5f5be922fa60ca5686583f2f9f64e859f3b759d4582c901f3`, 79 PEX, 266 voice files. 0.3.139 removes the ring follow-up, opens the controls straight from the ring's Special button, wears Nicole's Soul-Goo belt in her Color and applies her gag expression from script. 0.3.138 adds Nicole's bondage mode
+Phase 5 (Nicole's Ring) is built on `nicole-marriage` and packaged as 0.3.140 (2026-11-25): verifier PASS 9623, ESP
+sha256 `3a77a6a69d9584917804b24767b461af1003fa5ea69a77959b0a3e75a3002d2b`, ZIP sha256 `5fcc044711637dd3e618f0e2859653052f9b167aa8ee8be000ef9c2e3f5c38de`, 79 PEX, 272 voice files. 0.3.140 adds Nicole's gagged talk (a gated Blocking branch with a muffled greeting and four essential choices; its six voice takes failed the speaker guard and are accepted pending a listen; NR43). 0.3.139 removes the ring follow-up, opens the controls straight from the ring's Special button, wears Nicole's Soul-Goo belt in her Color and applies her gag expression from script. 0.3.138 adds Nicole's bondage mode
 (a Bondage toggle in the ring's device menu: a large ball gag and an arm restraint in her Color, arms freed in combat and bound again after, cleared on divorce), the
 post-wedding rehire fix and the Color round's controls. 0.3.134 fixed the 0.3.133 in-game bug
 (the Elope chain played on any talk): the four chain and farmhouse branches are plain, not Blocking; 0.3.135 also gates every chained INFO and the farmhouse INFO like vanilla. Nothing in Phase 5 is
-play-tested: TESTPLAN NR1-NR40, NR-W1-NR-W6 and the deferred P2 probes NR-P1-NR-P5 in `docs/testplan-full.txt`, smoke SM15
+play-tested: TESTPLAN NR1-NR43, NR-W1-NR-W6 and the deferred P2 probes NR-P1-NR-P5 in `docs/testplan-full.txt`, smoke SM15
 in `packaging/TESTPLAN.txt`. One reviewer pass run (2026-11-25), findings applied. Unverified in game: DD's gag and heavy bondage on an NPC (speech, a bound follower still following, the gag's mouth: NR42).
 
 ## Phase status
