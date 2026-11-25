@@ -12,11 +12,10 @@ Last packaged build 0.3.129 (`review-cleanup`): verifier PASS 7008, ESP sha256
 `5b83d8fc3aac5dc59055ac79396ed5b9ce252f6c79cf55d44ab592b103eab712`, not yet packaged). Only part of the mod has been play-tested: the open in-game checks are listed in "Open work" below, with
 their steps in `docs/testplan-full.txt` and the shipped smoke run `packaging/TESTPLAN.txt`.
 
-Phase 5 (Nicole's Ring) is in progress on `nicole-marriage`: P1, B1-B6 and B6b are committed; B7
-(voice, package, docs) remains. Each batch's `tools/quick-check.sh` passes except the voice-files-missing check: about 116
-new Nicole lines are not generated, because `tools/generate-voice.sh` needs 6 GB of free VRAM and the GPU was busy. To
-resume: free the GPU, run `tools/generate-voice.sh` and `tools/generate-voice.sh check`, then B7 (`CHANGELOG.md` entry,
-the packaged build through `tools/build-package.sh`, the smoke-test and player-doc notes). Nothing in Phase 5 is play-tested.
+Phase 5 (Nicole's Ring) is built on `nicole-marriage` and packaged as 0.3.132 (2026-11-25): verifier PASS 8814, ESP
+sha256 `5ce56e1f6ebc830633e1cec7fa87ea7eab8ee8907272f9bd88525740ab881446`, 79 PEX, 268 voice files. Nothing in Phase 5 is
+play-tested: TESTPLAN NR1-NR34, NR-W1-NR-W6 and the deferred P2 probes NR-P1-NR-P5 in `docs/testplan-full.txt`, smoke SM15
+in `packaging/TESTPLAN.txt`. No reviewer pass has been run on the Phase 5 diff.
 
 ## Phase status
 
@@ -181,7 +180,7 @@ the packaged build through `tools/build-package.sh`, the smoke-test and player-d
       the stage-based set.
     - Verifier: the forcegreet package flags (MustComplete, OncePerDay) and alias.
     - **Accept:** Elope and Divorce behave as specified; without NFF nothing NFF-related runs.
-  - [ ] **B7 — integration.**
+  - [x] **B7 — integration.** (0.3.132 packaged 2026-11-25)
     - Generate any voice lines still missing; TESTPLAN NR1-NRn in `docs/testplan-full.txt` and the shipped smoke test.
     - Player-doc note: don't give Nicole an NFF outfit, and Lover's Comfort works only after a house choice.
     - `CHANGELOG.md`, and a packaged `0.3.x` build through `tools/build-package.sh`.

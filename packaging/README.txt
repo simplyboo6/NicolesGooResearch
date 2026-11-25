@@ -168,9 +168,9 @@ Phase 5 (Nicole's Ring) notes:
   Unforgiving Devices menu (her belt, bra, cuffs, catsuit, gloves, boots, hood and wards).
 - Do not give Nicole an NFF (Nether's Follower Framework) outfit: it fights her devices and her set. Her set is managed
   through the ring's "Nicole's devices" menu.
-- Lover's Comfort (the marriage perk topic) and the house choice: after the wedding Nicole asks where you are living, and Lover's
-  Comfort needs that choice. Choose a house, including the farmhouse option; without a choice the perk does not apply.
-- NFF is optional. Without it Elope and Divorce do not happen: the ring stays until it is removed another way.
+- Lover's Comfort (the rested bonus from sleeping near your spouse): after the wedding Nicole asks where you will live. Any
+  answer turns it on: one of your houses, or "Stay at your farmhouse for now". You don't need to buy a house for it.
+- NFF is optional. Without it Elope and Divorce do not happen, and Nicole's ring stays on for good.
 - Protection watcher: from her Warded collar stage, devices another mod locks on Nicole (for example Devious Curses'
   follower curses) are removed with a notification. Devices you hand her through her trade menu are kept. The ring menu's
   Wards choice switches the watcher off (and on again).
