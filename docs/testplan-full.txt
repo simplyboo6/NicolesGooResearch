@@ -1911,9 +1911,10 @@ NR25 — "I really love the ring."
       talk the ring's menu has a Special entry with "Nicole's devices" and (Back).
 NR26 — "Nicole's devices" menu
   Do: press "Nicole's devices" in the ring's menu (Nicole beside you, then again with her away).
-  Expect: the device menu closes and a message box opens with seven buttons: Belt, Bra, Cuffs, Suit, Color, Wards and Done (no collar button).
+  Expect: the device menu closes and a message box opens with eight buttons: Belt, Bra, Cuffs, Suit, Color, Wards, Bondage and Done (no collar button).
       Belt, Bra, Cuffs, Suit and Color open their own box (Belt: Warded, Goo-Steel, Soul-Goo, None; Bra: Warded, Goo-Steel, None; Cuffs: Both, Arms only, Legs only,
-      None; Suit: Catsuit, Gloves, Boots, Hood; Color: Black, Red, White), each ending with (Back), which returns to the main box. Wards flips on one click.
+      None; Suit: Catsuit, Gloves, Boots, Hood; Color: Black, Red, White), each ending with (Back), which returns to the main box. Wards and Bondage flip on one click
+      ("Wards: off." / "Bondage: on.").
       Catsuit, Gloves and Boots in the Suit box flip on one click and the box stays open ("Gloves: off." then "Gloves: on."); Hood opens a box with On, Off,
       Nicole chooses and (Back). Each pick shows a notification such as "Belt: Goo-Steel.", "Color: White." or "Wards: off." (the boxes cannot show the current
       value). Nothing is worn or removed until Done. Each cuffs pick shows "Cuffs: Arms only." and so on.
@@ -1982,6 +1983,27 @@ NR35 — No stray chain lines
   Do: with the state 0 (none; no engagement, no wedding), talk to Nicole, with and without children and in a house of your own.
   Expect: her normal menu shows. No Elope, post-wedding, children or farmhouse line plays and the state stays 0 (0.3.133 played the Elope line 2 and
       set the state to 3). Then the post-wedding, children and Elope chains still play all their lines in order.
+NR36 — Bondage on
+  Do: with the controls unlocked (NR25) and Nicole beside you, press Bondage in the menu ("Bondage: on."), then Done. Wait for her to finish.
+  Expect: "Hold on. One piece at a time." and she is fitted with a large ball gag (black harness ball) and an arm restraint in the Color she is set to
+      (Black by default before the Red outfit; with the arm cuffs on it is the invisible binding and she has her arms tied with no visible restraint; with
+      the cuffs off one of the armbinder, boxbinder or butterfly binder). She is still a follower and follows you. Papyrus.0.log shows the gag and the
+      restraint locked on her ("Nicole's set fitted") and no "rejecting" line from her watcher.
+NR37 — Bondage and Color
+  Do: with Bondage on, change Color to Red, then White, then Black, pressing Done each time; open Cuffs and switch the arm cuffs off and on while Bondage is on.
+  Expect: the gag and the restraint change to the new color each time (the old ones are gone from her inventory). The restraint kind stays the same through
+      a re-apply (press Done again, save and reload): it changes only with the Color or the Cuffs choice. With the arm cuffs on it is the invisible binding.
+NR38 — Bondage in combat
+  Do: with Bondage on, get Nicole into a fight (a bandit or a wolf near her), then end it and count about ten seconds.
+  Expect: her arm restraint comes off when the fight starts (her hands are free, she fights); the gag stays on. About ten seconds after combat ends the arms
+      are bound again in the same Color and kind. A second fight repeats it. Papyrus.0.log shows no "recovered Nicole's set piece" for the restraint.
+NR39 — Bondage off
+  Do: press Bondage again ("Bondage: off.") and Done.
+  Expect: the gag and the restraint come off, one at a time, and are gone from her inventory. Turning it on again may pick a different kind.
+NR40 — Bondage and the divorce
+  Do: with Bondage on (and the controls unlocked), divorce through NFF (NR33).
+  Expect: after the divorce her gag and her arm restraint are removed with the rest of the chosen set; the Bondage key is cleared, and after a new marriage the
+      menu starts with Bondage off.
 
 Phase 5 in-game probes (from P2; NR-P1..NR-P5)
 ----------------------------------------------

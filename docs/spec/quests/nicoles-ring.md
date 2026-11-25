@@ -362,15 +362,15 @@ the conversation has not happened yet.
 ### The menu
 
 The menu is a chain of MESG message boxes:
-- a main menu of seven buttons: Belt, Bra, Cuffs, Suit, Color, Wards and Done. Belt, Bra, Cuffs, Suit and Color open a
-  submenu; Wards flips on one click. The next round's Bondage toggle goes between Wards and Done;
+- a main menu of eight buttons: Belt, Bra, Cuffs, Suit, Color, Wards, Bondage and Done. Belt, Bra, Cuffs, Suit and Color
+  open a submenu; Wards and Bondage flip on one click;
 - one message box per submenu;
 - a notification after each change (a MESG cannot show the current value or grey a button), such as "Gloves: off." or
   "Color: White.". A toggle flips on one click and its menu stays open.
 
 | Menu | Buttons |
 | --- | --- |
-| Main | Belt >, Bra >, Cuffs >, Suit >, Color >, Wards (toggle), Done |
+| Main | Belt >, Bra >, Cuffs >, Suit >, Color >, Wards (toggle), Bondage (toggle), Done |
 | Belt | Warded, Goo-Steel, Soul-Goo, None, (Back) |
 | Bra | Warded, Goo-Steel, None, (Back) |
 | Cuffs | Both, Arms only, Legs only, None, (Back) (sets the arm and leg cuffs' two stored choices) |
@@ -423,6 +423,46 @@ collar button and no collar bark: the Warded collar is not a choice.
   - Nine Light armored Soul-Goo copies at `0x000AC2-0x000AD3`: `LightBlackCatsuit`, `LightBlackGloves`,
     `LightBlackBoots`, `LightBlackHood`, `LightWhiteCatsuit`, `LightWhiteGloves`, `LightWhiteBoots`,
     `LightWhiteHood` and `LightRedHood`.
+
+### Bondage
+
+The Bondage toggle (`GooBelt_RingCtl_Bondage`, 0 off by default, 1 on; notification "Bondage: on." or "Bondage: off.") puts Nicole in
+her own bondage mode. It behaves like [the player's](../devices/bondage-mode.md), with these differences: her gag is a **large ball
+gag** (the DD Expansion harness variant) and has no plug; there is no potion feature (the player has none either); her arm
+restraints come off in combat; she stays a follower throughout. It is applied on Done like every other choice, and it
+is not a stage-based set: a divorce clears it.
+
+- **The gag.** Three Nicole-only pairs at `0x000AD6-0x000ADB` (`BlackGag`, `RedGag`, `WhiteGag`), built from DD Expansion's
+  `zadx_GagEboniteHarnessBallBig` (Black inventory `047C07`, rendered `047C06`; Red `001D9A`/`001D9B`; White `001DAC`/`001DAD`).
+  The rendered record is slot 44 (`0x4000`), links DD's own ArmorAddons (Black `047C02` plus the Argonian, Khajiit, Orc and Elf ones
+  `200007`, `20002F`, `20010A`, `2000D0`; Red `001D97`; White `001D9E`), carries `zad_enchGag` (Integration `02B078`) and the keywords
+  `zad_DeviousGag`, `zad_DialGagHard` (`07C51F`), `zad_DeviousGagLarge` (`0840F7`) and `zad_Lockable`, plus our
+  quest-item, UD, no-hide and device keywords. It has the same flags as her other pieces (`NicoleOnly`, `NoLocks`, `zad_QuestItem`, no key
+  route, no Warded lockout), no panel keyword and no Special menu, and uses `GooBelt_SoulGooRenderScript` (device type "Gag"), not the
+  panel gag's script. She wears the gag in her Color; the other colors' gags come off first. The gag is not a bondage-mode item (no equip gate).
+- **The arms.** Out of combat she wears an arm restraint in her Color: the invisible binding while her Cuffs choice has the arm
+  cuffs on, else a random one of the armbinder, boxbinder and butterfly binder. The restraints are **the player's own records**
+  (`GooBelt_Utils.BondageRestraintInventory`/`Rendered`, kinds 0-3, colors Black, Red, White; the binding has no color), not Nicole-only
+  copies: nothing on the player's side reacts to them on another wearer (the bondage monitor, the Soul-Goo monitor and the Warded monitor
+  act only on the player's own events; the restraints' release menu button needs the player as wearer; the protection watcher skips quest
+  items), and her removal is authorized through the same `GooBelt_Utils.RemoveDeviceWithRetries` path. The inventory script refuses an equip
+  unless the wearer's `GooBelt_BondageEquipAuthorized` is 1, so the lock sets it on Nicole around the call (`FitDeviceAndWait`'s flag key, as the
+  player's monitor does).
+- **The remembered kind.** The kind is picked once and remembered on her (`GooBelt_NicoleBondageKind` and `GooBelt_NicoleBondageColor`), so a
+  re-apply never swaps kinds. It is picked again only when the Color or the Cuffs choice changes, and after Bondage is turned off and on again.
+  A Color change swaps the colors of the gag and the restraint.
+- **Combat.** `SetNicoleInCombat` removes her arm restraint at once when combat starts (the gag stays), through `SetNicoleHood`, which holds the
+  controller's guards and recovery counter, so the hood and the arms change in one pass. When combat ends, the controller's single
+  `OnUpdate` timer (`CombatHoodLingerSeconds`, 10 s) fires and binds the arms again if Bondage is still on. One flag per purpose
+  (`_nicoleCombatHood`, `_nicoleCombatArms`) shares the timer. The apply waits for UD to be idle (`IsUdBusy`) and is held off while `EquipNicoleSet` or
+  `SetNicoleHood` runs (`IsNicoleSetBusy`); a combat that begins during an equip is applied by that run's final `SetNicoleHood`.
+- **Theft recovery.** While Bondage is on, `IsNicoleSetPiece` (through `IsChosenNicolePiece`) counts her gag in her Color and the restraint she
+  wears now, but not the restraint while her arms are free for combat, so the combat removal is not "recovered".
+- **Off and divorce.** Bondage off removes the gags and every restraint and forgets the kind. A divorce clears the Bondage key, the kind and the
+  Color (`ClearNicoleChoices`), and all three stage-based branches of `EquipNicoleSet` call `RemoveNicoleBondage`, which takes off every gag and restraint.
+- **Follower.** Nothing dismisses her or changes her packages. DD may restrict a bound follower's combat (reasoned, unverified); her arms are free in
+  combat anyway.
+- **Voice.** No new lines.
 
 ### Barks
 
@@ -576,6 +616,8 @@ actor exclusion hook. No other mod's settings are changed.
 - NFF's home system versus the FIN city-house packages when she is dismissed after moving in.
 - NFF resets her outfit on dismiss, and the re-run of `EquipNicoleSet` recovers it.
 - The break-up quest starts when wedding stage 200 sets rank -2 and fills its alias for Nicole. Probed in the records (external alias, no conditions); not seen in game.
+- A DD gag and arm restraint on an NPC work with our scripts: the lock with the authorization flag, UD registering the devices, her speech
+  (DD's gag effect on a gagged NPC is not probed) and a bound follower still following. The restraint-free combat and the re-bind after it.
 - The arrival stamp catches every player trade path, including UD's equip prompt inside the
   container menu.
 - Our "How are the kids?" topic in `BYOHRelationshipAdoption` appears under its own branch the way
