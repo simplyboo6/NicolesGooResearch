@@ -12,9 +12,9 @@ Last packaged build 0.3.129 (`review-cleanup`): verifier PASS 7008, ESP sha256
 `5b83d8fc3aac5dc59055ac79396ed5b9ce252f6c79cf55d44ab592b103eab712`, not yet packaged). Only part of the mod has been play-tested: the open in-game checks are listed in "Open work" below, with
 their steps in `docs/testplan-full.txt` and the shipped smoke run `packaging/TESTPLAN.txt`.
 
-Phase 5 (Nicole's Ring) is built on `nicole-marriage` and packaged as 0.3.134 (2026-11-25): verifier PASS 8822, ESP
-sha256 `6c863bab9d1ce801dff221a4053d91f11a21fbeef81247d50e592b38123dd2c1`, ZIP sha256 `dec4dae27230f912415d114b9b7e1bc2fbc96c06dcbf5734557aeb3338e26646`, 79 PEX, 268 voice files. 0.3.134 fixes the 0.3.133 in-game bug
-(the Elope chain played on any talk): the four chain and farmhouse branches are plain, not Blocking. Nothing in Phase 5 is
+Phase 5 (Nicole's Ring) is built on `nicole-marriage` and packaged as 0.3.135 (2026-11-25): verifier PASS 8826, ESP
+sha256 `f73a828a6e0380e0261f6e09e0a12110083f468e9b70ff4dd5eecdc1f83597e8`, ZIP sha256 `7ff80cda8ceee42cd255386dca8dc4930375b0fd93860ad9a8789d0bcd401560`, 79 PEX, 268 voice files. 0.3.134 fixed the 0.3.133 in-game bug
+(the Elope chain played on any talk): the four chain and farmhouse branches are plain, not Blocking; 0.3.135 also gates every chained INFO and the farmhouse INFO like vanilla. Nothing in Phase 5 is
 play-tested: TESTPLAN NR1-NR35, NR-W1-NR-W6 and the deferred P2 probes NR-P1-NR-P5 in `docs/testplan-full.txt`, smoke SM15
 in `packaging/TESTPLAN.txt`. One reviewer pass run (2026-11-25), findings applied.
 
