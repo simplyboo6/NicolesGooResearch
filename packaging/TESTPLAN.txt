@@ -148,7 +148,7 @@ Goo Evolution and the Warded set (~7 min)
 SM6 — Goo Evolution (~4 min)  (save first)
   Do: ask Nicole "Where do you think the research could go from here?" and choose "Okay" while the belt
       from SM3 is still on. Then run UD MCM > Debug > "Unlock all", `set GooBelt_EvolutionThresholdOverride
-      to 10`, ask again and choose "Okay". Walk to Nicole and pick "What the hell did you just put on me?".
+      to 10`, ask again and choose "Okay". Walk to Nicole and talk to her (she speaks first; no prompt).
       Try the Soul Key on the belt. Then `tgm`, `player.placeatme 001091B9` and let the mage burn you
       until the belt evolves; `kill` it and `tgm` off. Pick "Something weird happened...", then "What did
       you find?". Open the forge.
@@ -302,18 +302,19 @@ SM12 — The Pure Goo Belt (~4 min)  (save first)
       for your research?" and choose "Okay" while the Soul-Goo pieces are still on. Run UD MCM > Debug
       > "Unlock all", then `set GooBelt_PureGooThresholdOverride to 100`, ask again and choose "Okay".
       Try the Soul Key on the belt. Ask "What's the test?" and choose "Okay (eat goo)". When the goo has
-      settled pick "The test worked. The belt protected me, even if I'm now annoyingly bound." Pick "You've
-      locked cursed devices onto and into me. What do you want me to do?". Then `tgm`,
-      `player.placeatme 001091B9` and let the mage burn you to 100%; `kill` it, `tgm` off. Pick "I've
-      finished the test, and it didn't evolve. Can you please let me out now?" and open the forge.
+      settled talk to Nicole twice (the stage-35 result and the stage-45 briefing; she speaks first, no prompt to
+      pick). Then `tgm`,
+      `player.placeatme 001091B9` and let the mage burn you to 100%; `kill` it, `tgm` off. Talk to Nicole
+      (the stage-60 release speech; no prompt) and open the forge.
   Check:
     [ ] Nicole wears the Warded collar and cuffs. The offer ends "I actually have a prototype belt that
         needs testing, if you're interested?"; with the Soul-Goo pieces on, "Okay" gives "I can't start the
         test while you're wearing any restraints."
     [ ] After "Okay": "Hold still, this won't take long."; the Prototype Soul-Goo Chastity Belt is on;
         `getstage GooBelt_PureGooBelt` is 20; the Soul Key is refused (no Locks entry).
-    [ ] "Down the hatch."; the goo's devices lock; "The test worked..." only appears after the log shows
-        "goo settled after".
+    [ ] "Down the hatch."; the goo's devices lock; her stage-35 result speech only plays after the log shows
+        "goo settled after". After each speech that returns to her menu she does not repeat it in the same
+        conversation.
     [ ] The refit locks the anal plug, vaginal plug, clitoral piercing and belt in that order; the log
         shows "briefed, threshold=100".
     [ ] "The belt has absorbed 10% of the magicka." and so on, then "The belt has absorbed 100% of the
@@ -344,8 +345,8 @@ The Pure Goo Suit (optional, ~10 min)
 PS — The Pure Goo Suit  (save first; run after SM12, before SM14)
   Do: ask Nicole "What are you wearing, by the way?" and choose "Okay" to "Could we go on a little adventure
       together to test it?". (First try "Maybe later".) Travel to Yngol Barrow with her, enter it, leave it again,
-      then come back, talk to her and choose "Let's carry on.". Kill the ruin's leader (`tgm` on), then pick
-      "How did the test go?". Ask "How's the research going?", wait four days (`set timescale to 1000`,
+      then come back, talk to her and choose "Let's carry on.". Kill the ruin's leader (`tgm` on), then talk to
+      her (the stage-50 test speech; no prompt). Ask "How's the research going?", wait four days (`set timescale to 1000`,
       restore it to 20 afterward), then pick "I like the new suit. Red suits you." and "Of course.". Open a
       forge. Finally say "It's time for us to part ways.".
   Check:
@@ -364,7 +365,7 @@ PS — The Pure Goo Suit  (save first; run after SM12, before SM14)
     [ ] Nicole follows you, fights and uses load doors; she is not in your follower slot.
     [ ] After you leave the ruin early she waits at its map marker and the objective is "Return to Nicole at
         <ruin>"; "Let's carry on." gives "Lead the way." and she follows again.
-    [ ] After the kill the objective is "Talk to Nicole"; after "How did the test go?" she walks home and the
+    [ ] After the kill the objective is "Talk to Nicole"; after her stage-50 test speech she walks home and the
         objective is "Visit Nicole in a few days" (no marker); the spare suit is gone from you and her hood is off; "How's the research going?" gives "Well, but quicker with
         fewer interruptions."
     [ ] After four days the objective is "I wonder how Nicole's doing. I should go and check on her."; Nicole

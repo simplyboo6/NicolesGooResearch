@@ -1333,12 +1333,20 @@ PG13 — Threshold override
 PG14 — Blocking line wins while gagged
   Do: at stage 45 (before the briefing), equip a DD gag on the player, then talk to Nicole.   Expect: she plays the
       briefing ("That should provide the belt enough stimulation." and the three briefing lines), not the gag mumble
-      or her favor / gagged-talk lines (the Blocking topics rank 70 over 60 and 50); the stage advances afterward.
+      or her favor / gagged-talk lines (the follower quest's two starting INFOs carry `GetStage != stage` exclusions for the seven
+      Blocking stages; the cross-quest priority ordering is reasoned, unverified); the stage advances afterward. Repeat
+      with Nicole following and in favor mode (`IsInFavorState`) at stage 45: the briefing still plays, not "Did you still need something?".
 PG15 — Interrupted Blocking line repeats
   Do: at stage 45, talk to Nicole and leave the conversation mid-speech (walk away or Esc before the last line), then
       talk to her again.   Expect: the stage did not advance (`getstage GooBelt_PureGooBelt` is still 45) and she
       gives the whole briefing again from the first line; once she finishes it, the stage advances and it does not
       play a third time. The same repeat-until-finished rule applies to the other six Blocking lines.
+  Do: (same-conversation replay, reasoned, unverified) let a speech that returns to her menu (stage 65, 35, 45 or 60; stage
+      20 or 50 of Goo Evolution) play to the end normally, and watch the menu that follows.   Expect: the menu appears
+      and she does not repeat the speech in the same conversation. Then, if a run ever ends a speech with the advance failing
+      (Pure Goo 35 or 60 when the belt cannot be removed: the log shows "could not remove the prototype belt; staying at
+      stage 35"), watch what she does next.   Expect: either the speech is repeated only on the next activation, or, if it replays at once in the same
+      conversation, record that as a failure of the no-loop assumption in PLAN.md.
 
 The Pure Goo Suit quest (PS1-PS25; docs/spec/quests/the-pure-goo-suit.md)
 -----------------------------------------------------------------------

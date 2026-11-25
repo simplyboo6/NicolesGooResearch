@@ -89,8 +89,8 @@ Phases 2 and 3 (Goo Protection and the evolution quests):
 - Equipping the belt sets stage 40, "Return to Nicole's farmhouse in a few days" (no marker).
   Three game days later Nicole appears (stage 50) and the player talks to her ("I, err... put on
   the belt in your journal"). She offers the goo test: "Okay (eat goo)" force-feeds one
-  Concentrated Black Goo (stage 60, then 65) and "Maybe later" leaves it at stage 50. At stage 65 the
-  player says "The test worked, can I have the key please?" (stage 70), after which the key
+  Concentrated Black Goo (stage 60, then 65) and "Maybe later" leaves it at stage 50. At stage 65
+  Nicole speaks first when the player talks to her (no prompt to pick; stage 70), after which the key
   purchase below is available.
 - Nicole uses a custom Alteration/Conjuration/Restoration class and combat
   style, levels with the player, and follows a daily routine: forge 08:00-14:00,
@@ -115,7 +115,7 @@ Phases 2 and 3 (Goo Protection and the evolution quests):
   Devious Devices restraint ("Maybe later" changes nothing). Otherwise Nicole locks on a Cursed
   Inflatable Abadon Plug (Anal), a Cursed Inflatable Abadon Plug (Vaginal), Abadon Jeweled
   Piercings (Clitoral) and a special Goo-Steel Chastity Belt, in that order, and briefs the player
-  (follow the objective to her and ask "What the hell did you just put on me?"). While the quest runs the
+  (follow the objective to her and talk to her; she speaks first, with no prompt to pick). While the quest runs the
   special belt and then the Warded belt cannot be removed: no Locks button, and the Soul Key is
   refused. The special belt totals the magic damage of hostile Destruction spells and enchantments
   (fire, frost, shock; other schools do not count) from Unforgiving Devices; notifications show at
@@ -124,7 +124,7 @@ Phases 2 and 3 (Goo Protection and the evolution quests):
   evolve explosion plays, "The Goo-Steel Chastity Belt has evolved into the Warded Goo-Steel
   Chastity Belt!" shows and the player is locked into a Warded Goo-Steel Chastity Belt over the
   plugs and piercing, which stay on. Tell Nicole
-  "Something weird happened..."; she casts a harmless analysis spell, then ask "What did you find?"
+  "Something weird happened..."; she casts a harmless analysis spell, then talk to her again; she speaks first
   (a new objective) and she takes the Warded belt (the plugs and piercing remain on the player; remove them through
   Unforgiving Devices) and unlocks the Warded recipes
   (the notification shows once the dialogue closes; the Warded belt is not handed to Nicole). A game day later Nicole wears
@@ -188,7 +188,7 @@ Quick smoke test
    unlock; the Soul Key recipe must NOT appear at a forge.
 4. Craft and equip the belt. The quest should update to "Return to Nicole's farmhouse in a few
    days" with no marker. Wait three game days: Nicole appears (stage 50). Talk to her, choose
-   "Okay (eat goo)", then "The test worked, can I have the key please?" (stage 65 to 70).
+   "Okay (eat goo)", then talk to her again at stage 65; she speaks first (stage 65 to 70).
 5. Buy a Soul Key from Nicole. Confirm 1 filled Black Soul Gem and 500 septims are removed
    and one Soul Key is added. Repeat the purchase.
 6. At stage 70+, ask Nicole about the goo-steel chastity bra, craft it at a forge,

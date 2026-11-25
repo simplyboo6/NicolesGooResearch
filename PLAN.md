@@ -12,6 +12,8 @@ Last packaged build 0.3.129 (`review-cleanup`): verifier PASS 7008, ESP sha256
 `5b83d8fc3aac5dc59055ac79396ed5b9ce252f6c79cf55d44ab592b103eab712`, not yet packaged). Only part of the mod has been play-tested: the open in-game checks are listed in "Open work" below, with
 their steps in `docs/testplan-full.txt` and the shipped smoke run `packaging/TESTPLAN.txt`.
 
+0.3.145 (`nicole-blocking-quest-lines`, 2026-11-25): Nicole's seven quest-progress lines are prompt-less Blocking topics and her follower quest's favor and gagged-talk starting INFOs step aside at those stages; verifier PASS 9646, 79 PEX, 275 voice files, ESP sha256 `cd70fc459729cef15bbd78c9404496a710f82def38fa5b247ca70d0680dd13ba`, ZIP sha256 `78cd101ac5409892997cc01f52f8af1e95c5bbb50a683422ab24882e219e8d21`. Unverified in game: the Blocking behavior (TESTPLAN PG14-PG15 and the other six lines).
+
 Phase 5 (Nicole's Ring) is built on `nicole-marriage` and packaged as 0.3.143 (2026-11-25): verifier PASS 9624, ESP
 sha256 `3a77a6a69d9584917804b24767b461af1003fa5ea69a77959b0a3e75a3002d2b`, ZIP sha256 `804118110c0dce1b193ebc321a51740fea00dd821dbf4fce3a00439de090c4cc`, 79 PEX, 272 voice files. 0.3.143 applies review fixes (a mid-run `EquipNicoleSet` call is re-run, no stale off bark). 0.3.142 makes the ring show the controls with `Message.Show` (UD's special-menu box crashed UDNative). 0.3.140 adds Nicole's gagged talk (a gated Blocking branch with a muffled greeting and four essential choices; its six voice takes failed the speaker guard and are accepted pending a listen; NR43). 0.3.139 removes the ring follow-up, opens the controls straight from the ring's Special button, wears Nicole's Soul-Goo belt in her Color and applies her gag expression from script. 0.3.138 adds Nicole's bondage mode
 (a Bondage toggle in the ring's device menu: a large ball gag and an arm restraint in her Color, arms freed in combat and bound again after, cleared on divorce), the
@@ -245,6 +247,9 @@ in `packaging/TESTPLAN.txt`. One reviewer pass run (2026-11-25), findings applie
 ## Active known-unknowns
 
 In-game, unless stated. Test steps are in "Open work" below and `docs/testplan-full.txt`.
+
+- Cross-quest Blocking priority (0.3.145, TESTPLAN PG14; reasoned, unverified): that between Blocking branches on different quests the higher quest priority wins, so the follower quest (60) would beat our quests (50) and the favor and gagged-talk starting INFOs carry the seven stage exclusions; and that DD's `zadGag` (quest priority 0) loses to our 50. If the engine orders by topic priority instead, the exclusions are harmless but the ordering needs rechecking.
+- Same-conversation replay of a Blocking line (0.3.145, TESTPLAN PG15; reasoned, unverified): the non-Goodbye lines (stage 65, Pure Goo 35/45/60, Evolution 20/50) return to her menu; if the engine re-picks Blocking topics then while the `OnEnd` stage advance is still pending or has failed, she could repeat the speech in the same conversation. No design change made.
 
 - GetVMQuestVariable on our own quest script's variables did not make the proposal show in game (0.3.136; the values were confirmed by sqv: TeammateDays about 38, MarriageState 0); replaced by globals in 0.3.137. Unclear whether the Float type or the lookup failed.
 
@@ -827,8 +832,13 @@ Evidence is `file:line` into `Scripts/Source` and the pinned `tools/deps` source
   raises her relationship rank with the player to 1 at suit completion.
 - **No DD/UD/DC dialogue is voice-gated:** the full inventory of `Devious Devices - Assets/Contraptions/Expansion/Integration`,
   `UnforgivingDevices`, `Devious Curses` and `Devious Curses UD` DIAL/INFO conditions (2026-11-20) has no `GetIsVoiceType` condition.
-- **Gag and the favor-blocking branch:** DD's gag branch is Blocking at priority 50, so our priority-60 favor-blocking INFO carries the
-  no-gag condition too (`DialogueNicoleFollower.cs:134`); the verifier checks it at `NicoleFollowerVerifier.cs:298-302`.
+- **Gag and the favor-blocking branch:** DD's gag quest is priority 0 (branch Blocking), so our priority-60 quest's favor-blocking INFO carries the
+  no-gag condition too (`DialogueNicoleFollower.cs:133`); the verifier checks it at `NicoleFollowerVerifier.cs:355-358`.
+- **Quest priorities for Blocking branches (0.3.145):** the favor Blocking topic's own priority is 50 (`NicoleFollowerVerifier.cs:91`); the 60 is the
+  follower quest's priority (`DialogueNicoleFollower.cs:37`); our four quest-progress quests are 50 (`Quests.cs:82,191,233`, `PureGooSuit.cs:73`) and DD's `zadGagQuest` 0.
+  Across quests the higher quest priority is assumed to win (reasoned, unverified), so the favor and gagged-talk starting INFOs carry seven
+  `GetStage <quest> != <stage>` conditions from one list (`Dialogue.cs:146-158`; applied at `DialogueNicoleFollower.cs:137,181`), asserted at
+  `NicoleFollowerVerifier.cs:30,94,120` and `DialogueVerifier.cs:164-200`.
 - **Forge greeting gate:** the stage-B line "Mind the forge. It's still hot." has `GetInCell` on `GooBeltNicoleHouseInterior`
   (`GooBelt.esp` `001AC8`, `DialogueNicoleFollower.cs:302,424-429`), asserted at `NicoleFollowerVerifier.cs:137,312`.
 

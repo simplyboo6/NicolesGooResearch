@@ -259,8 +259,10 @@ From the end of the quest Nicole is a normal vanilla follower: she joins `Curren
   limiter vanilla uses on most of its NOTC and COTN barks, so she does not comment on every fight. She has no attack, hit or
   death grunts, which is accepted. A non-follower Nicole does not bark at home.
 - **No gag, no speech.** Every greeting, goodbye, favor answer and bark has `WornHasKeyword` `zad_DeviousGag` (`Devious Devices - Assets.esm` `007EB8`) == 0 on her, as does
-  the favor-blocking INFO (DD's gag branch is blocking at priority 50, so our priority-60 blocking branch must not let a
-  gagged Nicole speak). Her gag speak is in [npcs-and-places.md](../npcs-and-places.md#gag-speak).
+  the favor-blocking INFO (DD's gag quest is priority 0, so our priority-60 quest's blocking branch must not let a
+  gagged Nicole speak). The favor-blocking and gagged-talk starting INFOs also carry the seven
+  `GetStage != stage` exclusions for her Blocking quest-progress lines ([Blocking quest lines](../conventions.md#blocking-quest-lines)),
+  because this quest (60) outranks theirs (50). Her gag speak is in [npcs-and-places.md](../npcs-and-places.md#gag-speak).
 - **Allow Default Dialog is off** on her voice type on purpose. With the flag she becomes eligible for the zero-condition
   generic INFOs of other voice types (about 618 in `Skyrim.esm`), which would play silent. Without it, a topic that is
   missing for another reason shows up as a failure rather than a silent stock line.

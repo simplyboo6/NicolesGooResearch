@@ -65,14 +65,18 @@ Not CK residue:
 
 Some of Nicole's quest-progress lines are `Blocking` dialogue rather than player prompts. The topic has no
 player prompt: when the player activates Nicole at the right stage she speaks first, immediately, with no hello
-and no menu first.
+and no menu first (reasoned, unverified; in-game check in the PG-series of `docs/testplan-full.txt`).
 
 - The INFO's condition is "quest stage == X". The stage advances in the existing end-of-line (`OnEnd`)
   fragment, as it did for the prompt version. If the speech is interrupted, or a device removal fails, the stage
   does not advance and she gives the whole speech again the next time the player talks to her. That repeat is
   the retry.
-- Priority is 70, above Nicole's favor Blocking topic (60), her gagged-talk Blocking topic (50) and DD's gag
-  branch (50). These lines therefore win even while the player is gagged.
+- Topic priority 70 orders these topics within their quest. Across quests the higher quest priority is assumed to
+  win between Blocking branches (reasoned, unverified; `PLAN.md` known-unknowns). Nicole's follower quest (priority
+  60) outranks these quests (50), so the starting INFOs of its favor Blocking branch and its gagged-talk Blocking
+  branch carry seven `GetStage <quest> != <stage>` conditions, one per line below, and step aside exactly when one of
+  these lines is eligible. DD's gag quest (priority 0) loses to our quests (50). These lines therefore win even
+  while the player is gagged or in favor mode.
 - Goodbye flags are unchanged: some lines end the conversation, the others drop into her normal topic menu.
 - The quest objective that points at Nicole stays.
 - No prompt for these topics shows in her menu.
