@@ -299,7 +299,7 @@ the vanilla INFO it mirrors, without the voice-type check.
 
 - **Records:**
   - `GooBelt_NicoleRing_Inventory` / `_Rendered`, a DD/UD pair named "Nicole's Ring".
-  - Description: "Bound to the ward in Nicole's collar. It has no clasp."
+  - Description: "Bound to the wards in Nicole's collar. It's impossible to remove."
   - Built through `DeviceFactory` with `NoLocks`, `KeyUnlockable` false and `zad_QuestItem`. It
     is sealed: `SealMenu` hides Locks, key, lockpick and repair.
 - **Device type.** A new keyword `GooBelt_DeviousRing` is the `zad_DeviousDevice` property, not a
@@ -332,10 +332,14 @@ the vanilla INFO it mirrors, without the voice-type check.
   Warded Special-menu plumbing: `UD_SpecialMenuInteraction`/`WH` from `DeviceFactory.cs:321-329`,
   `onDeviceMenuInitPost`/`WH` and `proccesSpecialMenu`/`WH` (`GooBelt_DeviceRenderScript.psc:166-209`,
   `271-301`).
-  - Its single "Nicole's devices" button appears once the ring conversation below has happened (the quest script's `ControlsUnlocked`
-    flag, an Auto property so the topic can test it). It calls `OpenDeviceControls()` on the marriage quest script and returns True.
-    Until batch B5 builds the control menu, that function only traces "GooBelt: device controls not built yet".
-  - The button is the first of two in `GooBelt_RingSpecialMsg` (`(Back)` is the second); UD's `currentDeviceMenu_switch1` shows it.
+  - The device menu's Special button appears once the ring conversation below has happened (the quest script's `ControlsUnlocked`
+    flag, an Auto property so the topic can test it): `GooBelt_RingRenderScript` sets `currentDeviceMenu_allowSpecialMenu` only then.
+  - Pressing it opens the device controls main menu directly. The ring's `UD_SpecialMenuInteraction` and `UD_SpecialMenuInteractionWH` are
+    `GooBelt_ControlsMainMsg` (`000A8A`) itself; UD shows it (`UD_CustomDevice_RenderScript.psc:3091-3097`) and passes the pressed button's
+    absolute index to `proccesSpecialMenu`/`WH`, which hand it to `OpenDeviceControls(aiFirstPick)` as the first pick of the menu loop. The
+    menu's title is UD's body-text override, so the ring script overrides `_GetSpecialActionsMenuText()` to return it. The ring's own
+    `GooBelt_RingSpecialMsg` (`000A80`, "Nicole's devices" and "(Back)") is retired; its FormID is never reused. `OpenDeviceControls` returns True,
+    which closes UD's device menu.
 
 ## "I really love the ring"
 
@@ -354,8 +358,6 @@ the conversation has not happened yet.
   3. (warm) "And everything else I wear is yours to decide. The belts, the cuffs, the suit. All of it."
   4. (warm) "It's how I'm telling you I trust you completely. I know you'll keep me safe."
   - Fragment: sets the "controls unlocked" flag.
-- Follow-up **"What about the collar?"**: (warm) "That one stays. It's the part that makes the rest
-  mean something."
 
 ## Device controls
 
@@ -418,7 +420,8 @@ collar button and no collar bark: the Warded collar is not a choice.
 - **New Nicole-only copies**, alongside the thirteen in `Records/Items/NicoleDevices.cs`, with the
   same flags (`NicoleOnly`, `NoLocks`, `zad_QuestItem`, no Warded lockout):
   - `SoulGooBelt`, a copy of the Black Soul-Goo belt. It is cosmetic on her: no monitor or magic
-    absorption.
+    absorption. `SoulGooBeltRed` and `SoulGooBeltWhite` (`0x000ADC-0x000ADF`) are copies of the player's Red and White Soul-Goo belts: the
+    Soul-Goo belt choice is worn in her Color (Black, Red or White), and the other belts come off first.
   - `GooSteelBra`, a copy of `GooBelt_GooSteelBra`.
   - Nine Light armored Soul-Goo copies at `0x000AC2-0x000AD3`: `LightBlackCatsuit`, `LightBlackGloves`,
     `LightBlackBoots`, `LightBlackHood`, `LightWhiteCatsuit`, `LightWhiteGloves`, `LightWhiteBoots`,

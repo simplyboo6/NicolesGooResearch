@@ -12,13 +12,13 @@ Last packaged build 0.3.129 (`review-cleanup`): verifier PASS 7008, ESP sha256
 `5b83d8fc3aac5dc59055ac79396ed5b9ce252f6c79cf55d44ab592b103eab712`, not yet packaged). Only part of the mod has been play-tested: the open in-game checks are listed in "Open work" below, with
 their steps in `docs/testplan-full.txt` and the shipped smoke run `packaging/TESTPLAN.txt`.
 
-Phase 5 (Nicole's Ring) is built on `nicole-marriage` and packaged as 0.3.138 (2026-11-25): verifier PASS 9442, ESP
-sha256 `01f454a20ca9b7ccff1958492bed76887c9d5f0737baca67b0f3f9ede54ca321`, ZIP sha256 `bcd8a41443b39cf54a79b32debac05793a1c6a580c847dd86645de002eb7d2fb`, 79 PEX, 267 voice files. 0.3.138 adds Nicole's bondage mode
+Phase 5 (Nicole's Ring) is built on `nicole-marriage` and packaged as 0.3.139 (2026-11-25): verifier PASS 9539, ESP
+sha256 `2776f0923310ff1a2621a73102bcb8caa1efe054a75cfb7288fc9f3c1615ca2e`, ZIP sha256 `8691186a2cbd66d5f5be922fa60ca5686583f2f9f64e859f3b759d4582c901f3`, 79 PEX, 266 voice files. 0.3.139 removes the ring follow-up, opens the controls straight from the ring's Special button, wears Nicole's Soul-Goo belt in her Color and applies her gag expression from script. 0.3.138 adds Nicole's bondage mode
 (a Bondage toggle in the ring's device menu: a large ball gag and an arm restraint in her Color, arms freed in combat and bound again after, cleared on divorce), the
 post-wedding rehire fix and the Color round's controls. 0.3.134 fixed the 0.3.133 in-game bug
 (the Elope chain played on any talk): the four chain and farmhouse branches are plain, not Blocking; 0.3.135 also gates every chained INFO and the farmhouse INFO like vanilla. Nothing in Phase 5 is
 play-tested: TESTPLAN NR1-NR40, NR-W1-NR-W6 and the deferred P2 probes NR-P1-NR-P5 in `docs/testplan-full.txt`, smoke SM15
-in `packaging/TESTPLAN.txt`. One reviewer pass run (2026-11-25), findings applied. Unverified in game: DD's gag and heavy bondage on an NPC (speech, a bound follower still following).
+in `packaging/TESTPLAN.txt`. One reviewer pass run (2026-11-25), findings applied. Unverified in game: DD's gag and heavy bondage on an NPC (speech, a bound follower still following, the gag's mouth: NR42).
 
 ## Phase status
 
@@ -624,6 +624,9 @@ requires an in-game check.
 - [ ] **[CK]** Optional: author the `REL` record for the welcome mechanic (not authored today).
 
 ## Verified facts the build relies on
+
+- **Nicole's gag expression (0.3.139, probed in source).** DD NG shows a gag's mouth on an NPC only from its native update: `UpdateManager::UpdateCharacter` calls `UpdateGagExpressionTimed` for every loaded playable-race NPC when `GagExpression.bNPCsEnabled` is true (`DeviousDevicesNG/src/UpdateManager.cpp:87-98`; `dist/SKSE/Plugins/DeviousDevices.ini:28-37`), which registers the actor, then every `iNPCUpdateTime` (120) frames sets the phoneme keyframes (`src/Expression.cpp:392-424`, `ApplyGagExpression` 278-310). The gag is found as the worn armor in slot 44 (`kModMouth`) with `zad_DeviousGag` (`Expression.cpp:495-515`), and its type by keyword (`zad_DeviousGagLarge` is registered, `zadexpressionlibs.psc:300-304`); the legacy `zadNPCGagUpdater` quest script holds only properties (`zadNPCGagUpdater.psc`) and UD adds nothing for NPC expressions (no gag expression code in `UnforgivingDevices/Scripts/Source` apart from `UD_CustomDevice_EquipScript.psc:240` calling `RemoveGagEffect`). Nicole's gag records have all of that (slot 44, `zad_DeviousGag`, `zad_DeviousGagLarge`, `zad_enchGag`; `NicoleGagVerifier`), her race is Nord (playable, `013746`), and no other piece of hers uses slot 44 (the hood is `0x2802`, the collar `0x8000`), so nothing in our records differs from DD's own ball gag. Added (reasoned, unverified): `GooBelt_SoulGooRenderScript.ApplyNicoleGagExpression` calls `libs.ApplyGagEffect` at `InitPostPost` and `OnUpdatePost` for Nicole's gag. DD does not stop NPC speech, and lip-sync overrides the mouth while she talks. Whether the mouth now shows in game is the open probe NR42; if not, the cause is the engine resetting the phoneme keyframes between the 2-second updates (reasoned) or `bNPCsEnabled`/`iNPCUpdateTime` in the player's `DeviousDevices.ini`.
+- **The ring's Special menu (0.3.139).** UD shows `UD_SpecialMenuInteraction` with the text from `_GetSpecialActionsMenuText()` as its body override and passes the pressed absolute button index to `proccesSpecialMenu`/`WH` (`UD_CustomDevice_RenderScript.psc:3091-3097`, `3289-3295`; the override replaces the MESG's own text in `UD_MenuMsgManager.psc:419-421`, reasoned from `ShowArrayNonBlockingTemplate` being native). The ring points both properties at `GooBelt_ControlsMainMsg` and returns its own title text.
 
 Evidence is `file:line` into `Scripts/Source` and the pinned `tools/deps` sources unless stated.
 

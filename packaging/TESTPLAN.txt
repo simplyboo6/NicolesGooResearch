@@ -396,7 +396,7 @@ SM15 — Nicole's Ring  (save first; run after PS, before SM14; needs The Pure G
       her and pick the proposal topic, then accept. (2) Marry her through the vanilla courting and the Temple of Mara wedding; with
       NFF installed you may use its Elope instead. (3) After the wedding let her post-wedding greeting play to the end and close
       the dialogue, then choose a house when asked. (4) Open the inventory and the Unforgiving Devices menu for "Nicole's Ring".
-      (5) Talk to Nicole and pick "I really love the ring.", then open the ring's menu. (6) Press "Nicole's devices", change her
+      (5) Talk to Nicole and pick "I really love the ring.", then open the ring's menu. (6) Press its Special button, change her
       belt, press Done. (7) Lock a foreign device on her (a Devious Curses follower curse, or a script lock of a DD gag).
   Check:
     [ ] (1) The proposal appears after 14 teammate days; "traveled with the player for 14.0 days" is in the log.
@@ -405,7 +405,7 @@ SM15 — Nicole's Ring  (save first; run after PS, before SM14; needs The Pure G
         come only after the last.
     [ ] (4) The ring locks after the greeting: a "Nicole's Ring" item is worn (no visible ring), it cannot be unequipped, and
         the log shows "Nicole's ring is locked on the player".
-    [ ] (5) Before the talk there is no "Nicole's devices" button; afterward there is one.
+    [ ] (5) Before the talk there is no Special button; afterward there is one and it opens the device menu directly.
     [ ] (6) The menu has ten buttons; the change applies after Done ("Hold on. One piece at a time.") and survives a reload.
     [ ] (7) Within a few seconds "Nicole's devices reject the <device>." shows and the device is gone from her (works once her
         Warded collar is on; a device you hand her through trade is kept; the menu's Wards choice turns the rejection off).

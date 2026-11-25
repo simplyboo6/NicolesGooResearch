@@ -69,7 +69,7 @@ Quests
 Refactor smoke                        RS1-RS7                (cross-cutting)
 Refactor and load-resume checks       RL1-RL7                (cross-cutting)
 Nicole's protection watcher           NR-W1-NR-W6            quests/nicoles-ring.md
-Nicole's Ring                         NR1-NR35               quests/nicoles-ring.md
+Nicole's Ring                         NR1-NR42               quests/nicoles-ring.md
 Nicole's Ring in-game probes          NR-P1-NR-P5            quests/nicoles-ring.md
 Report
 
@@ -1901,17 +1901,16 @@ NR24 — The ring cannot come off
   Do: try to unequip the ring from the inventory, drop it, and open UD's device menu on it (the wearable-devices list).
   Expect: it stays on (DD refuses the unequip); the UD menu has no Locks, key, lockpick or repair entries; a Soul Key does not release it.
 NR25 — "I really love the ring."
-  Do: before the talk, open the ring's UD menu; then talk to Nicole and pick "I really love the ring."; afterward pick "What about the collar?".
+  Do: before the talk, open the ring's UD menu and read its description in the inventory; then talk to Nicole and pick "I really love the ring.".
       Open the ring's menu again.
-  Expect: before the talk no "Nicole's devices" button (no Special menu entry at all); the topic is offered only while married and wearing the ring, and
+  Expect: the ring's description is "Bound to the wards in Nicole's collar. It's impossible to remove."; before the talk no Special button; the topic is offered only while married and wearing the ring, and
       not after you have had the talk; her four lines are "I'm glad. It isn't just jewelry, though." (warm), "It's bound to the ward in my collar.
       While you wear it, the collar can't be removed. Not by me, not by anyone." (warm), "And everything else I wear is yours to decide.
-      The belts, the cuffs, the suit. All of it.", "It's how I'm telling you I trust you completely. I know you'll keep me safe."; then the
-      choice "What about the collar?" answers "That one stays. It's the part that makes the rest mean something." (warm). After the
-      talk the ring's menu has a Special entry with "Nicole's devices" and (Back).
-NR26 — "Nicole's devices" menu
-  Do: press "Nicole's devices" in the ring's menu (Nicole beside you, then again with her away).
-  Expect: the device menu closes and a message box opens with eight buttons: Belt, Bra, Cuffs, Suit, Color, Wards, Bondage and Done (no collar button).
+      The belts, the cuffs, the suit. All of it.", "It's how I'm telling you I trust you completely. I know you'll keep me safe."; there is no follow-up
+      choice. After the talk the ring's menu has a Special button.
+NR26 — The device controls menu
+  Do: press the ring's Special button (Nicole beside you, then again with her away).
+  Expect: there is no intermediate menu: a message box opens at once, titled "Nicole's devices. What should she wear?", with eight buttons: Belt, Bra, Cuffs, Suit, Color, Wards, Bondage and Done (no collar button).
       Belt, Bra, Cuffs, Suit and Color open their own box (Belt: Warded, Goo-Steel, Soul-Goo, None; Bra: Warded, Goo-Steel, None; Cuffs: Both, Arms only, Legs only,
       None; Suit: Catsuit, Gloves, Boots, Hood; Color: Black, Red, White), each ending with (Back), which returns to the main box. Wards and Bondage flip on one click
       ("Wards: off." / "Bondage: on.").
@@ -2004,6 +2003,16 @@ NR40 — Bondage and the divorce
   Do: with Bondage on (and the controls unlocked), divorce through NFF (NR33).
   Expect: after the divorce her gag and her arm restraint are removed with the rest of the chosen set; the Bondage key is cleared, and after a new marriage the
       menu starts with Bondage off.
+NR41 — Her belt in her Color
+  Do: with the controls unlocked, set Belt to Soul-Goo and Color to Black, then Red, then White (Done each time); then Belt to Warded and back to Soul-Goo.
+  Expect: she wears the Soul-Goo belt in the Color (Black, Red or White) and no other belt; switching the Color swaps the belt; Belt to Warded or Goo-Steel
+      removes the Soul-Goo belt of every color first. After a divorce no Soul-Goo belt stays on her.
+NR42 — Her gag's expression (probe)
+  Do: with Bondage on, stand Nicole in front of you (not in dialogue) and watch her mouth for ten seconds; then leave DeviousDevices.ini
+      [GagExpression] bNPCsEnabled at true (default) and repeat. Talk to her.
+  Expect: her mouth takes the large ball gag's expression (open, tight); it is applied when the gag locks and on each UD update of the device. While she
+      speaks she lip-syncs normally (the gag does not block NPC dialogue; a separate design round will gate her dialogue). Report if the mouth stays closed:
+      the cause is then outside our records (see PLAN.md "Nicole's gag expression").
 
 Phase 5 in-game probes (from P2; NR-P1..NR-P5)
 ----------------------------------------------
