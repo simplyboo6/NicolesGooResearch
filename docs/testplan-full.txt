@@ -69,7 +69,7 @@ Quests
 Refactor smoke                        RS1-RS7                (cross-cutting)
 Refactor and load-resume checks       RL1-RL7                (cross-cutting)
 Nicole's protection watcher           NR-W1-NR-W6            quests/nicoles-ring.md
-Nicole's Ring                         NR1-NR34               quests/nicoles-ring.md
+Nicole's Ring                         NR1-NR35               quests/nicoles-ring.md
 Nicole's Ring in-game probes          NR-P1-NR-P5            quests/nicoles-ring.md
 Report
 
@@ -1970,6 +1970,10 @@ NR34 — Without NFF
   Expect: nothing NFF-related happens: no Elope lines, and the divorce check never fires even if she leaves the married faction (the log shows no
       "left PlayerMarriedFaction" line). Only the Elope detection runs without NFF (it needs her in PlayerMarriedFaction while the state is none or
       declined, which only another marriage mod can cause).
+NR35 — No stray chain lines
+  Do: with the state 0 (none; no engagement, no wedding), talk to Nicole, with and without children and in a house of your own.
+  Expect: her normal menu shows. No Elope, post-wedding, children or farmhouse line plays and the state stays 0 (0.3.133 played the Elope line 2 and
+      set the state to 3).
 
 Phase 5 in-game probes (from P2; NR-P1..NR-P5)
 ----------------------------------------------

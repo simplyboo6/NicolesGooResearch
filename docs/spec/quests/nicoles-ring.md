@@ -187,7 +187,7 @@ The fragment:
 
 A force-greet plays only the first line of an INFO, so the lines are chained one per INFO: line 1
 stays in the `02E118` INFO (with the fragment, so the ring lock is requested as early as before), lines
-2 to 4 are our own topics of the marriage quest in a blocking branch, each an InvisibleContinue INFO
+2 to 4 are our own topics of the marriage quest in a plain branch (neither top-level nor blocking: a Blocking branch's starting topic plays on any activation whose INFO conditions pass, and these INFOs are gated only by `GetIsID`; reasoned, unverified that a plain branch's topics still play when linked), each an InvisibleContinue INFO
 that links to the next, as vanilla's `003D71` links to `003D72`. The last one links to the house
 choices and the farmhouse choice. The children variant (`003D71`) chains the same way: its first line
 and the fragment stay in `003D71`, its last chained INFO links to `003D72`.

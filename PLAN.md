@@ -12,9 +12,10 @@ Last packaged build 0.3.129 (`review-cleanup`): verifier PASS 7008, ESP sha256
 `5b83d8fc3aac5dc59055ac79396ed5b9ce252f6c79cf55d44ab592b103eab712`, not yet packaged). Only part of the mod has been play-tested: the open in-game checks are listed in "Open work" below, with
 their steps in `docs/testplan-full.txt` and the shipped smoke run `packaging/TESTPLAN.txt`.
 
-Phase 5 (Nicole's Ring) is built on `nicole-marriage` and packaged as 0.3.133 (2026-11-25): verifier PASS 8815, ESP
-sha256 `5ce56e1f6ebc830633e1cec7fa87ea7eab8ee8907272f9bd88525740ab881446` (unchanged from 0.3.132: the review fixes are script and verifier changes), 79 PEX, 268 voice files. Nothing in Phase 5 is
-play-tested: TESTPLAN NR1-NR34, NR-W1-NR-W6 and the deferred P2 probes NR-P1-NR-P5 in `docs/testplan-full.txt`, smoke SM15
+Phase 5 (Nicole's Ring) is built on `nicole-marriage` and packaged as 0.3.134 (2026-11-25): verifier PASS 8822, ESP
+sha256 `6c863bab9d1ce801dff221a4053d91f11a21fbeef81247d50e592b38123dd2c1`, ZIP sha256 `dec4dae27230f912415d114b9b7e1bc2fbc96c06dcbf5734557aeb3338e26646`, 79 PEX, 268 voice files. 0.3.134 fixes the 0.3.133 in-game bug
+(the Elope chain played on any talk): the four chain and farmhouse branches are plain, not Blocking. Nothing in Phase 5 is
+play-tested: TESTPLAN NR1-NR35, NR-W1-NR-W6 and the deferred P2 probes NR-P1-NR-P5 in `docs/testplan-full.txt`, smoke SM15
 in `packaging/TESTPLAN.txt`. One reviewer pass run (2026-11-25), findings applied.
 
 ## Phase status
@@ -1328,6 +1329,8 @@ The rule: `docs/spec/devices/warded.md` "Covered devices are put back". Source e
   `BondageRestraintId`/`WornArmRestraintKind`/`WearsAnyOf`; records in `Records/BondageColours.cs`, `Data/FormIds.cs`.
 
 ### Nicole's Ring (Phase 5 probes)
+
+- A Blocking DLBR's starting topic plays on activation whenever its INFO conditions pass; vanilla 02E436/003F71 are Blocking but FIN-gated (HearthFires.esm/Skyrim.esm DNAM=2). Chain continuations go in plain branches. Seen in game 0.3.133. The verifier now requires every INFO of a Blocking branch's starting topic to have a condition beyond GetIsID (`NicoleMarriageVerifier.cs`, `VerifyBranchAndView`).
 
 Probed 2026-11-24 with a throwaway read-only Mutagen program (`Mutagen.Bethesda.Skyrim` 0.54.4 binary overlays) over the game's `Skyrim.esm`, `Update.esm`,
 `Dawnguard.esm`, `HearthFires.esm`, `Dragonborn.esm`, `kinggathcreations_kallax.esm` and USSEP; Papyrus sources from the CK `Data/Scripts.zip`. Full per-INFO
