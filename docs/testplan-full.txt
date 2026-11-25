@@ -1825,6 +1825,8 @@ NR12 — Following before the wedding decides whether she follows after
   Expect: followed: after the vows the log shows "GooBelt: Nicole follows the player again after the wedding" and she is a
       follower again (she follows you out of the temple); dismissed: no such line and she stays where she was. Each runs once
       per ceremony (no repeated notification or set re-equip while the wedding quest keeps running).
+  Also (the snapshot is taken at the proposal): propose while she follows, book with Maramal, wait 24 h, marry. Expect: after the
+      ring locks she follows again without re-recruiting (log: "Nicole follows the player again after the wedding").
 NR13 — Jilting
   Do: at the wedding choose to walk out or call it off, then talk to her.
   Expect: "You left me at the temple. I don't know what to say to you." with two choices. "It was a mistake. Can we start
