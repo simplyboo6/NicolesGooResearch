@@ -229,14 +229,14 @@ internal static partial class NicoleMarriageVerifier
             quest.Contains("\nBool Property ControlsUnlocked = False Auto", StringComparison.Ordinal));
 
         var render = Read("GooBelt_RingRenderScript");
-        context.Check("GooBelt_RingRenderScript extends GooBelt_DeviceRenderScript and passes the pressed Special button to OpenDeviceControls from both special-menu hooks (no intermediate menu, no switch1)",
+        context.Check("GooBelt_RingRenderScript extends GooBelt_DeviceRenderScript and passes the pressed Special button to OpenDeviceControls from both special-menu hooks (no intermediate menu), and sets switch1 with allowSpecialMenu (UDCDmain.CheckAndDisableSpecialMenu hides Special unless a switch is set)",
             render.Contains("Scriptname GooBelt_RingRenderScript extends GooBelt_DeviceRenderScript", StringComparison.Ordinal)
             && render.Split("Marriage.OpenDeviceControls(msgChoice)", StringSplitOptions.None).Length == 3
             && render.Contains("Function onDeviceMenuInitPost(bool[] aControl)", StringComparison.Ordinal)
             && render.Contains("Function onDeviceMenuInitPostWH(bool[] aControl)", StringComparison.Ordinal)
             && render.Contains("Marriage.AreControlsUnlocked()", StringComparison.Ordinal)
             && render.Contains("String Function _GetSpecialActionsMenuText()", StringComparison.Ordinal)
-            && !render.Contains("currentDeviceMenu_switch1 =", StringComparison.Ordinal));
+            && render.Contains("UDCDmain.currentDeviceMenu_switch1 = True\n    UDCDmain.currentDeviceMenu_allowSpecialMenu = True", StringComparison.Ordinal));
         var soulGoo = Read("GooBelt_SoulGooRenderScript");
         context.Check("Nicole's gag sets its expression through zadLibs.ApplyGagEffect when the gag finishes locking and on every UD update, for Nicole-only gags on other actors than the player",
             soulGoo.Contains("Function InitPostPost()\n    parent.InitPostPost()\n    ApplyNicoleGagExpression()", StringComparison.Ordinal)

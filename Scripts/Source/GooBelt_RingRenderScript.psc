@@ -13,6 +13,8 @@ Function AddRingMenu()
     if !Marriage || GetWearer() != Game.GetPlayer() || !Marriage.AreControlsUnlocked()
         return
     endif
+    ; UDCDmain.CheckAndDisableSpecialMenu clears allowSpecialMenu unless one of switch1-switch6 is set, so switch1 must be set too.
+    UDCDmain.currentDeviceMenu_switch1 = True
     UDCDmain.currentDeviceMenu_allowSpecialMenu = True
 EndFunction
 
