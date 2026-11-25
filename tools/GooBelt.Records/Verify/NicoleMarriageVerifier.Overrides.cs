@@ -646,13 +646,15 @@ internal static partial class NicoleMarriageVerifier
             quest.Contains("Debug.Notification(\"A gag will block your vows.\")", StringComparison.Ordinal)
             && Regex.IsMatch(quest, @"Function HandleCeremonyStart\(\)[\s\S]*?WornHasKeyword\(GagKeyword\)[\s\S]*?ReapplyNicoleSet\(\)")
             && Regex.IsMatch(quest, @"Function HandleVowsDone\(\)\s+ReapplyNicoleSet\(\)\s+EndFunction")
-            && Regex.IsMatch(quest, @"Function RehireAfterWedding\(\)[\s\S]*?_followedBeforeWedding[\s\S]*?SetFollower\(loc_nicole\)")
+            && Regex.IsMatch(quest, @"Function RehireAfterWedding\(\)[\s\S]*?loc_followed[\s\S]*?SetFollower\(loc_nicole\)")
             && quest.Contains("_startHandled = True", StringComparison.Ordinal) && quest.Contains("_doneHandled = True", StringComparison.Ordinal)
             && quest.Contains("EquipNicoleSet()", StringComparison.Ordinal));
-        context.Check("the hourly tick snapshots IsPlayerTeammate into the followed-before-wedding flag only while engaged with the wedding booked (stage 30)",
-            quest.Contains("Int Property BookedStage = 30 AutoReadOnly", StringComparison.Ordinal)
-            && Regex.IsMatch(quest, @"Function RecordFollowing\(\)\s+if MarriageState != StateEngaged[^\n]*GetStageDone\(BookedStage\)")
-            && Regex.IsMatch(quest, @"_followedBeforeWedding = loc_following")
+        context.Check("the hourly tick snapshots IsPlayerTeammate into the followed-before-wedding flag while engaged and before the wedding quest runs or its stage 10 is done, and the rehire clears it",
+            Regex.IsMatch(quest, @"Function RecordFollowing\(\)\s+if MarriageState != StateEngaged\s+return\s+endif")
+            && Regex.IsMatch(quest, @"if !WeddingQuest \|\| \(!WeddingQuest\.IsRunning\(\) && !WeddingQuest\.GetStageDone\(WeddingStartStage\)\)\s+_followedBeforeWedding = loc_following")
+            && !Regex.IsMatch(quest, @"Function RecordFollowing\(\)[\s\S]*?BookedStage[\s\S]*?EndFunction")
+            && Regex.IsMatch(quest, @"Function RehireAfterWedding\(\)\s+Bool loc_followed = _followedBeforeWedding\s+(;[^\n]*\s+)?_followedBeforeWedding = False")
+            && quest.Contains("Nicole was not following before the wedding; not re-hired", StringComparison.Ordinal)
             && Regex.IsMatch(quest, @"_lastTick = loc_now\s+RecordFollowing\(\)\s+CheckMarriage\(\)\s+if \(_ringLockPending && !_lockingRing\) \|\| \(_divorcePending && !_divorcing\)\s+RegisterForSingleUpdate\(RingLockDelaySeconds\)\s+endif\s+SyncGlobals\(\)\s+ArmWeddingPoll\(\)"));
     }
 

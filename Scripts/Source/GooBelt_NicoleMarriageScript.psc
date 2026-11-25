@@ -273,10 +273,11 @@ Function Divorce()
     Debug.Trace("GooBelt: the divorce is complete")
 EndFunction
 
-; While engaged with the wedding booked, remembers whether she is the player's teammate, so that after the ceremony dismisses her the quest
-; can take her back. Stops at the ceremony: the dismiss would record that she is not following.
+; While engaged and before the wedding quest can run its ceremony, remembers whether she is the player's teammate, so that after the
+; ceremony dismisses her the quest can take her back. Called on the proposal, every hourly tick and every load. Once the wedding quest
+; runs (booking with Maramal starts it) or its stage 10 is done, the dismiss may have happened, so the flag is never overwritten.
 Function RecordFollowing()
-    if MarriageState != StateEngaged || _startHandled || !RelationshipMarriage || !RelationshipMarriage.GetStageDone(BookedStage)
+    if MarriageState != StateEngaged
         return
     endif
     Actor loc_nicole = NicoleAlias.GetActorReference()
@@ -284,8 +285,8 @@ Function RecordFollowing()
         return
     endif
     Bool loc_following = loc_nicole.IsPlayerTeammate()
-    ; Read the stage after the teammate flag: a dismiss that landed in between is not recorded.
-    if !WeddingQuest || !WeddingQuest.IsRunning() || !WeddingQuest.GetStageDone(WeddingStartStage)
+    ; Read the quest after the teammate flag: a dismiss that landed in between is not recorded.
+    if !WeddingQuest || (!WeddingQuest.IsRunning() && !WeddingQuest.GetStageDone(WeddingStartStage))
         _followedBeforeWedding = loc_following
     endif
 EndFunction
@@ -325,10 +326,9 @@ Function PollWedding()
         return
     endif
     if !WeddingQuest.GetStageDone(WeddingStartStage)
-        ; A ceremony that has not started: arm both steps for it and keep the following flag current.
+        ; A ceremony that has not started: arm both steps for it.
         _startHandled = False
         _doneHandled = False
-        RecordFollowing()
     elseif !_startHandled
         _startHandled = True
         HandleCeremonyStart()
@@ -353,9 +353,13 @@ Function HandleVowsDone()
     ReapplyNicoleSet()
 EndFunction
 
-; The wedding dismissed her; when she was traveling with the player before it, she follows again.
+; The wedding dismissed her; when she was traveling with the player before it, she follows again. Clears the snapshot either way.
 Function RehireAfterWedding()
-    if !_followedBeforeWedding
+    Bool loc_followed = _followedBeforeWedding
+    ; Cleared so that a later marriage takes a fresh snapshot.
+    _followedBeforeWedding = False
+    if !loc_followed
+        Debug.Trace("GooBelt: Nicole was not following before the wedding; not re-hired")
         return
     endif
     Actor loc_nicole = NicoleAlias.GetActorReference()

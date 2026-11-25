@@ -20,6 +20,8 @@ Function Fragment_0(ObjectReference akSpeakerRef)
     LoveInterest.ForceRefTo(loc_nicole)
     RelationshipMarriage.SetStage(20)
     Marriage.SetMarriageState(Marriage.StateEngaged)
+    ; Snapshot now: booking starts the wedding quest, whose dismissal can land before any hourly tick sees her following.
+    Marriage.RecordFollowing()
     if Game.GetPlayer().WornHasKeyword(GagKeyword)
         Debug.Notification("You can't speak the wedding vows while you're gagged.")
     endif

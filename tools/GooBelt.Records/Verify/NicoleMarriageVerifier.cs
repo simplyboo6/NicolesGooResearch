@@ -398,6 +398,9 @@ internal static partial class NicoleMarriageVerifier
                 text.Contains($"Scriptname {name} extends TopicInfo", StringComparison.Ordinal)
                 && text.Contains("Function Fragment_0(ObjectReference akSpeakerRef)", StringComparison.Ordinal));
         }
+        context.Check("TIF_GooBelt_MarriagePropose.psc snapshots whether she follows right after setting the engaged state",
+            System.Text.RegularExpressions.Regex.IsMatch(Read("TIF_GooBelt_MarriagePropose"),
+                @"SetMarriageState\(Marriage\.StateEngaged\)\s+(;[^\n]*\s+)?Marriage\.RecordFollowing\(\)"));
     }
 
     private static string Key(FormKey key, FormKey nicole) => key == nicole ? "Nicole" : $"{key.ModKey.FileName}:{key.ID:X6}";
