@@ -12,10 +12,10 @@ Last packaged build 0.3.129 (`review-cleanup`): verifier PASS 7008, ESP sha256
 `5b83d8fc3aac5dc59055ac79396ed5b9ce252f6c79cf55d44ab592b103eab712`, not yet packaged). Only part of the mod has been play-tested: the open in-game checks are listed in "Open work" below, with
 their steps in `docs/testplan-full.txt` and the shipped smoke run `packaging/TESTPLAN.txt`.
 
-Phase 5 (Nicole's Ring) is built on `nicole-marriage` and packaged as 0.3.132 (2026-11-25): verifier PASS 8814, ESP
-sha256 `5ce56e1f6ebc830633e1cec7fa87ea7eab8ee8907272f9bd88525740ab881446`, 79 PEX, 268 voice files. Nothing in Phase 5 is
+Phase 5 (Nicole's Ring) is built on `nicole-marriage` and packaged as 0.3.133 (2026-11-25): verifier PASS 8815, ESP
+sha256 `5ce56e1f6ebc830633e1cec7fa87ea7eab8ee8907272f9bd88525740ab881446` (unchanged from 0.3.132: the review fixes are script and verifier changes), 79 PEX, 268 voice files. Nothing in Phase 5 is
 play-tested: TESTPLAN NR1-NR34, NR-W1-NR-W6 and the deferred P2 probes NR-P1-NR-P5 in `docs/testplan-full.txt`, smoke SM15
-in `packaging/TESTPLAN.txt`. No reviewer pass has been run on the Phase 5 diff.
+in `packaging/TESTPLAN.txt`. One reviewer pass run (2026-11-25), findings applied.
 
 ## Phase status
 
@@ -245,6 +245,8 @@ In-game, unless stated. Test steps are in "Open work" below and `docs/testplan-f
 
 - Nicole's Ring (Phase 5, not built): P1 headless probes are done (`docs/nicoles-ring-probes.md`); the claims still reasoned, unverified are
   in the spec's "Unverified until play-tested" section (P2 in-game probes next).
+  - Accepted risk: `RemoveRing` holds the player-wide removal authorization (`GooBelt_Utils.AuthorizeRemoval`) for the removal window, so other GooBelt devices on the player are removable during it.
+  - Accepted risk: the watcher's arrival stamps are cleared on load, so a device handed over less than 60 s before a save/reload is rejected.
 
 - Armored Soul-Goo tempering (0.3.130, TESTPLAN TM1-TM8; reasoned, unverified; the trace line `GooBelt: temper ...` answers 1 and 2):
   - T-probe 1: does `GetItemHealthPercent()` on the scripted inventory reference return the workbench improvement? A 2012 CK wiki

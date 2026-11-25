@@ -483,7 +483,10 @@ actor exclusion hook. No other mod's settings are changed.
     Player alias). It is not gated on NFF (the faction test is cheap), and runs only from the states
     none and declined: our own wedding adds her to the faction at its stage 100 while the state is still
     engaged, before the greeting sets "married". If she leaves the faction before the forcegreet ran,
-    the state returns to "none".
+    the state returns to "none". An Elope while the state is "engaged" counts too when the wedding
+    quest is neither running nor at its stage 100 (not our ceremony window): the state becomes "eloped".
+  - The Elope force-greet is MustComplete and OncePerDay (copied from vanilla), so an interrupted
+    greeting retries the next day while the state stays "eloped".
   - Whether NFF's Elope gives Lover's Comfort is NFF's behavior (its notes say it does).
 - **Divorce.** The quest script detects Nicole leaving `PlayerMarriedFaction` while the state is
   "married". The check runs on load, location change and the hourly tick, and only while NFF is
