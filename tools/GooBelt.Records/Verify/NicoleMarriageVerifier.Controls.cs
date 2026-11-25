@@ -8,21 +8,18 @@ namespace GooBelt.Records;
 // SuitDevicesVerifier (the same flags and keywords as the other thirteen) and EvolutionVerifier (the controller links their pairs).
 internal static partial class NicoleMarriageVerifier
 {
-    // The main menu: one button per group, the sealed collar (a normal button) and Done.
-    private static readonly string[] ControlsMainButtons =
-        ["Belt", "Bra", "Cuffs", "Catsuit", "Gloves", "Boots", "Hood", "Wards", "Collar (sealed)", "Done"];
+    // The main menu: Belt, Bra, Cuffs, Suit and Color open a submenu, Wards is a toggle, then Done (the next round's Bondage toggle goes before Done).
+    private static readonly string[] ControlsMainButtons = ["Belt", "Bra", "Cuffs", "Suit", "Color", "Wards", "Done"];
 
-    // Group menus in FormID order from 000A8B (000A8E is retired): EditorID, choices (each ends with Back).
+    // Submenus: EditorID, choices (each ends with Back). 000A8E, 000A8F-000A91 and 000A93 are retired; Suit and Color sit at 000AD4 and 000AD5.
     private static readonly (uint Id, string EditorId, string[] Buttons)[] ControlsGroups =
     [
         (0xA8B, "GooBelt_ControlsBeltMsg", ["Warded", "Goo-Steel", "Soul-Goo", "None", "(Back)"]),
         (0xA8C, "GooBelt_ControlsBraMsg", ["Warded", "Goo-Steel", "None", "(Back)"]),
         (0xA8D, "GooBelt_ControlsCuffsMsg", ["Both", "Arms only", "Legs only", "None", "(Back)"]),
-        (0xA8F, "GooBelt_ControlsCatsuitMsg", ["Black", "Red", "Off", "(Back)"]),
-        (0xA90, "GooBelt_ControlsGlovesMsg", ["Black", "Red", "Off", "(Back)"]),
-        (0xA91, "GooBelt_ControlsBootsMsg", ["Black", "Red", "Off", "(Back)"]),
-        (0xA92, "GooBelt_ControlsHoodMsg", ["Nicole chooses", "On", "Off", "(Back)"]),
-        (0xA93, "GooBelt_ControlsWardsMsg", ["On", "Off", "(Back)"]),
+        (0xAD4, "GooBelt_ControlsSuitMsg", ["Catsuit", "Gloves", "Boots", "Hood", "(Back)"]),
+        (0xA92, "GooBelt_ControlsHoodMsg", ["On", "Off", "Nicole chooses", "(Back)"]),
+        (0xAD5, "GooBelt_ControlsColorMsg", ["Black", "Red", "White", "(Back)"]),
     ];
 
     // Property name on the marriage script, topic ID, topic and INFO EditorID stem, line (spec "Barks"). The INFO is the topic + 1.
@@ -34,7 +31,6 @@ internal static partial class NicoleMarriageVerifier
         ("BarkWardsOff", 0xA9A, "WardsOff", "The wards are down. Other people's toys can reach me now. Be sure that's what you want."),
         ("BarkWardsOn", 0xA9C, "WardsOn", "Wards restored. Nothing gets locked on me unless you say so."),
         ("BarkHood", 0xA9E, "Hood", "I'll decide when I need the hood. I usually do."),
-        ("BarkCollar", 0xAA0, "Collar", "Not the collar. Never the collar."),
     ];
 
     private static void VerifyControls(VerificationContext context, Quest quest, FormKey nicole, string repoRoot)
@@ -51,7 +47,7 @@ internal static partial class NicoleMarriageVerifier
         var main = mod.Messages.SingleOrDefault(message => message.FormKey == new FormKey(GooBelt, 0xA8A));
         context.Check("the controls main MESG is GooBelt_ControlsMainMsg at 000A8A with text",
             main is not null && main.EditorID == "GooBelt_ControlsMainMsg" && !string.IsNullOrWhiteSpace(main.Description.String));
-        context.Check("the main menu is a message box with 10 buttons: eight groups (arm and leg cuffs merged), \"Collar (sealed)\" at index 9 and \"Done\" last, none conditioned",
+        context.Check("the main menu is a message box with 7 buttons: Belt, Bra, Cuffs, Suit, Color, Wards (a toggle) and Done last, with no Collar button, none conditioned",
             main is not null && main.Flags.HasFlag(Message.Flag.MessageBox)
             && main.MenuButtons.Select(button => button.Text.String).SequenceEqual(ControlsMainButtons)
             && main.MenuButtons.All(button => button.Conditions.Count == 0));
@@ -64,8 +60,15 @@ internal static partial class NicoleMarriageVerifier
                 && menu.MenuButtons.All(button => button.Conditions.Count == 0));
         }
 
-        context.Check("thirteen message records (the Warded menu, the restraints' menu, the lockout picker, the ring's menu, the controls main menu and eight group menus)",
-            mod.Messages.Count == 13);
+        // The retired menus and the collar bark are never reused: nothing in the plugin sits at their FormIDs.
+        context.Check("the retired menu and collar bark FormIDs (000A8E-000A91, 000A93, 000AA0, 000AA1) hold no record",
+            new uint[] { 0xA8E, 0xA8F, 0xA90, 0xA91, 0xA93, 0xAA0, 0xAA1 }
+                .All(id => !mod.EnumerateMajorRecords().Any(record => record.FormKey == new FormKey(GooBelt, id))));
+        context.Check("no controls menu has a Collar button and no collar bark topic exists",
+            main is not null && main.MenuButtons.All(button => button.Text.String?.Contains("Collar", StringComparison.OrdinalIgnoreCase) != true)
+            && mod.DialogTopics.All(topic => topic.EditorID != "GooBelt_NicoleControlsCollarTopic"));
+        context.Check("eleven message records (the Warded menu, the restraints' menu, the lockout picker, the ring's menu, the controls main menu and six submenus)",
+            mod.Messages.Count == 11);
     }
 
     private static void VerifyControlsBarks(VerificationContext context, Quest quest, FormKey nicole)
@@ -90,7 +93,7 @@ internal static partial class NicoleMarriageVerifier
     {
         var mod = context.Mod;
         var marriage = quest.VirtualMachineAdapter?.Scripts.SingleOrDefault(script => script.Name == "GooBelt_NicoleMarriageScript");
-        context.Check("the marriage script links the controls main menu, the eight group menus and the seven bark topics",
+        context.Check("the marriage script links the controls main menu, the six submenus and the six bark topics",
             marriage is not null && context.ObjectProperty(marriage, "ControlsMainMsg") == new FormKey(GooBelt, 0xA8A)
             && ControlsGroups.All(group => context.ObjectProperty(marriage, group.EditorId.Replace("GooBelt_", string.Empty)) == new FormKey(GooBelt, group.Id))
             && ControlsBarks.All(bark => context.ObjectProperty(marriage, bark.Property) == new FormKey(GooBelt, bark.Topic)));
@@ -123,8 +126,19 @@ internal static partial class NicoleMarriageVerifier
             quest.Contains("loc_nicole.Is3DLoaded()", StringComparison.Ordinal) && quest.Contains("SayBark(BarkBusy)", StringComparison.Ordinal)
             && quest.Contains("RegisterForSingleUpdate(ApplyRetrySeconds)", StringComparison.Ordinal)
             && quest.Contains("if _applyPending\n        ApplyControls()", StringComparison.Ordinal));
-        context.Check("the collar button says the collar line and the controls store their defaults when they unlock",
-            quest.Contains("SayBark(BarkCollar)", StringComparison.Ordinal) && quest.Contains("loc_controller.StoreDefaultNicoleChoices()", StringComparison.Ordinal));
+        context.Check("the controls store their defaults when they unlock and the script has no collar bark or button",
+            quest.Contains("loc_controller.StoreDefaultNicoleChoices()", StringComparison.Ordinal)
+            && !quest.Contains("BarkCollar", StringComparison.Ordinal) && !quest.Contains("MainCollar", StringComparison.Ordinal));
+        context.Check("the main menu loop opens Suit and Color and flips Wards in place; the Suit menu toggles Catsuit, Gloves and Boots and stays open until Back; Color has three colors",
+            quest.Contains("elseif loc_pick == MainSuit\n            PickSuit(loc_controller)", StringComparison.Ordinal)
+            && quest.Contains("elseif loc_pick == MainColor\n            PickColor(loc_controller)", StringComparison.Ordinal)
+            && quest.Contains("elseif loc_pick == MainWards\n            ToggleChoice(loc_controller, loc_controller.GroupWards, \"Wards\")", StringComparison.Ordinal)
+            && quest.Contains("while !loc_back\n        Int loc_pick = ControlsSuitMsg.Show()", StringComparison.Ordinal)
+            && quest.Contains("ToggleChoice(akController, akController.GroupCatsuit, \"Catsuit\")", StringComparison.Ordinal)
+            && quest.Contains("ToggleChoice(akController, akController.GroupGloves, \"Gloves\")", StringComparison.Ordinal)
+            && quest.Contains("ToggleChoice(akController, akController.GroupBoots, \"Boots\")", StringComparison.Ordinal)
+            && quest.Contains("Choose(akController, akController.GroupColor, \"Color\", \"White\", 3)", StringComparison.Ordinal)
+            && quest.Contains("Debug.Notification(asLabel + \": \" + asName + \".\")", StringComparison.Ordinal));
         context.Check("the marriage script keeps no script-level array (save compatibility)",
             !System.Text.RegularExpressions.Regex.IsMatch(quest, @"^\w+\[\]\s+(?:Property\s+)?\w+", System.Text.RegularExpressions.RegexOptions.Multiline));
 
@@ -141,6 +155,20 @@ internal static partial class NicoleMarriageVerifier
         var stageEnd = equipSet.IndexOf("endif", stageBranch < 0 ? 0 : stageBranch, StringComparison.Ordinal);
         bool Removes(int from, int to, string piece) =>
             from >= 0 && to > from && equipSet[from..to].Contains($"WearNicolePiece(loc_nicole, Nicole{piece}Inventory, Nicole{piece}Rendered, False)", StringComparison.Ordinal);
+        // The chosen set's suit pieces that no stage-based branch wears: every stage-based branch calls the helper that takes them all off.
+        var removeSuit = controller[controller.IndexOf("Function RemoveNicoleChosenOnlySuit(", StringComparison.Ordinal)..];
+        removeSuit = removeSuit[..removeSuit.IndexOf("EndFunction", StringComparison.Ordinal)];
+        string[] chosenOnlySuit =
+        [
+            "LightBlackCatsuit", "LightBlackGloves", "LightBlackBoots", "LightBlackHood", "LightWhiteCatsuit", "LightWhiteGloves", "LightWhiteBoots", "LightWhiteHood",
+            "LightRedHood",
+        ];
+        context.Check("RemoveNicoleChosenOnlySuit takes off all nine Light armored pieces only the chosen set wears, and every stage-based branch of EquipNicoleSet calls it",
+            chosenOnlySuit.All(piece => removeSuit.Contains($"WearNicolePiece(akNicole, Nicole{piece}Inventory, Nicole{piece}Rendered, False)", StringComparison.Ordinal))
+            && redBranch >= 0 && wardedBranch > redBranch && stageBranch > wardedBranch
+            && equipSet[redBranch..wardedBranch].Contains("RemoveNicoleChosenOnlySuit(loc_nicole)", StringComparison.Ordinal)
+            && equipSet[wardedBranch..stageBranch].Contains("RemoveNicoleChosenOnlySuit(loc_nicole)", StringComparison.Ordinal)
+            && equipSet[stageBranch..stageEnd].Contains("RemoveNicoleChosenOnlySuit(loc_nicole)", StringComparison.Ordinal));
         context.Check("every stage-based branch of EquipNicoleSet removes the belts and bras only the chosen set can wear (Soul-Goo belt, Goo-Steel belt and bra, plus the Warded belt and bra where it does not relock them)",
             new[] { "GooSteelBelt", "SoulGooBelt", "GooSteelBra", "WardedBra" }.All(piece => Removes(redBranch, wardedBranch, piece))
             && new[] { "GooSteelBelt", "SoulGooBelt", "GooSteelBra", "WardedBelt", "WardedBra" }.All(piece => Removes(wardedBranch, stageBranch, piece))
@@ -149,6 +177,32 @@ internal static partial class NicoleMarriageVerifier
             controller.Contains("Bool Function IsNicoleSetPiece(Form akItem)\n    if AreNicoleControlsUnlocked()\n        return IsChosenNicolePiece(akItem)", StringComparison.Ordinal)
             && controller.Contains("Bool Function IsHoodDue()\n    if AreNicoleControlsUnlocked()", StringComparison.Ordinal)
             && controller.Contains("GetNicoleChoice(GroupHood)", StringComparison.Ordinal));
+        // Color: one stored integer (1 Black, 2 Red, 3 White) for the suit pieces and the hood; Catsuit, Gloves and Boots are plain on/off.
+        var chosenSet = controller[controller.IndexOf("Function EquipNicoleChosenSet(", StringComparison.Ordinal)..];
+        chosenSet = chosenSet[..chosenSet.IndexOf("EndFunction", StringComparison.Ordinal)];
+        var hoodApply = controller[controller.IndexOf("Function ApplyNicoleHood(", StringComparison.Ordinal)..];
+        hoodApply = hoodApply[..hoodApply.IndexOf("EndFunction", StringComparison.Ordinal)];
+        context.Check("Color is its own stored group, defaulting to Red once the Red outfit is due (else Black), stored before the suit keys, and cleared with the rest",
+            controller.Contains("String Property GroupColor = \"Color\" AutoReadOnly", StringComparison.Ordinal)
+            && controller.Contains("elseif asGroup == GroupColor\n        if IsRedOutfitDue()\n            return 2\n        endif\n        return 1", StringComparison.Ordinal)
+            && controller.Contains("elseif asGroup == GroupCatsuit || asGroup == GroupGloves || asGroup == GroupBoots\n        return 1", StringComparison.Ordinal)
+            && controller.Contains("Function StoreDefaultNicoleChoices()\n    ; The Color first: GetNicoleChoice would otherwise derive it from the suit keys.\n    SetNicoleChoice(GroupColor,", StringComparison.Ordinal)
+            && controller.Contains("StorageUtil.UnsetIntValue(loc_nicole, GooBelt_Utils.RingCtlKey(GroupColor))", StringComparison.Ordinal));
+        context.Check("a save from before Color migrates: an unset Color with a stored catsuit, gloves or boots becomes Red if any was Red (else Black) and those keys become on/off",
+            controller.Contains("asGroup == GroupColor && !StorageUtil.HasIntValue(loc_nicole, loc_key) && MigrateNicoleColor(loc_nicole)", StringComparison.Ordinal)
+            && controller.Contains("Bool Function MigrateNicoleColor(Actor akNicole)", StringComparison.Ordinal)
+            && controller.Contains("StorageUtil.GetIntValue(akNicole, loc_catsuit, 0) == 2 || StorageUtil.GetIntValue(akNicole, loc_gloves, 0) == 2", StringComparison.Ordinal)
+            && controller.Contains("StorageUtil.SetIntValue(akNicole, GooBelt_Utils.RingCtlKey(GroupColor), loc_color)", StringComparison.Ordinal)
+            && controller.Contains("if loc_value > 1 && (asGroup == GroupCatsuit || asGroup == GroupGloves || asGroup == GroupBoots)\n            return 1", StringComparison.Ordinal));
+        context.Check("the chosen set wears the Color's armored pieces and takes the old unarmored Black pieces and the other colors' pieces off in each slot group, hood included",
+            new[] { "Catsuit", "Gloves", "Boots" }.All(piece =>
+                chosenSet.Contains($"WearNicolePiece(akNicole, NicoleBlack{piece}Inventory, NicoleBlack{piece}Rendered, False)", StringComparison.Ordinal)
+                && chosenSet.Contains($"NicoleLightBlack{piece}Inventory, NicoleLightBlack{piece}Rendered, \\\n        NicoleRed{piece}Inventory, NicoleRed{piece}Rendered, NicoleLightWhite{piece}Inventory, NicoleLightWhite{piece}Rendered)", StringComparison.Ordinal))
+            && chosenSet.Contains("ApplyNicoleHood(akNicole)", StringComparison.Ordinal)
+            && hoodApply.Contains("WearNicolePiece(akNicole, NicoleBlackHoodInventory, NicoleBlackHoodRendered, False)", StringComparison.Ordinal)
+            && hoodApply.Contains("NicoleLightBlackHoodInventory, NicoleLightBlackHoodRendered, \\\n        NicoleLightRedHoodInventory, NicoleLightRedHoodRendered, NicoleLightWhiteHoodInventory, NicoleLightWhiteHoodRendered)", StringComparison.Ordinal)
+            && controller.Contains("IsColorPiece(akItem, loc_color, NicoleLightBlackHoodInventory, NicoleLightBlackHoodRendered, \\\n        NicoleLightRedHoodInventory", StringComparison.Ordinal)
+            && !chosenSet.Contains("GetNicoleChoice(GroupCatsuit), NicoleBlack", StringComparison.Ordinal));
         context.Check("the chosen set always wears the Warded collar and removes the alternatives of each group first",
             controller.Contains("WearNicolePiece(akNicole, NicoleWardedCollarInventory, NicoleWardedCollarRendered, True)", StringComparison.Ordinal)
             && controller.Contains("Function WearNicoleChoice(", StringComparison.Ordinal));

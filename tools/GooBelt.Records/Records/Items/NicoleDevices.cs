@@ -27,6 +27,16 @@ internal static class NicoleDevices
         new(NicolePiece.RedBoots, ArmouredSoulGoo.Spec(ArmourClass.Light, ArmourColour.Red, ArmourPiece.Boots)),
         new(NicolePiece.SoulGooBelt, DeviceCatalog.SoulGooBelt),
         new(NicolePiece.GooSteelBra, DeviceCatalog.GooSteelBra),
+        // The Light armored Soul-Goo pieces of the chosen set (Red catsuit, gloves and boots are the three above); she wears the color she is set to.
+        new(NicolePiece.LightBlackCatsuit, ArmouredSoulGoo.Spec(ArmourClass.Light, ArmourColour.Black, ArmourPiece.Catsuit)),
+        new(NicolePiece.LightBlackGloves, ArmouredSoulGoo.Spec(ArmourClass.Light, ArmourColour.Black, ArmourPiece.Gloves)),
+        new(NicolePiece.LightBlackBoots, ArmouredSoulGoo.Spec(ArmourClass.Light, ArmourColour.Black, ArmourPiece.Boots)),
+        new(NicolePiece.LightBlackHood, ArmouredSoulGoo.Spec(ArmourClass.Light, ArmourColour.Black, ArmourPiece.Hood)),
+        new(NicolePiece.LightWhiteCatsuit, ArmouredSoulGoo.Spec(ArmourClass.Light, ArmourColour.White, ArmourPiece.Catsuit)),
+        new(NicolePiece.LightWhiteGloves, ArmouredSoulGoo.Spec(ArmourClass.Light, ArmourColour.White, ArmourPiece.Gloves)),
+        new(NicolePiece.LightWhiteBoots, ArmouredSoulGoo.Spec(ArmourClass.Light, ArmourColour.White, ArmourPiece.Boots)),
+        new(NicolePiece.LightWhiteHood, ArmouredSoulGoo.Spec(ArmourClass.Light, ArmourColour.White, ArmourPiece.Hood)),
+        new(NicolePiece.LightRedHood, ArmouredSoulGoo.Spec(ArmourClass.Light, ArmourColour.Red, ArmourPiece.Hood)),
     ];
 
     // The device spec of Nicole's copy: the source's look and name with "Nicole's " in front, and none of its quest, Warded or

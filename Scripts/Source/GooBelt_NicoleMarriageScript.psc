@@ -31,37 +31,32 @@ GlobalVariable Property RingControlsGlobal Auto
 Topic Property DivorceLineOne Auto
 Topic Property DivorceLineTwo Auto
 
-; The device-control menus (Records/NicoleControlsMenu.cs; spec "Device controls"): the main menu and one message box per group. The
-; buttons are resolved by index, so each Menu* constant follows its MESG's button order.
+; The device-control menus (Records/NicoleControlsMenu.cs; spec "Device controls"): the main menu and one message box per submenu. The
+; buttons are resolved by index, so each Main* constant and Pick* function follows its MESG's button order.
 Message Property ControlsMainMsg Auto
 Message Property ControlsBeltMsg Auto
 Message Property ControlsBraMsg Auto
 Message Property ControlsCuffsMsg Auto
-Message Property ControlsCatsuitMsg Auto
-Message Property ControlsGlovesMsg Auto
-Message Property ControlsBootsMsg Auto
+Message Property ControlsSuitMsg Auto
 Message Property ControlsHoodMsg Auto
-Message Property ControlsWardsMsg Auto
-; Nicole's barks (GooBelt_NicoleMarriage topics, said with Say): applying, UD busy, belt or catsuit off, wards off, wards on, hood set to
-; "Nicole chooses", and the sealed collar.
+Message Property ControlsColorMsg Auto
+; Nicole's barks (GooBelt_NicoleMarriage topics, said with Say): applying, UD busy, belt or catsuit off, wards off, wards on, and hood set to
+; "Nicole chooses".
 Topic Property BarkApplying Auto
 Topic Property BarkBusy Auto
 Topic Property BarkOff Auto
 Topic Property BarkWardsOff Auto
 Topic Property BarkWardsOn Auto
 Topic Property BarkHood Auto
-Topic Property BarkCollar Auto
 
-; The main menu's buttons: one per group, the sealed collar, and Done.
+; The main menu's buttons: Belt, Bra, Cuffs, Suit and Color open a submenu, Wards flips on one click, and any other index is Done (index 6).
+; The next round's Bondage toggle goes at index 6, between MainWards and Done.
 Int Property MainBelt = 0 AutoReadOnly
 Int Property MainBra = 1 AutoReadOnly
 Int Property MainCuffs = 2 AutoReadOnly
-Int Property MainCatsuit = 3 AutoReadOnly
-Int Property MainGloves = 4 AutoReadOnly
-Int Property MainBoots = 5 AutoReadOnly
-Int Property MainHood = 6 AutoReadOnly
-Int Property MainWards = 7 AutoReadOnly
-Int Property MainCollar = 8 AutoReadOnly
+Int Property MainSuit = 3 AutoReadOnly
+Int Property MainColor = 4 AutoReadOnly
+Int Property MainWards = 5 AutoReadOnly
 ; Real seconds between the Done button and the change, and between retries while UD is busy with her.
 Float Property ApplyDelaySeconds = 1.0 AutoReadOnly
 Float Property ApplyRetrySeconds = 5.0 AutoReadOnly
@@ -429,8 +424,8 @@ Function SetControlsUnlocked(Bool abValue)
     SyncGlobals()
 EndFunction
 
-; The ring's "Nicole's devices" button: shows the main menu in a loop (each group's menu stores its choice at once and shows it in a
-; notification: a MESG button cannot show a value) until Done, then applies her set off this thread. Back in a group menu returns to the
+; The ring's "Nicole's devices" button: shows the main menu in a loop (each submenu or toggle stores its choice at once and shows it in a
+; notification: a MESG button cannot show a value) until Done, then applies her set off this thread. Back in a submenu returns to the
 ; main menu. Like the Warded lockout picker, the menus open inside UD's menu callback. True closes UD's device menu.
 Bool Function OpenDeviceControls()
     GooBelt_QuestController loc_controller = GooProtection as GooBelt_QuestController
@@ -448,18 +443,12 @@ Bool Function OpenDeviceControls()
             PickBra(loc_controller)
         elseif loc_pick == MainCuffs
             PickCuffs(loc_controller)
-        elseif loc_pick == MainCatsuit
-            PickColor(loc_controller, loc_controller.GroupCatsuit, ControlsCatsuitMsg, "Catsuit")
-        elseif loc_pick == MainGloves
-            PickColor(loc_controller, loc_controller.GroupGloves, ControlsGlovesMsg, "Gloves")
-        elseif loc_pick == MainBoots
-            PickColor(loc_controller, loc_controller.GroupBoots, ControlsBootsMsg, "Boots")
-        elseif loc_pick == MainHood
-            PickHood(loc_controller)
+        elseif loc_pick == MainSuit
+            PickSuit(loc_controller)
+        elseif loc_pick == MainColor
+            PickColor(loc_controller)
         elseif loc_pick == MainWards
-            PickWards(loc_controller)
-        elseif loc_pick == MainCollar
-            SayBark(BarkCollar)
+            ToggleChoice(loc_controller, loc_controller.GroupWards, "Wards")
         else
             loc_done = True
         endif
@@ -518,7 +507,7 @@ Function PickBra(GooBelt_QuestController akController)
     endif
 EndFunction
 
-; The merged cuffs menu (the main menu is limited to ten buttons): Both, Arms only, Legs only, None, Back. It sets the arm and leg cuffs'
+; The merged cuffs menu (one menu for both groups): Both, Arms only, Legs only, None, Back. It sets the arm and leg cuffs'
 ; two stored choices, so EquipNicoleSet still reads one key per piece.
 Function PickCuffs(GooBelt_QuestController akController)
     Int loc_pick = ControlsCuffsMsg.Show()
@@ -541,35 +530,55 @@ Function PickCuffs(GooBelt_QuestController akController)
     endif
 EndFunction
 
-; The catsuit, gloves and boots: Black, Red, off, Back.
-Function PickColor(GooBelt_QuestController akController, String asGroup, Message akMsg, String asLabel)
-    Int loc_pick = akMsg.Show()
-    if loc_pick == 0
-        Choose(akController, asGroup, asLabel, "Black", 1)
-    elseif loc_pick == 1
-        Choose(akController, asGroup, asLabel, "Red", 2)
-    elseif loc_pick == 2
+; The Suit submenu: Catsuit, Gloves and Boots flip on one click (the menu stays open), Hood opens its own menu, Back returns.
+Function PickSuit(GooBelt_QuestController akController)
+    Bool loc_back = False
+    while !loc_back
+        Int loc_pick = ControlsSuitMsg.Show()
+        if loc_pick == 0
+            ToggleChoice(akController, akController.GroupCatsuit, "Catsuit")
+        elseif loc_pick == 1
+            ToggleChoice(akController, akController.GroupGloves, "Gloves")
+        elseif loc_pick == 2
+            ToggleChoice(akController, akController.GroupBoots, "Boots")
+        elseif loc_pick == 3
+            PickHood(akController)
+        else
+            loc_back = True
+        endif
+    endwhile
+EndFunction
+
+; Flips an on/off group (1 on, 0 off) and tells the player the new value.
+Function ToggleChoice(GooBelt_QuestController akController, String asGroup, String asLabel)
+    if akController.GetNicoleChoice(asGroup) == 0
+        Choose(akController, asGroup, asLabel, "on", 1)
+    else
         Choose(akController, asGroup, asLabel, "off", 0)
     endif
 EndFunction
 
-Function PickHood(GooBelt_QuestController akController)
-    Int loc_pick = ControlsHoodMsg.Show()
+; The one color of the catsuit, gloves, boots and hood: Black, Red, White, Back.
+Function PickColor(GooBelt_QuestController akController)
+    Int loc_pick = ControlsColorMsg.Show()
     if loc_pick == 0
-        Choose(akController, akController.GroupHood, "Hood", "Nicole chooses", 0)
+        Choose(akController, akController.GroupColor, "Color", "Black", 1)
     elseif loc_pick == 1
-        Choose(akController, akController.GroupHood, "Hood", "on", 1)
+        Choose(akController, akController.GroupColor, "Color", "Red", 2)
     elseif loc_pick == 2
-        Choose(akController, akController.GroupHood, "Hood", "off", 2)
+        Choose(akController, akController.GroupColor, "Color", "White", 3)
     endif
 EndFunction
 
-Function PickWards(GooBelt_QuestController akController)
-    Int loc_pick = ControlsWardsMsg.Show()
+; The hood: On, Off, Nicole chooses, Back.
+Function PickHood(GooBelt_QuestController akController)
+    Int loc_pick = ControlsHoodMsg.Show()
     if loc_pick == 0
-        Choose(akController, akController.GroupWards, "Wards", "on", 1)
+        Choose(akController, akController.GroupHood, "Hood", "on", 1)
     elseif loc_pick == 1
-        Choose(akController, akController.GroupWards, "Wards", "off", 0)
+        Choose(akController, akController.GroupHood, "Hood", "off", 2)
+    elseif loc_pick == 2
+        Choose(akController, akController.GroupHood, "Hood", "Nicole chooses", 0)
     endif
 EndFunction
 

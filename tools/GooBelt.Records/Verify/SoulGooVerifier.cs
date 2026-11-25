@@ -424,10 +424,11 @@ internal static class SoulGooVerifier
         var catsuitIds = (catsuitList?.Items ?? []).Select(item => item.FormKey)
             .Concat(
                 mod.Armors
-                    .Where(armor => armor.EditorID is "GooBelt_NicoleBlackCatsuit_Rendered" or "GooBelt_NicoleRedCatsuit_Rendered" or "GooBelt_SpareCatsuit_Rendered")
+                    .Where(armor => armor.EditorID is "GooBelt_NicoleBlackCatsuit_Rendered" or "GooBelt_NicoleRedCatsuit_Rendered" or "GooBelt_SpareCatsuit_Rendered"
+                        or "GooBelt_NicoleLightBlackCatsuit_Rendered" or "GooBelt_NicoleLightWhiteCatsuit_Rendered")
                     .Select(armor => armor.FormKey))
             .ToHashSet();
-        context.Check("catsuit rendered NoHide set is the list's 8 records (Black, six armored, spare) plus Nicole's two", catsuitIds.Count == 10);
+        context.Check("catsuit rendered NoHide set is the list's 8 records (Black, six armored, spare) plus Nicole's four", catsuitIds.Count == 12);
         foreach (var id in catsuitIds)
         {
             var armor = mod.Armors.SingleOrDefault(candidate => candidate.FormKey == id);
@@ -437,7 +438,7 @@ internal static class SoulGooVerifier
 
         const BipedObjectFlag beltOrBraSlot = (BipedObjectFlag)(0x80000 | 0x04000000);
         var nicoleRendered = SuitDevicesVerifier.NicoleRenderedEditorIds.ToHashSet();
-        context.Check("Nicole has 15 rendered devices", nicoleRendered.Count == 15);
+        context.Check("Nicole has 24 rendered devices", nicoleRendered.Count == 24);
         foreach (var editorId in nicoleRendered)
         {
             var armor = mod.Armors.SingleOrDefault(candidate => candidate.EditorID == editorId);

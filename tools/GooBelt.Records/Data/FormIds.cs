@@ -516,14 +516,20 @@ internal static class FormIds
     internal const NicolePiece NicoleExtraFirstPiece = NicolePiece.SoulGooBelt;
     private const uint NicoleExtraBase = 0x000A86;
 
+    // The Light armored pieces of the Color round: nine pairs from 0x000AC2 to 0x000AD3, after the marriage globals.
+    internal const NicolePiece NicoleArmouredFirstPiece = NicolePiece.LightBlackCatsuit;
+    private const uint NicoleArmouredBase = 0x000AC2;
+
     public static FormKey NicoleInventory(NicolePiece piece) => Id(NicolePieceBase(piece));
 
     public static FormKey NicoleRendered(NicolePiece piece) => Id(NicolePieceBase(piece) + 1u);
 
     private static uint NicolePieceBase(NicolePiece piece) =>
-        piece >= NicoleExtraFirstPiece
-            ? NicoleExtraBase + 2u * (uint)(piece - NicoleExtraFirstPiece)
-            : NicoleBase + 2u * (uint)piece;
+        piece >= NicoleArmouredFirstPiece
+            ? NicoleArmouredBase + 2u * (uint)(piece - NicoleArmouredFirstPiece)
+            : piece >= NicoleExtraFirstPiece
+                ? NicoleExtraBase + 2u * (uint)(piece - NicoleExtraFirstPiece)
+                : NicoleBase + 2u * (uint)piece;
 
     // Nicole's Ring batch B5 (docs/spec/quests/nicoles-ring.md "Device controls"), 0x000A8A-0x000AA1: the control menu's main MESG and one per
     // group, then the bark topics and their INFOs. The pieces' pairs are 0x000A86-0x000A89 (NicoleExtraBase).
@@ -531,12 +537,11 @@ internal static class FormIds
     public static readonly FormKey ControlsBeltMsg = Id(0x000A8B);
     public static readonly FormKey ControlsBraMsg = Id(0x000A8C);
     public static readonly FormKey ControlsCuffsMsg = Id(0x000A8D);
-    // 0x000A8E was the separate leg-cuffs menu, merged into the Cuffs menu (0x000A8D) to keep the main menu at ten buttons; it stays retired.
-    public static readonly FormKey ControlsCatsuitMsg = Id(0x000A8F);
-    public static readonly FormKey ControlsGlovesMsg = Id(0x000A90);
-    public static readonly FormKey ControlsBootsMsg = Id(0x000A91);
+    // 0x000A8E was the separate leg-cuffs menu, merged into the Cuffs menu (0x000A8D); it stays retired.
+    // 0x000A8F, 0x000A90 and 0x000A91 were the Catsuit, Gloves and Boots color menus, replaced by the Suit toggles and the Color menu
+    // (0x000AD4); they stay retired, never reuse them.
     public static readonly FormKey ControlsHoodMsg = Id(0x000A92);
-    public static readonly FormKey ControlsWardsMsg = Id(0x000A93);
+    // 0x000A93 was the Wards menu, replaced by the Wards toggle on the main menu; it stays retired, never reuse it.
     public static readonly FormKey ControlsApplyingTopic = Id(0x000A94);
     public static readonly FormKey ControlsApplyingInfo = Id(0x000A95);
     public static readonly FormKey ControlsBusyTopic = Id(0x000A96);
@@ -549,8 +554,8 @@ internal static class FormIds
     public static readonly FormKey ControlsWardsOnInfo = Id(0x000A9D);
     public static readonly FormKey ControlsHoodTopic = Id(0x000A9E);
     public static readonly FormKey ControlsHoodInfo = Id(0x000A9F);
-    public static readonly FormKey ControlsCollarTopic = Id(0x000AA0);
-    public static readonly FormKey ControlsCollarInfo = Id(0x000AA1);
+    // 0x000AA0 and 0x000AA1 were the "Not the collar. Never the collar." bark topic and INFO of the removed "Collar (sealed)" button; they stay
+    // retired, never reuse them.
 
     // Nicole's Ring batch B6 (docs/spec/quests/nicoles-ring.md "NFF paths"), 0x000AA2-0x000AA9: the Elope forcegreet package, its topic, INFO and
     // branch, and the two Divorce lines (one Say topic each, because Say plays only one response of a topic).
@@ -593,6 +598,11 @@ internal static class FormIds
     public static readonly FormKey NicoleMarriageState = Id(0x000ABF);
     public static readonly FormKey NicoleProposalReady = Id(0x000AC0);
     public static readonly FormKey NicoleRingControls = Id(0x000AC1);
+
+    // Nicole's Ring, Color round: the Suit submenu (Catsuit, Gloves and Boots toggles and the Hood submenu) and the Color menu, after the
+    // armored pieces' pairs (0x000AC2-0x000AD3, NicoleArmouredBase).
+    public static readonly FormKey ControlsSuitMsg = Id(0x000AD4);
+    public static readonly FormKey ControlsColorMsg = Id(0x000AD5);
 
     /// <summary>Every FormKey declared above, named fields and computed tables alike.</summary>
     internal static IReadOnlyList<FormKey> All { get; } = BuildAll();

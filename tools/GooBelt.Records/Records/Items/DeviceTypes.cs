@@ -90,7 +90,7 @@ internal sealed record DeviceKind(
 /// <summary>
 /// The pieces Nicole wears, in FormID order; each has its own inventory and rendered armor so that no player-facing
 /// device is ever registered on her. Append only; never reorder or insert: FormIDs derive from this order. The first thirteen
-/// pairs run on from 0x000971; the later ones (<see cref="FormIds.NicoleExtraFirstPiece"/> on) have their own range after the ring.
+/// pairs run on from 0x000971; the later ones (<see cref="FormIds.NicoleExtraFirstPiece"/> on, then <see cref="FormIds.NicoleArmouredFirstPiece"/> on) have their own ranges after the ring.
 /// </summary>
 internal enum NicolePiece
 {
@@ -110,4 +110,14 @@ internal enum NicolePiece
     // Marriage device controls (batch B5): cosmetic copies she can be set to wear.
     SoulGooBelt,
     GooSteelBra,
+    // Marriage device controls (Color round): the Light armored Soul-Goo pieces she wears once her controls are unlocked, from 0x000AC2.
+    LightBlackCatsuit,
+    LightBlackGloves,
+    LightBlackBoots,
+    LightBlackHood,
+    LightWhiteCatsuit,
+    LightWhiteGloves,
+    LightWhiteBoots,
+    LightWhiteHood,
+    LightRedHood,
 }

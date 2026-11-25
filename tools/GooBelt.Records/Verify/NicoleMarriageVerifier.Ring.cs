@@ -95,6 +95,7 @@ internal static partial class NicoleMarriageVerifier
         VerifyRingMenu(context);
         VerifyRingTalk(context, quest, nicole);
         VerifyRingScriptSources(context, repoRoot);
+        VerifyRingMoods(context, repoRoot);
         VerifyControls(context, quest, nicole, repoRoot);
     }
 
@@ -162,8 +163,8 @@ internal static partial class NicoleMarriageVerifier
         context.Check("branch 000A82 is a top-level player branch starting at 000A81",
             branch?.Category == DialogBranch.CategoryType.Player && branch.Flags == DialogBranch.Flag.TopLevel
             && branch.StartingTopic.FormKeyNullable == new FormKey(GooBelt, 0xA81) && branch.Quest.FormKey == quest.FormKey);
-        context.Check("topic 000A84 \"Even the collar?\" is a Custom topic of the marriage quest in branch 000A82",
-            collar?.EditorID == "GooBelt_NicoleMarriageRingCollarTopic" && collar.Name?.String == "Even the collar?"
+        context.Check("topic 000A84 \"What about the collar?\" is a Custom topic of the marriage quest in branch 000A82",
+            collar?.EditorID == "GooBelt_NicoleMarriageRingCollarTopic" && collar.Name?.String == "What about the collar?"
             && collar.Quest.FormKeyNullable == quest.FormKey && collar.Branch.FormKeyNullable == new FormKey(GooBelt, 0xA82));
 
         var info = topic?.Responses.SingleOrDefault();
@@ -176,7 +177,7 @@ internal static partial class NicoleMarriageVerifier
                 && info.Responses.Select(response => (int)response.ResponseNumber).SequenceEqual([1, 2, 3, 4]));
             context.Check("the ring INFO has exactly the conditions [" + string.Join("; ", RingLoveConditions) + "]",
                 info.Conditions.Select(condition => Describe(condition, nicole)).SequenceEqual(RingLoveConditions));
-            context.Check("the ring INFO links to \"Even the collar?\" (000A84) only and has no goodbye flag",
+            context.Check("the ring INFO links to \"What about the collar?\" (000A84) only and has no goodbye flag",
                 info.LinkTo.Select(link => link.FormKey).SequenceEqual([new FormKey(GooBelt, 0xA84)]) && (info.Flags?.Flags ?? 0) == 0);
             var adapter = info.VirtualMachineAdapter as IDialogResponsesAdapterGetter;
             var fragment = adapter?.Scripts.SingleOrDefault();
@@ -187,12 +188,30 @@ internal static partial class NicoleMarriageVerifier
         }
 
         var collarInfo = collar?.Responses.SingleOrDefault();
-        context.Check("\"Even the collar?\" holds exactly one INFO, 000A85, with its line, only the speaker test, no link and no fragment",
+        context.Check("\"What about the collar?\" holds exactly one INFO, 000A85, with its line, only the speaker test, no link and no fragment",
             collar?.Responses.Count == 1 && collarInfo?.FormKey == new FormKey(GooBelt, 0xA85) && collarInfo.EditorID == "GooBelt_NicoleMarriageRingCollarInfo"
             && collarInfo.Responses.Select(response => response.Text.String).SequenceEqual(
-                ["Especially the collar. That one stays. It's the part that makes the rest mean something."])
+                ["That one stays. It's the part that makes the rest mean something."])
             && collarInfo.Conditions.Select(condition => Describe(condition, nicole)).SequenceEqual([IsNicole])
             && collarInfo.LinkTo.Count == 0 && collarInfo.VirtualMachineAdapter is null);
+    }
+
+    // Every ring line is warm (the voice manifest's moods): the four lines and the collar answer.
+    private static void VerifyRingMoods(VerificationContext context, string repoRoot)
+    {
+        var path = Path.Combine(repoRoot, "tools", "voice", "nicole-moods.tsv");
+        var rows = File.Exists(path)
+            ? File.ReadAllLines(path)
+                .Select(line => line.Split('\t'))
+                .Where(columns => columns.Length == 4 && columns[0] is "GooBelt_NicoleMarriageRingLoveInfo" or "GooBelt_NicoleMarriageRingCollarInfo")
+                .Select(columns => (columns[0], columns[1], columns[2], columns[3]))
+                .ToList()
+            : [];
+        var expected = RingLoveLines
+            .Select((line, index) => ("GooBelt_NicoleMarriageRingLoveInfo", (index + 1).ToString(), "warm", line))
+            .Append(("GooBelt_NicoleMarriageRingCollarInfo", "1", "warm", "That one stays. It's the part that makes the rest mean something."))
+            .ToList();
+        context.Check("the voice moods tsv has the ring's four lines and the collar answer, all warm, with the exact text", rows.SequenceEqual(expected));
     }
 
     // The ring's scripts: the quest script no longer stubs the lock, and shipped content has no placeholder notification.

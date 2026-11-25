@@ -4,7 +4,7 @@ using Mutagen.Bethesda.Skyrim;
 namespace GooBelt.Records;
 
 // The suit devices: the player's quest-only spare suit (docs/spec/quests/the-pure-goo-suit.md "The player's suit") and Nicole's own
-// fifteen pairs ("Nicole's worn pieces"). Expectations are written out independently of the builder: literal FormIDs, names and
+// twenty-four pairs ("Nicole's worn pieces"). Expectations are written out independently of the builder: literal FormIDs, names and
 // source EditorIDs.
 internal static class SuitDevicesVerifier
 {
@@ -19,8 +19,8 @@ internal static class SuitDevicesVerifier
         ("GooBelt_SpareHood", "Nicole's Spare Soul-Goo Hood", "GooBelt_SoulGooHood", 0x96B),
     ];
 
-    // NicolePiece order (FormID order from 000971, then 000A86 for the last two, an inventory then a rendered record per piece): the piece name, the source's EditorID
-    // prefix and the source's name. Red pieces are the armored Light Red ones, whose class, material and slot keywords Nicole's copies omit.
+    // NicolePiece order (FormID order from 000971, then 000A86 for the next two and 000AC2 for the last nine, an inventory then a rendered record per piece): the piece name, the source's EditorID
+    // prefix and the source's name. Red, Light Black and Light White pieces are the armored Light ones, whose class, material and slot keywords Nicole's copies omit.
     private static readonly (string Piece, string Source, string SourceName, bool Armoured)[] Nicole =
     [
         ("GooSteelBelt", "GooBelt_GooResistant", "Goo-Steel Chastity Belt", false),
@@ -39,10 +39,21 @@ internal static class SuitDevicesVerifier
         // Batch B5: after the ring's records, at 000A86 to 000A89 (NicoleInventoryId).
         ("SoulGooBelt", "GooBelt_SoulGooBelt", "Black Soul-Goo Chastity Belt", false),
         ("GooSteelBra", "GooBelt_GooSteelBra", "Goo-Steel Chastity Bra", false),
+        // Color round: the Light armored pieces of the chosen set, at 000AC2 to 000AD3 (NicoleInventoryId).
+        ("LightBlackCatsuit", "GooBelt_SoulGooLightBlackCatsuit", "Light Black Soul-Goo Catsuit", true),
+        ("LightBlackGloves", "GooBelt_SoulGooLightBlackGloves", "Light Black Soul-Goo Gloves", true),
+        ("LightBlackBoots", "GooBelt_SoulGooLightBlackBoots", "Light Black Soul-Goo Ballet Boots", true),
+        ("LightBlackHood", "GooBelt_SoulGooLightBlackHood", "Light Black Soul-Goo Hood", true),
+        ("LightWhiteCatsuit", "GooBelt_SoulGooLightWhiteCatsuit", "Light White Soul-Goo Catsuit", true),
+        ("LightWhiteGloves", "GooBelt_SoulGooLightWhiteGloves", "Light White Soul-Goo Gloves", true),
+        ("LightWhiteBoots", "GooBelt_SoulGooLightWhiteBoots", "Light White Soul-Goo Ballet Boots", true),
+        ("LightWhiteHood", "GooBelt_SoulGooLightWhiteHood", "Light White Soul-Goo Hood", true),
+        ("LightRedHood", "GooBelt_SoulGooLightRedHood", "Light Red Soul-Goo Hood", true),
     ];
 
-    // The FormID of a piece's inventory record by its index in Nicole: the first thirteen run on from 000971, the later ones from 000A86.
-    internal static uint NicoleInventoryId(int index) => index < 13 ? 0x971u + 2u * (uint)index : 0xA86u + 2u * (uint)(index - 13);
+    // The FormID of a piece's inventory record by its index in Nicole: the first thirteen run on from 000971, the next two from 000A86, the last nine from 000AC2.
+    internal static uint NicoleInventoryId(int index) =>
+        index < 13 ? 0x971u + 2u * (uint)index : index < 15 ? 0xA86u + 2u * (uint)(index - 13) : 0xAC2u + 2u * (uint)(index - 15);
 
     internal static IEnumerable<string> NicolePieceNames => Nicole.Select(entry => entry.Piece);
     internal static IEnumerable<string> SpareRenderedEditorIds => Spare.Select(entry => $"{entry.Prefix}_Rendered");
@@ -140,7 +151,7 @@ internal static class SuitDevicesVerifier
         context.Check("no spare suit or Nicole record is in the Pure Goo Belt's, Warded or any other list than the four Soul-Goo rendered lists",
             mod.FormLists
                 .Where(list => list.EditorID is not ("GooBelt_SoulGooCatsuitsRendered" or "GooBelt_SoulGooGlovesRendered" or "GooBelt_SoulGooBootsRendered" or "GooBelt_SoulGooHoodsRendered"))
-                .All(list => list.Items?.All(item => item.FormKey.ID is < 0x965 or > 0x98A) != false));
+                .All(list => list.Items?.All(item => item.FormKey.ID is < 0x965 or (> 0x98A and < 0xAC2) or > 0xAD3) != false));
     }
 
     private static void VerifyNicoleDevices(VerificationContext context)
@@ -220,7 +231,7 @@ internal static class SuitDevicesVerifier
                 && mod.FormLists.All(list => list.Items?.All(item => item.FormKey != inventory.FormKey && item.FormKey != rendered.FormKey) != false));
         }
 
-        context.Check("NicoleOnly is set only on Nicole's fifteen rendered records",
+        context.Check("NicoleOnly is set only on Nicole's twenty-four rendered records",
             mod.Armors
                 .Where(armor => armor.VirtualMachineAdapter?.Scripts.Any(script => context.BoolProperty(script, "NicoleOnly") == true) == true)
                 .Select(armor => armor.EditorID ?? "")

@@ -69,7 +69,7 @@ internal static class WardedMenuVerifier
                 && lockout.MenuButtons.All(button => button.Conditions.Count == 0));
         }
 
-        context.Check("thirteen message records (the Warded menu, the restraints' menu, the lockout picker, the ring's menu and the nine device-control menus; NicoleMarriageVerifier pins the nine)", mod.Messages.Count == 13);
+        context.Check("eleven message records (the Warded menu, the restraints' menu, the lockout picker, the ring's menu and the seven device-control menus; NicoleMarriageVerifier pins the seven)", mod.Messages.Count == 11);
 
         foreach (var armor in mod.Armors)
         {

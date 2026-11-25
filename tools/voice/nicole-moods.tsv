@@ -273,12 +273,12 @@ GooBelt_MarriageKidsManyRiftenInfo	1	warm	Fine, my love, though I keep an eye on
 GooBelt_MarriageKidsManyWhiterunInfo	1	warm	Happy. Plenty of children to play with and plenty of sunshine.
 GooBelt_MarriageKidsManyHomesteadInfo	1	warm	Wonderful. Fresh air, open space, and room for them to explore.
 
-# --- Nicole's Ring: "I really love the ring." and "Even the collar?" (B4) ---
+# --- Nicole's Ring: "I really love the ring." and "What about the collar?" (B4) ---
 GooBelt_NicoleMarriageRingLoveInfo	1	warm	I'm glad. It isn't just jewelry, though.
-GooBelt_NicoleMarriageRingLoveInfo	2	clinical	It's bound to the ward in my collar. While you wear it, the collar can't be removed. Not by me, not by anyone.
+GooBelt_NicoleMarriageRingLoveInfo	2	warm	It's bound to the ward in my collar. While you wear it, the collar can't be removed. Not by me, not by anyone.
 GooBelt_NicoleMarriageRingLoveInfo	3	warm	And everything else I wear is yours to decide. The belts, the cuffs, the suit. All of it.
 GooBelt_NicoleMarriageRingLoveInfo	4	warm	It's how I'm telling you I trust you completely. I know you'll keep me safe.
-GooBelt_NicoleMarriageRingCollarInfo	1	playful	Especially the collar. That one stays. It's the part that makes the rest mean something.
+GooBelt_NicoleMarriageRingCollarInfo	1	warm	That one stays. It's the part that makes the rest mean something.
 
 # --- Nicole's Ring: device controls (B5) ---
 GooBelt_NicoleControlsApplyingInfo	1	clinical	Hold on. One piece at a time.
@@ -287,7 +287,6 @@ GooBelt_NicoleControlsOffInfo	1	playful	I'll find something else to wear. Or not
 GooBelt_NicoleControlsWardsOffInfo	1	curious	The wards are down. Other people's toys can reach me now. Be sure that's what you want.
 GooBelt_NicoleControlsWardsOnInfo	1	clinical	Wards restored. Nothing gets locked on me unless you say so.
 GooBelt_NicoleControlsHoodInfo	1	wry	I'll decide when I need the hood. I usually do.
-GooBelt_NicoleControlsCollarInfo	1	warm	Not the collar. Never the collar.
 
 # --- Nicole's Ring: NFF paths (B6) ---
 GooBelt_NicoleElopeInfo	1	curious	That was rather sudden. I'm not complaining.

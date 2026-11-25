@@ -66,10 +66,30 @@ Armor Property NicoleSoulGooBeltInventory Auto
 Armor Property NicoleSoulGooBeltRendered Auto
 Armor Property NicoleGooSteelBraInventory Auto
 Armor Property NicoleGooSteelBraRendered Auto
+; The Light armored Soul-Goo pieces her chosen set wears, one per color (the Light Red catsuit, gloves and boots are the NicoleRed* ones above).
+Armor Property NicoleLightBlackCatsuitInventory Auto
+Armor Property NicoleLightBlackCatsuitRendered Auto
+Armor Property NicoleLightBlackGlovesInventory Auto
+Armor Property NicoleLightBlackGlovesRendered Auto
+Armor Property NicoleLightBlackBootsInventory Auto
+Armor Property NicoleLightBlackBootsRendered Auto
+Armor Property NicoleLightBlackHoodInventory Auto
+Armor Property NicoleLightBlackHoodRendered Auto
+Armor Property NicoleLightWhiteCatsuitInventory Auto
+Armor Property NicoleLightWhiteCatsuitRendered Auto
+Armor Property NicoleLightWhiteGlovesInventory Auto
+Armor Property NicoleLightWhiteGlovesRendered Auto
+Armor Property NicoleLightWhiteBootsInventory Auto
+Armor Property NicoleLightWhiteBootsRendered Auto
+Armor Property NicoleLightWhiteHoodInventory Auto
+Armor Property NicoleLightWhiteHoodRendered Auto
+Armor Property NicoleLightRedHoodInventory Auto
+Armor Property NicoleLightRedHoodRendered Auto
 
 ; The groups of her device controls. Values: Belt 0 none, 1 Warded, 2 Goo-Steel, 3 Soul-Goo; Bra 0 none, 1 Warded, 2 Goo-Steel;
-; ArmCuffs and LegCuffs 0 off, 1 on; Catsuit, Gloves and Boots 0 off, 1 Black, 2 Red; Hood 0 Nicole chooses, 1 on, 2 off;
-; Wards 0 off, 1 on (the protection watcher's flag, GooBelt_Utils.NicoleWardsKey).
+; ArmCuffs and LegCuffs 0 off, 1 on; Catsuit, Gloves and Boots 0 off, 1 on (builds before the Color group stored 1 Black, 2 Red: any
+; value above 1 reads as on); Color 1 Black, 2 Red, 3 White (the color of the catsuit, gloves, boots and hood); Hood 0 Nicole chooses, 1 on,
+; 2 off; Wards 0 off, 1 on (the protection watcher's flag, GooBelt_Utils.NicoleWardsKey).
 String Property GroupBelt = "Belt" AutoReadOnly
 String Property GroupBra = "Bra" AutoReadOnly
 String Property GroupArmCuffs = "ArmCuffs" AutoReadOnly
@@ -78,6 +98,7 @@ String Property GroupCatsuit = "Catsuit" AutoReadOnly
 String Property GroupGloves = "Gloves" AutoReadOnly
 String Property GroupBoots = "Boots" AutoReadOnly
 String Property GroupHood = "Hood" AutoReadOnly
+String Property GroupColor = "Color" AutoReadOnly
 String Property GroupWards = "Wards" AutoReadOnly
 
 ; Set on Nicole once her outfit is the empty one, so SetOutfit is not repeated on every EquipNicoleSet.
@@ -393,7 +414,7 @@ Bool Function IsNicoleSetPiece(Form akItem)
 EndFunction
 
 ; Once her device controls are unlocked: true for the pieces her stored choices put on her (the Warded collar always), and for her hood
-; while IsHoodDue says so.
+; while IsHoodDue says so. The suit pieces are the Light armored ones of the chosen Color; the old unarmored Black pieces are never hers then.
 Bool Function IsChosenNicolePiece(Form akItem)
     if akItem == NicoleWardedCollarInventory || akItem == NicoleWardedCollarRendered
         return True
@@ -415,22 +436,32 @@ Bool Function IsChosenNicolePiece(Form akItem)
     if GetNicoleChoice(GroupLegCuffs) == 1 && (akItem == NicoleWardedLegCuffsInventory || akItem == NicoleWardedLegCuffsRendered)
         return True
     endif
-    Int loc_catsuit = GetNicoleChoice(GroupCatsuit)
-    if (loc_catsuit == 1 && (akItem == NicoleBlackCatsuitInventory || akItem == NicoleBlackCatsuitRendered)) \
-        || (loc_catsuit == 2 && (akItem == NicoleRedCatsuitInventory || akItem == NicoleRedCatsuitRendered))
+    Int loc_color = GetNicoleChoice(GroupColor)
+    if GetNicoleChoice(GroupCatsuit) == 1 && IsColorPiece(akItem, loc_color, NicoleLightBlackCatsuitInventory, NicoleLightBlackCatsuitRendered, \
+        NicoleRedCatsuitInventory, NicoleRedCatsuitRendered, NicoleLightWhiteCatsuitInventory, NicoleLightWhiteCatsuitRendered)
         return True
     endif
-    Int loc_gloves = GetNicoleChoice(GroupGloves)
-    if (loc_gloves == 1 && (akItem == NicoleBlackGlovesInventory || akItem == NicoleBlackGlovesRendered)) \
-        || (loc_gloves == 2 && (akItem == NicoleRedGlovesInventory || akItem == NicoleRedGlovesRendered))
+    if GetNicoleChoice(GroupGloves) == 1 && IsColorPiece(akItem, loc_color, NicoleLightBlackGlovesInventory, NicoleLightBlackGlovesRendered, \
+        NicoleRedGlovesInventory, NicoleRedGlovesRendered, NicoleLightWhiteGlovesInventory, NicoleLightWhiteGlovesRendered)
         return True
     endif
-    Int loc_boots = GetNicoleChoice(GroupBoots)
-    if (loc_boots == 1 && (akItem == NicoleBlackBootsInventory || akItem == NicoleBlackBootsRendered)) \
-        || (loc_boots == 2 && (akItem == NicoleRedBootsInventory || akItem == NicoleRedBootsRendered))
+    if GetNicoleChoice(GroupBoots) == 1 && IsColorPiece(akItem, loc_color, NicoleLightBlackBootsInventory, NicoleLightBlackBootsRendered, \
+        NicoleRedBootsInventory, NicoleRedBootsRendered, NicoleLightWhiteBootsInventory, NicoleLightWhiteBootsRendered)
         return True
     endif
-    return IsHoodDue() && (akItem == NicoleBlackHoodInventory || akItem == NicoleBlackHoodRendered)
+    return IsHoodDue() && IsColorPiece(akItem, loc_color, NicoleLightBlackHoodInventory, NicoleLightBlackHoodRendered, \
+        NicoleLightRedHoodInventory, NicoleLightRedHoodRendered, NicoleLightWhiteHoodInventory, NicoleLightWhiteHoodRendered)
+EndFunction
+
+; True when akItem is the inventory or rendered armor of the color aiColor (1 Black, 2 Red, 3 White) of one suit piece.
+Bool Function IsColorPiece(Form akItem, Int aiColor, Armor akBlackInventory, Armor akBlackRendered, Armor akRedInventory, Armor akRedRendered, \
+    Armor akWhiteInventory, Armor akWhiteRendered)
+    if aiColor == 2
+        return akItem == akRedInventory || akItem == akRedRendered
+    elseif aiColor == 3
+        return akItem == akWhiteInventory || akItem == akWhiteRendered
+    endif
+    return akItem == akBlackInventory || akItem == akBlackRendered
 EndFunction
 
 ; True once the "I really love the ring" conversation has unlocked her device controls (and a divorce has not locked them again).
@@ -442,11 +473,52 @@ EndFunction
 ; divorce clears them).
 Int Function GetNicoleChoice(String asGroup)
     Actor loc_nicole = NicoleRef as Actor
+    if !loc_nicole
+        return DefaultNicoleChoice(asGroup)
+    endif
     String loc_key = GooBelt_Utils.RingCtlKey(asGroup)
-    if loc_nicole && StorageUtil.HasIntValue(loc_nicole, loc_key)
+    if asGroup == GroupColor && !StorageUtil.HasIntValue(loc_nicole, loc_key) && MigrateNicoleColor(loc_nicole)
+        ; A save from before the Color group: the color came from the old per-piece choices.
         return StorageUtil.GetIntValue(loc_nicole, loc_key, 0)
     endif
+    if StorageUtil.HasIntValue(loc_nicole, loc_key)
+        Int loc_value = StorageUtil.GetIntValue(loc_nicole, loc_key, 0)
+        if loc_value > 1 && (asGroup == GroupCatsuit || asGroup == GroupGloves || asGroup == GroupBoots)
+            return 1
+        endif
+        return loc_value
+    endif
     return DefaultNicoleChoice(asGroup)
+EndFunction
+
+; Builds before the Color group stored the catsuit, gloves and boots as 0 off, 1 Black, 2 Red. While the Color key is unset and any of them is
+; stored, Color becomes Red if any was Red, else Black, and the three become plain on/off. True when it migrated.
+Bool Function MigrateNicoleColor(Actor akNicole)
+    String loc_catsuit = GooBelt_Utils.RingCtlKey(GroupCatsuit)
+    String loc_gloves = GooBelt_Utils.RingCtlKey(GroupGloves)
+    String loc_boots = GooBelt_Utils.RingCtlKey(GroupBoots)
+    Bool loc_hasCatsuit = StorageUtil.HasIntValue(akNicole, loc_catsuit)
+    Bool loc_hasGloves = StorageUtil.HasIntValue(akNicole, loc_gloves)
+    Bool loc_hasBoots = StorageUtil.HasIntValue(akNicole, loc_boots)
+    if !loc_hasCatsuit && !loc_hasGloves && !loc_hasBoots
+        return False
+    endif
+    Int loc_color = 1
+    if StorageUtil.GetIntValue(akNicole, loc_catsuit, 0) == 2 || StorageUtil.GetIntValue(akNicole, loc_gloves, 0) == 2 \
+        || StorageUtil.GetIntValue(akNicole, loc_boots, 0) == 2
+        loc_color = 2
+    endif
+    StorageUtil.SetIntValue(akNicole, GooBelt_Utils.RingCtlKey(GroupColor), loc_color)
+    if loc_hasCatsuit && StorageUtil.GetIntValue(akNicole, loc_catsuit, 0) > 1
+        StorageUtil.SetIntValue(akNicole, loc_catsuit, 1)
+    endif
+    if loc_hasGloves && StorageUtil.GetIntValue(akNicole, loc_gloves, 0) > 1
+        StorageUtil.SetIntValue(akNicole, loc_gloves, 1)
+    endif
+    if loc_hasBoots && StorageUtil.GetIntValue(akNicole, loc_boots, 0) > 1
+        StorageUtil.SetIntValue(akNicole, loc_boots, 1)
+    endif
+    return True
 EndFunction
 
 ; The divorce: forgets every stored choice (the stage-based set applies again) and turns the wards back on.
@@ -463,6 +535,7 @@ Function ClearNicoleChoices()
     StorageUtil.UnsetIntValue(loc_nicole, GooBelt_Utils.RingCtlKey(GroupGloves))
     StorageUtil.UnsetIntValue(loc_nicole, GooBelt_Utils.RingCtlKey(GroupBoots))
     StorageUtil.UnsetIntValue(loc_nicole, GooBelt_Utils.RingCtlKey(GroupHood))
+    StorageUtil.UnsetIntValue(loc_nicole, GooBelt_Utils.RingCtlKey(GroupColor))
     StorageUtil.UnsetIntValue(loc_nicole, GooBelt_Utils.NicoleWardsKey())
     StorageUtil.SetIntValue(loc_nicole, GooBelt_Utils.NicoleWardsKey(), 1)
 EndFunction
@@ -475,7 +548,7 @@ Function SetNicoleChoice(String asGroup, Int aiValue)
 EndFunction
 
 ; Her current stage-based set as a choice: the Warded belt in the Soul-Goo and Red outfits, no bra, the cuffs once her collar is on,
-; Red or Black catsuit, gloves and boots by stage, "Nicole chooses" for the hood and the wards on.
+; the catsuit, gloves and boots on in the Color Red once the Red outfit is due (else Black), "Nicole chooses" for the hood and the wards on.
 Int Function DefaultNicoleChoice(String asGroup)
     Bool loc_goo = IsSoulGooOutfitDue() || IsRedOutfitDue()
     if asGroup == GroupBelt
@@ -489,12 +562,12 @@ Int Function DefaultNicoleChoice(String asGroup)
         endif
         return 0
     elseif asGroup == GroupCatsuit || asGroup == GroupGloves || asGroup == GroupBoots
+        return 1
+    elseif asGroup == GroupColor
         if IsRedOutfitDue()
             return 2
-        elseif loc_goo
-            return 1
         endif
-        return 0
+        return 1
     elseif asGroup == GroupWards
         return 1
     endif
@@ -503,6 +576,8 @@ EndFunction
 
 ; The marriage quest calls this when the controls unlock: writes today's set as the choices.
 Function StoreDefaultNicoleChoices()
+    ; The Color first: GetNicoleChoice would otherwise derive it from the suit keys.
+    SetNicoleChoice(GroupColor, DefaultNicoleChoice(GroupColor))
     SetNicoleChoice(GroupBelt, DefaultNicoleChoice(GroupBelt))
     SetNicoleChoice(GroupBra, DefaultNicoleChoice(GroupBra))
     SetNicoleChoice(GroupArmCuffs, DefaultNicoleChoice(GroupArmCuffs))
@@ -560,6 +635,7 @@ Function EquipNicoleSet()
         WearNicolePiece(loc_nicole, NicoleSoulGooBeltInventory, NicoleSoulGooBeltRendered, False)
         WearNicolePiece(loc_nicole, NicoleGooSteelBraInventory, NicoleGooSteelBraRendered, False)
         WearNicolePiece(loc_nicole, NicoleWardedBraInventory, NicoleWardedBraRendered, False)
+        RemoveNicoleChosenOnlySuit(loc_nicole)
         EquipNicoleWardedSet(loc_nicole, True)
         ; In the Red outfit the Black pieces come off and the Light Red ones go on.
         Bool loc_redDue = IsRedOutfitDue()
@@ -579,11 +655,13 @@ Function EquipNicoleSet()
         WearNicolePiece(loc_nicole, NicoleWardedBeltInventory, NicoleWardedBeltRendered, False)
         WearNicolePiece(loc_nicole, NicoleGooSteelBraInventory, NicoleGooSteelBraRendered, False)
         WearNicolePiece(loc_nicole, NicoleWardedBraInventory, NicoleWardedBraRendered, False)
+        RemoveNicoleChosenOnlySuit(loc_nicole)
         EquipNicoleWardedSet(loc_nicole, False)
     elseif GetStage() >= 70
         WearNicolePiece(loc_nicole, NicoleGooSteelBeltInventory, NicoleGooSteelBeltRendered, False)
         WearNicolePiece(loc_nicole, NicoleSoulGooBeltInventory, NicoleSoulGooBeltRendered, False)
         WearNicolePiece(loc_nicole, NicoleGooSteelBraInventory, NicoleGooSteelBraRendered, False)
+        RemoveNicoleChosenOnlySuit(loc_nicole)
     endif
 
     StorageUtil.AdjustIntValue(loc_nicole, GooBelt_Utils.NicoleBeltRecoveryKey(), -1)
@@ -609,13 +687,56 @@ Function EquipNicoleChosenSet(Actor akNicole)
     WearNicolePiece(akNicole, NicoleWardedCollarInventory, NicoleWardedCollarRendered, True)
     WearNicolePiece(akNicole, NicoleWardedArmCuffsInventory, NicoleWardedArmCuffsRendered, GetNicoleChoice(GroupArmCuffs) == 1)
     WearNicolePiece(akNicole, NicoleWardedLegCuffsInventory, NicoleWardedLegCuffsRendered, GetNicoleChoice(GroupLegCuffs) == 1)
-    WearNicoleChoice(akNicole, GetNicoleChoice(GroupCatsuit), NicoleBlackCatsuitInventory, NicoleBlackCatsuitRendered, \
-        NicoleRedCatsuitInventory, NicoleRedCatsuitRendered, None, None)
-    WearNicoleChoice(akNicole, GetNicoleChoice(GroupGloves), NicoleBlackGlovesInventory, NicoleBlackGlovesRendered, \
-        NicoleRedGlovesInventory, NicoleRedGlovesRendered, None, None)
-    WearNicoleChoice(akNicole, GetNicoleChoice(GroupBoots), NicoleBlackBootsInventory, NicoleBlackBootsRendered, \
-        NicoleRedBootsInventory, NicoleRedBootsRendered, None, None)
-    WearNicolePiece(akNicole, NicoleBlackHoodInventory, NicoleBlackHoodRendered, IsHoodDue())
+    ; The suit is the Light armored pieces of the chosen Color; the old unarmored Black ones come off first, then the other colors' (WearNicoleChoice).
+    Int loc_color = GetNicoleChoice(GroupColor)
+    WearNicolePiece(akNicole, NicoleBlackCatsuitInventory, NicoleBlackCatsuitRendered, False)
+    WearNicoleChoice(akNicole, ColorIfOn(GroupCatsuit, loc_color), NicoleLightBlackCatsuitInventory, NicoleLightBlackCatsuitRendered, \
+        NicoleRedCatsuitInventory, NicoleRedCatsuitRendered, NicoleLightWhiteCatsuitInventory, NicoleLightWhiteCatsuitRendered)
+    WearNicolePiece(akNicole, NicoleBlackGlovesInventory, NicoleBlackGlovesRendered, False)
+    WearNicoleChoice(akNicole, ColorIfOn(GroupGloves, loc_color), NicoleLightBlackGlovesInventory, NicoleLightBlackGlovesRendered, \
+        NicoleRedGlovesInventory, NicoleRedGlovesRendered, NicoleLightWhiteGlovesInventory, NicoleLightWhiteGlovesRendered)
+    WearNicolePiece(akNicole, NicoleBlackBootsInventory, NicoleBlackBootsRendered, False)
+    WearNicoleChoice(akNicole, ColorIfOn(GroupBoots, loc_color), NicoleLightBlackBootsInventory, NicoleLightBlackBootsRendered, \
+        NicoleRedBootsInventory, NicoleRedBootsRendered, NicoleLightWhiteBootsInventory, NicoleLightWhiteBootsRendered)
+    ApplyNicoleHood(akNicole)
+EndFunction
+
+; The color (1 to 3) when the piece group is on, else 0 (none): the choice WearNicoleChoice takes for a suit piece.
+Int Function ColorIfOn(String asGroup, Int aiColor)
+    if GetNicoleChoice(asGroup) == 1
+        return aiColor
+    endif
+    return 0
+EndFunction
+
+; Her hood. Before the controls unlock it is the old unarmored Black hood while IsHoodDue says so. Once they unlock it is the chosen Color's
+; Light armored hood while IsHoodDue says so, with the old Black hood and the other colors' hoods taken off first.
+Function ApplyNicoleHood(Actor akNicole)
+    if !AreNicoleControlsUnlocked()
+        WearNicolePiece(akNicole, NicoleBlackHoodInventory, NicoleBlackHoodRendered, IsHoodDue())
+        return
+    endif
+    WearNicolePiece(akNicole, NicoleBlackHoodInventory, NicoleBlackHoodRendered, False)
+    Int loc_color = 0
+    if IsHoodDue()
+        loc_color = GetNicoleChoice(GroupColor)
+    endif
+    WearNicoleChoice(akNicole, loc_color, NicoleLightBlackHoodInventory, NicoleLightBlackHoodRendered, \
+        NicoleLightRedHoodInventory, NicoleLightRedHoodRendered, NicoleLightWhiteHoodInventory, NicoleLightWhiteHoodRendered)
+EndFunction
+
+; Takes off every suit piece only the chosen set wears (the Light Black and White pieces, the Light Red hood), so a divorce hands her back to
+; the stage-based set. The Light Red catsuit, gloves and boots are the stage-based Red outfit's own pieces and stay in its branch.
+Function RemoveNicoleChosenOnlySuit(Actor akNicole)
+    WearNicolePiece(akNicole, NicoleLightBlackCatsuitInventory, NicoleLightBlackCatsuitRendered, False)
+    WearNicolePiece(akNicole, NicoleLightBlackGlovesInventory, NicoleLightBlackGlovesRendered, False)
+    WearNicolePiece(akNicole, NicoleLightBlackBootsInventory, NicoleLightBlackBootsRendered, False)
+    WearNicolePiece(akNicole, NicoleLightBlackHoodInventory, NicoleLightBlackHoodRendered, False)
+    WearNicolePiece(akNicole, NicoleLightWhiteCatsuitInventory, NicoleLightWhiteCatsuitRendered, False)
+    WearNicolePiece(akNicole, NicoleLightWhiteGlovesInventory, NicoleLightWhiteGlovesRendered, False)
+    WearNicolePiece(akNicole, NicoleLightWhiteBootsInventory, NicoleLightWhiteBootsRendered, False)
+    WearNicolePiece(akNicole, NicoleLightWhiteHoodInventory, NicoleLightWhiteHoodRendered, False)
+    WearNicolePiece(akNicole, NicoleLightRedHoodInventory, NicoleLightRedHoodRendered, False)
 EndFunction
 
 ; One group of up to three alternatives that share a slot: the choice (1 to 3, 0 for none) is the one worn; the others come off first.
@@ -655,7 +776,7 @@ Function SetNicoleHood()
     _settingNicoleHood = True
 
     StorageUtil.AdjustIntValue(loc_nicole, GooBelt_Utils.NicoleBeltRecoveryKey(), 1)
-    WearNicolePiece(loc_nicole, NicoleBlackHoodInventory, NicoleBlackHoodRendered, IsHoodDue())
+    ApplyNicoleHood(loc_nicole)
     StorageUtil.AdjustIntValue(loc_nicole, GooBelt_Utils.NicoleBeltRecoveryKey(), -1)
 
     _settingNicoleHood = False

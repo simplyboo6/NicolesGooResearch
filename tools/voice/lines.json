@@ -691,19 +691,6 @@
       "textSha256": "9f1e63a16d9222978a76feca616e4e566fe03335876e99b3946d055108715bec"
     },
     {
-      "file": "goobelt_ni_goobelt_nicolec_00000aa1_1.fuz",
-      "voiceType": "GooBelt_NicoleVoice",
-      "voice": "nicole",
-      "mood": "warm",
-      "info": "00000AA1",
-      "infoEditorId": "GooBelt_NicoleControlsCollarInfo",
-      "quest": "GooBelt_NicoleMarriage",
-      "topic": "GooBelt_NicoleControlsCollarTopic",
-      "responseNumber": 1,
-      "text": "Not the collar. Never the collar.",
-      "textSha256": "8d69d9f9a9db18bda2dd951d634b685b28151d46a03fea5dcd53c919613621e7"
-    },
-    {
       "file": "goobelt_ni_goobelt_nicoled_00000aa7_1.fuz",
       "voiceType": "GooBelt_NicoleVoice",
       "voice": "nicole",
@@ -1305,7 +1292,7 @@
       "file": "goobelt_ni_goobelt_nicolem_00000a83_2.fuz",
       "voiceType": "GooBelt_NicoleVoice",
       "voice": "nicole",
-      "mood": "clinical",
+      "mood": "warm",
       "info": "00000A83",
       "infoEditorId": "GooBelt_NicoleMarriageRingLoveInfo",
       "quest": "GooBelt_NicoleMarriage",
@@ -1344,14 +1331,14 @@
       "file": "goobelt_ni_goobelt_nicolem_00000a85_1.fuz",
       "voiceType": "GooBelt_NicoleVoice",
       "voice": "nicole",
-      "mood": "playful",
+      "mood": "warm",
       "info": "00000A85",
       "infoEditorId": "GooBelt_NicoleMarriageRingCollarInfo",
       "quest": "GooBelt_NicoleMarriage",
       "topic": "GooBelt_NicoleMarriageRingCollarTopic",
       "responseNumber": 1,
-      "text": "Especially the collar. That one stays. It's the part that makes the rest mean something.",
-      "textSha256": "d0da546fda16fb85ec081965e1348040d532d7ec22a39a7ff3058f0e3dfeff1f"
+      "text": "That one stays. It's the part that makes the rest mean something.",
+      "textSha256": "e5ae4a8bb60eca6d4d625c4a6c53a7c0e93dffd21d8a81ec9c1a40d20e501b75"
     },
     {
       "file": "goobelt_ni_goobelt_nicolem_00000aab_1.fuz",

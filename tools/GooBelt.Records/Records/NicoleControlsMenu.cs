@@ -3,32 +3,31 @@ using Mutagen.Bethesda.Skyrim;
 
 namespace GooBelt.Records;
 
-// Nicole's device controls (docs/spec/quests/nicoles-ring.md "Device controls"): the main menu and one message box per group. MESG text cannot
+// Nicole's device controls (docs/spec/quests/nicoles-ring.md "Device controls"): the main menu and one message box per submenu. MESG text cannot
 // show a current value and a button cannot be greyed, so GooBelt_NicoleMarriageScript shows the new value in a notification after each
-// change, and "Collar (sealed)" is a normal button that earns Nicole's collar line. The scripts resolve buttons by index (their Main*
-// constants and each Pick* function): keep the order.
+// change. The scripts resolve buttons by index (their Main* constants and each Pick* function): keep the order.
 internal static class NicoleControlsMenu
 {
     internal const string MainTitle = "Nicole's devices. What should she wear?";
-    internal const string CollarButton = "Collar (sealed)";
     internal const string DoneButton = "Done";
     internal const string BackButton = "(Back)";
 
-    // The main menu's group buttons, in the script's Main* order, then the collar and Done.
-    internal static readonly string[] MainButtons =
-        ["Belt", "Bra", "Cuffs", "Catsuit", "Gloves", "Boots", "Hood", "Wards", CollarButton, DoneButton];
+    // The main menu's buttons, in the script's Main* order. Belt, Bra, Cuffs, Suit and Color open a submenu; Wards flips on one click. The next
+    // round's Bondage toggle goes between Wards and Done (shift MainDone in the script and MainButtons in the verifier with it).
+    internal static readonly string[] MainButtons = ["Belt", "Bra", "Cuffs", "Suit", "Color", "Wards", DoneButton];
 
-    // EditorID suffix, record, prompt and choices (each group menu ends with Back) in the script's Pick* order.
+    // The Suit submenu: three one-click toggles, then the Hood submenu, then Back.
+    internal static readonly string[] SuitButtons = ["Catsuit", "Gloves", "Boots", "Hood", BackButton];
+
+    // EditorID suffix, record, prompt and choices (each submenu ends with Back) in the script's Pick* order.
     internal static readonly (string Name, FormKey Key, string Prompt, string[] Choices)[] Groups =
     [
         ("Belt", FormIds.ControlsBeltMsg, "Which belt?", ["Warded", "Goo-Steel", "Soul-Goo", "None", BackButton]),
         ("Bra", FormIds.ControlsBraMsg, "Which bra?", ["Warded", "Goo-Steel", "None", BackButton]),
         ("Cuffs", FormIds.ControlsCuffsMsg, "Which cuffs?", ["Both", "Arms only", "Legs only", "None", BackButton]),
-        ("Catsuit", FormIds.ControlsCatsuitMsg, "Which catsuit?", ["Black", "Red", "Off", BackButton]),
-        ("Gloves", FormIds.ControlsGlovesMsg, "Which gloves?", ["Black", "Red", "Off", BackButton]),
-        ("Boots", FormIds.ControlsBootsMsg, "Which boots?", ["Black", "Red", "Off", BackButton]),
-        ("Hood", FormIds.ControlsHoodMsg, "The hood?", ["Nicole chooses", "On", "Off", BackButton]),
-        ("Wards", FormIds.ControlsWardsMsg, "The wards? The collar stays on either way.", ["On", "Off", BackButton]),
+        ("Suit", FormIds.ControlsSuitMsg, "The suit? Each piece switches on or off.", SuitButtons),
+        ("Hood", FormIds.ControlsHoodMsg, "The hood?", ["On", "Off", "Nicole chooses", BackButton]),
+        ("Color", FormIds.ControlsColorMsg, "Which color?", ["Black", "Red", "White", BackButton]),
     ];
 
     public static void Build(SkyrimMod mod)

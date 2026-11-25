@@ -6,12 +6,12 @@ using static GooBelt.Records.Conditions;
 namespace GooBelt.Records;
 
 // Nicole's Ring, batch B4 (docs/spec/quests/nicoles-ring.md "I really love the ring"): the player topic that explains the ring and unlocks her device
-// controls, and its follow-up "Even the collar?".
+// controls, and its follow-up "What about the collar?".
 internal static partial class Dialogue
 {
     private const string MarriageRingLoveScript = "TIF_GooBelt_MarriageRingLove";
     private const string MarriageRingLovePrompt = "I really love the ring.";
-    private const string MarriageRingCollarPrompt = "Even the collar?";
+    private const string MarriageRingCollarPrompt = "What about the collar?";
 
     // The married (3) and eloped (4) states of GooBelt_NicoleMarriageScript.
     private const float MarriedStateMin = 3;
@@ -25,7 +25,7 @@ internal static partial class Dialogue
         "It's how I'm telling you I trust you completely. I know you'll keep me safe.",
     ];
 
-    internal const string MarriageRingCollarLine = "Especially the collar. That one stays. It's the part that makes the rest mean something.";
+    internal const string MarriageRingCollarLine = "That one stays. It's the part that makes the rest mean something.";
 
     // A top-level player topic of its own branch, plus the follow-up choice in the same branch. Returns the branch for the quest's view.
     private static DialogBranch BuildMarriageRingTalk(SkyrimMod mod, Quest quest, Npc nicole)
