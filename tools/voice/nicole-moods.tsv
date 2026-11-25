@@ -138,6 +138,12 @@ GooBelt_NicoleFollowRefuseInfo	1	cold	No. Not that.
 GooBelt_NicoleFollowMoralRefusalInfo	1	cold	Absolutely not.
 GooBelt_NicoleFollowRecruitInfo	1	playful	I was hoping you'd ask. Lead the way.
 GooBelt_NicoleFollowRecruitBusyInfo	1	warm	You already have someone with you. Come and find me when you're on your own.
+GooBelt_NicoleGaggedTalkInfo	1	playful	Mmmph! Mmh-mmph.
+GooBelt_NicoleGaggedFollowInfo	1	warm	Mmh-hmm.
+GooBelt_NicoleGaggedRecruitInfo	1	warm	Mmh-hmm.
+GooBelt_NicoleGaggedWaitInfo	1	wry	Mmph.
+GooBelt_NicoleGaggedTradeInfo	1	wry	Mmmh?
+GooBelt_NicoleGaggedNeverMindInfo	1	playful	Mmph.
 GooBelt_NicoleFollowerHelloWaiting1Info	1	warm	Are we heading out?
 GooBelt_NicoleFollowerHelloWaiting2Info	1	warm	Ready when you are.
 GooBelt_NicoleFollowerHelloFollowing1Info	1	warm	I'm right here.

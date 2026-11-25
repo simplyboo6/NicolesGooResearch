@@ -17,6 +17,7 @@ internal static class NicoleFollowerVerifier
     // Conditions as text: "<function> <argument> <operator> <value>", all run on the subject.
     private const string IsNicole = "GetIsID Nicole == 1";
     private const string NoGag = "WornHasKeyword Devious Devices - Assets.esm:007EB8 == 0";
+    private const string Gagged = "WornHasKeyword Devious Devices - Assets.esm:007EB8 == 1";
     private const string Follower = "GetInFaction Skyrim.esm:05C84E";
     private const string PotentialHireling = "GetInFaction Skyrim.esm:0BCC9A";
     private const string CurrentHireling = "GetInFaction Skyrim.esm:0BD738";
@@ -98,6 +99,40 @@ internal static class NicoleFollowerVerifier
             new(0x9BB, "GooBelt_NicoleFollowRecruitBusyInfo", "You already have someone with you. Come and find me when you're on your own.", Goodbye,
                 [IsNicole, $"{PotentialHireling} == 0", $"{FollowerCount} == 1", $"{Follower} == 0", "GetInFaction Skyrim.esm:05C84D == 1",
                     "GetRelationshipRank >= 1"]),
+        ]),
+
+        // Gagged talk: a Blocking branch whose starting INFO is gated on the gag, linked to five choices that mirror the follower topics (same
+        // conditions and fragment, with the gag gate last).
+        new(0xAE0, "GooBelt_NicoleGaggedTalkTopic", null, DialogTopic.CategoryEnum.Topic, DialogTopic.SubtypeEnum.Custom, "CUST", 50, 0xAE1,
+        [
+            new(0xAE2, "GooBelt_NicoleGaggedTalkInfo", "Mmmph! Mmh-mmph.", 0, [IsNicole, Gagged], Links: [0xAE3, 0xAE5, 0xAE7, 0xAE9, 0xAEB]),
+        ]),
+        new(0xAE3, "GooBelt_NicoleGaggedFollowTopic", "Follow me.", DialogTopic.CategoryEnum.Topic, DialogTopic.SubtypeEnum.Custom, "CUST", 50, 0xAE1,
+        [
+            new(0xAE4, "GooBelt_NicoleGaggedFollowInfo", "Mmh-hmm.", Goodbye,
+                [IsNicole, $"{Follower} == 1", $"{PotentialHireling} == 0", $"{Waiting} == 1", Gagged], "TIF_GooBelt_NicoleFollowerFollow", true),
+        ]),
+        new(0xAE5, "GooBelt_NicoleGaggedRecruitTopic", "Follow me. I need your help.", DialogTopic.CategoryEnum.Topic, DialogTopic.SubtypeEnum.Custom,
+            "CUST", 50, 0xAE1,
+        [
+            new(0xAE6, "GooBelt_NicoleGaggedRecruitInfo", "Mmh-hmm.", Goodbye,
+                [IsNicole, $"{PotentialHireling} == 0", $"{FollowerCount} == 0", $"{Follower} == 0", "GetInFaction Skyrim.esm:05C84D == 1",
+                    "GetRelationshipRank >= 1", Gagged], "TIF_GooBelt_NicoleFollowerRecruit", true),
+        ]),
+        new(0xAE7, "GooBelt_NicoleGaggedWaitTopic", "Wait here.", DialogTopic.CategoryEnum.Topic, DialogTopic.SubtypeEnum.Custom, "CUST", 50, 0xAE1,
+        [
+            new(0xAE8, "GooBelt_NicoleGaggedWaitInfo", "Mmph.", Goodbye,
+                [IsNicole, $"{Follower} == 1", $"{PotentialHireling} == 0", $"{Waiting} == 0", Gagged], "TIF_GooBelt_NicoleFollowerWait", true),
+        ]),
+        new(0xAE9, "GooBelt_NicoleGaggedTradeTopic", "I need to trade some things with you.", DialogTopic.CategoryEnum.Topic,
+            DialogTopic.SubtypeEnum.Custom, "CUST", 50, 0xAE1,
+        [
+            new(0xAEA, "GooBelt_NicoleGaggedTradeInfo", "Mmmh?", 0, [IsNicole, $"{Follower} == 1", $"{PotentialHireling} == 0", Gagged],
+                "TIF_GooBelt_NicoleFollowerTrade"),
+        ]),
+        new(0xAEB, "GooBelt_NicoleGaggedNeverMindTopic", "Never mind.", DialogTopic.CategoryEnum.Topic, DialogTopic.SubtypeEnum.Custom, "CUST", 50, 0xAE1,
+        [
+            new(0xAEC, "GooBelt_NicoleGaggedNeverMindInfo", "Mmph.", Goodbye, [IsNicole, Gagged]),
         ]),
 
         // Favor mode: vanilla's Favors-category topics SHOW 026ED0, AGRE 026EC9, REFU 026EC3, FEXT 026E81 and MREF 026E7D.
@@ -259,7 +294,7 @@ internal static class NicoleFollowerVerifier
         }
     }
 
-    // The favor blocking branch is flagged blocking and not top-level; the menu branches are top-level; the view lists the six.
+    // The favor and gagged blocking branches are flagged blocking and not top-level; the menu branches are top-level; the view lists the seven.
     private static void VerifyBranches(VerificationContext context, Quest quest)
     {
         var mod = context.Mod;
@@ -267,6 +302,7 @@ internal static class NicoleFollowerVerifier
         [
             (0x9A6, 0x9A5, DialogBranch.Flag.TopLevel), (0x9A9, 0x9A8, DialogBranch.Flag.TopLevel), (0x9AC, 0x9AB, DialogBranch.Flag.TopLevel),
             (0x9AF, 0x9AE, DialogBranch.Flag.TopLevel), (0x9B2, 0x9B1, DialogBranch.Flag.Blocking), (0x9B9, 0x9B8, DialogBranch.Flag.TopLevel),
+            (0xAE1, 0xAE0, DialogBranch.Flag.Blocking),
         ];
         foreach (var (branchId, start, flags) in expected)
         {
@@ -276,9 +312,9 @@ internal static class NicoleFollowerVerifier
                 && branch.StartingTopic.FormKeyNullable == new FormKey(GooBelt, start) && branch.Flags == flags);
         }
 
-        context.Check("the follower quest owns exactly those six branches", mod.DialogBranches.Count(branch => branch.Quest.FormKey == quest.FormKey) == expected.Length);
+        context.Check("the follower quest owns exactly those seven branches", mod.DialogBranches.Count(branch => branch.Quest.FormKey == quest.FormKey) == expected.Length);
         var view = mod.DialogViews.SingleOrDefault(candidate => candidate.FormKey == new FormKey(GooBelt, 0x9BC));
-        context.Check("the follower view 0009BC is GooBelt_NicoleFollowerView on the follower quest and lists the six branches",
+        context.Check("the follower view 0009BC is GooBelt_NicoleFollowerView on the follower quest and lists the seven branches",
             view?.EditorID == "GooBelt_NicoleFollowerView" && view.Quest.FormKey == quest.FormKey
             && view.Branches.Select(branch => branch.FormKey).SequenceEqual(expected.Select(entry => new FormKey(GooBelt, entry.Branch))));
     }
@@ -295,6 +331,16 @@ internal static class NicoleFollowerVerifier
                 var label = $"{topic.EditorID} INFO {info.EditorID}";
                 var first = info.Conditions.FirstOrDefault();
                 context.Check($"{label} starts with GetIsID Nicole", first is not null && Describe(first, nicole) == IsNicole);
+                var isGagged = info.EditorID?.StartsWith("GooBelt_NicoleGagged", StringComparison.Ordinal) == true;
+                if (isGagged)
+                {
+                    // Every gagged INFO (the Blocking branch's start and its choices) is gated on the gag, joined with AND, and carries no
+                    // alias condition (aliases read the owning quest's, which has none).
+                    context.Check($"{label} (a gagged-talk INFO) has the gag condition, joined with AND, and no alias condition",
+                        info.Conditions.Any(condition => Describe(condition, nicole) == Gagged && (condition.Flags & Condition.Flag.OR) == 0)
+                        && !info.Conditions.Any(condition => condition.Data is IGetIsAliasRefConditionDataGetter));
+                }
+
                 if (isBarkTopic || info.EditorID == "GooBelt_NicoleFollowFavorBlockingInfo")
                 {
                     context.Check($"{label} (a subtype INFO) has the no-gag condition, joined with AND",

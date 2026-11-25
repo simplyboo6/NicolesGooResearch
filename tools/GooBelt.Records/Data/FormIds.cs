@@ -395,6 +395,21 @@ internal static class FormIds
     public static readonly FormKey NicoleFollowRecruitInfo = Id(0x0009BA);
     public static readonly FormKey NicoleFollowRecruitBusyInfo = Id(0x0009BB);
     public static readonly FormKey NicoleFollowerView = Id(0x0009BC);
+    // Her gagged talk (0x000AE0-0x000AEC, after the Red and White belts): the Blocking branch's topic, branch and starting INFO, then a topic and
+    // INFO per choice.
+    public static readonly FormKey NicoleGaggedTalkTopic = Id(0x000AE0);
+    public static readonly FormKey NicoleGaggedTalkBranch = Id(0x000AE1);
+    public static readonly FormKey NicoleGaggedTalkInfo = Id(0x000AE2);
+    public static readonly FormKey NicoleGaggedFollowTopic = Id(0x000AE3);
+    public static readonly FormKey NicoleGaggedFollowInfo = Id(0x000AE4);
+    public static readonly FormKey NicoleGaggedRecruitTopic = Id(0x000AE5);
+    public static readonly FormKey NicoleGaggedRecruitInfo = Id(0x000AE6);
+    public static readonly FormKey NicoleGaggedWaitTopic = Id(0x000AE7);
+    public static readonly FormKey NicoleGaggedWaitInfo = Id(0x000AE8);
+    public static readonly FormKey NicoleGaggedTradeTopic = Id(0x000AE9);
+    public static readonly FormKey NicoleGaggedTradeInfo = Id(0x000AEA);
+    public static readonly FormKey NicoleGaggedNeverMindTopic = Id(0x000AEB);
+    public static readonly FormKey NicoleGaggedNeverMindInfo = Id(0x000AEC);
     public static readonly FormKey NicoleFollowShowTopic = Id(0x0009BD);
     public static readonly FormKey NicoleFollowShowInfo = Id(0x0009BE);
     public static readonly FormKey NicoleFollowAgreeTopic = Id(0x0009BF);

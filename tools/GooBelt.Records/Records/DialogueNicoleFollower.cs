@@ -57,8 +57,9 @@ internal static partial class Dialogue
             FollowerCondition(1));
         var blocking = BuildFavorBlockingBranch(mod, quest, nicole);
         var recruit = BuildRecruitTopic(mod, quest, nicole);
+        var gagged = BuildGaggedBranch(mod, quest, nicole);
 
-        CreateView(mod, quest, FormIds.NicoleFollowerView, "GooBelt_NicoleFollowerView", follow, wait, trade, favor, blocking, recruit);
+        CreateView(mod, quest, FormIds.NicoleFollowerView, "GooBelt_NicoleFollowerView", follow, wait, trade, favor, blocking, recruit, gagged);
 
         BuildFavorModeBarks(mod, quest, nicole);
         BuildFollowerGreetings(mod, quest, nicole);
@@ -154,6 +155,81 @@ internal static partial class Dialogue
         return branch;
     }
 
+    // While Nicole wears a gag, talking to her plays a muffled greeting in place of her normal menu (docs/spec/quests/the-pure-goo-suit.md
+    // "Gagged"). A Blocking branch's starting topic plays on any activation whose INFO conditions pass, so its INFO carries the gag gate; the
+    // choices are linked topics in the same branch, each with the gag gate plus the conditions and fragment of the follower topic it mirrors.
+    // Her force-greet topics (post-wedding, Elope) start their own topics and are not blocked by this branch (reasoned, unverified).
+    private static DialogBranch BuildGaggedBranch(SkyrimMod mod, Quest quest, Npc nicole)
+    {
+        var topic = mod.DialogTopics.AddNew().WithFormKey(FormIds.NicoleGaggedTalkTopic);
+        topic.EditorID = "GooBelt_NicoleGaggedTalkTopic";
+        topic.Version2 = 3;
+        topic.Quest = new FormLinkNullable<IQuestGetter>(quest.FormKey);
+        topic.Category = DialogTopic.CategoryEnum.Topic;
+        topic.Subtype = DialogTopic.SubtypeEnum.Custom;
+        topic.SubtypeName = "CUST";
+        var branch = AddBranch(mod, quest, topic, FormIds.NicoleGaggedTalkBranch, "GooBelt_NicoleGaggedTalkBranch");
+        branch.Flags = DialogBranch.Flag.Blocking;
+        topic.Branch = new FormLinkNullable<IDialogBranchGetter>(branch.FormKey);
+
+        var greeting = NewInfo(mod, topic, FormIds.NicoleGaggedTalkInfo, "GooBelt_NicoleGaggedTalkInfo");
+        greeting.Conditions.Add(SubjectIsCondition(nicole.FormKey));
+        greeting.Conditions.Add(GagOnSubjectCondition(1));
+        greeting.Flags = new DialogResponseFlags { Flags = 0 };
+        AddResponses(greeting, "Mmmph! Mmh-mmph.");
+        topic.Responses.Add(greeting);
+
+        var follow = AddGaggedChoice(
+            mod, quest, branch, nicole, FormIds.NicoleGaggedFollowTopic, FormIds.NicoleGaggedFollowInfo, "GooBelt_NicoleGaggedFollow",
+            "Follow me.", "Mmh-hmm.", FollowerFollowScript, [FollowerCondition(1), PotentialHirelingCondition(0), WaitingCondition(1)]);
+        var recruit = AddGaggedChoice(
+            mod, quest, branch, nicole, FormIds.NicoleGaggedRecruitTopic, FormIds.NicoleGaggedRecruitInfo, "GooBelt_NicoleGaggedRecruit",
+            "Follow me. I need your help.", "Mmh-hmm.", FollowerRecruitScript, RecruitConditions(followerCount: 0));
+        var wait = AddGaggedChoice(
+            mod, quest, branch, nicole, FormIds.NicoleGaggedWaitTopic, FormIds.NicoleGaggedWaitInfo, "GooBelt_NicoleGaggedWait",
+            "Wait here.", "Mmph.", FollowerWaitScript, [FollowerCondition(1), PotentialHirelingCondition(0), WaitingCondition(0)]);
+        var trade = AddGaggedChoice(
+            mod, quest, branch, nicole, FormIds.NicoleGaggedTradeTopic, FormIds.NicoleGaggedTradeInfo, "GooBelt_NicoleGaggedTrade",
+            "I need to trade some things with you.", "Mmmh?", FollowerTradeScript, [FollowerCondition(1), PotentialHirelingCondition(0)]);
+        var never = AddGaggedChoice(
+            mod, quest, branch, nicole, FormIds.NicoleGaggedNeverMindTopic, FormIds.NicoleGaggedNeverMindInfo, "GooBelt_NicoleGaggedNeverMind",
+            "Never mind.", "Mmph.", fragmentScript: null, []);
+        foreach (var choice in new[] { follow, recruit, wait, trade, never })
+        {
+            greeting.LinkTo.Add(new FormLink<IDialogTopicGetter>(choice.FormKey));
+        }
+
+        return branch;
+    }
+
+    // One linked choice of the gagged branch. The conditions are those of the mirrored follower topic, so the choice shows exactly when the
+    // normal one would; the gag gate comes last. Like the mirrored topic it ends the conversation, except for trade.
+    private static DialogTopic AddGaggedChoice(
+        SkyrimMod mod,
+        Quest quest,
+        DialogBranch branch,
+        Npc nicole,
+        FormKey topicKey,
+        FormKey infoKey,
+        string editorId,
+        string prompt,
+        string line,
+        string? fragmentScript,
+        ConditionFloat[] mirrored)
+    {
+        var topic = NewChoiceTopic(mod, quest, branch, topicKey, $"{editorId}Topic", prompt);
+        var info = NewNicoleInfo(mod, topic, infoKey, $"{editorId}Info", nicole, goodbye: fragmentScript is not FollowerTradeScript, line);
+        info.Conditions.AddRange(mirrored);
+        info.Conditions.Add(GagOnSubjectCondition(1));
+        if (fragmentScript is not null)
+        {
+            AttachFragment(info, fragmentScript, FollowerFragmentProperties(fragmentScript));
+        }
+
+        topic.Responses.Add(info);
+        return topic;
+    }
+
     // Vanilla's "Follow me. I need your help." (DialogueFavorGenericFollowBranchTopic 0B0EE6) with INFOs 0B0EE9 and 05C829. The
     // relationship-rank condition is kept: the quest's script raises her rank to 1 when The Pure Goo Suit completes
     // (GooBelt_PureGooSuitQuestScript.psc:440), so the topic shows only from then on.
@@ -189,13 +265,19 @@ internal static partial class Dialogue
     private static void AddRecruitConditions(DialogResponses info, Npc nicole, float followerCount)
     {
         info.Conditions.Add(SubjectIsCondition(nicole.FormKey));
-        info.Conditions.Add(PotentialHirelingCondition(0));
-        info.Conditions.Add(GlobalCondition(GameForms.PlayerFollowerCount, CompareOperator.EqualTo, followerCount));
-        info.Conditions.Add(FollowerCondition(0));
-        info.Conditions.Add(InFactionCondition(GameForms.PotentialFollowerFaction));
-        // No target NPC: GetRelationshipRank compares her with the player.
-        info.Conditions.Add(SimpleCondition(new GetRelationshipRankConditionData(), CompareOperator.GreaterThanOrEqualTo, 1));
+        info.Conditions.AddRange(RecruitConditions(followerCount));
     }
+
+    // The recruit topic's conditions after Nicole herself, shared with the gagged recruit choice.
+    private static ConditionFloat[] RecruitConditions(float followerCount) =>
+    [
+        PotentialHirelingCondition(0),
+        GlobalCondition(GameForms.PlayerFollowerCount, CompareOperator.EqualTo, followerCount),
+        FollowerCondition(0),
+        InFactionCondition(GameForms.PotentialFollowerFaction),
+        // No target NPC: GetRelationshipRank compares her with the player.
+        SimpleCondition(new GetRelationshipRankConditionData(), CompareOperator.GreaterThanOrEqualTo, 1),
+    ];
 
     // The favor-mode answers (vanilla's Favors-category topics, one INFO each).
     private static void BuildFavorModeBarks(SkyrimMod mod, Quest quest, Npc nicole)
@@ -401,11 +483,14 @@ internal static partial class Dialogue
     }
 
     // On the subject (her own gag), not the player: the existing PlayerWearsKeywordCondition targets the player.
-    private static ConditionFloat NoGagOnSubjectCondition()
+    private static ConditionFloat NoGagOnSubjectCondition() => GagOnSubjectCondition(0);
+
+    // 1 while she wears a gag, 0 while she does not.
+    private static ConditionFloat GagOnSubjectCondition(float value)
     {
         var data = new WornHasKeywordConditionData();
         data.Keyword = new FormLinkOrIndex<IKeywordGetter>(data, GameForms.ZadDeviousGag);
-        return SimpleCondition(data, CompareOperator.EqualTo, 0);
+        return SimpleCondition(data, CompareOperator.EqualTo, value);
     }
 
     // Vanilla's rate limit on its detection barks (GetRandomPercent <= 35 on most NOTC and COTN INFOs), so she does not comment on every
