@@ -1901,21 +1901,22 @@ NR24 — The ring cannot come off
   Do: try to unequip the ring from the inventory, drop it, and open UD's device menu on it (the wearable-devices list).
   Expect: it stays on (DD refuses the unequip); the UD menu has no Locks, key, lockpick or repair entries; a Soul Key does not release it.
 NR25 — "I really love the ring."
-  Do: before the talk, open the ring's UD menu; then talk to Nicole and pick "I really love the ring."; afterward pick "Even the collar?".
+  Do: before the talk, open the ring's UD menu; then talk to Nicole and pick "I really love the ring."; afterward pick "What about the collar?".
       Open the ring's menu again.
   Expect: before the talk no "Nicole's devices" button (no Special menu entry at all); the topic is offered only while married and wearing the ring, and
       not after you have had the talk; her four lines are "I'm glad. It isn't just jewelry, though." (warm), "It's bound to the ward in my collar.
-      While you wear it, the collar can't be removed. Not by me, not by anyone." (clinical), "And everything else I wear is yours to decide.
+      While you wear it, the collar can't be removed. Not by me, not by anyone." (warm), "And everything else I wear is yours to decide.
       The belts, the cuffs, the suit. All of it.", "It's how I'm telling you I trust you completely. I know you'll keep me safe."; then the
-      choice "Even the collar?" answers "Especially the collar. That one stays. It's the part that makes the rest mean something." After the
+      choice "What about the collar?" answers "That one stays. It's the part that makes the rest mean something." (warm). After the
       talk the ring's menu has a Special entry with "Nicole's devices" and (Back).
 NR26 — "Nicole's devices" menu
   Do: press "Nicole's devices" in the ring's menu (Nicole beside you, then again with her away).
-  Expect: the device menu closes and a message box opens with ten buttons: Belt, Bra, Cuffs, Catsuit, Gloves, Boots, Hood, Wards,
-      "Collar (sealed)" and Done. Each group opens its own box (Belt: Warded, Goo-Steel, Soul-Goo, None; Bra: Warded, Goo-Steel, None; Cuffs: Both, Arms only, Legs only, None;
-      Catsuit, Gloves and Boots: Black, Red, Off; Hood: Nicole chooses, On, Off; Wards: On, Off) ending with (Back), which returns to the main box.
-      Each pick shows a notification such as "Belt: Goo-Steel." (the boxes cannot show the current value). Nothing is worn or removed until Done.
-      Note whether the ten-button box shows every button (a long box may scroll). Each cuffs pick shows "Cuffs: Arms only." and so on.
+  Expect: the device menu closes and a message box opens with seven buttons: Belt, Bra, Cuffs, Suit, Color, Wards and Done (no collar button).
+      Belt, Bra, Cuffs, Suit and Color open their own box (Belt: Warded, Goo-Steel, Soul-Goo, None; Bra: Warded, Goo-Steel, None; Cuffs: Both, Arms only, Legs only,
+      None; Suit: Catsuit, Gloves, Boots, Hood; Color: Black, Red, White), each ending with (Back), which returns to the main box. Wards flips on one click.
+      Catsuit, Gloves and Boots in the Suit box flip on one click and the box stays open ("Gloves: off." then "Gloves: on."); Hood opens a box with On, Off,
+      Nicole chooses and (Back). Each pick shows a notification such as "Belt: Goo-Steel.", "Color: White." or "Wards: off." (the boxes cannot show the current
+      value). Nothing is worn or removed until Done. Each cuffs pick shows "Cuffs: Arms only." and so on.
 NR27 — Removing the ring (console)
   Do: with the console, run `cgf "GooBelt_NicoleMarriageScript.RemoveRing"` on the marriage quest (selected by its ID), or leave this until divorce
       (batch B6).
@@ -1924,26 +1925,28 @@ NR27 — Removing the ring (console)
 NR28 — Defaults, and every choice applies
   Do: unlock the controls (NR25) and open the menu. Note nothing changes if you press Done at once. Then, with Nicole beside you, change one group at a
       time and press Done after each: Belt to Goo-Steel, Soul-Goo, none, then Warded; Bra to Warded, Goo-Steel, none; Cuffs to Arms only, Legs only, None, then Both;
-      Catsuit, Gloves and Boots to Black, Red and off; Hood to on, off and Nicole chooses.
-  Expect: the defaults are her current set (Warded belt, no bra, both cuffs, Red or Black catsuit, gloves and boots by stage, Nicole chooses, wards on).
+      Color to Black, Red and White (with the catsuit, gloves, boots and hood on); Catsuit, Gloves and Boots each off and on; Hood to on, off and Nicole chooses.
+  Expect: the defaults are her current set (Warded belt, no bra, both cuffs, catsuit, gloves and boots on in the Color Red once The Pure Goo Suit is past stage 70
+      (else Black), Nicole chooses, wards on). Every suit choice wears the Light armored Soul-Goo pieces of the chosen Color (Black, Red or White), and the other
+      colors' pieces and the old unarmored Black ones come off in each slot.
       After Done she says "Hold on. One piece at a time." (clinical) and one piece at a time changes: the alternatives in a slot come off first (belt 49,
       bra 56, catsuit 32/34/38, gloves 33, boots 37) and the chosen one goes on, and the Warded collar never comes off. A removed piece is gone from
       her inventory (destroyed), is not pulled back by the theft recovery, and does not come back on a reload. Hood on keeps it on, off keeps it off
       even in combat and on an adventure, and Nicole chooses puts it on in combat and while she follows, as before. The Soul-Goo belt and Goo-Steel bra are
       cosmetic on her (no lockout, no magic absorption).
 NR29 — Choices survive reload, dismiss and being away
-  Do: set a distinct set (for example Goo-Steel belt, Warded bra, one cuff off, Black catsuit, Red gloves, boots off), press Done, then save and reload;
+  Do: set a distinct set (for example Goo-Steel belt, Warded bra, one cuff off, Color White, gloves off, boots off), press Done, then save and reload;
       dismiss her home and send her to wait elsewhere; then, with her away (not loaded), open the menu from the ring, change two groups and press Done;
       travel to her.
   Expect: after the reload and the dismiss the set is unchanged. Choices made while she is away are stored with no bark and no work; they apply when she
       loads in (Papyrus.0.log shows her set being equipped on her load). With the catsuit off she wears the best armor from her own inventory.
 NR30 — Busy and the barks
   Do: change a group, press Done, and at once open the menu again and press Done on another change; make the belt "None"; make the catsuit off;
-      turn the wards off, then on; set the hood to Nicole chooses; press "Collar (sealed)".
+      turn the wards off, then on; set the hood to Nicole chooses.
   Expect: while UD is still fitting her she says "I'm still being fitted. Give me a moment." (wry) and applies when UD is free. After a change applies: belt
       or catsuit off "I'll find something else to wear. Or not." (playful); wards off "The wards are down. Other people's toys can reach me now. Be sure
       that's what you want." (curious); wards on "Wards restored. Nothing gets locked on me unless you say so." (clinical); hood set to Nicole chooses "I'll
-      decide when I need the hood. I usually do." (wry). "Collar (sealed)" gives "Not the collar. Never the collar." (warm) and changes nothing. Only one
+      decide when I need the hood. I usually do." (wry). Only one
       of the change barks is said per visit (wards off, then wards on, then off, then hood).
 NR31 — The collar and the wards
   Do: try to take the collar off in every way (her UD menu, trade, console unlock, the Soul Key); then with the wards off lock a foreign device on her

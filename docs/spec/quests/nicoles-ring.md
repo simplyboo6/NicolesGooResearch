@@ -350,43 +350,59 @@ the conversation has not happened yet.
 
 - **"I really love the ring."**
   1. (warm) "I'm glad. It isn't just jewelry, though."
-  2. (clinical) "It's bound to the ward in my collar. While you wear it, the collar can't be removed. Not by me, not by anyone."
+  2. (warm) "It's bound to the ward in my collar. While you wear it, the collar can't be removed. Not by me, not by anyone."
   3. (warm) "And everything else I wear is yours to decide. The belts, the cuffs, the suit. All of it."
   4. (warm) "It's how I'm telling you I trust you completely. I know you'll keep me safe."
   - Fragment: sets the "controls unlocked" flag.
-- Follow-up **"Even the collar?"**: (playful) "Especially the collar. That one stays. It's the part
-  that makes the rest mean something."
+- Follow-up **"What about the collar?"**: (warm) "That one stays. It's the part that makes the rest
+  mean something."
 
 ## Device controls
 
 ### The menu
 
 The menu is a chain of MESG message boxes:
-- a main menu with one entry per group, plus Done;
-- one message box per group;
-- button text that shows the current choice where MESG allows it, otherwise a notification after
-  each change.
+- a main menu of seven buttons: Belt, Bra, Cuffs, Suit, Color, Wards and Done. Belt, Bra, Cuffs, Suit and Color open a
+  submenu; Wards flips on one click. The next round's Bondage toggle goes between Wards and Done;
+- one message box per submenu;
+- a notification after each change (a MESG cannot show the current value or grey a button), such as "Gloves: off." or
+  "Color: White.". A toggle flips on one click and its menu stays open.
 
-| Group | Choices |
+| Menu | Buttons |
 | --- | --- |
-| Belt | Warded, Goo-Steel, Soul-Goo, none |
-| Bra | Warded, Goo-Steel, none |
-| Cuffs | both, arms only, legs only, none (sets the arm and leg cuffs' two stored choices) |
-| Catsuit | Black, Red, off |
-| Gloves | Black, Red, off |
-| Boots | Black, Red, off |
-| Hood | Nicole chooses, on, off |
-| Wards | on, off (the watcher only; the collar stays on) |
+| Main | Belt >, Bra >, Cuffs >, Suit >, Color >, Wards (toggle), Done |
+| Belt | Warded, Goo-Steel, Soul-Goo, None, (Back) |
+| Bra | Warded, Goo-Steel, None, (Back) |
+| Cuffs | Both, Arms only, Legs only, None, (Back) (sets the arm and leg cuffs' two stored choices) |
+| Suit | Catsuit (toggle), Gloves (toggle), Boots (toggle), Hood >, (Back) |
+| Hood | On, Off, Nicole chooses, (Back) |
+| Color | Black, Red, White, (Back) |
+
+The Wards toggle is the protection watcher's flag only (the collar stays on) and keeps its two barks. There is no
+collar button and no collar bark: the Warded collar is not a choice.
 
 ### What the choices do
 
 - **The collar.** The Warded collar is not in the menu and always stays on.
 - **Groups.** The slot groups are mutually exclusive because the pieces share slots: belt 49, bra
   56, catsuit 32/34/38, gloves 33, boots 37.
-- **Hood.** The hood is the Black hood. "Nicole chooses" keeps today's behavior: on in combat and
+- **Color.** One choice (Black, Red or White) for the catsuit, gloves, boots and hood, and later for the bondage
+  restraints and gag. It is stored as `GooBelt_RingCtl_Color` (1 Black, 2 Red, 3 White). The default is Red once
+  The Pure Goo Suit has reached stage 70 (`IsRedOutfitDue`), else Black. A save from before Color migrates on the
+  first read: with the key unset and any old catsuit, gloves or boots value stored, Color becomes Red if any of them
+  was Red (else Black) and the three become plain on/off.
+- **Catsuit, Gloves and Boots** are on/off (`GooBelt_RingCtl_Catsuit`, `_Gloves`, `_Boots`: 1 on, 0 off; any value
+  above 1 from an older build reads as on). They default to on.
+- **Armored pieces.** Every suit choice wears the **Light armored** Soul-Goo pieces of the chosen Color, as
+  Nicole-only copies. The Light Red catsuit, gloves and boots are the existing `NicoleRed*` pieces; the Black and
+  White catsuit, gloves, boots and hood and the Red hood are new. The old unarmored Black Soul-Goo Nicole pieces are
+  never worn once the controls are unlocked: the chosen set takes them off, and every other color's pieces, in each
+  slot group. The stage-based set (before the controls unlock, and after a divorce) is unchanged and takes off every
+  piece only the chosen set wears (`RemoveNicoleChosenOnlySuit`).
+- **Hood.** The hood is the chosen Color's armored hood. "Nicole chooses" keeps today's behavior: on in combat and
   during a companion adventure (`IsHoodDue`, `SetNicoleInCombat`). "On" and "off" override it.
 - **Storage.** Choices are stored as StorageUtil ints on Nicole (`GooBelt_RingCtl_<Group>`), not
-  script arrays. Defaults when the controls unlock are her current set.
+  script arrays. Defaults when the controls unlock are her current set, with Color stored first.
 - **Applying them.** `GooBelt_QuestController.EquipNicoleSet` reads the stored choices once the
   controls are unlocked, instead of the stage-based set. A future quest may override the choices;
   it must say so in its own spec.
@@ -404,6 +420,9 @@ The menu is a chain of MESG message boxes:
   - `SoulGooBelt`, a copy of the Black Soul-Goo belt. It is cosmetic on her: no monitor or magic
     absorption.
   - `GooSteelBra`, a copy of `GooBelt_GooSteelBra`.
+  - Nine Light armored Soul-Goo copies at `0x000AC2-0x000AD3`: `LightBlackCatsuit`, `LightBlackGloves`,
+    `LightBlackBoots`, `LightBlackHood`, `LightWhiteCatsuit`, `LightWhiteGloves`, `LightWhiteBoots`,
+    `LightWhiteHood` and `LightRedHood`.
 
 ### Barks
 
@@ -418,8 +437,7 @@ Nicole says these with `Say` after a change applies, from topics in `GooBelt_Nic
 | wards on | (clinical) "Wards restored. Nothing gets locked on me unless you say so." |
 | hood set to "Nicole chooses" | (wry) "I'll decide when I need the hood. I usually do." |
 
-The collar line (warm) "Not the collar. Never the collar." is spoken if the main menu's collar
-entry is chosen. That entry is shown greyed out as "Collar (sealed)".
+The menu has no collar entry, so there is no collar bark ("Not the collar. Never the collar." was removed).
 
 ## Protection watcher
 
@@ -429,7 +447,7 @@ Neither DD nor UD records who locked a device:
 
 The watcher therefore keys on how the device arrived. It runs on Nicole's alias from the moment the
 quests first put her Warded collar on her (`IsWardedSetDue` or any later set), so it protects her
-before the marriage too. The menu's "Wards" choice is the only way to switch it off; the collar
+before the marriage too. The menu's "Wards" toggle is the only way to switch it off; the collar
 itself stays on either way.
 
 - **Wards off.** The watcher ignores new locks. Turning the wards back on does not sweep: devices
@@ -523,7 +541,7 @@ actor exclusion hook. No other mod's settings are changed.
   - `GooBelt_DeviousRing`;
   - the ring pair and its ARMA;
   - the optional ring-visual ability, magic effect and art object;
-  - the two new Nicole piece pairs;
+  - the eleven new Nicole piece pairs;
   - the menu MESGs;
   - our topics and INFOs;
   - the overrides of the vanilla and HearthFires topics listed above, each holding only our INFOs

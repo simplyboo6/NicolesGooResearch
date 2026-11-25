@@ -167,7 +167,7 @@ in `packaging/TESTPLAN.txt`. One reviewer pass run (2026-11-25), findings applie
       `IsUdBusy` guard. Choices made while she is away are stored and applied on her next `OnLoad`. The Wards choice
       flips the B1 watcher flag only.
     - Verifier: the new pieces carry the same flags as the existing thirteen; the MESG button counts and the
-      "Collar (sealed)" entry.
+      collar entry (removed in the Color round: no collar button or bark).
     - **Accept:** every choice applies and survives reload and dismiss, including choices made while she is away; she
       wears her best armor when the catsuit is off; the collar can never be removed; wards off lets a curse through and
       wards on again keeps it but blocks the next one.
