@@ -12,8 +12,8 @@ Last packaged build 0.3.129 (`review-cleanup`): verifier PASS 7008, ESP sha256
 `5b83d8fc3aac5dc59055ac79396ed5b9ce252f6c79cf55d44ab592b103eab712`, not yet packaged). Only part of the mod has been play-tested: the open in-game checks are listed in "Open work" below, with
 their steps in `docs/testplan-full.txt` and the shipped smoke run `packaging/TESTPLAN.txt`.
 
-Phase 5 (Nicole's Ring) is built on `nicole-marriage` and packaged as 0.3.135 (2026-11-25): verifier PASS 8826, ESP
-sha256 `f73a828a6e0380e0261f6e09e0a12110083f468e9b70ff4dd5eecdc1f83597e8`, ZIP sha256 `7ff80cda8ceee42cd255386dca8dc4930375b0fd93860ad9a8789d0bcd401560`, 79 PEX, 268 voice files. 0.3.134 fixed the 0.3.133 in-game bug
+Phase 5 (Nicole's Ring) is built on `nicole-marriage` and packaged as 0.3.136 (2026-11-25): verifier PASS 8827, ESP
+sha256 `86263bc295ae3eb0f5272d95418ae461cc0505fcb770f350a54f3e1ed291e497`, ZIP sha256 `9719501ad1330f2c2534b09ee14ff882f7cd25d28ac4d98653d2d27b3d8704c6`, 79 PEX, 268 voice files. 0.3.134 fixed the 0.3.133 in-game bug
 (the Elope chain played on any talk): the four chain and farmhouse branches are plain, not Blocking; 0.3.135 also gates every chained INFO and the farmhouse INFO like vanilla. Nothing in Phase 5 is
 play-tested: TESTPLAN NR1-NR35, NR-W1-NR-W6 and the deferred P2 probes NR-P1-NR-P5 in `docs/testplan-full.txt`, smoke SM15
 in `packaging/TESTPLAN.txt`. One reviewer pass run (2026-11-25), findings applied.
@@ -1329,6 +1329,8 @@ The rule: `docs/spec/devices/warded.md` "Covered devices are put back". Source e
   `BondageRestraintId`/`WornArmRestraintKind`/`WearsAnyOf`; records in `Records/BondageColours.cs`, `Data/FormIds.cs`.
 
 ### Nicole's Ring (Phase 5 probes)
+
+- GetIsAliasRef reads the alias of the quest that owns the INFO's topic; conditions copied from a vanilla topic into our own quest's topic must remap the alias index (0.3.135 copied FIN's alias 0 into topics of `GooBelt_NicoleMarriage`, whose alias 0 is the player; fixed in 0.3.136 with `MarriageNicoleAliasId`). Guarded in `NicoleMarriageVerifier.cs`, `VerifyBranchAndView`.
 
 - A Blocking DLBR's starting topic plays on activation whenever its INFO conditions pass; vanilla 02E436/003F71 are Blocking but FIN-gated (HearthFires.esm/Skyrim.esm DNAM=2). Chain continuations go in plain branches. Seen in game 0.3.133. The verifier now requires every INFO of a Blocking branch's starting topic to have a condition beyond GetIsID (`NicoleMarriageVerifier.cs`, `VerifyBranchAndView`).
 
