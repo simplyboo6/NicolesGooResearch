@@ -61,6 +61,7 @@ internal static partial class Dialogue
         // Goodbye closes the conversation once the lines are said: nothing is left to choose.
         var (chainBranch, chain) = BuildMarriageChain(
             mod, nicole, FormIds.ElopeChainBranch, "GooBelt_NicoleElopeChainBranch", DialogResponses.Flag.Goodbye,
+            () => [MarriageVariableCondition(MarriageStateVariable, CompareOperator.EqualTo, MarriageStateEloped)],
             new(FormIds.ElopeLine2Topic, FormIds.ElopeLine2Info, "ElopeLine2", MarriageElopeLines[1]),
             new(FormIds.ElopeLine3Topic, FormIds.ElopeLine3Info, "ElopeLine3", MarriageElopeLines[2]),
             new(FormIds.ElopeLine4Topic, FormIds.ElopeLine4Info, "ElopeLine4", MarriageElopeLines[3]));

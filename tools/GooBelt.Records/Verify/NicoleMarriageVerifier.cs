@@ -243,6 +243,9 @@ internal static partial class NicoleMarriageVerifier
         foreach (var key in new uint[] { 0xABE, 0xAB0, 0xAB7, 0xA11 })
         {
             var plain = mod.DialogBranches.SingleOrDefault(candidate => candidate.FormKey == new FormKey(GooBelt, key));
+            var plainInfos = mod.DialogTopics.Where(candidate => candidate.Branch.FormKeyNullable == plain?.FormKey).SelectMany(candidate => candidate.Responses).ToList();
+            context.Check($"every INFO of the plain branch 000{key:X} has a condition besides GetIsID ({plainInfos.Count} INFOs)",
+                plainInfos.Count > 0 && plainInfos.All(info => info.Conditions.Any(condition => condition.Data is not IGetIsIDConditionDataGetter)));
             context.Check($"branch 000{key:X}: a plain branch (flags none), so its topic plays only when an INFO links to it", plain is not null && (plain.Flags ?? 0) == 0);
         }
 

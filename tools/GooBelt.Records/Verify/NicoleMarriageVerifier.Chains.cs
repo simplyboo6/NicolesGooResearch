@@ -38,13 +38,18 @@ internal static partial class NicoleMarriageVerifier
         var quest = new FormKey(GooBelt, 0xA05);
         var elopeState = "GetVMQuestVariable GooBelt.esp:000A05 ::MarriageState_var == 4";
         var marriageProperty = Object("Marriage", "GooBelt.esp:000A05");
+        // The first line's gate, which every chained line repeats (FIN stage 10, not 5, so it holds through the speech: the house choice sets 10 afterward).
+        string[] postWeddingGate = [$"GetStageDone {Wedding} 100 == 1", $"GetStageDone {Wedding} 200 == 0", $"GetStageDone {Fin} 10 == 0", Alias0, NoChildOnPlayer];
+        string[] childrenGate = ["GetInFaction " + AdoptionFaction + " == 1" + PlayerRunOn, $"GetStageDone {Wedding} 100 == 1", $"GetStageDone {Wedding} 200 == 0",
+            $"GetStageDone {Fin} 10 == 0", Alias0];
 
         // Each chain: the force-greeted INFO's topic, its INFO, the chain's branch and entries, the flags and links of the last INFO and the
         // fragment's place (the first INFO for the marriage greeting, which must lock the ring as early as before; the last for the Elope).
         VerifyChain(context, nicole, "post-wedding greeting 02E118", SkyrimId("2E118"), "GooBelt.esp:000A27", "GooBelt.esp:000AB0", PostWeddingChain,
-            0, [.. WeddingGreetingLinks(includeOwn: true), Farmhouse], "TIF_GooBelt_MarriageGreeting", fragmentOnFirst: true, marriageProperty, quest);
+            0, [.. WeddingGreetingLinks(includeOwn: true), Farmhouse], "TIF_GooBelt_MarriageGreeting", fragmentOnFirst: true, marriageProperty, quest,
+            postWeddingGate);
         VerifyChain(context, nicole, "children variant 003D71", HearthId("3D71"), "GooBelt.esp:000A28", "GooBelt.esp:000AB7", ChildrenChain,
-            DialogResponses.Flag.InvisibleContinue, [HearthId("3D72")], "TIF_GooBelt_MarriageGreeting", fragmentOnFirst: true, marriageProperty, quest);
+            DialogResponses.Flag.InvisibleContinue, [HearthId("3D72")], "TIF_GooBelt_MarriageGreeting", fragmentOnFirst: true, marriageProperty, quest, childrenGate);
         VerifyChain(context, nicole, "Elope", "GooBelt.esp:000AA3", "GooBelt.esp:000AA4", "GooBelt.esp:000ABE", ElopeChain,
             DialogResponses.Flag.Goodbye, [], "TIF_GooBelt_MarriageElope", fragmentOnFirst: false, marriageProperty, quest, elopeState);
 
@@ -115,10 +120,10 @@ internal static partial class NicoleMarriageVerifier
             var info = topic?.Responses.SingleOrDefault();
             var expectedLinks = last ? lastLinks : [chain[index + 1].Topic];
             var expectedFlags = last ? lastFlags : DialogResponses.Flag.InvisibleContinue;
-            context.Check($"{name}: chained INFO {entry.Info} GooBelt_Nicole{entry.EditorStem}Info: GetIsID Nicole only, one response \"{entry.Line}\", "
+            context.Check($"{name}: chained INFO {entry.Info} GooBelt_Nicole{entry.EditorStem}Info: the exact gate [Nicole, {string.Join("; ", firstConditions)}], one response \"{entry.Line}\", "
                 + $"flags {expectedFlags}, links [{string.Join(", ", expectedLinks.Take(3))}{(expectedLinks.Length > 3 ? ", ..." : string.Empty)}] ({expectedLinks.Length})",
                 info is not null && Describe(info.FormKey) == entry.Info && info.EditorID == $"GooBelt_Nicole{entry.EditorStem}Info"
-                && info.Conditions.Select(condition => Describe(condition, nicole)).SequenceEqual([IsNicole])
+                && info.Conditions.Select(condition => Describe(condition, nicole)).SequenceEqual([IsNicole, .. firstConditions])
                 && info.Responses.Count == 1 && info.Responses[0].ResponseNumber == 1 && info.Responses[0].Text.String == entry.Line
                 && entry.Line.Length <= MaxLineLength && (info.Flags?.Flags ?? 0) == expectedFlags
                 && info.LinkTo.Select(link => Describe(link.FormKey)).SequenceEqual(expectedLinks));

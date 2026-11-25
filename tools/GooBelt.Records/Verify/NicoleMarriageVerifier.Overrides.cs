@@ -561,9 +561,10 @@ internal static partial class NicoleMarriageVerifier
             (branch?.Flags ?? 0) == 0 && branch is not null && branch.Category == DialogBranch.CategoryType.Player
             && branch.StartingTopic.FormKeyNullable == new FormKey(GooBelt, 0xA10) && topic?.Branch.FormKeyNullable == branch.FormKey);
         var info = topic?.Responses.SingleOrDefault();
-        context.Check("the farmhouse INFO 000A12 is Nicole-only and a goodbye with the spec's line",
+        context.Check("the farmhouse INFO 000A12 has 02E118's gate (wedding done, FIN stage 10 not done, the love interest, no child) and is a goodbye with the spec's line",
             info?.FormKey == new FormKey(GooBelt, 0xA12) && info.EditorID == "GooBelt_NicoleMarriageFarmhouseInfo"
-            && info.Conditions.Select(condition => Describe(condition, nicole)).SequenceEqual([IsNicole])
+            && info.Conditions.Select(condition => Describe(condition, nicole)).SequenceEqual(
+                [IsNicole, $"GetStageDone {Wedding} 100 == 1", $"GetStageDone {Wedding} 200 == 0", $"GetStageDone {Fin} 10 == 0", Alias0, NoChildOnPlayer])
             && info.Flags?.Flags == DialogResponses.Flag.Goodbye
             && info.Responses.Select(response => response.Text.String).SequenceEqual(["I'll keep the forge warm. Come and find me whenever you like."]));
         var script = (info?.VirtualMachineAdapter as IDialogResponsesAdapterGetter)?.Scripts.SingleOrDefault();
