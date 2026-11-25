@@ -424,7 +424,16 @@ Function SetControlsUnlocked(Bool abValue)
     SyncGlobals()
 EndFunction
 
-; The ring's Special button: UD shows the main menu and passes the pressed button as aiFirstPick, then this runs the main menu in a loop (each
+; Shows the controls main menu with Message.Show and runs the controls loop from the pressed button. Returns True to close UD's device menu.
+Bool Function ShowDeviceControls()
+    if !ControlsMainMsg
+        Debug.Trace("GooBelt: cannot open Nicole's device controls (menu missing)")
+        return True
+    endif
+    return OpenDeviceControls(ControlsMainMsg.Show())
+EndFunction
+
+; The ring's Special button: the ring shows the main menu (ShowDeviceControls) and passes the pressed button as aiFirstPick, then this runs the main menu in a loop (each
 ; submenu or toggle stores its choice at once and shows it in a notification: a MESG button cannot show a value) until Done, then applies her set off this thread. Back in a submenu returns to the
 ; main menu. Like the Warded lockout picker, the menus open inside UD's menu callback. True closes UD's device menu.
 Bool Function OpenDeviceControls(Int aiFirstPick)

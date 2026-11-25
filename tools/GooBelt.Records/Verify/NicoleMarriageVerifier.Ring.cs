@@ -229,14 +229,21 @@ internal static partial class NicoleMarriageVerifier
             quest.Contains("\nBool Property ControlsUnlocked = False Auto", StringComparison.Ordinal));
 
         var render = Read("GooBelt_RingRenderScript");
-        context.Check("GooBelt_RingRenderScript extends GooBelt_DeviceRenderScript and passes the pressed Special button to OpenDeviceControls from both special-menu hooks (no intermediate menu), and sets switch1 with allowSpecialMenu (UDCDmain.CheckAndDisableSpecialMenu hides Special unless a switch is set)",
+        context.Check("GooBelt_RingRenderScript extends GooBelt_DeviceRenderScript and overrides _specialMenu/_specialMenuWH to show the controls with Marriage.ShowDeviceControls() (no UD special-menu message box, no proccesSpecialMenu), keeps both init-post hooks, and sets switch1 with allowSpecialMenu (UDCDmain.CheckAndDisableSpecialMenu hides Special unless a switch is set)",
             render.Contains("Scriptname GooBelt_RingRenderScript extends GooBelt_DeviceRenderScript", StringComparison.Ordinal)
-            && render.Split("Marriage.OpenDeviceControls(msgChoice)", StringSplitOptions.None).Length == 3
+            && render.Contains("Bool Function _specialMenu()", StringComparison.Ordinal)
+            && render.Contains("Bool Function _specialMenuWH(Actor akSource)", StringComparison.Ordinal)
+            && render.Split("Marriage.ShowDeviceControls()", StringSplitOptions.None).Length == 3
+            && !render.Contains("proccesSpecialMenu", StringComparison.Ordinal)
+            && !render.Contains("UD_SpecialMenuInteraction.Show", StringComparison.Ordinal)
+            && !render.Contains("ShowMessageBoxMenu", StringComparison.Ordinal)
             && render.Contains("Function onDeviceMenuInitPost(bool[] aControl)", StringComparison.Ordinal)
             && render.Contains("Function onDeviceMenuInitPostWH(bool[] aControl)", StringComparison.Ordinal)
             && render.Contains("Marriage.AreControlsUnlocked()", StringComparison.Ordinal)
-            && render.Contains("String Function _GetSpecialActionsMenuText()", StringComparison.Ordinal)
             && render.Contains("UDCDmain.currentDeviceMenu_switch1 = True\n    UDCDmain.currentDeviceMenu_allowSpecialMenu = True", StringComparison.Ordinal));
+        context.Check("ShowDeviceControls shows the controls main menu with Message.Show and passes the pressed button to OpenDeviceControls",
+            quest.Contains("Bool Function ShowDeviceControls()", StringComparison.Ordinal)
+            && quest.Contains("return OpenDeviceControls(ControlsMainMsg.Show())", StringComparison.Ordinal));
         var soulGoo = Read("GooBelt_SoulGooRenderScript");
         context.Check("Nicole's gag sets its expression through zadLibs.ApplyGagEffect when the gag finishes locking and on every UD update, for Nicole-only gags on other actors than the player",
             soulGoo.Contains("Function InitPostPost()\n    parent.InitPostPost()\n    ApplyNicoleGagExpression()", StringComparison.Ordinal)
