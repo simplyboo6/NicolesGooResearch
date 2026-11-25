@@ -142,9 +142,10 @@ leaves the ruin's location, or for at most 24 game hours. After that she heads h
 the objective follows her there. This is the backstop that stops her becoming a permanent companion
 if the player never speaks to her.
 
-**"How did the test go?"**
+When the player talks to her at stage 50 she speaks first: this is a Blocking topic with no player prompt
+([Blocking quest lines](../conventions.md#blocking-quest-lines)). She says:
 
-> Fairly well. It kept us both safe from the traps, but without any armor it's no use.
+> Well, that went fairly well. It kept us both safe from the traps, but without any armor it's no use.
 
 > Hold still and I'll let you out of yours.
 
@@ -419,7 +420,7 @@ map-marker reference aliases, all forced to Yngol Barrow records and none reserv
 | --- | --- | --- |
 | 10 | "Okay" accepted; Yngol Barrow aliases filled; player's suit locked; Nicole follows in her hood | Defeat the guardian of <ruin> |
 | 50 | Boss dead | Talk to Nicole |
-| 60 | "How did the test go?" chosen; player's suit removed; start time recorded | Visit Nicole in a few days (no marker) |
+| 60 | Nicole's Blocking test speech finished; player's suit removed; start time recorded | Visit Nicole in a few days (no marker) |
 | 70 | Four game days after stage 60; outfit change | I wonder how Nicole's doing. I should go and check on her. |
 | 100 | "I like the new suit" chosen; recipes unlocked; `PotentialFollowerFaction` | none (complete) |
 

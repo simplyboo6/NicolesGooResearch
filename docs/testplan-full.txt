@@ -63,7 +63,7 @@ Quests
   Goo Protection quest                  P1-P7                  quests/goo-protection.md
   Goo Evolution quest                   E1-E12                 quests/goo-evolution.md
   Trapped in Wards quest                TW1-TW12               quests/trapped-in-wards.md
-  The Pure Goo Belt quest               PG1-PG13               quests/the-pure-goo-belt.md
+  The Pure Goo Belt quest               PG1-PG15               quests/the-pure-goo-belt.md
   The Pure Goo Suit quest               PS1-PS25               quests/the-pure-goo-suit.md
   Nicole gag speak                      GS1-GS3                npcs-and-places.md
 Refactor smoke                        RS1-RS7                (cross-cutting)
@@ -1008,12 +1008,13 @@ P4b — Goo test choices and the stage-65 talk
       stays at 50, the choices come back and no goo is added.
   Do: pick "Okay (eat goo)".
   Expect: "Down the hatch."; exactly one Concentrated Black Goo is eaten without opening the inventory
-      and the goo equips its devices; the quest advances (stage 60, then 65). Only then does the topic
-      "The test worked, can I have the key please?" appear.
-  Do: pick "The test worked, can I have the key please?".
-  Expect: Nicole answers "You really are a very trusting person...", "I'm happy to hear the test was a
-      success." and "If you give me a filled Black Soul Gem and five hundred septims, I'll craft you a key."; the
-      quest reaches stage 70 and the key purchase (P5) unlocks. The stage-65 topic is gone afterward.
+      and the goo equips its devices; the quest advances (stage 60, then 65). Only then does she have the
+      stage-65 result speech (a Blocking line, no player prompt).
+  Do: talk to Nicole at stage 65 (just activate her; do not pick anything).
+  Expect: she speaks first, with no hello or menu: "It looks like the test was a success. I don't see any
+      plugs peeking out.", "You really are a very trusting person..." and "If you give me a filled Black Soul
+      Gem and five hundred septims, I'll craft you a key."; the quest reaches stage 70 and the key purchase (P5)
+      unlocks. No prompt for the result shows in her menu, and the speech does not play again afterward.
 
 P5 — Confession and repeatable key sale
   Do: talk to Nicole; select "I, err... put on the belt in your journal." Then buy a key with
@@ -1100,10 +1101,10 @@ E2 — Fitting order
       only after UD reports the previous one set up. The quest is added with the objective "Talk to
       Nicole".
 E3 — Briefing
-  Do: after the fitting, walk to Nicole (the objective "Talk to Nicole" points at her) and pick
-      "What the hell did you just put on me?".   Expect: she does not walk up on her own (there are no
-      force-greets); all four briefing sentences play, then the objective becomes "Explore until
-      something interesting happens...".
+  Do: after the fitting, walk to Nicole (the objective "Talk to Nicole" points at her) and just
+      talk to her.   Expect: she does not walk up on her own (there are no force-greets); when you activate her
+      she speaks first with no prompt (no "What the hell did you just put on me?" in her menu); all four
+      briefing sentences play, then the objective becomes "Explore until something interesting happens...".
 E4 — Quest lock
   Do: during the quest, open the device menu of the special belt and try the Soul Key.
   Expect: no Locks button, no key, lockpick or repair entries, and the Soul Key is refused (trace
@@ -1130,8 +1131,9 @@ E6 — Evolution
 E7 — Analysis
   Do: say "Something weird happened..." to Nicole.   Expect: "Let me analyze the changes." and Nicole
       visibly casts a harmless analysis spell at you (log: "casts ... at the player"); a few seconds
-      later the objective "Talk to Nicole" appears. Pick "What did you find?".   Expect: all six
-      analysis sentences (the fourth is split across two lines), then you are free.
+      later the objective "Talk to Nicole" appears. Talk to her again.   Expect: she speaks first with no
+      prompt (no "What did you find?" in her menu): all six analysis sentences (the fourth is split across two
+      lines), then you are free.
 E8 — Completion
   Do: after her explanation.   Expect: the Warded belt is gone from you (it is deleted, not handed to
       Nicole, so it cannot be pickpocketed from her; removal is not refused by a lockout), both plugs and the piercing are still on you
@@ -1247,7 +1249,7 @@ Shortening a test: sleep or wait through the days, or lower the day length with 
 command `set timescale to 1000` (restore it to 20 afterward). Wearer-independent: an NPC wearing
 a Warded piece is sealed by the same timestamp, with no notification.
 
-The Pure Goo Belt quest (PG1-PG13; docs/spec/quests/the-pure-goo-belt.md)
+The Pure Goo Belt quest (PG1-PG15; docs/spec/quests/the-pure-goo-belt.md)
 ------------------------------------------------------------------------
 
 Setup: needs Goo Evolution complete (`getstage GooBelt_GooEvolution` is 100) and Unforgiving Devices.
@@ -1273,11 +1275,12 @@ PG4 — Goo test
   Do: ask "What's the test?", choose "Maybe later".   Expect: "Suit yourself..."; stage stays 20.
   Do: ask again and choose "Okay (eat goo)".   Expect: "Down the hatch."; the player is force-fed one
       Concentrated Black Goo and the goo's devices lock; the belt blocks the plugs and piercings as the
-      Black Soul-Goo belt does. The topic "The test worked..." appears only after the devices have finished
+      Black Soul-Goo belt does. Her stage-35 result speech plays only after the devices have finished
       locking (the log shows "goo settled after ...s", stage 35), not while they are still going on.
 PG5 — Refit
-  Do: choose "The test worked. The belt protected me, even if I'm now annoyingly bound."
-  Expect: the belt comes off, then the anal plug, vaginal plug, clitoral piercing and the belt are locked
+  Do: talk to Nicole at stage 35 (no prompt to pick).
+  Expect: she speaks first: "Still no plugs and I'm sure you enjoy being bound if you keep eating the goo."
+      and "Better you than me. Let's move on to the next part of the test."; then the belt comes off, then the anal plug, vaginal plug, clitoral piercing and the belt are locked
       on in that order; only goo devices that conflict with a piece are removed, every other goo device
       stays on; the objective is "Talk to Nicole" (stage 45).
 PG6 — Plugs and piercing are covered
@@ -1285,8 +1288,9 @@ PG6 — Plugs and piercing are covered
   Expect: no Locks, struggle or cut options. Remove one with the Devious Curses Magic Key.   Expect: it is
       locked back on with the "blocks removing" message.
 PG7 — Briefing and 10% notifications
-  Do: `set GooBelt_PureGooThresholdOverride to 100`, then ask "You've locked cursed devices onto and into
-      me. What do you want me to do?".   Expect: three response lines; the objective "Let the belt absorb
+  Do: `set GooBelt_PureGooThresholdOverride to 100`, then talk to Nicole at stage 45.   Expect: she speaks first
+      with no prompt: four response lines ("That should provide the belt enough stimulation." then the three
+      briefing lines); the objective "Let the belt absorb
       twice as much magicka as the Goo-Steel belt"; the log shows "briefed, threshold=100".
   Do: take Destruction spell hits (fire, frost, shock).   Expect: "The belt has absorbed 10% of the
       magicka." and so on in steps of 10, only the highest step a hit crossed.
@@ -1297,8 +1301,8 @@ PG8 — 100% and Nicole's outfit
       Soul-Goo hood and no Warded bra, the bra she wore under her robes comes off, and the mage robes
       are gone.
 PG9 — Release and recipe
-  Do: choose "I've finished the test, and it didn't evolve. Can you please let me out now?".
-  Expect: the belt is removed and gone from the inventory; the plugs and piercing stay on; the quest
+  Do: talk to Nicole at stage 60 (no prompt to pick).
+  Expect: she speaks first: "Twice the magicka, and it still hasn't changed." and her two release lines; the belt is removed and gone from the inventory; the plugs and piercing stay on; the quest
       completes (stage 100). After the dialogue menu closes the notification "Nicole's findings have
       unlocked the Black Soul-Goo Chastity Belt recipe." appears.
       Also: weapons can be drawn right after; Papyrus.log shows one removal per piece and no 'forced after the timeout' line.
@@ -1319,13 +1323,22 @@ PG12 — Pickpocketing Nicole
       piece is not taken, or comes back to her at once.
 
 PG13 — Threshold override
-  Do: on separate runs of the briefing (reload a save from before asking "You've locked cursed devices
-      onto and into me..." each time), note your level, then: (a) leave `GooBelt_PureGooThresholdOverride`
-      at 0 and ask; (b) `set GooBelt_PureGooThresholdOverride to 100` and ask; (c) ask with it at 0, then
+  Do: on separate runs of the briefing (reload a save from before talking to Nicole for the briefing
+      each time), note your level, then: (a) leave `GooBelt_PureGooThresholdOverride`
+      at 0 and talk to her; (b) `set GooBelt_PureGooThresholdOverride to 100` and talk to her; (c) talk to her with it at 0, then
       `set GooBelt_PureGooThresholdOverride to 100` afterward and take a counted hit.
   Expect: the log line "The Pure Goo Belt briefed, threshold=N" shows (a) N = 2 x (250 + 25 x level) (2000
       at level 30), (b) N = 100, (c) N = the level figure, and the later "exposure N / threshold" lines keep
       that figure: the override is read only at the briefing.
+PG14 — Blocking line wins while gagged
+  Do: at stage 45 (before the briefing), equip a DD gag on the player, then talk to Nicole.   Expect: she plays the
+      briefing ("That should provide the belt enough stimulation." and the three briefing lines), not the gag mumble
+      or her favor / gagged-talk lines (the Blocking topics rank 70 over 60 and 50); the stage advances afterward.
+PG15 — Interrupted Blocking line repeats
+  Do: at stage 45, talk to Nicole and leave the conversation mid-speech (walk away or Esc before the last line), then
+      talk to her again.   Expect: the stage did not advance (`getstage GooBelt_PureGooBelt` is still 45) and she
+      gives the whole briefing again from the first line; once she finishes it, the stage advances and it does not
+      play a third time. The same repeat-until-finished rule applies to the other six Blocking lines.
 
 The Pure Goo Suit quest (PS1-PS25; docs/spec/quests/the-pure-goo-suit.md)
 -----------------------------------------------------------------------
@@ -1383,7 +1396,7 @@ PS7 — Boss death and going home
       follows her there. Repeat from the save and stay in the ruin (or wait 24 game hours): she also goes home
       at the 24-hour backstop.
 PS8 — The test and the research
-  Do: from a fresh run at stage 50, choose "How did the test go?".   Expect: her two replies; she stops
+  Do: from a fresh run at stage 50, talk to Nicole (no prompt).   Expect: she speaks first: her replies (line 1 is "Well, that went fairly well. It kept us both safe from the traps, but without any armor it's no use."); she stops
       following and walks home; the objective is "Visit Nicole in a few days" (stage 60).
   Do: ask "How's the research going?" at the farmhouse.   Expect: "Well, but quicker with fewer interruptions."
 PS9 — Four days later
@@ -1446,7 +1459,7 @@ PS19 — The spare suit cannot be removed
       struggle, cut and the repair/unlock options.   Expect: every route is
       refused or not offered for all four pieces; the Soul Key is refused; no Locks entry shows.
 PS20 — Removal after the test
-  Do: at stage 50, choose "How did the test go?".   Expect: her three lines ("Fairly well...", "Hold still and I'll let
+  Do: at stage 50, talk to Nicole (no prompt).   Expect: she speaks first with her three lines ("Well, that went fairly well...", "Hold still and I'll let
       you out of yours.", "I'm going to head home..."); the four spare pieces leave the player's equipment and
       inventory (Nicole keeps them; they are deleted), nothing else of the player's is removed; the objective is
       "Visit Nicole in a few days" (stage 60).
@@ -1464,7 +1477,7 @@ PS22b — Nicole's hood in combat (0.3.127)
 PS22 — Nicole's hood
   Do: during the adventure (companion state 1 or 2) look at Nicole; then end it (PS7, PS8, PS6).   Expect: she wears the
       Black Soul-Goo hood while following or waiting, and it is gone from her whenever she heads home (state 0), by
-      the wait timeout, "How did the test go?" or the backstop. Check also after the Red outfit (PS9): no hood.
+      the wait timeout, her stage-50 test speech or the backstop. Check also after the Red outfit (PS9): no hood.
       Papyrus.log shows "authorized unlock of Nicole's Black Soul-Goo Hood" and no "Attempt to remove quest item".
       The hood goes on through DD's lock flow ("Nicole's set fitted ..." in the log, UD registers it) and comes off through
       UD's authorized unlock, one removal in the log, no "forced after the timeout" line, no "Attempt to remove quest item".

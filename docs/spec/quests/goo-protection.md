@@ -276,7 +276,7 @@ All GooBelt FormIDs are fixed in `tools/GooBelt.Records/Data/FormIds.cs`; the ru
 - `GooBelt_NicoleBeltTopic` (stage 50, "I, err... put on the belt in your journal.")
 - `GooBelt_NicoleEatGooTopic` (stage 50, "Okay (eat goo)")
 - `GooBelt_NicoleLaterTopic` (stage 50, "Maybe later")
-- `GooBelt_NicoleGooDoneTopic` (stage 65, "The test worked, can I have the key please?")
+- `GooBelt_NicoleGooDoneTopic` (stage 65, Blocking: Nicole speaks first, no player prompt; [Blocking quest lines](../conventions.md#blocking-quest-lines))
 - `GooBelt_NicoleKeyTopic` (stage 70+, key sale)
 - `GooBelt_NicoleCheckInTopic` ("How are you doing? It must be lonely out here."; retired once The Pure Goo Suit reaches stage 100)
 - `GooBelt_NicoleResearchTopic` ("Where do you think the research could go from here?")
@@ -365,7 +365,7 @@ Phase 3:
   resumes the quest on game load): the Goo Evolution quest ([Goo Evolution quest](goo-evolution.md#goo-evolution-quest)).
 - Dialogue fragments: `TIF_GooBelt_EvolutionStart` (the "Okay" start), `TIF_GooBelt_EvolutionBriefing`,
   `TIF_GooBelt_EvolutionAnalyse` ("Something weird happened..."), `TIF_GooBelt_EvolutionResult`
-  ("What did you find?"), `TIF_GooBelt_TrappedRelease` and `TIF_GooBelt_TrappedHowLong` ([Trapped in Wards quest](trapped-in-wards.md#trapped-in-wards-quest)).
+  (Blocking, stage 50, no prompt), `TIF_GooBelt_TrappedRelease` and `TIF_GooBelt_TrappedHowLong` ([Trapped in Wards quest](trapped-in-wards.md#trapped-in-wards-quest)).
 
 Rules:
 
@@ -483,9 +483,9 @@ Papyrus scripts must compile, and the package build must succeed.
   retried.
 - Choosing "Okay (eat goo)" force-feeds exactly one Unforgiving Devices
   `UD_ConcentratedBlackGoo` and advances through stage 60 to stage 65; no manual inventory
-  eating is required. The stage-65 "The test worked, can I have the key please?" conversation
-  plays the three success lines, advances to stage 70 and unlocks the key
-  purchase.
+  eating is required. The stage-65 Blocking conversation ([Blocking quest lines](../conventions.md#blocking-quest-lines))
+  plays on its own when the player talks to Nicole (no prompt): the three success lines, then it advances to stage 70
+  and unlocks the key purchase.
 - The stage-50 response and both choices disappear after stage 50; the stage-65 result topic
   disappears after stage 70.
 - The key purchase and all three top-level topics are available at stage 70.

@@ -61,6 +61,27 @@ Not CK residue:
 - Write `WALKTHROUGH.md` covering the manual residue and the player-facing walkthrough/test
   path.
 
+### Blocking quest lines
+
+Some of Nicole's quest-progress lines are `Blocking` dialogue rather than player prompts. The topic has no
+player prompt: when the player activates Nicole at the right stage she speaks first, immediately, with no hello
+and no menu first.
+
+- The INFO's condition is "quest stage == X". The stage advances in the existing end-of-line (`OnEnd`)
+  fragment, as it did for the prompt version. If the speech is interrupted, or a device removal fails, the stage
+  does not advance and she gives the whole speech again the next time the player talks to her. That repeat is
+  the retry.
+- Priority is 70, above Nicole's favor Blocking topic (60), her gagged-talk Blocking topic (50) and DD's gag
+  branch (50). These lines therefore win even while the player is gagged.
+- Goodbye flags are unchanged: some lines end the conversation, the others drop into her normal topic menu.
+- The quest objective that points at Nicole stays.
+- No prompt for these topics shows in her menu.
+
+The seven Blocking lines: Goo Protection stage 65 (`GooBelt_NicoleGooDoneTopic`), The Pure Goo Belt stages 35,
+45 and 60 (`GooBelt_PureGooResultTopic`, `GooBelt_PureGooBriefingTopic`, `GooBelt_PureGooReleaseTopic`), Goo
+Evolution stages 20 and 50 (`GooBelt_EvolutionBriefingTopic`, `GooBelt_EvolutionResultTopic`) and The Pure Goo
+Suit stage 50 (`GooBelt_PureGooSuitTestTopic`).
+
 ## Record and FormID Conventions
 
 `tools/GooBelt.Records/Data/FormIds.cs` (named `FormKey` fields) is the single list of code-owned record IDs and

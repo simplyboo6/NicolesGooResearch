@@ -90,17 +90,17 @@ fragment so the goo devices can finish equipping before the next conversation.
 
 ### Stage 65: the goo test result
 
-Once the goo has finished equipping its devices, stage 65 adds the top-level topic
-**"The test worked, can I have the key please?"**. Nicole's response (split into short
+Once the goo has finished equipping its devices, stage 65 enables a Blocking topic: Nicole speaks first when
+the player talks to her, with no player prompt ([Blocking quest lines](conventions.md#blocking-quest-lines)). Her response (split into short
 responses):
 
+- **"It looks like the test was a success. I don't see any plugs peeking out."**
 - **"You really are a very trusting person..."**
-- **"I'm happy to hear the test was a success."**
 - **"If you give me a filled Black Soul Gem and five hundred septims, I'll craft you a key."**
 
-Choosing it advances the quest to stage 70 and unlocks the key purchase
-and the three stage-70 top-level topics. The stage-65 topic is removed once the quest reaches
-stage 70.
+The end of the speech advances the quest to stage 70 and unlocks the key purchase
+and the three stage-70 top-level topics. If the speech is interrupted she repeats it next time. The
+stage-65 topic stops playing once the quest reaches stage 70.
 
 ### Stage 70+ top-level topics
 

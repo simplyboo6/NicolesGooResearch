@@ -61,10 +61,11 @@ The player chooses:
 The goo's devices stay on. Nicole never removes them, so the player escapes them through UD. The
 belt blocks the goo's plugs and piercings as the Black Soul-Goo belt does.
 
-Once the goo has finished equipping, a new topic appears (objective "Tell Nicole how the test
-went"):
+Once the goo has finished equipping, a Blocking topic becomes available (objective "Tell Nicole how the
+test went"; [Blocking quest lines](../conventions.md#blocking-quest-lines)). There is no player prompt: when the player talks to Nicole at stage 35 she
+speaks first. Her response is split into two lines:
 
-**"The test worked. The belt protected me, even if I'm now annoyingly bound."**
+> Still no plugs and I'm sure you enjoy being bound if you keep eating the goo.
 
 > Better you than me. Let's move on to the next part of the test.
 
@@ -85,9 +86,10 @@ Objective: "Talk to Nicole".
 
 ## Briefing
 
-**"You've locked cursed devices onto and into me. What do you want me to do?"**
+A Blocking topic at stage 45 (no player prompt; [Blocking quest lines](../conventions.md#blocking-quest-lines)): when the player talks to Nicole she speaks
+first, and the stage advances at the end of the speech. Her answer is split into four responses:
 
-Nicole's answer is split into three responses:
+> That should provide the belt enough stimulation.
 
 > I'm hoping that, like the Goo-Steel belt, we can force it to evolve and gain the warding effect.
 
@@ -137,7 +139,10 @@ pulled back.
 
 ## Release
 
-**"I've finished the test, and it didn't evolve. Can you please let me out now?"**
+A Blocking topic at stage 60 (no player prompt; [Blocking quest lines](../conventions.md#blocking-quest-lines)): when the player talks to Nicole she speaks
+first. Her response is split into three lines:
+
+> Twice the magicka, and it still hasn't changed.
 
 > Maybe we should let it absorb more to be sure? No. I think this is its limit. I'll let you out and
 > tell you how to craft it.

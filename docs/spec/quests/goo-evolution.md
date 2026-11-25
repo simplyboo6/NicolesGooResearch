@@ -31,8 +31,9 @@ the previous one (`UDEvent_DeviceLocked` per device), falling back to the worn c
 timeout. The evolution swap does not wait for that event on removal; it finishes UD's cleanup of the special
 belt itself (see [Goo Evolution quest](#goo-evolution-quest)) before the Warded belt is locked.
 
-**Briefing.** The objective becomes "Talk to Nicole". She does not greet the player: the player
-starts the conversation by asking "What the hell did you just put on me?". She says:
+**Briefing.** The objective becomes "Talk to Nicole". She does not greet the player, and there is no
+player prompt: this is a Blocking line ([Blocking quest lines](../conventions.md#blocking-quest-lines)), so when the player talks to her at stage 20 she
+speaks first. She says:
 
 > This is a special belt that I've been running some tests on with no luck so far. I've
 > hypothesized that exposing the belt to devices it's meant to block could have an interesting
@@ -61,7 +62,8 @@ takes the belt at the end, the plugs and piercing remain on the player. The obje
 
 **Analysis.** The player says "Something weird happened...". Nicole replies "Let me analyze the
 changes." and casts a spell with no effect on the player. She does not resume the conversation herself:
-the player asks "What did you find?". She says:
+the result is a Blocking line ([Blocking quest lines](../conventions.md#blocking-quest-lines)), so the next time the player talks to her at stage 50 she
+speaks first, with no prompt. ("Something weird happened..." stays an ordinary player topic.) She says:
 
 > Interesting... It seems that exposing it to enough magicka caused it to evolve. It has an
 > enchantment attached for blocking against the cursed chests and locks. I think you should be able
@@ -99,7 +101,7 @@ starts both conversations from the quest objectives.
 - Stages: 10 fitting (hidden), 20 fitted (objective "Talk to Nicole"), 30 briefed (objective
   "Explore until something interesting happens..."), 40 evolved (objective "Return to Nicole"),
   50 analyzed (objective 40 completes when Nicole casts the spell; objective 50 "Talk to Nicole"
-  asks for "What did you find?"), 100 complete. Exposure counts only at
+  speaks the Blocking result lines when the player talks to her), 100 complete. Exposure counts only at
   stage 30, after Nicole's briefing. The completion at stage 50 (Nicole takes the Warded belt) needs Nicole's alias filled: with
   it empty the quest stays at stage 50, traces "Goo Evolution cannot complete, the Nicole alias is empty; staying at stage 50
   to retry", and the topic is offered again; the same happens when the belt will not come off.
