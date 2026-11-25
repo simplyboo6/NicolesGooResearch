@@ -120,10 +120,10 @@ internal static partial class NicoleMarriageVerifier
             var info = topic?.Responses.SingleOrDefault();
             var expectedLinks = last ? lastLinks : [chain[index + 1].Topic];
             var expectedFlags = last ? lastFlags : DialogResponses.Flag.InvisibleContinue;
-            context.Check($"{name}: chained INFO {entry.Info} GooBelt_Nicole{entry.EditorStem}Info: the exact gate [Nicole, {string.Join("; ", firstConditions)}], one response \"{entry.Line}\", "
+            context.Check($"{name}: chained INFO {entry.Info} GooBelt_Nicole{entry.EditorStem}Info: the exact gate [Nicole, {string.Join("; ", firstConditions)}] with FIN's love interest alias 0 swapped for our Nicole alias 1, one response \"{entry.Line}\", "
                 + $"flags {expectedFlags}, links [{string.Join(", ", expectedLinks.Take(3))}{(expectedLinks.Length > 3 ? ", ..." : string.Empty)}] ({expectedLinks.Length})",
                 info is not null && Describe(info.FormKey) == entry.Info && info.EditorID == $"GooBelt_Nicole{entry.EditorStem}Info"
-                && info.Conditions.Select(condition => Describe(condition, nicole)).SequenceEqual([IsNicole, .. firstConditions])
+                && info.Conditions.Select(condition => Describe(condition, nicole)).SequenceEqual([IsNicole, .. firstConditions.Select(condition => condition == Alias0 ? NicoleAlias : condition)])
                 && info.Responses.Count == 1 && info.Responses[0].ResponseNumber == 1 && info.Responses[0].Text.String == entry.Line
                 && entry.Line.Length <= MaxLineLength && (info.Flags?.Flags ?? 0) == expectedFlags
                 && info.LinkTo.Select(link => Describe(link.FormKey)).SequenceEqual(expectedLinks));

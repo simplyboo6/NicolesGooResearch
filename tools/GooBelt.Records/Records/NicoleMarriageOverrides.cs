@@ -477,21 +477,22 @@ internal static partial class Dialogue
             "RelationshipMarriagePostWeddingLoveInterestBlockingTopic", fin, GameForms.MarriageFinBlockingBranch, 90, 11, 199));
         // 02E118's gate, also on the chained lines and the farmhouse choice. FIN stage 10 (WeddingStartStage) is set only by a house choice or the farmhouse
         // fragment, after the speech; the greeting's own fragment sets stage 5, which is not tested, so the gate holds for every line.
-        ConditionFloat[] PostWeddingGate() =>
+        // GetIsAliasRef reads the alias of the quest that owns the INFO's topic: FIN's love interest in 02E118, our Nicole alias in the chained topics.
+        ConditionFloat[] PostWeddingGate(int aliasId) =>
         [
             StageDoneCondition(wedding, 100, 1),
             StageDoneCondition(wedding, 200, 0),
             StageDoneCondition(fin, WeddingStartStage, 0),
-            AliasIsCondition(LoveInterestAlias),
+            AliasIsCondition(aliasId),
             Or(PlayerHasNoAdoptedChild()),
         ];
         var greetingInfo = OverrideInfo(
             mod, greeting, FormIds.MarriageOverrideInfo(MarriageInfoSlot.PostWedding), "GooBelt_MarriagePostWeddingInfo", nicole,
-            DialogResponses.Flag.InvisibleContinue, [MarriageRingLines[0]], PostWeddingGate());
+            DialogResponses.Flag.InvisibleContinue, [MarriageRingLines[0]], PostWeddingGate(LoveInterestAlias));
         // The vanilla fragment runs when the line starts (OnBegin), as ours does: the ring lock is requested once, with the first line.
         AttachFragment(greetingInfo, GreetingScript, onBegin: true, BuildHelpers.ObjectProperty("Marriage", FormIds.NicoleMarriageQuest));
         var (greetingBranch, greetingChain) = BuildMarriageChain(
-            mod, nicole, FormIds.PostWeddingChainBranch, "GooBelt_NicolePostWeddingChainBranch", 0, PostWeddingGate,
+            mod, nicole, FormIds.PostWeddingChainBranch, "GooBelt_NicolePostWeddingChainBranch", 0, () => PostWeddingGate(MarriageNicoleAliasId),
             new(FormIds.PostWeddingLine2Topic, FormIds.PostWeddingLine2Info, "MarriagePostWeddingLine2", MarriageRingLines[1]),
             new(FormIds.PostWeddingLine3Topic, FormIds.PostWeddingLine3Info, "MarriagePostWeddingLine3", MarriageRingLines[2]),
             new(FormIds.PostWeddingLine4Topic, FormIds.PostWeddingLine4Info, "MarriagePostWeddingLine4", MarriageRingLines[3]));
@@ -507,20 +508,20 @@ internal static partial class Dialogue
         // HearthFires' INFO is an InvisibleContinue that links on to the limiter, which offers every house but the player's own. Ours chains
         // the remaining lines first and the last of them links to the limiter.
         // 003D71's gate, also on the chained lines (stage 10 is set only after the speech, as above).
-        ConditionFloat[] ChildrenGate() =>
+        ConditionFloat[] ChildrenGate(int aliasId) =>
         [
             PlayerInFactionCondition(GameForms.ByohAdoptionFaction, 1),
             StageDoneCondition(wedding, 100, 1),
             StageDoneCondition(wedding, 200, 0),
             StageDoneCondition(fin, WeddingStartStage, 0),
-            AliasIsCondition(LoveInterestAlias),
+            AliasIsCondition(aliasId),
         ];
         var childrenInfo = OverrideInfo(
             mod, children, FormIds.MarriageOverrideInfo(MarriageInfoSlot.PostWeddingChildren), "GooBelt_MarriagePostWeddingChildrenInfo", nicole,
-            DialogResponses.Flag.InvisibleContinue, [MarriageRingLines[0]], ChildrenGate());
+            DialogResponses.Flag.InvisibleContinue, [MarriageRingLines[0]], ChildrenGate(LoveInterestAlias));
         AttachFragment(childrenInfo, GreetingScript, onBegin: true, BuildHelpers.ObjectProperty("Marriage", FormIds.NicoleMarriageQuest));
         var (childrenBranch, childrenChain) = BuildMarriageChain(
-            mod, nicole, FormIds.ChildrenChainBranch, "GooBelt_NicoleChildrenChainBranch", DialogResponses.Flag.InvisibleContinue, ChildrenGate,
+            mod, nicole, FormIds.ChildrenChainBranch, "GooBelt_NicoleChildrenChainBranch", DialogResponses.Flag.InvisibleContinue, () => ChildrenGate(MarriageNicoleAliasId),
             new(FormIds.ChildrenLine2Topic, FormIds.ChildrenLine2Info, "MarriageChildrenLine2", MarriageRingLines[1]),
             new(FormIds.ChildrenLine3Topic, FormIds.ChildrenLine3Info, "MarriageChildrenLine3", MarriageRingLines[2]),
             new(FormIds.ChildrenLine4Topic, FormIds.ChildrenLine4Info, "MarriageChildrenLine4", MarriageChildrenWhereLine));
@@ -632,7 +633,7 @@ internal static partial class Dialogue
         info.Conditions.Add(StageDoneCondition(wedding, 100, 1));
         info.Conditions.Add(StageDoneCondition(wedding, 200, 0));
         info.Conditions.Add(StageDoneCondition(fin, WeddingStartStage, 0));
-        info.Conditions.Add(AliasIsCondition(LoveInterestAlias));
+        info.Conditions.Add(AliasIsCondition(MarriageNicoleAliasId)); // Our quest owns the topic: its Nicole alias, not FIN's love interest.
         info.Conditions.Add(Or(PlayerHasNoAdoptedChild()));
         AttachFragment(info, FarmhouseScript, BuildHelpers.ObjectProperty("FIN", fin));
         topic.Responses.Add(info);

@@ -240,6 +240,32 @@ internal static partial class NicoleMarriageVerifier
                 && start.Responses.All(info => info.Conditions.Any(condition => condition.Data is not IGetIsIDConditionDataGetter)));
         }
 
+        // GetIsAliasRef reads the alias of the quest that owns the INFO's topic (0.3.135 copied FIN's alias 0 into our own topics, where alias 0 is the
+        // player). Own-quest topics must name an alias that exists, and the marriage quest's must name Nicole. Topics of other quests' (vanilla) are not resolvable here.
+        var ownQuests = mod.Quests.ToDictionary(candidate => candidate.FormKey);
+        var aliasChecked = 0;
+        var aliasBad = new List<string>();
+        foreach (var topic in mod.DialogTopics.Where(candidate => ownQuests.ContainsKey(candidate.Quest.FormKeyNullable ?? default)))
+        {
+            var owner = ownQuests[topic.Quest.FormKey];
+            foreach (var info in topic.Responses)
+            {
+                foreach (var condition in info.Conditions.Where(candidate => candidate.Data is IGetIsAliasRefConditionDataGetter))
+                {
+                    var index = ((IGetIsAliasRefConditionDataGetter)condition.Data).ReferenceAliasIndex;
+                    aliasChecked++;
+                    var valid = owner.Aliases.Any(alias => alias.ID == index) && (owner.FormKey != quest.FormKey || index == Dialogue.MarriageNicoleAliasId);
+                    if (!valid)
+                    {
+                        aliasBad.Add($"{info.EditorID} alias {index}");
+                    }
+                }
+            }
+        }
+
+        context.Check($"every GetIsAliasRef on an INFO in a topic of our own quests names an alias of that quest, and Nicole's in the marriage quest ({aliasChecked} seen)"
+            + (aliasBad.Count > 0 ? $": {string.Join(", ", aliasBad)}" : string.Empty), aliasChecked > 0 && aliasBad.Count == 0);
+
         foreach (var key in new uint[] { 0xABE, 0xAB0, 0xAB7, 0xA11 })
         {
             var plain = mod.DialogBranches.SingleOrDefault(candidate => candidate.FormKey == new FormKey(GooBelt, key));

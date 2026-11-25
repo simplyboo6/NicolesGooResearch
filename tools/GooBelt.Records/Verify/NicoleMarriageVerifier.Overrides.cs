@@ -38,6 +38,8 @@ internal static partial class NicoleMarriageVerifier
     private const string KidnapRescueScript = "TIF_GooBelt_MarriageKidnapRescued";
 
     private const string Alias0 = "GetIsAliasRef 0 == 1";
+    // Our marriage quest's Nicole alias (MarriageNicoleAliasId): GetIsAliasRef reads the alias of the quest that owns the INFO's topic.
+    private const string NicoleAlias = "GetIsAliasRef 1 == 1";
     private const string NoChildOnPlayer = "GetInFaction " + AdoptionFaction + " == 0 OR" + PlayerRunOn;
 
     private const string HouseLine = "Then I'll move my things there. Some of my notes may come with me. Most of them.";
@@ -564,7 +566,7 @@ internal static partial class NicoleMarriageVerifier
         context.Check("the farmhouse INFO 000A12 has 02E118's gate (wedding done, FIN stage 10 not done, the love interest, no child) and is a goodbye with the spec's line",
             info?.FormKey == new FormKey(GooBelt, 0xA12) && info.EditorID == "GooBelt_NicoleMarriageFarmhouseInfo"
             && info.Conditions.Select(condition => Describe(condition, nicole)).SequenceEqual(
-                [IsNicole, $"GetStageDone {Wedding} 100 == 1", $"GetStageDone {Wedding} 200 == 0", $"GetStageDone {Fin} 10 == 0", Alias0, NoChildOnPlayer])
+                [IsNicole, $"GetStageDone {Wedding} 100 == 1", $"GetStageDone {Wedding} 200 == 0", $"GetStageDone {Fin} 10 == 0", NicoleAlias, NoChildOnPlayer])
             && info.Flags?.Flags == DialogResponses.Flag.Goodbye
             && info.Responses.Select(response => response.Text.String).SequenceEqual(["I'll keep the forge warm. Come and find me whenever you like."]));
         var script = (info?.VirtualMachineAdapter as IDialogResponsesAdapterGetter)?.Scripts.SingleOrDefault();
