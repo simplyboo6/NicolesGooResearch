@@ -271,7 +271,7 @@ internal static partial class NicoleMarriageVerifier
         string Read(string name)
         {
             var path = Path.Combine(repoRoot, "Scripts", "Source", $"{name}.psc");
-            return File.Exists(path) ? File.ReadAllText(path) : string.Empty;
+            return File.Exists(path) ? File.ReadAllText(path).Replace("\r\n", "\n") : string.Empty;
         }
 
         var quest = Read("GooBelt_NicoleMarriageScript");
@@ -282,7 +282,9 @@ internal static partial class NicoleMarriageVerifier
         context.Check("the marriage script ticks hourly through RegisterForSingleUpdateGameTime and handles OnUpdateGameTime",
             quest.Contains("RegisterForSingleUpdateGameTime(TickHours)", StringComparison.Ordinal)
             && quest.Contains("Event OnUpdateGameTime()", StringComparison.Ordinal));
-        context.Check("the marriage script declares no array", !quest.Contains("[]", StringComparison.Ordinal));
+        // Comment lines are ignored, and so are array parameters (indented); a script-level declaration starts in column 0.
+        context.Check("the marriage script declares no script-level array",
+            !System.Text.RegularExpressions.Regex.IsMatch(quest, @"^\w+\[\]\s+\w+", System.Text.RegularExpressions.RegexOptions.Multiline));
         context.Check("GooBelt_NicoleMarriagePlayerAlias.psc handles OnPlayerLoadGame",
             Read("GooBelt_NicoleMarriagePlayerAlias").Contains("Event OnPlayerLoadGame()", StringComparison.Ordinal));
         foreach (var name in new[] { "TIF_GooBelt_MarriagePropose", "TIF_GooBelt_MarriageDecline" })

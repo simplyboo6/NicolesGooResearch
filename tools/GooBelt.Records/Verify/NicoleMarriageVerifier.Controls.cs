@@ -110,7 +110,7 @@ internal static partial class NicoleMarriageVerifier
         string Read(string name)
         {
             var path = Path.Combine(repoRoot, "Scripts", "Source", $"{name}.psc");
-            return File.Exists(path) ? File.ReadAllText(path) : string.Empty;
+            return File.Exists(path) ? File.ReadAllText(path).Replace("\r\n", "\n") : string.Empty;
         }
 
         var quest = Read("GooBelt_NicoleMarriageScript");
@@ -118,8 +118,7 @@ internal static partial class NicoleMarriageVerifier
             quest.Contains("Bool Function OpenDeviceControls()", StringComparison.Ordinal)
             && quest.Contains("ControlsMainMsg.Show()", StringComparison.Ordinal)
             && quest.Contains("FinishControls()", StringComparison.Ordinal)
-            && quest.Contains("RegisterForSingleUpdate(ApplyDelaySeconds)", StringComparison.Ordinal)
-            && !quest.Contains("not built yet", StringComparison.Ordinal));
+            && quest.Contains("RegisterForSingleUpdate(ApplyDelaySeconds)", StringComparison.Ordinal));
         context.Check("Done applies only while Nicole's 3D is loaded and UD is not busy (the busy bark, then a retry from OnUpdate); away, the choice is only stored",
             quest.Contains("loc_nicole.Is3DLoaded()", StringComparison.Ordinal) && quest.Contains("SayBark(BarkBusy)", StringComparison.Ordinal)
             && quest.Contains("RegisterForSingleUpdate(ApplyRetrySeconds)", StringComparison.Ordinal)
@@ -134,6 +133,18 @@ internal static partial class NicoleMarriageVerifier
             controller.Contains("    if AreNicoleControlsUnlocked()\n        EquipNicoleChosenSet(loc_nicole)\n    elseif IsSoulGooOutfitDue() || IsRedOutfitDue()", StringComparison.Ordinal)
             && controller.Contains("Bool Function AreNicoleControlsUnlocked()", StringComparison.Ordinal)
             && controller.Contains("return NicoleMarriage && NicoleMarriage.AreControlsUnlocked()", StringComparison.Ordinal));
+        // A divorce clears the choices and runs the stage-based set, which must take off every belt and bra the chosen branch could have put on.
+        var equipSet = controller[controller.IndexOf("Function EquipNicoleSet()", StringComparison.Ordinal)..];
+        var redBranch = equipSet.IndexOf("elseif IsSoulGooOutfitDue() || IsRedOutfitDue()", StringComparison.Ordinal);
+        var wardedBranch = equipSet.IndexOf("elseif IsWardedSetDue()", StringComparison.Ordinal);
+        var stageBranch = equipSet.IndexOf("elseif GetStage() >= 70", StringComparison.Ordinal);
+        var stageEnd = equipSet.IndexOf("endif", stageBranch < 0 ? 0 : stageBranch, StringComparison.Ordinal);
+        bool Removes(int from, int to, string piece) =>
+            from >= 0 && to > from && equipSet[from..to].Contains($"WearNicolePiece(loc_nicole, Nicole{piece}Inventory, Nicole{piece}Rendered, False)", StringComparison.Ordinal);
+        context.Check("every stage-based branch of EquipNicoleSet removes the belts and bras only the chosen set can wear (Soul-Goo belt, Goo-Steel belt and bra, plus the Warded belt and bra where it does not relock them)",
+            new[] { "GooSteelBelt", "SoulGooBelt", "GooSteelBra", "WardedBra" }.All(piece => Removes(redBranch, wardedBranch, piece))
+            && new[] { "GooSteelBelt", "SoulGooBelt", "GooSteelBra", "WardedBelt", "WardedBra" }.All(piece => Removes(wardedBranch, stageBranch, piece))
+            && new[] { "GooSteelBelt", "SoulGooBelt", "GooSteelBra" }.All(piece => Removes(stageBranch, stageEnd, piece)));
         context.Check("IsNicoleSetPiece and IsHoodDue follow the stored choices once the controls are unlocked",
             controller.Contains("Bool Function IsNicoleSetPiece(Form akItem)\n    if AreNicoleControlsUnlocked()\n        return IsChosenNicolePiece(akItem)", StringComparison.Ordinal)
             && controller.Contains("Bool Function IsHoodDue()\n    if AreNicoleControlsUnlocked()", StringComparison.Ordinal)

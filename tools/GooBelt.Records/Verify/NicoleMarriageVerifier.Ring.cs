@@ -201,7 +201,7 @@ internal static partial class NicoleMarriageVerifier
         string Read(string name)
         {
             var path = Path.Combine(repoRoot, "Scripts", "Source", $"{name}.psc");
-            return File.Exists(path) ? File.ReadAllText(path) : string.Empty;
+            return File.Exists(path) ? File.ReadAllText(path).Replace("\r\n", "\n") : string.Empty;
         }
 
         var quest = Read("GooBelt_NicoleMarriageScript");

@@ -556,6 +556,9 @@ Function EquipNicoleSet()
         ; The Goo-Steel belt must be gone first: while it is on, its keywords would make the Warded belt count it as a blocked
         ; device and start a lockout on Nicole. The Warded bra from an earlier build comes off too.
         WearNicolePiece(loc_nicole, NicoleGooSteelBeltInventory, NicoleGooSteelBeltRendered, False)
+        ; Pieces only the chosen set wears (after a divorce) come off too, the belt before the Warded belt locks.
+        WearNicolePiece(loc_nicole, NicoleSoulGooBeltInventory, NicoleSoulGooBeltRendered, False)
+        WearNicolePiece(loc_nicole, NicoleGooSteelBraInventory, NicoleGooSteelBraRendered, False)
         WearNicolePiece(loc_nicole, NicoleWardedBraInventory, NicoleWardedBraRendered, False)
         EquipNicoleWardedSet(loc_nicole, True)
         ; In the Red outfit the Black pieces come off and the Light Red ones go on.
@@ -572,11 +575,15 @@ Function EquipNicoleSet()
     elseif IsWardedSetDue()
         ; In her robes she wears no belt and no bra (the chastity is flavor text); a belt or bra from an earlier build comes off.
         WearNicolePiece(loc_nicole, NicoleGooSteelBeltInventory, NicoleGooSteelBeltRendered, False)
+        WearNicolePiece(loc_nicole, NicoleSoulGooBeltInventory, NicoleSoulGooBeltRendered, False)
         WearNicolePiece(loc_nicole, NicoleWardedBeltInventory, NicoleWardedBeltRendered, False)
+        WearNicolePiece(loc_nicole, NicoleGooSteelBraInventory, NicoleGooSteelBraRendered, False)
         WearNicolePiece(loc_nicole, NicoleWardedBraInventory, NicoleWardedBraRendered, False)
         EquipNicoleWardedSet(loc_nicole, False)
     elseif GetStage() >= 70
         WearNicolePiece(loc_nicole, NicoleGooSteelBeltInventory, NicoleGooSteelBeltRendered, False)
+        WearNicolePiece(loc_nicole, NicoleSoulGooBeltInventory, NicoleSoulGooBeltRendered, False)
+        WearNicolePiece(loc_nicole, NicoleGooSteelBraInventory, NicoleGooSteelBraRendered, False)
     endif
 
     StorageUtil.AdjustIntValue(loc_nicole, GooBelt_Utils.NicoleBeltRecoveryKey(), -1)

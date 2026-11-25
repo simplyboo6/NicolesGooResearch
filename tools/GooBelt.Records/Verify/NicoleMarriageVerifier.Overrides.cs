@@ -637,7 +637,7 @@ internal static partial class NicoleMarriageVerifier
         context.Check("the wedding poll is RegisterForSingleUpdate(PollSeconds) with PollSeconds 3.0, armed while the wedding quest runs and stopped when it stops",
             quest.Contains("Float Property PollSeconds = 3.0 AutoReadOnly", StringComparison.Ordinal)
             && quest.Contains("Event OnUpdate()", StringComparison.Ordinal)
-            && Regex.IsMatch(quest, @"Function PollWedding\(\)\s+if !WeddingQuest \|\| !WeddingQuest\.IsRunning\(\)\s+return")
+            && Regex.IsMatch(quest, @"Function PollWedding\(\)\s+if !WeddingQuest\s+return\s+endif\s+if !WeddingQuest\.IsRunning\(\)[\s\S]*?GetStageDone\(WeddingDoneStage\)[\s\S]*?HandleVowsDone\(\)[\s\S]*?return")
             && Regex.Matches(quest, @"RegisterForSingleUpdate\(PollSeconds\)").Count == 2);
         context.Check("the poll handles stage 10 (the gag warning, then the set) and stage 100 (the set; the re-hire waits for the ring lock) once each",
             quest.Contains("Debug.Notification(\"A gag will block your vows.\")", StringComparison.Ordinal)
@@ -650,14 +650,14 @@ internal static partial class NicoleMarriageVerifier
             quest.Contains("Int Property BookedStage = 30 AutoReadOnly", StringComparison.Ordinal)
             && Regex.IsMatch(quest, @"Function RecordFollowing\(\)\s+if MarriageState != StateEngaged[^\n]*GetStageDone\(BookedStage\)")
             && Regex.IsMatch(quest, @"_followedBeforeWedding = loc_following")
-            && Regex.IsMatch(quest, @"_lastTick = loc_now\s+RecordFollowing\(\)\s+CheckMarriage\(\)\s+ArmWeddingPoll\(\)"));
+            && Regex.IsMatch(quest, @"_lastTick = loc_now\s+RecordFollowing\(\)\s+CheckMarriage\(\)\s+if \(_ringLockPending && !_lockingRing\) \|\| \(_divorcePending && !_divorcing\)\s+RegisterForSingleUpdate\(RingLockDelaySeconds\)\s+endif\s+ArmWeddingPoll\(\)"));
     }
 
     // The vow line is voiced for Skyrim.esm's INFO 07478E: the manifest names Skyrim.esm and the committed file sits under it.
     private static void VerifyVowLine(VerificationContext context, string repoRoot)
     {
         var path = Path.Combine(repoRoot, VoiceManifest.ManifestRelativePath);
-        var manifest = File.Exists(path) ? File.ReadAllText(path) : string.Empty;
+        var manifest = File.Exists(path) ? File.ReadAllText(path).Replace("\r\n", "\n") : string.Empty;
         context.Check("the voice manifest has the vow line for Skyrim.esm's INFO 07478E: relationsh__0007478e_1.fuz, warm, \"I do. Now and forever.\"",
             manifest.Contains("\"file\": \"relationsh__0007478e_1.fuz\",\n      \"plugin\": \"Skyrim.esm\"", StringComparison.Ordinal)
             && manifest.Contains("\"text\": \"I do. Now and forever.\"", StringComparison.Ordinal)

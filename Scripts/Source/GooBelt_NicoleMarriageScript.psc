@@ -120,6 +120,8 @@ Bool _followedBeforeWedding = False
 ; Set when a divorce was detected; OnUpdate runs it off the detecting thread. _divorcing guards a divorce already running.
 Bool _divorcePending = False
 Bool _divorcing = False
+; Her two divorce lines were said for this divorce; cleared when it completes, so the hourly retries do not repeat them.
+Bool _divorceSpoken = False
 ; Set by RequestRingLock, cleared once the ring is worn; a game load starts the lock again while it is set.
 Bool _ringLockPending = False
 ; True while a lock attempt runs, so a game load in the middle does not start a second one.
@@ -162,6 +164,10 @@ Function Tick()
     _lastTick = loc_now
     RecordFollowing()
     CheckMarriage()
+    ; A lock or divorce that failed all its attempts has no update registered; the hourly tick tries again.
+    if (_ringLockPending && !_lockingRing) || (_divorcePending && !_divorcing)
+        RegisterForSingleUpdate(RingLockDelaySeconds)
+    endif
     ArmWeddingPoll()
     RegisterForSingleUpdateGameTime(TickHours)
 EndFunction
@@ -180,9 +186,11 @@ Function CheckMarriage()
     endif
     Bool loc_inFaction = loc_nicole.IsInFaction(PlayerMarriedFaction)
     if loc_inFaction
-        ; Elope. Not gated on NFF: the faction test is cheap and it does not matter who married her. Only from none or declined: our own wedding
-        ; adds her to the faction at its stage 100, while the state is still engaged and before the greeting sets married.
-        if MarriageState == StateNone || MarriageState == StateDeclined
+        ; Elope. Not gated on NFF: the faction test is cheap and it does not matter who married her. From none or declined, and from engaged
+        ; when our wedding is not in its window: our own wedding adds her to the faction at its stage 100, while the state is still engaged
+        ; and before the greeting sets married, but an Elope with the wedding not running (or not done) is not ours.
+        Bool loc_ownCeremony = WeddingQuest && (WeddingQuest.IsRunning() || WeddingQuest.GetStageDone(WeddingDoneStage))
+        if MarriageState == StateNone || MarriageState == StateDeclined || (MarriageState == StateEngaged && !loc_ownCeremony)
             SetMarriageState(StateEloped)
             ; Starts her forcegreet package now rather than at her next package evaluation.
             loc_nicole.EvaluatePackage()
@@ -211,7 +219,8 @@ Function Divorce()
         return
     endif
     _divorcing = True
-    if loc_nicole.Is3DLoaded()
+    if !_divorceSpoken && loc_nicole.Is3DLoaded()
+        _divorceSpoken = True
         SayBark(DivorceLineOne)
         Utility.Wait(DivorceLineSeconds)
         SayBark(DivorceLineTwo)
@@ -229,6 +238,7 @@ Function Divorce()
     ; Also lets the "I really love the ring" topic show after a future remarriage.
     SetControlsUnlocked(False)
     SetMarriageState(StateNone)
+    _divorceSpoken = False
     ReapplyNicoleSet()
     _divorcing = False
     Debug.Trace("GooBelt: the divorce is complete")
@@ -274,7 +284,15 @@ Event OnUpdate()
 EndEvent
 
 Function PollWedding()
-    if !WeddingQuest || !WeddingQuest.IsRunning()
+    if !WeddingQuest
+        return
+    endif
+    if !WeddingQuest.IsRunning()
+        ; The quest can stop between two polls, right after stage 100; the vows still need handling once.
+        if _startHandled && !_doneHandled && WeddingQuest.GetStageDone(WeddingDoneStage)
+            _doneHandled = True
+            HandleVowsDone()
+        endif
         return
     endif
     if !WeddingQuest.GetStageDone(WeddingStartStage)

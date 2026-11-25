@@ -96,7 +96,7 @@ internal static partial class NicoleMarriageVerifier
         string Read(string name)
         {
             var path = Path.Combine(repoRoot, "Scripts", "Source", $"{name}.psc");
-            return File.Exists(path) ? File.ReadAllText(path) : string.Empty;
+            return File.Exists(path) ? File.ReadAllText(path).Replace("\r\n", "\n") : string.Empty;
         }
 
         var quest = Read("GooBelt_NicoleMarriageScript");
@@ -104,11 +104,12 @@ internal static partial class NicoleMarriageVerifier
             quest.Contains("String Property NffPluginName = \"nwsFollowerFramework.esp\" AutoReadOnly", StringComparison.Ordinal)
             && quest.Contains("return Game.GetModByName(NffPluginName) != 255", StringComparison.Ordinal)
             && quest.Split("nwsFollowerFramework").Length == 2);
-        context.Check("the elope check runs only from none or declined (our own wedding adds PlayerMarriedFaction while the state is engaged) and sets the eloped state",
-            quest.Contains("if MarriageState == StateNone || MarriageState == StateDeclined\n            SetMarriageState(StateEloped)", StringComparison.Ordinal)
+        context.Check("the elope check runs from none or declined, and from engaged outside our own wedding window (our ceremony adds PlayerMarriedFaction while the state is engaged) and sets the eloped state",
+            quest.Contains("(MarriageState == StateEngaged && !loc_ownCeremony)\n            SetMarriageState(StateEloped)", StringComparison.Ordinal)
+            && quest.Contains("WeddingQuest && (WeddingQuest.IsRunning() || WeddingQuest.GetStageDone(WeddingDoneStage))", StringComparison.Ordinal)
             && quest.Contains("loc_nicole.IsInFaction(PlayerMarriedFaction)", StringComparison.Ordinal));
         context.Check("the hooks: the tick calls CheckMarriage (a game load runs the tick) and the Player alias calls it on OnLocationChange",
-            quest.Contains("    CheckMarriage()\n    ArmWeddingPoll()", StringComparison.Ordinal)
+            quest.Contains("    CheckMarriage()\n", StringComparison.Ordinal)
             && Read("GooBelt_NicoleMarriagePlayerAlias").Contains("Event OnLocationChange(Location akOldLoc, Location akNewLoc)", StringComparison.Ordinal)
             && Read("GooBelt_NicoleMarriagePlayerAlias").Contains("loc_quest.CheckMarriage()", StringComparison.Ordinal));
         context.Check("the divorce is detected only while married, with NFF installed, and is not re-entered (pending and running flags)",
@@ -120,7 +121,8 @@ internal static partial class NicoleMarriageVerifier
             && quest.Contains("if !RemoveRing()", StringComparison.Ordinal)
             && quest.Contains("loc_controller.ClearNicoleChoices()", StringComparison.Ordinal)
             && quest.Contains("SetControlsUnlocked(False)", StringComparison.Ordinal)
-            && quest.Contains("SetMarriageState(StateNone)\n    ReapplyNicoleSet()", StringComparison.Ordinal));
+            && quest.Contains("SetMarriageState(StateNone)\n    _divorceSpoken = False\n    ReapplyNicoleSet()", StringComparison.Ordinal)
+            && quest.Contains("if !_divorceSpoken && loc_nicole.Is3DLoaded()", StringComparison.Ordinal));
         var controller = Read("GooBelt_QuestController");
         var cleared = new[] { "GroupBelt", "GroupBra", "GroupArmCuffs", "GroupLegCuffs", "GroupCatsuit", "GroupGloves", "GroupBoots", "GroupHood" };
         context.Check("ClearNicoleChoices unsets every group's key and the wards key, then sets the wards back to 1",
