@@ -297,7 +297,7 @@ internal static class PureGooBeltVerifier
             && Fragment(start) == "TIF_GooBelt_PureGooStart"
             && startScript is not null && context.ObjectProperty(startScript, "PureGoo") == quest.FormKey);
 
-        // The quest's own topics, each from a quest objective that points at Nicole.
+        // The quest's own topics: the test is a prompt from a quest objective that points at Nicole; the others are prompt-less Blocking topics.
         var test = mod.DialogTopics.SingleOrDefault(topic => topic.EditorID == "GooBelt_PureGooTestTopic");
         var eatGoo = mod.DialogTopics.SingleOrDefault(topic => topic.EditorID == "GooBelt_PureGooEatGooTopic");
         var testLater = mod.DialogTopics.SingleOrDefault(topic => topic.EditorID == "GooBelt_PureGooTestLaterTopic");
@@ -305,20 +305,25 @@ internal static class PureGooBeltVerifier
         var briefing = mod.DialogTopics.SingleOrDefault(topic => topic.EditorID == "GooBelt_PureGooBriefingTopic");
         var release = mod.DialogTopics.SingleOrDefault(topic => topic.EditorID == "GooBelt_PureGooReleaseTopic");
 
-        foreach (var (label, topic, prompt, stage, fragment, goodbye, lines) in new (string, DialogTopic?, string, float, string?, bool, string[])[]
+        foreach (var (label, topic, prompt, stage, fragment, goodbye, lines) in new (string, DialogTopic?, string?, float, string?, bool, string[])[]
         {
             ("test", test, "What's the test?", 20, null, false,
                 ["This belt is made purely of goo, shaped with a soul gem. First, I want to check that it blocks concentrated goo as expected."]),
-            ("result", result, "The test worked. The belt protected me, even if I'm now annoyingly bound.", 35, "TIF_GooBelt_PureGooResult", true,
-                ["Better you than me. Let's move on to the next part of the test."]),
-            ("briefing", briefing, "You've locked cursed devices onto and into me. What do you want me to do?", 45, "TIF_GooBelt_PureGooBriefing", false,
+            ("result", result, null, 35, "TIF_GooBelt_PureGooResult", true,
                 [
+                    "Still no plugs and I'm sure you enjoy being bound if you keep eating the goo.",
+                    "Better you than me. Let's move on to the next part of the test.",
+                ]),
+            ("briefing", briefing, null, 45, "TIF_GooBelt_PureGooBriefing", false,
+                [
+                    "That should provide the belt enough stimulation.",
                     "I'm hoping that, like the Goo-Steel belt, we can force it to evolve and gain the warding effect.",
                     "Though I'm not optimistic. The methods I used to force it to evolve manually didn't work here.",
                     "Go ahead and do the same thing you did last time, but absorb twice as much magicka damage.",
                 ]),
-            ("release", release, "I've finished the test, and it didn't evolve. Can you please let me out now?", 60, "TIF_GooBelt_PureGooRelease", false,
+            ("release", release, null, 60, "TIF_GooBelt_PureGooRelease", false,
                 [
+                    "Twice the magicka, and it still hasn't changed.",
                     "Maybe we should let it absorb more to be sure? No. I think this is its limit. I'll let you out and tell you how to craft it.",
                     "Thank you for helping with my latest test. I really appreciate all you've done for me.",
                 ]),
@@ -326,15 +331,17 @@ internal static class PureGooBeltVerifier
         {
             var info = topic?.Responses.SingleOrDefault();
             var branch = mod.DialogBranches.SingleOrDefault(candidate => candidate.FormKey == topic?.Branch.FormKeyNullable);
-            context.Check($"Pure Goo {label} topic prompt", topic?.Name?.String == prompt && topic.Priority == 70);
+            context.Check($"Pure Goo {label} topic prompt", string.IsNullOrEmpty(topic?.Name?.String) == (prompt is null) && (prompt is null || topic?.Name?.String == prompt) && topic?.Priority == 70);
             context.Check($"Pure Goo {label} topic is on The Pure Goo Belt", topic?.Quest.FormKey == quest.FormKey);
             context.Check($"Pure Goo {label} response lines", Lines(info, lines));
             context.Check($"Pure Goo {label} stage {stage} condition", HasStage(info, quest.FormKey, CompareOperator.EqualTo, stage) && IsSpokenBy(info, nicole?.FormKey));
             context.Check($"Pure Goo {label} fragment {fragment ?? "(none)"}", Fragment(info) == fragment && (fragment is not null || info?.VirtualMachineAdapter is null));
             context.Check($"Pure Goo {label} goodbye flag is {goodbye}", IsGoodbye(info) == goodbye);
-            context.Check($"Pure Goo {label} is a top-level branch on The Pure Goo Belt",
+            context.Check($"Pure Goo {label} is a {(prompt is null ? "Blocking" : "top-level")} branch on The Pure Goo Belt",
                 branch is not null && branch.Quest.FormKey == quest.FormKey && branch.StartingTopic.FormKeyNullable == topic?.FormKey
-                && branch.Flags?.HasFlag(DialogBranch.Flag.TopLevel) == true && branch.Category == DialogBranch.CategoryType.Player);
+                && branch.Flags?.HasFlag(prompt is null ? DialogBranch.Flag.Blocking : DialogBranch.Flag.TopLevel) == true
+                && branch.Flags?.HasFlag(prompt is null ? DialogBranch.Flag.TopLevel : DialogBranch.Flag.Blocking) == false
+                && branch.Category == DialogBranch.CategoryType.Player);
         }
 
         var testInfo = test?.Responses.SingleOrDefault();

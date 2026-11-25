@@ -230,13 +230,14 @@ internal static partial class Dialogue
         var gooDone = mod.DialogTopics.AddNew().WithFormKey(FormIds.NicoleGooDoneTopic);
         gooDone.EditorID = "GooBelt_NicoleGooDoneTopic";
         gooDone.Version2 = 3;
-        gooDone.Name = "The test worked, can I have the key please?";
         gooDone.Priority = QuestProgressTopicPriority;
         gooDone.Quest = new FormLinkNullable<IQuestGetter>(main.FormKey);
         gooDone.Category = DialogTopic.CategoryEnum.Topic;
         gooDone.Subtype = DialogTopic.SubtypeEnum.Custom;
         gooDone.SubtypeName = "CUST";
         var gooDoneBranch = AddBranch(mod, main, gooDone, FormIds.NicoleGooDoneBranch, "GooBelt_NicoleGooDoneBranch");
+        // No prompt: Nicole speaks first when the player activates her at stage 65.
+        gooDoneBranch.Flags = DialogBranch.Flag.Blocking;
         gooDone.Branch = new FormLinkNullable<IDialogBranchGetter>(gooDoneBranch.FormKey);
 
         var gooDoneInfo = NewInfo(mod, gooDone, FormIds.NicoleGooDoneInfo, "GooBelt_NicoleGooDoneInfo");
@@ -244,8 +245,8 @@ internal static partial class Dialogue
         gooDoneInfo.Conditions.Add(SubjectIsCondition(nicole.FormKey));
         gooDoneInfo.Flags = new DialogResponseFlags { Flags = 0 };
         AddResponses(gooDoneInfo,
+            "It looks like the test was a success. I don't see any plugs peeking out.",
             "You really are a very trusting person...",
-            "I'm happy to hear the test was a success.",
             "If you give me a filled Black Soul Gem and five hundred septims, I'll craft you a key.");
         AttachFragment(gooDoneInfo, NicoleGooDoneScript);
         gooDone.Responses.Add(gooDoneInfo);
@@ -375,8 +376,8 @@ internal static partial class Dialogue
                 StartScript: PureGooStartScript,
                 StartScriptProperty: BuildHelpers.ObjectProperty("PureGoo", FormIds.PureGooBeltQuest)));
 
-    // The player starts each of these talks from the quest objective that points at Nicole. The test topic's two replies
-    // live in its branch, on this quest.
+    // The test topic is a player prompt (from the quest objective that points at Nicole) whose two replies live in its branch, on this
+    // quest. The result, briefing and release topics are Blocking: Nicole speaks first when the player activates her at that stage.
     private static IReadOnlyList<DialogBranch> BuildPureGooDialogue(SkyrimMod mod, Quest pureGoo, Npc nicole)
     {
         var test = AddQuestStageTopic(
@@ -410,27 +411,33 @@ internal static partial class Dialogue
             mod, pureGoo, nicole,
             new StageTopic(
                 FormIds.PureGooResultTopic, FormIds.PureGooResultInfo, FormIds.PureGooResultBranch,
-                "GooBelt_PureGooResult", "The test worked. The belt protected me, even if I'm now annoyingly bound.", 35,
-                ["Better you than me. Let's move on to the next part of the test."],
+                "GooBelt_PureGooResult", null, 35,
+                ["Still no plugs and I'm sure you enjoy being bound if you keep eating the goo.",
+                 "Better you than me. Let's move on to the next part of the test."],
                 FragmentScript: PureGooResultScript,
-                Goodbye: true));
+                Goodbye: true,
+                Blocking: true));
         var briefing = AddQuestStageTopic(
             mod, pureGoo, nicole,
             new StageTopic(
                 FormIds.PureGooBriefingTopic, FormIds.PureGooBriefingInfo, FormIds.PureGooBriefingBranch,
-                "GooBelt_PureGooBriefing", "You've locked cursed devices onto and into me. What do you want me to do?", 45,
-                ["I'm hoping that, like the Goo-Steel belt, we can force it to evolve and gain the warding effect.",
+                "GooBelt_PureGooBriefing", null, 45,
+                ["That should provide the belt enough stimulation.",
+                 "I'm hoping that, like the Goo-Steel belt, we can force it to evolve and gain the warding effect.",
                  "Though I'm not optimistic. The methods I used to force it to evolve manually didn't work here.",
                  "Go ahead and do the same thing you did last time, but absorb twice as much magicka damage."],
-                FragmentScript: PureGooBriefingScript));
+                FragmentScript: PureGooBriefingScript,
+                Blocking: true));
         var release = AddQuestStageTopic(
             mod, pureGoo, nicole,
             new StageTopic(
                 FormIds.PureGooReleaseTopic, FormIds.PureGooReleaseInfo, FormIds.PureGooReleaseBranch,
-                "GooBelt_PureGooRelease", "I've finished the test, and it didn't evolve. Can you please let me out now?", 60,
-                ["Maybe we should let it absorb more to be sure? No. I think this is its limit. I'll let you out and tell you how to craft it.",
+                "GooBelt_PureGooRelease", null, 60,
+                ["Twice the magicka, and it still hasn't changed.",
+                 "Maybe we should let it absorb more to be sure? No. I think this is its limit. I'll let you out and tell you how to craft it.",
                  "Thank you for helping with my latest test. I really appreciate all you've done for me."],
-                FragmentScript: PureGooReleaseScript));
+                FragmentScript: PureGooReleaseScript,
+                Blocking: true));
         return [test.Branch, result.Branch, briefing.Branch, release.Branch];
     }
 
@@ -463,19 +470,21 @@ internal static partial class Dialogue
                 StartScript: EvolutionStartScript,
                 StartScriptProperty: BuildHelpers.ObjectProperty("GooEvolution", FormIds.GooEvolutionQuest)));
 
-    // The player starts each of these talks from the quest objective that points at Nicole.
+    // The briefing and result topics are Blocking (Nicole speaks first when the player activates her at that stage); the "weird" topic is a
+    // player prompt.
     private static IReadOnlyList<DialogBranch> BuildEvolutionDialogue(SkyrimMod mod, Quest evolution, Npc nicole)
     {
         var briefing = AddQuestStageTopic(
             mod, evolution, nicole,
             new StageTopic(
                 FormIds.EvolutionBriefingTopic, FormIds.EvolutionBriefingInfo, FormIds.EvolutionBriefingBranch,
-                "GooBelt_EvolutionBriefing", "What the hell did you just put on me?", 20,
+                "GooBelt_EvolutionBriefing", null, 20,
                 ["This is a special belt that I've been running some tests on with no luck so far.",
                  "I've hypothesized that exposing the belt to devices it's meant to block could have an interesting effect.",
                  "It's difficult to say for sure what could trigger it, so it needs to be exposed to various environmental factors.",
                  "Explore a bit, visit some ruins, fight some necromancers."],
-                FragmentScript: EvolutionBriefingScript));
+                FragmentScript: EvolutionBriefingScript,
+                Blocking: true));
         var weird = AddQuestStageTopic(
             mod, evolution, nicole,
             new StageTopic(
@@ -488,14 +497,15 @@ internal static partial class Dialogue
             mod, evolution, nicole,
             new StageTopic(
                 FormIds.EvolutionResultTopic, FormIds.EvolutionResultInfo, FormIds.EvolutionResultBranch,
-                "GooBelt_EvolutionResult", "What did you find?", 50,
+                "GooBelt_EvolutionResult", null, 50,
                 ["Interesting... It seems that exposing it to enough magicka caused it to evolve.",
                  "It has an enchantment attached for blocking against the cursed chests and locks.",
                  "I think you should be able to craft it with a tweak to the Goo-Steel recipes.",
                  "Include a filled Black Soul Gem and channel your intent into the process.",
                  "This one might also be handy in a collar or bracelet form.",
                  "I'll let you out now."],
-                FragmentScript: EvolutionResultScript));
+                FragmentScript: EvolutionResultScript,
+                Blocking: true));
         return [briefing.Branch, weird.Branch, result.Branch];
     }
 
@@ -550,22 +560,30 @@ internal static partial class Dialogue
         FormKey Info,
         FormKey Branch,
         string EditorIdPrefix,
-        string Name,
+        string? Name,
         ushort Stage,
         string[] Lines,
         // The TIF script run when the line ends, if any.
         string? FragmentScript = null,
-        bool Goodbye = false);
+        bool Goodbye = false,
+        // A Blocking branch with no player prompt: Nicole speaks first when the player activates her at this stage.
+        bool Blocking = false);
 
     private sealed record QuestStageTopic(DialogTopic Topic, DialogResponses Info, DialogBranch Branch);
 
-    // A top-level player topic on the quest, spoken by Nicole at one quest stage, with its own branch.
+    // A top-level player topic (or, with Blocking, a prompt-less Blocking one) on the quest, spoken by Nicole at one quest stage, with its own branch.
     private static QuestStageTopic AddQuestStageTopic(SkyrimMod mod, Quest quest, Npc nicole, StageTopic options)
     {
         var topic = mod.DialogTopics.AddNew().WithFormKey(options.Topic);
         topic.EditorID = $"{options.EditorIdPrefix}Topic";
         topic.Version2 = 3;
-        topic.Name = options.Name;
+        if (!options.Blocking)
+        {
+            topic.Name = options.Name;
+        }
+
+        // Priority 70 outranks the favor Blocking topic (60), the gagged-talk Blocking topic (50) and DD's gag branch (50), so a
+        // Blocking quest-progress line wins when she has something to say.
         topic.Priority = QuestProgressTopicPriority;
         topic.Quest = new FormLinkNullable<IQuestGetter>(quest.FormKey);
         topic.Category = DialogTopic.CategoryEnum.Topic;
@@ -585,6 +603,11 @@ internal static partial class Dialogue
         topic.Responses.Add(info);
 
         var branch = AddBranch(mod, quest, topic, options.Branch, $"{options.EditorIdPrefix}Branch");
+        if (options.Blocking)
+        {
+            branch.Flags = DialogBranch.Flag.Blocking;
+        }
+
         topic.Branch = new FormLinkNullable<IDialogBranchGetter>(branch.FormKey);
         return new QuestStageTopic(topic, info, branch);
     }

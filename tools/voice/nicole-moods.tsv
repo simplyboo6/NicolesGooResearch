@@ -13,8 +13,8 @@ GooBelt_NicoleBeltInfo	6	cold	Eat this concentrated black goo and I'll help you 
 GooBelt_NicoleEatGooInfo	1	cold	Down the hatch.
 GooBelt_NicoleLaterInfo	1	cold	Suit yourself. I'll be here when you're ready.
 GooBelt_NicoleKeyInfo	1	cold	One filled Black Soul Gem and five hundred septims. The gem matters more than the coin.
-GooBelt_NicoleGooDoneInfo	1	wry	You really are a very trusting person...
-GooBelt_NicoleGooDoneInfo	2	clinical	I'm happy to hear the test was a success.
+GooBelt_NicoleGooDoneInfo	1	clinical	It looks like the test was a success. I don't see any plugs peeking out.
+GooBelt_NicoleGooDoneInfo	2	wry	You really are a very trusting person...
 GooBelt_NicoleGooDoneInfo	3	cold	If you give me a filled Black Soul Gem and five hundred septims, I'll craft you a key.
 GooBelt_NicoleCheckInInfo	1	grief	I sometimes get to Windhelm, but most days are the same.
 GooBelt_NicoleCheckInInfo	2	grief	At least researching alone means I won't lose anyone else, but yes, it's lonely here.
@@ -70,12 +70,15 @@ GooBelt_PureGooOkayStartInfo	1	clinical	Hold still, this won't take long.
 GooBelt_PureGooTestInfo	1	clinical	This belt is made purely of goo, shaped with a soul gem. First, I want to check that it blocks concentrated goo as expected.
 GooBelt_PureGooEatGooInfo	1	wry	Down the hatch.
 GooBelt_PureGooTestLaterInfo	1	warm	Suit yourself. I'll be here when you're ready.
-GooBelt_PureGooResultInfo	1	wry	Better you than me. Let's move on to the next part of the test.
-GooBelt_PureGooBriefingInfo	1	clinical	I'm hoping that, like the Goo-Steel belt, we can force it to evolve and gain the warding effect.
-GooBelt_PureGooBriefingInfo	2	clinical	Though I'm not optimistic. The methods I used to force it to evolve manually didn't work here.
-GooBelt_PureGooBriefingInfo	3	clinical	Go ahead and do the same thing you did last time, but absorb twice as much magicka damage.
-GooBelt_PureGooReleaseInfo	1	curious	Maybe we should let it absorb more to be sure? No. I think this is its limit. I'll let you out and tell you how to craft it.
-GooBelt_PureGooReleaseInfo	2	warm	Thank you for helping with my latest test. I really appreciate all you've done for me.
+GooBelt_PureGooResultInfo	1	wry	Still no plugs and I'm sure you enjoy being bound if you keep eating the goo.
+GooBelt_PureGooResultInfo	2	wry	Better you than me. Let's move on to the next part of the test.
+GooBelt_PureGooBriefingInfo	1	clinical	That should provide the belt enough stimulation.
+GooBelt_PureGooBriefingInfo	2	clinical	I'm hoping that, like the Goo-Steel belt, we can force it to evolve and gain the warding effect.
+GooBelt_PureGooBriefingInfo	3	clinical	Though I'm not optimistic. The methods I used to force it to evolve manually didn't work here.
+GooBelt_PureGooBriefingInfo	4	clinical	Go ahead and do the same thing you did last time, but absorb twice as much magicka damage.
+GooBelt_PureGooReleaseInfo	1	clinical	Twice the magicka, and it still hasn't changed.
+GooBelt_PureGooReleaseInfo	2	curious	Maybe we should let it absorb more to be sure? No. I think this is its limit. I'll let you out and tell you how to craft it.
+GooBelt_PureGooReleaseInfo	3	warm	Thank you for helping with my latest test. I really appreciate all you've done for me.
 
 # --- The Pure Goo Suit ---
 GooBelt_NicoleWearingInfo	1	curious	I had a feeling the goo belt might not evolve, so I made this suit. It blocks any goo from outside.
@@ -95,7 +98,7 @@ GooBelt_PureGooSuitOkayInfo	3	clinical	The inner door takes a coral dragon claw,
 GooBelt_PureGooSuitClawHintInfo	1	clinical	It needs a coral dragon claw. There's usually one in the barrow, past the pillar puzzle.
 GooBelt_PureGooSuitClawHintInfo	2	clinical	If someone's taken it, Birna in Winterhold sells one. Her shop is Birna's Oddments.
 GooBelt_PureGooSuitCarryOnInfo	1	warm	Lead the way.
-GooBelt_PureGooSuitTestInfo	1	clinical	Fairly well. It kept us both safe from the traps, but without any armor it's no use.
+GooBelt_PureGooSuitTestInfo	1	clinical	Well, that went fairly well. It kept us both safe from the traps, but without any armor it's no use.
 GooBelt_PureGooSuitTestInfo	2	warm	Hold still and I'll let you out of yours.
 GooBelt_PureGooSuitTestInfo	3	warm	I'm going to head home and do some research. Why don't you come visit in a few days?
 GooBelt_PureGooSuitResearchInfo	1	wry	Well, but quicker with fewer interruptions.

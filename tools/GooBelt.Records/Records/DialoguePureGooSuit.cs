@@ -57,7 +57,7 @@ internal static partial class Dialogue
                 StartScript: PureGooSuitStartScript,
                 StartScriptProperty: BuildHelpers.ObjectProperty("PureGooSuit", FormIds.PureGooSuitQuest)));
 
-    // The quest's own topics, each from a quest objective that points at Nicole, and Nicole's INFO in the vanilla dismiss topic.
+    // The quest's own topics (the test topic is Blocking: Nicole speaks first; the rest are prompts from a quest objective that points at Nicole), and Nicole's INFO in the vanilla dismiss topic.
     private static IReadOnlyList<DialogBranch> BuildPureGooSuitDialogue(SkyrimMod mod, SkyrimMod skyrim, Quest suit, Npc nicole)
     {
         // Only offered while she waits at the ruin (companion state 2); the state replaces AddQuestStageTopic's stage test.
@@ -76,12 +76,13 @@ internal static partial class Dialogue
             mod, suit, nicole,
             new StageTopic(
                 FormIds.PureGooSuitTestTopic, FormIds.PureGooSuitTestInfo, FormIds.PureGooSuitTestBranch,
-                "GooBelt_PureGooSuitTest", "How did the test go?", 50,
-                ["Fairly well. It kept us both safe from the traps, but without any armor it's no use.",
+                "GooBelt_PureGooSuitTest", null, 50,
+                ["Well, that went fairly well. It kept us both safe from the traps, but without any armor it's no use.",
                  "Hold still and I'll let you out of yours.",
                  "I'm going to head home and do some research. Why don't you come visit in a few days?"],
                 FragmentScript: PureGooSuitTestScript,
-                Goodbye: true));
+                Goodbye: true,
+                Blocking: true));
 
         var research = AddQuestStageTopic(
             mod, suit, nicole,

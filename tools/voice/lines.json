@@ -1532,6 +1532,19 @@
       "quest": "GooBelt_PureGooBelt",
       "topic": "GooBelt_PureGooResultTopic",
       "responseNumber": 1,
+      "text": "Still no plugs and I'm sure you enjoy being bound if you keep eating the goo.",
+      "textSha256": "1c87aaee3893fa9856becc59dd93aa42755882b4788751889a61e097e5a84633"
+    },
+    {
+      "file": "goobelt_pu_goobelt_puregoo_0000091a_2.fuz",
+      "voiceType": "GooBelt_NicoleVoice",
+      "voice": "nicole",
+      "mood": "wry",
+      "info": "0000091A",
+      "infoEditorId": "GooBelt_PureGooResultInfo",
+      "quest": "GooBelt_PureGooBelt",
+      "topic": "GooBelt_PureGooResultTopic",
+      "responseNumber": 2,
       "text": "Better you than me. Let's move on to the next part of the test.",
       "textSha256": "1749ca2026fc75b5fafd033f5d059ccacdf581f0d81831fc69ce863f8a487ebe"
     },
@@ -1545,8 +1558,8 @@
       "quest": "GooBelt_PureGooBelt",
       "topic": "GooBelt_PureGooBriefingTopic",
       "responseNumber": 1,
-      "text": "I'm hoping that, like the Goo-Steel belt, we can force it to evolve and gain the warding effect.",
-      "textSha256": "b86b7d9aa74956741b418f0dea11e716f2abba90ef653dbdc23d9b11c9592600"
+      "text": "That should provide the belt enough stimulation.",
+      "textSha256": "3640775d8783a04069f69011621154da5658e00410217f0c7115343eed3b7e27"
     },
     {
       "file": "goobelt_pu_goobelt_puregoo_0000091d_2.fuz",
@@ -1558,8 +1571,8 @@
       "quest": "GooBelt_PureGooBelt",
       "topic": "GooBelt_PureGooBriefingTopic",
       "responseNumber": 2,
-      "text": "Though I'm not optimistic. The methods I used to force it to evolve manually didn't work here.",
-      "textSha256": "0a427c06cedc8e65679e97982929d7c6a941de505ba791f1e29411ed4790dc04"
+      "text": "I'm hoping that, like the Goo-Steel belt, we can force it to evolve and gain the warding effect.",
+      "textSha256": "b86b7d9aa74956741b418f0dea11e716f2abba90ef653dbdc23d9b11c9592600"
     },
     {
       "file": "goobelt_pu_goobelt_puregoo_0000091d_3.fuz",
@@ -1571,6 +1584,19 @@
       "quest": "GooBelt_PureGooBelt",
       "topic": "GooBelt_PureGooBriefingTopic",
       "responseNumber": 3,
+      "text": "Though I'm not optimistic. The methods I used to force it to evolve manually didn't work here.",
+      "textSha256": "0a427c06cedc8e65679e97982929d7c6a941de505ba791f1e29411ed4790dc04"
+    },
+    {
+      "file": "goobelt_pu_goobelt_puregoo_0000091d_4.fuz",
+      "voiceType": "GooBelt_NicoleVoice",
+      "voice": "nicole",
+      "mood": "clinical",
+      "info": "0000091D",
+      "infoEditorId": "GooBelt_PureGooBriefingInfo",
+      "quest": "GooBelt_PureGooBelt",
+      "topic": "GooBelt_PureGooBriefingTopic",
+      "responseNumber": 4,
       "text": "Go ahead and do the same thing you did last time, but absorb twice as much magicka damage.",
       "textSha256": "8fab403e5b0891bbb3a2b84f57ad5120a54a6117df6ddb511105253b152a70fa"
     },
@@ -1578,17 +1604,30 @@
       "file": "goobelt_pu_goobelt_puregoo_00000920_1.fuz",
       "voiceType": "GooBelt_NicoleVoice",
       "voice": "nicole",
-      "mood": "curious",
+      "mood": "clinical",
       "info": "00000920",
       "infoEditorId": "GooBelt_PureGooReleaseInfo",
       "quest": "GooBelt_PureGooBelt",
       "topic": "GooBelt_PureGooReleaseTopic",
       "responseNumber": 1,
+      "text": "Twice the magicka, and it still hasn't changed.",
+      "textSha256": "e696a94bcee014678e38946580e47afdc2b4fd38c796498438030ff3dc93be17"
+    },
+    {
+      "file": "goobelt_pu_goobelt_puregoo_00000920_2.fuz",
+      "voiceType": "GooBelt_NicoleVoice",
+      "voice": "nicole",
+      "mood": "curious",
+      "info": "00000920",
+      "infoEditorId": "GooBelt_PureGooReleaseInfo",
+      "quest": "GooBelt_PureGooBelt",
+      "topic": "GooBelt_PureGooReleaseTopic",
+      "responseNumber": 2,
       "text": "Maybe we should let it absorb more to be sure? No. I think this is its limit. I'll let you out and tell you how to craft it.",
       "textSha256": "5493f953d86158185a0224fd132de924117feb4e7019f0d75fa6c8404d6731c6"
     },
     {
-      "file": "goobelt_pu_goobelt_puregoo_00000920_2.fuz",
+      "file": "goobelt_pu_goobelt_puregoo_00000920_3.fuz",
       "voiceType": "GooBelt_NicoleVoice",
       "voice": "nicole",
       "mood": "warm",
@@ -1596,7 +1635,7 @@
       "infoEditorId": "GooBelt_PureGooReleaseInfo",
       "quest": "GooBelt_PureGooBelt",
       "topic": "GooBelt_PureGooReleaseTopic",
-      "responseNumber": 2,
+      "responseNumber": 3,
       "text": "Thank you for helping with my latest test. I really appreciate all you've done for me.",
       "textSha256": "c2ed04d6fb1870fc75eeab6830dde08ecedbcdf72c55938a1c31a9ba8af4d353"
     },
@@ -1623,8 +1662,8 @@
       "quest": "GooBelt_PureGooSuit",
       "topic": "GooBelt_PureGooSuitTestTopic",
       "responseNumber": 1,
-      "text": "Fairly well. It kept us both safe from the traps, but without any armor it's no use.",
-      "textSha256": "1d831b18ec0d24ffc8255c0a35dcd26092520a65e0c068c89054f78d65fe1ea6"
+      "text": "Well, that went fairly well. It kept us both safe from the traps, but without any armor it's no use.",
+      "textSha256": "163449a73116f3f986ebb9a187bb209b0a20aa64392f955fb7f4e4c9622f6428"
     },
     {
       "file": "goobelt_pu_goobelt_puregoo_00000957_2.fuz",
@@ -2098,27 +2137,27 @@
       "file": "gooprotect_goobelt_nicoleg_00000847_1.fuz",
       "voiceType": "GooBelt_NicoleVoice",
       "voice": "nicole",
-      "mood": "wry",
-      "info": "00000847",
-      "infoEditorId": "GooBelt_NicoleGooDoneInfo",
-      "quest": "GooProtection",
-      "topic": "GooBelt_NicoleGooDoneTopic",
-      "responseNumber": 1,
-      "text": "You really are a very trusting person...",
-      "textSha256": "048f3d7ba47316f2eb8ccc5ae858dbcd6671624f33d2b4ddd8796923adbbcc3d"
-    },
-    {
-      "file": "gooprotect_goobelt_nicoleg_00000847_2.fuz",
-      "voiceType": "GooBelt_NicoleVoice",
-      "voice": "nicole",
       "mood": "clinical",
       "info": "00000847",
       "infoEditorId": "GooBelt_NicoleGooDoneInfo",
       "quest": "GooProtection",
       "topic": "GooBelt_NicoleGooDoneTopic",
+      "responseNumber": 1,
+      "text": "It looks like the test was a success. I don't see any plugs peeking out.",
+      "textSha256": "636b77be1802853df64b3733948bb89d1cb1681315336455f6081f78bd2e43c1"
+    },
+    {
+      "file": "gooprotect_goobelt_nicoleg_00000847_2.fuz",
+      "voiceType": "GooBelt_NicoleVoice",
+      "voice": "nicole",
+      "mood": "wry",
+      "info": "00000847",
+      "infoEditorId": "GooBelt_NicoleGooDoneInfo",
+      "quest": "GooProtection",
+      "topic": "GooBelt_NicoleGooDoneTopic",
       "responseNumber": 2,
-      "text": "I'm happy to hear the test was a success.",
-      "textSha256": "fca79c42dfbe42d47183bcf313ca947bc2494dd7f12521c7477365252b9e13b8"
+      "text": "You really are a very trusting person...",
+      "textSha256": "048f3d7ba47316f2eb8ccc5ae858dbcd6671624f33d2b4ddd8796923adbbcc3d"
     },
     {
       "file": "gooprotect_goobelt_nicoleg_00000847_3.fuz",

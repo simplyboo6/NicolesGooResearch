@@ -329,12 +329,12 @@ internal static class PureGooSuitVerifier
         var clawHint = mod.DialogTopics.SingleOrDefault(topic => topic.EditorID == "GooBelt_PureGooSuitClawHintTopic");
         var branches = new List<DialogBranch>();
 
-        foreach (var (label, topic, prompt, stage, fragment, goodbye, lines) in new (string, DialogTopic?, string, float?, string?, bool, string[])[]
+        foreach (var (label, topic, prompt, stage, fragment, goodbye, lines) in new (string, DialogTopic?, string?, float?, string?, bool, string[])[]
         {
             ("carry on", carryOn, "Let's carry on.", null, "TIF_GooBelt_PureGooSuitResume", true, ["Lead the way."]),
-            ("test", test, "How did the test go?", 50, "TIF_GooBelt_PureGooSuitTest", true,
+            ("test", test, null, 50, "TIF_GooBelt_PureGooSuitTest", true,
                 [
-                    "Fairly well. It kept us both safe from the traps, but without any armor it's no use.",
+                    "Well, that went fairly well. It kept us both safe from the traps, but without any armor it's no use.",
                     "Hold still and I'll let you out of yours.",
                     "I'm going to head home and do some research. Why don't you come visit in a few days?",
                 ]),
@@ -355,7 +355,8 @@ internal static class PureGooSuitVerifier
         {
             var info = topic?.Responses.SingleOrDefault();
             var branch = mod.DialogBranches.SingleOrDefault(candidate => candidate.FormKey == topic?.Branch.FormKeyNullable);
-            context.Check($"Pure Goo Suit {label} topic prompt, priority and quest", topic?.Name?.String == prompt && topic.Priority == 70 && topic.Quest.FormKey == quest.FormKey);
+            context.Check($"Pure Goo Suit {label} topic prompt, priority and quest", string.IsNullOrEmpty(topic?.Name?.String) == (prompt is null) && (prompt is null || topic?.Name?.String == prompt)
+                && topic?.Priority == 70 && topic.Quest.FormKey == quest.FormKey);
             context.Check($"Pure Goo Suit {label} response lines", Lines(info, lines));
             context.Check($"Pure Goo Suit {label} is spoken by Nicole", IsSpokenBy(info, nicole));
             context.Check(stage is null
@@ -366,9 +367,11 @@ internal static class PureGooSuitVerifier
                     : HasStage(info, quest.FormKey, CompareOperator.EqualTo, stage.Value));
             context.Check($"Pure Goo Suit {label} fragment {fragment ?? "(none)"} and goodbye {goodbye}",
                 Fragment(info) == fragment && (fragment is not null || info?.VirtualMachineAdapter is null) && IsGoodbye(info) == goodbye);
-            context.Check($"Pure Goo Suit {label} is a top-level player branch on The Pure Goo Suit",
+            context.Check($"Pure Goo Suit {label} is a {(prompt is null ? "Blocking" : "top-level")} player branch on The Pure Goo Suit",
                 branch is not null && branch.Quest.FormKey == quest.FormKey && branch.StartingTopic.FormKeyNullable == topic?.FormKey
-                && branch.Flags?.HasFlag(DialogBranch.Flag.TopLevel) == true && branch.Category == DialogBranch.CategoryType.Player);
+                && branch.Flags?.HasFlag(prompt is null ? DialogBranch.Flag.Blocking : DialogBranch.Flag.TopLevel) == true
+                && branch.Flags?.HasFlag(prompt is null ? DialogBranch.Flag.TopLevel : DialogBranch.Flag.Blocking) == false
+                && branch.Category == DialogBranch.CategoryType.Player);
             if (branch is not null)
             {
                 branches.Add(branch);

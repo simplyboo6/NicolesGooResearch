@@ -88,7 +88,17 @@ internal static class DialogueVerifier
         var gooDoneTopic = mod.DialogTopics.SingleOrDefault(topic => topic.EditorID == "GooBelt_NicoleGooDoneTopic");
         context.Check("Nicole goo-done topic exists", gooDoneTopic is not null);
         context.Check("Nicole goo-done branch starts at topic", mod.DialogBranches.SingleOrDefault(branch => branch.FormKey == gooDoneTopic?.Branch.FormKeyNullable)?.StartingTopic.FormKey == gooDoneTopic?.FormKey);
-        context.Check("Nicole goo-done topic has three non-empty response lines", context.HasResponseLines(gooDoneTopic, 3));
+        context.Check("Nicole goo-done topic has the three exact response lines",
+            gooDoneTopic?.Responses.SingleOrDefault()?.Responses.Select(response => response.Text.String).SequenceEqual(
+            [
+                "It looks like the test was a success. I don't see any plugs peeking out.",
+                "You really are a very trusting person...",
+                "If you give me a filled Black Soul Gem and five hundred septims, I'll craft you a key.",
+            ]) == true);
+        context.Check("Nicole goo-done topic has no prompt", string.IsNullOrEmpty(gooDoneTopic?.Name?.String));
+        var gooDoneBranch = mod.DialogBranches.SingleOrDefault(branch => branch.FormKey == gooDoneTopic?.Branch.FormKeyNullable);
+        context.Check("Nicole goo-done branch is Blocking and not top-level",
+            gooDoneBranch?.Flags?.HasFlag(DialogBranch.Flag.Blocking) == true && gooDoneBranch.Flags?.HasFlag(DialogBranch.Flag.TopLevel) == false);
         context.Check("Nicole goo-done topic stage condition", gooDoneTopic?.Responses.SingleOrDefault()?.Conditions.Any(condition => condition.Data is GetStageConditionData stage && stage.Quest.Link.FormKey == main?.FormKey && condition.CompareOperator == CompareOperator.EqualTo && ((ConditionFloat)condition).ComparisonValue == 65) == true);
         context.Check("Nicole goo-done topic fragment", gooDoneTopic?.Responses.SingleOrDefault()?.VirtualMachineAdapter?.ScriptFragments?.OnEnd?.ScriptName == "TIF_GooBelt_NicoleGooDone");
         context.Check("Nicole goo-done topic is on GooProtection", gooDoneTopic?.Quest.FormKey == main?.FormKey);
@@ -146,8 +156,34 @@ internal static class DialogueVerifier
         context.Check("forty-two player dialogue branches (27, plus the seven of Nicole's follower quest, the marriage proposal's, the farmhouse choice's, the kids topic's, the ring talk's, the Elope's and the three chains of force-greet lines)",
             mod.DialogBranches.Count == 42
             && mod.DialogBranches.All(branch => branch.Category == DialogBranch.CategoryType.Player)
-            // The gag branch and the follower quest's favor and gagged branches are the three Blocking branches (VerifyNicoleGag, NicoleFollowerVerifier); every other branch is top level.
-            && mod.DialogBranches.Count(branch => branch.Flags?.HasFlag(DialogBranch.Flag.TopLevel) == true) == 34);
+            // The gag branch, the follower quest's favor and gagged branches, the Elope branch and the seven quest-progress branches below are the
+            // eleven Blocking branches; the rest are top level, except the force-greet chains' branches, which have no flags.
+            && mod.DialogBranches.Count(branch => branch.Flags?.HasFlag(DialogBranch.Flag.TopLevel) == true) == 27
+            && mod.DialogBranches.Count(branch => branch.Flags?.HasFlag(DialogBranch.Flag.Blocking) == true) == 11);
+
+        // Her quest-progress Blocking topics must outrank the other Blocking topics she can speak from (favor, gagged talk), or one of those
+        // would play first at the same stage.
+        var favorBlockingPriority = mod.DialogTopics.SingleOrDefault(topic => topic.EditorID == "GooBelt_NicoleFollowFavorBlockingTopic")?.Priority;
+        var gaggedTalkPriority = mod.DialogTopics.SingleOrDefault(topic => topic.EditorID == "GooBelt_NicoleGaggedTalkTopic")?.Priority;
+        context.Check("the favor and gagged-talk Blocking topics exist", favorBlockingPriority is not null && gaggedTalkPriority is not null);
+        foreach (var editorId in new[]
+        {
+            "GooBelt_NicoleGooDoneTopic",
+            "GooBelt_PureGooResultTopic",
+            "GooBelt_PureGooBriefingTopic",
+            "GooBelt_PureGooReleaseTopic",
+            "GooBelt_EvolutionBriefingTopic",
+            "GooBelt_EvolutionResultTopic",
+            "GooBelt_PureGooSuitTestTopic",
+        })
+        {
+            var blockingTopic = mod.DialogTopics.SingleOrDefault(topic => topic.EditorID == editorId);
+            var blockingBranch = mod.DialogBranches.SingleOrDefault(branch => branch.FormKey == blockingTopic?.Branch.FormKeyNullable);
+            context.Check($"{editorId} outranks the favor and gagged-talk topics and has a Blocking, non-top-level branch",
+                blockingTopic is not null && favorBlockingPriority is not null && gaggedTalkPriority is not null
+                && blockingTopic.Priority > favorBlockingPriority && blockingTopic.Priority > gaggedTalkPriority
+                && blockingBranch?.Flags?.HasFlag(DialogBranch.Flag.Blocking) == true && blockingBranch.Flags?.HasFlag(DialogBranch.Flag.TopLevel) == false);
+        }
         context.Check("GooProtection dialogue view", mainView is not null && mainView.Quest.FormKey == main?.FormKey);
         context.Check("GooProtection view has eleven branches", mainView?.Branches.Count == 11);
         FormKey?[] expectedMainBranchKeys =
@@ -350,11 +386,12 @@ internal static class DialogueVerifier
             evolutionView is not null && evolutionView.Quest.FormKey == evolution?.FormKey
             && evolutionBranchKeys.All(key => key.HasValue)
             && context.SameBranches(evolutionView.Branches.Select(link => link.FormKey), evolutionBranchKeys.Select(key => key!.Value).ToArray()));
-        foreach (var (label, topic, stage, fragment, goodbye, lineCount) in new (string, DialogTopic?, float, string, bool, int)[]
+        // The briefing and result are prompt-less Blocking branches (Nicole speaks first); the analysis start is a top-level prompt.
+        foreach (var (label, topic, stage, fragment, goodbye, lineCount, blocking) in new (string, DialogTopic?, float, string, bool, int, bool)[]
         {
-            ("briefing", briefing, 20, "TIF_GooBelt_EvolutionBriefing", false, 4),
-            ("analysis start", weird, 40, "TIF_GooBelt_EvolutionAnalyse", true, 1),
-            ("analysis result", result, 50, "TIF_GooBelt_EvolutionResult", false, 6),
+            ("briefing", briefing, 20, "TIF_GooBelt_EvolutionBriefing", false, 4, true),
+            ("analysis start", weird, 40, "TIF_GooBelt_EvolutionAnalyse", true, 1, false),
+            ("analysis result", result, 50, "TIF_GooBelt_EvolutionResult", false, 6, true),
         })
         {
             var info = topic?.Responses.SingleOrDefault();
@@ -364,9 +401,12 @@ internal static class DialogueVerifier
             context.Check($"Goo Evolution {label} stage {stage} condition", HasStage(info, evolution?.FormKey, CompareOperator.EqualTo, stage) && IsSpokenBy(info, nicole?.FormKey));
             context.Check($"Goo Evolution {label} fragment {fragment}", info?.VirtualMachineAdapter?.ScriptFragments?.OnEnd is { } end && end.ScriptName == fragment && end.FragmentName == "Fragment_0");
             context.Check($"Goo Evolution {label} goodbye flag is {goodbye}", IsGoodbye(info) == goodbye);
-            context.Check($"Goo Evolution {label} is a top-level branch on Goo Evolution",
+            context.Check($"Goo Evolution {label} has {(blocking ? "no prompt" : "a prompt")}", string.IsNullOrEmpty(topic?.Name?.String) == blocking);
+            context.Check($"Goo Evolution {label} is a {(blocking ? "Blocking" : "top-level")} branch on Goo Evolution",
                 branch is not null && branch.Quest.FormKey == evolution?.FormKey && branch.StartingTopic.FormKeyNullable == topic?.FormKey
-                && branch.Flags?.HasFlag(DialogBranch.Flag.TopLevel) == true && branch.Category == DialogBranch.CategoryType.Player);
+                && branch.Flags?.HasFlag(blocking ? DialogBranch.Flag.Blocking : DialogBranch.Flag.TopLevel) == true
+                && branch.Flags?.HasFlag(blocking ? DialogBranch.Flag.TopLevel : DialogBranch.Flag.Blocking) == false
+                && branch.Category == DialogBranch.CategoryType.Player);
         }
     }
 }
