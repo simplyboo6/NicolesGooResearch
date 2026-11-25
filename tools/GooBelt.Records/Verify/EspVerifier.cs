@@ -127,7 +127,7 @@ internal static class EspVerifier
     private static void VerifyRecordCounts(VerificationContext context)
     {
         var mod = context.Mod;
-        context.Check("160 armor records (98, plus the four spare suit pairs, Nicole's twenty-four pairs, the Red and White Soul-Goo belt pairs and Nicole's ring pair)", mod.Armors.Count == 160);
+        context.Check("166 armor records (98, plus the four spare suit pairs, Nicole's twenty-four pairs, her three gag pairs, the Red and White Soul-Goo belt pairs and Nicole's ring pair)", mod.Armors.Count == 166);
         context.Check("eight form lists (four rendered-piece lists, two catsuit color lists, the restraint list, the armored catsuit inventories)", mod.FormLists.Count == 8);
         context.Check("fourteen armor addon records (seven, plus six Soul-Goo hood copies and the ring's empty one)", mod.ArmorAddons.Count == 14);
         context.Check("seven texture set records", mod.TextureSets.Count == 7);

@@ -39,6 +39,49 @@ internal static class NicoleDevices
         new(NicolePiece.LightRedHood, ArmouredSoulGoo.Spec(ArmourClass.Light, ArmourColour.Red, ArmourPiece.Hood)),
     ];
 
+    /// <summary>One of her large ball gags: its piece, color, the DD inventory record the world model is copied from and the ArmorAddons the rendered record links.</summary>
+    internal sealed record GagPiece(NicolePiece Id, ArmourColour Colour, FormKey Source, FormKey[] Armatures);
+
+    // Bondage mode (nicoles-ring.md "Bondage"). No player-facing counterpart: they come straight from DD Expansion's large ball gags.
+    internal static readonly GagPiece[] GagPieces =
+    [
+        new(NicolePiece.BlackGag, ArmourColour.Black, GameForms.NicoleGagBlackInventorySource, GameForms.NicoleGagBlackArmatures),
+        new(NicolePiece.RedGag, ArmourColour.Red, GameForms.NicoleGagRedInventorySource, [GameForms.NicoleGagRedArmature]),
+        new(NicolePiece.WhiteGag, ArmourColour.White, GameForms.NicoleGagWhiteInventorySource, [GameForms.NicoleGagWhiteArmature]),
+    ];
+
+    // Her gag in the same Nicole-only mold as Spec: sealed against every actor, no Locks section, no quest, Warded or lockout wiring. The
+    // enchantment is DD's zad_enchGag of the source; there is no panel Special menu and no plug.
+    internal static DeviceSpec GagSpec(GagPiece piece)
+    {
+        var colour = piece.Colour.ToString();
+        return new DeviceSpec(
+            EditorIdPrefix: $"GooBelt_Nicole{piece.Id}",
+            Name: $"Nicole's {colour} Large Ball Gag",
+            Description: $"A large ball gag on a harness, shaped from soul-charged {colour.ToLowerInvariant()} goo. It is Nicole's own.",
+            InventoryKey: FormIds.NicoleInventory(piece.Id),
+            RenderedKey: FormIds.NicoleRendered(piece.Id),
+            Kind: DeviceCatalog.NicoleGagKind,
+            TextureSetKey: null,
+            HasGooProtectionQuest: false,
+            IsWarded: false,
+            ObeysWardedLockout: false,
+            QuestSeals: null,
+            NoLocks: true,
+            NicoleOnly: true,
+            DestroyOnRemove: false,
+            KeyUnlockable: false,
+            SpecialMenu: null,
+            Enchantment: GameForms.GagEnchantment,
+            EnchantSlotKeyword: null,
+            HideOnEquipKeyword: null,
+            Armour: null,
+            RequiresBondageMode: false,
+            BondageType: null,
+            Nameless: false,
+            TiesArms: false);
+    }
+
     // The device spec of Nicole's copy: the source's look and name with "Nicole's " in front, and none of its quest, Warded or
     // lockout wiring. Armor stats stay (her Red outfit is armored) but the enchanting keywords and the Devious Interests
     // keyword hiding are the player's affair. Built from a whitelist (description, texture set, armor stats) with every other
@@ -101,6 +144,25 @@ internal static partial class Items
 
             device.Inventory.WorldModel = CopyWorldModel(sourceInventory);
             device.Rendered.WorldModel = CopyWorldModel(sourceRendered);
+        }
+    }
+}
+
+internal static partial class Items
+{
+    // Her three large ball gags. Independent of the player-facing devices: the ArmorAddons are DD Expansion's own, linked directly like the
+    // panel gag's, and every render carries NoHide like her other pieces.
+    public static void BuildNicoleGags(SkyrimMod mod, SourceMods sources)
+    {
+        foreach (var piece in NicoleDevices.GagPieces)
+        {
+            var device = BuildDevice(mod, NicoleDevices.GagSpec(piece), sources.ExpansionArmor(piece.Source));
+            foreach (var armature in piece.Armatures)
+            {
+                device.Rendered.Armature.Add(new FormLink<IArmorAddonGetter>(armature));
+            }
+
+            device.Rendered.Keywords?.Add(new FormLink<IKeywordGetter>(GameForms.ZadNoHide));
         }
     }
 }

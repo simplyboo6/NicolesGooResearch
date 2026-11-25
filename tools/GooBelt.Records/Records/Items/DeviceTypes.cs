@@ -90,7 +90,7 @@ internal sealed record DeviceKind(
 /// <summary>
 /// The pieces Nicole wears, in FormID order; each has its own inventory and rendered armor so that no player-facing
 /// device is ever registered on her. Append only; never reorder or insert: FormIDs derive from this order. The first thirteen
-/// pairs run on from 0x000971; the later ones (<see cref="FormIds.NicoleExtraFirstPiece"/> on, then <see cref="FormIds.NicoleArmouredFirstPiece"/> on) have their own ranges after the ring.
+/// pairs run on from 0x000971; the later ones (<see cref="FormIds.NicoleExtraFirstPiece"/> on, then <see cref="FormIds.NicoleArmouredFirstPiece"/> on) have their own ranges after the ring (the gags from <see cref="FormIds.NicoleGagFirstPiece"/> on).
 /// </summary>
 internal enum NicolePiece
 {
@@ -120,4 +120,8 @@ internal enum NicolePiece
     LightWhiteBoots,
     LightWhiteHood,
     LightRedHood,
+    // Bondage mode (nicoles-ring.md "Bondage"): her large ball gag per color (Black, Red, White), from 0x000AD6.
+    BlackGag,
+    RedGag,
+    WhiteGag,
 }

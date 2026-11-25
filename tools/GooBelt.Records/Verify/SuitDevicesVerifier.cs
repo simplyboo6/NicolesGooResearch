@@ -57,7 +57,9 @@ internal static class SuitDevicesVerifier
 
     internal static IEnumerable<string> NicolePieceNames => Nicole.Select(entry => entry.Piece);
     internal static IEnumerable<string> SpareRenderedEditorIds => Spare.Select(entry => $"{entry.Prefix}_Rendered");
-    internal static IEnumerable<string> NicoleRenderedEditorIds => Nicole.Select(entry => $"GooBelt_Nicole{entry.Piece}_Rendered");
+    // Her three large ball gags (bondage mode) are Nicole-only devices too, so the exact-set checks count them with the other twenty-four.
+    internal static IEnumerable<string> NicoleRenderedEditorIds =>
+        Nicole.Select(entry => $"GooBelt_Nicole{entry.Piece}_Rendered").Concat(NicoleGagVerifier.RenderedEditorIds);
 
     // Properties that belong only to the player-facing devices' wiring (quests, Warded and evolution locks, menus, bondage ties).
     private static readonly string[] ForbiddenOnNicole =
@@ -71,6 +73,7 @@ internal static class SuitDevicesVerifier
     {
         VerifySpareSuit(context);
         VerifyNicoleDevices(context);
+        NicoleGagVerifier.Verify(context);
     }
 
     private static HashSet<FormKey> Keywords(IArmorGetter? armor) => (armor?.Keywords ?? []).Select(link => link.FormKey).ToHashSet();
@@ -231,7 +234,7 @@ internal static class SuitDevicesVerifier
                 && mod.FormLists.All(list => list.Items?.All(item => item.FormKey != inventory.FormKey && item.FormKey != rendered.FormKey) != false));
         }
 
-        context.Check("NicoleOnly is set only on Nicole's twenty-four rendered records",
+        context.Check("NicoleOnly is set only on Nicole's twenty-seven rendered records (twenty-four pieces and three gags)",
             mod.Armors
                 .Where(armor => armor.VirtualMachineAdapter?.Scripts.Any(script => context.BoolProperty(script, "NicoleOnly") == true) == true)
                 .Select(armor => armor.EditorID ?? "")

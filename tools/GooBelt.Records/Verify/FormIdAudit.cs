@@ -108,7 +108,7 @@ internal static class FormIdAudit
         context.Check("ArmourColour has 3 members (ArmouredIndex and BondageColourIndex stride)", Enum.GetValues<ArmourColour>().Length == 3);
         context.Check("ArmourPiece has 4 members (ArmouredIndex stride)", Enum.GetValues<ArmourPiece>().Length == 4);
         context.Check("BondageKind has 3 members (BondageColourIndex stride)", Enum.GetValues<BondageKind>().Length == 3);
-        context.Check("NicolePiece has 24 members (0x000971-0x00098A, then 0x000A86-0x000A89, then 0x000AC2-0x000AD3)", Enum.GetValues<NicolePiece>().Length == 24);
+        context.Check("NicolePiece has 27 members (0x000971-0x00098A, then 0x000A86-0x000A89, then 0x000AC2-0x000AD3, then the gags 0x000AD6-0x000ADB)", Enum.GetValues<NicolePiece>().Length == 27);
 
         var pins = new (string Label, FormKey Actual, uint Expected)[]
         {
@@ -135,6 +135,10 @@ internal static class FormIdAudit
             ("Nicole GooSteelBra rendered", FormIds.NicoleRendered(NicolePiece.GooSteelBra), 0x000A89),
             ("Nicole LightBlackCatsuit inventory", FormIds.NicoleInventory(NicolePiece.LightBlackCatsuit), 0x000AC2),
             ("Nicole LightRedHood rendered", FormIds.NicoleRendered(NicolePiece.LightRedHood), 0x000AD3),
+            ("Nicole BlackGag inventory", FormIds.NicoleInventory(NicolePiece.BlackGag), 0x000AD6),
+            ("Nicole BlackGag rendered", FormIds.NicoleRendered(NicolePiece.BlackGag), 0x000AD7),
+            ("Nicole WhiteGag inventory", FormIds.NicoleInventory(NicolePiece.WhiteGag), 0x000ADA),
+            ("Nicole WhiteGag rendered", FormIds.NicoleRendered(NicolePiece.WhiteGag), 0x000ADB),
             ("Controls Suit menu", FormIds.ControlsSuitMsg, 0x000AD4),
             ("Controls Color menu", FormIds.ControlsColorMsg, 0x000AD5),
         };

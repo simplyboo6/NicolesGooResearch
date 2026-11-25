@@ -49,14 +49,14 @@ Topic Property BarkWardsOff Auto
 Topic Property BarkWardsOn Auto
 Topic Property BarkHood Auto
 
-; The main menu's buttons: Belt, Bra, Cuffs, Suit and Color open a submenu, Wards flips on one click, and any other index is Done (index 6).
-; The next round's Bondage toggle goes at index 6, between MainWards and Done.
+; The main menu's buttons: Belt, Bra, Cuffs, Suit and Color open a submenu, Wards and Bondage flip on one click, and any other index is Done (index 7).
 Int Property MainBelt = 0 AutoReadOnly
 Int Property MainBra = 1 AutoReadOnly
 Int Property MainCuffs = 2 AutoReadOnly
 Int Property MainSuit = 3 AutoReadOnly
 Int Property MainColor = 4 AutoReadOnly
 Int Property MainWards = 5 AutoReadOnly
+Int Property MainBondage = 6 AutoReadOnly
 ; Real seconds between the Done button and the change, and between retries while UD is busy with her.
 Float Property ApplyDelaySeconds = 1.0 AutoReadOnly
 Float Property ApplyRetrySeconds = 5.0 AutoReadOnly
@@ -449,6 +449,8 @@ Bool Function OpenDeviceControls()
             PickColor(loc_controller)
         elseif loc_pick == MainWards
             ToggleChoice(loc_controller, loc_controller.GroupWards, "Wards")
+        elseif loc_pick == MainBondage
+            ToggleChoice(loc_controller, loc_controller.GroupBondage, "Bondage")
         else
             loc_done = True
         endif

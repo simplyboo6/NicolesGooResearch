@@ -1,5 +1,6 @@
 Scriptname GooBelt_SoulGooRenderScript extends GooBelt_DeviceRenderScript
-; Serves the Black Soul-Goo catsuit, gloves, boots and hood (the belt uses GooBelt_BeltRenderScript).
+; Serves the Black Soul-Goo catsuit, gloves, boots and hood (the belt uses GooBelt_BeltRenderScript), and Nicole's large ball gags (bondage mode: no
+; plug, unlike the player's panel gag, which has GooBelt_SoulGooGagRenderScript).
 
 Function InitPost()
     parent.InitPost()
@@ -12,5 +13,7 @@ Function InitPost()
         UD_DeviceType = "Boots"
     elseif UD_DeviceKeyword == libs.zad_DeviousHood
         UD_DeviceType = "Hood"
+    elseif UD_DeviceKeyword == libs.zad_DeviousGag
+        UD_DeviceType = "Gag"
     endif
 EndFunction

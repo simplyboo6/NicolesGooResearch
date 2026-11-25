@@ -12,9 +12,8 @@ internal static class NicoleControlsMenu
     internal const string DoneButton = "Done";
     internal const string BackButton = "(Back)";
 
-    // The main menu's buttons, in the script's Main* order. Belt, Bra, Cuffs, Suit and Color open a submenu; Wards flips on one click. The next
-    // round's Bondage toggle goes between Wards and Done (shift MainDone in the script and MainButtons in the verifier with it).
-    internal static readonly string[] MainButtons = ["Belt", "Bra", "Cuffs", "Suit", "Color", "Wards", DoneButton];
+    // The main menu's buttons, in the script's Main* order. Belt, Bra, Cuffs, Suit and Color open a submenu; Wards and Bondage flip on one click.
+    internal static readonly string[] MainButtons = ["Belt", "Bra", "Cuffs", "Suit", "Color", "Wards", "Bondage", DoneButton];
 
     // The Suit submenu: three one-click toggles, then the Hood submenu, then Back.
     internal static readonly string[] SuitButtons = ["Catsuit", "Gloves", "Boots", "Hood", BackButton];

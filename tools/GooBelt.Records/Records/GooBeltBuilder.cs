@@ -88,6 +88,7 @@ internal static class GooBeltBuilder
         Items.BuildSoulGooRestraints(mod, sources);
         Items.BuildBondageColours(mod, sources);
         Items.BuildNicoleDevices(mod);
+        Items.BuildNicoleGags(mod, sources);
         Items.BuildNicoleRing(mod);
         Items.BuildWardedRecipes(mod);
         Items.BuildSoulGooBeltRecipe(mod);

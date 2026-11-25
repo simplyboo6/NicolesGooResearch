@@ -520,12 +520,18 @@ internal static class FormIds
     internal const NicolePiece NicoleArmouredFirstPiece = NicolePiece.LightBlackCatsuit;
     private const uint NicoleArmouredBase = 0x000AC2;
 
+    // Her bondage mode large ball gags: three pairs from 0x000AD6 to 0x000ADB, after the Color round's two menus (0x000AD4, 0x000AD5).
+    internal const NicolePiece NicoleGagFirstPiece = NicolePiece.BlackGag;
+    private const uint NicoleGagBase = 0x000AD6;
+
     public static FormKey NicoleInventory(NicolePiece piece) => Id(NicolePieceBase(piece));
 
     public static FormKey NicoleRendered(NicolePiece piece) => Id(NicolePieceBase(piece) + 1u);
 
     private static uint NicolePieceBase(NicolePiece piece) =>
-        piece >= NicoleArmouredFirstPiece
+        piece >= NicoleGagFirstPiece
+            ? NicoleGagBase + 2u * (uint)(piece - NicoleGagFirstPiece)
+            : piece >= NicoleArmouredFirstPiece
             ? NicoleArmouredBase + 2u * (uint)(piece - NicoleArmouredFirstPiece)
             : piece >= NicoleExtraFirstPiece
                 ? NicoleExtraBase + 2u * (uint)(piece - NicoleExtraFirstPiece)

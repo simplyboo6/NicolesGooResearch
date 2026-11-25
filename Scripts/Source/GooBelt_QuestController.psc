@@ -85,11 +85,19 @@ Armor Property NicoleLightWhiteHoodInventory Auto
 Armor Property NicoleLightWhiteHoodRendered Auto
 Armor Property NicoleLightRedHoodInventory Auto
 Armor Property NicoleLightRedHoodRendered Auto
+; Her large ball gag per color (bondage mode): Nicole-only records. Her arm restraints are the player's own records (GooBelt_Utils.BondageRestraintInventory).
+Armor Property NicoleBlackGagInventory Auto
+Armor Property NicoleBlackGagRendered Auto
+Armor Property NicoleRedGagInventory Auto
+Armor Property NicoleRedGagRendered Auto
+Armor Property NicoleWhiteGagInventory Auto
+Armor Property NicoleWhiteGagRendered Auto
 
 ; The groups of her device controls. Values: Belt 0 none, 1 Warded, 2 Goo-Steel, 3 Soul-Goo; Bra 0 none, 1 Warded, 2 Goo-Steel;
 ; ArmCuffs and LegCuffs 0 off, 1 on; Catsuit, Gloves and Boots 0 off, 1 on (builds before the Color group stored 1 Black, 2 Red: any
 ; value above 1 reads as on); Color 1 Black, 2 Red, 3 White (the color of the catsuit, gloves, boots and hood); Hood 0 Nicole chooses, 1 on,
-; 2 off; Wards 0 off, 1 on (the protection watcher's flag, GooBelt_Utils.NicoleWardsKey).
+; 2 off; Wards 0 off, 1 on (the protection watcher's flag, GooBelt_Utils.NicoleWardsKey); Bondage 0 off (the default), 1 on (the large ball gag in the Color
+; and, out of combat, an arm restraint in it).
 String Property GroupBelt = "Belt" AutoReadOnly
 String Property GroupBra = "Bra" AutoReadOnly
 String Property GroupArmCuffs = "ArmCuffs" AutoReadOnly
@@ -100,6 +108,12 @@ String Property GroupBoots = "Boots" AutoReadOnly
 String Property GroupHood = "Hood" AutoReadOnly
 String Property GroupColor = "Color" AutoReadOnly
 String Property GroupWards = "Wards" AutoReadOnly
+String Property GroupBondage = "Bondage" AutoReadOnly
+
+; Her remembered arm restraint kind (GooBelt_FormIds: 0 armbinder, 1 boxbinder, 2 butterfly, 3 the invisible binding) and the Color (1 to 3) it was picked
+; for, on Nicole, so a re-apply does not swap kinds. Cleared when Bondage goes off and on a divorce.
+String Property NicoleBondageKindKey = "GooBelt_NicoleBondageKind" AutoReadOnly
+String Property NicoleBondageColorKey = "GooBelt_NicoleBondageColor" AutoReadOnly
 
 ; Set on Nicole once her outfit is the empty one, so SetOutfit is not repeated on every EquipNicoleSet.
 String Property NicoleSoulGooOutfitKey = "GooBelt_NicoleSoulGooOutfit" AutoReadOnly
@@ -119,6 +133,10 @@ Bool _nicoleRefreshPending = False
 ; True while Nicole is in combat (or within CombatHoodLingerSeconds after it) in the Soul-Goo or Red outfit: her hood is on for it.
 ; Reset when she loads (ResetNicoleCombatHood).
 Bool _nicoleCombatHood = False
+
+; True while Nicole is in combat (or within CombatHoodLingerSeconds after it) with Bondage on: her arms are free for it. Shares the hood's timer and
+; is reset with it.
+Bool _nicoleCombatArms = False
 
 ; Real seconds her hood stays on after combat ends; the controller has no other OnUpdate, so this timer is its only one.
 Float Property CombatHoodLingerSeconds = 10.0 AutoReadOnly
@@ -343,14 +361,18 @@ EndFunction
 ; only belongs to the Soul-Goo and Red outfits, so it does nothing before them. Each hood change is a UD lock or unlock and takes
 ; a moment (SetNicoleHood).
 Function SetNicoleInCombat(Bool abInCombat)
-    if !IsSoulGooOutfitDue() && !IsRedOutfitDue()
+    Bool loc_hoodStage = IsSoulGooOutfitDue() || IsRedOutfitDue()
+    Bool loc_bound = IsNicoleBondageOn()
+    if !loc_hoodStage && !loc_bound
         return
     endif
 
     if abInCombat
         ; A single update replaces any pending one, but an explicit cancel keeps a stale wake from ending this combat early.
         UnregisterForUpdate()
-        _nicoleCombatHood = True
+        _nicoleCombatHood = loc_hoodStage
+        ; Her arm restraint comes off for the fight (SetNicoleHood applies it); the gag stays.
+        _nicoleCombatArms = loc_bound
         SetNicoleHood()
     else
         RegisterForSingleUpdate(CombatHoodLingerSeconds)
@@ -360,10 +382,12 @@ EndFunction
 ; The linger after combat is over: clear the flag unless she is fighting again, then re-apply the hood from fresh state.
 Event OnUpdate()
     Actor loc_nicole = NicoleRef as Actor
-    if !_nicoleCombatHood || (loc_nicole && loc_nicole.IsInCombat())
+    if (!_nicoleCombatHood && !_nicoleCombatArms) || (loc_nicole && loc_nicole.IsInCombat())
         return
     endif
     _nicoleCombatHood = False
+    ; Her arms are bound again by the same apply that takes the hood off.
+    _nicoleCombatArms = False
     SetNicoleHood()
 EndEvent
 
@@ -371,9 +395,10 @@ EndEvent
 ; kept while she really is in combat.
 Function ResetNicoleCombatHood()
     Actor loc_nicole = NicoleRef as Actor
-    if _nicoleCombatHood && !(loc_nicole && loc_nicole.IsInCombat())
+    if (_nicoleCombatHood || _nicoleCombatArms) && !(loc_nicole && loc_nicole.IsInCombat())
         UnregisterForUpdate()
         _nicoleCombatHood = False
+        _nicoleCombatArms = False
     endif
 EndFunction
 
@@ -449,8 +474,42 @@ Bool Function IsChosenNicolePiece(Form akItem)
         NicoleRedBootsInventory, NicoleRedBootsRendered, NicoleLightWhiteBootsInventory, NicoleLightWhiteBootsRendered)
         return True
     endif
+    if IsNicoleBondageOn() && IsNicoleBondagePiece(akItem, loc_color)
+        return True
+    endif
     return IsHoodDue() && IsColorPiece(akItem, loc_color, NicoleLightBlackHoodInventory, NicoleLightBlackHoodRendered, \
         NicoleLightRedHoodInventory, NicoleLightRedHoodRendered, NicoleLightWhiteHoodInventory, NicoleLightWhiteHoodRendered)
+EndFunction
+
+; True once her controls are unlocked and her Bondage choice is on.
+Bool Function IsNicoleBondageOn()
+    return AreNicoleControlsUnlocked() && GetNicoleChoice(GroupBondage) == 1
+EndFunction
+
+; True for her gag in the Color aiColor, and for the arm restraint she wears now (the remembered kind in that Color, not while her arms are free for combat).
+Bool Function IsNicoleBondagePiece(Form akItem, Int aiColor)
+    if IsColorPiece(akItem, aiColor, NicoleBlackGagInventory, NicoleBlackGagRendered, NicoleRedGagInventory, NicoleRedGagRendered, \
+        NicoleWhiteGagInventory, NicoleWhiteGagRendered)
+        return True
+    endif
+    Actor loc_nicole = NicoleRef as Actor
+    if _nicoleCombatArms || !loc_nicole
+        return False
+    endif
+    Int loc_kind = StorageUtil.GetIntValue(loc_nicole, NicoleBondageKindKey, -1)
+    if loc_kind < 0
+        return False
+    endif
+    Int loc_color = NicoleRestraintColor(loc_kind, aiColor)
+    return akItem == GooBelt_Utils.BondageRestraintInventory(loc_kind, loc_color) || akItem == GooBelt_Utils.BondageRestraintRendered(loc_kind, loc_color)
+EndFunction
+
+; The arm restraint color index (GooBelt_Utils.BondageRestraintRendered: 0 black, 1 red, 2 white) of her Color (1 Black, 2 Red, 3 White); the invisible binding has one.
+Int Function NicoleRestraintColor(Int aiKind, Int aiColor)
+    if aiKind == GooBelt_FormIds.BondageBindingKind() || aiColor < 2
+        return 0
+    endif
+    return aiColor - 1
 EndFunction
 
 ; True when akItem is the inventory or rendered armor of the color aiColor (1 Black, 2 Red, 3 White) of one suit piece.
@@ -536,6 +595,9 @@ Function ClearNicoleChoices()
     StorageUtil.UnsetIntValue(loc_nicole, GooBelt_Utils.RingCtlKey(GroupBoots))
     StorageUtil.UnsetIntValue(loc_nicole, GooBelt_Utils.RingCtlKey(GroupHood))
     StorageUtil.UnsetIntValue(loc_nicole, GooBelt_Utils.RingCtlKey(GroupColor))
+    StorageUtil.UnsetIntValue(loc_nicole, GooBelt_Utils.RingCtlKey(GroupBondage))
+    StorageUtil.UnsetIntValue(loc_nicole, NicoleBondageKindKey)
+    StorageUtil.UnsetIntValue(loc_nicole, NicoleBondageColorKey)
     StorageUtil.UnsetIntValue(loc_nicole, GooBelt_Utils.NicoleWardsKey())
     StorageUtil.SetIntValue(loc_nicole, GooBelt_Utils.NicoleWardsKey(), 1)
 EndFunction
@@ -636,6 +698,7 @@ Function EquipNicoleSet()
         WearNicolePiece(loc_nicole, NicoleGooSteelBraInventory, NicoleGooSteelBraRendered, False)
         WearNicolePiece(loc_nicole, NicoleWardedBraInventory, NicoleWardedBraRendered, False)
         RemoveNicoleChosenOnlySuit(loc_nicole)
+        RemoveNicoleBondage(loc_nicole)
         EquipNicoleWardedSet(loc_nicole, True)
         ; In the Red outfit the Black pieces come off and the Light Red ones go on.
         Bool loc_redDue = IsRedOutfitDue()
@@ -656,12 +719,14 @@ Function EquipNicoleSet()
         WearNicolePiece(loc_nicole, NicoleGooSteelBraInventory, NicoleGooSteelBraRendered, False)
         WearNicolePiece(loc_nicole, NicoleWardedBraInventory, NicoleWardedBraRendered, False)
         RemoveNicoleChosenOnlySuit(loc_nicole)
+        RemoveNicoleBondage(loc_nicole)
         EquipNicoleWardedSet(loc_nicole, False)
     elseif GetStage() >= 70
         WearNicolePiece(loc_nicole, NicoleGooSteelBeltInventory, NicoleGooSteelBeltRendered, False)
         WearNicolePiece(loc_nicole, NicoleSoulGooBeltInventory, NicoleSoulGooBeltRendered, False)
         WearNicolePiece(loc_nicole, NicoleGooSteelBraInventory, NicoleGooSteelBraRendered, False)
         RemoveNicoleChosenOnlySuit(loc_nicole)
+        RemoveNicoleBondage(loc_nicole)
     endif
 
     StorageUtil.AdjustIntValue(loc_nicole, GooBelt_Utils.NicoleBeltRecoveryKey(), -1)
@@ -699,6 +764,7 @@ Function EquipNicoleChosenSet(Actor akNicole)
     WearNicoleChoice(akNicole, ColorIfOn(GroupBoots, loc_color), NicoleLightBlackBootsInventory, NicoleLightBlackBootsRendered, \
         NicoleRedBootsInventory, NicoleRedBootsRendered, NicoleLightWhiteBootsInventory, NicoleLightWhiteBootsRendered)
     ApplyNicoleHood(akNicole)
+    ApplyNicoleBondage(akNicole)
 EndFunction
 
 ; The color (1 to 3) when the piece group is on, else 0 (none): the choice WearNicoleChoice takes for a suit piece.
@@ -739,6 +805,88 @@ Function RemoveNicoleChosenOnlySuit(Actor akNicole)
     WearNicolePiece(akNicole, NicoleLightRedHoodInventory, NicoleLightRedHoodRendered, False)
 EndFunction
 
+; Bondage mode (spec "Bondage"). Off, her gags and arm restraints come off and the remembered kind is forgotten, so turning it on again picks anew. On, she
+; wears the large ball gag in her Color (the other colors' come off first) and, unless her arms are free for combat, an arm restraint in it: the invisible
+; binding while her Warded arm cuffs are on, else a random one of the three. The kind is picked once and remembered, and picked again only when
+; the cuffs choice or the Color changes. Called from the chosen set and from SetNicoleHood, which hold the guards and the recovery counter.
+Function ApplyNicoleBondage(Actor akNicole)
+    if !IsNicoleBondageOn()
+        RemoveNicoleBondage(akNicole)
+        StorageUtil.UnsetIntValue(akNicole, NicoleBondageKindKey)
+        StorageUtil.UnsetIntValue(akNicole, NicoleBondageColorKey)
+        return
+    endif
+    WaitForNicoleUdIdle(akNicole)
+    Int loc_color = GetNicoleChoice(GroupColor)
+    if loc_color < 1 || loc_color > 3
+        loc_color = 1
+    endif
+    WearNicoleChoice(akNicole, loc_color, NicoleBlackGagInventory, NicoleBlackGagRendered, NicoleRedGagInventory, NicoleRedGagRendered, \
+        NicoleWhiteGagInventory, NicoleWhiteGagRendered)
+    if _nicoleCombatArms
+        ; Her hands are free for the fight; they are bound again once the linger after combat ends.
+        RemoveNicoleRestraints(akNicole, -1, -1)
+        return
+    endif
+    Int loc_kind = PickNicoleRestraintKind(akNicole, loc_color)
+    Int loc_restraintColor = NicoleRestraintColor(loc_kind, loc_color)
+    RemoveNicoleRestraints(akNicole, loc_kind, loc_restraintColor)
+    ; Authorized around the lock like the player's bondage mode: GooBelt_EquipScript refuses the restraints otherwise.
+    WearNicolePiece(akNicole, GooBelt_Utils.BondageRestraintInventory(loc_kind, loc_restraintColor), \
+        GooBelt_Utils.BondageRestraintRendered(loc_kind, loc_restraintColor), True, GooBelt_Utils.BondageEquipAuthorizedKey())
+EndFunction
+
+; Her arm restraint kind: the remembered one while it still fits (the binding exactly while her arm cuffs are on, and the same Color), else a new pick, which is remembered.
+Int Function PickNicoleRestraintKind(Actor akNicole, Int aiColor)
+    Int loc_bindingKind = GooBelt_FormIds.BondageBindingKind()
+    Bool loc_cuffs = GetNicoleChoice(GroupArmCuffs) == 1
+    Int loc_kind = StorageUtil.GetIntValue(akNicole, NicoleBondageKindKey, -1)
+    if loc_kind < 0 || (loc_kind == loc_bindingKind) != loc_cuffs || StorageUtil.GetIntValue(akNicole, NicoleBondageColorKey, 0) != aiColor
+        if loc_cuffs
+            loc_kind = loc_bindingKind
+        else
+            loc_kind = Utility.RandomInt(0, loc_bindingKind - 1)
+        endif
+        StorageUtil.SetIntValue(akNicole, NicoleBondageKindKey, loc_kind)
+        StorageUtil.SetIntValue(akNicole, NicoleBondageColorKey, aiColor)
+    endif
+    return loc_kind
+EndFunction
+
+; Takes every arm restraint off her except the kind and color index given (-1 for none). UD removals are slow, so callers hold the guards.
+Function RemoveNicoleRestraints(Actor akNicole, Int aiKeepKind, Int aiKeepColor)
+    Int loc_kind = 0
+    while loc_kind < GooBelt_FormIds.BondageRestraintCount()
+        Int loc_color = 0
+        while loc_color < GooBelt_FormIds.BondageColourCount()
+            if loc_kind != aiKeepKind || loc_color != aiKeepColor
+                WearNicolePiece(akNicole, GooBelt_Utils.BondageRestraintInventory(loc_kind, loc_color), \
+                    GooBelt_Utils.BondageRestraintRendered(loc_kind, loc_color), False)
+            endif
+            loc_color = GooBelt_Utils.NextRestraintColor(loc_kind, loc_color)
+        endwhile
+        loc_kind += 1
+    endwhile
+EndFunction
+
+; Takes off her large ball gags and every arm restraint, so a divorce hands her back to the stage-based set.
+Function RemoveNicoleBondage(Actor akNicole)
+    RemoveNicoleRestraints(akNicole, -1, -1)
+    WearNicolePiece(akNicole, NicoleBlackGagInventory, NicoleBlackGagRendered, False)
+    WearNicolePiece(akNicole, NicoleRedGagInventory, NicoleRedGagRendered, False)
+    WearNicolePiece(akNicole, NicoleWhiteGagInventory, NicoleWhiteGagRendered, False)
+EndFunction
+
+; Waits (up to the device timeout) until UD is no longer locking or unlocking her devices, before the arms are touched.
+Function WaitForNicoleUdIdle(Actor akNicole)
+    GooBelt_NicoleScript loc_script = akNicole as GooBelt_NicoleScript
+    Float loc_waited = 0.0
+    while loc_script && loc_script.IsUdBusy(None, None) && loc_waited < GooBelt_Utils.DeviceTimeoutSeconds()
+        Utility.Wait(GooBelt_Utils.DevicePollSeconds())
+        loc_waited += GooBelt_Utils.DevicePollSeconds()
+    endwhile
+EndFunction
+
 ; One group of up to three alternatives that share a slot: the choice (1 to 3, 0 for none) is the one worn; the others come off first.
 Function WearNicoleChoice(Actor akNicole, Int aiChoice, Armor akInventory1, Armor akRendered1, Armor akInventory2, Armor akRendered2, \
     Armor akInventory3, Armor akRendered3)
@@ -761,7 +909,8 @@ Function WearNicoleChoice(Actor akNicole, Int aiChoice, Armor akInventory1, Armo
 EndFunction
 
 ; The Pure Goo Suit calls this whenever Nicole's companion state changes: the hood goes on for the adventure and off again when
-; she goes home. It re-reads IsHoodDue, so it needs no argument. While EquipNicoleSet runs it returns at once: that run
+; she goes home. It re-reads IsHoodDue, so it needs no argument. The combat handler uses it too, which also frees her arms for a fight and
+; binds them again afterward (ApplyNicoleBondage). While EquipNicoleSet runs it returns at once: that run
 ; applies the hood itself and re-applies it when it ends. The recovery counter keeps the recovery handler out of the equips.
 Function SetNicoleHood()
     Actor loc_nicole = NicoleRef as Actor
@@ -776,6 +925,10 @@ Function SetNicoleHood()
     _settingNicoleHood = True
 
     StorageUtil.AdjustIntValue(loc_nicole, GooBelt_Utils.NicoleBeltRecoveryKey(), 1)
+    ; The arms first: a fight needs her hands, and the hood can wait.
+    if IsNicoleBondageOn()
+        ApplyNicoleBondage(loc_nicole)
+    endif
     ApplyNicoleHood(loc_nicole)
     StorageUtil.AdjustIntValue(loc_nicole, GooBelt_Utils.NicoleBeltRecoveryKey(), -1)
 
@@ -807,8 +960,9 @@ EndEvent
 ; removal finds it), or (abWear False) takes both away through UD's authorized unlock with our removal token, like the player's
 ; spare suit; DD refuses a plain RemoveItem of a quest item. Both wait for UD, so callers hold _equippingNicoleSet or
 ; _settingNicoleHood and the recovery counter across it: OnItemRemoved theft recovery and a second EquipNicoleSet stay out
-; while UD moves her devices.
-Function WearNicolePiece(Actor akNicole, Armor akInventory, Armor akRendered, Bool abWear)
+; while UD moves her devices. A non-empty asEquipFlagKey names the integer on her that is set across the lock (the arm restraints'
+; bondage authorization, GooBelt_Utils.BondageEquipAuthorizedKey).
+Function WearNicolePiece(Actor akNicole, Armor akInventory, Armor akRendered, Bool abWear, String asEquipFlagKey = "")
     if !akInventory
         return
     endif
@@ -843,7 +997,7 @@ Function WearNicolePiece(Actor akNicole, Armor akInventory, Armor akRendered, Bo
     while loc_attempt < GooBelt_Utils.MaxRemoveAttempts()
         loc_attempt += 1
         if GooBelt_Utils.FitDeviceAndWait(self, LockedDevicesKey, akNicole, loc_libs, akInventory, akRendered, None, \
-            "", GooBelt_Utils.DeviceTimeoutSeconds(), GooBelt_Utils.DevicePollSeconds(), "Nicole's set")
+            asEquipFlagKey, GooBelt_Utils.DeviceTimeoutSeconds(), GooBelt_Utils.DevicePollSeconds(), "Nicole's set")
             return
         endif
         Debug.Trace("GooBelt: Nicole's set lock attempt " + loc_attempt + "/" + GooBelt_Utils.MaxRemoveAttempts() \
