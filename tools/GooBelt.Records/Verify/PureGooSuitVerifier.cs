@@ -355,7 +355,7 @@ internal static class PureGooSuitVerifier
         {
             var info = topic?.Responses.SingleOrDefault();
             var branch = mod.DialogBranches.SingleOrDefault(candidate => candidate.FormKey == topic?.Branch.FormKeyNullable);
-            context.Check($"Pure Goo Suit {label} topic prompt, priority and quest", string.IsNullOrEmpty(topic?.Name?.String) == (prompt is null) && (prompt is null || topic?.Name?.String == prompt)
+            context.Check($"Pure Goo Suit {label} topic prompt, priority and quest", topic is not null && string.IsNullOrEmpty(topic?.Name?.String) == (prompt is null) && (prompt is null || topic?.Name?.String == prompt)
                 && topic?.Priority == 70 && topic.Quest.FormKey == quest.FormKey);
             context.Check($"Pure Goo Suit {label} response lines", Lines(info, lines));
             context.Check($"Pure Goo Suit {label} is spoken by Nicole", IsSpokenBy(info, nicole));

@@ -20,7 +20,7 @@ Faction Property PotentialFollowerFaction Auto
 GooBelt_QuestController Property GooProtection Auto
 
 ; The player's spare suit (Nicole's Spare Soul-Goo Catsuit, Gloves, Ballet Boots and Hood), locked on at the start and removed by
-; Nicole at "How did the test go?" or through the fallback topic. Fitted and removed like The Pure Goo Belt's prototype belt.
+; Nicole at her stage-50 Blocking test speech or through the fallback topic. Fitted and removed like The Pure Goo Belt's prototype belt.
 zadLibs Property libs Auto
 UDCustomDeviceMain Property UDCDmain Auto
 Keyword Property LockableKeyword Auto
@@ -177,7 +177,7 @@ Bool Function FitPiece(Actor akActor, Armor akInventory)
 EndFunction
 
 ; Nicole takes the spare suit off the player (her authorized removal: the pieces are sealed against every other route). Called at
-; "How did the test go?" and by the fallback topic. The pieces are deleted, which is how she keeps them. The quest lock clears
+; her stage-50 Blocking test speech and by the fallback topic. The pieces are deleted, which is how she keeps them. The quest lock clears
 ; once every piece is gone; one that cannot be removed leaves the lock on and the fallback topic available.
 Function RemoveSuit()
     if _removingSuit
@@ -317,7 +317,7 @@ Function BossKilled()
     CheckTimers()
 EndFunction
 
-; "How did the test go?": she heads home to research and the four-day wait starts.
+; Her stage-50 Blocking test speech (no prompt): she heads home to research and the four-day wait starts.
 Function TestDiscussed()
     if GetStage() != 50
         return

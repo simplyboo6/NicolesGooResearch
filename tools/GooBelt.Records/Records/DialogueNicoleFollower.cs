@@ -129,10 +129,12 @@ internal static partial class Dialogue
 
         var info = NewInfo(mod, topic, FormIds.NicoleFollowFavorBlockingInfo, "GooBelt_NicoleFollowFavorBlockingInfo");
         info.Conditions.Add(SubjectIsCondition(nicole.FormKey));
-        // DD's gag branch is Blocking at priority 50, so this priority-60 blocking branch must not let a gagged Nicole speak.
+        // DD's gag quest is priority 0, so this priority-60 quest's blocking branch must not let a gagged Nicole speak.
         info.Conditions.Add(NoGagOnSubjectCondition());
         info.Conditions.Add(FollowerCondition(1));
         info.Conditions.Add(SimpleCondition(new IsInFavorStateConditionData(), CompareOperator.EqualTo, 1));
+        // This quest outranks the quest-progress quests (50), so step aside at their Blocking stages.
+        info.Conditions.AddRange(QuestProgressStageExclusions());
         info.Flags = new DialogResponseFlags { Flags = 0 };
         AddResponses(info, "Did you still need something?");
         topic.Responses.Add(info);
@@ -175,6 +177,8 @@ internal static partial class Dialogue
         var greeting = NewInfo(mod, topic, FormIds.NicoleGaggedTalkInfo, "GooBelt_NicoleGaggedTalkInfo");
         greeting.Conditions.Add(SubjectIsCondition(nicole.FormKey));
         greeting.Conditions.Add(GagOnSubjectCondition(1));
+        // This quest outranks the quest-progress quests (50), so step aside at their Blocking stages.
+        greeting.Conditions.AddRange(QuestProgressStageExclusions());
         greeting.Flags = new DialogResponseFlags { Flags = 0 };
         AddResponses(greeting, "Mmmph! Mmh-mmph.");
         topic.Responses.Add(greeting);

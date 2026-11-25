@@ -95,7 +95,7 @@ internal static class DialogueVerifier
                 "You really are a very trusting person...",
                 "If you give me a filled Black Soul Gem and five hundred septims, I'll craft you a key.",
             ]) == true);
-        context.Check("Nicole goo-done topic has no prompt", string.IsNullOrEmpty(gooDoneTopic?.Name?.String));
+        context.Check("Nicole goo-done topic has no prompt", gooDoneTopic is not null && string.IsNullOrEmpty(gooDoneTopic?.Name?.String));
         var gooDoneBranch = mod.DialogBranches.SingleOrDefault(branch => branch.FormKey == gooDoneTopic?.Branch.FormKeyNullable);
         context.Check("Nicole goo-done branch is Blocking and not top-level",
             gooDoneBranch?.Flags?.HasFlag(DialogBranch.Flag.Blocking) == true && gooDoneBranch.Flags?.HasFlag(DialogBranch.Flag.TopLevel) == false);
@@ -153,37 +153,52 @@ internal static class DialogueVerifier
             }
         }
         context.Check("lore topics have distinct branches", loreBranchKeys.Count == 4 && loreBranchKeys.Distinct().Count() == 4);
-        context.Check("forty-two player dialogue branches (27, plus the seven of Nicole's follower quest, the marriage proposal's, the farmhouse choice's, the kids topic's, the ring talk's, the Elope's and the three chains of force-greet lines)",
+        context.Check("forty-two player dialogue branches (27 top-level, 11 Blocking, and 4 with no flags: the three force-greet chains and the farmhouse choice)",
             mod.DialogBranches.Count == 42
             && mod.DialogBranches.All(branch => branch.Category == DialogBranch.CategoryType.Player)
             // The gag branch, the follower quest's favor and gagged branches, the Elope branch and the seven quest-progress branches below are the
-            // eleven Blocking branches; the rest are top level, except the force-greet chains' branches, which have no flags.
+            // eleven Blocking branches; the rest are top level, except the four flagless ones.
             && mod.DialogBranches.Count(branch => branch.Flags?.HasFlag(DialogBranch.Flag.TopLevel) == true) == 27
-            && mod.DialogBranches.Count(branch => branch.Flags?.HasFlag(DialogBranch.Flag.Blocking) == true) == 11);
+            && mod.DialogBranches.Count(branch => branch.Flags?.HasFlag(DialogBranch.Flag.Blocking) == true) == 11
+            && mod.DialogBranches.Count(branch => branch.Flags is null || branch.Flags == 0) == 4);
 
-        // Her quest-progress Blocking topics must outrank the other Blocking topics she can speak from (favor, gagged talk), or one of those
-        // would play first at the same stage.
-        var favorBlockingPriority = mod.DialogTopics.SingleOrDefault(topic => topic.EditorID == "GooBelt_NicoleFollowFavorBlockingTopic")?.Priority;
-        var gaggedTalkPriority = mod.DialogTopics.SingleOrDefault(topic => topic.EditorID == "GooBelt_NicoleGaggedTalkTopic")?.Priority;
-        context.Check("the favor and gagged-talk Blocking topics exist", favorBlockingPriority is not null && gaggedTalkPriority is not null);
-        foreach (var editorId in new[]
+        // Her quest-progress Blocking topics are prompt-less Blocking branches. Her follower quest (priority 60) outranks their quests (50), so
+        // its favor and gagged-talk starting INFOs must step aside at exactly these stages (the higher quest priority is assumed to win across
+        // quests: reasoned, unverified, PLAN.md known-unknowns).
+        var blockingStages = new List<(FormKey Quest, float Stage)>();
+        foreach (var (editorId, stage) in new (string, float)[]
         {
-            "GooBelt_NicoleGooDoneTopic",
-            "GooBelt_PureGooResultTopic",
-            "GooBelt_PureGooBriefingTopic",
-            "GooBelt_PureGooReleaseTopic",
-            "GooBelt_EvolutionBriefingTopic",
-            "GooBelt_EvolutionResultTopic",
-            "GooBelt_PureGooSuitTestTopic",
+            ("GooBelt_NicoleGooDoneTopic", 65),
+            ("GooBelt_PureGooResultTopic", 35),
+            ("GooBelt_PureGooBriefingTopic", 45),
+            ("GooBelt_PureGooReleaseTopic", 60),
+            ("GooBelt_EvolutionBriefingTopic", 20),
+            ("GooBelt_EvolutionResultTopic", 50),
+            ("GooBelt_PureGooSuitTestTopic", 50),
         })
         {
             var blockingTopic = mod.DialogTopics.SingleOrDefault(topic => topic.EditorID == editorId);
             var blockingBranch = mod.DialogBranches.SingleOrDefault(branch => branch.FormKey == blockingTopic?.Branch.FormKeyNullable);
-            context.Check($"{editorId} outranks the favor and gagged-talk topics and has a Blocking, non-top-level branch",
-                blockingTopic is not null && favorBlockingPriority is not null && gaggedTalkPriority is not null
-                && blockingTopic.Priority > favorBlockingPriority && blockingTopic.Priority > gaggedTalkPriority
+            context.Check($"{editorId} exists, is on a quest and has a Blocking, non-top-level branch",
+                blockingTopic is not null && !blockingTopic.Quest.IsNull
                 && blockingBranch?.Flags?.HasFlag(DialogBranch.Flag.Blocking) == true && blockingBranch.Flags?.HasFlag(DialogBranch.Flag.TopLevel) == false);
+            if (blockingTopic is not null)
+            {
+                blockingStages.Add((blockingTopic.Quest.FormKey, stage));
+            }
         }
+
+        foreach (var infoEditorId in new[] { "GooBelt_NicoleFollowFavorBlockingInfo", "GooBelt_NicoleGaggedTalkInfo" })
+        {
+            var startInfo = mod.DialogTopics.SelectMany(topic => topic.Responses).SingleOrDefault(info => info.EditorID == infoEditorId);
+            context.Check($"{infoEditorId} exists and steps aside (GetStage != stage, joined with AND) at all seven quest-progress stages",
+                startInfo is not null && blockingStages.Count == 7
+                && blockingStages.All(entry => startInfo.Conditions.Any(condition =>
+                    condition.Data is IGetStageConditionDataGetter stage && stage.Quest.Link.FormKey == entry.Quest
+                    && condition.CompareOperator == CompareOperator.NotEqualTo && (condition.Flags & Condition.Flag.OR) == 0
+                    && condition is IConditionFloatGetter { ComparisonValue: var found } && found == entry.Stage)));
+        }
+
         context.Check("GooProtection dialogue view", mainView is not null && mainView.Quest.FormKey == main?.FormKey);
         context.Check("GooProtection view has eleven branches", mainView?.Branches.Count == 11);
         FormKey?[] expectedMainBranchKeys =
@@ -401,7 +416,7 @@ internal static class DialogueVerifier
             context.Check($"Goo Evolution {label} stage {stage} condition", HasStage(info, evolution?.FormKey, CompareOperator.EqualTo, stage) && IsSpokenBy(info, nicole?.FormKey));
             context.Check($"Goo Evolution {label} fragment {fragment}", info?.VirtualMachineAdapter?.ScriptFragments?.OnEnd is { } end && end.ScriptName == fragment && end.FragmentName == "Fragment_0");
             context.Check($"Goo Evolution {label} goodbye flag is {goodbye}", IsGoodbye(info) == goodbye);
-            context.Check($"Goo Evolution {label} has {(blocking ? "no prompt" : "a prompt")}", string.IsNullOrEmpty(topic?.Name?.String) == blocking);
+            context.Check($"Goo Evolution {label} has {(blocking ? "no prompt" : "a prompt")}", topic is not null && string.IsNullOrEmpty(topic.Name?.String) == blocking);
             context.Check($"Goo Evolution {label} is a {(blocking ? "Blocking" : "top-level")} branch on Goo Evolution",
                 branch is not null && branch.Quest.FormKey == evolution?.FormKey && branch.StartingTopic.FormKeyNullable == topic?.FormKey
                 && branch.Flags?.HasFlag(blocking ? DialogBranch.Flag.Blocking : DialogBranch.Flag.TopLevel) == true

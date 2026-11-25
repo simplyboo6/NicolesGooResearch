@@ -25,6 +25,18 @@ internal static class NicoleFollowerVerifier
     private const string FollowerCount = "GetGlobalValue Skyrim.esm:0BCC98";
     private const string GooProtectionStage = "GetStage GooBelt.esp:000812";
     private const string SuitStage = "GetStage GooBelt.esp:000948";
+    // Her seven Blocking quest-progress stages (GooDone, Pure Goo Belt 35/45/60, Evolution 20/50, Suit test): the favor and gagged-talk starting
+    // INFOs step aside at each, because the follower quest (60) outranks those quests (50).
+    private static readonly string[] QuestProgressExclusions =
+    [
+        "GetStage GooBelt.esp:000812 != 65",
+        "GetStage GooBelt.esp:000904 != 35",
+        "GetStage GooBelt.esp:000904 != 45",
+        "GetStage GooBelt.esp:000904 != 60",
+        "GetStage GooBelt.esp:00087A != 20",
+        "GetStage GooBelt.esp:00087A != 50",
+        "GetStage GooBelt.esp:000948 != 50",
+    ];
     private const string BarkChance = "GetRandomPercent <= 35";
     private const string InHouse = "GetInCell GooBelt.esp:001AC8 == 1";
     private const string DialogueFollower = "Skyrim.esm:0750BA";
@@ -79,7 +91,7 @@ internal static class NicoleFollowerVerifier
         new(0x9B1, "GooBelt_NicoleFollowFavorBlockingTopic", null, DialogTopic.CategoryEnum.Topic, DialogTopic.SubtypeEnum.Custom, "CUST", 50, 0x9B2,
         [
             new(0x9B3, "GooBelt_NicoleFollowFavorBlockingInfo", "Did you still need something?", 0,
-                [IsNicole, NoGag, $"{Follower} == 1", "IsInFavorState == 1"], Links: [0x9B4, 0x9B6]),
+                [IsNicole, NoGag, $"{Follower} == 1", "IsInFavorState == 1", .. QuestProgressExclusions], Links: [0x9B4, 0x9B6]),
         ]),
         new(0x9B4, "GooBelt_NicoleFollowFavorContinueTopic", "Yes. Let me show you.", DialogTopic.CategoryEnum.Topic, DialogTopic.SubtypeEnum.Custom,
             "CUST", 50, 0x9B2,
@@ -105,7 +117,7 @@ internal static class NicoleFollowerVerifier
         // conditions and fragment, with the gag gate last).
         new(0xAE0, "GooBelt_NicoleGaggedTalkTopic", null, DialogTopic.CategoryEnum.Topic, DialogTopic.SubtypeEnum.Custom, "CUST", 50, 0xAE1,
         [
-            new(0xAE2, "GooBelt_NicoleGaggedTalkInfo", "Mmmph! Mmh-mmph.", 0, [IsNicole, Gagged], Links: [0xAE3, 0xAE5, 0xAE7, 0xAE9, 0xAEB]),
+            new(0xAE2, "GooBelt_NicoleGaggedTalkInfo", "Mmmph! Mmh-mmph.", 0, [IsNicole, Gagged, .. QuestProgressExclusions], Links: [0xAE3, 0xAE5, 0xAE7, 0xAE9, 0xAEB]),
         ]),
         new(0xAE3, "GooBelt_NicoleGaggedFollowTopic", "Follow me.", DialogTopic.CategoryEnum.Topic, DialogTopic.SubtypeEnum.Custom, "CUST", 50, 0xAE1,
         [
@@ -391,6 +403,7 @@ internal static class NicoleFollowerVerifier
             CompareOperator.LessThan => "<",
             CompareOperator.GreaterThanOrEqualTo => ">=",
             CompareOperator.LessThanOrEqualTo => "<=",
+            CompareOperator.NotEqualTo => "!=",
             var other => other.ToString(),
         };
         var value = condition is IConditionFloatGetter number ? number.ComparisonValue.ToString(CultureInfo.InvariantCulture) : "(global)";

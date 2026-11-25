@@ -331,7 +331,7 @@ internal static class PureGooBeltVerifier
         {
             var info = topic?.Responses.SingleOrDefault();
             var branch = mod.DialogBranches.SingleOrDefault(candidate => candidate.FormKey == topic?.Branch.FormKeyNullable);
-            context.Check($"Pure Goo {label} topic prompt", string.IsNullOrEmpty(topic?.Name?.String) == (prompt is null) && (prompt is null || topic?.Name?.String == prompt) && topic?.Priority == 70);
+            context.Check($"Pure Goo {label} topic prompt", topic is not null && string.IsNullOrEmpty(topic?.Name?.String) == (prompt is null) && (prompt is null || topic?.Name?.String == prompt) && topic?.Priority == 70);
             context.Check($"Pure Goo {label} topic is on The Pure Goo Belt", topic?.Quest.FormKey == quest.FormKey);
             context.Check($"Pure Goo {label} response lines", Lines(info, lines));
             context.Check($"Pure Goo {label} stage {stage} condition", HasStage(info, quest.FormKey, CompareOperator.EqualTo, stage) && IsSpokenBy(info, nicole?.FormKey));

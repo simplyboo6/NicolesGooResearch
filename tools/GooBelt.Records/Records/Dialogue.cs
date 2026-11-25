@@ -139,6 +139,24 @@ internal static partial class Dialogue
     // topics sit above Nicole's lore topics.
     private const float QuestProgressTopicPriority = 70;
 
+    // The (quest, stage) of each of Nicole's seven prompt-less Blocking quest-progress topics: GooDone, the Pure Goo Belt's result, briefing
+    // and release, the Goo Evolution briefing and result, and the Pure Goo Suit test. Topic priority only orders topics within a quest; across
+    // quests the higher quest priority is assumed to win (reasoned, unverified). Her follower quest (60) outranks these quests (50), so its
+    // favor and gagged-talk Blocking INFOs step aside at exactly these stages, built from this one list so it cannot drift.
+    private static readonly (FormKey Quest, ushort Stage)[] QuestProgressBlockingStages =
+    [
+        (FormIds.GooProtectionQuest, 65),
+        (FormIds.PureGooBeltQuest, 35),
+        (FormIds.PureGooBeltQuest, 45),
+        (FormIds.PureGooBeltQuest, 60),
+        (FormIds.GooEvolutionQuest, 20),
+        (FormIds.GooEvolutionQuest, 50),
+        (FormIds.PureGooSuitQuest, 50),
+    ];
+
+    private static IEnumerable<ConditionFloat> QuestProgressStageExclusions() =>
+        QuestProgressBlockingStages.Select(entry => StageCondition(entry.Quest, CompareOperator.NotEqualTo, entry.Stage));
+
     private static DialogBranch BuildNicoleDialogue(SkyrimMod mod, Quest main, Npc nicole)
     {
         var topic = mod.DialogTopics.AddNew().WithFormKey(FormIds.NicoleKeyTopic);
@@ -582,8 +600,9 @@ internal static partial class Dialogue
             topic.Name = options.Name;
         }
 
-        // Priority 70 outranks the favor Blocking topic (60), the gagged-talk Blocking topic (50) and DD's gag branch (50), so a
-        // Blocking quest-progress line wins when she has something to say.
+        // Priority 70 orders this topic within its quest. Across quests the higher quest priority is assumed to win (reasoned, unverified):
+        // the follower quest (60) outranks these quests (50), so its favor and gagged-talk INFOs carry stage exclusions
+        // (QuestProgressBlockingStages), and DD's gag quest (0) loses to them.
         topic.Priority = QuestProgressTopicPriority;
         topic.Quest = new FormLinkNullable<IQuestGetter>(quest.FormKey);
         topic.Category = DialogTopic.CategoryEnum.Topic;
