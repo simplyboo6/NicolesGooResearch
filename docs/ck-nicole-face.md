@@ -50,6 +50,21 @@ Do not copy the `.tga` that CK also writes; the game does not use it.
 
 Any face, head-part or weight change requires re-copying both files.
 
+## KS Hair look
+
+The optional KS Hairdos option (`GooBelt - KS Hair.esp`, FOMOD folder `10 KS Hair`) ships its own FaceGen pair in
+`assets/optional/ks-hair/`, which overwrites the Core pair at install. Re-export whenever Nicole's base face changes:
+
+1. Run the build, then load the generated `build/GooBelt - KS Hair.esp` in CK together with `KS Hairdo's.esp`.
+2. Select Nicole and press `Ctrl+F4`.
+3. Copy both files from the MO2 `overwrite/` folder (CK writes them under a `GooBelt - KS Hair.esp/` folder) into
+   `assets/optional/ks-hair/`, under the `GooBelt.esp/` folder names: `meshes/actors/character/facegendata/facegeom/GooBelt.esp/00000811.nif`
+   (lowercase `.nif`) and `textures/actors/character/facegendata/facetint/GooBelt.esp/00000811.dds`. The game looks FaceGen up under the
+   NPC's origin plugin (`GooBelt.esp`), so these are the correct names.
+4. Delete the exported files from `overwrite/`.
+
+The build verifier checks that the KS NIF embeds `0Nomi` and not `HairFemaleNord17` (and the Core NIF the reverse), which catches a stale export.
+
 ## Stats and what code owns
 
 **Speed Mult** must be `100` on Nicole's own record (`0` freezes her). Do not delete or recreate

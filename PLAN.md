@@ -246,9 +246,13 @@ in `packaging/TESTPLAN.txt`. One reviewer pass run (2026-11-25), findings applie
   stats, level, flags, factions, spells/perks, AI data, packages, outfit, scripts and quest
   bindings.
 
+0.3.147 (`nicole-new-look`, 2026-11-26): the optional `GooBelt - KS Hair.esp` patch (KS Hairdos hair "0Nomi") and the FOMOD packaging; verifier PASS 9668. Unverified in game: the KS hair renders without a dark face, and the FOMOD installs correctly in MO2.
+
 ## Active known-unknowns
 
 In-game, unless stated. Test steps are in "Open work" below and `docs/testplan-full.txt`.
+
+- KS Hairdos permissions: the KS FaceGen NIF embeds KS's Nomi hair mesh; check before any public release.
 
 - Cross-quest Blocking priority (0.3.145, TESTPLAN PG14; reasoned, unverified): that between Blocking branches on different quests the higher quest priority wins, so the follower quest (60) would beat our quests (50) and the favor and gagged-talk starting INFOs carry the seven stage exclusions; and that DD's `zadGag` (quest priority 0) loses to our 50. If the engine orders by topic priority instead, the exclusions are harmless but the ordering needs rechecking.
 - Same-conversation replay of a Blocking line (0.3.145, TESTPLAN PG15; reasoned, unverified): the non-Goodbye lines (stage 65, Pure Goo 35/45/60, Evolution 20/50) return to her menu; if the engine re-picks Blocking topics then while the `OnEnd` stage advance is still pending or has failed, she could repeat the speech in the same conversation. No design change made.
@@ -638,6 +642,8 @@ requires an in-game check.
 - **UD's `_specialMenu` crashes on a null message (0.3.142).** `_specialMenu` (`UD_CustomDevice_RenderScript.psc:3091`) shows `UD_SpecialMenuInteraction` through UDNative's `ShowArrayNonBlockingTemplate`, which dereferences the message's buttons natively (`UnforgivingDevicesNative/src/UD_Messagebox.cpp:56-70`, in the parent folder `/home/author/projects/skyrim_ae/UnforgivingDevicesNative`). A crash there with a null message was seen in game on 0.3.141 (`crash-2026-11-25-17-17-30.log`); the stale retired MESG `0xA80` in the save's ring script is the likely cause (reasoned, unverified).
 
 Evidence is `file:line` into `Scripts/Source` and the pinned `tools/deps` sources unless stated.
+
+- **FaceGen is looked up under the origin plugin folder (0.3.147; reasoned for the game side, unverified in game).** The KS FaceGen NIF `assets/optional/ks-hair/meshes/actors/character/facegendata/facegeom/GooBelt.esp/00000811.nif` embeds the tint path `Data\Textures\actors\character\FaceGenData\FaceTint\GooBelt.esp\00000811.dds`, although CK wrote the export under a `GooBelt - KS Hair.esp/` folder. The game resolves an NPC's FaceGen by its origin plugin (`GooBelt.esp`), so the KS option ships the files under `GooBelt.esp/` and they overwrite Core's.
 
 ### Deliberate equips (0.3.127; reasoned, unverified in game, TESTPLAN S5b/SM10b)
 

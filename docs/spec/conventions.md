@@ -55,7 +55,7 @@ Not CK residue:
 
 ### Phase 4 — Packaging and walkthrough
 
-- Build a FOMOD from a clean tree.
+- Build a FOMOD from a clean tree. It exists (`packaging/fomod/`, built by `tools/build-package.sh`) with a "Nicole's hair" step: Vanilla hair (default) or the KS Hairdos hair (`GooBelt - KS Hair.esp`).
 - Add/retain a GitHub Actions workflow that builds a CI-versioned package from pinned
   dependencies and uploads it.
 - Write `WALKTHROUGH.md` covering the manual residue and the player-facing walkthrough/test
