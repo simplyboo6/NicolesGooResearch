@@ -1,9 +1,9 @@
 Scriptname GooBelt_SoulGooMonitorScript extends Quest
 {Soul-Goo monitor (docs/spec/devices/soul-goo.md "Soul-Goo set" and "Monitor"). Blocking: a device in a category a worn
- Soul-Goo piece blocks (for the catsuit: heavy bondage, plugs, piercings, harnesses and corsets; for the gloves,
+ Soul-Goo piece blocks (for the catsuit: heavy bondage, chastity belts and bras, plugs, piercings, harnesses and corsets; for the gloves,
  mittens; for the boots, hobbles and shackles; for the hood, gags and blindfolds) that locks onto any actor wearing the
  piece (the player, Nicole in her own Soul-Goo outfit, or a follower) is removed again, unless it is ours, a quest
- device or a generic-blocked one, or the player equipped it deliberately. The catsuit has no chastity function and
+ device or a generic-blocked one, or the player equipped it deliberately. The catsuit is not itself a chastity device and
  covers nothing.}
 
 zadLibs Property libs Auto
@@ -81,6 +81,8 @@ Keyword _kwPiercingsVaginal = None
 Keyword _kwPiercingsNipple = None
 Keyword _kwHarness = None
 Keyword _kwCorset = None
+Keyword _kwBelt = None
+Keyword _kwBra = None
 
 ; Runs at startup and on every game load (from the alias).
 Function Setup()
@@ -124,6 +126,8 @@ Function SetupBlockKeywords()
     _kwPiercingsNipple = libs.zad_DeviousPiercingsNipple
     _kwHarness = libs.zad_DeviousHarness
     _kwCorset = libs.zad_DeviousCorset
+    _kwBelt = libs.zad_DeviousBelt
+    _kwBra = libs.zad_DeviousBra
 EndFunction
 
 ; Devious Interests compatibility: True when DeviousInterests.esp is loaded. Looked up once per game load; without it
@@ -317,15 +321,16 @@ Bool Function IsBlockedBySoulGoo(Actor akWearer, Armor akRendered)
     endif
 
     if WearsKind(akWearer, SoulGooCatsuitList, 0)
-        ; The catsuit has no chastity function, so the plugs, piercings, harnesses and corsets that a trap or script
-        ; forces on its wearer are pushed off like the heavy bondage. DD's Plug (Pair) carries both plug keywords and
+        ; The catsuit is not itself a chastity device, so the chastity belts and bras, plugs, piercings, harnesses and corsets that
+        ; a trap or script forces on its wearer are pushed off like the heavy bondage. DD's Plug (Pair) carries both plug keywords and
         ; is one removal.
         if akRendered.HasKeyword(_kwHeavyBondage) || akRendered.HasKeyword(_kwStraitJacket) \
             || akRendered.HasKeyword(_kwYoke) || akRendered.HasKeyword(_kwElbowTie) \
             || akRendered.HasKeyword(_kwPetSuit) \
             || akRendered.HasKeyword(_kwPlugAnal) || akRendered.HasKeyword(_kwPlugVaginal) \
             || akRendered.HasKeyword(_kwPiercingsVaginal) || akRendered.HasKeyword(_kwPiercingsNipple) \
-            || akRendered.HasKeyword(_kwHarness) || akRendered.HasKeyword(_kwCorset)
+            || akRendered.HasKeyword(_kwHarness) || akRendered.HasKeyword(_kwCorset) \
+            || akRendered.HasKeyword(_kwBelt) || akRendered.HasKeyword(_kwBra)
             return True
         endif
     endif

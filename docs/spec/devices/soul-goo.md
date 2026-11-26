@@ -14,7 +14,7 @@ the Black piece and to every armored piece of that type, unless it says otherwis
 | **Black Soul-Goo Chastity Belt** | `zadNG_beltEboniteBlack_ID` `A2001E` | Same as the Goo-Steel belt: anal and vaginal plugs, vaginal piercings | none | `GooBelt_SoulGooBelt_Inventory` / `_Rendered` |
 | **Red Soul-Goo Chastity Belt** | `zadNG_beltEboniteRed_ID` `A20026` (ARMA `A20024`) | As the Black belt | none | `GooBelt_SoulGooBeltRed_Inventory` / `_Rendered` |
 | **White Soul-Goo Chastity Belt** | `zadNG_beltEboniteWhite_ID` `A20028` (ARMA `A20025`) | As the Black belt | none | `GooBelt_SoulGooBeltWhite_Inventory` / `_Rendered` |
-| **Black Soul-Goo Catsuit** | `zadNG_CatsuitLatexBlack_ID` `A1001B` | suits, arm cuffs | heavy bondage (armbinders, yokes, elbow binders, straitjackets), anal and vaginal plugs, vaginal and nipple piercings, harnesses, corsets | `GooBelt_SoulGooCatsuit_Inventory` / `_Rendered` |
+| **Black Soul-Goo Catsuit** | `zadNG_CatsuitLatexBlack_ID` `A1001B` | suits, arm cuffs | heavy bondage (armbinders, yokes, elbow binders, straitjackets), chastity belts and bras, anal and vaginal plugs, vaginal and nipple piercings, harnesses, corsets | `GooBelt_SoulGooCatsuit_Inventory` / `_Rendered` |
 | **Black Soul-Goo Gloves** | `zadx_catsuit_gloves_black_Inventory` `03D2C6` | gloves | bondage mittens | `GooBelt_SoulGooGloves_Inventory` / `_Rendered` |
 | **Black Soul-Goo Ballet Boots** | `zadx_catsuit_balletboots_black_Inventory` `03D2D4` | boots, leg cuffs | hobble skirts, ankle shackles | `GooBelt_SoulGooBoots_Inventory` / `_Rendered` |
 | **Black Soul-Goo Hood** | `zadx_hood_rubber_openeyesmouth_black_Inventory` `03D859` ("Black Ebonite Mask (Open)") | hoods, collars (its mask has a collar-like band) | gags, blindfolds | `GooBelt_SoulGooHood_Inventory` / `_Rendered` |
@@ -137,7 +137,7 @@ cannot count a piece twice.
 - All five Black pieces, and the armored pieces (which share every mechanic in this section), are inescapable, use the
   Soul Lock and are removed only with the Soul Key, like the Goo-Steel belt. They obey a Warded removal lockout (sealed) but
   never start or extend one, carry no ward charm (`ObeysWardedLockout` only). The belt is a put-back cover
-  ([put-back](warded.md#covered-devices-are-put-back)); the catsuits have no chastity function and cover nothing.
+  ([put-back](warded.md#covered-devices-are-put-back)); the catsuits are not chastity devices and cover nothing.
 - **Primary keyword and slots.** Each rendered device's primary (UD/DD type) keyword and worn slots
   are those of its DD source: belt `zad_DeviousBelt` slot 49; catsuit `zad_DeviousSuit` slots 32, 34
   and 38 (no slot 58); gloves `zad_DeviousGloves` slot 33; boots `zad_DeviousBoots` slot 37; hood `zad_DeviousHood`
@@ -145,15 +145,16 @@ cannot count a piece twice.
   keyword or a slot, except the Soul-Goo belt and the other belts (slot 49), which never coexist.
 - **Keyword blocking** works as for the belt: UD and DD refuse to lock a device whose primary
   keyword the wearer already wears (`UD_CustomDevice_EquipScript.psc:678`; DD `zadEquipScript.psc:181`),
-  silent equips included. So while the catsuit is worn, other mods' cuffs, belts and bras are refused
+  silent equips included. So while the catsuit is worn, other mods' arm cuffs and suits are refused
   too, and while the hood is worn, other mods' collars.
-- **No chastity function.** The rendered catsuit carries no belt, bra, plug, piercing or harness keyword and does
+- **Not a chastity device.** The rendered catsuit carries no belt, bra, plug, piercing or harness keyword and does
   not occupy slot 49, 56 or 58, so UD does not count the wearer as belted (UD counts a worn harness keyword as a belt for
   piercings and `ActorBelted` looks in slot 58 for it; see `PLAN.md` verified facts, "UD already makes plugs and piercings
   inaccessible"). The catsuit keeps `zad_DeviousSuit`, `zad_DeviousArmCuffs` (so other mods' arm cuffs are refused),
-  `zad_Lockable`, `zad_QuestItem`, `zad_NoHide` and UD's device keyword. It renders only the Tight catsuit (`A1001D`).
-- **Plugs, piercings, harnesses and corsets under the catsuit** are not refused by UD or by our equip script; the
-  Soul-Goo monitor pushes off any that a trap, script or NPC locks on (see "Monitor"). The player can still equip them
+  `zad_Lockable`, `zad_QuestItem`, `zad_NoHide` and UD's device keyword. It renders only the Tight catsuit (`A1001D`). The monitor nevertheless pushes
+  off other mods' chastity belts and bras (see below).
+- **Chastity belts and bras, plugs, piercings, harnesses and corsets under the catsuit** are not refused by UD or by our equip
+  script; the Soul-Goo monitor pushes off any that a trap, script or NPC locks on (see "Monitor"). The player can still equip them
   deliberately. DD's SexLab checks look for a belt in slot 49 (`zadBQ00.psc:815-858`).
 - **Wearing the families together.** Our equip script overrides `CheckConflict` for our own
   devices only. A Soul-Goo, Goo-Steel or Warded device is not refused because of a keyword carried by
@@ -175,7 +176,7 @@ that locks onto any actor (the player, Nicole in her own Soul-Goo outfit, a foll
   `zad_QuestItem` or `zad_BlockGeneric`, or a keyword in `UDCustomDeviceMain.UD_QuestKeywords`,
   and our own devices.
 - Blocked categories: for the catsuit, heavy bondage (armbinders, yokes, elbow binders, straitjackets, pet suits),
-  anal and vaginal plugs, vaginal and nipple piercings, harnesses and corsets (DD's Plug (Pair) carries both plug keywords
+  chastity belts and bras, anal and vaginal plugs, vaginal and nipple piercings, harnesses and corsets (DD's Plug (Pair) carries both plug keywords
   and is one removal); gloves, mittens; boots, hobble skirts and ankle shackles; hood, gags and blindfolds. The Soul-Goo
   never blocks the removal of a plug or piercing.
 - Deliberate player equips are allowed: a DD inventory device (not ours) the player equips while the inventory or a

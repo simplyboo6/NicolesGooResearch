@@ -324,12 +324,15 @@ Function TestDiscussed()
     endif
 
     _backstopStart = 0.0
-    ; She lets the player out of the spare suit while she is still beside them, then heads home.
-    RemoveSuit()
-    SendNicoleHome()
+    ; Stage 60 is set first so the Blocking stage-50 speech cannot replay while the slow removal runs (UD's cleanup timeout can
+    ; make it take about 40 s). A piece that will not come off is left to the "Can you get me out of this suit?" topic, which is
+    ; offered from stage 60 while the player holds a spare piece.
     SetObjectiveCompleted(50, True)
     SetStage(60)
     SetObjectiveDisplayed(60, True)
+    ; She lets the player out of the spare suit while she is still beside them, then heads home.
+    RemoveSuit()
+    SendNicoleHome()
     _researchStart = Utility.GetCurrentGameTime()
     Debug.Trace("GooBelt: The Pure Goo Suit research started at game time " + _researchStart)
     CheckTimers()

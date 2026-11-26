@@ -529,7 +529,7 @@ EndFunction
 
 ; PUT-BACK COVERS: the covers whose worn state makes a removed plug or piercing be put back. The members are the Warded
 ; belt, Goo Evolution belt, Goo-Steel belt, Soul-Goo belt, prototype Soul-Goo belt, Warded bra, Goo-Steel bra and the Red
-; and White Soul-Goo belts. The Soul-Goo catsuits are not covers (they have no chastity function). See
+; and White Soul-Goo belts. The Soul-Goo catsuits are not covers (they are not chastity devices). See
 ; docs/spec/devices/warded.md "Covered devices are put back".
 ; The i-th put-back cover, or None past the end.
 Armor Function PutBackCoverAt(Int aiIndex)

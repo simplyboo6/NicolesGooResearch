@@ -263,12 +263,12 @@ SM10b — Deliberate equips and bondage-mode waiting (0.3.127, ~3 min)
         through that." once; taking it off makes the goo bind the arms a moment later.
   If it fails: docs/testplan-full.txt S5b, BM19.
 
-SM10c — Catsuit has no chastity function (~4 min)
-  Do: (1) Wearing the Black Soul-Goo catsuit with no belt, let a UD trap or a console-scripted lock put a plug,
-      a piercing, a harness and a corset on you, then on Nicole in her Soul-Goo set. (2) Equip each of them by hand
+SM10c — Catsuit pushes off forced chastity devices (~4 min)
+  Do: (1) Wearing the Black Soul-Goo catsuit with no belt, let a UD trap or a console-scripted lock put a chastity belt,
+      a chastity bra, a plug, a piercing, a harness and a corset on you, then on Nicole in her Soul-Goo set. (2) Equip each of them by hand
       from the inventory, then remove the plug and piercing normally.
   Check:
-    [ ] The trap- or script-locked plug, piercing, harness and corset are pushed off ("The Soul-Goo pushes the ...
+    [ ] The trap- or script-locked chastity belt, chastity bra, plug, piercing, harness and corset are pushed off ("The Soul-Goo pushes the ...
         off."), on the player and on Nicole.
     [ ] The ones you equip by hand stay on, and the plug and piercing can be removed normally.
   If it fails: docs/testplan-full.txt S4b, S6.
@@ -372,6 +372,7 @@ PS — The Pure Goo Suit  (save first; run after SM12, before SM14)
     [ ] After the kill the objective is "Talk to Nicole"; after her stage-50 test speech she walks home and the
         objective is "Visit Nicole in a few days" (no marker); the spare suit is gone from you and her hood is off; "How's the research going?" gives "Well, but quicker with
         fewer interruptions."
+    [ ] Talking to Nicole again while the spare suit pieces are still coming off does not repeat the speech.
     [ ] After four days the objective is "I wonder how Nicole's doing. I should go and check on her."; Nicole
         wears the Light Red Soul-Goo catsuit, gloves and ballet boots with the Warded collar, cuffs and belt
         (no bra, no hood, no Black Soul-Goo pieces).

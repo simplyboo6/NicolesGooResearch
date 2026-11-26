@@ -70,7 +70,9 @@ and no menu first (reasoned, unverified; in-game check in the PG-series of `docs
 - The INFO's condition is "quest stage == X". The stage advances in the existing end-of-line (`OnEnd`)
   fragment, as it did for the prompt version. If the speech is interrupted, or a device removal fails, the stage
   does not advance and she gives the whole speech again the next time the player talks to her. That repeat is
-  the retry.
+  the retry. Exception: The Pure Goo Suit stage 50 advances to stage 60 before it removes the spare suit (the removal
+  is slow and the speech replayed during it); a failed removal is covered by that quest's "Can you get me out of this
+  suit?" fallback topic instead of a repeat.
 - Topic priority 70 orders these topics within their quest. Across quests the higher quest priority is assumed to
   win between Blocking branches (reasoned, unverified; `PLAN.md` known-unknowns). Nicole's follower quest (priority
   60) outranks these quests (50), so the starting INFOs of its favor Blocking branch and its gagged-talk Blocking

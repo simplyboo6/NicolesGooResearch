@@ -151,7 +151,10 @@ When the player talks to her at stage 50 she speaks first: this is a Blocking to
 
 > I'm going to head home and do some research. Why don't you come visit in a few days?
 
-She removes the player's suit, stops following and goes home. Objective: "Visit Nicole in a few
+At the end of the speech the quest advances to stage 60 first, then she removes the player's spare suit (this can take
+about 40 seconds when UD's cleanup times out), then she stops following and goes home. Advancing first keeps the speech
+from repeating while the pieces come off. A piece that will not come off does not repeat the speech: the "Can you get me
+out of this suit?" topic (offered from stage 60 while the player holds a spare piece) is the fallback. Objective: "Visit Nicole in a few
 days", with no quest marker.
 
 ## Research
