@@ -12,6 +12,8 @@ Last packaged build 0.3.129 (`review-cleanup`): verifier PASS 7008, ESP sha256
 `5b83d8fc3aac5dc59055ac79396ed5b9ce252f6c79cf55d44ab592b103eab712`, not yet packaged). Only part of the mod has been play-tested: the open in-game checks are listed in "Open work" below, with
 their steps in `docs/testplan-full.txt` and the shipped smoke run `packaging/TESTPLAN.txt`.
 
+0.3.146 (`nicole-new-look`, 2026-11-26): Nicole's new look (KS-free vanilla hair, re-exported FaceGen) and the farmhouse interior door owned by her household; verifier PASS 9646, ESP sha256 `90fa84b7abaa9331f19089cd1d6012d3922042473f914328707560e1670ba07c`. Unverified in game: her new face renders without a dark-face mismatch.
+
 0.3.145 (`nicole-blocking-quest-lines`, 2026-11-25): Nicole's seven quest-progress lines are prompt-less Blocking topics and her follower quest's favor and gagged-talk starting INFOs step aside at those stages; verifier PASS 9646, 79 PEX, 275 voice files, ESP sha256 `cd70fc459729cef15bbd78c9404496a710f82def38fa5b247ca70d0680dd13ba`, ZIP sha256 `78cd101ac5409892997cc01f52f8af1e95c5bbb50a683422ab24882e219e8d21`. Unverified in game: the Blocking behavior (TESTPLAN PG14-PG15 and the other six lines).
 
 Phase 5 (Nicole's Ring) is built on `nicole-marriage` and packaged as 0.3.143 (2026-11-25): verifier PASS 9624, ESP
