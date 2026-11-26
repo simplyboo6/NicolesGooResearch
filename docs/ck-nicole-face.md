@@ -4,8 +4,10 @@ This guide explains how Nicole's face works and what to do after changing it in 
 (CK). It keeps its old filename because other docs link to it.
 
 Nicole is `GooBelt_Nicole` in the tracked manual source `assets/ck/GooBelt.esp`.
-She has **no template** and no template flags. Her head parts, morphs and tints currently equal
-`NordFemalePreset09` (`Skyrim.esm:0x10AB8D`), but they live on her own record.
+She has **no template** and no template flags. Her head parts, morphs and tints live on her own
+record. They started as `NordFemalePreset09` (`Skyrim.esm:0x10AB8D`); since 0.3.146 she has
+`HairFemaleNord17` (`0x0EAA74`), `HairColor08MediumBrown` (`0x0A0432`) and the
+`SkinHeadFemaleNord` head texture (`0x03B522`), with her own morphs and tints.
 
 ## Why she needs face files
 
@@ -30,9 +32,11 @@ Do not copy the `.tga` that CK also writes; the game does not use it.
 
 1. Edit Nicole in CK (Object Window, Actors, Actor, select `GooBelt_Nicole`), then save the
    plugin.
-2. In this setup, **saving the plugin in CK writes the face files to MO2 `overwrite/`**. Observed
-   2026-11-07: the files were stamped within 60 ms of the save, even though CKPE's
-   `bDisableAutoFaceGen=true` is set. Why the CKPE setting does not apply is unknown.
+2. Saving the plugin in CK writes the face files to MO2 `overwrite/` only while CKPE's
+   `bDisableAutoFaceGen=false` (`[FaceGen]` in `CreationKitPlatformExtended.toml` in the game
+   folder). On 2026-11-26 it was `true` and a save wrote no face files; after setting it to
+   `false` the next export wrote both files to `overwrite/` (whether from a save or `Ctrl+F4`
+   was not recorded). The 2026-11-07 note that a save wrote them despite `true` is unexplained.
 3. To export without saving, select Nicole in the Object Window first and press `Ctrl+F4`. On
    this KDE desktop KWin intercepts it as the global "Switch to Desktop 4" shortcut; unbind that
    shortcut to use the hotkey.
@@ -41,7 +45,8 @@ Do not copy the `.tga` that CK also writes; the game does not use it.
      above, with a lowercase `.nif` name;
    - `Textures/Actors/Character/FaceGenData/FaceTint/GooBelt.esp/00000811.dds` to the DDS path
      above.
-5. Rebuild once with `tools/build-package.sh <version>`.
+5. Rebuild once with `tools/build-package.sh <version>`, then delete the copies in MO2
+   `overwrite/` once the new package is installed, so they do not mask a later package.
 
 Any face, head-part or weight change requires re-copying both files.
 

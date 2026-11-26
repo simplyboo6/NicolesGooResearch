@@ -191,8 +191,8 @@ in `packaging/TESTPLAN.txt`. One reviewer pass run (2026-11-25), findings applie
     - `CHANGELOG.md`, and a packaged `0.3.x` build through `tools/build-package.sh`.
   - [ ] **In-game acceptance** (TESTPLAN NR1-NRn), including runs with and without NFF, and with and without
     Devious Curses follower curses.
-  - Not required for Phase 5: the farmhouse interior door is still owned by vanilla `TownLoreiusFarmFaction`
-    (`0284B8`), left over from the Loreius cell copy. This is a CK fix to make separately.
+  - [x] Farmhouse interior door (`001AED`) owned by `GooBelt_NicoleHouseFaction` instead of the vanilla
+    `TownLoreiusFarmFaction` (`0284B8`) left from the Loreius copy (CK fix, 0.3.146).
 
 ## Locked decisions
 
@@ -741,9 +741,11 @@ Evidence is `file:line` into `Scripts/Source` and the pinned `tools/deps` source
   max 50, +50 health / +500 magicka, the four-package routine and a static tiered spell/perk list.
   No Destruction spells or perks.
 - **Nicole exported face (0.3.50):** the source NPC `GooBelt_Nicole` has no template and
-  no template flags; head parts, morphs and tints equal `NordFemalePreset09` (`Skyrim.esm:0x10AB8D`),
+  no template flags; head parts, morphs and tints started as `NordFemalePreset09` (`Skyrim.esm:0x10AB8D`) and since 0.3.146
+  are her own (`HairFemaleNord17` `0x0EAA74`, `HairColor08MediumBrown` `0x0A0432`, head texture `SkinHeadFemaleNord` `0x03B522`; `assets/ck/GooBelt.esp`),
   voice `FemaleSultry` (`Skyrim.esm:0x00013AE0`) until 0.3.123; `GooBelt_NicoleVoice` `0x9A3` from 0.3.124 (`Data/FormIds.cs:372`). `00000811.nif` (FaceGeom) and `00000811.dds`
-  (FaceTint) are tracked under `assets/`. 0 of the 200 vanilla presets have FaceGen files in the
+  (FaceTint) are tracked under `assets/`. CK writes them on plugin save only with CKPE `bDisableAutoFaceGen=false`
+  (`CreationKitPlatformExtended.toml` `[FaceGen]`; a 2026-11-26 save with `true` wrote none; after setting `false` the next export wrote both — save vs `Ctrl+F4` not recorded, so reasoned, unverified for save alone). 0 of the 200 vanilla presets have FaceGen files in the
   BSAs, so a preset template cannot supply a baked face. "The engine builds a preset-templated head
   without baked morphs/tint" is reasoned, unverified.
 - **Nicole daily routine:** packages in order: `GooBelt_NicoleWorkForgePackage` (vanilla
