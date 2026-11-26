@@ -104,6 +104,7 @@ internal static class EspVerifier
         PapyrusFormIdsVerifier.Verify(context, VerifyPaths.RepoRoot());
         VoiceVerifier.Verify(context, VerifyPaths.RepoRoot());
         VerifySeq(context, path);
+        KsHairPatchVerifier.Verify(context, path, VerifyPaths.RepoRoot());
         context.Check(
             "HEDR record count matches the file",
             HeaderFix.ReadRecordCount(path) == HeaderFix.CountRecordsAndGroups(path));

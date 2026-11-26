@@ -1,0 +1,41 @@
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://qconsulting.ca/fo3/ModConfig5.0.xsd">
+  <moduleName>Nicole's Goo Research</moduleName>
+  <requiredInstallFiles>
+    <folder source="00 Core" destination="" />
+  </requiredInstallFiles>
+  <installSteps order="Explicit">
+    <installStep name="Nicole's hair">
+      <optionalFileGroups order="Explicit">
+        <group name="Hair" type="SelectExactlyOne">
+          <plugins order="Explicit">
+            <plugin name="Vanilla hair">
+              <description>Nicole keeps her vanilla hairstyle. Nothing else is installed.</description>
+              <typeDescriptor>
+                <type name="Recommended" />
+              </typeDescriptor>
+            </plugin>
+            <plugin name="KS Hairdos hair">
+              <description>Gives Nicole the KS Hairdos hair "0Nomi" through the optional patch GooBelt - KS Hair.esp, with matching face files. Requires KS Hairdos SSE; enable GooBelt - KS Hair.esp after GooBelt.esp and KS Hairdo's.esp. To switch back to vanilla hair, reinstall and choose Vanilla hair.</description>
+              <files>
+                <folder source="10 KS Hair" destination="" priority="1" />
+              </files>
+              <typeDescriptor>
+                <dependencyType>
+                  <defaultType name="NotUsable" />
+                  <patterns>
+                    <pattern>
+                      <dependencies>
+                        <fileDependency file="KS Hairdo's.esp" state="Active" />
+                      </dependencies>
+                      <type name="Optional" />
+                    </pattern>
+                  </patterns>
+                </dependencyType>
+              </typeDescriptor>
+            </plugin>
+          </plugins>
+        </group>
+      </optionalFileGroups>
+    </installStep>
+  </installSteps>
+</config>

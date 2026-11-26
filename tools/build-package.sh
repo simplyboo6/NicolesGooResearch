@@ -2,6 +2,9 @@
 # Build a complete MO2-ready Nicole's Goo Research archive from the generated ESP, compiled PEX,
 # packaging templates and loose textures.
 #
+# The archive is a FOMOD installer: fomod/ plus "00 Core" (always installed) and "10 KS Hair" (the optional
+# KS Hairdos hair: GooBelt - KS Hair.esp and the matching FaceGen files).
+#
 # Usage: tools/build-package.sh <version>
 #   e.g. tools/build-package.sh 0.1.17
 #
@@ -42,6 +45,12 @@ SOUND_SOURCE=${SOUND_SOURCE:-"$ROOT/assets/sound"}
 FACE_GEOM="meshes/actors/character/facegendata/facegeom/GooBelt.esp/00000811.nif"
 FACE_TINT="textures/actors/character/facegendata/facetint/GooBelt.esp/00000811.dds"
 TEMPLATE_DIR="$ROOT/packaging"
+FOMOD_TEMPLATE_DIR="$TEMPLATE_DIR/fomod"
+# The KS Hair option's FaceGen files (docs/ck-nicole-face.md "KS Hair look") and its patch plugin.
+KS_SOURCE="$ROOT/assets/optional/ks-hair"
+KS_ESP_NAME="GooBelt - KS Hair.esp"
+CORE_DIR="00 Core"
+KS_DIR="10 KS Hair"
 # The hand-listed Warded textures: checked in the sources and again in the archive.
 WARDED_TEXTURES=(
     goobelt/warded1/belt_wards_d.dds goobelt/warded1/belt_wards_n.dds goobelt/warded1/belt_wards_em.dds
@@ -79,7 +88,7 @@ fi
 find_dotnet
 
 if [[ "${NO_PACKAGE:-0}" != "1" ]]; then
-    for file in "$TEMPLATE_DIR/README.txt" "$TEMPLATE_DIR/TESTPLAN.txt"; do
+    for file in "$TEMPLATE_DIR/README.txt" "$TEMPLATE_DIR/TESTPLAN.txt" "$FOMOD_TEMPLATE_DIR/info.xml" "$FOMOD_TEMPLATE_DIR/ModuleConfig.xml"; do
         [[ -f "$file" ]] || fail "missing packaging template: $file"
     done
     for file in "${WARDED_TEXTURES[@]}"; do
@@ -95,6 +104,11 @@ if [[ "${NO_PACKAGE:-0}" != "1" ]]; then
     # renders with a dark face. See docs/ck-nicole-face.md.
     [[ -f "$MESH_SOURCE/${FACE_GEOM#meshes/}" ]] || fail "missing Nicole face mesh: $MESH_SOURCE/${FACE_GEOM#meshes/} (see docs/ck-nicole-face.md)"
     [[ -f "$TEXTURE_SOURCE/${FACE_TINT#textures/}" ]] || fail "missing Nicole face tint: $TEXTURE_SOURCE/${FACE_TINT#textures/} (see docs/ck-nicole-face.md)"
+    # The KS Hair option overwrites those two files with the KS-hair export.
+    [[ -f "$KS_SOURCE/$FACE_GEOM" ]] || fail "missing KS Hair face mesh: $KS_SOURCE/$FACE_GEOM (see docs/ck-nicole-face.md)"
+    [[ -f "$KS_SOURCE/$FACE_TINT" ]] || fail "missing KS Hair face tint: $KS_SOURCE/$FACE_TINT (see docs/ck-nicole-face.md)"
+    command -v xmllint >/dev/null 2>&1 || fail "xmllint not found (install libxml2-utils); it validates the FOMOD XML"
+    xmllint --noout "$FOMOD_TEMPLATE_DIR/info.xml" "$FOMOD_TEMPLATE_DIR/ModuleConfig.xml" || fail "invalid FOMOD XML under $FOMOD_TEMPLATE_DIR"
 fi
 
 cd "$ROOT"
@@ -102,12 +116,13 @@ cd "$ROOT"
 check_deps_pinned
 
 # Remove the previous outputs so the existence checks below cannot pass on leftovers.
-rm -f "$ROOT/build/GooBelt.esp" "$ROOT/build/seq/GooBelt.seq"
+rm -f "$ROOT/build/GooBelt.esp" "$ROOT/build/$KS_ESP_NAME" "$ROOT/build/seq/GooBelt.seq"
 
 echo "Generating ESP..."
 "$DOTNET" restore "$ROOT/tools/GooBelt.Records/GooBelt.Records.csproj" --locked-mode
 "$DOTNET" run --project "$ROOT/tools/GooBelt.Records" --no-restore | tee "$GEN_LOG"
 [[ -f "$ROOT/build/GooBelt.esp" ]] || fail "generator did not write build/GooBelt.esp"
+[[ -f "$ROOT/build/$KS_ESP_NAME" ]] || fail "generator did not write build/$KS_ESP_NAME"
 VERIFIER_LINE=$(grep -E '^(PASS|FAILED):' "$GEN_LOG" | tail -n 1)
 [[ "$VERIFIER_LINE" == PASS:* ]] || fail "generator did not report PASS"
 
@@ -134,6 +149,7 @@ done
 
 if [[ "${NO_PACKAGE:-0}" == "1" ]]; then
     ESP_HASH=$(sha256sum "$ROOT/build/GooBelt.esp" | awk '{print $1}')
+    KS_ESP_HASH=$(sha256sum "$ROOT/build/$KS_ESP_NAME" | awk '{print $1}')
     echo
     echo "=== GooBelt check manifest ==="
     echo "Version:  $VERSION"
@@ -142,58 +158,79 @@ if [[ "${NO_PACKAGE:-0}" == "1" ]]; then
     echo "Scripts:  ${#PEX_FILES[@]} PEX"
     printf '          %s\n' "${PEX_FILES[@]}"
     echo "ESP:      $ESP_HASH  build/GooBelt.esp"
+    echo "KS ESP:   $KS_ESP_HASH  build/$KS_ESP_NAME"
     echo "Package:  skipped (NO_PACKAGE=1)"
     exit 0
 fi
 
 STAGE=$(mktemp -d "$ROOT/build/package.XXXXXX")
-mkdir -p "$STAGE/GooBelt/Scripts" "$STAGE/GooBelt/meshes" "$STAGE/GooBelt/textures" "$STAGE/GooBelt/Sound"
-cp "$ROOT/build/GooBelt.esp" "$STAGE/GooBelt/GooBelt.esp"
+PKG="$STAGE/pkg"
+CORE="$PKG/$CORE_DIR"
+KS="$PKG/$KS_DIR"
+mkdir -p "$CORE/Scripts" "$CORE/meshes" "$CORE/textures" "$CORE/Sound" "$PKG/fomod" "$KS"
+cp "$ROOT/build/GooBelt.esp" "$CORE/GooBelt.esp"
 for file in "${PEX_FILES[@]}"; do
-    cp "$ROOT/Scripts/$file" "$STAGE/GooBelt/Scripts/"
+    cp "$ROOT/Scripts/$file" "$CORE/Scripts/"
 done
 [[ -f "$ROOT/build/seq/GooBelt.seq" ]] || fail "generator did not write build/seq/GooBelt.seq"
-mkdir -p "$STAGE/GooBelt/seq"
-cp "$ROOT/build/seq/GooBelt.seq" "$STAGE/GooBelt/seq/"
-cp -R "$MESH_SOURCE/." "$STAGE/GooBelt/meshes/"
-cp -R "$TEXTURE_SOURCE/." "$STAGE/GooBelt/textures/"
-cp -R "$SOUND_SOURCE/." "$STAGE/GooBelt/Sound/"
-sed "s/@VERSION@/$VERSION/g" "$TEMPLATE_DIR/README.txt" > "$STAGE/GooBelt/README.txt"
-sed "s/@VERSION@/$VERSION/g" "$TEMPLATE_DIR/TESTPLAN.txt" > "$STAGE/GooBelt/TESTPLAN.txt"
+mkdir -p "$CORE/seq"
+cp "$ROOT/build/seq/GooBelt.seq" "$CORE/seq/"
+cp -R "$MESH_SOURCE/." "$CORE/meshes/"
+cp -R "$TEXTURE_SOURCE/." "$CORE/textures/"
+cp -R "$SOUND_SOURCE/." "$CORE/Sound/"
+sed "s/@VERSION@/$VERSION/g" "$TEMPLATE_DIR/README.txt" > "$CORE/README.txt"
+sed "s/@VERSION@/$VERSION/g" "$TEMPLATE_DIR/TESTPLAN.txt" > "$CORE/TESTPLAN.txt"
+sed "s/@VERSION@/$VERSION/g" "$FOMOD_TEMPLATE_DIR/info.xml" > "$PKG/fomod/info.xml"
+cp "$FOMOD_TEMPLATE_DIR/ModuleConfig.xml" "$PKG/fomod/ModuleConfig.xml"
+# The staged FOMOD XML is what ships, so validate it as well.
+xmllint --noout "$PKG/fomod/info.xml" "$PKG/fomod/ModuleConfig.xml" || fail "invalid staged FOMOD XML"
+cp "$ROOT/build/$KS_ESP_NAME" "$KS/$KS_ESP_NAME"
+cp -R "$KS_SOURCE/." "$KS/"
 
 mkdir -p "$(dirname "$OUTPUT")"
 rm -f "$TMP_ZIP"
-(cd "$STAGE/GooBelt" && "$SEVEN_ZIP" a -tzip "$TMP_ZIP" . >/dev/null)
+(cd "$PKG" && "$SEVEN_ZIP" a -tzip "$TMP_ZIP" . >/dev/null)
 
-expected_esp=$(sha256sum "$STAGE/GooBelt/GooBelt.esp" | awk '{print $1}')
-actual_esp=$(unzip -p "$TMP_ZIP" GooBelt.esp | sha256sum | awk '{print $1}')
+expected_esp=$(sha256sum "$ROOT/build/GooBelt.esp" | awk '{print $1}')
+actual_esp=$(unzip -p "$TMP_ZIP" "$CORE_DIR/GooBelt.esp" | sha256sum | awk '{print $1}')
 [[ "$expected_esp" == "$actual_esp" ]] || fail "archive ESP hash does not match generated ESP"
+expected_ks_esp=$(sha256sum "$ROOT/build/$KS_ESP_NAME" | awk '{print $1}')
+actual_ks_esp=$(unzip -p "$TMP_ZIP" "$KS_DIR/$KS_ESP_NAME" | sha256sum | awk '{print $1}')
+[[ "$expected_ks_esp" == "$actual_ks_esp" ]] || fail "archive KS Hair ESP hash does not match generated ESP"
 
 EXPECTED_ENTRIES=(
-    "GooBelt.esp"
-    "README.txt"
-    "TESTPLAN.txt"
-    "$FACE_GEOM"
-    "$FACE_TINT"
-    "seq/GooBelt.seq"
+    "fomod/info.xml"
+    "fomod/ModuleConfig.xml"
+    "$CORE_DIR/GooBelt.esp"
+    "$CORE_DIR/README.txt"
+    "$CORE_DIR/TESTPLAN.txt"
+    "$CORE_DIR/$FACE_GEOM"
+    "$CORE_DIR/$FACE_TINT"
+    "$CORE_DIR/seq/GooBelt.seq"
+    "$KS_DIR/$KS_ESP_NAME"
+    "$KS_DIR/$FACE_GEOM"
+    "$KS_DIR/$FACE_TINT"
 )
 for file in "${WARDED_TEXTURES[@]}"; do
-    EXPECTED_ENTRIES+=("textures/$file")
+    EXPECTED_ENTRIES+=("$CORE_DIR/textures/$file")
 done
 for file in "${PEX_FILES[@]}"; do
-    EXPECTED_ENTRIES+=("Scripts/$file")
+    EXPECTED_ENTRIES+=("$CORE_DIR/Scripts/$file")
 done
 while IFS= read -r file; do
-    EXPECTED_ENTRIES+=("meshes/${file#"$MESH_SOURCE/"}")
+    EXPECTED_ENTRIES+=("$CORE_DIR/meshes/${file#"$MESH_SOURCE/"}")
 done < <(find "$MESH_SOURCE" -type f | LC_ALL=C sort)
 while IFS= read -r file; do
-    EXPECTED_ENTRIES+=("textures/${file#"$TEXTURE_SOURCE/"}")
+    EXPECTED_ENTRIES+=("$CORE_DIR/textures/${file#"$TEXTURE_SOURCE/"}")
 done < <(find "$TEXTURE_SOURCE" -type f | LC_ALL=C sort)
 VOICE_FILES=0
 while IFS= read -r file; do
-    EXPECTED_ENTRIES+=("Sound/${file#"$SOUND_SOURCE/"}")
+    EXPECTED_ENTRIES+=("$CORE_DIR/Sound/${file#"$SOUND_SOURCE/"}")
     VOICE_FILES=$((VOICE_FILES + 1))
 done < <(find "$SOUND_SOURCE" -type f -name '*.fuz' | LC_ALL=C sort)
+while IFS= read -r file; do
+    EXPECTED_ENTRIES+=("$KS_DIR/${file#"$KS_SOURCE/"}")
+done < <(find "$KS_SOURCE" -type f | LC_ALL=C sort)
 ARCHIVE_ENTRIES=$(unzip -Z1 "$TMP_ZIP")
 for entry in "${EXPECTED_ENTRIES[@]}"; do
     grep -Fxq "$entry" <<<"$ARCHIVE_ENTRIES" || fail "archive is missing $entry"
@@ -206,14 +243,15 @@ unzip -q "$TMP_ZIP" -d "$STAGE/unzipped"
 hash_tree() {
     (cd "$1" && find . -type f -print0 | LC_ALL=C sort -z | xargs -0 -r sha256sum)
 }
-diff <(hash_tree "$STAGE/GooBelt") <(hash_tree "$STAGE/unzipped") >/dev/null \
+diff <(hash_tree "$PKG") <(hash_tree "$STAGE/unzipped") >/dev/null \
     || fail "archive contents differ from the staged files (missing, extra or changed entries)"
 ARCHIVE_FILES=$(unzip -Z1 "$TMP_ZIP" | grep -vc '/$' || true)
-STAGED_FILES=$(find "$STAGE/GooBelt" -type f | wc -l)
+STAGED_FILES=$(find "$PKG" -type f | wc -l)
 [[ "$ARCHIVE_FILES" == "$STAGED_FILES" ]] || fail "archive has $ARCHIVE_FILES file entries, expected $STAGED_FILES"
 
 mv "$TMP_ZIP" "$OUTPUT"
 ESP_HASH=$expected_esp
+KS_ESP_HASH=$expected_ks_esp
 ZIP_HASH=$(sha256sum "$OUTPUT" | awk '{print $1}')
 trap - EXIT
 rm -rf "$STAGE" "$GEN_LOG"
@@ -225,6 +263,7 @@ echo "Source:   $GOOBELT_CK_SOURCE"
 echo "Scripts:  ${#PEX_FILES[@]} PEX"
 echo "Voice:    voice files: $VOICE_FILES"
 echo "ESP:      $ESP_HASH  build/GooBelt.esp"
+echo "KS ESP:   $KS_ESP_HASH  build/$KS_ESP_NAME"
 echo "ZIP:      $ZIP_HASH  $OUTPUT"
-echo "Archive:  ESP, SEQ, README, TESTPLAN, assets, PEX:"
+echo "Archive:  FOMOD, ESPs, SEQ, README, TESTPLAN, assets, PEX:"
 printf '          %s\n' "${PEX_FILES[@]}"

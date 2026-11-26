@@ -173,6 +173,7 @@ static int Build(string? outputArgument)
     HeaderFix.FixRecordCount(output);
     HeaderFix.FixNextFormId(output, result.NextFormId);
     SeqFile.Write(result.Mod, output);
+    KsHairPatch.Write(output);
     return VerifyAndReport(output);
 }
 

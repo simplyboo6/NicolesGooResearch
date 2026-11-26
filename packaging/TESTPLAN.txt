@@ -16,7 +16,8 @@ Setup
 0. Requires an installed Devious Devices containing textures/devious/devices/Naaitsab/lustrous/
    and meshes/devious/devices/*_go.nif (DD SE/AE 5.2; not in DD NG alone). This package ships no
    copies of them. Also needs Skyrim's Dawnguard and Dragonborn DLC (some of Nicole's spells).
-1. Install NicolesGooResearch-@VERSION@.zip in MO2.
+1. Install NicolesGooResearch-@VERSION@.zip in MO2. The FOMOD installer asks for Nicole's hair: Vanilla hair (default), or
+   KS Hairdos hair (only offered when KS Hairdo's.esp, from KS Hairdos SSE, is enabled). See KH1-KH4 below.
 2. Load order:
      Skyrim.esm
      Dawnguard.esm
@@ -29,6 +30,8 @@ Setup
      UnforgivingDevices.esp
      Devious Curses.esp  (optional: the Warded ward charm and Magic Key steps)
      GooBelt.esp         <-- last
+     KS Hairdo's.esp     (optional, KS Hair option only; before GooBelt - KS Hair.esp)
+     GooBelt - KS Hair.esp  (optional, KS Hair option only; after GooBelt.esp and KS Hairdo's.esp)
    Optional SKSE plugin: powerofthree's Papyrus Extender (puts back plugs and piercings removed from
    under the Warded belt; needed for the put-back check in SM7).
 3. Launch, load the save, wait 10 seconds (the init quest registers the token).
@@ -68,6 +71,7 @@ Contents
  SM13b Refactor and load-resume checks                   (~6 min)
  SM15 Nicole's Ring (optional, after PS)                 (~10 min)
  SM14 Log check                                          (~2 min)
+ KH   KS Hair option (optional, separate reinstalls)     (~6 min)
  PS   The Pure Goo Suit (optional, after SM12)           (~10 min)
  Report                                                  Total about 36 minutes, about 46 with PS
 
@@ -457,6 +461,28 @@ SM13b — Refactor and load-resume checks (~6 min)
     [ ] (5) Every fit and removal completes, the lockout starts, and the notification shows after the dialogue closes.
     [ ] After the load, no missing-property or missing-function warning from GooBelt_SoulGooMonitorScript.
   If it fails: docs/testplan-full.txt RS1-RS7, RL1-RL7.
+
+KH — KS Hair option (optional; needs KS Hairdos SSE; reinstalls the mod, so run it on its own)
+KH1 — Vanilla hair
+  Do: install with "Vanilla hair" selected, enable GooBelt.esp only, load, and visit Nicole.
+  Check:
+    [ ] Nicole has her vanilla hairstyle and a normal-colored face (no dark or gray face).
+    [ ] The Core install contains no "GooBelt - KS Hair.esp".
+KH2 — KS Hairdos hair
+  Do: reinstall and choose "KS Hairdos hair". Enable KS Hairdo's.esp, then GooBelt.esp, then GooBelt - KS Hair.esp (that
+      order). Load and visit Nicole.
+  Check:
+    [ ] Nicole wears the KS "Nomi" hair, with no dark face and no missing-hair seam at the hairline.
+    [ ] Her AI, dialogue and gear are unchanged from KH1 (she works, talks and wears her belt as before).
+KH3 — Option availability
+  Do: disable KS Hairdo's.esp, reinstall and open the hair step.
+  Check:
+    [ ] "KS Hairdos hair" is greyed out (not selectable); "Vanilla hair" is selectable.
+KH4 — Switching back
+  Do: reinstall with "Vanilla hair" selected and load.
+  Check:
+    [ ] Nicole has her vanilla hair again, with no dark face; "GooBelt - KS Hair.esp" is gone from the mod folder.
+  If it fails: docs/ck-nicole-face.md ("KS Hair look").
 
 SM14 — Log check
   Do: open Papyrus.0.log (path at the top) and search it.

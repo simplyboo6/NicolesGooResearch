@@ -15,6 +15,11 @@ internal static class GameForms
     public static readonly ModKey DeviousExpansion = ModKey.FromNameAndExtension("Devious Devices - Expansion.esm");
     public static readonly ModKey UnforgivingDevices = ModKey.FromNameAndExtension("UnforgivingDevices.esp");
     public static readonly ModKey DeviousCurses = ModKey.FromNameAndExtension("Devious Curses.esp");
+    // KS Hairdos is an optional hair mod: only the optional KS Hair patch masters it, never GooBelt.esp (so it is not in Masters),
+    // and its file is never read at build time (the hair is referenced by FormKey only).
+    public static readonly ModKey KsHairdos = ModKey.FromNameAndExtension("KS Hairdo's.esp");
+    // The optional patch plugin that gives Nicole the KS hair (Records/KsHairPatch.cs).
+    public static readonly ModKey KsHairPatch = ModKey.FromNameAndExtension("GooBelt - KS Hair.esp");
 
     public static readonly IReadOnlyList<ModKey> Masters =
     [
@@ -33,6 +38,9 @@ internal static class GameForms
         UnforgivingDevices,
     ];
 
+    // Nicole's vanilla hair (HairFemaleNord17) and the KS Hairdos hair the optional patch swaps it for (EditorID 0Nomi).
+    public static readonly FormKey NicoleVanillaHair = Key(Skyrim, 0x000EAA74);
+    public static readonly FormKey NicoleKsHair = Key(KsHairdos, 0x00081919);
     public static readonly FormKey CraftingSmithingForge = Key(Skyrim, 0x00088105);
     // Armor workbench (the tempering table); vanilla armor temper COBJs use it (probed in Skyrim.esm, PLAN.md verified facts).
     public static readonly FormKey CraftingSmithingArmorTable = Key(Skyrim, 0x000ADB78);

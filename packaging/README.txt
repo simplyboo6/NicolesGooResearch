@@ -5,8 +5,15 @@ Requires: SKSE64, Address Library for SKSE Plugins, PapyrusUtil, SexLab, Devious
 (plus the Devious Devices SE/AE 5.2 assets, below) and Unforgiving Devices. HearthFires.esm is also a master (Phase 5, Nicole's
 Ring); it ships with every Skyrim SE/AE install.
 
-Install: add this archive/folder in MO2 (mod name "Nicole's Goo Research") and enable it after
-its masters, in this order:
+Install: add this archive in MO2 (mod name "Nicole's Goo Research"). A FOMOD installer opens with one
+page, "Nicole's hair":
+  Vanilla hair (default)   Nicole keeps her vanilla hairstyle. Nothing extra is installed.
+  KS Hairdos hair          Gives Nicole the KS Hairdos hair "0Nomi" through the optional patch
+                           GooBelt - KS Hair.esp and matching face files. Needs KS Hairdos SSE; the option
+                           is greyed out unless KS Hairdo's.esp is active. Enable GooBelt - KS Hair.esp
+                           after both GooBelt.esp and KS Hairdo's.esp. To go back to vanilla hair,
+                           reinstall and choose Vanilla hair.
+Then enable GooBelt.esp after its masters, in this order:
   Skyrim.esm
   Dawnguard.esm                     (Skyrim DLC, included with SE/AE: some of Nicole's spells)
   HearthFires.esm                   (Skyrim DLC, included with SE/AE: the adoption and house topics of the marriage)
@@ -36,7 +43,8 @@ copies of them.
 
 Saves: saves from before 0.3.128 are not supported. Start a new game or load a save made on 0.3.128 or later.
 
-Contents:
+Contents (the archive holds fomod/ plus two folders: "00 Core" is always installed, "10 KS Hair" only
+with the KS Hairdos hair option; paths below are inside "00 Core"):
   GooBelt.esp
   Scripts/GooBelt_InitScript.pex
   Scripts/GooBelt_BeltRenderScript.pex
@@ -73,6 +81,11 @@ Contents:
   textures/goobelt/warded1/collar_ward_{d,n,em}.dds
   textures/goobelt/warded1/armcuffs_ward_{d,n,em}.dds
   textures/goobelt/warded1/legcuffs_ward_{d,n,em}.dds
+  (also textures/ and meshes/ files, Sound/ voice files, README.txt and TESTPLAN.txt)
+"10 KS Hair" (KS Hairdos hair option only):
+  GooBelt - KS Hair.esp
+  meshes/actors/character/facegendata/facegeom/GooBelt.esp/00000811.nif   (overwrites the Core copy)
+  textures/actors/character/facegendata/facetint/GooBelt.esp/00000811.dds (overwrites the Core copy)
 
 Phases 2 and 3 (Goo Protection and the evolution quests):
 - Generic guards comment when the player is visibly wearing Devious Devices.
