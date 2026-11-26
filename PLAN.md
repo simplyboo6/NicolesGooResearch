@@ -12,6 +12,8 @@ Last packaged build 0.3.129 (`review-cleanup`): verifier PASS 7008, ESP sha256
 `5b83d8fc3aac5dc59055ac79396ed5b9ce252f6c79cf55d44ab592b103eab712`, not yet packaged). Only part of the mod has been play-tested: the open in-game checks are listed in "Open work" below, with
 their steps in `docs/testplan-full.txt` and the shipped smoke run `packaging/TESTPLAN.txt`.
 
+0.3.148 (`soul-goo-catsuit-blocks-belts`, 2026-11-26): the Soul-Goo catsuit pushes off forced chastity belts and bras, The Pure Goo Suit stage 50 advances before the suit removal (no speech replay), and every Nicole speech keeps one voice mood (39 lines re-voiced); verifier PASS 9668, 79 PEX, ESP sha256 `016ea095162bcdb45bb02991578cc48de280059b922a286ec8fc7bb1c04272cf`. Unverified in game: belt and bra push-off (TESTPLAN S4b, SM10c), no replay during the removal, the re-voiced lines (listen).
+
 0.3.146 (`nicole-new-look`, 2026-11-26): Nicole's new look (vanilla hair, re-exported FaceGen) and the farmhouse interior door owned by her household; verifier PASS 9646, ESP sha256 `90fa84b7abaa9331f19089cd1d6012d3922042473f914328707560e1670ba07c`. Unverified in game: her new face renders without a dark-face mismatch.
 
 0.3.145 (`nicole-blocking-quest-lines`, 2026-11-25): Nicole's seven quest-progress lines are prompt-less Blocking topics and her follower quest's favor and gagged-talk starting INFOs step aside at those stages; verifier PASS 9646, 79 PEX, 275 voice files, ESP sha256 `cd70fc459729cef15bbd78c9404496a710f82def38fa5b247ca70d0680dd13ba`, ZIP sha256 `78cd101ac5409892997cc01f52f8af1e95c5bbb50a683422ab24882e219e8d21`. Unverified in game: the Blocking behavior (TESTPLAN PG14-PG15 and the other six lines).
@@ -211,7 +213,7 @@ in `packaging/TESTPLAN.txt`. One reviewer pass run (2026-11-25), findings applie
   stay in the player's inventory unless they are destroy-on-remove. The hood, not the catsuit, blocks
   collars (its mask has a collar-like band).
 - `Devious Devices - Expansion.esm` (DD NG) is a master; the Soul-Goo items link DD's ArmorAddons directly. Unforgiving Devices masters it too.
-- The Soul-Goo catsuits have no chastity function: they occupy slots 32/34/38 only (no slot 58), carry no belt, bra, plug, piercing or harness keyword, never refuse over a slot-58 device, and cover nothing. The Soul-Goo monitor instead pushes off plugs, piercings, harnesses and corsets that a non-player source locks on a catsuit wearer (deliberate player equips allowed); plug and piercing removal is not blocked.
+- The Soul-Goo catsuits are not chastity devices: they occupy slots 32/34/38 only (no slot 58), carry no belt, bra, plug, piercing or harness keyword, never refuse over a slot-58 device, and cover nothing. The Soul-Goo monitor instead pushes off chastity belts and bras, plugs, piercings, harnesses and corsets that a non-player source locks on a catsuit wearer (deliberate player equips allowed; belts and bras added by user decision 2026-11-26); plug and piercing removal is not blocked.
 - Independent mod: do not edit `UnforgivingDevices`, `DeviousDevicesNG`, or other mods.
 - The belt is female-only (user decision 2026-11-02).
 - Belt goo blocking covers Abadon and Purified Goo for anal/vaginal plugs and vaginal piercings;
@@ -255,7 +257,7 @@ In-game, unless stated. Test steps are in "Open work" below and `docs/testplan-f
 - KS Hairdos permissions: the KS FaceGen NIF embeds KS's Nomi hair mesh; check before any public release.
 
 - Cross-quest Blocking priority (0.3.145, TESTPLAN PG14; reasoned, unverified): that between Blocking branches on different quests the higher quest priority wins, so the follower quest (60) would beat our quests (50) and the favor and gagged-talk starting INFOs carry the seven stage exclusions; and that DD's `zadGag` (quest priority 0) loses to our 50. If the engine orders by topic priority instead, the exclusions are harmless but the ordering needs rechecking.
-- Same-conversation replay of a Blocking line (0.3.145, TESTPLAN PG15; reasoned, unverified): the non-Goodbye lines (stage 65, Pure Goo 35/45/60, Evolution 20/50) return to her menu; if the engine re-picks Blocking topics then while the `OnEnd` stage advance is still pending or has failed, she could repeat the speech in the same conversation. No design change made.
+- Same-conversation replay of a Blocking line (0.3.145, TESTPLAN PG15; reasoned, unverified): the non-Goodbye lines (stage 65, Pure Goo 35/45/60, Evolution 20/50) return to her menu; if the engine re-picks Blocking topics then while the `OnEnd` stage advance is still pending or has failed, she could repeat the speech in the same conversation. No design change made. Seen in game on 2026-11-26 for The Pure Goo Suit stage 50 during the ~43 s spare-suit removal; fixed in 0.3.148 by advancing the stage before the removal. The other lines are still unverified.
 
 - GetVMQuestVariable on our own quest script's variables did not make the proposal show in game (0.3.136; the values were confirmed by sqv: TeammateDays about 38, MarriageState 0); replaced by globals in 0.3.137. Unclear whether the Float type or the lookup failed.
 
