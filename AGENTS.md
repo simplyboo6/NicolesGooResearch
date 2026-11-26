@@ -28,6 +28,14 @@ Nicole's Goo Research is an independent Skyrim SE/AE mod (this folder is the mod
   `docs/RenderDeviceTemplate.psc` (outside the pinned sparse scope; read it on GitHub); keep our
   own `Scripts/Source` flat; quest devices tagged per `zadLibs` rules (see `PLAN.md`).
 - **Build MO2 packages with `tools/build-package.sh <version>`.** It generates the ESP, compiles scripts, stages the package templates (version substituted), zips, and verifies the archive ESP hash and contents; do not hand-zip stale staging files.
+- **No personal details in commits.** Committed files, commit messages and author/committer
+  identities must not contain the maintainer's real name, home-directory username or machine
+  hostname. Write paths relative to the repo or its parent folder (`../UnforgivingDevicesNative`),
+  or read them from an environment variable or the untracked `WORKSPACE.local.md`; never write an
+  absolute `/home/...` path. Commit as the repo's configured identity (`git config user.name`,
+  currently `Simplyboo6 <sb6@t3s.uk>`) and never pass `--author` or set `GIT_AUTHOR_*`/`GIT_COMMITTER_*`
+  to anything else. A local `pre-commit` hook (untracked, `.git/hooks/`) rejects violations;
+  do not bypass it with `--no-verify`.
 - **Update `PLAN.md` at batch boundaries, not after every edit.** It is the handoff source of truth: tick phase checkboxes when a batch is complete, append newly verified facts (with `file:line` evidence) to **Verified facts the build relies on**, move resolved items out of **Active known-unknowns**, and refresh **Status** once per batch or session. Version history belongs in `CHANGELOG.md`; do not append it to `AGENTS.md`, `PLAN.md` or `docs/spec/`.
 
 ## Workflow
