@@ -7,7 +7,7 @@ the two Skyrim source projects are fetched into `tools/deps/` by
 
 ## Prerequisites
 
-- `git`, `curl`, `7z` or `7zz`, `unzip`
+- `git`, `curl`, `7z` or `7zz`, `unzip`, `xmllint` (`libxml2-utils`; validates the FOMOD XML)
 - `mono` and `wine` (for the managed Papyrus compiler and native assembler)
 - .NET SDK pinned by `global.json`; `tools/bootstrap-deps.sh --install-dotnet`
   installs it into `tools/deps/dotnet` when the default `DEPS_DIR` is used
@@ -17,7 +17,7 @@ On Debian/Ubuntu:
 ```sh
 sudo dpkg --add-architecture i386
 sudo apt-get update
-sudo apt-get install -y mono-runtime wine wine32:i386 p7zip-full unzip
+sudo apt-get install -y mono-runtime wine wine32:i386 p7zip-full unzip libxml2-utils
 tools/bootstrap-deps.sh --install-dotnet
 ```
 

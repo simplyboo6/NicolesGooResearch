@@ -37,7 +37,7 @@ jobs:
           sudo dpkg --add-architecture i386
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
-            mono-runtime wine wine32:i386 p7zip-full unzip
+            mono-runtime wine wine32:i386 p7zip-full unzip libxml2-utils
 
       - name: Fetch pinned external sources
         run: tools/bootstrap-deps.sh --pin
