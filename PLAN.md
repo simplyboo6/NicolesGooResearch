@@ -12,7 +12,7 @@ Last packaged build 0.3.129 (`review-cleanup`): verifier PASS 7008, ESP sha256
 `5b83d8fc3aac5dc59055ac79396ed5b9ce252f6c79cf55d44ab592b103eab712`, not yet packaged). Only part of the mod has been play-tested: the open in-game checks are listed in "Open work" below, with
 their steps in `docs/testplan-full.txt` and the shipped smoke run `packaging/TESTPLAN.txt`.
 
-0.3.146 (`nicole-new-look`, 2026-11-26): Nicole's new look (KS-free vanilla hair, re-exported FaceGen) and the farmhouse interior door owned by her household; verifier PASS 9646, ESP sha256 `90fa84b7abaa9331f19089cd1d6012d3922042473f914328707560e1670ba07c`. Unverified in game: her new face renders without a dark-face mismatch.
+0.3.146 (`nicole-new-look`, 2026-11-26): Nicole's new look (vanilla hair, re-exported FaceGen) and the farmhouse interior door owned by her household; verifier PASS 9646, ESP sha256 `90fa84b7abaa9331f19089cd1d6012d3922042473f914328707560e1670ba07c`. Unverified in game: her new face renders without a dark-face mismatch.
 
 0.3.145 (`nicole-blocking-quest-lines`, 2026-11-25): Nicole's seven quest-progress lines are prompt-less Blocking topics and her follower quest's favor and gagged-talk starting INFOs step aside at those stages; verifier PASS 9646, 79 PEX, 275 voice files, ESP sha256 `cd70fc459729cef15bbd78c9404496a710f82def38fa5b247ca70d0680dd13ba`, ZIP sha256 `78cd101ac5409892997cc01f52f8af1e95c5bbb50a683422ab24882e219e8d21`. Unverified in game: the Blocking behavior (TESTPLAN PG14-PG15 and the other six lines).
 
@@ -744,7 +744,7 @@ Evidence is `file:line` into `Scripts/Source` and the pinned `tools/deps` source
   No Destruction spells or perks.
 - **Nicole exported face (0.3.50):** the source NPC `GooBelt_Nicole` has no template and
   no template flags; head parts, morphs and tints started as `NordFemalePreset09` (`Skyrim.esm:0x10AB8D`) and since 0.3.146
-  are her own (`HairFemaleNord17` `0x0EAA74`, `HairColor08MediumBrown` `0x0A0432`, head texture `SkinHeadFemaleNord` `0x03B522`; `assets/ck/GooBelt.esp`),
+  are her own (`HairFemaleNord17` `0x0EAA74`, `HairColor04HoneyBlond` `0x0A042E`, head texture `SkinHeadFemaleNord` `0x03B522`; `assets/ck/GooBelt.esp`),
   voice `FemaleSultry` (`Skyrim.esm:0x00013AE0`) until 0.3.123; `GooBelt_NicoleVoice` `0x9A3` from 0.3.124 (`Data/FormIds.cs:372`). `00000811.nif` (FaceGeom) and `00000811.dds`
   (FaceTint) are tracked under `assets/`. CK writes them on plugin save only with CKPE `bDisableAutoFaceGen=false`
   (`CreationKitPlatformExtended.toml` `[FaceGen]`; a 2026-11-26 save with `true` wrote none; after setting `false` the next export wrote both — save vs `Ctrl+F4` not recorded, so reasoned, unverified for save alone). 0 of the 200 vanilla presets have FaceGen files in the

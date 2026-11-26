@@ -6,7 +6,7 @@ This guide explains how Nicole's face works and what to do after changing it in 
 Nicole is `GooBelt_Nicole` in the tracked manual source `assets/ck/GooBelt.esp`.
 She has **no template** and no template flags. Her head parts, morphs and tints live on her own
 record. They started as `NordFemalePreset09` (`Skyrim.esm:0x10AB8D`); since 0.3.146 she has
-`HairFemaleNord17` (`0x0EAA74`), `HairColor08MediumBrown` (`0x0A0432`) and the
+`HairFemaleNord17` (`0x0EAA74`), `HairColor04HoneyBlond` (`0x0A042E`) and the
 `SkinHeadFemaleNord` head texture (`0x03B522`), with her own morphs and tints.
 
 ## Why she needs face files
