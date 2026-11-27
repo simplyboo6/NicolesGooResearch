@@ -463,12 +463,8 @@ internal static class FormIds
     public static readonly FormKey SoulGooBeltRedRecipe = Id(0x0009EB);
     public static readonly FormKey SoulGooBeltWhiteRecipe = Id(0x0009EC);
 
-    private const uint ArmouredTemperBase = 0x0009ED;
-
-    // One tempering recipe per armored piece at the armor workbench (docs/spec/devices/soul-goo.md "Tempering"), in the same
-    // order as ArmouredRecipe, 0x0009ED-0x000A04.
-    public static FormKey ArmouredTemperRecipe(ArmourClass armourClass, ArmourColour colour, ArmourPiece piece) =>
-        Id(ArmouredTemperBase + ArmouredIndex(armourClass, colour, piece));
+    // 0x0009ED-0x000A04 were the 24 armored Soul-Goo tempering recipes (one per piece at the armor workbench), removed in 0.3.158
+    // because tempering cannot raise the worn armor rating; they stay retired, never reuse them.
 
     // Nicole's Ring, batch B2 (docs/spec/quests/nicoles-ring.md "Proposal"): the hidden marriage quest, her proposal topic with its three
     // choices (accept, "What kind of ring", decline), and the quest's view (0x000A05-0x000A0F).
@@ -635,8 +631,7 @@ internal static class FormIds
     // the house choices (0x000AED).
     public static readonly FormKey PostWeddingLine4NoHouseInfo = Id(0x000AED);
 
-    // DEBUG probe (remove with the T-probe 2 code in GooBelt_SoulGooPlayerAlias): console-set float that arms the worn-temper probe. 0x000AEE stays retired.
-    public static readonly FormKey TemperProbe = Id(0x000AEF);
+    // 0x000AEF was the GooBelt_TemperProbe debug global (T-probe 2), removed in 0.3.158 with the tempering feature; it stays retired, never reuse it.
 
     /// <summary>Every FormKey declared above, named fields and computed tables alike.</summary>
     internal static IReadOnlyList<FormKey> All { get; } = BuildAll();
@@ -658,7 +653,6 @@ internal static class FormIds
                     keys.Add(ArmouredInventory(armourClass, colour, piece));
                     keys.Add(ArmouredRendered(armourClass, colour, piece));
                     keys.Add(ArmouredRecipe(armourClass, colour, piece));
-                    keys.Add(ArmouredTemperRecipe(armourClass, colour, piece));
                 }
             }
 

@@ -1,11 +1,8 @@
 # Soul-Goo set: enchanting facts
 
-Status: the armored Heavy and Light sets, their enchanting, forge recipes and tempering are built. Authoritative text:
-`docs/spec/devices/soul-goo.md` ("Enchanting", "Armored sets", "Recipes", "Tempering"), `PLAN.md` verified facts, TESTPLAN EN1-EN8,
-AR1-AR9, DI1, TM1-TM8.
-
-Rejected for tempering: giving the inventory item a spare biped slot, because DD and UD occupy most spare slots, another device
-in that slot would knock ours off, and DD would re-equip it in a loop.
+Status: the armored Heavy and Light sets, their enchanting, and forge recipes are built. Authoritative text:
+`docs/spec/devices/soul-goo.md` ("Enchanting", "Armored sets", "Recipes"), `PLAN.md` verified facts, TESTPLAN EN1-EN8,
+AR1-AR9, DI1.
 
 ## Facts the design rests on
 

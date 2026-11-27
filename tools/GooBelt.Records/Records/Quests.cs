@@ -59,12 +59,6 @@ internal static class Quests
         nicoleGagQuietUntil.WithFormKey(FormIds.NicoleGagQuietUntil);
         mod.Globals.Add(nicoleGagQuietUntil);
 
-        // DEBUG probe (T-probe 2): when above 0, GooBelt_SoulGooPlayerAlias writes it as the worn armored pieces' health on each load and logs the armor
-        // rating. Set from the console; remove with the probe code.
-        var temperProbe = new GlobalFloat(mod) { EditorID = "GooBelt_TemperProbe", Data = 0f };
-        temperProbe.WithFormKey(FormIds.TemperProbe);
-        mod.Globals.Add(temperProbe);
-
         return new Globals(visibleDd, beltRecipeUnlocked, braRecipeUnlocked, wardedRecipesUnlocked, evolutionThresholdOverride, wardedLockUntilPlayer, pureGooThresholdOverride, soulGooBeltRecipeUnlocked);
     }
 

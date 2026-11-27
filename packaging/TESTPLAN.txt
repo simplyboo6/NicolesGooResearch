@@ -288,16 +288,6 @@ SM11 — Armored sets, enchanter and colors (~3 min)
     [ ] "Release bondage mode" removes both and nothing is left in the inventory or stuck on.
   If it fails: docs/testplan-full.txt AR1-AR2, AR8, EN1, EN6, EN7, BC1, BC6, BM1.
 
-SM11b — Armored tempering (0.3.130, ~3 min)
-  Do: with the Heavy Red catsuit from SM11 and 3 Ebony Ingots (`player.additem 0005AD9D 3`), improve it at an armor workbench,
-      equip it, and note the armor value; improve it again while worn and close the menu; unlock and relock it, then save and load.
-  Check:
-    [ ] The recipe costs one Ebony Ingot and the item name shows the quality.
-    [ ] The armor value rises with the improvement, immediately after the menu closes, and stays after the relock and the load.
-    [ ] Papyrus.0.log has "GooBelt: temper <name> inventory=... rendered-after=..." lines. If inventory=1.0 right after you improved
-        the piece, send the lines back (the improvement is not being read).
-  If it fails: docs/testplan-full.txt TM1-TM8.
-
 The Pure Goo Belt and Nicole's gag (~5 min)
 -------------------------------------------
 

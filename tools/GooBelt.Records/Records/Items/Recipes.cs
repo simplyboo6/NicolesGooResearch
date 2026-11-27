@@ -26,30 +26,6 @@ internal static partial class Items
         return recipe;
     }
 
-    // One improvement recipe at the armor workbench, laid out like vanilla's temper recipes: the created object is the item being
-    // improved, one ingredient, and "not enchanted, or Arcane Blacksmith" (read from TemperArmorDaedricCuirass in Skyrim.esm).
-    // Never gated: tempering is always available, like vanilla.
-    private static ConstructibleObject NewTemperRecipe(SkyrimMod mod, FormKey key, string editorId, FormKey improved, FormKey ingredient)
-    {
-        var recipe = mod.ConstructibleObjects.AddNew().WithFormKey(key);
-        recipe.EditorID = editorId;
-        recipe.WorkbenchKeyword = new FormLinkNullable<IKeywordGetter>(GameForms.CraftingSmithingArmorTable);
-        recipe.CreatedObject = new FormLinkNullable<IConstructibleGetter>(improved);
-        recipe.CreatedObjectCount = 1;
-        recipe.Items = [BuildHelpers.ContainerEntry(ingredient, 1)];
-        var notEnchanted = Conditions.SimpleCondition(new EPTemperingItemIsEnchantedConditionData(), CompareOperator.NotEqualTo, 1);
-        notEnchanted.Flags = Condition.Flag.OR;
-        recipe.Conditions.Add(notEnchanted);
-        var data = new HasPerkConditionData();
-        data.Perk = new FormLinkOrIndex<IPerkGetter>(data, GameForms.ArcaneBlacksmithPerk);
-        recipe.Conditions.Add(Conditions.SimpleCondition(data, CompareOperator.EqualTo, 1));
-        return recipe;
-    }
-
-    // Used by the armored Soul-Goo pieces (BuildArmouredSoulGooTemperRecipes).
-    internal static ConstructibleObject NewArmouredTemperRecipe(SkyrimMod mod, FormKey key, string editorId, FormKey improved) =>
-        NewTemperRecipe(mod, key, editorId, improved, GameForms.IngotEbony);
-
     public static void BuildBraRecipe(SkyrimMod mod, Armor createdBra) =>
         NewForgeRecipe(
             mod,

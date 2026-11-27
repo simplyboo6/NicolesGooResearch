@@ -8,8 +8,7 @@ environment commands: `BUILDING.md`; live MO2 path and sibling-repo facts: `WORK
 
 Last packaged build 0.3.129 (`review-cleanup`): verifier PASS 7008, ESP sha256
 `8eac034db9b1bff475e70e3cd4c52ea12193c6adb1ca9d4c545cd4b17d19553e`; the package gate (ZIP hash, PEX count) is recorded in
-`CHANGELOG.md`. 0.3.130 is in progress on `soul-goo-tempering` (armored Soul-Goo tempering; verifier PASS 7229, ESP sha256
-`5b83d8fc3aac5dc59055ac79396ed5b9ce252f6c79cf55d44ab592b103eab712`, not yet packaged). Only part of the mod has been play-tested: the open in-game checks are listed in "Open work" below, with
+`CHANGELOG.md`. Only part of the mod has been play-tested: the open in-game checks are listed in "Open work" below, with
 their steps in `docs/testplan-full.txt` and the shipped smoke run `packaging/TESTPLAN.txt`.
 
 0.3.152 (`nicole-external-voice`, 2026-11-27): Nicole voiced for Devious Lore, SexLab Romance, Unforgiving Devices and NFF dialogue (all 260 lines, optional installer packs except UD; guard-failed takes listened to and accepted); gagged-noise lines play at 60% volume (`gaggedGain`); verifier PASS 9664, 534 voice files. Unverified in game: the packs play (TESTPLAN NV17).
@@ -272,21 +271,6 @@ In-game, unless stated. Test steps are in "Open work" below and `docs/testplan-f
   - Accepted risk: `RemoveRing` holds the player-wide removal authorization (`GooBelt_Utils.AuthorizeRemoval`) for the removal window, so other GooBelt devices on the player are removable during it.
   - Accepted risk: the watcher's arrival stamps are cleared on load, so a device handed over less than 60 s before a save/reload is rejected.
 
-- Armored Soul-Goo tempering (0.3.130, TESTPLAN TM1-TM8; reasoned, unverified; the trace line `GooBelt: temper ...` answers 1 and 2):
-  - T-probe 1: ANSWERED NO (play test 2026-11-27, 0.3.156). `GetItemHealthPercent()` and `RegisterForMenu` on the scripted
-    inventory instance fail with "no native object bound to the script object" (`GooBelt_EquipScript.ApplyTemper`, line 167;
-    `LockDevice` line 144), so the trace reads `inventory=0.000000`; a piece tempered at a workbench kept its armor rating
-    (70 -> 70). The same limitation stopped `ForceRefTo` on inventory items in 0.3.155. The copy-from-inventory design is
-    dead; tempering needs a different mechanism (open).
-  - T-probe 2: does `SetItemHealthPercent` on the worn rendered armor raise the counted armor rating? SKSE's worn setter does
-    not refresh the rating itself (its enchantment setters call `UpdateArmorAbility`; this one does not), so the total may
-    update only after a re-equip.
-  - T-probe 3: does the improvement survive an unlock/relock and a save/load?
-  - T-probe 4: do the Daedric and Dragon Armor perks double the improvement? They key on material keywords that only the
-    rendered record carries, while the workbench improves the inventory record; the keywords stay off it so Matching Set cannot
-    double-count.
-  - T-probe 5: does tempering an enchanted piece need Arcane Blacksmith (the vanilla condition on the recipes)?
-
 - Nicole's voice (TESTPLAN NV1-NV16; reasoned, unverified): that the facial emotion from each response's
   Emotion/EmotionValue reads right for all ten moods in game (the audio mood and the facial mood are set from the same
   `nicole-moods.tsv` row); that the lips follow the Fonix `.lip` produced by LipGenerator under wine; that her own follower
@@ -424,10 +408,6 @@ Test labels (T, P, B, W, G, R, L, TW, E, S, WS, BG, BM, BC, AR, EN, RS, RL) are 
 **[code]** Papyrus/Mutagen/verifier work. **[CK]** Creation Kit or manual-source work. **[test]**
 requires an in-game check.
 
-- [ ] **[test]** Armored Soul-Goo tempering (0.3.130; TESTPLAN TM1-TM8; reasoned, unverified in game; shipped as SM11b in
-  `packaging/TESTPLAN.txt`): temper at the armor table for one Ebony Ingot, the armor total rising while worn, persistence
-  across unlock/relock and save/load, the enchanted-item condition, the perk boost, and the `GooBelt: temper` trace.
-  Report a trace with `inventory=1.0` after tempering (T-probe 1 failed).
 - [ ] **[test]** Refactor smoke (0.3.129; the Papyrus changes are reasoned, unverified in game): one fit and one removal per
   device family, a Warded lockout, a Goo Evolution step, the Pure Goo Belt exposure rise and a dialogue notification after
   dialogue closes (TESTPLAN RS1-RS6 and RS7; shipped as SM13b in `packaging/TESTPLAN.txt`).
@@ -1242,28 +1222,10 @@ The rule: `docs/spec/devices/warded.md` "Covered devices are put back". Source e
   its rating for the item card only. Because the rendered catsuit now carries `ArmorCuirass`, the Devious Interests hide/restore
   covers it too (`GooBelt_EquipScript.HideKeywordForEquip`, list `GooBelt_SoulGooArmouredCatsuits`, 12 forms).
 
-#### Armored Soul-Goo tempering (0.3.130)
-
-- Vanilla temper recipes, read from Skyrim.esm with a scratch Mutagen 0.54.4 program (`TemperArmorDaedricCuirass` `0EB0B5`,
-  `TemperArmorDaedricBoots` `0EB0B4`, `TemperArmorDragonscaleCuirass` `0EB0BF`, `TemperArmorDragonscaleBoots` `0EB0BE`, all
-  identical in layout): workbench keyword `CraftingSmithingArmorTable` `0ADB78`; created object is the vanilla armor ARMO itself
-  (the item being improved), count 1; one ingredient (`IngotEbony` `05AD9D` for Daedric, `03ADA3` for
-  Dragonscale); two conditions, both run on the subject: `EPTemperingItemIsEnchanted != 1` with the OR flag, then
-  `HasPerk ArcaneBlacksmith (05218E) == 1`. `Verify/SoulGooRecipesVerifier.cs` `VerifyTemperRecipes` and
-  `VerifyIngredientSources` assert the same for our 24 (`GameForms.CraftingSmithingArmorTable`, `ArcaneBlacksmithPerk`).
-  The recipes are ungated: no `GooBelt_SoulGooArmorRecipesUnlocked` condition (tempering is always available, like vanilla).
-- SKSE64 source (`skse64/PapyrusWornObject.cpp`, `PapyrusObjectReference.cpp` at
-  https://raw.githubusercontent.com/ianpatt/skse64/master/skse64/): `WornObject.Get/SetItemHealthPercent(actor, handSlot,
-  slotMask)` matches worn armor by `(biped parts & slotMask) != 0` and writes `ExtraHealth` on the equipped container entry's
-  extra data, creating it if missing; with no match the setter is a silent no-op and the getter returns 1.0; slot mask 0 never
-  matches armor, so `ApplyTemper` passes the rendered record's own slot mask. `ObjectReference.GetItemHealthPercent()` is not an
-  SKSE function (vanilla native); SKSE's `ObjectReference.SetItemHealthPercent` writes the reference's own extra data, not a
-  container entry. The worn setter does not refresh the armor rating afterward.
-- Code: `GooBelt_EquipScript.ApplyTemper` (called at the end of `LockDevice` for the player after the rendered copy is worn,
-  and from `OnMenuClose("Crafting Menu")`, registered on lock and unregistered once the piece is no longer worn); an armored
-  piece is detected at runtime by `deviceRendered.GetArmorRating() > 0` (no new properties). It writes only when the inventory
-  read is `>= 1.0`. `GooBelt_SoulGooMonitorScript.TraceWornTemper` traces each worn armored piece on game load (read only; the
-  monitor has no handle on the inventory instance). Recipe IDs: `ArmouredTemperRecipe`, 0x0009ED-0x000A04.
+- Armored Soul-Goo tempering was removed in 0.3.158 after T-probes 1 and 2 failed (play tests 2026-11-27): `GetItemHealthPercent()` and
+  `RegisterForMenu` on the scripted inventory instance fail with "no native object bound to the script object", and writing the worn rendered
+  copy's health with `WornObject.SetItemHealthPercent` changed the stored value (1.0 to 1.5) but `DamageResist` stayed 13 immediately, after
+  3 s and after the inventory menu. The recipes (0x0009ED-0x000A04) and the debug global (0x000AEF) are retired IDs.
 
 ### Panel gag and bondage mode
 

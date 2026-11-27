@@ -136,11 +136,11 @@ internal static class EspVerifier
         context.Check("three keyword records (the removal token, the device keyword and the ring's device type)", mod.Keywords.Count == 3);
         context.Check("one key record", mod.Keys.Count == 1);
         context.Check("fifteen quest records (ten, plus the three commentary quests, Nicole's follower quest and the marriage quest)", mod.Quests.Count == 15);
-        context.Check("fifty-eight constructible object records (eight, plus the 24 armored Soul-Goo recipes, the Red and White Soul-Goo belt recipes and the 24 armored tempering recipes)", mod.ConstructibleObjects.Count == 58);
+        context.Check("thirty-four constructible object records (eight, plus the 24 armored Soul-Goo recipes and the Red and White Soul-Goo belt recipes)", mod.ConstructibleObjects.Count == 34);
         context.Check("one journal book", mod.Books.Count == 1);
         context.Check("Nicole NPC record appears once", mod.Npcs.Count(npc => npc.EditorID == "GooBelt_Nicole") == 1);
         context.Check("Nicole is the only NPC record, with no vanilla NPC overrides", mod.Npcs.Count == 1);
-        context.Check("fifteen globals (the eleven of the belt and quests, the three the marriage script mirrors, and the debug temper probe)", mod.Globals.Count == 15);
+        context.Check("fourteen globals (the eleven of the belt and quests and the three the marriage script mirrors)", mod.Globals.Count == 14);
         context.Check("165 dialogue topics (29, plus nine for The Pure Goo Suit, the dismiss topic override, the fallback topic, the three commentary topics, the 27 of Nicole's follower quest, the four of the marriage proposal, the farmhouse choice, the kids topic the 70 marriage topic overrides and the one ring conversation topic, the six device-control barks, the Elope topic, the two divorce lines and the nine chained force-greet topics)", mod.DialogTopics.Count == 165);
         context.Check("two spell records (the analysis spell and the bondage combat ability)", mod.Spells.Count == 2);
         context.Check("two magic effect records (the analysis effect and the bondage combat effect)", mod.MagicEffects.Count == 2);

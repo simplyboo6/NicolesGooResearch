@@ -50,7 +50,7 @@ not have. The Black Soul-Goo pieces above have neither. The armored pieces are c
   `06BBD4` on Heavy, `ArmorMaterialDragonscale` `06BBD6` on Light. Vanilla Matching Set needs four worn pieces with one such
   material keyword, so only the rendered record carries it (Matching Set counts worn apparel and the rendered
   record is the counted armor); it cannot be double-counted or affect enchanting. The Black originals and every other device
-  have none. The inventory record, which is what the workbench improves, has no material keyword (see "Tempering"). It keeps `MagicDisallowEnchanting` (the enchanter lists only the
+  have none. The inventory record has no material keyword (the keywords sit on the rendered record only, so Matching Set cannot count a piece twice). It keeps `MagicDisallowEnchanting` (the enchanter lists only the
   inventory record) and weighs 0, so the worn total equals the vanilla weight (DD puts both records in the inventory). Both
   records are playable (no NonPlayable flag), the rendered one nameless with the default race like DD's own. The inventory
   armor total rises with the pieces locked on, Heavy/Light Armor skill XP is gained when hit, and Well Fitted, Custom Fit,
@@ -111,26 +111,6 @@ The 24 armored forge recipes and the Red and White belt recipes are unlocked by 
 (`GooBelt_SoulGooBeltRecipeUnlocked`, [The Pure Goo Belt](../quests/the-pure-goo-belt.md)). The Red and White belts are the
 Black belt in DD's Red and White Ebonite (same Kind, keywords, scripts and properties; own names, description, world
 model and armature) and are put-back covers like the Black belt.
-
-### Tempering
-
-Every armored piece (24) is temperable at an armor workbench (`CraftingSmithingArmorTable`) for one Ebony Ingot, with
-vanilla's conditions for armor tempering (the item is not enchanted, or the player has the Arcane Blacksmith perk). The
-recipes (`GooBelt_Temper_SoulGoo<Class><Color><Piece>`) improve the armored inventory record, as vanilla's do, and are
-always available: no unlock global. The original Black pieces and Nicole's copies have no player armor to improve and no
-recipe.
-
-The armor rating sits on the slotted rendered record, but the workbench improves the slotless inventory instance (the game
-ignores its rating), and DD replaces the rendered copy on every lock and unlock. `GooBelt_EquipScript` therefore copies the
-inventory instance's improvement onto the worn rendered copy (SKSE `WornObject.SetItemHealthPercent`) when an armored piece
-locks on the player and after the Crafting Menu closes while it is worn; the Soul-Goo monitor traces each worn piece's
-improvement on game load (the rendered copy's extra data persists in the save). Trace: `GooBelt: temper <name> inventory=...`.
-
-Reasoned, unverified (`PLAN.md` known-unknowns, TESTPLAN TM1-TM8): that the scripted inventory reference reports the workbench
-improvement, that the written value raises the counted armor rating, that it survives an unlock, relock and save, that the
-Daedric and Dragon Armor perks double it (they key on material keywords, which only the rendered record carries), and that
-tempering an enchanted piece needs Arcane Blacksmith. The material keywords stay off the inventory record so Matching Set
-cannot count a piece twice.
 
 ## Mechanics
 

@@ -76,11 +76,6 @@ Int Function SoulGooMonitorId() Global
     return 0x8A8
 EndFunction
 
-; DEBUG: the GooBelt_TemperProbe global (T-probe 2); remove with the probe. [GooBelt.esp]
-Int Function TemperProbeId() Global
-    return 0xAEF
-EndFunction
-
 ; On every rendered and inventory record of ours. [GooBelt.esp]
 Int Function DeviceKeywordId() Global
     return 0x801
