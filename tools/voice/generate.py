@@ -47,6 +47,9 @@ EXTERNAL_COLUMNS = [
 ]
 # Problem kinds that are reported but do not fail `check`.
 WARNING_KINDS = {"failedGuards"}
+# What marks a line as gagged noise (see is_gagged).
+GAGGED_INFO_PREFIX = "GooBelt_NicoleGagged"
+GAGGED_NOTE = "gagged noise"
 DEFAULT_BUILD = ROOT / "build" / "voice"
 DEFAULT_WINEPREFIX = Path.home() / ".wine-goobelt-voice"
 
@@ -175,6 +178,7 @@ def load_external_lines(path: Path, packs_root: Path) -> list[dict[str, Any]]:
                 "info": row["info_formkey"],
                 "chain": row["chain_id"],
                 "copyOf": row["source_of_audio"] or None,
+                "notes": row["notes"],
                 "external": True,
                 # Lowercase sound/voice like assets/sound; the pack's `sound` folder is staged as the archive's Sound.
                 "path": packs_root / PACKS[row["plugin"]] / "sound" / "voice" / parts[2] / parts[3] / parts[4],
@@ -211,6 +215,16 @@ def external_rule_problems(lines: list[dict[str, Any]], moods: dict[str, Any]) -
 
 def wav_name(line: dict[str, Any]) -> str:
     return line["file"].replace("/", "__") + ".wav"
+
+
+def is_gagged(line: dict[str, Any]) -> bool:
+    """Nicole's own gagged INFOs (by EditorID prefix) and the external rows noted as gagged noise."""
+    return str(line.get("infoEditorId", "")).startswith(GAGGED_INFO_PREFIX) or GAGGED_NOTE in line.get("notes", "")
+
+
+def target_gain(line: dict[str, Any], out_cfg: dict[str, Any]) -> float:
+    """Linear amplitude factor applied after normalization; gagged noise plays quieter than speech."""
+    return float(out_cfg.get("gaggedGain", 1.0)) if is_gagged(line) else 1.0
 
 
 def load_state(ctx: Context) -> dict[str, Any]:
@@ -285,6 +299,7 @@ def check_problems(ctx: Context, state: dict[str, Any]) -> dict[str, list[str]]:
             or entry.get("anchorSha256") != mood.get("anchorSha256")
             or entry.get("baseRevision") != configs[line["voice"]]["clone"]["revision"]
             or (not failed and entry["fuzSha256"] != sha256_file(path))
+            or entry.get("gain", 1.0) != target_gain(line, configs[line["voice"]]["output"])
         ):
             problems["stale"].append(name)
         if failed:
@@ -366,6 +381,7 @@ def command_accept(ctx: Context, args: argparse.Namespace) -> int:
         entry = {key: value for key, value in state["lines"][name].items() if key != "failed"}
         entry.update({
             "fuzSha256": sha256_bytes(fuz),
+            "gain": entry.get("gain", 1.0),
             "guardsOk": False,
             "accepted": True,
             "durationSeconds": entry.get("durationSeconds", round(seconds, 2)),
@@ -683,6 +699,9 @@ def effective_seed(seeds: dict[str, int], line: dict[str, Any]) -> int:
     return seeds.get(line["file"], default_seed(line["voice"], line["mood"], line["text"]))
 
 
+GAIN_CHANGED = "gain changed"
+
+
 def stale_reason(line: dict[str, Any], entry: dict[str, Any] | None, path: Path, cfg: dict[str, Any]) -> str | None:
     # An external recording that failed every attempt has no file on purpose; it stays failed until forced or changed.
     failed = bool(line.get("external") and entry is not None and entry.get("failed"))
@@ -698,6 +717,8 @@ def stale_reason(line: dict[str, Any], entry: dict[str, Any] | None, path: Path,
         return "base revision changed"
     if not failed and entry["fuzSha256"] != sha256_file(path):
         return "fuz differs from state"
+    if entry.get("gain", 1.0) != target_gain(line, cfg["output"]):
+        return GAIN_CHANGED
     return None
 
 
@@ -787,6 +808,46 @@ def write_listening_page(ctx: Context, cfg: dict[str, Any], rows: list[dict[str,
     path = ctx.build_dir / ctx.page_name
     write_text_atomic(path, document)
     return path
+
+
+def apply_gain(samples: Any, factor: float) -> Any:
+    """Scales int16 samples by a linear factor, rounding and clipping back to int16."""
+    import numpy as np
+
+    return np.clip(np.round(samples.astype(np.float64) * factor), -32768, 32767).astype(np.int16)
+
+
+def regain(ctx: Context, line: dict[str, Any], entry: dict[str, Any], out_cfg: dict[str, Any], tools: "WineTools | None") -> None:
+    """Re-applies a changed gain to the kept wav and re-encodes it, with no model. Everything but the gain and the
+    file hashes stays as recorded, so the approved take is kept. `tools` is None for a failed take (no .fuz)."""
+    import numpy as np
+
+    wav_path = ctx.build_dir / "wav" / wav_name(line)
+    if not wav_path.is_file():
+        raise SystemExit(f"error: {line['file']}: kept wav {wav_path} not found; reroll it")
+    if "wavSha256" not in entry:
+        print(f"note: {line['file']}: no wavSha256 in state, the kept wav cannot be verified (assuming the shipped take)")
+    elif sha256_file(wav_path) != entry["wavSha256"]:
+        raise SystemExit(f"error: {line['file']}: kept wav is not the recorded take; reroll it")
+    with wave.open(str(wav_path), "rb") as handle:
+        if handle.getsampwidth() != 2 or handle.getnchannels() != 1 or handle.getframerate() != out_cfg["sampleRate"]:
+            raise SystemExit(f"error: {line['file']}: kept wav is not mono 16-bit at {out_cfg['sampleRate']} Hz")
+        samples = np.frombuffer(handle.readframes(handle.getnframes()), dtype="<i2")
+    old = entry.get("gain", 1.0)
+    new = target_gain(line, out_cfg)
+    wav = wav_bytes(apply_gain(samples, new / old), out_cfg["sampleRate"])
+    write_bytes_atomic(wav_path, wav)
+    entry["gain"] = new
+    entry["wavSha256"] = sha256_bytes(wav)
+    if tools is not None:
+        xwm, lip = tools.encode(wav, line["text"])
+        facts = parse_xwm(xwm)
+        if facts["sampleRate"] != out_cfg["sampleRate"] or facts["channels"] != out_cfg["channels"]:
+            raise RuntimeError(f"{line['file']}: unexpected xWMA format {facts}")
+        fuz = pack_fuz(lip, xwm)
+        write_bytes_atomic(ctx.fuz_path(line), fuz)
+        entry["fuzSha256"] = sha256_bytes(fuz)
+    print(f"[regain] {line['file']} gain {old} -> {new}", flush=True)
 
 
 def command_lines(ctx: Context, args: argparse.Namespace) -> int:
@@ -906,15 +967,27 @@ def lines_for_context(ctx: Context, args: argparse.Namespace, seeds: dict[str, i
         todo = []
         for line in selected:
             reason = stale_reason(line, state["lines"].get(line["file"]), ctx.fuz_path(line), cfg)
-            if reason is None and (forced is True or line["file"] in forced):
+            if reason in (None, GAIN_CHANGED) and (forced is True or line["file"] in forced):
                 reason = "forced"
             if reason is not None:
                 todo.append((line, reason))
-        print(f"{ctx.label} {voice}: {len(selected)} lines, {len(todo)} to generate")
+        # A gain-only change re-encodes the kept wav; it never needs the model.
+        regains = [line for line, reason in todo if reason == GAIN_CHANGED]
+        todo = [(line, reason) for line, reason in todo if reason != GAIN_CHANGED]
+        print(f"{ctx.label} {voice}: {len(selected)} lines, {len(todo)} to generate, {len(regains)} to regain")
         if args.dry_run:
+            for line in regains:
+                print(f"  {line['file']}  [{GAIN_CHANGED}]")
             for line, reason in todo:
                 print(f"  {line['file']}  [{reason}]  seed {effective_seed(seeds, line)}")
             continue
+        tools = None
+        for line in regains:
+            entry = state["lines"][line["file"]]
+            if tools is None and not entry.get("failed"):
+                tools = WineTools(ctx, cfg["output"]["xwmaBitrate"])
+            regain(ctx, line, entry, cfg["output"], tools)
+            write_text_atomic(ctx.state_path, dump_json(state))
         if not todo:
             continue
         for mood in sorted({line["mood"] for line, _ in todo}):
@@ -972,7 +1045,9 @@ def generate_voice(ctx: Context, voice: str, cfg: dict[str, Any], todo: list[tup
             guards_ok = bool(take["f0Ok"] and take["speakerOk"])
             if not guards_ok:
                 failed.append(line["file"])
-            wav = wav_bytes(take["samples"], out_cfg["sampleRate"])
+            # Guards ran on the unscaled take above; only the shipped audio is scaled.
+            gain = target_gain(line, out_cfg)
+            wav = wav_bytes(apply_gain(take["samples"], gain), out_cfg["sampleRate"])
             if not guards_ok and line.get("external"):
                 # No file for a take that failed every attempt; the wav is kept in build/voice/wav to listen to.
                 ctx.fuz_path(line).unlink(missing_ok=True)
@@ -986,6 +1061,7 @@ def generate_voice(ctx: Context, voice: str, cfg: dict[str, Any], todo: list[tup
                     "anchorSha256": cfg["moods"][mood]["anchorSha256"],
                     "baseRevision": cfg["clone"]["revision"],
                     "guardsOk": False,
+                    "gain": gain,
                     "failed": True,
                     # Lets `accept` check that the kept wav is still this take.
                     "wavSha256": sha256_bytes(wav),
@@ -1019,6 +1095,8 @@ def generate_voice(ctx: Context, voice: str, cfg: dict[str, Any], todo: list[tup
                 "baseRevision": cfg["clone"]["revision"],
                 "rawSha256": take["rawSha256"],
                 "fuzSha256": sha256_bytes(fuz),
+                "wavSha256": sha256_bytes(wav),
+                "gain": gain,
                 "durationSeconds": duration,
                 "guardsOk": guards_ok,
                 "f0": round(take["f0"], 1),

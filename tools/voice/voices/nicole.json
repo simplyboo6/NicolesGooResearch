@@ -31,7 +31,8 @@
     "targetRmsDbfs": -20.0,
     "peakCapDbfs": -1.0,
     "silenceThresholdDbfs": -45.0,
-    "paddingSeconds": 0.15
+    "paddingSeconds": 0.15,
+    "gaggedGain": 0.6
   },
   "moods": {
     "clinical": {

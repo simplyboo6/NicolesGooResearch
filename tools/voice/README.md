@@ -72,6 +72,20 @@ the recorded `fuzSha256`. Each take is checked for pitch (female F0 range) and s
 the line's mood anchor; up to three attempts are made (attempt k uses seed + k - 1) and the seed, attempt, `f0`,
 `similarity` and `guardsOk` actually used are recorded in `state.json`.
 
+### Gagged gain
+
+Gagged noise plays quieter than speech. `output.gaggedGain` in `voices/nicole.json` (currently 0.6, a linear
+amplitude factor, so 40% quieter) is applied to the final int16 samples after normalization. A line is gagged when it
+is one of Nicole's own `GooBelt_NicoleGagged*` INFOs (`lines.json`, by `infoEditorId`) or an external row whose `notes`
+contain `gagged noise`; copies follow their recording's bytes. The pitch and speaker guards run on the unscaled take.
+The applied `gain` and the kept wav's `wavSha256` are recorded in `state.json` (a missing `gain` means 1.0).
+
+`build/voice/wav` holds the final, gain-applied audio. Changing `gaggedGain` (or the gagged rule) makes the affected
+lines stale as "gain changed"; the next `tools/generate-voice.sh` re-scales the kept wav, re-encodes it, and updates only
+`gain`, `wavSha256` and `fuzSha256`, without loading the TTS model, so the approved take (seed, attempt, guards,
+`accepted`) is kept. A missing kept wav is an error: reroll that line. `--reroll` or `--force` on a line regenerates it
+instead.
+
 ## Guard failures
 
 If no attempt passes the guards the best take is still written (so it can be listened to), `state.json` records
