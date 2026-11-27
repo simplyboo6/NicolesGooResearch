@@ -101,9 +101,11 @@ and arms-out states and the return time in game days.
 - From then on it is also engaged from the Special menu of any of the five Warded pieces, the "intelligent" pieces: "Engage
   bondage mode" ([Removal lockout](warded.md#removal-lockout)). Only the player can engage it (a companion's helper-menu press on the
   player's piece counts, since the wearer is the player).
-- A manual engage is refused with a top-left message, and nothing changes, while another mod's heavy bondage
-  (`zad_DeviousHeavyBondage`) or gag (`zad_DeviousGag`) is worn. Our own restraint or gag left over
-  from an earlier session does not count. (Only Nicole removes those devices.)
+- Another mod's heavy bondage (`zad_DeviousHeavyBondage`) or gag (`zad_DeviousGag`) does not stop an engage: bondage mode
+  switches on, and the reconcile deals with the device. Another mod's gag is pushed off before the goo's gag is fitted; another
+  mod's heavy bondage is waited out, re-checked every 5 real seconds (`ForeignRecheckSeconds`) and whenever DD sends
+  `DDI_DeviceRemoved`, and the arms are bound once it is gone. See [Engaged by Nicole](#engaged-by-nicole) for the removal rules
+  and notices.
 - Engaging only sets the state; the next reconcile (0.1 real seconds later) fits the gag and then the arms, and only once
   combat is over (the same rule as every later re-bind).
 
@@ -122,9 +124,8 @@ and arms-out states and the return time in game days.
   for that device to come off (its inventory or unlock event wakes the monitor), then fits the gag. The
   foreign-gag wait has its own one-time "The goo cannot reach your mouth through that." notice; the
   foreign arm restraint wait (any kind, quest or not) keeps "The goo cannot reach your arms through that."
-- Only this engage skips the refusals: a later manual engage still refuses while another mod's gag or
-  heavy bondage is worn. Once bondage mode is on, however engaged, the goo pushes off another mod's gag
-  whenever it needs to fit its own (for example a removable gag the wearer puts on after taking the goo's
+- The same rules apply to every engage, manual or by Nicole. Once bondage mode is on, however engaged, the goo pushes off
+  another mod's gag whenever it needs to fit its own (for example a removable gag the wearer puts on after taking the goo's
   gag off), by the same rule; another mod's heavy bondage is always waited out.
 - If bondage mode is already on, nothing changes.
 

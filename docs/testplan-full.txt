@@ -776,11 +776,11 @@ BM5 — UD's inventory-disabled popup
   Do: bound, enable UD's inventory-disabled mode (the one that opens the heavy-bondage device's menu
       directly) and open the popup, for a Soul-Goo restraint and for the cuffs' tie-up.
   Expect: the restraint's menu opens with a Special button offering "Release your arms for an hour".
-BM6 — Refusals
-  Do: wear another mod's armbinder (or other heavy bondage) and try to engage; remove it, wear another
-      mod's gag and try again; then remove it.
-  Expect: "The goo cannot take hold while another restraint binds your arms." / "...another gag fills
-      your mouth."; bondage mode stays off each time; with both removed it engages.
+BM6 — Engaging over another mod's devices
+  Do: wear another mod's armbinder (or other heavy bondage) or gag and engage bondage mode; then remove
+      that item.
+  Expect: the engage succeeds (bondage mode is on). Once the other mod's item is removed, the goo binds
+      the arms or fits its gag within about 5 seconds (another mod's removable gag is pushed off at once).
 BM7 — No manual equip
   Do: while bondage mode is off, `help "Soul-Goo" 4` and `player.additem` the gag (0008AB) and each
       restraint (0008AE, 0008B0, 0008B2, 0008B4), then equip each from the inventory.
@@ -2052,6 +2052,19 @@ NV17 — Nicole's voice for other mods (0.3.150; needs the matching installer ch
       listen to the acknowledgement.   Expect: it is spoken in her voice.
   Expect (all): lips move, subtitles match, and one mood throughout each reply. A line left silent: note the mod, topic and
       INFO (see PLAN Active known-unknowns: shared responses and response number 0 are reasoned, unverified).
+
+JR1 — Jail repair with bondage mode on (0.3.159)
+  Do: wear the Warded set and the Soul-Goo set, with bondage mode on (gag and arm restraint fitted). Note the lockout end.
+      Get arrested and serve the sentence or escape.
+  Expect: every device is visible and locked again, each worn once; the lockout end is unchanged; bondage mode is still on with
+      the gag and arm restraint refitted. Log: "repaired ... after its rendered copy went missing".
+JR2 — Jail repair with bondage mode off (0.3.159)
+  Do: as JR1 with bondage mode off.
+  Expect: everything is back except the panel gag and the arm restraint, which are not refitted (none left in the inventory); the
+      lockout end is unchanged.
+JR3 — A spare crafted belt is not a fault (0.3.159)
+  Do: wearing a Warded belt, craft a second one at the forge.
+  Expect: both stay in the inventory; the worn one is not locked again (no "repairing" line for it in the log).
 
 Report
 ------

@@ -147,3 +147,31 @@ belts cover anal and vaginal plugs and vaginal piercings and the bras cover nipp
   Abadon modifiers may roll again. One attempt per removed device; a failed lock is not retried.
 - Each re-lock waits for Unforgiving Devices to finish removing the old device (its `UDEvent_DeviceUnlocked`
   mod event, with a timeout) so the old device's late HUD icon hide does not overwrite the new device's icon.
+
+## Repair of lost rendered copies
+
+A jail arrest strips the player's devices; the release returns the items out of step with UD. The repair puts every device
+of ours back without touching the Warded lockout.
+
+- **Lock record.** Each of our devices that locks on the player with a rendered copy is added to a list on the player
+  (`GooBelt_Utils.LockedDevicesKey`, set in `GooBelt_EquipScript.LockDevice`). An authorized unlock or removal
+  (`GooBelt_Utils.RemoveDeviceOnce`, once the device is gone) takes it off the list. Players only, never Nicole.
+- **Triggers.** A change to any of our device items in the player's inventory, and a game load (after 8 seconds), schedules one
+  debounced pass 3 seconds later; a lock that found its rendered copy already present asks for one too. A pass waits while a menu
+  is open, a removal is authorized, or the player is dead or not loaded, and runs again every 2 seconds until nothing is left to do.
+- **What counts as a fault**, for a recorded device the player still holds: no rendered copy; more than one rendered copy; a
+  rendered copy that is not worn (the ring has no body slot and is exempt from this test); or no live UD device (not found, removed
+  or unlocked). Extra copies of the inventory item alone are not a fault: a spare crafted while one is worn is the player's own.
+- **The repair.** UD's stale entry is cleaned up, the early rendered copies are removed (extra inventory copies only when the
+  rendered copy came back more than once), the inventory item is taken off quietly, and the device is locked again through DD. Order:
+  the Warded pieces, then every other device, then bondage mode's gag and arm restraints. Afterward the charm state is refreshed.
+- **No lockout change.** A repair never starts or extends a lockout. The lockout end and the held days are read before the
+  re-lock and restored if anything changed them.
+- **Bondage-mode items** (the panel gag and the arm restraints) are refitted only when bondage mode was on when the strip began (read
+  once at the first event of the burst) or is on now. Only when it was off then and is off now is the item treated as stray and
+  removed without a message.
+- **Adoption.** A Warded piece the player holds and wears (rendered copy present, or the inventory item equipped) but that has no
+  record, such as one locked before the record existed, is added to it. Nothing else is adopted.
+- **Attempt cap.** A device that is not back after 3 attempts is left alone until the next game load, which resets the counts.
+- While a repair is running, or a recorded device is held without its rendered copy and has attempts left, the bondage monitor
+  waits instead of judging the devices, and is woken when the repair ends.
