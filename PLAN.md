@@ -11,7 +11,7 @@ Last packaged build 0.3.129 (`review-cleanup`): verifier PASS 7008, ESP sha256
 `CHANGELOG.md`. Only part of the mod has been play-tested: the open in-game checks are listed in "Open work" below, with
 their steps in `docs/testplan-full.txt` and the shipped smoke run `packaging/TESTPLAN.txt`.
 
-0.3.160 (`nicole-external-voice`, 2026-11-27): optional armored Soul-Goo tempering (SKSE plugin `GooBeltNative.dll` plus the ESL recipe plugin `GooBelt - Tempering.esp`, one FOMOD option, off by default); GooBelt.esp and the scripts unchanged from 0.3.159; verifier PASS 9679. Unverified in game (TESTPLAN TM1-TM8, SM11b).
+0.3.160 (`nicole-external-voice`, 2026-11-27): optional armored Soul-Goo tempering (SKSE plugin `GooBeltNative.dll` plus the ESL recipe plugin `GooBelt - Tempering.esp`, one FOMOD option, off by default in 0.3.160, selected by default from 0.3.161); GooBelt.esp and the scripts unchanged from 0.3.159; verifier PASS 9679. Unverified in game (TESTPLAN TM1-TM8, SM11b).
 
 0.3.159 (`nicole-external-voice`, 2026-11-27): 0.3.153-0.3.159 bring faster restraint removal, the jail repair of lost rendered copies, bondage-mode engages over another mod's devices, the removal of PlayerLocks and tempering, and the review fixes (repair judging, loose arm restraint cleanup, stray-item rule). Unverified in game: the jail repair (TESTPLAN SM10d, JR1-JR3); history is in `CHANGELOG.md`.
 

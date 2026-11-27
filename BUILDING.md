@@ -47,7 +47,7 @@ verify gate without staging or zipping.
 
 ### SKSE plugin (optional tempering)
 
-`native/` builds `GooBeltNative.dll`, the SKSE plugin of the optional "Tempering support" installer option (it ships beside
+`native/` builds `GooBeltNative.dll`, the SKSE plugin of the "Tempering support" installer option (selected by default; it ships beside
 `GooBelt - Tempering.esp` in the archive folder "30 Tempering"). It is cross-built on Linux with clang-cl, lld-link and the
 MSVC CRT and Windows SDK unpacked by xwin, with CommonLibSSE-GG from vcpkg (pinned in `native/vcpkg*.json`).
 

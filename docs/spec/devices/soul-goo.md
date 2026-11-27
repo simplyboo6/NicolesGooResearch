@@ -114,7 +114,7 @@ model and armature) and are put-back covers like the Black belt.
 
 ### Tempering (optional)
 
-Tempering is an optional installer choice, "Tempering support", off by default. It installs two files together:
+Tempering is an optional installer choice, "Tempering support", selected by default (untick it to skip). It installs two files together:
 `SKSE/Plugins/GooBeltNative.dll` and the light (ESL-flagged) recipe plugin `GooBelt - Tempering.esp` (masters `Skyrim.esm` and
 `GooBelt.esp`; enable it after `GooBelt.esp`). It needs SKSE64 and Address Library for SKSE Plugins. Without the option the mod
 is exactly the 0.3.159 mod: `GooBelt.esp` and the scripts have no temper content, and there are no temper recipes.
