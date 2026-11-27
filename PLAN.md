@@ -12,7 +12,7 @@ Last packaged build 0.3.129 (`review-cleanup`): verifier PASS 7008, ESP sha256
 `5b83d8fc3aac5dc59055ac79396ed5b9ce252f6c79cf55d44ab592b103eab712`, not yet packaged). Only part of the mod has been play-tested: the open in-game checks are listed in "Open work" below, with
 their steps in `docs/testplan-full.txt` and the shipped smoke run `packaging/TESTPLAN.txt`.
 
-0.3.150 (`nicole-external-voice`, 2026-11-27): Nicole voiced for Devious Lore, SexLab Romance, Unforgiving Devices and NFF dialogue (260 lines, optional installer packs except UD); 69 lines unvoiced after guard failures; verifier PASS 9664, 465 voice files. Unverified in game: the packs play (TESTPLAN NV17).
+0.3.152 (`nicole-external-voice`, 2026-11-27): Nicole voiced for Devious Lore, SexLab Romance, Unforgiving Devices and NFF dialogue (all 260 lines, optional installer packs except UD; guard-failed takes listened to and accepted); gagged-noise lines play at 60% volume (`gaggedGain`); verifier PASS 9664, 534 voice files. Unverified in game: the packs play (TESTPLAN NV17).
 
 0.3.149 (`nicole-farmhouse-no-home`, 2026-11-27): no spouse-house choices for Nicole (her farmhouse never becomes a player home) and a no-house line that keeps her at the farmhouse; her outfit stays visible while bound (zad_NoHide removed); one mood per uninterrupted speech, enforced by the verifier; verifier PASS 9654, 77 PEX, ESP sha256 `abce8226a0995b739af1678ee2f4cb10556a9a6d67315e62b0139c5dba8eb550`. Unverified in game: the no-house and has-house post-wedding paths (NR15-NR17), her outfit while bound with the "naked NPCs when bound" hider setting (NR36), the re-voiced Elope lines.
 
