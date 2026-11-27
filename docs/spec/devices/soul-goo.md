@@ -126,24 +126,32 @@ available: no unlock global. The original Black pieces and Nicole's copies have 
 
 The armor rating sits on the slotted rendered record, but the workbench improves the slotless inventory item (the game ignores
 its rating), and DD replaces the rendered copy on every lock and unlock. The engine reads a worn item's temper only when the item is
-equipped, so `GooBeltNative.dll` keeps the two in step (the probe results are in `PLAN.md` and `docs/native-temper-probe.md`):
+equipped, so the mod keeps the two in step with three Papyrus natives from `GooBeltNative.dll` (probe results in `PLAN.md` and
+`docs/native-temper-probe.md`). The DLL has no threads, events or tasks of its own: it only answers Papyrus calls, and the scripts
+decide when to call it:
 
-- Sync rule, per actor and per armored pair: read the temper (`ExtraHealth`, absent meaning 1.0) of the inventory item's worn extra
-  list and of the rendered copy's worn extra list. When they differ, write the inventory item's value onto the rendered copy's worn
-  list (removing it when the value is 1.0), then unequip the rendered copy 0.5 s later and re-equip the copy holding the value 1 s
-  after that (forced, silent, applied at once, never queued). Both then match, so there is no loop; a sync already pending for the
-  same actor and piece is not scheduled twice.
-- Triggers: any actor equipping a rendered copy (DD and UD locks and relocks, the jail repair, followers, Nicole; checked 1 s later so
-  DD and UD can finish), the Crafting Menu closing (all 24 pairs on the player), and a save being loaded (the player, once).
-- Before each step the plugin checks that the actor is still valid, the rendered copy is still worn and the inventory item still
-  worn, and drops the sync otherwise. Nothing sleeps on the game thread. The log is `GooBeltNative.log` in the SKSE log folder.
+- Natives (`Scripts/Source/GooBeltNative.psc`): `GetWornTemper(actor, item)` reads the temper (`ExtraHealth`, absent meaning 1.0) of the
+  item's worn extra list; `CopyWornTemper(actor, inventory, rendered)` writes the inventory item's worn value onto the rendered copy's
+  worn list (removing it for 1.0) and returns True only when the value changed; `GetVersion()` returns 1. No native equips anything.
+- Sync rule, per actor and armored pair (`GooBelt_SoulGooPlayerAlias.SyncTemper`): when `CopyWornTemper` returns True, the script sets
+  UD's ignore-unequip guard on the inventory device (as the Warded repair does, so DD does not re-equip it first), unequips the
+  rendered copy quietly (`UnequipItemEx`), re-equips it (`EquipItemEx`, forced, silent), waits for the event to settle and clears the
+  guard. Both then match, so there is no loop. The 24 inventory items come from `GooBelt_FormIds.ArmouredSoulGooInventory`.
+- Triggers: UD reporting a lock of a Soul-Goo piece on the player, a follower or Nicole (`GooBelt_SoulGooMonitorScript.OnUDDeviceLocked`;
+  the pass runs 1 s later so UD and DD can finish), the Crafting Menu closing (the player, 0.5 s later) and a game load
+  (`OnPlayerLoadGame`; the player, 5 s later). Pending actors are kept in a StorageUtil list; one pass runs at a time, and a trigger
+  arriving mid-pass makes the pass go round again.
+- Guards: nothing happens without the DLL (`SKSE.GetPluginVersion("GooBeltNative")`, checked once per load; the Papyrus log may show
+  unbound-native warnings), an actor without loaded 3D is skipped, and the pass waits while the Warded repair is in progress. The
+  natives read the inventory without initializing it, take the extra-data list locks and keep no pointers. The log is
+  `GooBeltNative.log` in the SKSE log folder.
 
 So the bonus applies about 1-2 s after a tempered piece locks, and after leaving the forge menu when a worn piece was improved; the
 armor total rises then, not at the moment of tempering. The value persists in the save, so a reload needs no re-equip. The material
 keywords stay off the inventory record so Matching Set cannot count a piece twice.
 
 Unverified in game (`PLAN.md` known-unknowns, TESTPLAN TM1-TM8): the whole option as built (the probe covered one piece on the
-player), the equip-event and menu triggers, followers and Nicole, that the Daedric and Dragon Armor perks double it (they key on
+player), that the natives run on the game thread, the lock, menu and load triggers, followers and Nicole, that the Daedric and Dragon Armor perks double it (they key on
 material keywords, which only the rendered record carries), and that tempering an enchanted piece needs Arcane Blacksmith.
 
 ## Mechanics

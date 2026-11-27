@@ -41,13 +41,12 @@ For the fast inner loop while editing records or the verifier, use
 `Scripts/Source/GooBelt_FormIds.psc` from `Papyrus/PapyrusFormIds.cs` (the verifier fails when it is stale).
 `NO_PACKAGE=1 tools/build-package.sh <version>` runs the full generate + Papyrus compile +
 verify gate without staging or zipping.
-`dotnet run --project tools/GooBelt.Records -- --write-native-pairs` regenerates
-`native/src/ArmoredPairs.generated.h` (the 24 armored Soul-Goo FormID pairs the SKSE plugin reads) from
-`Native/ArmoredPairsHeader.cs`; the verifier fails when it is stale.
+`GooBelt_FormIds.psc` also carries the 24 armored Soul-Goo inventory FormIDs (`ArmouredSoulGooInventory`) the tempering script uses;
+the DLL needs no generated header, since Papyrus passes it the forms.
 
 ### SKSE plugin (optional tempering)
 
-`native/` builds `GooBeltNative.dll`, the SKSE plugin of the "Tempering support" installer option (selected by default; it ships beside
+`native/` builds `GooBeltNative.dll`, the SKSE plugin (Papyrus natives only: `GooBeltNative.psc` ships in the core, the DLL in the option) of the "Tempering support" installer option (selected by default; it ships beside
 `GooBelt - Tempering.esp` in the archive folder "30 Tempering"). It is cross-built on Linux with clang-cl, lld-link and the
 MSVC CRT and Windows SDK unpacked by xwin, with CommonLibSSE-GG from vcpkg (pinned in `native/vcpkg*.json`).
 

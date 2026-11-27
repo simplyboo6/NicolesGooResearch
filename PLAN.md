@@ -11,6 +11,8 @@ Last packaged build 0.3.129 (`review-cleanup`): verifier PASS 7008, ESP sha256
 `CHANGELOG.md`. Only part of the mod has been play-tested: the open in-game checks are listed in "Open work" below, with
 their steps in `docs/testplan-full.txt` and the shipped smoke run `packaging/TESTPLAN.txt`.
 
+0.3.163 (`nicole-external-voice`, 2026-11-27): the tempering DLL is now Papyrus natives only (no threads, tasks or event sinks) and the sync runs in `GooBelt_SoulGooPlayerAlias`; unverified in game (TESTPLAN TM1-TM8, SM11b).
+
 0.3.160 (`nicole-external-voice`, 2026-11-27): optional armored Soul-Goo tempering (SKSE plugin `GooBeltNative.dll` plus the ESL recipe plugin `GooBelt - Tempering.esp`, one FOMOD option, off by default in 0.3.160, selected by default from 0.3.161); GooBelt.esp and the scripts unchanged from 0.3.159; verifier PASS 9679. Unverified in game (TESTPLAN TM1-TM8, SM11b).
 
 0.3.159 (`nicole-external-voice`, 2026-11-27): 0.3.153-0.3.159 bring faster restraint removal, the jail repair of lost rendered copies, bondage-mode engages over another mod's devices, the removal of PlayerLocks and tempering, and the review fixes (repair judging, loose arm restraint cleanup, stray-item rule). Unverified in game: the jail repair (TESTPLAN SM10d, JR1-JR3); history is in `CHANGELOG.md`.
@@ -261,14 +263,14 @@ in `packaging/TESTPLAN.txt`. One reviewer pass run (2026-11-25), findings applie
 
 In-game, unless stated. Test steps are in "Open work" below and `docs/testplan-full.txt`.
 
-- Optional tempering (0.3.160: `native/src/Tempering.cpp` plus `GooBelt - Tempering.esp`, FOMOD option "Tempering support") is unverified in game
-  The 0.3.161 build crashed the game 2 s after a save load (`FindList` walking a freed inventory node); 0.3.162 adds main-thread checks, waits
-  10 s after the load and defers while loading or paused, and syncs one pair at a time per actor, aborting an actor's round if item counts change.
-  Unverified in game; whether the guards are enough is the open question (the cause is reasoned, unverified).
-  (TESTPLAN TM1-TM8, SM11b): the equip-event, crafting-menu and post-load triggers, followers and Nicole, and the timing. The CI native
-  build (LLVM 19 from apt.llvm.org, cached xwin/vcpkg) has not been run: CI cannot be run locally. During a sync the rendered copy is
-  unworn for about 1 s; a Warded repair pass that happens to run then would judge it "not worn" (`NeedsRepair`) and re-lock it (reasoned,
-  unverified; the repair runs only on inventory add/remove events, which the quiet re-equip does not send).
+- Optional tempering (0.3.160; reworked in 0.3.163 to Papyrus natives, `native/src/Tempering.cpp`, `GooBeltNative.psc`, the sync in
+  `GooBelt_SoulGooPlayerAlias.psc`; `GooBelt - Tempering.esp`, FOMOD option "Tempering support") is unverified in game
+  (TESTPLAN TM1-TM8, SM11b). The 0.3.161 build crashed 2 s after a save load because its sync ran from SKSE's AddTask queue (see Verified
+  facts); 0.3.163 has no threads, tasks or event sinks in the DLL. Open: the frame-synced native assumption is reasoned, not proven from VM
+  source (the log's two thread ids should match: "kDataLoaded on thread" and "First native call on thread"); the whole flow is untested in
+  game (lock, crafting-menu and 5 s post-load triggers, followers and Nicole, timing). The CI native build (LLVM 19 from apt.llvm.org,
+  cached xwin/vcpkg) has not been run: CI cannot be run locally. During a sync the rendered copy is unworn for about 1 s; the Warded
+  repair is deferred while pending, but the unequip itself sends no inventory event (reasoned, unverified).
 - Jail repair (0.3.159) is unverified in game after the review fixes (TESTPLAN SM10d, `docs/testplan-full.txt` JR1-JR3).
 - The armored catsuit repair timed out once in an older build (Papyrus log, the build with tempering): re-measure before tuning the repair timeout.
 - `NeedsRepair` can judge a device that is being locked right now as "not a live UD device": UD's locked event arrives about 1 second after `LockDevice` records it. A grace period was not added (reasoned, unverified).
@@ -1256,15 +1258,31 @@ The rule: `docs/spec/devices/warded.md` "Covered devices are put back". Source e
   DD/UD did not react, and it persisted across a save and reload. So the engine counts a worn item's temper on equip only. Scrab's
   `ExtraTextDisplayData::temperFactor` stayed absent on the seeded item, so Scrab's `GetTemperFactor` cannot stand in for the read.
   The plugin builds on Linux with clang-cl + lld-link + xwin (`tools/build-native.sh`, CommonLibSSE `commonlibsse-gg`, as UDN).
-- Optional tempering (0.3.160) applies that finding: `native/src/Tempering.cpp` (the probe and its console command are gone) copies the
-  inventory item's worn `ExtraHealth` onto the rendered copy's worn list and quietly unequips and re-equips the rendered copy (0.5 s,
-  then 1 s later), on any actor's rendered-copy equip, the Crafting Menu closing, and a save load. The 24 (inventory, rendered) FormID
-  pairs are generated into `native/src/ArmoredPairs.generated.h` (`--write-native-pairs`; the verifier fails when stale). The 24 recipes live in
-  the ESL plugin `GooBelt - Tempering.esp` (own FormIDs 0x800-0x817, `Data/TemperingIds.cs`); GooBelt.esp and the scripts are unchanged
-  from 0.3.159 (same ESP hash). Both ship in the FOMOD folder "30 Tempering". Spec: `docs/spec/devices/soul-goo.md` "Tempering (optional)".
-  CommonLib facts used (confirmed in the vcpkg headers): `RE/T/TESEquipEvent.h` (actor, baseObject, equipped), `RE/M/MenuOpenCloseEvent.h`
-  (menuName, opening), `RE/C/CraftingMenu.h:28` `MENU_NAME`, `RE/A/ActorEquipManager.h:19,22` Equip/UnequipObject, `RE/E/ExtraHealth.h`,
-  `RE/E/ExtraDataList.h:196` `RemoveByType`, `RE/T/TESDataHandler.h:62` `LookupForm(localId, modName)`.
+- Optional tempering (0.3.160, reworked in 0.3.163) applies that finding. `GooBelt_SoulGooPlayerAlias.SyncTemper` calls the natives of
+  `native/src/Tempering.cpp` (`GooBeltNative.psc`): `CopyWornTemper` copies the inventory item's worn `ExtraHealth` onto the rendered copy's
+  worn list and returns True on a change; the script then does the quiet re-equip (UD's ignore-unequip guard, `UnequipItemEx`,
+  `EquipItemEx`). Triggers: UD's lock event for a Soul-Goo piece (`GooBelt_SoulGooMonitorScript.OnUDDeviceLocked`), the Crafting Menu
+  closing and a game load, all in Papyrus. The 24 inventory FormIDs are `GooBelt_FormIds.ArmouredSoulGooInventory` (generated, contiguous
+  from 0x8C0 in steps of 2; the generator throws if that stops holding). The 24 recipes live in the ESL plugin `GooBelt - Tempering.esp`
+  (own FormIDs 0x800-0x817, `Data/TemperingIds.cs`). Both the DLL and that ESP ship in the FOMOD folder "30 Tempering"; `GooBeltNative.pex`
+  is in the core. Spec: `docs/spec/devices/soul-goo.md` "Tempering (optional)".
+  CommonLib facts used (vcpkg headers and `ref/clib` sources): `RE/E/ExtraDataList.h:165-198` `GetByType`/`HasType`/`RemoveByType`/`Add`
+  (the first three take the list's `BSReadWriteLock`, `ExtraDataList.cpp:88,132,418`), `RE/T/TESObjectREFR.h:408` `GetInventoryChanges(bool
+  a_noInit)` (null when not initialized and a_noInit, `TESObjectREFR.cpp:506-515`), `RE/I/InventoryChanges.h:100` `entryList`,
+  `RE/I/InventoryEntryData.h:64` `extraLists`, `RE/I/IVirtualMachine.h:147` `RegisterFunction(..., a_callableFromTasklets = false)`,
+  `SKSE/Interfaces.h:226-245` `PapyrusInterface::Register`.
+- Why the 0.3.161 sync crashed (research 2026-11-27, reasoned from sources): SKSE64 v2.2.6 `skse64/Hooks_Threads.cpp:19-54` drains the AddTask
+  queue from both `Main::Update` (AE id 36564, main thread) and AE id 36588, which the "Job_Post_process" BSJobs worker calls (ids
+  39092/69344/68445 per AddressLibraryDatabase skyrimae.rename), so `SKSE::TaskInterface::AddTask` callbacks may run on a job thread; the
+  crash was an access violation walking `InventoryChanges::entryList` while UD re-rendered devices after a load. No inventory lock exists
+  (`InventoryChanges.h:63-71`); `ExtraDataList` has its own `_lock` that CommonLib's accessors take.
+- Natives and threads: CommonLib `IVirtualMachine.h:126` `RegisterFunction` defaults `callableFromTasklets=false`; SKSE `PapyrusVM.h:207` NoWait
+  flag is "set this only if your function is thread-safe"; SKSE registers EquipItemEx/UnequipItemEx/SetItemHealthPercent without it and po3
+  keeps its inventory functions default. Natives without the flag run frame-synced on the game thread (community knowledge, ck.uesp.net
+  "Non-delayed Native Function"; reasoned, not proven from VM source), which is why the DLL now only exposes natives.
+- SKSE `PapyrusActor.cpp:242-345` `EquipItemEx`, when the item is not equipped, equips `extendDataList->GetNthItem(0)` (the first extra list), so
+  with a single stack the tempered list is re-equipped; with the in-game probe above (copy the value to the worn list, then unequip and
+  re-equip: 13 to 22, persists across save and load) this is why the quiet re-equip works; `WornArmorChanged()` alone does nothing.
 
 ### Panel gag and bondage mode
 

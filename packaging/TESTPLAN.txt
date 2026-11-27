@@ -300,12 +300,12 @@ SM11 — Armored sets, enchanter and colors (~3 min)
 
 SM11b — Optional tempering (only with the "Tempering support" option installed, ~3 min)
   Do: with the Heavy Red catsuit from SM11 and 3 Ebony Ingots (`player.additem 0005AD9D 3`), lock it on, improve it at an armor
-      workbench and close the menu; wait 2 s; unlock and relock it, then save and load. Without the option, check that no armored
+      workbench and close the menu; wait 2 s; unlock and relock it, then save and load and wait 5 s. Without the option, check that no armored
       piece is offered at an armor workbench.
   Check:
     [ ] The recipe costs one Ebony Ingot and the item name shows the quality.
     [ ] The armor value rises 1-2 s after the menu closes, again 1-2 s after the relock, and stays after the load.
-    [ ] GooBeltNative.log (SKSE log folder) shows "syncing temper" lines; without the option nothing is offered and there is no log.
+    [ ] GooBeltNative.log (SKSE log folder) shows "CopyWornTemper" lines; without the option nothing is offered and there is no log.
   If it fails: docs/testplan-full.txt TM1-TM8; send GooBeltNative.log back.
 
 The Pure Goo Belt and Nicole's gag (~5 min)
