@@ -177,10 +177,35 @@ namespace GooBelt::Tempering
             }
         }
 
+        constexpr RE::FormID kPlayerId = 0x14;
+
+        // On failure a_failure names the condition that failed, so the log says why. The player comes from its singleton: the
+        // 0.3.160 play test dropped every player check at the form lookup or the deleted test (which one is unknown).
+        RE::Actor* ResolveActor(RE::FormID a_actorId, const char*& a_failure)
+        {
+            if (a_actorId == kPlayerId) {
+                auto* player = RE::PlayerCharacter::GetSingleton();
+                if (!player) {
+                    a_failure = "the player singleton is null";
+                }
+                return player;
+            }
+            auto* form = RE::TESForm::LookupByID(a_actorId);
+            if (!form) {
+                a_failure = "form lookup returned null";
+                return nullptr;
+            }
+            auto* actor = form->As<RE::Actor>();
+            if (!actor) {
+                a_failure = "form is not an Actor";
+            }
+            return actor;
+        }
+
         RE::Actor* ResolveActor(RE::FormID a_actorId)
         {
-            auto* actor = RE::TESForm::LookupByID<RE::Actor>(a_actorId);
-            return actor && !actor->IsDeleted() ? actor : nullptr;
+            const char* failure = "";
+            return ResolveActor(a_actorId, failure);
         }
 
         std::string Describe(RE::FormID a_actorId, const Pair& a_pair)
@@ -203,9 +228,11 @@ namespace GooBelt::Tempering
 
         void Reequip(RE::FormID a_actorId, const Pair& a_pair, float a_target)
         {
-            auto* actor = ResolveActor(a_actorId);
+            const char* failure = "";
+            auto* actor = ResolveActor(a_actorId, failure);
             if (!actor || !FindList(actor, a_pair.inventory, true)) {
-                SKSE::log::info("{}: actor or inventory item gone before the re-equip; dropped.", Describe(a_actorId, a_pair));
+                SKSE::log::info("{}: {} before the re-equip; dropped.", Describe(a_actorId, a_pair),
+                    actor ? "inventory item not worn" : failure);
                 EndPending(a_actorId, a_pair.rendered->GetFormID());
                 return;
             }
@@ -235,10 +262,12 @@ namespace GooBelt::Tempering
 
         void Unequip(RE::FormID a_actorId, const Pair& a_pair, float a_target)
         {
-            auto* actor = ResolveActor(a_actorId);
+            const char* failure = "";
+            auto* actor = ResolveActor(a_actorId, failure);
             auto* list = actor ? FindList(actor, a_pair.rendered, true) : nullptr;
             if (!list || !FindList(actor, a_pair.inventory, true)) {
-                SKSE::log::info("{}: actor gone, rendered copy not worn or inventory item not worn before the unequip; dropped.", Describe(a_actorId, a_pair));
+                const char* reason = !actor ? failure : !list ? "rendered copy not worn" : "inventory item not worn";
+                SKSE::log::info("{}: {} before the unequip; dropped.", Describe(a_actorId, a_pair), reason);
                 EndPending(a_actorId, a_pair.rendered->GetFormID());
                 return;
             }
@@ -250,9 +279,15 @@ namespace GooBelt::Tempering
         // The sync rule: the rendered copy's worn health must equal the inventory item's.
         void Check(RE::FormID a_actorId, const Pair& a_pair)
         {
-            auto* actor = ResolveActor(a_actorId);
-            if (!actor || actor->IsDead()) {
-                SKSE::log::info("{}: actor gone or dead; skipped.", Describe(a_actorId, a_pair));
+            const char* failure = "";
+            auto* actor = ResolveActor(a_actorId, failure);
+            // The player is never skipped as dead: only other actors are tested.
+            if (actor && a_actorId != kPlayerId && actor->IsDead()) {
+                failure = "actor is dead";
+                actor = nullptr;
+            }
+            if (!actor) {
+                SKSE::log::info("{}: {}; skipped.", Describe(a_actorId, a_pair), failure);
                 EndPending(a_actorId, a_pair.rendered->GetFormID());
                 return;
             }
@@ -306,6 +341,8 @@ namespace GooBelt::Tempering
                 if (a_event && a_event->equipped && a_event->actor) {
                     const auto found = pairByRendered.find(a_event->baseObject);
                     if (found != pairByRendered.end() && a_event->actor->As<RE::Actor>()) {
+                        SKSE::log::info("Equip event: actor {:08X} equipped rendered piece {:08X}; scheduling a check.",
+                            a_event->actor->GetFormID(), a_event->baseObject);
                         ScheduleCheck(a_event->actor->GetFormID(), *found->second, kEquipSettleDelay);
                     }
                 }
@@ -315,6 +352,7 @@ namespace GooBelt::Tempering
             RE::BSEventNotifyControl ProcessEvent(const RE::MenuOpenCloseEvent* a_event, RE::BSTEventSource<RE::MenuOpenCloseEvent>*) override
             {
                 if (a_event && !a_event->opening && a_event->menuName == RE::CraftingMenu::MENU_NAME) {
+                    SKSE::log::info("Crafting menu closed; scheduling a check of all pairs for the player.");
                     ScheduleAllForPlayer(kMenuCloseDelay);
                 }
                 return RE::BSEventNotifyControl::kContinue;
@@ -359,6 +397,7 @@ namespace GooBelt::Tempering
     void OnPostLoadGame()
     {
         if (!pairs.empty()) {
+            SKSE::log::info("Game loaded; scheduling a check of all pairs for the player.");
             ScheduleAllForPlayer(kPostLoadDelay);
         }
     }

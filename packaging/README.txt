@@ -7,22 +7,25 @@ Ring); it ships with every Skyrim SE/AE install.
 
 Install: add this archive in MO2 (mod name "Nicole's Goo Research"). A FOMOD installer opens with three
 pages. Page 1, "Nicole's hair":
-  Vanilla hair (default)   Nicole keeps her vanilla hairstyle. Nothing extra is installed.
+  Vanilla hair             Nicole keeps her vanilla hairstyle. Nothing extra is installed. Selected by default
+                           unless KS Hairdo's.esp is active.
   KS Hairdos hair          Gives Nicole the KS Hairdos hair "0Nomi" through the optional patch
                            GooBelt - KS Hair.esp and matching face files. Needs KS Hairdos SSE; the option
-                           is greyed out unless KS Hairdo's.esp is active. Enable GooBelt - KS Hair.esp
-                           after both GooBelt.esp and KS Hairdo's.esp. To go back to vanilla hair,
+                           is greyed out unless KS Hairdo's.esp is active, and is selected by default when it is.
+                           Enable GooBelt - KS Hair.esp after both GooBelt.esp and KS Hairdo's.esp (tick it in
+                           MO2's plugin list if MO2 leaves it unticked after install). To go back to vanilla hair,
                            reinstall and choose Vanilla hair.
 Page 2, "Nicole's voice for other mods" (optional checkboxes; each is preselected only when its plugin is active):
   Devious Lore             Nicole's voice for Devious Lore dialogue; needs Devious Lore.esp.
   SexLab Romance           Nicole's voice for SexLab Romance dialogue; needs SexLab Romance.esp.
   Nether's Follower Framework  Nicole's voice for NFF dialogue; needs nwsFollowerFramework.esp.
 (Her voice for Unforgiving Devices dialogue is always installed.) Voice files only; no plugin is added.
-Page 3, "Tempering" (optional checkbox, not selected by default):
+Page 3, "Tempering" (checkbox, selected by default):
   Tempering support        Lets you temper the armored Soul-Goo pieces at an armor workbench (one Ebony Ingot each) and makes the
                            tempered armor count while a piece is worn and locked (about 1-2 s after it locks or after you leave the
                            menu). Installs the SKSE plugin SKSE/Plugins/GooBeltNative.dll and the light plugin
-                           GooBelt - Tempering.esp (enable it after GooBelt.esp). Needs SKSE64 and Address Library for SKSE
+                           GooBelt - Tempering.esp (enable it after GooBelt.esp; tick it in MO2's
+                           plugin list if MO2 leaves it unticked after install). Needs SKSE64 and Address Library for SKSE
                            Plugins. Without it nothing changes: the armored pieces cannot be tempered. Log: GooBeltNative.log in
                            the SKSE log folder.
 Then enable GooBelt.esp after its masters, in this order:

@@ -9,13 +9,23 @@
         <group name="Hair" type="SelectExactlyOne">
           <plugins order="Explicit">
             <plugin name="Vanilla hair">
-              <description>Nicole keeps her vanilla hairstyle. Nothing else is installed.</description>
+              <description>Nicole keeps her vanilla hairstyle. Nothing else is installed. Selected by default unless KS Hairdo's.esp is active.</description>
               <typeDescriptor>
-                <type name="Recommended" />
+                <dependencyType>
+                  <defaultType name="Recommended" />
+                  <patterns>
+                    <pattern>
+                      <dependencies>
+                        <fileDependency file="KS Hairdo's.esp" state="Active" />
+                      </dependencies>
+                      <type name="Optional" />
+                    </pattern>
+                  </patterns>
+                </dependencyType>
               </typeDescriptor>
             </plugin>
             <plugin name="KS Hairdos hair">
-              <description>Gives Nicole the KS Hairdos hair "0Nomi" through the optional patch GooBelt - KS Hair.esp, with matching face files. Requires KS Hairdos SSE; enable GooBelt - KS Hair.esp after GooBelt.esp and KS Hairdo's.esp. To switch back to vanilla hair, reinstall and choose Vanilla hair.</description>
+              <description>Gives Nicole the KS Hairdos hair "0Nomi" through the optional patch GooBelt - KS Hair.esp, with matching face files. Requires KS Hairdos SSE; enable GooBelt - KS Hair.esp after GooBelt.esp and KS Hairdo's.esp. Selected by default when KS Hairdo's.esp is active. If MO2 leaves GooBelt - KS Hair.esp unticked after install, tick it in the plugin list. To switch back to vanilla hair, reinstall and choose Vanilla hair.</description>
               <files>
                 <folder source="10 KS Hair" destination="" priority="1" />
               </files>
@@ -27,7 +37,7 @@
                       <dependencies>
                         <fileDependency file="KS Hairdo's.esp" state="Active" />
                       </dependencies>
-                      <type name="Optional" />
+                      <type name="Recommended" />
                     </pattern>
                   </patterns>
                 </dependencyType>
@@ -107,12 +117,12 @@
         <group name="Tempering" type="SelectAny">
           <plugins order="Explicit">
             <plugin name="Tempering support">
-              <description>Lets you temper the armored Soul-Goo pieces at an armor workbench (one Ebony Ingot each) and makes the tempered armor count while they are worn and locked. Installs the SKSE plugin GooBeltNative.dll and the recipe plugin GooBelt - Tempering.esp (a light plugin: enable it after GooBelt.esp). Requires SKSE64 and Address Library for SKSE Plugins. Not selected by default; without it the armored pieces cannot be tempered and nothing else changes.</description>
+              <description>Lets you temper the armored Soul-Goo pieces at an armor workbench (one Ebony Ingot each) and makes the tempered armor count while they are worn and locked. Installs the SKSE plugin GooBeltNative.dll and the recipe plugin GooBelt - Tempering.esp (a light plugin: tick it in MO2's plugin list if MO2 leaves it unticked after install, and keep it after GooBelt.esp). Requires SKSE64 and Address Library for SKSE Plugins. Selected by default; untick it to skip. Without it the armored pieces cannot be tempered and nothing else changes.</description>
               <files>
                 <folder source="30 Tempering" destination="" priority="1" />
               </files>
               <typeDescriptor>
-                <type name="Optional" />
+                <type name="Recommended" />
               </typeDescriptor>
             </plugin>
           </plugins>
