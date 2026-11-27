@@ -207,7 +207,7 @@ material keywords, which only the rendered record carries), and that tempering a
 ## Monitor
 
 A monitor quest (fallback ladder step 2, `PLAN.md`) removes a device in a monitor-blocked category
-that locks onto any actor (the player, Nicole in her own Soul-Goo outfit, a follower) while that actor wears the covering Soul-Goo piece (the Black piece, an armored Heavy or Light piece or Nicole's own copy of that type):
+that locks onto an actor (the player or a follower) while that actor wears the covering Soul-Goo piece (the Black piece or an armored Heavy or Light piece). **Nicole is never covered:** a device the player puts on her stays, whatever she wears (her own set and the other-mod devices are handled in [Nicole's ring](../quests/nicoles-ring.md#foreign-devices-on-nicole)):
 
 - Triggers: UD's `UDEvent_DeviceLocked` (after UD registered the device) for UD devices, DD's
   `DDI_DeviceEquipped` for DD-only devices.
@@ -224,7 +224,7 @@ that locks onto any actor (the player, Nicole in her own Soul-Goo outfit, a foll
   (a plug under a belt stays refused by DD/UD itself; a pet suit is allowed). Traps, other mods' scripted locks and locks
   on other actors are still blocked, and a later scripted re-lock of the same device is blocked again.
 - Removal: UD devices through `UDCDmain.getDeviceByInventory(...).unlockRestrain()` (the path that
-  unregisters the device from UD's slot; an actor outside UD's slots, such as Nicole, is looked up by the rendered item through `GooBelt_Utils.FindUdDevice`) after a short settle wait; DD-only devices through
+  unregisters the device from UD's slot; an actor outside UD's slots, such as a follower, is looked up by the rendered item through `GooBelt_Utils.FindUdDevice`) after a short settle wait; DD-only devices through
   `libs.UnlockDevice(actor, inventory, rendered, keyword)`. The removed item stays in the player's
   inventory unless the device itself is destroy-on-remove (its
   `DestroyOnRemove` property or UD's "DOR" modifier, for example Abadon devices): the monitor

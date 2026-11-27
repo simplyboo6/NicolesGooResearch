@@ -147,6 +147,10 @@ Every device Nicole wears is her own quest-unique copy ("Nicole's Warded Goo-Ste
 no key, lockpick, struggle or cut can remove, and that shows in her inventory and trade menu but cannot be taken (a piece the
 player takes is returned to her) ([The Pure Goo Suit](quests/the-pure-goo-suit.md#nicoles-worn-pieces)).
 
+Devices the player puts on Nicole (other mods' belts, bras, gags, armbinders, plugs) stay on: the Soul-Goo monitor never pushes anything off her
+and her set skips a piece whose slot a foreign device holds, filling the gap on the next refresh once the player removes it
+([Foreign devices on Nicole](quests/nicoles-ring.md#foreign-devices-on-nicole)).
+
 ### Key sale
 
 At stage 70+, Nicole offers the key sale. The purchase topic is **"I need a Soul Key."** and the

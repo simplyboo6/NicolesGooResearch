@@ -125,6 +125,10 @@ String Property NicoleSoulGooOutfitKey = "GooBelt_NicoleSoulGooOutfit" AutoReadO
 ; Game time, stored on the player, at which Nicole returns to the farmhouse.
 String Property NicoleReturnTimeKey = "GooBelt_NicoleReturnTime" AutoReadOnly
 
+; Set on Nicole (1) plus the inventory item while WearNicolePiece skips a piece because another device holds its slot; only so the
+; skip is traced once.
+String Property NicoleSlotSkippedKey = "GooBelt_NicoleSlotSkipped" AutoReadOnly
+
 ; True while EquipNicoleSet runs, so overlapping callers do not race over the same equips.
 Bool _equippingNicoleSet = False
 
@@ -1039,7 +1043,8 @@ EndEvent
 
 ; Locks the inventory item and its rendered device on her through DD's lock flow (so UD registers the device and the authorized
 ; removal finds it), or (abWear False) takes both away through UD's authorized unlock with our removal token, like the player's
-; spare suit; DD refuses a plain RemoveItem of a quest item. Both wait for UD, so callers hold _equippingNicoleSet or
+; spare suit; DD refuses a plain RemoveItem of a quest item. Wearing skips a piece whose DD slot a foreign device holds (traced once);
+; the removal only ever names pieces of ours, so nothing here takes another mod's device off her. Both wait for UD, so callers hold _equippingNicoleSet or
 ; _settingNicoleHood and the recovery counter across it: OnItemRemoved theft recovery and a second EquipNicoleSet stay out
 ; while UD moves her devices. A non-empty asEquipFlagKey names the integer on her that is set across the lock (the arm restraints'
 ; bondage authorization, GooBelt_Utils.BondageEquipAuthorizedKey).
@@ -1072,6 +1077,26 @@ Function WearNicolePiece(Actor akNicole, Armor akInventory, Armor akRendered, Bo
         endif
         return
     endif
+
+    ; A device the player (or another mod) put on her holds this piece's DD slot: it stays, the piece is skipped and no lock is
+    ; tried (a lock DD refuses would only time out). The skip is traced once per piece and the stamp cleared when the slot is
+    ; free again, so every later refresh (load, combat end, her ring) fits the piece into the gap as soon as the foreign device
+    ; is gone. Only the slot's DD keyword is compared; a foreign device on another keyword (a blindfold under her hood, say) is
+    ; no conflict for DD and the lock goes ahead.
+    Keyword loc_slot = loc_libs.GetDeviceKeyword(akInventory)
+    Armor loc_holder = None
+    if loc_slot
+        loc_holder = zadNativeFunctions.GetWornDevice(akNicole, loc_slot)
+    endif
+    String loc_skipKey = NicoleSlotSkippedKey + akInventory
+    if loc_holder && loc_holder != akInventory && !loc_holder.HasKeyword(GooBelt_Utils.DeviceKeyword())
+        if StorageUtil.GetIntValue(akNicole, loc_skipKey, 0) == 0
+            StorageUtil.SetIntValue(akNicole, loc_skipKey, 1)
+            Debug.Trace("GooBelt: Nicole's set skips " + akInventory + "; " + loc_holder + " holds its slot (keyword " + loc_slot + ") and stays")
+        endif
+        return
+    endif
+    StorageUtil.UnsetIntValue(akNicole, loc_skipKey)
 
     RegisterForModEvent(LockedEventName, "OnNicoleDeviceLocked")
     Int loc_attempt = 0

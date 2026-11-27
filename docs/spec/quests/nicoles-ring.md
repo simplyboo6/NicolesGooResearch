@@ -494,6 +494,30 @@ Nicole says these with `Say` after a change applies, from topics in `GooBelt_Nic
 
 The menu has no collar entry, so there is no collar bark ("Not the collar. Never the collar." was removed).
 
+## Foreign devices on Nicole
+
+A device the player puts on Nicole (any non-GooBelt DD or UD device: chastity belt, bra, gag, armbinder, plugs) stays on. The one rule:
+her set only ever adds or removes pieces of ours, and never competes with a foreign device for a slot.
+
+- **The Soul-Goo monitor skips her** (`GooBelt_SoulGooMonitorScript.IsNicole`: the actor carries `GooBelt_NicoleScript`), in both its UD and DD
+  event handlers. The push-off stays for the player and followers.
+- **Her set skips an occupied slot.** `GooBelt_QuestController.WearNicolePiece` (every wear goes through it: set, hood, gag, arm restraint)
+  looks up the worn device on the piece's DD keyword (`zadNativeFunctions.GetWornDevice(Nicole, GetDeviceKeyword(piece))`). A worn device that
+  is not ours holds the slot: no lock is tried, `Nicole's set skips ... ; ... holds its slot` is traced once per piece
+  (StorageUtil `GooBelt_NicoleSlotSkipped` + item on Nicole), and the stamp is cleared once the slot is free. Nothing retries: the next refresh
+  (load, combat end, ring) fits the piece into the gap after the player removes the foreign device.
+- **Removals are ours only.** `WearNicolePiece(..., False)`, `RemoveNicoleRestraints`/`RemoveNicoleBondage` and `ReleaseNicoleArmsForCombat` name only
+  the GooBelt inventory/rendered records, so a foreign armbinder is not taken off for combat (her own restraint is simply not fitted over it)
+  and a foreign gag is not swapped when the bondage color changes.
+- **Same-keyword cases.** A foreign belt or bra blocks her Warded/Soul-Goo belt or bra; a foreign heavy bondage device blocks her arm
+  restraint (her combat release then has nothing to release); a foreign gag blocks her large ball gag; a foreign hood blocks her hood. A foreign
+  blindfold has another keyword: DD allows it under her hood, so both are worn.
+- **Body slot (reasoned, unverified):** a foreign device without the catsuit's DD keyword that shares its mesh slot is not detected by the
+  keyword test; the lock goes ahead and DD/UD's own conflict check decides. A refused lock is bounded (`MaxRemoveAttempts` passes of
+  `DeviceTimeoutSeconds` each per refresh), and is retried on the next refresh.
+- **The protection watcher below is separate:** it rejects only devices that did not arrive through the container menu (stamp under
+  60 s) while her Wards are on; a device the player hands her is kept.
+
 ## Protection watcher
 
 Neither DD nor UD records who locked a device:

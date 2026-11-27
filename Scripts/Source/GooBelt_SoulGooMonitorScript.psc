@@ -2,7 +2,7 @@ Scriptname GooBelt_SoulGooMonitorScript extends Quest
 {Soul-Goo monitor (docs/spec/devices/soul-goo.md "Soul-Goo set" and "Monitor"). Blocking: a device in a category a worn
  Soul-Goo piece blocks (for the catsuit: heavy bondage, chastity belts and bras, plugs, piercings, harnesses and corsets; for the gloves,
  mittens; for the boots, hobbles and shackles; for the hood, gags and blindfolds) that locks onto any actor wearing the
- piece (the player, Nicole in her own Soul-Goo outfit, or a follower) is removed again, unless it is ours, a quest
+ piece (the player or a follower; never Nicole, whose devices the player chooses) is removed again, unless it is ours, a quest
  device or a generic-blocked one, or the player equipped it deliberately. The catsuit is not itself a chastity device and
  covers nothing.}
 
@@ -195,12 +195,17 @@ Function RestoreCuirassKeyword()
 EndFunction
 
 ; True for an actor spawned at runtime (FormID 0xFF......, negative as an Int) that is not a follower: another mod's copy of
-; the player (seen: a clone named "Shadow") wears the player's gear, but the monitor covers only the player, Nicole
-; (a placed actor) and the player's followers.
+; the player (seen: a clone named "Shadow") wears the player's gear, but the monitor covers only the player and the player's
+; followers (Nicole is skipped: IsNicole).
 Bool Function IsRuntimeClone(Actor akActor)
     Int loc_id = akActor.GetFormID()
     ; -16777216 is 0xFF000000 as a signed Int: the test covers the 0xFF runtime range only, not load-order bytes 0x80-0xFE.
     return loc_id < 0 && loc_id >= -16777216 && !akActor.IsPlayerTeammate()
+EndFunction
+
+; True for Nicole (the script on her ref): whatever the player puts on her stays, so the monitor never touches her devices.
+Bool Function IsNicole(Actor akActor)
+    return (akActor as GooBelt_NicoleScript) != None
 EndFunction
 
 Event OnUDDeviceLocked(String asSource, Form akActor, Form akInventory, Form akRendered)
@@ -217,7 +222,7 @@ Event OnUDDeviceLocked(String asSource, Form akActor, Form akInventory, Form akR
     endif
     ; The cheap check first, since this event fires for every actor UD locks a device on; the player's pieces are
     ; checked in IsBlockedBySoulGoo.
-    if loc_actor != Game.GetPlayer() && (IsRuntimeClone(loc_actor) || !WearsAnySoulGoo(loc_actor))
+    if loc_actor != Game.GetPlayer() && (IsRuntimeClone(loc_actor) || IsNicole(loc_actor) || !WearsAnySoulGoo(loc_actor))
         return
     endif
     ; An armored piece's rendered copy takes its inventory item's temper; the alias runs the sync a moment later.
@@ -249,7 +254,7 @@ Event OnDDDeviceEquipped(Form akInventory, Form akKeyword, Form akActor)
         return
     endif
     ; The cheap check for every other actor DD equips a device on; the player's pieces are checked in IsBlockedBySoulGoo.
-    if loc_actor != Game.GetPlayer() && (IsRuntimeClone(loc_actor) || !WearsAnySoulGoo(loc_actor))
+    if loc_actor != Game.GetPlayer() && (IsRuntimeClone(loc_actor) || IsNicole(loc_actor) || !WearsAnySoulGoo(loc_actor))
         return
     endif
     Armor loc_rendered = zadNativeFunctions.GetRenderDevice(loc_inventory)

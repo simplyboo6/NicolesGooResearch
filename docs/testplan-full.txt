@@ -69,6 +69,7 @@ Quests
 Refactor smoke                        RS1-RS7                (cross-cutting)
 Refactor and load-resume checks       RL1-RL7                (cross-cutting)
 Nicole's protection watcher           NR-W1-NR-W6            quests/nicoles-ring.md
+Foreign devices on Nicole             NF1-NF6                quests/nicoles-ring.md
 Nicole's Ring                         NR1-NR43               quests/nicoles-ring.md
 Nicole's Ring in-game probes          NR-P1-NR-P5            quests/nicoles-ring.md
 Report
@@ -2112,6 +2113,31 @@ JR2 — Jail repair with bondage mode off (0.3.159)
 JR3 — A spare crafted belt is not a fault (0.3.159)
   Do: wearing a Warded belt, craft a second one at the forge.
   Expect: both stay in the inventory; the worn one is not locked again (no "repairing" line for it in the log).
+
+Foreign devices on Nicole (docs/spec/quests/nicoles-ring.md "Foreign devices on Nicole")
+---------------------------------------------------------------------------------------
+Setup: Nicole in her Soul-Goo outfit (catsuit on, Soul-Goo blocking active), a chastity belt, a gag and an armbinder from another mod
+(Devious Devices or Devious Curses items) in your inventory, her Wards on.
+NF1 — Foreign belt, gag and armbinder stay
+  Do: open her trade menu and give her the belt, then the gag, then the armbinder (one at a time).
+  Expect: each locks on and stays; no "The Soul-Goo pushes ... off Nicole." message; log has no "Soul-Goo blocks ... on" line for her.
+      The Soul-Goo push-off still works on you: wear a Soul-Goo catsuit and let a trap lock a belt (it comes off).
+NF2 — Reload and area change
+  Do: save, reload, walk away and back so she loads in.
+  Expect: all three foreign devices still on; her set did not remove them. Log: "Nicole's set skips ... holds its slot" once
+      per skipped piece (her Warded or Soul-Goo belt or bra, the large ball gag, her arm restraint when bondage mode is on).
+NF3 — Combat
+  Do: with bondage mode on, start a fight and finish it.
+  Expect: the foreign armbinder and gag stay on throughout; her hood goes on and off; no loop of lock attempts in the log.
+NF4 — Her ring
+  Do: reconfigure her through the ring (device choices, Color, Bondage off then on).
+  Expect: the foreign devices stay; the choices apply to the slots that are free.
+NF5 — Removing a foreign device fills the gap
+  Do: take the foreign belt off her (its key or UD menu), then wait for or force a refresh (reload or finish a fight).
+  Expect: her own belt (Warded or the chosen one) is fitted in the gap. Same for the gag and the armbinder with bondage mode on.
+NF6 — Foreign blindfold and hood
+  Do: give her a blindfold, then a foreign hood.
+  Expect: the blindfold stays and her hood still goes on in combat (both worn); a foreign hood stays and her own hood is skipped.
 
 Report
 ------
