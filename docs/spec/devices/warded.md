@@ -180,5 +180,9 @@ of ours back without touching the Warded lockout.
 - **Adoption.** A Warded piece the player holds and wears (rendered copy present, or the inventory item equipped) but that has no
   record, such as one locked before the record existed, is added to it. Nothing else is adopted.
 - **Attempt cap.** A device that is not back after 3 attempts is left alone until the next game load, which resets the counts.
-- While a repair is running, or a recorded device is held without its rendered copy and has attempts left, the bondage monitor
-  waits instead of judging the devices, and is woken when the repair ends.
+- While a repair is running, a jail strip is recent, or a recorded device is held without its rendered copy and has attempts left,
+  the bondage monitor (and the temper sync) waits instead of judging the devices, and is woken when the repair ends. A jail strip
+  is recent for 30 real-time seconds after `GooBelt_EquipScript.OnContainerChanged` last moved a locked device back
+  (player float `GooBelt_JailStripAt`, `GooBelt_Utils.IsJailStripRecent`): the strip spreads over a few seconds, so the missing
+  rendered copies do not all show at once. The stamp is cleared when a repair pass finishes with nothing left, and on game load
+  (real time restarts with the game; a stamp ahead of the clock is ignored).

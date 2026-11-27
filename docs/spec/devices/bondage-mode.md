@@ -15,6 +15,11 @@ refused too.
 
 - **Keywords.** DD's gag (`7EB8`), panel (`1F306`) and lockable (`3894`) keywords plus our Soul-Goo
   keywords. It is destroy-on-remove (DD `DestroyOnRemove` true on the inventory script).
+- **Waits out a jail strip.** The monitor fits, rebinds, regags, recolors and ends nothing while a jail strip is recent or the
+  Warded repair is pending ([Repair of lost rendered copies](warded.md#repair-of-lost-rendered-copies)); the repair's wake ends the
+  wait. If the worn suit's rendered copy is gone but its inventory item is on the lock record, the arm restraint takes that suit's
+  color (not black). A restraint already fitted keeps its color until it is next bound.
+
 - **No key route.** `GooBelt_SoulGooGagRenderScript` sets `KeyUnlockable` false ([Record and script contract](../quests/goo-protection.md#record-and-script-contract), the shared base): the Soul Key, lockpick and repair entries are hidden, the lock minigame is
   refused and key unlocks do nothing. Only our own scripted removals (`GooBelt_RemovalAuthorized`)
   and UD's `UD_blockSlotUpdate` maintenance pass remove it. It obeys a Warded lockout
