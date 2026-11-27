@@ -172,7 +172,7 @@ Function SyncTemper(Actor akActor, Int aiGeneration)
                 Debug.Trace("GooBelt: temper sync skipped " + loc_rendered + " on " + akActor + ": " + loc_renderedCount \
                     + " rendered copies (the Warded repair removes strays)")
             elseif loc_renderedCount == 1 && GooBeltNative.CopyWornTemper(akActor, loc_inventory, loc_rendered)
-                ReequipRendered(akActor, loc_inventory, loc_rendered)
+                ReequipRendered(akActor, loc_inventory, loc_rendered, aiGeneration)
             endif
         endif
     endwhile
@@ -186,9 +186,18 @@ Function RestoreInventoryTemper(Actor akActor, Armor akInventory)
     endif
     String loc_key = GooBelt_Utils.TemperRecordKey(akInventory)
     Float loc_best = loc_worn
-    Float loc_other = GooBeltNative.GetMaxTemper(akActor, akInventory)
-    if loc_other > loc_best
-        loc_best = loc_other
+    ; Other copies count only around a jail strip or a pending repair (DD's fresh copy beside the tempered one in a chest or the
+    ; inventory); otherwise a spare with a higher temper would promote the worn piece.
+    Bool loc_strip = GooBelt_Utils.IsJailStripRecent(akActor)
+    if !loc_strip
+        GooBelt_WardedMonitorScript loc_warded = GooBelt_Utils.WardedMonitor()
+        loc_strip = loc_warded && loc_warded.IsRepairPending(akActor)
+    endif
+    if loc_strip
+        Float loc_other = GooBeltNative.GetMaxTemper(akActor, akInventory)
+        if loc_other > loc_best
+            loc_best = loc_other
+        endif
     endif
     Float loc_recorded = StorageUtil.GetFloatValue(akActor, loc_key, 1.0)
     if loc_recorded > loc_best
@@ -204,7 +213,7 @@ EndFunction
 
 ; Takes the rendered copy off and puts it back on so the engine counts its new temper, and checks that it came back. The
 ; catsuit can take several seconds (up to ~20 s seen), so the real-time stamps in the trace show where the time goes.
-Function ReequipRendered(Actor akActor, Armor akInventory, Armor akRendered)
+Function ReequipRendered(Actor akActor, Armor akInventory, Armor akRendered, Int aiGeneration)
     ; Devious Interests would strip an armored catsuit in naked time; the keyword is hidden for this equip as for any other.
     GooBelt_SoulGooMonitorScript loc_monitor = GetOwningQuest() as GooBelt_SoulGooMonitorScript
     if loc_monitor
@@ -215,10 +224,14 @@ Function ReequipRendered(Actor akActor, Armor akInventory, Armor akRendered)
     akActor.UnequipItemEx(akRendered, 0, False)
     akActor.EquipItemEx(akRendered, 0, True, False)
     Utility.Wait(GooBelt_Utils.RemoveSettleSeconds())
-    Bool loc_worn = WaitEquipped(akActor, akRendered)
+    Bool loc_worn = WaitEquipped(akActor, akRendered, aiGeneration)
     if !loc_worn
+        if aiGeneration != _passGeneration
+            Debug.Trace("GooBelt: temper re-equip of " + akRendered + " on " + akActor + " abandoned: the pass is stale")
+            return
+        endif
         akActor.EquipItemEx(akRendered, 0, True, False)
-        loc_worn = WaitEquipped(akActor, akRendered)
+        loc_worn = WaitEquipped(akActor, akRendered, aiGeneration)
     endif
     Float loc_end = Utility.GetCurrentRealTime()
     if loc_worn
@@ -230,9 +243,9 @@ Function ReequipRendered(Actor akActor, Armor akInventory, Armor akRendered)
 EndFunction
 
 ; Polls until the item is equipped or the device timeout passes.
-Bool Function WaitEquipped(Actor akActor, Armor akItem)
+Bool Function WaitEquipped(Actor akActor, Armor akItem, Int aiGeneration)
     Float loc_waited = 0.0
-    while !akActor.IsEquipped(akItem) && loc_waited < GooBelt_Utils.DeviceTimeoutSeconds()
+    while aiGeneration == _passGeneration && !akActor.IsEquipped(akItem) && loc_waited < GooBelt_Utils.DeviceTimeoutSeconds()
         Utility.Wait(GooBelt_Utils.DevicePollSeconds())
         loc_waited += GooBelt_Utils.DevicePollSeconds()
     endwhile

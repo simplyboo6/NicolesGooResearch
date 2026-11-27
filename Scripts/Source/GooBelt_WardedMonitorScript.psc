@@ -1192,9 +1192,10 @@ Bool Function RepairOne(Actor akPlayer, Armor akInventory, Armor akRendered)
     ; The ignore flag stops DD re-equipping the inventory item that goes.
     Int loc_renderedCount = akPlayer.GetItemCount(akRendered)
     Int loc_inventoryCount = akPlayer.GetItemCount(akInventory)
-    ; Extra inventory copies go only with a double return (more than one rendered copy); otherwise they are the player's own.
+    ; Extra inventory copies go with a double return (more than one rendered copy) or while a jail strip is recent (DD's
+    ; fresh copy beside the original); otherwise they are the player's own spare, never removed.
     Int loc_extraInventory = 0
-    If loc_renderedCount > 1 && loc_inventoryCount > 1
+    If loc_inventoryCount > 1 && (loc_renderedCount > 1 || GooBelt_Utils.IsJailStripRecent(akPlayer))
         loc_extraInventory = loc_inventoryCount - 1
     EndIf
     If loc_renderedCount > 0 || loc_extraInventory > 0
@@ -1207,7 +1208,7 @@ Bool Function RepairOne(Actor akPlayer, Armor akInventory, Armor akRendered)
             ; (enchanted, then the highest temper, then the worn one) and removes the rest. Without it the engine chooses, and an
             ; armored piece's temper comes back from the actor's record (GooBelt_SoulGooPlayerAlias.SyncTemper), which this path
             ; never clears.
-            If SKSE.GetPluginVersion("GooBeltNative") > 0 && GooBeltNative.RemoveWeakestCopies(akPlayer, akInventory, 1)
+            If GooBelt_Utils.NativeCopyRankingAvailable() && GooBeltNative.RemoveWeakestCopies(akPlayer, akInventory, 1)
                 Debug.Trace("GooBelt: repair kept the best copy of " + akInventory + " (native)")
             Else
                 akPlayer.RemoveItem(akInventory, loc_extraInventory, True)

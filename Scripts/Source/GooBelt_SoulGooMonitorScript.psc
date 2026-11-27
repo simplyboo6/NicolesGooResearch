@@ -222,7 +222,8 @@ Event OnUDDeviceLocked(String asSource, Form akActor, Form akInventory, Form akR
     endif
     ; The cheap check first, since this event fires for every actor UD locks a device on; the player's pieces are
     ; checked in IsBlockedBySoulGoo.
-    if loc_actor != Game.GetPlayer() && (IsRuntimeClone(loc_actor) || IsNicole(loc_actor) || !WearsAnySoulGoo(loc_actor))
+    ; Nicole passes: her armored pieces still take their temper sync, and only the blocking below skips her.
+    if loc_actor != Game.GetPlayer() && (IsRuntimeClone(loc_actor) || (!IsNicole(loc_actor) && !WearsAnySoulGoo(loc_actor)))
         return
     endif
     ; An armored piece's rendered copy takes its inventory item's temper; the alias runs the sync a moment later.
@@ -233,7 +234,7 @@ Event OnUDDeviceLocked(String asSource, Form akActor, Form akInventory, Form akR
             loc_alias.RequestTemperSyncAfterLock(loc_actor)
         endif
     endif
-    if QueueIfBlocked(loc_actor, akInventory as Armor, loc_rendered, False)
+    if !IsNicole(loc_actor) && QueueIfBlocked(loc_actor, akInventory as Armor, loc_rendered, False)
         ProcessBlocks()
     endif
 EndEvent

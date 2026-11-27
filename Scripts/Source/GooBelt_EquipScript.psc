@@ -69,8 +69,34 @@ Event OnContainerChanged(ObjectReference akNewContainer, ObjectReference akOldCo
         && StorageUtil.GetIntValue(loc_player, "UD_ignoreEvent" + deviceInventory, 0) == 0
         Debug.Trace("GooBelt: " + deviceName + " was moved into " + akNewContainer + " while locked on the player; moving it back")
         ; Marks the strip as under way for the bondage monitor's and the temper sync's wait (GooBelt_WardedMonitorScript.IsRepairPending).
-        StorageUtil.SetFloatValue(loc_player, GooBelt_Utils.JailStripAtKey(), Utility.GetCurrentRealTime())
+        ; Not when the container menu is open: that is the player moving the item by hand, not a jail.
+        if !UI.IsMenuOpen("ContainerMenu")
+            StorageUtil.SetFloatValue(loc_player, GooBelt_Utils.JailStripAtKey(), Utility.GetCurrentRealTime())
+        endif
         akNewContainer.RemoveItem(deviceInventory, 1, True, akOldContainer)
+        ; The rendered copies the jail moved with it stay in the chest otherwise and come back on release (a second repair
+        ; burst). Destroyed here as DD does; the rendered base has no script. The repair fits a fresh rendered copy.
+        Int loc_strays = 0
+        if deviceRendered
+            loc_strays = akNewContainer.GetItemCount(deviceRendered)
+        endif
+        if loc_strays > 0
+            akNewContainer.RemoveItem(deviceRendered, loc_strays, True)
+            Debug.Trace("GooBelt: destroyed " + loc_strays + " rendered cop(ies) of " + deviceName + " left in " + akNewContainer)
+        endif
+        ; DD's OnUnequipped may have given a fresh copy before the move-back (a race), so the player can now hold two; at this point
+        ; any extra beyond one can only be that fresh copy, so the native removes the weakest.
+        if loc_player.GetItemCount(deviceInventory) > 1
+            if GooBelt_Utils.NativeCopyRankingAvailable()
+                GooBelt_Utils.SetIgnoreUnequip(loc_player, deviceInventory)
+                Bool loc_trimmed = GooBeltNative.RemoveWeakestCopies(loc_player, deviceInventory, 1)
+                Utility.Wait(GooBelt_Utils.RemoveSettleSeconds())
+                GooBelt_Utils.ClearIgnoreUnequip(loc_player, deviceInventory)
+                Debug.Trace("GooBelt: " + deviceName + " held more than one copy after the move-back; native trim removed=" + loc_trimmed)
+            else
+                Debug.Trace("GooBelt: " + deviceName + " held more than one copy after the move-back; left as is (no native ranking)")
+            endif
+        endif
         return
     endif
     parent.OnContainerChanged(akNewContainer, akOldContainer)

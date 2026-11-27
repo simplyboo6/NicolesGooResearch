@@ -24,5 +24,5 @@ Float Function GetMaxTemper(Actor akActor, Armor akItem) Global Native
 ; when no extra list is named is reasoned, unverified. The caller sets UD's ignore flag first when DD would re-equip.
 Bool Function RemoveWeakestCopies(Actor akActor, Armor akItem, Int aiKeep) Global Native
 
-; The plugin's native interface version (1).
+; The plugin's native interface version (2: RemoveWeakestCopies counts stacked copies and logs only listed removals).
 Int Function GetVersion() Global Native

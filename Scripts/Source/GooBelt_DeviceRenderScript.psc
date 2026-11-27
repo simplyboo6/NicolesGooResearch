@@ -350,6 +350,10 @@ Function unlockRestrain(bool abForceDestroy = false, bool abWaitForRemove = True
     Debug.Trace("GooBelt: authorized unlock of " + getDeviceName())
     ; Forgotten first, so the repair of lost rendered copies never re-locks a device that was taken off on purpose.
     GooBelt_Utils.ForgetLockedDevice(loc_wearer, deviceInventory)
+    ; The temper record goes with a key unlock. Not on UDEvent_DeviceUnlocked: the jail repair's stale-entry cleanup sends it too.
+    if loc_wearer && deviceInventory
+        StorageUtil.UnsetFloatValue(loc_wearer, GooBelt_Utils.TemperRecordKey(deviceInventory))
+    endif
     parent.unlockRestrain(abForceDestroy, abWaitForRemove, bEvolution)
 EndFunction
 

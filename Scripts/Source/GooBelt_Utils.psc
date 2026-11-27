@@ -592,8 +592,8 @@ String Function RepairingKey() Global
     return "GooBelt_LockRepairing"
 EndFunction
 
-; Player float: Utility.GetCurrentRealTime() when GooBelt_EquipScript.OnContainerChanged last moved a locked device back (the
-; jail strip signal). Real time restarts with the game, so a stamp ahead of the clock is from an earlier session and does not
+; Player float: Utility.GetCurrentRealTime() when GooBelt_EquipScript.OnContainerChanged last moved a locked device back (a
+; device taken into a chest, as the jail does). Real time restarts with the game, so a stamp ahead of the clock is from an earlier session and does not
 ; count; GooBelt_WardedMonitorScript.ResetRepairFailures also clears it on every load.
 String Function JailStripAtKey() Global
     return "GooBelt_JailStripAt"
@@ -610,6 +610,11 @@ Bool Function IsJailStripRecent(Actor akActor) Global
     Float loc_at = StorageUtil.GetFloatValue(akActor, JailStripAtKey(), 0.0)
     Float loc_now = Utility.GetCurrentRealTime()
     return loc_at > 0.0 && loc_at <= loc_now && loc_now - loc_at < JailStripWindowSeconds()
+EndFunction
+
+; True when GooBeltNative.dll is loaded and new enough (interface version 2) for RemoveWeakestCopies to count stacked copies.
+Bool Function NativeCopyRankingAvailable() Global
+    return SKSE.GetPluginVersion("GooBeltNative") > 0 && GooBeltNative.GetVersion() >= 2
 EndFunction
 
 Function RecordLockedDevice(Actor akActor, Form akInventory) Global

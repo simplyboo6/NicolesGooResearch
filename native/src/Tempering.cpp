@@ -7,10 +7,12 @@
 // (PLAN.md, docs/native-temper-probe.md): writing the value alone, or Actor::WornArmorChanged(), does not change the counted armor.
 //
 // The plugin has no threads, event sinks or tasks of its own. Everything runs inside a Papyrus call. Natives registered without
-// the callable-from-tasklets flag (the default here) run on Papyrus VM job threads: the play test showed several different
-// threads, not the kDataLoaded one (observed). That is the same context as SKSE's own WornObject.SetItemHealthPercent and
-// EquipItemEx (SKSE PapyrusWornObject.cpp:526, :384-390, :103-118), which walk the inventory the same unlocked way and edit
-// ExtraHealth, here through CommonLib's locking ExtraDataList accessors. Remaining risk (reasoned, unverified): another VM
+// the callable-from-tasklets flag (the default here) run on Papyrus VM job threads (observed: the play test showed several
+// different thread ids, not the kDataLoaded one). Different ids do not show whether the main thread is blocked meanwhile. The
+// context matches SKSE's own WornObject.SetItemHealthPercent and EquipItemEx (SKSE PapyrusWornObject.cpp:526, :384-390,
+// :103-118), which walk the inventory the same unlocked way and edit ExtraHealth, here through CommonLib's locking
+// ExtraDataList accessors. RemoveWeakestCopies also calls Actor::RemoveItem on a worn list from this context (reasoned,
+// unverified: removing a worn entry off the main thread). Remaining risk (reasoned, unverified): another VM
 // thread changing the same actor's entryList mid-walk, as with the vanilla and SKSE natives. The 0.3.161 plugin ran from SKSE's
 // AddTask queue, which SKSE also drains from a BSJobs worker, and crashed walking an inventory list while UD re-rendered devices
 // after a load.
@@ -26,7 +28,7 @@ namespace GooBelt::Tempering
     namespace
     {
         constexpr std::string_view kScript = "GooBeltNative"sv;
-        constexpr std::int32_t     kVersion = 1;
+        constexpr std::int32_t     kVersion = 2;
 
         // An item without ExtraHealth has the base health factor.
         constexpr float kBaseHealth = 1.0F;
@@ -252,7 +254,8 @@ namespace GooBelt::Tempering
                     if (!list) {
                         continue;
                     }
-                    ++listed;
+                    // One list can stand for a stack of identical copies (ExtraDataList::GetCount).
+                    listed += list->GetCount();
                     const CopyRank rank{ list->HasType(RE::ExtraDataType::kEnchantment), HealthOf(list), IsWornList(list) };
                     if (!weakest || IsWeaker(rank, weakestRank)) {
                         weakest = list;
@@ -270,9 +273,13 @@ namespace GooBelt::Tempering
             const auto before = total;
             a_actor->RemoveItem(a_armor, 1, RE::ITEM_REMOVE_REASON::kRemove, weakest, nullptr);
             const auto after = CountOf(a_actor, a_armor);
-            SKSE::log::info("RemoveWeakestCopies: actor {:08X} item {:08X}: removed a {} copy (enchanted {}, temper {:.4f}, worn {}); {} -> {}.",
-                a_actor->GetFormID(), a_armor->GetFormID(), weakest ? "listed" : "plain", weakestRank.enchanted, weakestRank.health,
-                weakestRank.worn, before, after);
+            if (weakest) {
+                SKSE::log::info("RemoveWeakestCopies: actor {:08X} item {:08X}: removed a listed copy (enchanted {}, temper {:.4f}, worn {}); {} -> {}.",
+                    a_actor->GetFormID(), a_armor->GetFormID(), weakestRank.enchanted, weakestRank.health, weakestRank.worn, before, after);
+            } else {
+                SKSE::log::info("RemoveWeakestCopies: actor {:08X} item {:08X}: removed a plain copy; {} -> {}.", a_actor->GetFormID(),
+                    a_armor->GetFormID(), before, after);
+            }
             return after < before;
         }
 
