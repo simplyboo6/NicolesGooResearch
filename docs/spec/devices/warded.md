@@ -158,7 +158,9 @@ of ours back without touching the Warded lockout.
   with its temper and enchantment. `GooBelt_EquipScript.OnContainerChanged` therefore moves the instance straight back
   (`RemoveItem(..., akOldContainer)`, the way UD does) when the player's last copy of a recorded device goes into a non-actor
   container with no authorized removal or UD ignore flag; DD's handler never runs for it. Moves to an actor, spares, drops and every
-  other case go to the parent unchanged. Reasoned, untested in game.
+  other case go to the parent unchanged. The rendered copies that went into the chest with it are destroyed there (as DD would), so
+  they do not come back on release and cause a second repair burst. If DD's `OnUnequipped` handed a fresh copy first (the race), the native
+  trims the player's extra copies to the best one right after the move-back (`GooBeltNative` version 2); without the DLL both stay. Reasoned, untested in game.
 - **Lock record.** Each of our devices that locks on the player with a rendered copy is added to a list on the player
   (`GooBelt_Utils.LockedDevicesKey`, set in `GooBelt_EquipScript.LockDevice`). An authorized unlock or removal
   (`GooBelt_Utils.RemoveDeviceOnce`, once the device is gone) takes it off the list. Players only, never Nicole.
@@ -169,7 +171,7 @@ of ours back without touching the Warded lockout.
   rendered copy that is not worn (the ring has no body slot and is exempt from this test); or no live UD device (not found, removed
   or unlocked). Extra copies of the inventory item alone are not a fault: a spare crafted while one is worn is the player's own.
 - **The repair.** UD's stale entry is cleaned up, the early rendered copies are removed (extra inventory copies only when the
-  rendered copy came back more than once; with `GooBeltNative.dll`, `GooBeltNative.RemoveWeakestCopies` keeps the best copy, enchanted
+  rendered copy came back more than once or a jail strip is recent; with `GooBeltNative.dll`, `GooBeltNative.RemoveWeakestCopies` keeps the best copy, enchanted
   first, then the highest temper, then the worn one, otherwise the engine chooses which copy `RemoveItem` takes), the inventory item is taken off quietly, and the device is locked again through DD. Order:
   the Warded pieces, then every other device, then bondage mode's gag and arm restraints. Afterward the charm state is refreshed.
 - **No lockout change.** A repair never starts or extends a lockout. The lockout end and the held days are read before the

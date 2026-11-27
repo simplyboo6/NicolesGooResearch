@@ -287,9 +287,15 @@ In-game, unless stated. Test steps are in "Open work" below and `docs/testplan-f
   record-and-restore fix (`GooBelt_Temper_<form>` float on the actor, `SetWornTemper`, `GetMaxTemper`) is unverified in game (TESTPLAN TM5b); that
   Papyrus `EquipItem` adds an item the actor does not have is reasoned from CK docs, unverified. The catsuit re-equip is now verified by polling and
   timestamped in the trace; the Devious Interests keyword hide before it is unverified.
-- Jail move-back (0.3.165): `GooBelt_EquipScript.OnContainerChanged` is untested in game (TESTPLAN TM5c). The event order against DD's OnUnequipped "Caught"
-  branch is reasoned: if OnUnequipped runs first it gives a fresh copy and the move-back returns the original, so two copies exist and
-  the repair keeps the best (`RemoveWeakestCopies`; which copy a null-extra-list RemoveItem takes is reasoned, unverified). The jail scene and outfit swap interaction is untested.
+- Jail move-back (0.3.165, rework 0.3.167): `GooBelt_EquipScript.OnContainerChanged` is untested in game (TESTPLAN TM5c, TM5c-b). The event order against DD's
+  OnUnequipped "Caught" branch is a race: if DD's fresh copy exists first, the `GetItemCount(deviceInventory) == 0` guard fails, DD takes its
+  "Not last copy" branch and the original stays in the chest; two copies then only appear on release or via the OnUnequipped-versus-move-back race, and
+  the native trims extras to one right after the move-back or in the repair (`RemoveWeakestCopies`, interface version 2, only with a recent jail strip or a double
+  rendered return; never a spare outside a jail). The move-back is by base form, so with a plain spare it may return the spare and leave the
+  original in the chest: temper recovers through the record, an enchantment only by fetching the original. Which copy a null-extra-list RemoveItem takes is
+  reasoned, unverified. Rendered copies left in the chest are destroyed (0.3.167). The jail scene and outfit swap interaction is untested.
+  `RemoveWeakestCopies` removing a worn list from a VM job thread is reasoned, unverified. A stale temper re-equip pass returns without re-equipping (a rare
+  unworn rendered copy is then left to the Warded repair; reasoned).
 - Jail repair (0.3.159) is unverified in game after the review fixes (TESTPLAN SM10d, `docs/testplan-full.txt` JR1-JR3).
 - The armored catsuit repair timed out once in an older build (Papyrus log, the build with tempering): re-measure before tuning the repair timeout.
 - `NeedsRepair` can judge a device that is being locked right now as "not a live UD device": UD's locked event arrives about 1 second after `LockDevice` records it. A grace period was not added (reasoned, unverified).
@@ -1311,7 +1317,7 @@ The rule: `docs/spec/devices/warded.md` "Covered devices are put back". Source e
 - Natives and threads: CommonLib `IVirtualMachine.h:126` `RegisterFunction` defaults `callableFromTasklets=false`; SKSE `PapyrusVM.h:207` NoWait
   flag is "set this only if your function is thread-safe"; SKSE registers EquipItemEx/UnequipItemEx/SetItemHealthPercent without it and po3
   keeps its inventory functions default. Observed in the 0.3.163 play test: natives without the flag ran on several different Papyrus VM threads, not
-  the kDataLoaded one (the community claim that they run on the game thread was wrong); the context is the same as SKSE's own
+  the kDataLoaded one (different thread ids do not show whether the main thread is blocked meanwhile); the context is the same as SKSE's own
   SetItemHealthPercent/EquipItemEx (`PapyrusWornObject.cpp:526`, `:384-390`, `:103-118`), which is why the DLL now only exposes natives.
 - SKSE `PapyrusActor.cpp:242-345` `EquipItemEx`, when the item is not equipped, equips `extendDataList->GetNthItem(0)` (the first extra list), so
   with a single stack the tempered list is re-equipped; with the in-game probe above (copy the value to the worn list, then unequip and

@@ -141,7 +141,7 @@ decide when to call it:
   the equip script does), unequips the rendered copy quietly (`UnequipItemEx`), re-equips it (`EquipItemEx`, forced, silent) and polls
   until it is worn (one retry, then "temper re-equip failed" in the Papyrus log). No UD ignore-unequip guard is used: the rendered
   base has no UD or DD script (UD's handler sits on the inventory item). Both then match, so there is no loop. The 24 inventory items come from `GooBelt_FormIds.ArmoredSoulGooInventory`.
-- Triggers: UD reporting a lock of a Soul-Goo piece on the player, a follower or Nicole (`GooBelt_SoulGooMonitorScript.OnUDDeviceLocked`;
+- Triggers: UD reporting a lock of a Soul-Goo piece on the player, a follower or Nicole (`GooBelt_SoulGooMonitorScript.OnUDDeviceLocked`; Nicole gets the temper sync but is never push-off blocked;
   the pass runs 1 s later so UD and DD can finish), the Crafting Menu closing (the player, 0.5 s later) and a game load
   (`OnPlayerLoadGame`; the player, 5 s later). Pending actors are kept in a StorageUtil list; one pass runs at a time, and a trigger
   arriving mid-pass makes the pass go round again.
@@ -153,7 +153,9 @@ decide when to call it:
   copy has already left for the evidence chest, so the player gets a new untempered copy (reasoned from CK docs: Papyrus `EquipItem`
   adds the item when the actor has none). To survive that, the sync keeps a per-actor record of each piece's best temper (a StorageUtil
   float on the actor, `GooBelt_Temper_<inventory form>`) and restores it onto the worn copy. The record is cleared only by an
-  authorized removal (`GooBelt_Utils.RemoveDeviceOnce`), never on the jail or repair path. The Warded repair keeps the best copy with the DLL
+  authorized removal (`GooBelt_Utils.RemoveDeviceOnce`) or a Soul Key unlock (`GooBelt_DeviceRenderScript.unlockRestrain`), never on the jail or repair path
+  (the repair's stale-entry cleanup also sends UD's unlocked event, so the event does not clear it). Other copies' temper (`GetMaxTemper`) counts only while a jail strip is recent
+  or the Warded repair is pending, so a spare with a higher temper never promotes the worn piece. The Warded repair keeps the best copy with the DLL
   (otherwise the engine picks the copy it removes); the record brings the temper back afterwards.
 - Guards: nothing happens without the DLL (`SKSE.GetPluginVersion("GooBeltNative")`, checked once per load; the Papyrus log may show
   unbound-native warnings), an actor without loaded 3D is skipped, and the pass waits while the Warded repair is in progress. The

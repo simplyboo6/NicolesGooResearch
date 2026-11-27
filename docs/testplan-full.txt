@@ -726,9 +726,15 @@ TM5c — Jail keeps the devices (0.3.165)
   Do: wear a tempered and enchanted armored catsuit and the Warded set. Get arrested, then (a) serve the sentence, (b) in a second run
       escape. While jailed, open the jail chest and the player inventory.
   Expect: the devices stay in the player's inventory (log: "moving it back"; none in the jail chest); temper and enchantment are the same
-      as before; no duplicate copies, no "repair removed" line; the Warded lockout end is unchanged; the log has no
-      "switching containers" from DD. Record the jail scene and outfit behavior (reasoned, untested: the event order of OnContainerChanged
+      as before; the rendered copies do not come back on release (log: "destroyed ... rendered cop"), so there is one repair burst during the
+      jail and none after release; no duplicate inventory copies (if "held more than one copy after the move-back" appears, the native trim
+      removed the weaker one); the Warded lockout end is unchanged; the log has no "switching containers" from DD. Record the jail scene and outfit behavior (reasoned, untested: the event order of OnContainerChanged
       and OnUnequipped, and any jail outfit swap).
+TM5c-b — Same, with a plain spare copy (0.3.167)
+  Do: as TM5c, but first craft or add a plain spare copy of the worn tempered armored catsuit to the inventory.
+  Expect: after the jail the tempered original is worn and temper and enchantment are intact; the spare may be the one removed (the move-back is
+      by base form, so it may return the spare and leave the original in the chest: then temper returns from the record and an enchantment
+      only by fetching the original). Outside a jail a spare is never removed. Send the trace lines.
 TM5d — Jail with bondage mode on (0.3.166)
   Do: wear a red Soul-Goo catsuit set and turn bondage mode on, then get arrested while the guards free your arms in combat
       (combat release); serve the sentence.
