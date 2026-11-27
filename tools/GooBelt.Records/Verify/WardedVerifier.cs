@@ -155,6 +155,7 @@ internal static class WardedVerifier
         VerifyWardedRecipes(context);
 
         WardedLockoutVerifier.VerifyWardedMonitor(context);
+        WardedLockoutVerifier.VerifyPlayerLocks(context);
 
         var gooSteelDiffuses = new[] { @"devious\devices\Naaitsab\lustrous\beltPadded_ls_black_d.dds", @"devious\devices\Naaitsab\lustrous\braPadded_ls_black_d.dds" };
         var wardedDiffuses = new[] { beltArt, braArt, collarArt, armCuffsArt, legCuffsArt }.Select(art => art.TexturePaths[0]).ToList();

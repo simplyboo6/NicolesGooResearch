@@ -911,9 +911,45 @@ EndFunction
 
 ; Debounced: each call moves the single update, so a burst of events (a jail strip or release) runs one repair after it.
 Function ScheduleRepair(Float afSeconds)
-    if StorageUtil.FormListCount(Game.GetPlayer(), GooBelt_Utils.LockedDevicesKey()) > 0
+    if StorageUtil.FormListCount(Game.GetPlayer(), GooBelt_Utils.LockedDevicesKey()) > 0 || HasWardedInventory()
         RegisterForSingleUpdate(afSeconds)
     endif
+EndFunction
+
+; A Warded set locked before the lock record existed has no record to repair from, so any Warded inventory item is a
+; reason to look (AdoptUnrecordedWarded).
+Bool Function HasWardedInventory()
+    GooBelt_PlayerLockScript loc_locks = GooBelt_Utils.PlayerLocks()
+    return loc_locks && loc_locks.HasWardedInventory(Game.GetPlayer())
+EndFunction
+
+; Saves from before the lock record existed: a Warded piece the player has locked (its rendered copy is in the inventory, or
+; DD keeps its inventory item equipped) but that has no record is added to it, so the repair covers it. The lockout and charm
+; state is not consulted: a strip makes Refresh take the charm back, and the lockout may long have run out. Only the Warded
+; set is adopted; every other device needs a record.
+Function AdoptUnrecordedWarded(Actor akPlayer)
+    ; The inventory items are properties of the player-locks quest: a property added to this already running quest would not
+    ; be filled on an existing save.
+    GooBelt_PlayerLockScript loc_locks = GooBelt_Utils.PlayerLocks()
+    If !loc_locks
+        return
+    EndIf
+    AdoptWardedPiece(akPlayer, loc_locks.WardedBeltInventory, WardedBeltRendered)
+    AdoptWardedPiece(akPlayer, loc_locks.WardedBraInventory, WardedBraRendered)
+    AdoptWardedPiece(akPlayer, loc_locks.WardedCollarInventory, WardedCollarRendered)
+    AdoptWardedPiece(akPlayer, loc_locks.WardedArmCuffsInventory, WardedArmCuffsRendered)
+    AdoptWardedPiece(akPlayer, loc_locks.WardedLegCuffsInventory, WardedLegCuffsRendered)
+EndFunction
+
+Function AdoptWardedPiece(Actor akPlayer, Armor akInventory, Armor akRendered)
+    If !akInventory || akPlayer.GetItemCount(akInventory) == 0 \
+        || StorageUtil.FormListHas(akPlayer, GooBelt_Utils.LockedDevicesKey(), akInventory)
+        return
+    EndIf
+    If akPlayer.GetItemCount(akRendered) > 0 || akPlayer.IsEquipped(akInventory)
+        GooBelt_Utils.RecordLockedDevice(akPlayer, akInventory)
+        Debug.Trace("GooBelt: repair adopted " + akInventory + " into the lock record (locked before the record existed)")
+    EndIf
 EndFunction
 
 Event OnUpdate()
@@ -953,7 +989,7 @@ EndFunction
 Bool Function RepairPass()
     Actor loc_player = Game.GetPlayer()
     String loc_key = GooBelt_Utils.LockedDevicesKey()
-    if StorageUtil.FormListCount(loc_player, loc_key) == 0
+    if StorageUtil.FormListCount(loc_player, loc_key) == 0 && !HasWardedInventory()
         return False
     endif
     if Utility.IsInMenuMode() || GooBelt_Utils.IsRemovalAuthorized(loc_player) || loc_player.IsDead() \
@@ -961,20 +997,75 @@ Bool Function RepairPass()
         return True
     endif
 
+    GooBelt_PlayerLockScript loc_locks = GooBelt_Utils.PlayerLocks()
+    If loc_locks
+        loc_locks.ReleaseStalePlayerLocks(loc_player)
+    EndIf
+    AdoptUnrecordedWarded(loc_player)
+
     Int loc_index = StorageUtil.FormListCount(loc_player, loc_key)
     While loc_index > 0
         loc_index -= 1
         Armor loc_inventory = StorageUtil.FormListGet(loc_player, loc_key, loc_index) as Armor
         If loc_inventory && loc_player.GetItemCount(loc_inventory) > 0
             Armor loc_rendered = zadNativeFunctions.GetRenderDevice(loc_inventory)
-            If loc_rendered && loc_player.GetItemCount(loc_rendered) == 0
+            If loc_rendered && NeedsRepair(loc_player, loc_inventory, loc_rendered)
                 If Utility.IsInMenuMode() || GooBelt_Utils.IsRemovalAuthorized(loc_player)
                     return True
                 EndIf
                 RepairOne(loc_player, loc_inventory, loc_rendered)
+            ElseIf loc_rendered
+                AdoptRenderedHold(loc_player, loc_inventory, loc_rendered)
             EndIf
         EndIf
     EndWhile
+    return False
+EndFunction
+
+; A healthy device locked before the quest-object holds existed has its rendered copy held now, if its alias is empty. The
+; inventory reference can only be held by the equip script itself, so it is filled on the next lock. Reasoned, unverified: if
+; the jail strips the inventory item but not the rendered copy, DD's quest branch EquipItem re-adds the inventory item and the
+; repair trims any duplicate on release.
+Function AdoptRenderedHold(Actor akPlayer, Armor akInventory, Armor akRendered)
+    GooBelt_PlayerLockScript loc_locks = GooBelt_Utils.PlayerLocks()
+    UDCustomDeviceMain loc_main = GooBelt_Utils.UdMain()
+    If !loc_locks || !loc_main
+        return
+    EndIf
+    UD_CustomDevice_RenderScript loc_device = GooBelt_Utils.FindUdDevice(akPlayer, loc_main, akInventory, akRendered)
+    If loc_device
+        ; The render script extends ObjectReference: it is the rendered item's reference.
+        loc_locks.AdoptRenderedHold(loc_device.UD_DeviceKeyword, loc_device, akInventory.GetName())
+    EndIf
+EndFunction
+
+; True when a recorded device the player still has is not properly locked: no rendered copy (a jail strip), copies that
+; came back early (a jail release returns the rendered copy while UD never initialised it, or twice), or a rendered copy
+; that is not worn or that UD does not hold as a live locked device.
+Bool Function NeedsRepair(Actor akPlayer, Armor akInventory, Armor akRendered)
+    Int loc_renderedCount = akPlayer.GetItemCount(akRendered)
+    If loc_renderedCount == 0
+        return True
+    EndIf
+    Int loc_inventoryCount = akPlayer.GetItemCount(akInventory)
+    If loc_renderedCount > 1 || loc_inventoryCount > 1
+        Debug.Trace("GooBelt: " + akInventory + " has " + loc_inventoryCount + " inventory and " + loc_renderedCount \
+            + " rendered copies; repairing")
+        return True
+    EndIf
+    ; The ring has no body slot, so it is never "worn" by the slot test.
+    If akRendered.GetSlotMask() != 0 && !akPlayer.IsEquipped(akRendered)
+        Debug.Trace("GooBelt: rendered " + akRendered + " is in the inventory but not worn; repairing")
+        return True
+    EndIf
+    UDCustomDeviceMain loc_main = GooBelt_Utils.UdMain()
+    If loc_main
+        UD_CustomDevice_RenderScript loc_device = GooBelt_Utils.FindUdDevice(akPlayer, loc_main, akInventory, akRendered)
+        If !loc_device || loc_device._isRemoved || loc_device.IsUnlocked
+            Debug.Trace("GooBelt: rendered " + akRendered + " is not a live UD device (found=" + loc_device + "); repairing")
+            return True
+        EndIf
+    EndIf
     return False
 EndFunction
 
@@ -1000,6 +1091,7 @@ Function RepairOne(Actor akPlayer, Armor akInventory, Armor akRendered)
     Bool loc_bondageActive = GooBelt_Utils.IsBondageActive(akPlayer)
     If loc_bondageItem && !loc_bondageActive
         ; Bondage mode is off, so the item has no business on the player: dropped without a message or a lock.
+        GooBelt_Utils.ReleaseQuestObjects(akPlayer, akInventory, akRendered)
         SetIgnoreUnequip(akPlayer, akInventory)
         akPlayer.RemoveItem(akInventory, akPlayer.GetItemCount(akInventory), True)
         GooBelt_Utils.ForgetLockedDevice(akPlayer, akInventory)
@@ -1024,6 +1116,25 @@ Function RepairOne(Actor akPlayer, Armor akInventory, Armor akRendered)
     EndIf
 
     StorageUtil.SetFormValue(akPlayer, GooBelt_Utils.RepairingKey(), akInventory)
+    ; Copies that came back early (a jail release returns the rendered copy, possibly twice, before UD set it up) are taken
+    ; away so exactly one inventory item and one rendered copy remain, and the re-lock below creates the one rendered copy.
+    ; The ignore flag stops DD re-equipping the inventory item that goes.
+    Int loc_renderedCount = akPlayer.GetItemCount(akRendered)
+    Int loc_inventoryCount = akPlayer.GetItemCount(akInventory)
+    If loc_renderedCount > 0 || loc_inventoryCount > 1
+        GooBelt_Utils.ReleaseQuestObjects(akPlayer, akInventory, akRendered)
+        SetIgnoreUnequip(akPlayer, akInventory)
+        If loc_renderedCount > 0
+            akPlayer.RemoveItem(akRendered, loc_renderedCount, True)
+        EndIf
+        If loc_inventoryCount > 1
+            akPlayer.RemoveItem(akInventory, loc_inventoryCount - 1, True)
+        EndIf
+        Utility.Wait(GooBelt_Utils.RemoveSettleSeconds())
+        ClearIgnoreUnequip(akPlayer, akInventory)
+        Debug.Trace("GooBelt: repair removed " + loc_renderedCount + " early rendered and " + (loc_inventoryCount - 1) \
+            + " extra inventory copies of " + akInventory)
+    EndIf
     ; The inventory item is still equipped, so equipping it again would send no event: it is taken off quietly first.
     If akPlayer.IsEquipped(akInventory)
         SetIgnoreUnequip(akPlayer, akInventory)

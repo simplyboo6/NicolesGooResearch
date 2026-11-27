@@ -94,6 +94,8 @@ internal static class FormIds
     public static readonly FormKey WardedCollarArmature = Id(0x00086A);
 
     public static readonly FormKey WardedMonitor = Id(0x00086B);
+    // Holds the player's locked devices as quest objects (PlayerLockSlots); its own quest so a save made before it existed still fills its script properties.
+    public static readonly FormKey PlayerLocksQuest = Id(0x000AEE);
 
     public static readonly FormKey WardedArmCuffsInventory = Id(0x00086C);
     public static readonly FormKey WardedArmCuffsRendered = Id(0x00086D);

@@ -88,6 +88,7 @@ Event LockDevice(Actor akActor, Bool abUseMutex = True)
 
     ; Count before the parent equips the rendered device: the Warded belt and bra carry the very
     ; keywords being counted. A rendered device already present means the parent will abort.
+    Int loc_renderedBefore = akActor.GetItemCount(deviceRendered)
     Int loc_blocked = 0
     ; Only this device consumes the flag, and only when the parent will really equip it (rendered device
     ; absent). A LockDevice that aborts, or one for another device (DD re-equipping the evolving belt
@@ -118,6 +119,21 @@ Event LockDevice(Actor akActor, Bool abUseMutex = True)
     ; The lock record the repair of lost rendered copies relies on (see GooBelt_Utils.LockedDevicesKey).
     if deviceRendered && akActor.GetItemCount(deviceRendered) > 0
         GooBelt_Utils.RecordLockedDevice(akActor, deviceInventory)
+    endif
+
+    if akActor == Game.GetPlayer() && deviceRendered
+        if loc_renderedBefore > 0
+            ; The parent aborted: a rendered copy that came back early (a jail release) was never set up by UD, and the device
+            ; stays unlocked and invisible. The repair removes the copies and locks it again.
+            GooBelt_WardedMonitorScript loc_monitor = GooBelt_Utils.WardedMonitor()
+            if loc_monitor
+                Debug.Trace("GooBelt: LockDevice " + deviceName + " found its rendered copy already present; asking for a repair")
+                loc_monitor.ScheduleRepair(loc_monitor.RepairDelaySeconds)
+            endif
+        elseif akActor.GetItemCount(deviceRendered) > 0
+            ; Held as a quest object so a vanilla jail strip leaves the inventory item (the rendered copy is held by its own script).
+            GooBelt_Utils.HoldQuestObject(akActor, zad_DeviousDevice, self, False, deviceName)
+        endif
     endif
 
     if akActor == Game.GetPlayer() && IsArmoredPiece()

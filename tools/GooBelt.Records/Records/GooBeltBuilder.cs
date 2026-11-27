@@ -107,6 +107,7 @@ internal static class GooBeltBuilder
         Evolution.BuildAnalysisSpell(mod, sources.Skyrim);
         var monitor = Quests.BuildGuardMonitor(mod, globals, main);
         Quests.BuildWardedMonitor(mod);
+        Quests.BuildPlayerLocks(mod);
         Quests.BuildSoulGooMonitor(mod);
         Quests.BuildBondageMonitor(mod);
         BondageCombat.Build(mod);

@@ -30,6 +30,7 @@ internal static class PapyrusFormIds
         new("DdLibsId", GameForms.DdLibsQuest, "Devious Devices' zadLibs quest."),
         new("UdMainId", GameForms.UdCustomDeviceQuest, "Unforgiving Devices' UDCustomDeviceMain quest."),
         new("WardedMonitorId", FormIds.WardedMonitor, "The Warded monitor quest."),
+        new("PlayerLocksId", FormIds.PlayerLocksQuest, "The quest holding the player's locked devices as quest objects."),
         new("BondageMonitorId", FormIds.BondageMonitor, "The bondage monitor quest."),
         new("BondageCombatAbilityId", FormIds.BondageCombatAbility, "The hidden combat ability of the bondage monitor."),
         new("SoulGooMonitorId", FormIds.SoulGooMonitor, "The Soul-Goo monitor quest."),

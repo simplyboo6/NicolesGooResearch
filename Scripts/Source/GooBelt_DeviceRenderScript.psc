@@ -65,6 +65,8 @@ Function InitPost()
     ; UD treats "none" like "Share" when it activates a device directly (UDCustomDeviceMain.activateDevice), so
     ; canBeActivated below keeps us out of other devices' Share picks (UD_CustomDevice_NPCSlot).
     UD_ActiveEffectName = "none"
+    ; The device is locked on its wearer: held as a quest object so a vanilla jail strip leaves it be (the player only).
+    GooBelt_Utils.HoldQuestObject(GetWearer(), UD_DeviceKeyword, self, True, getDeviceName())
 EndFunction
 
 bool Function canBeActivated()
@@ -350,6 +352,8 @@ Function unlockRestrain(bool abForceDestroy = false, bool abWaitForRemove = True
     Debug.Trace("GooBelt: authorized unlock of " + getDeviceName())
     ; Forgotten first, so the repair of lost rendered copies never re-locks a device that was taken off on purpose.
     GooBelt_Utils.ForgetLockedDevice(loc_wearer, deviceInventory)
+    ; A quest object cannot be removed while an alias holds it.
+    GooBelt_Utils.ReleaseQuestObjects(loc_wearer, deviceInventory, deviceRendered)
     parent.unlockRestrain(abForceDestroy, abWaitForRemove, bEvolution)
 EndFunction
 

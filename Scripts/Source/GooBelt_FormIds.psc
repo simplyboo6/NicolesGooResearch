@@ -36,6 +36,11 @@ Int Function WardedMonitorId() Global
     return 0x86B
 EndFunction
 
+; The quest holding the player's locked devices as quest objects. [GooBelt.esp]
+Int Function PlayerLocksId() Global
+    return 0xAEE
+EndFunction
+
 ; The bondage monitor quest. [GooBelt.esp]
 Int Function BondageMonitorId() Global
     return 0x8AD
