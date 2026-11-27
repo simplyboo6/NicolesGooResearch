@@ -116,8 +116,8 @@ model and armature) and are put-back covers like the Black belt.
 
 Tempering is an optional installer choice, "Tempering support", selected by default (untick it to skip). It installs two files together:
 `SKSE/Plugins/GooBeltNative.dll` and the light (ESL-flagged) recipe plugin `GooBelt - Tempering.esp` (masters `Skyrim.esm` and
-`GooBelt.esp`; enable it after `GooBelt.esp`). It needs SKSE64 and Address Library for SKSE Plugins. Without the option the mod
-is exactly the 0.3.159 mod: `GooBelt.esp` and the scripts have no temper content, and there are no temper recipes.
+`GooBelt.esp`; enable it after `GooBelt.esp`). It needs SKSE64 and Address Library for SKSE Plugins. Without the option
+GooBelt.esp is unchanged and there are no temper recipes; the scripts detect the missing DLL and do nothing.
 
 The plugin holds 24 recipes (`GooBelt_Temper_SoulGoo<Class><Color><Piece>`, its own FormIDs `0x000800-0x000817`): at an armor
 workbench (`CraftingSmithingArmorTable`) for one Ebony Ingot, with vanilla's conditions for armor tempering (the item is not
@@ -126,32 +126,46 @@ available: no unlock global. The original Black pieces and Nicole's copies have 
 
 The armor rating sits on the slotted rendered record, but the workbench improves the slotless inventory item (the game ignores
 its rating), and DD replaces the rendered copy on every lock and unlock. The engine reads a worn item's temper only when the item is
-equipped, so the mod keeps the two in step with three Papyrus natives from `GooBeltNative.dll` (probe results in `PLAN.md` and
+equipped, so the mod keeps the two in step with four Papyrus natives from `GooBeltNative.dll` (probe results in `PLAN.md` and
 `docs/native-temper-probe.md`). The DLL has no threads, events or tasks of its own: it only answers Papyrus calls, and the scripts
 decide when to call it:
 
 - Natives (`Scripts/Source/GooBeltNative.psc`): `GetWornTemper(actor, item)` reads the temper (`ExtraHealth`, absent meaning 1.0) of the
   item's worn extra list; `CopyWornTemper(actor, inventory, rendered)` writes the inventory item's worn value onto the rendered copy's
-  worn list (removing it for 1.0) and returns True only when the value changed; `GetVersion()` returns 1. No native equips anything.
-- Sync rule, per actor and armored pair (`GooBelt_SoulGooPlayerAlias.SyncTemper`): when `CopyWornTemper` returns True, the script sets
-  UD's ignore-unequip guard on the inventory device (as the Warded repair does, so DD does not re-equip it first), unequips the
-  rendered copy quietly (`UnequipItemEx`), re-equips it (`EquipItemEx`, forced, silent), waits for the event to settle and clears the
-  guard. Both then match, so there is no loop. The 24 inventory items come from `GooBelt_FormIds.ArmouredSoulGooInventory`.
+  worn list (removing it for 1.0) and returns True only when the value changed; `SetWornTemper(actor, item, health)` writes a worn
+  temper (removing it for 1.0; True when changed); `GetMaxTemper(actor, item)` reads the highest temper over all the item's inventory
+  entries (1.0 when none); `GetVersion()` returns 1. No native equips anything.
+- Sync rule, per actor and armored pair (`GooBelt_SoulGooPlayerAlias.SyncTemper`): first the worn inventory item is raised to the best
+  known temper (its own, the highest among the actor's copies, and the actor's record, below). Then, when the pair has exactly one
+  rendered copy and `CopyWornTemper` returns True, the script hides Devious Interests' ArmorCuirass keyword for an armored catsuit (as
+  the equip script does), unequips the rendered copy quietly (`UnequipItemEx`), re-equips it (`EquipItemEx`, forced, silent) and polls
+  until it is worn (one retry, then "temper re-equip failed" in the Papyrus log). No UD ignore-unequip guard is used: the rendered
+  base has no UD or DD script (UD's handler sits on the inventory item). Both then match, so there is no loop. The 24 inventory items come from `GooBelt_FormIds.ArmoredSoulGooInventory`.
 - Triggers: UD reporting a lock of a Soul-Goo piece on the player, a follower or Nicole (`GooBelt_SoulGooMonitorScript.OnUDDeviceLocked`;
   the pass runs 1 s later so UD and DD can finish), the Crafting Menu closing (the player, 0.5 s later) and a game load
   (`OnPlayerLoadGame`; the player, 5 s later). Pending actors are kept in a StorageUtil list; one pass runs at a time, and a trigger
   arriving mid-pass makes the pass go round again.
+- Jail: when the jail strips a locked quest device, DD NG's `zadEquipScript.OnUnequipped` ("Caught and prevented unauthorized
+  removal attempt!", `zadEquipScript.psc` ~270-290) calls `EquipItem` on the inventory item when it is not equipped; the tempered
+  copy has already left for the evidence chest, so the player gets a new untempered copy (reasoned from CK docs: Papyrus `EquipItem`
+  adds the item when the actor has none). To survive that, the sync keeps a per-actor record of each piece's best temper (a StorageUtil
+  float on the actor, `GooBelt_Temper_<inventory form>`) and restores it onto the worn copy. The record is cleared only by an
+  authorized removal (`GooBelt_Utils.RemoveDeviceOnce`), never on the jail or repair path. The Warded repair may remove an extra
+  inventory copy of its choice; the record brings the temper back afterwards.
 - Guards: nothing happens without the DLL (`SKSE.GetPluginVersion("GooBeltNative")`, checked once per load; the Papyrus log may show
   unbound-native warnings), an actor without loaded 3D is skipped, and the pass waits while the Warded repair is in progress. The
-  natives read the inventory without initializing it, take the extra-data list locks and keep no pointers. The log is
+  natives read the inventory without initializing it, take the extra-data list locks and keep no pointers. They run on Papyrus VM job
+  threads (observed in a play test: several different thread ids, not the kDataLoaded one), the same context as SKSE's own
+  `WornObject.SetItemHealthPercent` and `EquipItemEx` (same unlocked inventory walk and `ExtraHealth` edit); the remaining risk
+  (reasoned, unverified) is another VM thread changing the same actor's inventory list mid-walk. The log is
   `GooBeltNative.log` in the SKSE log folder.
 
-So the bonus applies about 1-2 s after a tempered piece locks, and after leaving the forge menu when a worn piece was improved; the
+So the bonus applies a few seconds (the catsuit can take up to ~20 s) after a tempered piece locks, and after leaving the forge menu when a worn piece was improved; the
 armor total rises then, not at the moment of tempering. The value persists in the save, so a reload needs no re-equip. The material
 keywords stay off the inventory record so Matching Set cannot count a piece twice.
 
 Unverified in game (`PLAN.md` known-unknowns, TESTPLAN TM1-TM8): the whole option as built (the probe covered one piece on the
-player), that the natives run on the game thread, the lock, menu and load triggers, followers and Nicole, that the Daedric and Dragon Armor perks double it (they key on
+player), the lock, menu and load triggers, followers and Nicole, that the Daedric and Dragon Armor perks double it (they key on
 material keywords, which only the rendered record carries), and that tempering an enchanted piece needs Arcane Blacksmith.
 
 ## Mechanics

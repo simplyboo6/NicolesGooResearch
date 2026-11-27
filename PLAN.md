@@ -11,6 +11,8 @@ Last packaged build 0.3.129 (`review-cleanup`): verifier PASS 7008, ESP sha256
 `CHANGELOG.md`. Only part of the mod has been play-tested: the open in-game checks are listed in "Open work" below, with
 their steps in `docs/testplan-full.txt` and the shipped smoke run `packaging/TESTPLAN.txt`.
 
+0.3.164 (`nicole-external-voice`, 2026-11-27): tempering survives the jail (per-actor temper record, `SetWornTemper`/`GetMaxTemper`), the sync re-equip is verified and hides Devious Interests' keyword for the catsuit; unverified in game (TM5b).
+
 0.3.163 (`nicole-external-voice`, 2026-11-27): the tempering DLL is now Papyrus natives only (no threads, tasks or event sinks) and the sync runs in `GooBelt_SoulGooPlayerAlias`; unverified in game (TESTPLAN TM1-TM8, SM11b).
 
 0.3.160 (`nicole-external-voice`, 2026-11-27): optional armored Soul-Goo tempering (SKSE plugin `GooBeltNative.dll` plus the ESL recipe plugin `GooBelt - Tempering.esp`, one FOMOD option, off by default in 0.3.160, selected by default from 0.3.161); GooBelt.esp and the scripts unchanged from 0.3.159; verifier PASS 9679. Unverified in game (TESTPLAN TM1-TM8, SM11b).
@@ -275,6 +277,10 @@ In-game, unless stated. Test steps are in "Open work" below and `docs/testplan-f
   re-equip. Still untested: followers and Nicole, the jail repair keeping the temper, and installs without the option. The CI native build (LLVM 19 from apt.llvm.org,
   cached xwin/vcpkg) has not been run: CI cannot be run locally. During a sync the rendered copy is unworn for about 1 s; the Warded
   repair is deferred while pending, but the unequip itself sends no inventory event (reasoned, unverified).
+- Tempering through the jail (0.3.164): the play test on 0.3.163 lost the catsuit's and boots' temper after release (gloves kept 1.5). The
+  record-and-restore fix (`GooBelt_Temper_<form>` float on the actor, `SetWornTemper`, `GetMaxTemper`) is unverified in game (TESTPLAN TM5b); that
+  Papyrus `EquipItem` adds an item the actor does not have is reasoned from CK docs, unverified. The catsuit re-equip is now verified by polling and
+  timestamped in the trace; the Devious Interests keyword hide before it is unverified.
 - Jail repair (0.3.159) is unverified in game after the review fixes (TESTPLAN SM10d, `docs/testplan-full.txt` JR1-JR3).
 - The armored catsuit repair timed out once in an older build (Papyrus log, the build with tempering): re-measure before tuning the repair timeout.
 - `NeedsRepair` can judge a device that is being locked right now as "not a live UD device": UD's locked event arrives about 1 second after `LockDevice` records it. A grace period was not added (reasoned, unverified).
@@ -589,7 +595,7 @@ requires an in-game check.
 ### Optional armored Soul-Goo tempering (0.3.160; TESTPLAN TM1-TM8, SM11b)
 
 - [ ] **[test]** Install with "Tempering support": the 24 temper recipes appear at an armor workbench; a worn locked piece's armor
-      rises 1-2 s after the menu closes and after a relock; it survives save/reload and the jail repair; a follower or Nicole
+      rises a few seconds after the menu closes and after a relock; it survives save/reload and the jail repair; a follower or Nicole
       wearing a tempered piece gets it too. Without the option there are no temper recipes and no Papyrus or record difference.
 
 ### Black Soul-Goo set (0.3.85; TESTPLAN S1-S8)
@@ -1266,7 +1272,7 @@ The rule: `docs/spec/devices/warded.md` "Covered devices are put back". Source e
   `native/src/Tempering.cpp` (`GooBeltNative.psc`): `CopyWornTemper` copies the inventory item's worn `ExtraHealth` onto the rendered copy's
   worn list and returns True on a change; the script then does the quiet re-equip (UD's ignore-unequip guard, `UnequipItemEx`,
   `EquipItemEx`). Triggers: UD's lock event for a Soul-Goo piece (`GooBelt_SoulGooMonitorScript.OnUDDeviceLocked`), the Crafting Menu
-  closing and a game load, all in Papyrus. The 24 inventory FormIDs are `GooBelt_FormIds.ArmouredSoulGooInventory` (generated, contiguous
+  closing and a game load, all in Papyrus. The 24 inventory FormIDs are `GooBelt_FormIds.ArmoredSoulGooInventory` (generated, contiguous
   from 0x8C0 in steps of 2; the generator throws if that stops holding). The 24 recipes live in the ESL plugin `GooBelt - Tempering.esp`
   (own FormIDs 0x800-0x817, `Data/TemperingIds.cs`). Both the DLL and that ESP ship in the FOMOD folder "30 Tempering"; `GooBeltNative.pex`
   is in the core. Spec: `docs/spec/devices/soul-goo.md` "Tempering (optional)".
@@ -1275,6 +1281,12 @@ The rule: `docs/spec/devices/warded.md` "Covered devices are put back". Source e
   a_noInit)` (null when not initialized and a_noInit, `TESObjectREFR.cpp:506-515`), `RE/I/InventoryChanges.h:100` `entryList`,
   `RE/I/InventoryEntryData.h:64` `extraLists`, `RE/I/IVirtualMachine.h:147` `RegisterFunction(..., a_callableFromTasklets = false)`,
   `SKSE/Interfaces.h:226-245` `PapyrusInterface::Register`.
+- Jail temper loss (play test 2026-11-27, reasoned from source): when the jail strips a locked quest device, DD NG `zadEquipScript.psc` OnUnequipped
+  (~270-290, "Caught and prevented unauthorized removal attempt!") calls `akActor.EquipItem(deviceInventory, false, true)` when the inventory item is
+  not equipped. The tempered instance had already moved to the evidence chest, so the player is given a new untempered copy (Papyrus `EquipItem`
+  adds the item when the actor has none: CK docs, unverified). The tempered copy may return on release as an extra copy that the Warded repair
+  can remove. Hence the per-actor temper record restored by `SyncTemper`.
+- Natives run on Papyrus VM job threads (observed, 0.3.163 play test: thread ids 1224, 3540, 1004, 3520, 1932; kDataLoaded 3072).
 - Why the 0.3.161 sync crashed (research 2026-11-27, reasoned from sources): SKSE64 v2.2.6 `skse64/Hooks_Threads.cpp:19-54` drains the AddTask
   queue from both `Main::Update` (AE id 36564, main thread) and AE id 36588, which the "Job_Post_process" BSJobs worker calls (ids
   39092/69344/68445 per AddressLibraryDatabase skyrimae.rename), so `SKSE::TaskInterface::AddTask` callbacks may run on a job thread; the
@@ -1282,8 +1294,9 @@ The rule: `docs/spec/devices/warded.md` "Covered devices are put back". Source e
   (`InventoryChanges.h:63-71`); `ExtraDataList` has its own `_lock` that CommonLib's accessors take.
 - Natives and threads: CommonLib `IVirtualMachine.h:126` `RegisterFunction` defaults `callableFromTasklets=false`; SKSE `PapyrusVM.h:207` NoWait
   flag is "set this only if your function is thread-safe"; SKSE registers EquipItemEx/UnequipItemEx/SetItemHealthPercent without it and po3
-  keeps its inventory functions default. Natives without the flag run frame-synced on the game thread (community knowledge, ck.uesp.net
-  "Non-delayed Native Function"; reasoned, not proven from VM source), which is why the DLL now only exposes natives.
+  keeps its inventory functions default. Observed in the 0.3.163 play test: natives without the flag ran on several different Papyrus VM threads, not
+  the kDataLoaded one (the community claim that they run on the game thread was wrong); the context is the same as SKSE's own
+  SetItemHealthPercent/EquipItemEx (`PapyrusWornObject.cpp:526`, `:384-390`, `:103-118`), which is why the DLL now only exposes natives.
 - SKSE `PapyrusActor.cpp:242-345` `EquipItemEx`, when the item is not equipped, equips `extendDataList->GetNthItem(0)` (the first extra list), so
   with a single stack the tempered list is re-equipped; with the in-game probe above (copy the value to the worn list, then unequip and
   re-equip: 13 to 22, persists across save and load) this is why the quiet re-equip works; `WornArmorChanged()` alone does nothing.

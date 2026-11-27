@@ -698,35 +698,39 @@ TM — Armored Soul-Goo tempering, optional (0.3.160; docs/spec/devices/soul-goo
 Setup: install the archive with the FOMOD option "Tempering support" ticked (SKSE64 and Address Library for SKSE Plugins installed), enable
 GooBelt - Tempering.esp after GooBelt.esp. A fresh save; `player.additem` the Heavy Red catsuit and a Light White glove (`help "Heavy Red
 Soul-Goo" 4`), 10 Ebony Ingots (`player.additem 0005AD9D 10`), an armor workbench. The log is GooBeltNative.log in the SKSE log folder
-("Registered the GooBeltNative Papyrus natives", "kDataLoaded on thread" and "First native call on thread" with the same id, then "CopyWornTemper" lines).
+("Registered the GooBeltNative Papyrus natives", "kDataLoaded on thread" and "First native call on thread" (a different id is expected: natives run on Papyrus VM threads), then "CopyWornTemper" lines).
 
 TM1 — Without the option
   Do: install without the option (or disable GooBelt - Tempering.esp) and open an armor workbench.
   Expect: no armored Soul-Goo piece is offered for improving; the mod behaves as 0.3.159; no GooBeltNative.log exists without the DLL (Papyrus.log may warn that GooBeltNative natives are unbound only if something calls them; nothing does).
 TM2 — Temper a worn locked piece
   Do: lock the Heavy Red catsuit on, note the armor total, open the armor workbench, improve it, close the menu.
-  Expect: each armored piece is offered for one Ebony Ingot (the Black originals are not); about 1-2 s after the menu closes the log shows
+  Expect: each armored piece is offered for one Ebony Ingot (the Black originals are not); a few seconds after the menu closes (the catsuit can take up to ~20 s) the log shows
       "CopyWornTemper ... 1.0000 -> <x>; the caller must re-equip", Papyrus.log "temper synced" and the armor total in the inventory menu rises by the improvement.
 TM3 — Lock a tempered piece fresh
   Do: temper a piece unworn, then equip it (lock it on).
-  Expect: about 1-2 s after the lock the armor total rises and the log shows one sync; no second sync follows (no loop).
+  Expect: a few seconds after the lock (the catsuit up to ~20 s) the armor total rises and the log shows one sync; no second sync follows (no loop).
 TM4 — Persistence
   Do: unlock the piece with the Soul Key, lock it again; then save, quit, load.
   Expect: after the relock the same sync happens and the total matches; after the load the total is unchanged (the value persists).
       Wait about 5 s after the load before judging: the load check runs then, and the log shows "already ...; no change".
 TM5 — Jail repair
   Do: trigger the jail repair of a tempered armored piece (JR1).
-  Expect: the repaired piece is tempered again about 1-2 s after the repair (the log shows the sync), the total matches TM2.
+  Expect: the repaired piece is tempered again a few seconds after the repair (the catsuit up to ~20 s; the log shows the sync), the total matches TM2.
+TM5b — Jail keeps the temper
+  Do: temper the catsuit, boots and gloves to different values (e.g. 1.4, 1.2, 1.5), note each armor value, get arrested and released.
+  Expect: after the repair all three are back at their values within a few seconds (the catsuit up to ~20 s); Papyrus.log shows
+      "restored temper" for any piece that came back at 1.0, and no extra untempered copy is left worn.
 TM6 — Enchanted piece
   Do: enchant a piece (EN1-EN3), then try to improve it at the table without, and then with, the Arcane Blacksmith perk
       (`player.addperk 0005218E`).
   Expect: without the perk the recipe is not offered; with it, it is.
 TM7 — Follower or Nicole (if practical)
   Do: give a follower, or Nicole, a tempered armored piece and have them wear it (Nicole through her own device options).
-  Expect: the log shows a sync for that actor ("actor <FormID>") and their armor value rises about 1-2 s after the lock.
+  Expect: the log shows a sync for that actor ("actor <FormID>") and their armor value rises a few seconds after the lock (the catsuit up to ~20 s).
 TM8 — Unaffected devices and the log
   Do: lock the Black catsuit and a Goo-Steel belt; then search the log.
-  Expect: no sync lines for them; no Papyrus errors; GooBeltNative.log shows both thread lines with the same id and no errors. Send the lines back whether or not
+  Expect: no sync lines for them; no Papyrus errors; GooBeltNative.log shows both thread lines (different ids are expected) and no errors. Send the lines back whether or not
       they look right.
 
 Black Soul-Goo Panel Gag and bondage monitor (reached through bondage mode since 0.3.95; 0.3.94; BG1-BG12; docs/spec/devices/bondage-mode.md "Black Soul-Goo Panel Gag")
