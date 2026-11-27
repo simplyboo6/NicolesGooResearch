@@ -635,6 +635,9 @@ internal static class FormIds
     // the house choices (0x000AED).
     public static readonly FormKey PostWeddingLine4NoHouseInfo = Id(0x000AED);
 
+    // DEBUG probe (remove with the T-probe 2 code in GooBelt_SoulGooPlayerAlias): console-set float that arms the worn-temper probe. 0x000AEE stays retired.
+    public static readonly FormKey TemperProbe = Id(0x000AEF);
+
     /// <summary>Every FormKey declared above, named fields and computed tables alike.</summary>
     internal static IReadOnlyList<FormKey> All { get; } = BuildAll();
 

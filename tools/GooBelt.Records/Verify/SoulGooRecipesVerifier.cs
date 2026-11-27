@@ -24,6 +24,9 @@ internal static class SoulGooRecipesVerifier
         context.Check("armored Soul-Goo recipes global exists at 00092F", unlocked?.FormKey == FormIds.SoulGooArmorRecipesUnlocked);
         context.Check("armored Soul-Goo recipes global is an int that defaults to 0", unlocked is IGlobalIntGetter { Data: 0 });
 
+        var probe = mod.Globals.SingleOrDefault(global => global.EditorID == "GooBelt_TemperProbe");
+        context.Check("debug temper probe global exists at 000AEF as a float defaulting to 0", probe is IGlobalFloatGetter { Data: 0f } && probe.FormKey == FormIds.TemperProbe);
+
         var armoured = mod.Armors
             .Where(armor => armor.EditorID?.EndsWith("_Inventory", StringComparison.Ordinal) == true
                 && armor.EditorID.StartsWith("GooBelt_SoulGoo", StringComparison.Ordinal)

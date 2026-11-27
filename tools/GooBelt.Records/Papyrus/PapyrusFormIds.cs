@@ -38,6 +38,7 @@ internal static class PapyrusFormIds
         new("BondageMonitorId", FormIds.BondageMonitor, "The bondage monitor quest."),
         new("BondageCombatAbilityId", FormIds.BondageCombatAbility, "The hidden combat ability of the bondage monitor."),
         new("SoulGooMonitorId", FormIds.SoulGooMonitor, "The Soul-Goo monitor quest."),
+        new("TemperProbeId", FormIds.TemperProbe, "DEBUG: the GooBelt_TemperProbe global (T-probe 2); remove with the probe."),
         new("DeviceKeywordId", FormIds.DeviceKeyword, "On every rendered and inventory record of ours."),
         new("ArmorCuirassId", GameForms.ArmorCuirass, "Skyrim.esm ArmorCuirass keyword."),
         new("DcWardCharmId", GameForms.DcWardCharm, "Devious Curses' ward charm; resolved at runtime, never a master."),

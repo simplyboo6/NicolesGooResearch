@@ -273,10 +273,11 @@ In-game, unless stated. Test steps are in "Open work" below and `docs/testplan-f
   - Accepted risk: the watcher's arrival stamps are cleared on load, so a device handed over less than 60 s before a save/reload is rejected.
 
 - Armored Soul-Goo tempering (0.3.130, TESTPLAN TM1-TM8; reasoned, unverified; the trace line `GooBelt: temper ...` answers 1 and 2):
-  - T-probe 1: does `GetItemHealthPercent()` on the scripted inventory reference return the workbench improvement? A 2012 CK wiki
-    talk page ("Talk:GetItemHealthPercent - ObjectReference", ck.uesp.net) shows `Self.GetItemHealthPercent()` working on an
-    inventory dagger's own reference, but nothing confirms it matches a workbench temper, and one early report says it returned
-    0. If the trace shows `inventory=1.0` after tempering, the design needs a fallback: report it.
+  - T-probe 1: ANSWERED NO (play test 2026-11-27, 0.3.156). `GetItemHealthPercent()` and `RegisterForMenu` on the scripted
+    inventory instance fail with "no native object bound to the script object" (`GooBelt_EquipScript.ApplyTemper`, line 167;
+    `LockDevice` line 144), so the trace reads `inventory=0.000000`; a piece tempered at a workbench kept its armor rating
+    (70 -> 70). The same limitation stopped `ForceRefTo` on inventory items in 0.3.155. The copy-from-inventory design is
+    dead; tempering needs a different mechanism (open).
   - T-probe 2: does `SetItemHealthPercent` on the worn rendered armor raise the counted armor rating? SKSE's worn setter does
     not refresh the rating itself (its enchantment setters call `UpdateArmorAbility`; this one does not), so the total may
     update only after a re-equip.
