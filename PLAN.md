@@ -265,6 +265,8 @@ in `packaging/TESTPLAN.txt`. One reviewer pass run (2026-11-25), findings applie
 
 ## Active known-unknowns
 
+- Foreign devices on Nicole (0.3.165, `GooBelt_SoulGooMonitorScript.IsNicole`, the slot check in `GooBelt_QuestController.WearNicolePiece`) are untested in game (NF1-NF6). Reasoned, unverified: what DD does when a lock hits a slot a foreign device holds (refuse or displace); whether a foreign blindfold coexists with her hood; whether a foreign device on a body mesh slot without the catsuit's keyword conflicts (bounded to 3 attempts of 15 s per refresh). The protection watcher (`GooBelt_NicoleScript.JudgeDevice`) still rejects a device not handed over through the container menu while her Wards are on.
+
 In-game, unless stated. Test steps are in "Open work" below and `docs/testplan-full.txt`.
 
 - Optional tempering (0.3.160; reworked in 0.3.163 to Papyrus natives, `native/src/Tempering.cpp`, `GooBeltNative.psc`, the sync in
