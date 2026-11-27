@@ -96,11 +96,10 @@ internal static partial class DeviceCatalog
         [
             GameForms.ZadDeviousSuit,
             GameForms.ZadDeviousArmCuffs,
-            // DD NG's device hider skips a worn zad_Lockable armor when a worn armor's slot mask filters one of its
-            // slots, and the catsuit's slot 32 body is filtered under other armor by DD's default filters
-            // (zadDevicesUnderneathScript.psc:62-77), so without this keyword it could hide itself
-            // (Hider.cpp:45-49, 125-129).
-            GameForms.ZadNoHide,
+            // No zad_NoHide: an armor carrying it is not hide-valid and is dropped on a bound NPC by the hider's naked-NPC setting
+            // (Hider.cpp:344-354, CheckNPCArmor :255-263), which made Nicole's whole outfit vanish under heavy bondage. DD's default
+            // filters (zadDevicesUnderneathScript.psc:62-77) make slot 32 hide only slots 49, 51, 56 and 58, which this mask lacks,
+            // so the catsuit cannot hide itself.
             GameForms.ZadLockable,
             GameForms.ZadQuestItem,
             GameForms.UdUnforgivingDevice,
@@ -232,7 +231,8 @@ internal static partial class DeviceCatalog
 
     // Mirrors UD's invisible armbinder (UD_InvisibleArmbinder 156EEB) keywords, no model and no name, except
     // zad_InventoryDevice: on a rendered record it makes Devious Interests re-lock the rendered item alone when UD
-    // removes it, with no inventory item for UD to initialize from.
+    // removes it, with no inventory item for UD to initialize from. It keeps zad_NoHide (as UD's invisible armbinder does): it has no model
+    // to hide, so the hider's naked-NPC setting dropping it changes nothing.
     public static readonly DeviceKind SoulGooBindingKind = new(
         "GooBelt_BondageRenderScript",
         GameForms.ZadDeviousHeavyBondage,

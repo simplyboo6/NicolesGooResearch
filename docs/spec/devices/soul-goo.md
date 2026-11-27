@@ -55,9 +55,9 @@ not have. The Black Soul-Goo pieces above have neither. The armored pieces are c
   records are playable (no NonPlayable flag), the rendered one nameless with the default race like DD's own. The inventory
   armor total rises with the pieces locked on, Heavy/Light Armor skill XP is gained when hit, and Well Fitted, Custom Fit,
   Juggernaut and Agile Defender raise the armor value (checked in game); Matching Set is `PLAN.md` open item AR3.
-- Every catsuit rendered record (Black, armored, spare and Nicole's) carries DD's `zad_NoHide` keyword (Integration `0x043F84`), and so do all 13 of Nicole's own device renders, so DD NG's device hider never hides
-  the catsuit (or any of her devices): with DD's default filters a worn armor in slot 32 hides slots 49, 51, 56 and 58, so the catsuit's slot 32 body could otherwise be hidden under other armor. The player's belts, bras and
-  piercings worn under it are still hidden according to DD's hider settings.
+- No catsuit rendered record (Black, armored, spare and Nicole's) and none of Nicole's own device renders carries DD's `zad_NoHide` keyword (Integration `0x043F84`): DD NG's hider drops a non-hide-valid armor on a bound
+  NPC when its naked-NPC setting is on, which made Nicole's whole outfit vanish under heavy bondage. With it absent, DD's default slot filters apply (a worn slot 32 armor hides slots 49, 51, 56 and 58; no other
+  piece of ours is affected), so belts, bras and piercings worn under the catsuit are hidden according to DD's hider settings, for Nicole as for the player. Only the modelless Soul-Goo binding keeps `zad_NoHide`.
 - The monitors recognize the pieces through four form lists (`GooBelt_SoulGooCatsuitsRendered`,
   `GooBelt_SoulGooGlovesRendered`, `GooBelt_SoulGooBootsRendered`, `GooBelt_SoulGooHoodsRendered`), each holding the Black rendered piece first, then the six armored ones, then the rendered piece of Nicole's Spare Soul-Goo set from The Pure Goo Suit (the player's quest-only copy of the Black piece). The catsuit list drives the catsuit blocking; no catsuit is a put-back cover.
 - Red and white hoods have no Argonian, Khajiit or Orc armatures in DD, so those races get the default mesh.
@@ -151,7 +151,7 @@ cannot count a piece twice.
   not occupy slot 49, 56 or 58, so UD does not count the wearer as belted (UD counts a worn harness keyword as a belt for
   piercings and `ActorBelted` looks in slot 58 for it; see `PLAN.md` verified facts, "UD already makes plugs and piercings
   inaccessible"). The catsuit keeps `zad_DeviousSuit`, `zad_DeviousArmCuffs` (so other mods' arm cuffs are refused),
-  `zad_Lockable`, `zad_QuestItem`, `zad_NoHide` and UD's device keyword. It renders only the Tight catsuit (`A1001D`). The monitor nevertheless pushes
+  `zad_Lockable`, `zad_QuestItem` and UD's device keyword. It renders only the Tight catsuit (`A1001D`). The monitor nevertheless pushes
   off other mods' chastity belts and bras (see below).
 - **Chastity belts and bras, plugs, piercings, harnesses and corsets under the catsuit** are not refused by UD or by our equip
   script; the Soul-Goo monitor pushes off any that a trap, script or NPC locks on (see "Monitor"). The player can still equip them

@@ -22,11 +22,16 @@ Nicole line is voiced with `tools/generate-voice.sh`; the mood is given in paren
 
 - No Amulet of Mara and no Maramal introduction: our dialogue starts the vanilla courting quest at
   its "agreed to marry" stage.
-- The vanilla ceremony, Lover's Comfort and moving into the player's house are kept. The spouse
+- The vanilla ceremony, Lover's Comfort and moving her into a house the player owns are kept. The spouse
   store and its income are not.
 - Nicole stays a follower after the wedding.
-- Her farmhouse does **not** become a player home. If the player chooses not to move her, she
-  keeps living there alone on her own AI. No Hearthfire adoption in her house.
+- Her farmhouse does **not** become a player home. If the player chooses not to move her, or owns no house, she
+  keeps living there alone on her own AI. No Hearthfire adoption in her house. She never offers `0C57DF`
+  (`RelationshipMarriageWeddingSpouseHouse`, "Living with you would be perfect.") or `0C57E7`
+  (`RelationshipMarriageFINSpouseHouse`, "Your old place would suit us just fine."): vanilla's "move into the spouse's own house"
+  topics, whose fragments move the spouse to FIN's `SpouseHouse` alias and set FIN stage 20, which gives the player the spouse door's
+  owner faction, key and bed faction. For Nicole that would make her farmhouse a player home. We do not override either topic and no INFO of ours links to them,
+  so she never offers them.
 - The ring has no body slot, so it conflicts with nothing. It may show a finger visual (see
   "The ring"); otherwise it is invisible when worn.
 - Her Warded collar is the one piece the player can never remove.
@@ -193,7 +198,12 @@ A force-greet plays only the first line of an INFO, so the lines are chained one
 stays in the `02E118` INFO (with the fragment, so the ring lock is requested as early as before), lines
 2 to 4 are our own topics of the marriage quest in a plain branch (neither top-level nor blocking: a Blocking branch's starting topic plays on any activation whose INFO conditions pass, and these INFOs are gated only by `GetIsID`; reasoned, unverified that a plain branch's topics still play when linked; the chained lines carry the first line's gate, which tests FIN stage 10 and not the stage 5 the first line's fragment sets, so it holds for the whole speech), each an InvisibleContinue INFO
 that links to the next, as vanilla's `003D71` links to `003D72`. The last one links to the house
-choices and the farmhouse choice. The children variant (`003D71`) chains the same way: its first line
+choices and the farmhouse choice. The last topic (`GooBelt_NicolePostWeddingLine4Topic`) holds two INFOs. Ahead of the choices
+INFO, for a player who owns none of the 28 houses the choices test (`HousePurchase` `::{city}HouseVar_var`, `BYOHRelationshipAdoptable`
+`::BYOHAdoption_PlayerOwns_BYOH{homestead}_var`, `CCHouseQuest` `PlayerOwns_CCHouse01`-`20`, each `== 0`, ANDed), there is a goodbye INFO
+(`GooBelt_NicoleMarriagePostWeddingLine4NoHouseInfo`, `0x000AED`) with no links: (warm) "Married. It feels less like an experiment than I
+thought it would. Until you have a home of your own, I'll stay on at the farmhouse." Its fragment is the farmhouse choice's
+(`TIF_GooBelt_MarriageFarmhouse`: FIN stage 10 only). The children variant (`003D71`) chains the same way: its first line
 and the fragment stay in `003D71`, its last chained INFO links to `003D72`.
 
 ## Where she lives
@@ -201,18 +211,19 @@ and the fragment stay in `003D71`, its last chained INFO links to `003D72`.
 The house topics come from HearthFires' winning versions; the fragment logic is copied from those
 (for example `TIF__000CD52C.psc`), not from `Skyrim.esm`.
 
-- **Player houses.** Our INFOs go in `0C57DF`, in the city topics `0C57E0`-`0C57E3` and `0C57E5` (`0C57E4` is not a house topic),
+- **Player houses.** Our INFOs go in the city topics `0C57E0`-`0C57E3` and `0C57E5` (`0C57E4` is not a house topic),
   in the HearthFires homestead topics `RelationshipMarriageWeddingFalkreathHouse`, `...HjaalmarchHouse` and `...PaleHouse`
   (`HearthFires.esm:003D6E`-`003D70`), plus the Creation Club house topics `RelationshipMarriageWeddingCCHouseTopic01`-`20`
   (`HearthFires.esm`, `000B75`-`000C58`):
   - All of them share one response: (warm) "Then I'll move my things there. Some of my notes may
     come with me. Most of them."
-  - `0C57DF` keeps its own line, (warm) "Living with you would suit me perfectly."
-  - The fragments are the HearthFires ones: FIN stage 10, then `MoveSpouse` to the house alias. Only the player-house topics (`0C57DF`, `0C57E7`) then set stage 20.
+  - `0C57DF` is not offered (see "Locked decisions"): neither the greeting's choices nor the children variant's link to it.
+  - The fragments are the HearthFires ones: FIN stage 10, then `MoveSpouse` to the house alias, and no stage 20.
     HearthFires' INFOs carry extra conditions: `GetInFaction(BYOHRelationshipAdoptionFaction)` on the player `== 0`, or the child-bedroom variable, and the house-owned variable
     (`HousePurchase`, `BYOHRelationshipAdoptable` or `CCHouseQuest`); copy each topic's own set.
 - **Her farmhouse.** No "you can always stay with me" choice is offered; her house is not a spouse
-  house. Instead, our own topic in `GooBelt_NicoleMarriage` is linked from her `02E118` INFO:
+  house. A player with no house hears the no-house last line above and she stays at the farmhouse with no choices. A player with a
+  house gets, with the house choices, our own topic in `GooBelt_NicoleMarriage`, linked from her `02E118` INFO:
   - **"Stay at your farmhouse for now."** (warm) "I'll keep the forge warm. Come and find me
     whenever you like."
   - Its fragment sets FIN stage 10 only: no `MoveSpouse` and no stage 20, so the player gets no
@@ -220,7 +231,7 @@ The house topics come from HearthFires' winning versions; the fragment logic is 
   - Because she is in `JobMiscFaction`, `SpouseShop` adds no merchant faction, so no income
     accrues (`LoveInterestFINScript` pays only `JobMerchantFaction`).
 - **Moving later.** The vanilla "I'd like us to move somewhere else." (`0C57EE`) gets
-  (warm) "Oh? Where would you like us to go?". The destinations `0C57E7`-`0C57EB` and `0C57ED` (`0C57EC` is a Misc topic of spoken
+  (warm) "Oh? Where would you like us to go?". The destinations `0C57E8`-`0C57EB` and `0C57ED` (`0C57E7` is vanilla's spouse-house topic, never offered; `0C57EC` is a Misc topic of spoken
   spouse lines, not a choice), the homestead topics `HearthFires.esm:003D6B`-`003D6D` and the Creation Club topics
   `RelationshipMarriageFINCCHouseTopic01`-`20` (`HearthFires.esm`, `0009AD`-`000B60`) share (warm) "I'll get everything ready and meet you there, my love."
   Their fragments copy HearthFires'.
@@ -276,13 +287,13 @@ the vanilla INFO it mirrors, without the voice-type check.
 
 - **Wedding with children.** `02E118`'s INFOs do not play when the player is in `BYOHRelationshipAdoptionFaction`; `HearthFires.esm`'s
   topics `003D71` (`...BlockingWithAdoptionTopic`, INFO flag `InvisibleContinue`, links to `003D72`) and `003D72`
-  (`RelationshipMarriageAdoptionLimiterTopic`, links to every house topic except `0C57DF`) take over. They are topics, not INFOs.
+  (`RelationshipMarriageAdoptionLimiterTopic`, links to every house topic) take over. They are topics, not INFOs.
   Our variant is an INFO in `003D71` and one in `003D72`, each conditioned on `GetIsID` Nicole:
   - `003D71` (flag `InvisibleContinue`, conditions as vanilla's including the player in `BYOHRelationshipAdoptionFaction`): the first three
     ring lines, then (warm) "This is the happiest day of my life. Where shall we live?". Its fragment is the same as `02E118`'s (FIN stage 5,
     state "married", the ring-lock request) and it links to `003D72`.
   - `003D72`: (warm) "But you have children. We'll need somewhere with room for all of us." It links to the 28 house topics HearthFires'
-    INFOs link to (every house topic but `0C57DF`).
+    INFOs link to, without `0C57DF`.
   - The variant keeps the ring lines. The farmhouse choice is not offered, since there is no room
     for children there.
 - **Kidnapped (BanditAttack2).** Our INFOs mirror `0008A2`-`0008A5` (`HearthFires.esm`, topic `000884`), including their TIF fragments
@@ -439,7 +450,7 @@ is not a stage-based set: a divorce clears it.
   The rendered record is slot 44 (`0x4000`), links DD's own ArmorAddons (Black `047C02` plus the Argonian, Khajiit, Orc and Elf ones
   `200007`, `20002F`, `20010A`, `2000D0`; Red `001D97`; White `001D9E`), carries `zad_enchGag` (Integration `02B078`) and the keywords
   `zad_DeviousGag`, `zad_DialGagHard` (`07C51F`), `zad_DeviousGagLarge` (`0840F7`) and `zad_Lockable`, plus our
-  quest-item, UD, no-hide and device keywords. It has the same flags as her other pieces (`NicoleOnly`, `NoLocks`, `zad_QuestItem`, no key
+  quest-item, UD and device keywords (no `zad_NoHide`: DD NG would stop drawing it on her while she is bound). It has the same flags as her other pieces (`NicoleOnly`, `NoLocks`, `zad_QuestItem`, no key
   route, no Warded lockout), no panel keyword and no Special menu, and uses `GooBelt_SoulGooRenderScript` (device type "Gag"), not the
   panel gag's script. She wears the gag in her Color; the other colors' gags come off first. The gag is not a bondage-mode item (no equip gate).
 - **The arms.** Out of combat she wears an arm restraint in her Color: the invisible binding while her Cuffs choice has the arm

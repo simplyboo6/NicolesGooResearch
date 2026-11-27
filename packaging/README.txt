@@ -34,6 +34,9 @@ Optional:
                                      her ring paths. Without it neither Elope nor Divorce happens)
   Fuz Ro D-oh                       (Wylandriah's and the guards' lines are unvoiced; without it they
                                      may skip. Nicole's own lines are voiced)
+  KS Hairdos SSE                    (KS Hairdo's.esp; only for the installer's "KS Hairdos hair" option, which
+                                     installs the optional patch GooBelt - KS Hair.esp: Nicole gets the hair
+                                     "0Nomi". It masters KS Hairdo's.esp; GooBelt.esp does not)
 
 Required Devious Devices files: the Goo-Steel textures, the Warded items' ground/inventory
 models and the worn meshes all come from an installed Devious Devices that contains

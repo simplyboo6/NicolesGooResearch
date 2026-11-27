@@ -152,6 +152,54 @@ internal static class VoiceVerifier
         }
 
         Report(context, "Nicole responses whose Emotion differs from their mood", wrongEmotion, "regenerate the ESP");
+        VerifyMoodContinuity(context, rowByKey);
+    }
+
+    // Nicole's mood may change only after the player speaks: (1) every response of one INFO shares a mood, and (2) the
+    // INFOs chained without player input (an InvisibleContinue INFO and the Nicole INFOs of the topics it links to,
+    // transitively) share one mood. Topics outside this plugin (vanilla's) have no INFOs here and are not followed.
+    private static void VerifyMoodContinuity(VerificationContext context, Dictionary<(string InfoEditorId, int ResponseNumber), MoodRow> rowByKey)
+    {
+        var nicoleInfos = VoiceManifest.AllInfos(context.Mod)
+            .Where(entry => VoiceManifest.Classify(entry.Info) == Speaker.Nicole)
+            .ToList();
+        var infosByTopic = nicoleInfos.ToLookup(entry => entry.Topic.FormKey, entry => entry.Info);
+
+        HashSet<string> MoodsOf(IDialogResponsesGetter info) => info.Responses
+            .Where(response => !string.IsNullOrWhiteSpace(response.Text.String))
+            .Select(response => rowByKey.TryGetValue((info.EditorID ?? string.Empty, response.ResponseNumber), out var row) ? row.Mood : string.Empty)
+            .ToHashSet(StringComparer.Ordinal);
+
+        var mixedInfos = nicoleInfos
+            .Select(entry => entry.Info)
+            .Where(info => MoodsOf(info).Count > 1)
+            .Select(info => $"{info.EditorID} ({string.Join(", ", MoodsOf(info).Order(StringComparer.Ordinal))})")
+            .ToList();
+        Report(context, "Nicole INFOs whose responses use more than one mood", mixedInfos, "give every response of the INFO one mood");
+
+        var mixedChains = new List<string>();
+        foreach (var (_, start) in nicoleInfos.Where(entry => (entry.Info.Flags?.Flags ?? 0).HasFlag(DialogResponses.Flag.InvisibleContinue)))
+        {
+            var chain = new List<IDialogResponsesGetter> { start };
+            for (var index = 0; index < chain.Count; index++)
+            {
+                foreach (var topicLink in chain[index].LinkTo)
+                {
+                    foreach (var linked in infosByTopic[topicLink.FormKey].Where(candidate => !chain.Contains(candidate)))
+                    {
+                        chain.Add(linked);
+                    }
+                }
+            }
+
+            var chainMoods = chain.SelectMany(MoodsOf).ToHashSet(StringComparer.Ordinal);
+            if (chainMoods.Count > 1)
+            {
+                mixedChains.Add($"{string.Join(" -> ", chain.Select(info => $"{info.EditorID} [{string.Join("/", MoodsOf(info))}]"))}");
+            }
+        }
+
+        Report(context, "Nicole InvisibleContinue chains that change mood", mixedChains, "give the whole chain one mood");
     }
 
     private static void VerifyFileNameFunction(VerificationContext context)

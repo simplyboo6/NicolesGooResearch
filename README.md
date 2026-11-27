@@ -35,6 +35,7 @@ For spoilers and additional information check [`docs/spec/README.md`](docs/spec/
 - Devious Curses: Guard visibility and the Warding Charm.
   Without Devious Curses the warded devices don't make sense.
 - Fuz Ro D-oh: Wylandriah's and the guards' added lines are unvoiced. Without it those lines may skip or take a long time. Nicole's own lines are voiced and do not need it.
+- KS Hairdos SSE (`KS Hairdo's.esp`): only for the installer's "KS Hairdos hair" option (step "Nicole's hair"), which installs the optional patch `GooBelt - KS Hair.esp` and gives Nicole the KS Hairdos hair "0Nomi". The default is "Vanilla hair". `GooBelt.esp` does not master it; the patch does.
 - powerofthree's Papyrus Extender: puts back plugs and piercings removed from under the Warded belt or bra (for example by the Devious Curses Magic Key).
 
 Load the mod after `Skyrim.esm`, `Dawnguard.esm`, `Dragonborn.esm`, `SexLab.esm`, `Devious Devices - Assets.esm`,

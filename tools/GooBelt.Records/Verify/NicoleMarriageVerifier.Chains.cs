@@ -46,12 +46,13 @@ internal static partial class NicoleMarriageVerifier
         // Each chain: the force-greeted INFO's topic, its INFO, the chain's branch and entries, the flags and links of the last INFO and the
         // fragment's place (the first INFO for the marriage greeting, which must lock the ring as early as before; the last for the Elope).
         VerifyChain(context, nicole, "post-wedding greeting 02E118", SkyrimId("2E118"), "GooBelt.esp:000A27", "GooBelt.esp:000AB0", PostWeddingChain,
-            0, [.. WeddingGreetingLinks(includeOwn: true), Farmhouse], "TIF_GooBelt_MarriageGreeting", fragmentOnFirst: true, marriageProperty, quest,
-            postWeddingGate);
+            0, [.. WeddingGreetingLinks(), Farmhouse], "TIF_GooBelt_MarriageGreeting", fragmentOnFirst: true, marriageProperty, quest,
+            2, postWeddingGate);
+        VerifyNoHouseInfo(context, nicole, postWeddingGate, marriageProperty);
         VerifyChain(context, nicole, "children variant 003D71", HearthId("3D71"), "GooBelt.esp:000A28", "GooBelt.esp:000AB7", ChildrenChain,
-            DialogResponses.Flag.InvisibleContinue, [HearthId("3D72")], "TIF_GooBelt_MarriageGreeting", fragmentOnFirst: true, marriageProperty, quest, childrenGate);
+            DialogResponses.Flag.InvisibleContinue, [HearthId("3D72")], "TIF_GooBelt_MarriageGreeting", fragmentOnFirst: true, marriageProperty, quest, 1, childrenGate);
         VerifyChain(context, nicole, "Elope", "GooBelt.esp:000AA3", "GooBelt.esp:000AA4", "GooBelt.esp:000ABE", ElopeChain,
-            DialogResponses.Flag.Goodbye, [], "TIF_GooBelt_MarriageElope", fragmentOnFirst: false, marriageProperty, quest, elopeState);
+            DialogResponses.Flag.Goodbye, [], "TIF_GooBelt_MarriageElope", fragmentOnFirst: false, marriageProperty, quest, 1, elopeState);
 
         // Every INFO reachable from a force-greeted topic (the post-wedding greeting, the children variant's first topic and the Elope topic)
         // has exactly one response, because only the first would play.
@@ -88,7 +89,7 @@ internal static partial class NicoleMarriageVerifier
 
     private static void VerifyChain(
         VerificationContext context, FormKey nicole, string name, string firstTopicKey, string firstInfoKey, string branchKey, ChainEntry[] chain,
-        DialogResponses.Flag lastFlags, string[] lastLinks, string script, bool fragmentOnFirst, string property, FormKey quest, params string[] firstConditions)
+        DialogResponses.Flag lastFlags, string[] lastLinks, string script, bool fragmentOnFirst, string property, FormKey quest, int lastTopicInfos, params string[] firstConditions)
     {
         var mod = context.Mod;
         var firstTopic = mod.DialogTopics.SingleOrDefault(topic => Describe(topic.FormKey) == firstTopicKey);
@@ -116,8 +117,9 @@ internal static partial class NicoleMarriageVerifier
             context.Check($"{name}: chained topic {entry.Topic} GooBelt_Nicole{entry.EditorStem}Topic is a Topic/CUST topic of the marriage quest in {branchKey}",
                 topic?.EditorID == $"GooBelt_Nicole{entry.EditorStem}Topic" && topic.Category == DialogTopic.CategoryEnum.Topic
                 && topic.Subtype == DialogTopic.SubtypeEnum.Custom && topic.SubtypeName.Type == "CUST" && topic.Quest.FormKeyNullable == quest
-                && topic.Branch.FormKeyNullable is { } topicBranch && Describe(topicBranch) == branchKey && topic.Responses.Count == 1);
-            var info = topic?.Responses.SingleOrDefault();
+                && topic.Branch.FormKeyNullable is { } topicBranch && Describe(topicBranch) == branchKey && topic.Responses.Count == (last ? lastTopicInfos : 1));
+            // The post-wedding chain's last topic also holds the no-house INFO, ahead of this one (VerifyNoHouseInfo).
+            var info = topic?.Responses.LastOrDefault();
             var expectedLinks = last ? lastLinks : [chain[index + 1].Topic];
             var expectedFlags = last ? lastFlags : DialogResponses.Flag.InvisibleContinue;
             context.Check($"{name}: chained INFO {entry.Info} GooBelt_Nicole{entry.EditorStem}Info: the exact gate [Nicole, {string.Join("; ", firstConditions)}] with FIN's love interest alias 0 swapped for our Nicole alias 1, one response \"{entry.Line}\", "
@@ -145,5 +147,41 @@ internal static partial class NicoleMarriageVerifier
         {
             context.Check($"{name}: the force-greeted INFO has no fragment (the speech finishes first)", first?.VirtualMachineAdapter is null);
         }
+    }
+
+    // The post-wedding greeting's last line for a player who owns no house: ahead of the has-house line in PostWeddingLine4Topic, a goodbye with no
+    // links and the farmhouse fragment (FIN stage 10 only), gated like the chained lines and on owning none of the 28 houses the choices test.
+    private static void VerifyNoHouseInfo(VerificationContext context, FormKey nicole, string[] gate, string marriageProperty)
+    {
+        var topic = context.Mod.DialogTopics.SingleOrDefault(candidate => Describe(candidate.FormKey) == PostWeddingChain[2].Topic);
+        var info = topic?.Responses.FirstOrDefault();
+        const string line = "Married. It feels less like an experiment than I thought it would. Until you have a home of your own, I'll stay on at the farmhouse.";
+        context.Check("the no-house INFO 000AED GooBelt_NicoleMarriagePostWeddingLine4NoHouseInfo is first in PostWeddingLine4Topic, ahead of the has-house INFO 000AAF",
+            topic is not null && topic.Responses.Select(candidate => Describe(candidate.FormKey)).SequenceEqual(["GooBelt.esp:000AED", PostWeddingChain[2].Info])
+            && info?.EditorID == "GooBelt_NicoleMarriagePostWeddingLine4NoHouseInfo");
+        context.Check("the no-house INFO says the one spec line, is a goodbye, has no links and is not an InvisibleContinue",
+            info is not null && info.Responses.Count == 1 && info.Responses[0].ResponseNumber == 1 && info.Responses[0].Text.String == line
+            && line.Length <= MaxLineLength && info.Flags?.Flags == DialogResponses.Flag.Goodbye && info.LinkTo.Count == 0);
+        var adapter = info?.VirtualMachineAdapter as IDialogResponsesAdapterGetter;
+        var script = adapter?.Scripts.SingleOrDefault();
+        context.Check("the no-house INFO runs the farmhouse fragment TIF_GooBelt_MarriageFarmhouse at the end of the line with only FIN = RelationshipMarriageFIN",
+            script?.Name == "TIF_GooBelt_MarriageFarmhouse" && adapter?.ScriptFragments?.OnEnd?.ScriptName == "TIF_GooBelt_MarriageFarmhouse"
+            && adapter.ScriptFragments.OnBegin is null && script.Properties.Count == 1
+            && script.Properties.OfType<ScriptObjectProperty>().Select(Describe).SequenceEqual([Object("FIN", Fin)]));
+
+        var conditions = info?.Conditions.Select(condition => Describe(condition, nicole)).ToList() ?? [];
+        var chainGate = new[] { IsNicole }.Concat(gate.Select(condition => condition == Alias0 ? NicoleAlias : condition)).ToList();
+        var owns = conditions.Skip(chainGate.Count).ToList();
+        string[] expectedOwns =
+        [
+            .. new[] { "Whiterun", "Riften", "Markarth", "Windhelm", "Solitude" }.Select(label => Var(HousePurchase, $"::{label}HouseVar_var", "==", 0)),
+            .. new[] { "Falkreath", "Hjaalmarch", "Pale" }.Select(label => Var(Adoptable, $"::BYOHAdoption_PlayerOwns_BYOH{label}_var", "==", 0)),
+            .. Enumerable.Range(1, 20).Select(number => Var(CcHouses, $"PlayerOwns_CCHouse{number:00}", "==", 0)),
+        ];
+        context.Check("the no-house INFO has the chained lines' gate (Nicole, wedding done, FIN stage 10 not done, our Nicole alias, no child)",
+            conditions.Take(chainGate.Count).SequenceEqual(chainGate));
+        context.Check("the no-house INFO then has exactly 28 ownership == 0 conditions (five cities, three homesteads, 20 CC houses), all ANDed",
+            owns.Count == 28 && owns.OrderBy(item => item, StringComparer.Ordinal).SequenceEqual(expectedOwns.OrderBy(item => item, StringComparer.Ordinal))
+            && info!.Conditions.Skip(chainGate.Count).All(condition => (condition.Flags & Condition.Flag.OR) == 0));
     }
 }

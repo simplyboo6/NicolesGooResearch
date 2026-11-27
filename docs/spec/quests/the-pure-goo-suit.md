@@ -390,8 +390,8 @@ cannot race a UD operation again. Every piece that comes off her (the hood, the 
 goes through UD's authorized unlock with the mod's removal token, like the player's spare suit, never a plain item removal, and every
 piece that goes on her is locked through DD's lock flow (`zadLibs.LockDevice`, one piece at a time, waiting for UD's device-locked
 event) so UD registers it and the authorized removal finds it. A stolen piece is pulled back and re-equipped through the same path. UD's
-own removal is given up to 10 seconds to finish before the mod forces its cleanup. Every one of Nicole's rendered pieces carries DD's `zad_NoHide`
-keyword, so DD NG's hider never hides her devices; she wears no normal armor over them except her robes before the Soul-Goo outfit, which are allowed to show.
+own removal is given up to 10 seconds to finish before the mod forces its cleanup. None of Nicole's rendered pieces carries DD's `zad_NoHide`
+keyword, so DD NG's hider treats them like the player's: her outfit stays visible while heavy bondage is on her, and her belt and bra are hidden under her catsuit by DD's slot 32 filter.
 
 ## Recipes
 

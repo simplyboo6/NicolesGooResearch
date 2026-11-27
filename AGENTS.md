@@ -77,6 +77,7 @@ These are the maintainer's iteration rules for this repo; follow them by default
   persistent. See `assets/ck/README.md`, `docs/ck-reference.md`.
 - Nicole has no template; her face is exported from CK and shipped under `assets/`. Any face,
   head-part or weight change needs the files re-copied (`docs/ck-nicole-face.md`).
+- Nicole's mood (`tools/voice/nicole-moods.tsv`) never changes within one uninterrupted stretch of her speech: one mood per INFO and per `InvisibleContinue` chain; it may change only after the player picks a choice or in another conversation (`tools/voice/README.md` "Moods"; the verifier checks it).
 - Nicole's AI packages are code-owned; the sleep package deliberately has its door-lock flags
   cleared so she cannot lock the player out.
 - Skyrim's quest-object flag is applied through a reference alias, not an inventory base object.

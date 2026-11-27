@@ -401,14 +401,16 @@ SM15 — Nicole's Ring  (save first; run after PS, before SM14; needs The Pure G
       14 times (or `show GameDaysPassed`, then `set GameDaysPassed to <value + 14>` on a throwaway save and Wait one hour). Talk to
       her and pick the proposal topic, then accept. (2) Marry her through the vanilla courting and the Temple of Mara wedding; with
       NFF installed you may use its Elope instead. (3) After the wedding let her post-wedding greeting play to the end and close
-      the dialogue, then choose a house when asked. (4) Open the inventory and the Unforgiving Devices menu for "Nicole's Ring".
+      the dialogue, then choose a house when asked (with no house of your own she stays at the farmhouse and nothing is asked). (4) Open the inventory and the Unforgiving Devices menu for "Nicole's Ring".
       (5) Talk to Nicole and pick "I really love the ring.", then open the ring's menu. (6) Press its Special button, change her
       belt, press Done. (7) Lock a foreign device on her (a Devious Curses follower curse, or a script lock of a DD gag).
   Check:
     [ ] (1) The proposal appears after 14 teammate days; "traveled with the player for 14.0 days" is in the log.
     [ ] (2)-(3) The wedding is voiced in Nicole's voice (every line audible, subtitles match). The post-wedding greeting plays all
         four lines in order ("Give me your hand..." to "...Where are we living, then?") with none skipped, and the house choices
-        come only after the last.
+        come only after the last. With no house the last line is instead "...Until you have a home of your own, I'll stay on at the
+        farmhouse." with no choices. The choices list the houses you own and "Stay at your farmhouse for now.", never "Living with
+        you would be perfect."; moving later never offers "Your old place would suit us just fine."
     [ ] (4) The ring locks after the greeting: a "Nicole's Ring" item is worn (no visible ring), it cannot be unequipped, and
         the log shows "Nicole's ring is locked on the player".
     [ ] (5) Before the talk there is no Special button; afterward there is one and it opens the device menu directly.

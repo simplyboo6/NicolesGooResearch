@@ -630,6 +630,10 @@ internal static class FormIds
     public static readonly FormKey ControlsSuitMsg = Id(0x000AD4);
     public static readonly FormKey ControlsColorMsg = Id(0x000AD5);
 
+    // Post-wedding greeting (02E118) chain: her last line for a player who owns no house, in the PostWeddingLine4Topic ahead of the one that offers
+    // the house choices (0x000AED).
+    public static readonly FormKey PostWeddingLine4NoHouseInfo = Id(0x000AED);
+
     /// <summary>Every FormKey declared above, named fields and computed tables alike.</summary>
     internal static IReadOnlyList<FormKey> All { get; } = BuildAll();
 
@@ -676,6 +680,11 @@ internal static class FormIds
         // The slots of the Creation Club houses are the range after WeddingCcHouse01 and MoveCcHouse01, not named members.
         for (var slot = 0; slot < MarriageInfoSlotCount; slot++)
         {
+            if (IsRetiredMarriageInfoSlot(slot))
+            {
+                continue;
+            }
+
             keys.Add(MarriageOverrideInfo((MarriageInfoSlot)slot));
         }
 
@@ -684,6 +693,9 @@ internal static class FormIds
 
     /// <summary>The number of marriage INFO slots, 0 to 89.</summary>
     internal const int MarriageInfoSlotCount = 90;
+
+    /// <summary>The slots of the removed 0C57DF and 0C57E7 INFOs (see MarriageInfoSlot): never generated, never reused.</summary>
+    internal static bool IsRetiredMarriageInfoSlot(int slot) => slot is 10 or 40;
 
     private static FormKey Id(uint id) => new(GameForms.GooBelt, id);
 }
@@ -707,8 +719,9 @@ internal enum MarriageInfoSlot
     PostWedding = 7,
     PostWeddingChildren = 8,
     AdoptionLimiter = 9,
-    // Wedding-day house choices: 0C57DF, the five city houses (0C57E0-0C57E3, 0C57E5) and the three HearthFires homesteads (003D6E-003D70).
-    WeddingOwnHouse = 10,
+    // Slot 10 was her INFO in 0C57DF, vanilla's "move into the spouse's own house" topic, and slot 40 her INFO in 0C57E7: both are no longer offered
+    // (their fragments would make her farmhouse a player home). Both slots, 0x000A2A and 0x000A48, stay retired, never reuse them (IsRetiredMarriageInfoSlot).
+    // Wedding-day house choices: the five city houses (0C57E0-0C57E3, 0C57E5) and the three HearthFires homesteads (003D6E-003D70).
     WeddingWhiterun = 11,
     WeddingRiften = 12,
     WeddingMarkarth = 13,
@@ -719,10 +732,9 @@ internal enum MarriageInfoSlot
     WeddingPale = 18,
     // RelationshipMarriageWeddingCCHouseTopic01-20: 19-38.
     WeddingCcHouse01 = 19,
-    // "I'd like us to move somewhere else." 0C57EE, and its destinations: 0C57E7, the five city houses (0C57E8-0C57EB, 0C57ED) and the
+    // "I'd like us to move somewhere else." 0C57EE, and its destinations: the five city houses (0C57E8-0C57EB, 0C57ED) and the
     // three homesteads (003D6B-003D6D).
     MoveChoice = 39,
-    MoveOwnHouse = 40,
     MoveWhiterun = 41,
     MoveRiften = 42,
     MoveMarkarth = 43,

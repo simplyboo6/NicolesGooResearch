@@ -1864,23 +1864,25 @@ NR14 — The post-wedding greeting and the ring-lock stub
       INFO, so the lines are chained one per INFO) and the house choices appear only after the last. The log shows "Nicole's
       marriage state 2 -> 3" and "the ring lock was requested (not implemented yet; batch B4)". No ring is locked on the player yet. Then the house choices appear.
 NR15 — Where she lives
-  Do: from the greeting pick, on separate saves, "Stay at your farmhouse for now.", a city house the player owns (buy one first),
-      a homestead the player built, and (if installed) a Creation Club house, and for the player's own house "Living with you
-      would be perfect."
-  Expect: farmhouse: "I'll keep the forge warm. Come and find me whenever you like."; the player gets no house, she keeps living
-      at her farmhouse, `getstage 00021382` is 10 (not 20) and sleeping in a bed near her gives Lover's Comfort. Own house:
-      "Living with you would suit me perfectly."; she moves in and FIN reaches stage 20. City/homestead/CC: "Then I'll move my
-      things there. Some of my notes may come with me. Most of them."; she moves to that house (stage 10, not 20). Only houses
-      the player owns are offered (the farmhouse choice is always offered).
+  Do: (a) on a save where the player owns no house, marry her and let the greeting play to the end. (b) On separate saves where the
+      player owns a house, from the greeting pick "Stay at your farmhouse for now.", a city house the player owns (buy one first),
+      a homestead the player built, and (if installed) a Creation Club house.
+  Expect: (a) the last line is "Married. It feels less like an experiment than I thought it would. Until you have a home of your
+      own, I'll stay on at the farmhouse."; no choices appear, the dialogue ends, she keeps living at her farmhouse and
+      `getstage 00021382` is 10 (not 20). (b) The last line is "...Where are we living, then?" and the choices list only the houses the
+      player owns plus "Stay at your farmhouse for now."; "Living with you would be perfect." is never in the list. Farmhouse: "I'll
+      keep the forge warm. Come and find me whenever you like."; the player gets no house, she keeps living at her farmhouse,
+      `getstage 00021382` is 10 (not 20) and sleeping in a bed near her gives Lover's Comfort. City/homestead/CC: "Then I'll move my
+      things there. Some of my notes may come with me. Most of them."; she moves to that house (stage 10, not 20).
 NR16 — Wedding with children
   Do: adopt a child through HearthFires (the player is in BYOHRelationshipAdoptionFaction), then marry her.
   Expect: the greeting is the children variant: the first three ring lines, "This is the happiest day of my life. Where shall we
       live?" (all four play, in order, none skipped: they are chained one per INFO), then "But you have children. We'll need somewhere with room for all of us." and the house choices without "Stay
-      at your farmhouse for now." and without the player's own-house choice.
+      at your farmhouse for now." (and never "Living with you would be perfect.").
 NR17 — Moving later
   Do: after the wedding, talk to her and pick "I'd like us to move somewhere else.", then a destination the player owns.
-  Expect: "Oh? Where would you like us to go?" then the destinations (never the house she is in); the pick answers "I'll get
-      everything ready and meet you there, my love." and she moves (no stage change beyond 20 for the player's own house).
+  Expect: "Oh? Where would you like us to go?" then the destinations (never the house she is in, and never "Your old place would suit
+      us just fine."); the pick answers "I'll get everything ready and meet you there, my love." and she moves (no stage change).
 NR18 — The wedding vows
   Do: stand through the vows at the altar.
   Expect: her vow "I do. Now and forever." is subtitled and the scene advances (it advances without audio as well: the vow's
@@ -2010,6 +2012,9 @@ NR36 — Bondage on
       (Black by default before the Red outfit; with the arm cuffs on it is the invisible binding and she has her arms tied with no visible restraint; with
       the cuffs off one of the armbinder, boxbinder or butterfly binder). She is still a follower and follows you. Papyrus.0.log shows the gag and the
       restraint locked on her ("Nicole's set fitted") and no "rejecting" line from her watcher.
+  Also (0.3.149): with DeviousDevices' MCM hider setting "naked NPCs when bound" (sBoundNakedNPCs), her outfit (catsuit, gloves, boots, hood, collar, cuffs) stays
+      visible while the armbinder or the binding is on her, and her gag shows. Her belt and bra are hidden under the catsuit, as DD's default slot filter
+      (slot 32 hides 49, 51, 56, 58) does for the player.
 NR37 — Bondage and Color
   Do: with Bondage on, change Color to Red, then White, then Black, pressing Done each time; open Cuffs and switch the arm cuffs off and on while Bondage is on.
   Expect: the gag and the restraint change to the new color each time (the old ones are gone from her inventory). The restraint kind stays the same through

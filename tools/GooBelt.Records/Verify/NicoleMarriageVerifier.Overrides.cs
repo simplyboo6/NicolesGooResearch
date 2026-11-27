@@ -108,15 +108,14 @@ internal static partial class NicoleMarriageVerifier
     private static string Var(string quest, string variable, string op, int value, bool or = false) =>
         $"GetVMQuestVariable {quest} {variable} {op} {value}{(or ? " OR" : string.Empty)}";
 
-    private static string[] WeddingGreetingLinks(bool includeOwn)
+    // The 28 wedding house topics, never 0C57DF (vanilla's spouse-house topic).
+    private static string[] WeddingGreetingLinks()
     {
-        var links = new List<string> { SkyrimId("C57E5"), SkyrimId("C57E3"), SkyrimId("C57E2"), SkyrimId("C57E1"), SkyrimId("C57E0") };
-        if (includeOwn)
+        var links = new List<string>
         {
-            links.Add(SkyrimId("C57DF"));
-        }
-
-        links.AddRange([HearthId("3D6E"), HearthId("3D6F"), HearthId("3D70")]);
+            SkyrimId("C57E5"), SkyrimId("C57E3"), SkyrimId("C57E2"), SkyrimId("C57E1"), SkyrimId("C57E0"),
+            HearthId("3D6E"), HearthId("3D6F"), HearthId("3D70"),
+        };
         links.AddRange(CcWeddingTopics.Select(HearthId));
         return [.. links];
     }
@@ -198,12 +197,7 @@ internal static partial class NicoleMarriageVerifier
                 [ChildrenChain[0].Topic], "TIF_GooBelt_MarriageGreeting", true, [Object("Marriage", "GooBelt.esp:000A05")]));
         yield return new(HearthId("3D72"), "RelationshipMarriageAdoptionLimiterTopic", string.Empty, Fin, AdoptionBranch, 50, 2, 107,
             new(9, "GooBelt_MarriageAdoptionLimiterInfo", ["But you have children. We'll need somewhere with room for all of us."], 0,
-                [IsNicole, Alias0], WeddingGreetingLinks(includeOwn: false), null, false, []));
-
-        yield return new(SkyrimId("C57DF"), "RelationshipMarriageWeddingSpouseHouse", "Living with you would be perfect.", Fin, FinBlockingBranch, 50, 7, 158,
-            new(10, "GooBelt_MarriageWeddingOwnHouseInfo", ["Living with you would suit me perfectly."], DialogResponses.Flag.Goodbye,
-                [IsNicole, NoChildOnPlayer.Replace(" OR", string.Empty), Alias0], [], "TIF_GooBelt_MarriageWeddingOwnHouse", false,
-                [Property("SpouseHouse", Fin, 9)]));
+                [IsNicole, Alias0], WeddingGreetingLinks(), null, false, []));
 
         foreach (var house in Houses)
         {
@@ -234,11 +228,6 @@ internal static partial class NicoleMarriageVerifier
         }
 
         const string home = "::SpouseCurrentHome_var";
-        yield return new(SkyrimId("C57E7"), "RelationshipMarriageFINSpouseHouse", "Your old place would suit us just fine.", Fin, FinMoveBranch, 50, 5, 160,
-            new(40, "GooBelt_MarriageMoveOwnHouseInfo", [MoveLine], 0,
-                [IsNicole, Var(Fin, home, "!=", -1), NoChildOnPlayer.Replace(" OR", string.Empty), Alias0], [], "TIF_GooBelt_MarriageMoveOwnHouse", false,
-                [Property("SpouseHouse", Fin, 9)]));
-
         foreach (var house in Houses)
         {
             var current = Var(Fin, home, "!=", house.Home);
@@ -285,7 +274,7 @@ internal static partial class NicoleMarriageVerifier
                     Var(Adoptable, byohMultiple, "==", 1, or: true),
                     Var(CcHouses, "HasChildBedroom_Multiple", "==", 1, or: true),
                     Var(CcHouses, "HasChildBedroom_Any", "==", 1, or: true)],
-                [SkyrimId("C57ED"), SkyrimId("C57EB"), SkyrimId("C57EA"), SkyrimId("C57E9"), SkyrimId("C57E8"), SkyrimId("C57E7"),
+                [SkyrimId("C57ED"), SkyrimId("C57EB"), SkyrimId("C57EA"), SkyrimId("C57E9"), SkyrimId("C57E8"),
                     HearthId("3D6B"), HearthId("3D6C"), HearthId("3D6D"), .. CcMoveTopics.Select(HearthId)], null, false, []));
 
         // Batch B3b. FIN hello 02137B: the two plain greetings only (the store announcements stay vanilla's); none for the store topic 0D0651.
@@ -342,17 +331,27 @@ internal static partial class NicoleMarriageVerifier
     {
         var mod = context.Mod;
         var table = BuildOverrideTable().ToList();
-        context.Check("the override table covers 78 INFOs in 72 topics (the courting and the wedding blocking topics hold two each, the FIN hello two, "
+        context.Check("the override table covers 76 INFOs in 70 topics (the courting and the wedding blocking topics hold two each, the FIN hello two, "
             + "the kidnapping four)",
-            table.Count == 78 && table.Select(entry => entry.Key).Distinct().Count() == 72);
-        context.Check("the override INFO slots are 0 to 77, each once, as MarriageInfoSlot says (78-89 are the kids topic's)",
-            table.Select(entry => entry.Info.Slot).Order().SequenceEqual(Enumerable.Range(0, 78)));
+            table.Count == 76 && table.Select(entry => entry.Key).Distinct().Count() == 70);
+        context.Check("the override INFO slots are 0 to 77 but the retired 10 and 40, each once, as MarriageInfoSlot says (78-89 are the kids topic's)",
+            table.Select(entry => entry.Info.Slot).Order().SequenceEqual(Enumerable.Range(0, 78).Where(slot => slot is not (10 or 40))));
 
         VerifyMasters(context);
 
         // The Pure Goo Suit's dismiss topic override (05C80C) is verified by PureGooSuitVerifier.
         var overrides = mod.DialogTopics.Where(topic => topic.FormKey.ModKey != GooBelt && topic.FormKey != new FormKey(Skyrim, 0x05C80C)).ToList();
-        context.Check("the plugin overrides exactly 72 vanilla and HearthFires topics for the marriage, besides the dismiss topic", overrides.Count == 72);
+        context.Check("the plugin overrides exactly 70 vanilla and HearthFires topics for the marriage, besides the dismiss topic", overrides.Count == 70);
+        // 0C57DF and 0C57E7 are vanilla's "move into the spouse's own house" topics: their fragments would give the player her farmhouse, so
+        // she never offers them. Nothing of ours overrides either, and no INFO of ours links to either.
+        context.Check("the plugin does not override 0C57DF (RelationshipMarriageWeddingSpouseHouse) or 0C57E7 (RelationshipMarriageFINSpouseHouse)",
+            mod.DialogTopics.All(topic => Describe(topic.FormKey) != SkyrimId("C57DF") && Describe(topic.FormKey) != SkyrimId("C57E7")));
+        context.Check("no INFO of ours links to 0C57DF or 0C57E7",
+            mod.DialogTopics.SelectMany(topic => topic.Responses).SelectMany(info => info.LinkTo)
+                .All(link => Describe(link.FormKey) != SkyrimId("C57DF") && Describe(link.FormKey) != SkyrimId("C57E7")));
+        var moveChoice = overrides.SingleOrDefault(topic => Describe(topic.FormKey) == SkyrimId("C57EE"))?.Responses.SingleOrDefault();
+        context.Check("Nicole's 0C57EE INFO links to the 28 move destinations and not to 0C57E7",
+            moveChoice is not null && moveChoice.LinkTo.Count == 28 && moveChoice.LinkTo.All(link => Describe(link.FormKey) != SkyrimId("C57E7")));
         context.Check("no vanilla topic is overridden twice", overrides.Select(topic => topic.FormKey).Distinct().Count() == overrides.Count);
         context.Check("the overridden topics are exactly the marriage topics of the table",
             overrides.Select(topic => Describe(topic.FormKey)).Order(StringComparer.Ordinal)
@@ -379,7 +378,7 @@ internal static partial class NicoleMarriageVerifier
 
     private static readonly Lazy<HashSet<string>> OverrideKeys = new(() => BuildOverrideTable().Select(entry => entry.Key).ToHashSet(StringComparer.Ordinal));
 
-    /// <summary>True for the 72 vanilla and HearthFires marriage topics Nicole's Ring overrides; the older verifiers' "only override" checks skip them.</summary>
+    /// <summary>True for the 70 vanilla and HearthFires marriage topics Nicole's Ring overrides; the older verifiers' "only override" checks skip them.</summary>
     internal static bool IsMarriageOverride(FormKey key) => OverrideKeys.Value.Contains(Describe(key));
 
     private static void VerifyMasters(VerificationContext context)
@@ -465,7 +464,7 @@ internal static partial class NicoleMarriageVerifier
         DialogResponses? Only(string key) => overrides.SingleOrDefault(topic => Describe(topic.FormKey) == key)?.Responses.SingleOrDefault();
         var chain = Only(HearthId("3D71"));
         var limiter = Only(HearthId("3D72"));
-        context.Check("the children variant's 003D72 does not offer the farmhouse choice or the player's own house (0C57DF)",
+        context.Check("the children variant's 003D72 does not offer the farmhouse choice or 0C57DF",
             limiter is not null && limiter.LinkTo.Count == 28
             && limiter.LinkTo.All(link => Describe(link.FormKey) != Farmhouse && Describe(link.FormKey) != SkyrimId("C57DF")));
         context.Check("the children variant's 003D71 is conditioned on the player having a child",
@@ -598,7 +597,7 @@ internal static partial class NicoleMarriageVerifier
     {
         foreach (var name in new[]
         {
-            "TIF_GooBelt_MarriageWeddingHouse", "TIF_GooBelt_MarriageWeddingOwnHouse", "TIF_GooBelt_MarriageMoveHouse", "TIF_GooBelt_MarriageMoveOwnHouse",
+            "TIF_GooBelt_MarriageWeddingHouse", "TIF_GooBelt_MarriageMoveHouse",
             "TIF_GooBelt_MarriageReconcile", "TIF_GooBelt_MarriageHurtful", "TIF_GooBelt_MarriageGreeting", "TIF_GooBelt_MarriageFarmhouse",
         })
         {
@@ -613,13 +612,11 @@ internal static partial class NicoleMarriageVerifier
             Body("TIF_GooBelt_MarriageWeddingHouse").Contains("SetStage(10)", StringComparison.Ordinal)
             && Body("TIF_GooBelt_MarriageWeddingHouse").Contains("MoveSpouse(loc_speaker, House)", StringComparison.Ordinal)
             && !Body("TIF_GooBelt_MarriageWeddingHouse").Contains("SetStage(20)", StringComparison.Ordinal));
-        context.Check("the player's own house fragment is stage 10, MoveSpouse, then stage 20",
-            Regex.IsMatch(Body("TIF_GooBelt_MarriageWeddingOwnHouse"), @"SetStage\(10\)[\s\S]*MoveSpouse\(loc_speaker, SpouseHouse\)[\s\S]*SetStage\(20\)"));
-        context.Check("the move-later fragments do not set stage 10; the own-house one sets stage 20",
+        context.Check("the move-later fragment sets no stage and moves her to the house",
             !Body("TIF_GooBelt_MarriageMoveHouse").Contains("SetStage", StringComparison.Ordinal)
-            && Body("TIF_GooBelt_MarriageMoveHouse").Contains("MoveSpouse(loc_speaker, House)", StringComparison.Ordinal)
-            && !Body("TIF_GooBelt_MarriageMoveOwnHouse").Contains("SetStage(10)", StringComparison.Ordinal)
-            && Body("TIF_GooBelt_MarriageMoveOwnHouse").Contains("SetStage(20)", StringComparison.Ordinal));
+            && Body("TIF_GooBelt_MarriageMoveHouse").Contains("MoveSpouse(loc_speaker, House)", StringComparison.Ordinal));
+        context.Check("the own-house fragments (TIF_GooBelt_MarriageWeddingOwnHouse, TIF_GooBelt_MarriageMoveOwnHouse) are deleted",
+            ReadScript(repoRoot, "TIF_GooBelt_MarriageWeddingOwnHouse").Length == 0 && ReadScript(repoRoot, "TIF_GooBelt_MarriageMoveOwnHouse").Length == 0);
         context.Check("the break-up fragments are vanilla's stages 100 and 200; the hurtful one also dismisses her if she follows, removes her from "
             + "PotentialFollowerFaction, removes the player from NicoleHouseFaction and sets the spurned state",
             Body("TIF_GooBelt_MarriageReconcile").Contains("SetStage(100)", StringComparison.Ordinal)

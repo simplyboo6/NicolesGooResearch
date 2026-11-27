@@ -14,9 +14,11 @@ namespace GooBelt.Records;
 // the build needs neither HearthFires.esm nor Dragonborn.esm on disk (their FormKeys are enough). HearthFires.esm becomes a master through them.
 internal static partial class Dialogue
 {
-    // The reply of every house choice but the player's own, and of every destination.
+    // The reply of every house choice.
     internal const string MarriageHouseLine = "Then I'll move my things there. Some of my notes may come with me. Most of them.";
-    internal const string MarriageOwnHouseLine = "Living with you would suit me perfectly.";
+    // Her last post-wedding line for a player who owns no house: the ring lines' fourth, with the farmhouse in place of the question.
+    internal const string MarriageNoHouseLine =
+        "Married. It feels less like an experiment than I thought it would. Until you have a home of your own, I'll stay on at the farmhouse.";
     internal const string MarriageMoveAskLine = "Oh? Where would you like us to go?";
     internal const string MarriageMoveLine = "I'll get everything ready and meet you there, my love.";
     internal const string MarriageFarmhousePrompt = "Stay at your farmhouse for now.";
@@ -34,14 +36,13 @@ internal static partial class Dialogue
     internal const string MarriageChildrenWhereLine = "This is the happiest day of my life. Where shall we live?";
     internal const string MarriageChildrenRoomLine = "But you have children. We'll need somewhere with room for all of us.";
 
-    // RelationshipMarriageFIN aliases (probed: docs/nicoles-ring-probes.md "P1-2"): the five city houses, the three homesteads and the player's
-    // house, then CCHouse01-20 at 16 + the number.
+    // RelationshipMarriageFIN aliases (probed: docs/nicoles-ring-probes.md "P1-2"): the five city houses and the three homesteads, then
+    // CCHouse01-20 at 16 + the number. Alias 9 is the SpouseHouse, which her INFOs never use: 0C57DF and 0C57E7 are not offered.
     private const int FinWhiterunAlias = 4;
     private const int FinMarkarthAlias = 5;
     private const int FinWindhelmAlias = 6;
     private const int FinSolitudeAlias = 7;
     private const int FinRiftenAlias = 8;
-    private const int FinSpouseHouseAlias = 9;
     private const int FinFalkreathAlias = 14;
     private const int FinPaleAlias = 15;
     private const int FinHjaalmarchAlias = 16;
@@ -93,9 +94,7 @@ internal static partial class Dialogue
 
     // The marriage scripts these INFOs run (Scripts/Source).
     private const string WeddingHouseScript = "TIF_GooBelt_MarriageWeddingHouse";
-    private const string WeddingOwnHouseScript = "TIF_GooBelt_MarriageWeddingOwnHouse";
     private const string MoveHouseScript = "TIF_GooBelt_MarriageMoveHouse";
-    private const string MoveOwnHouseScript = "TIF_GooBelt_MarriageMoveOwnHouse";
     private const string ReconcileScript = "TIF_GooBelt_MarriageReconcile";
     private const string HurtfulScript = "TIF_GooBelt_MarriageHurtful";
     private const string GreetingScript = "TIF_GooBelt_MarriageGreeting";
@@ -205,6 +204,19 @@ internal static partial class Dialogue
     private static ConditionFloat OwnsCondition(FormKey quest, string variable) =>
         QuestVariableCondition(quest, variable, CompareOperator.GreaterThanOrEqualTo, 1);
 
+    private static ConditionFloat OwnsNoneCondition(FormKey quest, string variable) =>
+        QuestVariableCondition(quest, variable, CompareOperator.EqualTo, 0);
+
+    // Owns none of the houses the wedding choices test (ANDed), built from the same variables as the house INFOs' OwnsCondition: the five
+    // city houses, the three homesteads and the 20 Creation Club houses.
+    private static ConditionFloat[] OwnsNoHouseConditions() =>
+    [
+        .. Houses.Select(house => house.Alias is FinFalkreathAlias or FinHjaalmarchAlias or FinPaleAlias
+            ? OwnsNoneCondition(GameForms.ByohAdoptableQuest, $"::BYOHAdoption_PlayerOwns_BYOH{house.Label}_var")
+            : OwnsNoneCondition(GameForms.HousePurchaseQuest, $"::{house.Label}HouseVar_var")),
+        .. Enumerable.Range(1, CcWeddingTopicIds.Length).Select(number => OwnsNoneCondition(GameForms.CcHouseQuest, $"PlayerOwns_CCHouse{number:00}")),
+    ];
+
     private static DialogTopic OverrideTopic(SkyrimMod mod, TopicHeader header)
     {
         var topic = new DialogTopic(header.Topic, SkyrimRelease.SkyrimSE)
@@ -268,19 +280,15 @@ internal static partial class Dialogue
         }
     }
 
-    // The topics 02E118 and 003D72 offer as house choices, in HearthFires' order. 003D72 does not offer the player's own house (0C57DF).
-    private static List<FormKey> WeddingHouseChoices(bool includeOwnHouse)
+    // The topics 02E118 and 003D72 offer as house choices, in HearthFires' order. Neither offers 0C57DF, vanilla's "move into the spouse's own
+    // house" topic: its fragment would make her farmhouse a player home.
+    private static List<FormKey> WeddingHouseChoices()
     {
         var links = new List<FormKey>
         {
             SkyrimKey(0x0C57E5), SkyrimKey(0x0C57E3), SkyrimKey(0x0C57E2), SkyrimKey(0x0C57E1), SkyrimKey(0x0C57E0),
+            HearthFiresKey(0x003D6E), HearthFiresKey(0x003D6F), HearthFiresKey(0x003D70),
         };
-        if (includeOwnHouse)
-        {
-            links.Add(SkyrimKey(0x0C57DF));
-        }
-
-        links.AddRange([HearthFiresKey(0x003D6E), HearthFiresKey(0x003D6F), HearthFiresKey(0x003D70)]);
         links.AddRange(CcWeddingTopicIds.Select(HearthFiresKey));
         return links;
     }
@@ -465,7 +473,8 @@ internal static partial class Dialogue
         return (branch, infos);
     }
 
-    // The post-wedding greeting 02E118, HearthFires' variant for a player with children (003D71 and 003D72) and our farmhouse choice. Each says
+    // The post-wedding greeting 02E118, HearthFires' variant for a player with children (003D71 and 003D72) and our farmhouse choice. A player
+    // with no house gets a last line that keeps her at the farmhouse, with no choices. Each says
     // its first line in the vanilla topic and the rest in chained topics of ours, because a force-greet plays only the first line of an INFO.
     // Returns the two chains' branches for the quest's view.
     private static DialogBranch[] BuildMarriagePostWedding(SkyrimMod mod, Npc nicole)
@@ -498,14 +507,24 @@ internal static partial class Dialogue
             new(FormIds.PostWeddingLine4Topic, FormIds.PostWeddingLine4Info, "MarriagePostWeddingLine4", MarriageRingLines[3]));
         LinkTopics(greetingInfo, [FormIds.PostWeddingLine2Topic]);
         // Her choices, on the last line: the houses in HearthFires' order, then ours. The farmhouse is only for a player with no children.
-        LinkTopics(greetingChain[^1], [.. WeddingHouseChoices(includeOwnHouse: true), FormIds.MarriageFarmhouseTopic]);
+        LinkTopics(greetingChain[^1], [.. WeddingHouseChoices(), FormIds.MarriageFarmhouseTopic]);
+        // For a player who owns no house there is nothing to choose: the same last line, ahead of the one above, ends the speech and keeps her at
+        // the farmhouse exactly as the farmhouse choice does (FIN stage 10 only).
+        var lastTopic = mod.DialogTopics.Single(candidate => candidate.FormKey == FormIds.PostWeddingLine4Topic);
+        var noHouseInfo = NewNicoleInfo(
+            mod, lastTopic, FormIds.PostWeddingLine4NoHouseInfo, "GooBelt_NicoleMarriagePostWeddingLine4NoHouseInfo", nicole, goodbye: true,
+            MarriageNoHouseLine);
+        noHouseInfo.Conditions.AddRange(PostWeddingGate(MarriageNicoleAliasId));
+        noHouseInfo.Conditions.AddRange(OwnsNoHouseConditions());
+        AttachFragment(noHouseInfo, FarmhouseScript, BuildHelpers.ObjectProperty("FIN", fin));
+        lastTopic.Responses.Insert(0, noHouseInfo);
 
         var children = OverrideTopic(mod, CustomHeader(
             HearthFiresKey(0x003D71), "RelationshipMarriageCeremonyPostLoveInterestBlockingWithAdoptionTopic", string.Empty, fin,
             GameForms.MarriageAdoptionBlockingBranch, 50, 1, 136));
         var limiter = OverrideTopic(mod, CustomHeader(
             HearthFiresKey(0x003D72), "RelationshipMarriageAdoptionLimiterTopic", string.Empty, fin, GameForms.MarriageAdoptionBlockingBranch, 50, 2, 107));
-        // HearthFires' INFO is an InvisibleContinue that links on to the limiter, which offers every house but the player's own. Ours chains
+        // HearthFires' INFO is an InvisibleContinue that links on to the limiter, which offers every house. Ours chains
         // the remaining lines first and the last of them links to the limiter.
         // 003D71's gate, also on the chained lines (stage 10 is set only after the speech, as above).
         ConditionFloat[] ChildrenGate(int aliasId) =>
@@ -530,24 +549,15 @@ internal static partial class Dialogue
         var limiterInfo = OverrideInfo(
             mod, limiter, FormIds.MarriageOverrideInfo(MarriageInfoSlot.AdoptionLimiter), "GooBelt_MarriageAdoptionLimiterInfo", nicole, 0,
             [MarriageChildrenRoomLine], AliasIsCondition(LoveInterestAlias));
-        LinkTopics(limiterInfo, WeddingHouseChoices(includeOwnHouse: false));
+        LinkTopics(limiterInfo, WeddingHouseChoices());
         return [greetingBranch, childrenBranch];
     }
 
-    // The wedding-day house choices: the player's own house, the five city houses, the homesteads and the 20 Creation Club houses.
+    // The wedding-day house choices: the five city houses, the homesteads and the 20 Creation Club houses.
     private static void BuildMarriageWeddingHouses(SkyrimMod mod, Npc nicole)
     {
         var fin = GameForms.RelationshipMarriageFinQuest;
         var branch = GameForms.MarriageFinBlockingBranch;
-        var own = OverrideTopic(mod, CustomHeader(
-            SkyrimKey(0x0C57DF), "RelationshipMarriageWeddingSpouseHouse", "Living with you would be perfect.", fin, branch, 50, 7, 158));
-        var ownInfo = OverrideInfo(
-            mod, own, FormIds.MarriageOverrideInfo(MarriageInfoSlot.WeddingOwnHouse), "GooBelt_MarriageWeddingOwnHouseInfo", nicole,
-            DialogResponses.Flag.Goodbye, [MarriageOwnHouseLine],
-            PlayerHasNoAdoptedChild(),
-            AliasIsCondition(LoveInterestAlias));
-        AttachFragment(ownInfo, WeddingOwnHouseScript, BuildHelpers.AliasProperty(fin, "SpouseHouse", FinSpouseHouseAlias));
-
         foreach (var house in Houses)
         {
             var topic = OverrideTopic(mod, CustomHeader(
@@ -647,16 +657,8 @@ internal static partial class Dialogue
         var branch = GameForms.MarriageFinHouseChoiceBranch;
         var destinations = new List<FormKey>();
 
-        // The destinations vanilla links, in HearthFires' order: Solitude to Whiterun, the player's house, the homesteads, then CC 01-20.
-        var own = OverrideTopic(mod, CustomHeader(
-            SkyrimKey(0x0C57E7), "RelationshipMarriageFINSpouseHouse", "Your old place would suit us just fine.", fin, branch, 50, 5, 160));
-        var ownInfo = OverrideInfo(
-            mod, own, FormIds.MarriageOverrideInfo(MarriageInfoSlot.MoveOwnHouse), "GooBelt_MarriageMoveOwnHouseInfo", nicole, 0, [MarriageMoveLine],
-            QuestVariableCondition(fin, "::SpouseCurrentHome_var", CompareOperator.NotEqualTo, -1),
-            PlayerHasNoAdoptedChild(),
-            AliasIsCondition(LoveInterestAlias));
-        AttachFragment(ownInfo, MoveOwnHouseScript, BuildHelpers.AliasProperty(fin, "SpouseHouse", FinSpouseHouseAlias));
-
+        // The destinations vanilla links, in HearthFires' order: Solitude to Whiterun, the homesteads, then CC 01-20 (not 0C57E7, the spouse's own
+        // house).
         foreach (var house in Houses)
         {
             var topic = OverrideTopic(mod, CustomHeader(
@@ -706,7 +708,7 @@ internal static partial class Dialogue
         }
 
         // The question itself (0C57EE) links to every destination, in HearthFires' order. Its INFO has no fragment.
-        destinations.AddRange([SkyrimKey(0x0C57ED), SkyrimKey(0x0C57EB), SkyrimKey(0x0C57EA), SkyrimKey(0x0C57E9), SkyrimKey(0x0C57E8), SkyrimKey(0x0C57E7)]);
+        destinations.AddRange([SkyrimKey(0x0C57ED), SkyrimKey(0x0C57EB), SkyrimKey(0x0C57EA), SkyrimKey(0x0C57E9), SkyrimKey(0x0C57E8)]);
         destinations.AddRange([HearthFiresKey(0x003D6B), HearthFiresKey(0x003D6C), HearthFiresKey(0x003D6D)]);
         destinations.AddRange(CcMoveTopicIds.Select(HearthFiresKey));
         var choice = OverrideTopic(mod, CustomHeader(

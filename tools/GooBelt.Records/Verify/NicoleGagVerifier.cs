@@ -54,10 +54,10 @@ internal static class NicoleGagVerifier
 
             context.Check($"{label} inventory is named \"Nicole's {colour} Large Ball Gag\" and the rendered record is nameless",
                 inventory.Name?.String == $"Nicole's {colour} Large Ball Gag" && string.IsNullOrEmpty(rendered.Name?.String));
-            context.Check($"{label} rendered keywords are the DD gag's (gag, dial-lock gag, large gag, lockable) plus quest item, UD, NoHide and ours, and no panel, plug or other device keyword",
+            context.Check($"{label} rendered keywords are the DD gag's (gag, dial-lock gag, large gag, lockable) plus quest item, UD and ours, and no panel, plug or other device keyword",
                 (rendered.Keywords ?? []).Select(keyword => keyword.FormKey).ToHashSet().SetEquals(
                 [
-                    DeviousGag, DialGagHard, DeviousGagLarge, Lockable, GameForms.ZadQuestItem, GameForms.UdUnforgivingDevice, GameForms.ZadNoHide,
+                    DeviousGag, DialGagHard, DeviousGagLarge, Lockable, GameForms.ZadQuestItem, GameForms.UdUnforgivingDevice,
                     GameForms.MagicDisallowEnchanting, GameForms.VendorNoSale, GameForms.SexLabNoStrip, FormIds.DeviceKeyword,
                 ]));
             context.Check($"{label} inventory has the quest-item and inventory-device keywords and no worn-device keyword",

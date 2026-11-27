@@ -138,13 +138,6 @@ internal static partial class Items
                 device.Rendered.Armature.Add(new FormLink<IArmorAddonGetter>(armature.FormKey));
             }
 
-            // Nicole never wears normal armor over her devices except her robes in the Warded stage, and the user accepts them
-            // showing there, so none of her renders may be hidden by DD NG's hider. The catsuit kinds already carry NoHide.
-            if (device.Rendered.Keywords is { } renderedKeywords && !renderedKeywords.Any(keyword => keyword.FormKey == GameForms.ZadNoHide))
-            {
-                renderedKeywords.Add(new FormLink<IKeywordGetter>(GameForms.ZadNoHide));
-            }
-
             device.Inventory.WorldModel = CopyWorldModel(sourceInventory);
             device.Rendered.WorldModel = CopyWorldModel(sourceRendered);
         }
@@ -154,7 +147,7 @@ internal static partial class Items
 internal static partial class Items
 {
     // Her three large ball gags. Independent of the player-facing devices: the ArmorAddons are DD Expansion's own, linked directly like the
-    // panel gag's, and every render carries NoHide like her other pieces.
+    // panel gag's. None of her renders carries NoHide: with it DD NG's hider drops the render on a bound NPC (naked-NPC setting).
     public static void BuildNicoleGags(SkyrimMod mod, SourceMods sources)
     {
         foreach (var piece in NicoleDevices.GagPieces)
@@ -164,8 +157,6 @@ internal static partial class Items
             {
                 device.Rendered.Armature.Add(new FormLink<IArmorAddonGetter>(armature));
             }
-
-            device.Rendered.Keywords?.Add(new FormLink<IKeywordGetter>(GameForms.ZadNoHide));
         }
     }
 }
