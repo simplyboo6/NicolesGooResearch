@@ -1267,14 +1267,16 @@
       "baseRevision": "fd4b254389122332181a7c3db7f27e918eec64e3",
       "durationSeconds": 1.71,
       "f0": 218.6,
-      "fuzSha256": "8f006cb7bea5e43ed98261e92115cc4d535b6e5c695c25ac314a0581001d9bc1",
+      "fuzSha256": "a94aaaa1cccee2827c3de43498e6a2d3ba65bba6c12f80196a005e5d3c82f30d",
+      "gain": 0.6,
       "guardsOk": false,
       "mood": "playful",
       "rawSha256": "794101100229df4c33e037e694f3814f2d5b5164bf8a3caa1591af6848d0f233",
       "seed": 4079759697,
       "similarity": 0.9417,
       "textSha256": "f8ecbfd70a0f7e0dae98b341d84c07d9088c0c0238fb02be6971b7626c29afec",
-      "voice": "nicole"
+      "voice": "nicole",
+      "wavSha256": "e83691ed7f7afe990719189239a0abaae8d5559462ca4dc7a13270fe9abeaada"
     },
     "goobelt_ni_goobelt_nicoleg_00000ae4_1.fuz": {
       "accepted": true,
@@ -1283,14 +1285,16 @@
       "baseRevision": "fd4b254389122332181a7c3db7f27e918eec64e3",
       "durationSeconds": 1.46,
       "f0": 153.9,
-      "fuzSha256": "f89ab2827a1bc68ebb2b671109c1c30dc1a8217583beb43d643693d38466f6d3",
+      "fuzSha256": "dcc22d0afd7db42bf3b61f7ecb92e55ec68089babe959f282ad4fd72ce558671",
+      "gain": 0.6,
       "guardsOk": false,
       "mood": "warm",
       "rawSha256": "322104635b7dacd8cd9925d0beb8ea6da4b560657b963dd982387bf2babcaf0b",
       "seed": 3106707565,
       "similarity": 0.9147,
       "textSha256": "e8e12a00de6535e0f1544586cef29af2380a9bacd17d40814601bbf0da3fbb55",
-      "voice": "nicole"
+      "voice": "nicole",
+      "wavSha256": "c35de0cc75b650ad7329e3c5923f2d847e1226cb57f444d362c3cbb60b99a52d"
     },
     "goobelt_ni_goobelt_nicoleg_00000ae6_1.fuz": {
       "accepted": true,
@@ -1299,14 +1303,16 @@
       "baseRevision": "fd4b254389122332181a7c3db7f27e918eec64e3",
       "durationSeconds": 1.46,
       "f0": 153.9,
-      "fuzSha256": "350e6ef12e62c8c7de0b09c9de42aefedd055810d900468ebcd15ba5efb267e1",
+      "fuzSha256": "63a8772b395d282fd80afc05f7a3558b8db93e7aab4f74eac3c5343b4a936d57",
+      "gain": 0.6,
       "guardsOk": false,
       "mood": "warm",
       "rawSha256": "322104635b7dacd8cd9925d0beb8ea6da4b560657b963dd982387bf2babcaf0b",
       "seed": 3106707565,
       "similarity": 0.9147,
       "textSha256": "e8e12a00de6535e0f1544586cef29af2380a9bacd17d40814601bbf0da3fbb55",
-      "voice": "nicole"
+      "voice": "nicole",
+      "wavSha256": "c35de0cc75b650ad7329e3c5923f2d847e1226cb57f444d362c3cbb60b99a52d"
     },
     "goobelt_ni_goobelt_nicoleg_00000ae8_1.fuz": {
       "accepted": true,
@@ -1315,14 +1321,16 @@
       "baseRevision": "fd4b254389122332181a7c3db7f27e918eec64e3",
       "durationSeconds": 2.09,
       "f0": 155.7,
-      "fuzSha256": "17766389fe33641ee2556679c6c02713eabee200b2a3eb319f12fddca348ce3a",
+      "fuzSha256": "eb414f5e06fe3b2ac4a581cef4aefb12265082a835a95e82c9e077a13ea9e3be",
+      "gain": 0.6,
       "guardsOk": false,
       "mood": "wry",
       "rawSha256": "04d421ed0135f62dc4a57bbf1955b3b852987b9e53b050bb8d802f29be067195",
       "seed": 3048321344,
       "similarity": 0.9125,
       "textSha256": "73d6cdf923be5039e733e81fa806d9926bd7fbdc4a2d1921dbbcc36dabc716a0",
-      "voice": "nicole"
+      "voice": "nicole",
+      "wavSha256": "2c89cf3c5d4cc883b14d9ad3d18f5932026378a85d4c7dd41a01dc3d828afabf"
     },
     "goobelt_ni_goobelt_nicoleg_00000aea_1.fuz": {
       "accepted": true,
@@ -1331,14 +1339,16 @@
       "baseRevision": "fd4b254389122332181a7c3db7f27e918eec64e3",
       "durationSeconds": 0.83,
       "f0": 209.7,
-      "fuzSha256": "0240379f334f22094d67fccf2c284d82435851aa25a4371518fb2f5861cab8cd",
+      "fuzSha256": "522f36745a8aaacfa21aae370def8d080a06e13352175282b437f292f413c7b2",
+      "gain": 0.6,
       "guardsOk": false,
       "mood": "wry",
       "rawSha256": "72dff305c3d982794dfe7e8ba282efd8697546c79b5d5bbc7c02b47576d5c27d",
       "seed": 400634178,
       "similarity": 0.889,
       "textSha256": "ef72c10a047653b8dc664140b65b4e0f6126bb772ad0f8720fd14bc1630b2cc9",
-      "voice": "nicole"
+      "voice": "nicole",
+      "wavSha256": "07560c1093c38f37896ffdfd6134b8831a8193af4771c249703d59671c5bc25c"
     },
     "goobelt_ni_goobelt_nicoleg_00000aec_1.fuz": {
       "accepted": true,
@@ -1347,14 +1357,16 @@
       "baseRevision": "fd4b254389122332181a7c3db7f27e918eec64e3",
       "durationSeconds": 0.74,
       "f0": 197.6,
-      "fuzSha256": "77e66fe0e67c54da5eeb843e4b1788447b1269dc6cb61dee7f8d6cb9d40cada5",
+      "fuzSha256": "072095df92edf309bb8c7105c0789c6e8cc20cf7acc994b03346cf5a19dd25f5",
+      "gain": 0.6,
       "guardsOk": false,
       "mood": "playful",
       "rawSha256": "79a777ddbc3bf6c21f8d557e064831aab945cf0df19f85e2674608ce53302e42",
       "seed": 2952276332,
       "similarity": 0.9305,
       "textSha256": "73d6cdf923be5039e733e81fa806d9926bd7fbdc4a2d1921dbbcc36dabc716a0",
-      "voice": "nicole"
+      "voice": "nicole",
+      "wavSha256": "a5fcba8a19659304e015b988e1a6ddfe835a364630254619a215f0e83625d584"
     },
     "goobelt_ni_goobelt_nicoleh_000009d2_1.fuz": {
       "anchorSha256": "2e8a4f0543107f24216d6e9798c1e8cc296a1ac7c403922943afa74a28d24edb",

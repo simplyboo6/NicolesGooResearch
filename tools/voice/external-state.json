@@ -634,13 +634,15 @@
       "baseRevision": "fd4b254389122332181a7c3db7f27e918eec64e3",
       "durationSeconds": 0.55,
       "f0": 170.9,
-      "fuzSha256": "06649ffe5f7c88a07569cf05ee041d6ee30eef63d56ec4e55969c6b528f8cc80",
+      "fuzSha256": "1e4047fce5fd33ef6e32591fa805952a471d9cfc4486c941e6098c91ac3c2ebe",
+      "gain": 0.6,
       "guardsOk": false,
       "mood": "alert",
       "seed": 3587207318,
       "similarity": 0.8879,
       "textSha256": "73d6cdf923be5039e733e81fa806d9926bd7fbdc4a2d1921dbbcc36dabc716a0",
-      "voice": "nicole"
+      "voice": "nicole",
+      "wavSha256": "cc0c78cc183133a3470ca9ddb7bf3e3e2e3dc9fb49d071ad53028ac5e0d7c309"
     },
     "Sound/Voice/Devious Lore.esp/GooBelt_NicoleVoice/_dl_dialog__dl_dialoguefri_0003e9de_1.fuz": {
       "accepted": true,
@@ -649,13 +651,15 @@
       "baseRevision": "fd4b254389122332181a7c3db7f27e918eec64e3",
       "durationSeconds": 1.16,
       "f0": 239.1,
-      "fuzSha256": "725d632a0c8975ae51ef696cb68bf4dca18c0780dc0d762c828d094c2471b04b",
+      "fuzSha256": "58b16ed391427c978c88e64160b423f6795cd32f89fe3bd94f5a3228b4c978fa",
+      "gain": 0.6,
       "guardsOk": false,
       "mood": "clinical",
       "seed": 1477399983,
       "similarity": 0.934,
       "textSha256": "84d023338fdc2d651f258a7c538360f29968aac871ee3760deaf47e5108a1d24",
-      "voice": "nicole"
+      "voice": "nicole",
+      "wavSha256": "76a3c9536ce1493652126049ece07c5d465a8dc8f59245094640217d9c01ebd0"
     },
     "Sound/Voice/Devious Lore.esp/GooBelt_NicoleVoice/_dl_dialog__dl_dialoguefri_0003e9df_1.fuz": {
       "accepted": true,
@@ -664,13 +668,15 @@
       "baseRevision": "fd4b254389122332181a7c3db7f27e918eec64e3",
       "durationSeconds": 1.58,
       "f0": 161.5,
-      "fuzSha256": "76aee2a3a0290c9e3173c79b341b69c8174ef7daa025b677cc14b49dd197947f",
+      "fuzSha256": "d562de31de6337de6d613e4702a82ead2f4d3e7d6fed7f6b1a90e1bb701d3bba",
+      "gain": 0.6,
       "guardsOk": false,
       "mood": "clinical",
       "seed": 2390103936,
       "similarity": 0.9291,
       "textSha256": "b7547d6d3d526069c4084c276e33bf327ee60fc788a8cfc9cda9e5d2e3918cf7",
-      "voice": "nicole"
+      "voice": "nicole",
+      "wavSha256": "f939c815d39e77ea6d84edc244219bccc169a54af88a0162a816a7e45aaa982d"
     },
     "Sound/Voice/Devious Lore.esp/GooBelt_NicoleVoice/_dl_dialog__dl_dialoguefri_000404d2_1.fuz": {
       "accepted": true,
@@ -679,83 +685,85 @@
       "baseRevision": "fd4b254389122332181a7c3db7f27e918eec64e3",
       "durationSeconds": 0.78,
       "f0": 263.1,
-      "fuzSha256": "efdc83956e0c70048a8eef0503a9e8a4f543ec74c7dbb818c15e411cb2642650",
+      "fuzSha256": "dd041142570cc5e25eecaf61b701cb0adb84d3a2b0a3e19ccd46f8ed19c05700",
+      "gain": 0.6,
       "guardsOk": false,
       "mood": "alert",
       "seed": 245283068,
       "similarity": 0.9158,
       "textSha256": "1d5a4ef73ff5deaf199936f2d4f44c1792bd78dfb8b45ca033315c0ce0adb029",
-      "voice": "nicole"
+      "voice": "nicole",
+      "wavSha256": "a2e7417e670725e76bdff9115b2780db5697c89ae6616e1443abdf0b20391901"
     },
     "Sound/Voice/Devious Lore.esp/GooBelt_NicoleVoice/_dl_dialog__dl_dialoguefri_00040a36_1.fuz": {
       "copyOf": "Sound/Voice/Devious Lore.esp/GooBelt_NicoleVoice/_dl_dialog__dl_dialoguefri_0003e9de_1.fuz",
-      "fuzSha256": "725d632a0c8975ae51ef696cb68bf4dca18c0780dc0d762c828d094c2471b04b",
+      "fuzSha256": "58b16ed391427c978c88e64160b423f6795cd32f89fe3bd94f5a3228b4c978fa",
       "guardsOk": true,
       "mood": "clinical",
-      "sourceFuzSha256": "725d632a0c8975ae51ef696cb68bf4dca18c0780dc0d762c828d094c2471b04b",
+      "sourceFuzSha256": "58b16ed391427c978c88e64160b423f6795cd32f89fe3bd94f5a3228b4c978fa",
       "textSha256": "84d023338fdc2d651f258a7c538360f29968aac871ee3760deaf47e5108a1d24",
       "voice": "nicole"
     },
     "Sound/Voice/Devious Lore.esp/GooBelt_NicoleVoice/_dl_dialog__dl_dialoguefri_00040a37_1.fuz": {
       "copyOf": "Sound/Voice/Devious Lore.esp/GooBelt_NicoleVoice/_dl_dialog__dl_dialoguefri_0003e9df_1.fuz",
-      "fuzSha256": "76aee2a3a0290c9e3173c79b341b69c8174ef7daa025b677cc14b49dd197947f",
+      "fuzSha256": "d562de31de6337de6d613e4702a82ead2f4d3e7d6fed7f6b1a90e1bb701d3bba",
       "guardsOk": true,
       "mood": "clinical",
-      "sourceFuzSha256": "76aee2a3a0290c9e3173c79b341b69c8174ef7daa025b677cc14b49dd197947f",
+      "sourceFuzSha256": "d562de31de6337de6d613e4702a82ead2f4d3e7d6fed7f6b1a90e1bb701d3bba",
       "textSha256": "b7547d6d3d526069c4084c276e33bf327ee60fc788a8cfc9cda9e5d2e3918cf7",
       "voice": "nicole"
     },
     "Sound/Voice/Devious Lore.esp/GooBelt_NicoleVoice/_dl_dialog__dl_dialoguefri_00040a38_1.fuz": {
       "copyOf": "Sound/Voice/Devious Lore.esp/GooBelt_NicoleVoice/_dl_dialog__dl_dialoguefri_0003e9de_1.fuz",
-      "fuzSha256": "725d632a0c8975ae51ef696cb68bf4dca18c0780dc0d762c828d094c2471b04b",
+      "fuzSha256": "58b16ed391427c978c88e64160b423f6795cd32f89fe3bd94f5a3228b4c978fa",
       "guardsOk": true,
       "mood": "clinical",
-      "sourceFuzSha256": "725d632a0c8975ae51ef696cb68bf4dca18c0780dc0d762c828d094c2471b04b",
+      "sourceFuzSha256": "58b16ed391427c978c88e64160b423f6795cd32f89fe3bd94f5a3228b4c978fa",
       "textSha256": "84d023338fdc2d651f258a7c538360f29968aac871ee3760deaf47e5108a1d24",
       "voice": "nicole"
     },
     "Sound/Voice/Devious Lore.esp/GooBelt_NicoleVoice/_dl_dialog__dl_dialoguefri_00040a39_1.fuz": {
       "copyOf": "Sound/Voice/Devious Lore.esp/GooBelt_NicoleVoice/_dl_dialog__dl_dialoguefri_0003e9df_1.fuz",
-      "fuzSha256": "76aee2a3a0290c9e3173c79b341b69c8174ef7daa025b677cc14b49dd197947f",
+      "fuzSha256": "d562de31de6337de6d613e4702a82ead2f4d3e7d6fed7f6b1a90e1bb701d3bba",
       "guardsOk": true,
       "mood": "clinical",
-      "sourceFuzSha256": "76aee2a3a0290c9e3173c79b341b69c8174ef7daa025b677cc14b49dd197947f",
+      "sourceFuzSha256": "d562de31de6337de6d613e4702a82ead2f4d3e7d6fed7f6b1a90e1bb701d3bba",
       "textSha256": "b7547d6d3d526069c4084c276e33bf327ee60fc788a8cfc9cda9e5d2e3918cf7",
       "voice": "nicole"
     },
     "Sound/Voice/Devious Lore.esp/GooBelt_NicoleVoice/_dl_dialog__dl_dialoguefri_00040a3a_1.fuz": {
       "copyOf": "Sound/Voice/Devious Lore.esp/GooBelt_NicoleVoice/_dl_dialog__dl_dialoguefri_0003e9de_1.fuz",
-      "fuzSha256": "725d632a0c8975ae51ef696cb68bf4dca18c0780dc0d762c828d094c2471b04b",
+      "fuzSha256": "58b16ed391427c978c88e64160b423f6795cd32f89fe3bd94f5a3228b4c978fa",
       "guardsOk": true,
       "mood": "clinical",
-      "sourceFuzSha256": "725d632a0c8975ae51ef696cb68bf4dca18c0780dc0d762c828d094c2471b04b",
+      "sourceFuzSha256": "58b16ed391427c978c88e64160b423f6795cd32f89fe3bd94f5a3228b4c978fa",
       "textSha256": "84d023338fdc2d651f258a7c538360f29968aac871ee3760deaf47e5108a1d24",
       "voice": "nicole"
     },
     "Sound/Voice/Devious Lore.esp/GooBelt_NicoleVoice/_dl_dialog__dl_dialoguefri_00040a3b_1.fuz": {
       "copyOf": "Sound/Voice/Devious Lore.esp/GooBelt_NicoleVoice/_dl_dialog__dl_dialoguefri_0003e9df_1.fuz",
-      "fuzSha256": "76aee2a3a0290c9e3173c79b341b69c8174ef7daa025b677cc14b49dd197947f",
+      "fuzSha256": "d562de31de6337de6d613e4702a82ead2f4d3e7d6fed7f6b1a90e1bb701d3bba",
       "guardsOk": true,
       "mood": "clinical",
-      "sourceFuzSha256": "76aee2a3a0290c9e3173c79b341b69c8174ef7daa025b677cc14b49dd197947f",
+      "sourceFuzSha256": "d562de31de6337de6d613e4702a82ead2f4d3e7d6fed7f6b1a90e1bb701d3bba",
       "textSha256": "b7547d6d3d526069c4084c276e33bf327ee60fc788a8cfc9cda9e5d2e3918cf7",
       "voice": "nicole"
     },
     "Sound/Voice/Devious Lore.esp/GooBelt_NicoleVoice/_dl_dialog__dl_dialoguefri_00040a3c_1.fuz": {
       "copyOf": "Sound/Voice/Devious Lore.esp/GooBelt_NicoleVoice/_dl_dialog__dl_dialoguefri_0003e9de_1.fuz",
-      "fuzSha256": "725d632a0c8975ae51ef696cb68bf4dca18c0780dc0d762c828d094c2471b04b",
+      "fuzSha256": "58b16ed391427c978c88e64160b423f6795cd32f89fe3bd94f5a3228b4c978fa",
       "guardsOk": true,
       "mood": "clinical",
-      "sourceFuzSha256": "725d632a0c8975ae51ef696cb68bf4dca18c0780dc0d762c828d094c2471b04b",
+      "sourceFuzSha256": "58b16ed391427c978c88e64160b423f6795cd32f89fe3bd94f5a3228b4c978fa",
       "textSha256": "84d023338fdc2d651f258a7c538360f29968aac871ee3760deaf47e5108a1d24",
       "voice": "nicole"
     },
     "Sound/Voice/Devious Lore.esp/GooBelt_NicoleVoice/_dl_dialog__dl_dialoguefri_00040a3d_1.fuz": {
       "copyOf": "Sound/Voice/Devious Lore.esp/GooBelt_NicoleVoice/_dl_dialog__dl_dialoguefri_0003e9df_1.fuz",
-      "fuzSha256": "76aee2a3a0290c9e3173c79b341b69c8174ef7daa025b677cc14b49dd197947f",
+      "fuzSha256": "d562de31de6337de6d613e4702a82ead2f4d3e7d6fed7f6b1a90e1bb701d3bba",
       "guardsOk": true,
       "mood": "clinical",
-      "sourceFuzSha256": "76aee2a3a0290c9e3173c79b341b69c8174ef7daa025b677cc14b49dd197947f",
+      "sourceFuzSha256": "d562de31de6337de6d613e4702a82ead2f4d3e7d6fed7f6b1a90e1bb701d3bba",
       "textSha256": "b7547d6d3d526069c4084c276e33bf327ee60fc788a8cfc9cda9e5d2e3918cf7",
       "voice": "nicole"
     },
@@ -842,10 +850,10 @@
     },
     "Sound/Voice/Devious Lore.esp/GooBelt_NicoleVoice/_dl_dialog__dl_dialoguefri_0004355b_1.fuz": {
       "copyOf": "Sound/Voice/Devious Lore.esp/GooBelt_NicoleVoice/_dl_dialog__dl_dialoguefri_0003e9df_1.fuz",
-      "fuzSha256": "76aee2a3a0290c9e3173c79b341b69c8174ef7daa025b677cc14b49dd197947f",
+      "fuzSha256": "d562de31de6337de6d613e4702a82ead2f4d3e7d6fed7f6b1a90e1bb701d3bba",
       "guardsOk": true,
       "mood": "clinical",
-      "sourceFuzSha256": "76aee2a3a0290c9e3173c79b341b69c8174ef7daa025b677cc14b49dd197947f",
+      "sourceFuzSha256": "d562de31de6337de6d613e4702a82ead2f4d3e7d6fed7f6b1a90e1bb701d3bba",
       "textSha256": "b7547d6d3d526069c4084c276e33bf327ee60fc788a8cfc9cda9e5d2e3918cf7",
       "voice": "nicole"
     },
@@ -896,10 +904,10 @@
     },
     "Sound/Voice/Devious Lore.esp/GooBelt_NicoleVoice/_dl_dialog__dl_dialoguefri_00043ac1_1.fuz": {
       "copyOf": "Sound/Voice/Devious Lore.esp/GooBelt_NicoleVoice/_dl_dialog__dl_dialoguefri_0003e9df_1.fuz",
-      "fuzSha256": "76aee2a3a0290c9e3173c79b341b69c8174ef7daa025b677cc14b49dd197947f",
+      "fuzSha256": "d562de31de6337de6d613e4702a82ead2f4d3e7d6fed7f6b1a90e1bb701d3bba",
       "guardsOk": true,
       "mood": "clinical",
-      "sourceFuzSha256": "76aee2a3a0290c9e3173c79b341b69c8174ef7daa025b677cc14b49dd197947f",
+      "sourceFuzSha256": "d562de31de6337de6d613e4702a82ead2f4d3e7d6fed7f6b1a90e1bb701d3bba",
       "textSha256": "b7547d6d3d526069c4084c276e33bf327ee60fc788a8cfc9cda9e5d2e3918cf7",
       "voice": "nicole"
     },
@@ -950,10 +958,10 @@
     },
     "Sound/Voice/Devious Lore.esp/GooBelt_NicoleVoice/_dl_dialog__dl_dialoguefri_00044589_1.fuz": {
       "copyOf": "Sound/Voice/Devious Lore.esp/GooBelt_NicoleVoice/_dl_dialog__dl_dialoguefri_000404d2_1.fuz",
-      "fuzSha256": "efdc83956e0c70048a8eef0503a9e8a4f543ec74c7dbb818c15e411cb2642650",
+      "fuzSha256": "dd041142570cc5e25eecaf61b701cb0adb84d3a2b0a3e19ccd46f8ed19c05700",
       "guardsOk": true,
       "mood": "alert",
-      "sourceFuzSha256": "efdc83956e0c70048a8eef0503a9e8a4f543ec74c7dbb818c15e411cb2642650",
+      "sourceFuzSha256": "dd041142570cc5e25eecaf61b701cb0adb84d3a2b0a3e19ccd46f8ed19c05700",
       "textSha256": "1d5a4ef73ff5deaf199936f2d4f44c1792bd78dfb8b45ca033315c0ce0adb029",
       "voice": "nicole"
     },
@@ -1004,10 +1012,10 @@
     },
     "Sound/Voice/Devious Lore.esp/GooBelt_NicoleVoice/_dl_dialog__dl_dialoguefri_0004458d_1.fuz": {
       "copyOf": "Sound/Voice/Devious Lore.esp/GooBelt_NicoleVoice/_dl_dialog__dl_dialoguefri_0003e9df_1.fuz",
-      "fuzSha256": "76aee2a3a0290c9e3173c79b341b69c8174ef7daa025b677cc14b49dd197947f",
+      "fuzSha256": "d562de31de6337de6d613e4702a82ead2f4d3e7d6fed7f6b1a90e1bb701d3bba",
       "guardsOk": true,
       "mood": "clinical",
-      "sourceFuzSha256": "76aee2a3a0290c9e3173c79b341b69c8174ef7daa025b677cc14b49dd197947f",
+      "sourceFuzSha256": "d562de31de6337de6d613e4702a82ead2f4d3e7d6fed7f6b1a90e1bb701d3bba",
       "textSha256": "b7547d6d3d526069c4084c276e33bf327ee60fc788a8cfc9cda9e5d2e3918cf7",
       "voice": "nicole"
     },
@@ -1022,10 +1030,10 @@
     },
     "Sound/Voice/Devious Lore.esp/GooBelt_NicoleVoice/_dl_dialog__dl_dialoguefri_000455b6_1.fuz": {
       "copyOf": "Sound/Voice/Devious Lore.esp/GooBelt_NicoleVoice/_dl_dialog__dl_dialoguefri_0003e9de_1.fuz",
-      "fuzSha256": "725d632a0c8975ae51ef696cb68bf4dca18c0780dc0d762c828d094c2471b04b",
+      "fuzSha256": "58b16ed391427c978c88e64160b423f6795cd32f89fe3bd94f5a3228b4c978fa",
       "guardsOk": true,
       "mood": "clinical",
-      "sourceFuzSha256": "725d632a0c8975ae51ef696cb68bf4dca18c0780dc0d762c828d094c2471b04b",
+      "sourceFuzSha256": "58b16ed391427c978c88e64160b423f6795cd32f89fe3bd94f5a3228b4c978fa",
       "textSha256": "84d023338fdc2d651f258a7c538360f29968aac871ee3760deaf47e5108a1d24",
       "voice": "nicole"
     },
@@ -1106,10 +1114,10 @@
     },
     "Sound/Voice/Devious Lore.esp/GooBelt_NicoleVoice/_dl_dialog__dl_dialoguefri_00045b1e_1.fuz": {
       "copyOf": "Sound/Voice/Devious Lore.esp/GooBelt_NicoleVoice/_dl_dialog__dl_dialoguefri_0003e9de_1.fuz",
-      "fuzSha256": "725d632a0c8975ae51ef696cb68bf4dca18c0780dc0d762c828d094c2471b04b",
+      "fuzSha256": "58b16ed391427c978c88e64160b423f6795cd32f89fe3bd94f5a3228b4c978fa",
       "guardsOk": true,
       "mood": "clinical",
-      "sourceFuzSha256": "725d632a0c8975ae51ef696cb68bf4dca18c0780dc0d762c828d094c2471b04b",
+      "sourceFuzSha256": "58b16ed391427c978c88e64160b423f6795cd32f89fe3bd94f5a3228b4c978fa",
       "textSha256": "84d023338fdc2d651f258a7c538360f29968aac871ee3760deaf47e5108a1d24",
       "voice": "nicole"
     },
@@ -1124,19 +1132,19 @@
     },
     "Sound/Voice/Devious Lore.esp/GooBelt_NicoleVoice/_dl_dialog__dl_dialoguefri_00045b20_1.fuz": {
       "copyOf": "Sound/Voice/Devious Lore.esp/GooBelt_NicoleVoice/_dl_dialog__dl_dialoguefri_000465f7_1.fuz",
-      "fuzSha256": "3844bd51cbbd098be428ccb3174da2268c35d30a415ab9adf3ff4ac000ca9081",
+      "fuzSha256": "57e713b078d2624316f72c3adbebb1b752bf5f5fb914cab63ff7c3dd2bdf27b6",
       "guardsOk": true,
       "mood": "alert",
-      "sourceFuzSha256": "3844bd51cbbd098be428ccb3174da2268c35d30a415ab9adf3ff4ac000ca9081",
+      "sourceFuzSha256": "57e713b078d2624316f72c3adbebb1b752bf5f5fb914cab63ff7c3dd2bdf27b6",
       "textSha256": "84d023338fdc2d651f258a7c538360f29968aac871ee3760deaf47e5108a1d24",
       "voice": "nicole"
     },
     "Sound/Voice/Devious Lore.esp/GooBelt_NicoleVoice/_dl_dialog__dl_dialoguefri_00046089_1.fuz": {
       "copyOf": "Sound/Voice/Devious Lore.esp/GooBelt_NicoleVoice/_dl_dialog__dl_dialoguefri_0003e9df_1.fuz",
-      "fuzSha256": "76aee2a3a0290c9e3173c79b341b69c8174ef7daa025b677cc14b49dd197947f",
+      "fuzSha256": "d562de31de6337de6d613e4702a82ead2f4d3e7d6fed7f6b1a90e1bb701d3bba",
       "guardsOk": true,
       "mood": "clinical",
-      "sourceFuzSha256": "76aee2a3a0290c9e3173c79b341b69c8174ef7daa025b677cc14b49dd197947f",
+      "sourceFuzSha256": "d562de31de6337de6d613e4702a82ead2f4d3e7d6fed7f6b1a90e1bb701d3bba",
       "textSha256": "b7547d6d3d526069c4084c276e33bf327ee60fc788a8cfc9cda9e5d2e3918cf7",
       "voice": "nicole"
     },
@@ -1157,10 +1165,10 @@
     },
     "Sound/Voice/Devious Lore.esp/GooBelt_NicoleVoice/_dl_dialog__dl_dialoguefri_000465ed_1.fuz": {
       "copyOf": "Sound/Voice/Devious Lore.esp/GooBelt_NicoleVoice/_dl_dialog__dl_dialoguefri_0003e9df_1.fuz",
-      "fuzSha256": "76aee2a3a0290c9e3173c79b341b69c8174ef7daa025b677cc14b49dd197947f",
+      "fuzSha256": "d562de31de6337de6d613e4702a82ead2f4d3e7d6fed7f6b1a90e1bb701d3bba",
       "guardsOk": true,
       "mood": "clinical",
-      "sourceFuzSha256": "76aee2a3a0290c9e3173c79b341b69c8174ef7daa025b677cc14b49dd197947f",
+      "sourceFuzSha256": "d562de31de6337de6d613e4702a82ead2f4d3e7d6fed7f6b1a90e1bb701d3bba",
       "textSha256": "b7547d6d3d526069c4084c276e33bf327ee60fc788a8cfc9cda9e5d2e3918cf7",
       "voice": "nicole"
     },
@@ -1181,10 +1189,10 @@
     },
     "Sound/Voice/Devious Lore.esp/GooBelt_NicoleVoice/_dl_dialog__dl_dialoguefri_000465ef_1.fuz": {
       "copyOf": "Sound/Voice/Devious Lore.esp/GooBelt_NicoleVoice/_dl_dialog__dl_dialoguefri_0003e9df_1.fuz",
-      "fuzSha256": "76aee2a3a0290c9e3173c79b341b69c8174ef7daa025b677cc14b49dd197947f",
+      "fuzSha256": "d562de31de6337de6d613e4702a82ead2f4d3e7d6fed7f6b1a90e1bb701d3bba",
       "guardsOk": true,
       "mood": "clinical",
-      "sourceFuzSha256": "76aee2a3a0290c9e3173c79b341b69c8174ef7daa025b677cc14b49dd197947f",
+      "sourceFuzSha256": "d562de31de6337de6d613e4702a82ead2f4d3e7d6fed7f6b1a90e1bb701d3bba",
       "textSha256": "b7547d6d3d526069c4084c276e33bf327ee60fc788a8cfc9cda9e5d2e3918cf7",
       "voice": "nicole"
     },
@@ -1205,10 +1213,10 @@
     },
     "Sound/Voice/Devious Lore.esp/GooBelt_NicoleVoice/_dl_dialog__dl_dialoguefri_000465f1_1.fuz": {
       "copyOf": "Sound/Voice/Devious Lore.esp/GooBelt_NicoleVoice/_dl_dialog__dl_dialoguefri_0003e9df_1.fuz",
-      "fuzSha256": "76aee2a3a0290c9e3173c79b341b69c8174ef7daa025b677cc14b49dd197947f",
+      "fuzSha256": "d562de31de6337de6d613e4702a82ead2f4d3e7d6fed7f6b1a90e1bb701d3bba",
       "guardsOk": true,
       "mood": "clinical",
-      "sourceFuzSha256": "76aee2a3a0290c9e3173c79b341b69c8174ef7daa025b677cc14b49dd197947f",
+      "sourceFuzSha256": "d562de31de6337de6d613e4702a82ead2f4d3e7d6fed7f6b1a90e1bb701d3bba",
       "textSha256": "b7547d6d3d526069c4084c276e33bf327ee60fc788a8cfc9cda9e5d2e3918cf7",
       "voice": "nicole"
     },
@@ -1259,10 +1267,10 @@
     },
     "Sound/Voice/Devious Lore.esp/GooBelt_NicoleVoice/_dl_dialog__dl_dialoguefri_000465f5_1.fuz": {
       "copyOf": "Sound/Voice/Devious Lore.esp/GooBelt_NicoleVoice/_dl_dialog__dl_dialoguefri_0003e9de_1.fuz",
-      "fuzSha256": "725d632a0c8975ae51ef696cb68bf4dca18c0780dc0d762c828d094c2471b04b",
+      "fuzSha256": "58b16ed391427c978c88e64160b423f6795cd32f89fe3bd94f5a3228b4c978fa",
       "guardsOk": true,
       "mood": "clinical",
-      "sourceFuzSha256": "725d632a0c8975ae51ef696cb68bf4dca18c0780dc0d762c828d094c2471b04b",
+      "sourceFuzSha256": "58b16ed391427c978c88e64160b423f6795cd32f89fe3bd94f5a3228b4c978fa",
       "textSha256": "84d023338fdc2d651f258a7c538360f29968aac871ee3760deaf47e5108a1d24",
       "voice": "nicole"
     },
@@ -1282,47 +1290,49 @@
       "baseRevision": "fd4b254389122332181a7c3db7f27e918eec64e3",
       "durationSeconds": 0.89,
       "f0": 182.1,
-      "fuzSha256": "3844bd51cbbd098be428ccb3174da2268c35d30a415ab9adf3ff4ac000ca9081",
+      "fuzSha256": "57e713b078d2624316f72c3adbebb1b752bf5f5fb914cab63ff7c3dd2bdf27b6",
+      "gain": 0.6,
       "guardsOk": false,
       "mood": "alert",
       "seed": 1751720701,
       "similarity": 0.9313,
       "textSha256": "84d023338fdc2d651f258a7c538360f29968aac871ee3760deaf47e5108a1d24",
-      "voice": "nicole"
+      "voice": "nicole",
+      "wavSha256": "5d95e4896b49072dd946ecd1d95b9151ecd12bff041429b26339e039d4a66900"
     },
     "Sound/Voice/Devious Lore.esp/GooBelt_NicoleVoice/_dl_dialog__dl_dialoguefri_000465f8_1.fuz": {
       "copyOf": "Sound/Voice/Devious Lore.esp/GooBelt_NicoleVoice/_dl_dialog__dl_dialoguefri_0003e9df_1.fuz",
-      "fuzSha256": "76aee2a3a0290c9e3173c79b341b69c8174ef7daa025b677cc14b49dd197947f",
+      "fuzSha256": "d562de31de6337de6d613e4702a82ead2f4d3e7d6fed7f6b1a90e1bb701d3bba",
       "guardsOk": true,
       "mood": "clinical",
-      "sourceFuzSha256": "76aee2a3a0290c9e3173c79b341b69c8174ef7daa025b677cc14b49dd197947f",
+      "sourceFuzSha256": "d562de31de6337de6d613e4702a82ead2f4d3e7d6fed7f6b1a90e1bb701d3bba",
       "textSha256": "b7547d6d3d526069c4084c276e33bf327ee60fc788a8cfc9cda9e5d2e3918cf7",
       "voice": "nicole"
     },
     "Sound/Voice/Devious Lore.esp/GooBelt_NicoleVoice/_dl_dialog__dl_dialoguefri_000465f9_1.fuz": {
       "copyOf": "Sound/Voice/Devious Lore.esp/GooBelt_NicoleVoice/_dl_dialog__dl_dialoguefri_0003e9df_1.fuz",
-      "fuzSha256": "76aee2a3a0290c9e3173c79b341b69c8174ef7daa025b677cc14b49dd197947f",
+      "fuzSha256": "d562de31de6337de6d613e4702a82ead2f4d3e7d6fed7f6b1a90e1bb701d3bba",
       "guardsOk": true,
       "mood": "clinical",
-      "sourceFuzSha256": "76aee2a3a0290c9e3173c79b341b69c8174ef7daa025b677cc14b49dd197947f",
+      "sourceFuzSha256": "d562de31de6337de6d613e4702a82ead2f4d3e7d6fed7f6b1a90e1bb701d3bba",
       "textSha256": "b7547d6d3d526069c4084c276e33bf327ee60fc788a8cfc9cda9e5d2e3918cf7",
       "voice": "nicole"
     },
     "Sound/Voice/Devious Lore.esp/GooBelt_NicoleVoice/_dl_dialog__dl_dialoguefri_000465fa_1.fuz": {
       "copyOf": "Sound/Voice/Devious Lore.esp/GooBelt_NicoleVoice/_dl_dialog__dl_dialoguefri_0003e9df_1.fuz",
-      "fuzSha256": "76aee2a3a0290c9e3173c79b341b69c8174ef7daa025b677cc14b49dd197947f",
+      "fuzSha256": "d562de31de6337de6d613e4702a82ead2f4d3e7d6fed7f6b1a90e1bb701d3bba",
       "guardsOk": true,
       "mood": "clinical",
-      "sourceFuzSha256": "76aee2a3a0290c9e3173c79b341b69c8174ef7daa025b677cc14b49dd197947f",
+      "sourceFuzSha256": "d562de31de6337de6d613e4702a82ead2f4d3e7d6fed7f6b1a90e1bb701d3bba",
       "textSha256": "b7547d6d3d526069c4084c276e33bf327ee60fc788a8cfc9cda9e5d2e3918cf7",
       "voice": "nicole"
     },
     "Sound/Voice/Devious Lore.esp/GooBelt_NicoleVoice/_dl_dialog__dl_dialoguefri_000465fb_1.fuz": {
       "copyOf": "Sound/Voice/Devious Lore.esp/GooBelt_NicoleVoice/_dl_dialog__dl_dialoguefri_0003e9df_1.fuz",
-      "fuzSha256": "76aee2a3a0290c9e3173c79b341b69c8174ef7daa025b677cc14b49dd197947f",
+      "fuzSha256": "d562de31de6337de6d613e4702a82ead2f4d3e7d6fed7f6b1a90e1bb701d3bba",
       "guardsOk": true,
       "mood": "clinical",
-      "sourceFuzSha256": "76aee2a3a0290c9e3173c79b341b69c8174ef7daa025b677cc14b49dd197947f",
+      "sourceFuzSha256": "d562de31de6337de6d613e4702a82ead2f4d3e7d6fed7f6b1a90e1bb701d3bba",
       "textSha256": "b7547d6d3d526069c4084c276e33bf327ee60fc788a8cfc9cda9e5d2e3918cf7",
       "voice": "nicole"
     },
@@ -1433,19 +1443,19 @@
     },
     "Sound/Voice/Devious Lore.esp/GooBelt_NicoleVoice/_dl_dialog__dl_dialoguefri_000634fa_1.fuz": {
       "copyOf": "Sound/Voice/Devious Lore.esp/GooBelt_NicoleVoice/_dl_dialog__dl_dialoguefri_0003e9df_1.fuz",
-      "fuzSha256": "76aee2a3a0290c9e3173c79b341b69c8174ef7daa025b677cc14b49dd197947f",
+      "fuzSha256": "d562de31de6337de6d613e4702a82ead2f4d3e7d6fed7f6b1a90e1bb701d3bba",
       "guardsOk": true,
       "mood": "clinical",
-      "sourceFuzSha256": "76aee2a3a0290c9e3173c79b341b69c8174ef7daa025b677cc14b49dd197947f",
+      "sourceFuzSha256": "d562de31de6337de6d613e4702a82ead2f4d3e7d6fed7f6b1a90e1bb701d3bba",
       "textSha256": "b7547d6d3d526069c4084c276e33bf327ee60fc788a8cfc9cda9e5d2e3918cf7",
       "voice": "nicole"
     },
     "Sound/Voice/Devious Lore.esp/GooBelt_NicoleVoice/_dl_dialog__dl_dialoguefri_000634fb_1.fuz": {
       "copyOf": "Sound/Voice/Devious Lore.esp/GooBelt_NicoleVoice/_dl_dialog__dl_dialoguefri_0003e9de_1.fuz",
-      "fuzSha256": "725d632a0c8975ae51ef696cb68bf4dca18c0780dc0d762c828d094c2471b04b",
+      "fuzSha256": "58b16ed391427c978c88e64160b423f6795cd32f89fe3bd94f5a3228b4c978fa",
       "guardsOk": true,
       "mood": "clinical",
-      "sourceFuzSha256": "725d632a0c8975ae51ef696cb68bf4dca18c0780dc0d762c828d094c2471b04b",
+      "sourceFuzSha256": "58b16ed391427c978c88e64160b423f6795cd32f89fe3bd94f5a3228b4c978fa",
       "textSha256": "84d023338fdc2d651f258a7c538360f29968aac871ee3760deaf47e5108a1d24",
       "voice": "nicole"
     },
@@ -1456,47 +1466,49 @@
       "baseRevision": "fd4b254389122332181a7c3db7f27e918eec64e3",
       "durationSeconds": 0.62,
       "f0": 263.0,
-      "fuzSha256": "78b361c37b77b8bb0d418a4482a289a95d5c6eba5e765eff3ed6f16582f25761",
+      "fuzSha256": "5531b188d1fd52a33d9052250dc98fea348ce33fa4734f979fc6cb97f874c6ba",
+      "gain": 0.6,
       "guardsOk": false,
       "mood": "clinical",
       "seed": 1656611793,
       "similarity": 0.8903,
       "textSha256": "7a57215200b1bf019f16a1a7a37c1cdc7ac86ffd8751c706141ae97f4ff719ff",
-      "voice": "nicole"
+      "voice": "nicole",
+      "wavSha256": "851c11c8a438bae4677e8802ad6bd8d3bcc933c737076ec53b7017a2a4c788bc"
     },
     "Sound/Voice/Devious Lore.esp/GooBelt_NicoleVoice/_dl_dialog__dl_dialoguefri_00064523_1.fuz": {
       "copyOf": "Sound/Voice/Devious Lore.esp/GooBelt_NicoleVoice/_dl_dialog__dl_dialoguefri_000634fc_1.fuz",
-      "fuzSha256": "78b361c37b77b8bb0d418a4482a289a95d5c6eba5e765eff3ed6f16582f25761",
+      "fuzSha256": "5531b188d1fd52a33d9052250dc98fea348ce33fa4734f979fc6cb97f874c6ba",
       "guardsOk": true,
       "mood": "clinical",
-      "sourceFuzSha256": "78b361c37b77b8bb0d418a4482a289a95d5c6eba5e765eff3ed6f16582f25761",
+      "sourceFuzSha256": "5531b188d1fd52a33d9052250dc98fea348ce33fa4734f979fc6cb97f874c6ba",
       "textSha256": "7a57215200b1bf019f16a1a7a37c1cdc7ac86ffd8751c706141ae97f4ff719ff",
       "voice": "nicole"
     },
     "Sound/Voice/Devious Lore.esp/GooBelt_NicoleVoice/_dl_dialog__dl_dialoguefri_00064524_1.fuz": {
       "copyOf": "Sound/Voice/Devious Lore.esp/GooBelt_NicoleVoice/_dl_dialog__dl_dialoguefri_000634fc_1.fuz",
-      "fuzSha256": "78b361c37b77b8bb0d418a4482a289a95d5c6eba5e765eff3ed6f16582f25761",
+      "fuzSha256": "5531b188d1fd52a33d9052250dc98fea348ce33fa4734f979fc6cb97f874c6ba",
       "guardsOk": true,
       "mood": "clinical",
-      "sourceFuzSha256": "78b361c37b77b8bb0d418a4482a289a95d5c6eba5e765eff3ed6f16582f25761",
+      "sourceFuzSha256": "5531b188d1fd52a33d9052250dc98fea348ce33fa4734f979fc6cb97f874c6ba",
       "textSha256": "7a57215200b1bf019f16a1a7a37c1cdc7ac86ffd8751c706141ae97f4ff719ff",
       "voice": "nicole"
     },
     "Sound/Voice/Devious Lore.esp/GooBelt_NicoleVoice/_dl_dialog__dl_dialoguefri_00064525_1.fuz": {
       "copyOf": "Sound/Voice/Devious Lore.esp/GooBelt_NicoleVoice/_dl_dialog__dl_dialoguefri_000634fc_1.fuz",
-      "fuzSha256": "78b361c37b77b8bb0d418a4482a289a95d5c6eba5e765eff3ed6f16582f25761",
+      "fuzSha256": "5531b188d1fd52a33d9052250dc98fea348ce33fa4734f979fc6cb97f874c6ba",
       "guardsOk": true,
       "mood": "clinical",
-      "sourceFuzSha256": "78b361c37b77b8bb0d418a4482a289a95d5c6eba5e765eff3ed6f16582f25761",
+      "sourceFuzSha256": "5531b188d1fd52a33d9052250dc98fea348ce33fa4734f979fc6cb97f874c6ba",
       "textSha256": "7a57215200b1bf019f16a1a7a37c1cdc7ac86ffd8751c706141ae97f4ff719ff",
       "voice": "nicole"
     },
     "Sound/Voice/Devious Lore.esp/GooBelt_NicoleVoice/_dl_dialog__dl_dialoguefri_00064526_1.fuz": {
       "copyOf": "Sound/Voice/Devious Lore.esp/GooBelt_NicoleVoice/_dl_dialog__dl_dialoguefri_000634fc_1.fuz",
-      "fuzSha256": "78b361c37b77b8bb0d418a4482a289a95d5c6eba5e765eff3ed6f16582f25761",
+      "fuzSha256": "5531b188d1fd52a33d9052250dc98fea348ce33fa4734f979fc6cb97f874c6ba",
       "guardsOk": true,
       "mood": "clinical",
-      "sourceFuzSha256": "78b361c37b77b8bb0d418a4482a289a95d5c6eba5e765eff3ed6f16582f25761",
+      "sourceFuzSha256": "5531b188d1fd52a33d9052250dc98fea348ce33fa4734f979fc6cb97f874c6ba",
       "textSha256": "7a57215200b1bf019f16a1a7a37c1cdc7ac86ffd8751c706141ae97f4ff719ff",
       "voice": "nicole"
     },
@@ -1518,10 +1530,10 @@
     },
     "Sound/Voice/Devious Lore.esp/GooBelt_NicoleVoice/_dl_dialog__dl_dialoguefri_00064528_1.fuz": {
       "copyOf": "Sound/Voice/Devious Lore.esp/GooBelt_NicoleVoice/_dl_dialog__dl_dialoguefri_000634fc_1.fuz",
-      "fuzSha256": "78b361c37b77b8bb0d418a4482a289a95d5c6eba5e765eff3ed6f16582f25761",
+      "fuzSha256": "5531b188d1fd52a33d9052250dc98fea348ce33fa4734f979fc6cb97f874c6ba",
       "guardsOk": true,
       "mood": "clinical",
-      "sourceFuzSha256": "78b361c37b77b8bb0d418a4482a289a95d5c6eba5e765eff3ed6f16582f25761",
+      "sourceFuzSha256": "5531b188d1fd52a33d9052250dc98fea348ce33fa4734f979fc6cb97f874c6ba",
       "textSha256": "7a57215200b1bf019f16a1a7a37c1cdc7ac86ffd8751c706141ae97f4ff719ff",
       "voice": "nicole"
     },
@@ -1543,145 +1555,145 @@
     },
     "Sound/Voice/Devious Lore.esp/GooBelt_NicoleVoice/_dl_dialog__dl_dialoguefri_0006452a_1.fuz": {
       "copyOf": "Sound/Voice/Devious Lore.esp/GooBelt_NicoleVoice/_dl_dialog__dl_dialoguefri_000634fc_1.fuz",
-      "fuzSha256": "78b361c37b77b8bb0d418a4482a289a95d5c6eba5e765eff3ed6f16582f25761",
+      "fuzSha256": "5531b188d1fd52a33d9052250dc98fea348ce33fa4734f979fc6cb97f874c6ba",
       "guardsOk": true,
       "mood": "clinical",
-      "sourceFuzSha256": "78b361c37b77b8bb0d418a4482a289a95d5c6eba5e765eff3ed6f16582f25761",
+      "sourceFuzSha256": "5531b188d1fd52a33d9052250dc98fea348ce33fa4734f979fc6cb97f874c6ba",
       "textSha256": "7a57215200b1bf019f16a1a7a37c1cdc7ac86ffd8751c706141ae97f4ff719ff",
       "voice": "nicole"
     },
     "Sound/Voice/Devious Lore.esp/GooBelt_NicoleVoice/_dl_dialog__dl_dialoguefri_0006452b_1.fuz": {
       "copyOf": "Sound/Voice/Devious Lore.esp/GooBelt_NicoleVoice/_dl_dialog__dl_dialoguefri_000634fc_1.fuz",
-      "fuzSha256": "78b361c37b77b8bb0d418a4482a289a95d5c6eba5e765eff3ed6f16582f25761",
+      "fuzSha256": "5531b188d1fd52a33d9052250dc98fea348ce33fa4734f979fc6cb97f874c6ba",
       "guardsOk": true,
       "mood": "clinical",
-      "sourceFuzSha256": "78b361c37b77b8bb0d418a4482a289a95d5c6eba5e765eff3ed6f16582f25761",
+      "sourceFuzSha256": "5531b188d1fd52a33d9052250dc98fea348ce33fa4734f979fc6cb97f874c6ba",
       "textSha256": "7a57215200b1bf019f16a1a7a37c1cdc7ac86ffd8751c706141ae97f4ff719ff",
       "voice": "nicole"
     },
     "Sound/Voice/Devious Lore.esp/GooBelt_NicoleVoice/_dl_dialog__dl_dialoguefri_00064a8e_1.fuz": {
       "copyOf": "Sound/Voice/Devious Lore.esp/GooBelt_NicoleVoice/_dl_dialog__dl_dialoguefri_000634fc_1.fuz",
-      "fuzSha256": "78b361c37b77b8bb0d418a4482a289a95d5c6eba5e765eff3ed6f16582f25761",
+      "fuzSha256": "5531b188d1fd52a33d9052250dc98fea348ce33fa4734f979fc6cb97f874c6ba",
       "guardsOk": true,
       "mood": "clinical",
-      "sourceFuzSha256": "78b361c37b77b8bb0d418a4482a289a95d5c6eba5e765eff3ed6f16582f25761",
+      "sourceFuzSha256": "5531b188d1fd52a33d9052250dc98fea348ce33fa4734f979fc6cb97f874c6ba",
       "textSha256": "7a57215200b1bf019f16a1a7a37c1cdc7ac86ffd8751c706141ae97f4ff719ff",
       "voice": "nicole"
     },
     "Sound/Voice/Devious Lore.esp/GooBelt_NicoleVoice/_dl_dialog__dl_dialoguefri_00064a8f_1.fuz": {
       "copyOf": "Sound/Voice/Devious Lore.esp/GooBelt_NicoleVoice/_dl_dialog__dl_dialoguefri_000634fc_1.fuz",
-      "fuzSha256": "78b361c37b77b8bb0d418a4482a289a95d5c6eba5e765eff3ed6f16582f25761",
+      "fuzSha256": "5531b188d1fd52a33d9052250dc98fea348ce33fa4734f979fc6cb97f874c6ba",
       "guardsOk": true,
       "mood": "clinical",
-      "sourceFuzSha256": "78b361c37b77b8bb0d418a4482a289a95d5c6eba5e765eff3ed6f16582f25761",
+      "sourceFuzSha256": "5531b188d1fd52a33d9052250dc98fea348ce33fa4734f979fc6cb97f874c6ba",
       "textSha256": "7a57215200b1bf019f16a1a7a37c1cdc7ac86ffd8751c706141ae97f4ff719ff",
       "voice": "nicole"
     },
     "Sound/Voice/Devious Lore.esp/GooBelt_NicoleVoice/_dl_dialog__dl_dialoguefri_00064a90_1.fuz": {
       "copyOf": "Sound/Voice/Devious Lore.esp/GooBelt_NicoleVoice/_dl_dialog__dl_dialoguefri_000634fc_1.fuz",
-      "fuzSha256": "78b361c37b77b8bb0d418a4482a289a95d5c6eba5e765eff3ed6f16582f25761",
+      "fuzSha256": "5531b188d1fd52a33d9052250dc98fea348ce33fa4734f979fc6cb97f874c6ba",
       "guardsOk": true,
       "mood": "clinical",
-      "sourceFuzSha256": "78b361c37b77b8bb0d418a4482a289a95d5c6eba5e765eff3ed6f16582f25761",
+      "sourceFuzSha256": "5531b188d1fd52a33d9052250dc98fea348ce33fa4734f979fc6cb97f874c6ba",
       "textSha256": "7a57215200b1bf019f16a1a7a37c1cdc7ac86ffd8751c706141ae97f4ff719ff",
       "voice": "nicole"
     },
     "Sound/Voice/Devious Lore.esp/GooBelt_NicoleVoice/_dl_dialog__dl_dialoguefri_00064a91_1.fuz": {
       "copyOf": "Sound/Voice/Devious Lore.esp/GooBelt_NicoleVoice/_dl_dialog__dl_dialoguefri_000634fc_1.fuz",
-      "fuzSha256": "78b361c37b77b8bb0d418a4482a289a95d5c6eba5e765eff3ed6f16582f25761",
+      "fuzSha256": "5531b188d1fd52a33d9052250dc98fea348ce33fa4734f979fc6cb97f874c6ba",
       "guardsOk": true,
       "mood": "clinical",
-      "sourceFuzSha256": "78b361c37b77b8bb0d418a4482a289a95d5c6eba5e765eff3ed6f16582f25761",
+      "sourceFuzSha256": "5531b188d1fd52a33d9052250dc98fea348ce33fa4734f979fc6cb97f874c6ba",
       "textSha256": "7a57215200b1bf019f16a1a7a37c1cdc7ac86ffd8751c706141ae97f4ff719ff",
       "voice": "nicole"
     },
     "Sound/Voice/Devious Lore.esp/GooBelt_NicoleVoice/_dl_dialog__dl_dialoguefri_00064a92_1.fuz": {
       "copyOf": "Sound/Voice/Devious Lore.esp/GooBelt_NicoleVoice/_dl_dialog__dl_dialoguefri_000634fc_1.fuz",
-      "fuzSha256": "78b361c37b77b8bb0d418a4482a289a95d5c6eba5e765eff3ed6f16582f25761",
+      "fuzSha256": "5531b188d1fd52a33d9052250dc98fea348ce33fa4734f979fc6cb97f874c6ba",
       "guardsOk": true,
       "mood": "clinical",
-      "sourceFuzSha256": "78b361c37b77b8bb0d418a4482a289a95d5c6eba5e765eff3ed6f16582f25761",
+      "sourceFuzSha256": "5531b188d1fd52a33d9052250dc98fea348ce33fa4734f979fc6cb97f874c6ba",
       "textSha256": "7a57215200b1bf019f16a1a7a37c1cdc7ac86ffd8751c706141ae97f4ff719ff",
       "voice": "nicole"
     },
     "Sound/Voice/Devious Lore.esp/GooBelt_NicoleVoice/_dl_dialog__dl_dialoguefri_00064a93_1.fuz": {
       "copyOf": "Sound/Voice/Devious Lore.esp/GooBelt_NicoleVoice/_dl_dialog__dl_dialoguefri_000634fc_1.fuz",
-      "fuzSha256": "78b361c37b77b8bb0d418a4482a289a95d5c6eba5e765eff3ed6f16582f25761",
+      "fuzSha256": "5531b188d1fd52a33d9052250dc98fea348ce33fa4734f979fc6cb97f874c6ba",
       "guardsOk": true,
       "mood": "clinical",
-      "sourceFuzSha256": "78b361c37b77b8bb0d418a4482a289a95d5c6eba5e765eff3ed6f16582f25761",
+      "sourceFuzSha256": "5531b188d1fd52a33d9052250dc98fea348ce33fa4734f979fc6cb97f874c6ba",
       "textSha256": "7a57215200b1bf019f16a1a7a37c1cdc7ac86ffd8751c706141ae97f4ff719ff",
       "voice": "nicole"
     },
     "Sound/Voice/Devious Lore.esp/GooBelt_NicoleVoice/_dl_dialog__dl_dialoguefri_00064a94_1.fuz": {
       "copyOf": "Sound/Voice/Devious Lore.esp/GooBelt_NicoleVoice/_dl_dialog__dl_dialoguefri_000634fc_1.fuz",
-      "fuzSha256": "78b361c37b77b8bb0d418a4482a289a95d5c6eba5e765eff3ed6f16582f25761",
+      "fuzSha256": "5531b188d1fd52a33d9052250dc98fea348ce33fa4734f979fc6cb97f874c6ba",
       "guardsOk": true,
       "mood": "clinical",
-      "sourceFuzSha256": "78b361c37b77b8bb0d418a4482a289a95d5c6eba5e765eff3ed6f16582f25761",
+      "sourceFuzSha256": "5531b188d1fd52a33d9052250dc98fea348ce33fa4734f979fc6cb97f874c6ba",
       "textSha256": "7a57215200b1bf019f16a1a7a37c1cdc7ac86ffd8751c706141ae97f4ff719ff",
       "voice": "nicole"
     },
     "Sound/Voice/Devious Lore.esp/GooBelt_NicoleVoice/_dl_dialog__dl_dialoguefri_00064a95_1.fuz": {
       "copyOf": "Sound/Voice/Devious Lore.esp/GooBelt_NicoleVoice/_dl_dialog__dl_dialoguefri_000634fc_1.fuz",
-      "fuzSha256": "78b361c37b77b8bb0d418a4482a289a95d5c6eba5e765eff3ed6f16582f25761",
+      "fuzSha256": "5531b188d1fd52a33d9052250dc98fea348ce33fa4734f979fc6cb97f874c6ba",
       "guardsOk": true,
       "mood": "clinical",
-      "sourceFuzSha256": "78b361c37b77b8bb0d418a4482a289a95d5c6eba5e765eff3ed6f16582f25761",
+      "sourceFuzSha256": "5531b188d1fd52a33d9052250dc98fea348ce33fa4734f979fc6cb97f874c6ba",
       "textSha256": "7a57215200b1bf019f16a1a7a37c1cdc7ac86ffd8751c706141ae97f4ff719ff",
       "voice": "nicole"
     },
     "Sound/Voice/Devious Lore.esp/GooBelt_NicoleVoice/_dl_dialog__dl_dialoguefri_00064a96_1.fuz": {
       "copyOf": "Sound/Voice/Devious Lore.esp/GooBelt_NicoleVoice/_dl_dialog__dl_dialoguefri_000634fc_1.fuz",
-      "fuzSha256": "78b361c37b77b8bb0d418a4482a289a95d5c6eba5e765eff3ed6f16582f25761",
+      "fuzSha256": "5531b188d1fd52a33d9052250dc98fea348ce33fa4734f979fc6cb97f874c6ba",
       "guardsOk": true,
       "mood": "clinical",
-      "sourceFuzSha256": "78b361c37b77b8bb0d418a4482a289a95d5c6eba5e765eff3ed6f16582f25761",
+      "sourceFuzSha256": "5531b188d1fd52a33d9052250dc98fea348ce33fa4734f979fc6cb97f874c6ba",
       "textSha256": "7a57215200b1bf019f16a1a7a37c1cdc7ac86ffd8751c706141ae97f4ff719ff",
       "voice": "nicole"
     },
     "Sound/Voice/Devious Lore.esp/GooBelt_NicoleVoice/_dl_dialog__dl_dialoguefri_00064a97_1.fuz": {
       "copyOf": "Sound/Voice/Devious Lore.esp/GooBelt_NicoleVoice/_dl_dialog__dl_dialoguefri_000634fc_1.fuz",
-      "fuzSha256": "78b361c37b77b8bb0d418a4482a289a95d5c6eba5e765eff3ed6f16582f25761",
+      "fuzSha256": "5531b188d1fd52a33d9052250dc98fea348ce33fa4734f979fc6cb97f874c6ba",
       "guardsOk": true,
       "mood": "clinical",
-      "sourceFuzSha256": "78b361c37b77b8bb0d418a4482a289a95d5c6eba5e765eff3ed6f16582f25761",
+      "sourceFuzSha256": "5531b188d1fd52a33d9052250dc98fea348ce33fa4734f979fc6cb97f874c6ba",
       "textSha256": "7a57215200b1bf019f16a1a7a37c1cdc7ac86ffd8751c706141ae97f4ff719ff",
       "voice": "nicole"
     },
     "Sound/Voice/Devious Lore.esp/GooBelt_NicoleVoice/_dl_dialog__dl_dialoguefri_00064a98_1.fuz": {
       "copyOf": "Sound/Voice/Devious Lore.esp/GooBelt_NicoleVoice/_dl_dialog__dl_dialoguefri_000634fc_1.fuz",
-      "fuzSha256": "78b361c37b77b8bb0d418a4482a289a95d5c6eba5e765eff3ed6f16582f25761",
+      "fuzSha256": "5531b188d1fd52a33d9052250dc98fea348ce33fa4734f979fc6cb97f874c6ba",
       "guardsOk": true,
       "mood": "clinical",
-      "sourceFuzSha256": "78b361c37b77b8bb0d418a4482a289a95d5c6eba5e765eff3ed6f16582f25761",
+      "sourceFuzSha256": "5531b188d1fd52a33d9052250dc98fea348ce33fa4734f979fc6cb97f874c6ba",
       "textSha256": "7a57215200b1bf019f16a1a7a37c1cdc7ac86ffd8751c706141ae97f4ff719ff",
       "voice": "nicole"
     },
     "Sound/Voice/Devious Lore.esp/GooBelt_NicoleVoice/_dl_dialog__dl_dialoguefri_00064a99_1.fuz": {
       "copyOf": "Sound/Voice/Devious Lore.esp/GooBelt_NicoleVoice/_dl_dialog__dl_dialoguefri_000634fc_1.fuz",
-      "fuzSha256": "78b361c37b77b8bb0d418a4482a289a95d5c6eba5e765eff3ed6f16582f25761",
+      "fuzSha256": "5531b188d1fd52a33d9052250dc98fea348ce33fa4734f979fc6cb97f874c6ba",
       "guardsOk": true,
       "mood": "clinical",
-      "sourceFuzSha256": "78b361c37b77b8bb0d418a4482a289a95d5c6eba5e765eff3ed6f16582f25761",
+      "sourceFuzSha256": "5531b188d1fd52a33d9052250dc98fea348ce33fa4734f979fc6cb97f874c6ba",
       "textSha256": "7a57215200b1bf019f16a1a7a37c1cdc7ac86ffd8751c706141ae97f4ff719ff",
       "voice": "nicole"
     },
     "Sound/Voice/Devious Lore.esp/GooBelt_NicoleVoice/_dl_dialog__dl_dialoguefri_00064a9a_1.fuz": {
       "copyOf": "Sound/Voice/Devious Lore.esp/GooBelt_NicoleVoice/_dl_dialog__dl_dialoguefri_000634fc_1.fuz",
-      "fuzSha256": "78b361c37b77b8bb0d418a4482a289a95d5c6eba5e765eff3ed6f16582f25761",
+      "fuzSha256": "5531b188d1fd52a33d9052250dc98fea348ce33fa4734f979fc6cb97f874c6ba",
       "guardsOk": true,
       "mood": "clinical",
-      "sourceFuzSha256": "78b361c37b77b8bb0d418a4482a289a95d5c6eba5e765eff3ed6f16582f25761",
+      "sourceFuzSha256": "5531b188d1fd52a33d9052250dc98fea348ce33fa4734f979fc6cb97f874c6ba",
       "textSha256": "7a57215200b1bf019f16a1a7a37c1cdc7ac86ffd8751c706141ae97f4ff719ff",
       "voice": "nicole"
     },
     "Sound/Voice/Devious Lore.esp/GooBelt_NicoleVoice/_dl_dialog__dl_dialoguefri_00064a9b_1.fuz": {
       "copyOf": "Sound/Voice/Devious Lore.esp/GooBelt_NicoleVoice/_dl_dialog__dl_dialoguefri_000634fc_1.fuz",
-      "fuzSha256": "78b361c37b77b8bb0d418a4482a289a95d5c6eba5e765eff3ed6f16582f25761",
+      "fuzSha256": "5531b188d1fd52a33d9052250dc98fea348ce33fa4734f979fc6cb97f874c6ba",
       "guardsOk": true,
       "mood": "clinical",
-      "sourceFuzSha256": "78b361c37b77b8bb0d418a4482a289a95d5c6eba5e765eff3ed6f16582f25761",
+      "sourceFuzSha256": "5531b188d1fd52a33d9052250dc98fea348ce33fa4734f979fc6cb97f874c6ba",
       "textSha256": "7a57215200b1bf019f16a1a7a37c1cdc7ac86ffd8751c706141ae97f4ff719ff",
       "voice": "nicole"
     },
@@ -1714,19 +1726,19 @@
     },
     "Sound/Voice/Devious Lore.esp/GooBelt_NicoleVoice/_dl_dialog__dl_dialoguefri_00074995_1.fuz": {
       "copyOf": "Sound/Voice/Devious Lore.esp/GooBelt_NicoleVoice/_dl_dialog__dl_dialoguefri_0003e9de_1.fuz",
-      "fuzSha256": "725d632a0c8975ae51ef696cb68bf4dca18c0780dc0d762c828d094c2471b04b",
+      "fuzSha256": "58b16ed391427c978c88e64160b423f6795cd32f89fe3bd94f5a3228b4c978fa",
       "guardsOk": true,
       "mood": "clinical",
-      "sourceFuzSha256": "725d632a0c8975ae51ef696cb68bf4dca18c0780dc0d762c828d094c2471b04b",
+      "sourceFuzSha256": "58b16ed391427c978c88e64160b423f6795cd32f89fe3bd94f5a3228b4c978fa",
       "textSha256": "84d023338fdc2d651f258a7c538360f29968aac871ee3760deaf47e5108a1d24",
       "voice": "nicole"
     },
     "Sound/Voice/Devious Lore.esp/GooBelt_NicoleVoice/_dl_dialog__dl_dialoguefri_00074996_1.fuz": {
       "copyOf": "Sound/Voice/Devious Lore.esp/GooBelt_NicoleVoice/_dl_dialog__dl_dialoguefri_0003e9df_1.fuz",
-      "fuzSha256": "76aee2a3a0290c9e3173c79b341b69c8174ef7daa025b677cc14b49dd197947f",
+      "fuzSha256": "d562de31de6337de6d613e4702a82ead2f4d3e7d6fed7f6b1a90e1bb701d3bba",
       "guardsOk": true,
       "mood": "clinical",
-      "sourceFuzSha256": "76aee2a3a0290c9e3173c79b341b69c8174ef7daa025b677cc14b49dd197947f",
+      "sourceFuzSha256": "d562de31de6337de6d613e4702a82ead2f4d3e7d6fed7f6b1a90e1bb701d3bba",
       "textSha256": "b7547d6d3d526069c4084c276e33bf327ee60fc788a8cfc9cda9e5d2e3918cf7",
       "voice": "nicole"
     },
@@ -1747,10 +1759,10 @@
     },
     "Sound/Voice/Devious Lore.esp/GooBelt_NicoleVoice/_dl_dialog__dl_dialoguelov_000404d3_1.fuz": {
       "copyOf": "Sound/Voice/Devious Lore.esp/GooBelt_NicoleVoice/_dl_dialog__dl_dialoguefri_000404d2_1.fuz",
-      "fuzSha256": "efdc83956e0c70048a8eef0503a9e8a4f543ec74c7dbb818c15e411cb2642650",
+      "fuzSha256": "dd041142570cc5e25eecaf61b701cb0adb84d3a2b0a3e19ccd46f8ed19c05700",
       "guardsOk": true,
       "mood": "alert",
-      "sourceFuzSha256": "efdc83956e0c70048a8eef0503a9e8a4f543ec74c7dbb818c15e411cb2642650",
+      "sourceFuzSha256": "dd041142570cc5e25eecaf61b701cb0adb84d3a2b0a3e19ccd46f8ed19c05700",
       "textSha256": "1d5a4ef73ff5deaf199936f2d4f44c1792bd78dfb8b45ca033315c0ce0adb029",
       "voice": "nicole"
     },
@@ -2814,20 +2826,22 @@
       "baseRevision": "fd4b254389122332181a7c3db7f27e918eec64e3",
       "durationSeconds": 2.29,
       "f0": 228.0,
-      "fuzSha256": "905e2dd9f048d15ef1dd648a60e976ce6999a0ba137a93493a02d3976b9ee76b",
+      "fuzSha256": "4210b5e29efc1c0d36fdd4166f3f9758a49ee9fce7ac6910d88a828145d0e31d",
+      "gain": 0.6,
       "guardsOk": false,
       "mood": "alert",
       "seed": 1023435369,
       "similarity": 0.9303,
       "textSha256": "9d6e3b2a83050e463f7db480761e916c7c6bd1890b291e4bff3795152bf78980",
-      "voice": "nicole"
+      "voice": "nicole",
+      "wavSha256": "73ba24e209d59c84a80cc7016b79f9dc6bcf6d165c45d8100ab899302c42ebac"
     },
     "Sound/Voice/UnforgivingDevices.esp/GooBelt_NicoleVoice/ud_dialogu_ud_dialogue_npc_0015aa5d_1.fuz": {
       "copyOf": "Sound/Voice/UnforgivingDevices.esp/GooBelt_NicoleVoice/ud_dialogu_ud_dialogue_npc_0015439c_1.fuz",
-      "fuzSha256": "905e2dd9f048d15ef1dd648a60e976ce6999a0ba137a93493a02d3976b9ee76b",
+      "fuzSha256": "4210b5e29efc1c0d36fdd4166f3f9758a49ee9fce7ac6910d88a828145d0e31d",
       "guardsOk": true,
       "mood": "alert",
-      "sourceFuzSha256": "905e2dd9f048d15ef1dd648a60e976ce6999a0ba137a93493a02d3976b9ee76b",
+      "sourceFuzSha256": "4210b5e29efc1c0d36fdd4166f3f9758a49ee9fce7ac6910d88a828145d0e31d",
       "textSha256": "9d6e3b2a83050e463f7db480761e916c7c6bd1890b291e4bff3795152bf78980",
       "voice": "nicole"
     },
@@ -2838,13 +2852,15 @@
       "baseRevision": "fd4b254389122332181a7c3db7f27e918eec64e3",
       "durationSeconds": 1.41,
       "f0": 149.5,
-      "fuzSha256": "15f706e8a96ea3f54b2d1e4c3e42c16ac4d0748dfdee9fedde7fc5769762b36c",
+      "fuzSha256": "795a13112d3bad1bbd075a5c985372cda4a11ab5c28033119c7539e3c9aa51e4",
+      "gain": 0.6,
       "guardsOk": false,
       "mood": "alert",
       "seed": 2165984513,
       "similarity": 0.9283,
       "textSha256": "d50be67deb08c6efc57fd77c1db8dac99336a73a43b1d1bdb93470b90233679f",
-      "voice": "nicole"
+      "voice": "nicole",
+      "wavSha256": "6c421c0f1a34d7d956fafd21be918560e8ecbc92a42eb258d8e4bfd37d33ad02"
     },
     "Sound/Voice/UnforgivingDevices.esp/GooBelt_NicoleVoice/ud_dialogu_ud_dialogue_npc_0015afca_1.fuz": {
       "anchorSha256": "f58381c4f13253bf1581539af6b7aa892d5916b23a2901f4e6ce9ff665992f86",
