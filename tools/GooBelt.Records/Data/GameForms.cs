@@ -20,6 +20,9 @@ internal static class GameForms
     public static readonly ModKey KsHairdos = ModKey.FromNameAndExtension("KS Hairdo's.esp");
     // The optional patch plugin that gives Nicole the KS hair (Records/KsHairPatch.cs).
     public static readonly ModKey KsHairPatch = ModKey.FromNameAndExtension("GooBelt - KS Hair.esp");
+    // The optional ESL-flagged recipe plugin that makes the armored Soul-Goo pieces temperable (Records/TemperingPatch.cs); it needs the
+    // SKSE plugin to take effect. Only it masters GooBelt.esp, never the reverse.
+    public static readonly ModKey TemperingPatch = ModKey.FromNameAndExtension("GooBelt - Tempering.esp");
 
     public static readonly IReadOnlyList<ModKey> Masters =
     [
@@ -42,6 +45,10 @@ internal static class GameForms
     public static readonly FormKey NicoleVanillaHair = Key(Skyrim, 0x000EAA74);
     public static readonly FormKey NicoleKsHair = Key(KsHairdos, 0x00081919);
     public static readonly FormKey CraftingSmithingForge = Key(Skyrim, 0x00088105);
+    // Armor workbench (the tempering table); vanilla armor temper COBJs use it (probed in Skyrim.esm, PLAN.md verified facts).
+    public static readonly FormKey CraftingSmithingArmorTable = Key(Skyrim, 0x000ADB78);
+    // Perk that lets the player temper an enchanted item; the vanilla temper COBJs' second condition.
+    public static readonly FormKey ArcaneBlacksmithPerk = Key(Skyrim, 0x0005218E);
     // SoulGemBlackFilled; the empty SoulGemBlack is 0x0002E500. SoulGem extends MiscObject, so the
     // quest controller's MiscObject property accepts it.
     public static readonly FormKey BlackSoulGemFilled = Key(Skyrim, 0x0002E504);

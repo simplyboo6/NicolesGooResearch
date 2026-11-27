@@ -114,7 +114,7 @@ internal static class SoulGooRecipesVerifier
         RecipeChecks.VerifyRecipe(context, recipe, created?.FormKey, [.. expected], gated: true, unlocked?.FormKey);
     }
 
-    // The three ingredient FormKeys that are new to GameForms must be the Skyrim.esm records their names claim.
+    // The ingredient and tempering FormKeys that are new to GameForms must be the Skyrim.esm records their names claim.
     private static void VerifyIngredientSources(VerificationContext context)
     {
         var skyrimPath = Path.GetFullPath(GameForms.SkyrimSource);
@@ -127,6 +127,10 @@ internal static class SoulGooRecipesVerifier
         var skyrim = SkyrimMod.CreateFromBinary(skyrimPath, SkyrimRelease.SkyrimSE);
         context.Check("Skyrim.esm 05AD9D is IngotEbony",
             skyrim.MiscItems.Any(item => item.FormKey == GameForms.IngotEbony && item.EditorID == "IngotEbony"));
+        context.Check("Skyrim.esm 0ADB78 is CraftingSmithingArmorTable",
+            skyrim.Keywords.Any(item => item.FormKey == GameForms.CraftingSmithingArmorTable && item.EditorID == "CraftingSmithingArmorTable"));
+        context.Check("Skyrim.esm 05218E is ArcaneBlacksmith",
+            skyrim.Perks.Any(item => item.FormKey == GameForms.ArcaneBlacksmithPerk && item.EditorID == "ArcaneBlacksmith"));
         context.Check("Skyrim.esm 077E1D is MountainFlower01Red",
             skyrim.Ingredients.Any(item => item.FormKey == GameForms.MountainFlower01Red && item.EditorID == "MountainFlower01Red"));
         context.Check("Skyrim.esm 03F7F8 is TundraCotton",

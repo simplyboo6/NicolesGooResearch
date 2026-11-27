@@ -102,5 +102,22 @@
         </group>
       </optionalFileGroups>
     </installStep>
+    <installStep name="Tempering">
+      <optionalFileGroups order="Explicit">
+        <group name="Tempering" type="SelectAny">
+          <plugins order="Explicit">
+            <plugin name="Tempering support">
+              <description>Lets you temper the armored Soul-Goo pieces at an armor workbench (one Ebony Ingot each) and makes the tempered armor count while they are worn and locked. Installs the SKSE plugin GooBeltNative.dll and the recipe plugin GooBelt - Tempering.esp (a light plugin: enable it after GooBelt.esp). Requires SKSE64 and Address Library for SKSE Plugins. Not selected by default; without it the armored pieces cannot be tempered and nothing else changes.</description>
+              <files>
+                <folder source="30 Tempering" destination="" priority="1" />
+              </files>
+              <typeDescriptor>
+                <type name="Optional" />
+              </typeDescriptor>
+            </plugin>
+          </plugins>
+        </group>
+      </optionalFileGroups>
+    </installStep>
   </installSteps>
 </config>

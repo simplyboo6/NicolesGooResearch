@@ -39,6 +39,25 @@ jobs:
           sudo apt-get install -y --no-install-recommends \
             mono-runtime wine wine32:i386 p7zip-full unzip libxml2-utils
 
+      # The tempering option's SKSE plugin is cross-built with clang-cl, lld-link and the xwin MSVC SDK (tools/build-native.sh).
+      # Ubuntu 22.04's own LLVM is 14, so LLVM 19 comes from apt.llvm.org. This step is not exercised locally.
+      - name: Install native build tools
+        run: |
+          wget -qO /tmp/llvm.sh https://apt.llvm.org/llvm.sh
+          chmod +x /tmp/llvm.sh
+          sudo /tmp/llvm.sh 19
+          sudo apt-get install -y --no-install-recommends lld-19 llvm-19 cmake ninja-build
+
+      # xwin's downloaded SDK, vcpkg and its binary cache; keyed on everything that decides what they hold.
+      - name: Cache native toolchain
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/goobelt-native
+          key: goobelt-native-${{ runner.os }}-${{ hashFiles('native/vcpkg.json', 'native/vcpkg-configuration.json', 'native/vcpkg-ports/**', 'tools/build-native.sh') }}
+
+      - name: Set up native toolchain
+        run: tools/build-native.sh --setup
+
       - name: Fetch pinned external sources
         run: tools/bootstrap-deps.sh --pin
 

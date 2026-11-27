@@ -3,7 +3,8 @@
 # packaging templates and loose textures.
 #
 # The archive is a FOMOD installer: fomod/ plus "00 Core" (always installed) and "10 KS Hair" (the optional
-# KS Hairdos hair: GooBelt - KS Hair.esp and the matching FaceGen files) and one folder per optional
+# KS Hairdos hair: GooBelt - KS Hair.esp and the matching FaceGen files), "30 Tempering" (the optional tempering support:
+# GooBelt - Tempering.esp and SKSE/Plugins/GooBeltNative.dll, built by tools/build-native.sh) and one folder per optional
 # "Nicole's voice for other mods" pack (Devious Lore, SexLab Romance, NFF). The Unforgiving Devices pack is
 # a hard dependency's voice, so it is part of "00 Core".
 #
@@ -55,6 +56,11 @@ KS_SOURCE="$ROOT/assets/optional/ks-hair"
 KS_ESP_NAME="GooBelt - KS Hair.esp"
 CORE_DIR="00 Core"
 KS_DIR="10 KS Hair"
+# The optional tempering support: the recipe plugin and the SKSE plugin that makes tempered armor count.
+TEMPER_ESP_NAME="GooBelt - Tempering.esp"
+TEMPER_DIR="30 Tempering"
+NATIVE_DLL="$ROOT/build/native/GooBeltNative.dll"
+NATIVE_DLL_ENTRY="SKSE/Plugins/GooBeltNative.dll"
 # The hand-listed Warded textures: checked in the sources and again in the archive.
 WARDED_TEXTURES=(
     goobelt/warded1/belt_wards_d.dds goobelt/warded1/belt_wards_n.dds goobelt/warded1/belt_wards_em.dds
@@ -144,13 +150,14 @@ while IFS=$'\t' read -r pack _ count; do
 done < <(python3 "$ROOT/tools/voice/generate.py" pack-manifest)
 
 # Remove the previous outputs so the existence checks below cannot pass on leftovers.
-rm -f "$ROOT/build/GooBelt.esp" "$ROOT/build/$KS_ESP_NAME" "$ROOT/build/seq/GooBelt.seq"
+rm -f "$ROOT/build/GooBelt.esp" "$ROOT/build/$KS_ESP_NAME" "$ROOT/build/$TEMPER_ESP_NAME" "$ROOT/build/seq/GooBelt.seq" "$NATIVE_DLL"
 
 echo "Generating ESP..."
 "$DOTNET" restore "$ROOT/tools/GooBelt.Records/GooBelt.Records.csproj" --locked-mode
 "$DOTNET" run --project "$ROOT/tools/GooBelt.Records" --no-restore | tee "$GEN_LOG"
 [[ -f "$ROOT/build/GooBelt.esp" ]] || fail "generator did not write build/GooBelt.esp"
 [[ -f "$ROOT/build/$KS_ESP_NAME" ]] || fail "generator did not write build/$KS_ESP_NAME"
+[[ -f "$ROOT/build/$TEMPER_ESP_NAME" ]] || fail "generator did not write build/$TEMPER_ESP_NAME"
 VERIFIER_LINE=$(grep -E '^(PASS|FAILED):' "$GEN_LOG" | tail -n 1)
 [[ "$VERIFIER_LINE" == PASS:* ]] || fail "generator did not report PASS"
 
@@ -159,6 +166,12 @@ if [[ "${SKIP_COMPILE:-0}" != "1" ]]; then
     "$ROOT/tools/compile-papyrus.sh"
 else
     echo "Skipping Papyrus compile (SKIP_COMPILE=1)"
+fi
+if [[ "${NO_PACKAGE:-0}" != "1" ]]; then
+    # The tempering option's SKSE plugin; fails with a pointer to --setup when the toolchain cache is missing.
+    echo "Building the SKSE plugin..."
+    "$ROOT/tools/build-native.sh"
+    [[ -f "$NATIVE_DLL" ]] || fail "build-native.sh did not write $NATIVE_DLL"
 fi
 # Derive the packaged PEX list from the sources so adding a script cannot
 # silently leave it out of the archive.
@@ -178,6 +191,7 @@ done
 if [[ "${NO_PACKAGE:-0}" == "1" ]]; then
     ESP_HASH=$(sha256sum "$ROOT/build/GooBelt.esp" | awk '{print $1}')
     KS_ESP_HASH=$(sha256sum "$ROOT/build/$KS_ESP_NAME" | awk '{print $1}')
+    TEMPER_ESP_HASH=$(sha256sum "$ROOT/build/$TEMPER_ESP_NAME" | awk '{print $1}')
     echo
     echo "=== GooBelt check manifest ==="
     echo "Version:  $VERSION"
@@ -189,6 +203,7 @@ if [[ "${NO_PACKAGE:-0}" == "1" ]]; then
     [[ -z "$VOICE_NOT_SHIPPED" ]] || echo "Voice:    $VOICE_NOT_SHIPPED"
     echo "ESP:      $ESP_HASH  build/GooBelt.esp"
     echo "KS ESP:   $KS_ESP_HASH  build/$KS_ESP_NAME"
+    echo "Temper ESP: $TEMPER_ESP_HASH  build/$TEMPER_ESP_NAME"
     echo "Package:  skipped (NO_PACKAGE=1)"
     exit 0
 fi
@@ -197,7 +212,8 @@ STAGE=$(mktemp -d "$ROOT/build/package.XXXXXX")
 PKG="$STAGE/pkg"
 CORE="$PKG/$CORE_DIR"
 KS="$PKG/$KS_DIR"
-mkdir -p "$CORE/Scripts" "$CORE/meshes" "$CORE/textures" "$CORE/Sound" "$PKG/fomod" "$KS"
+TEMPER="$PKG/$TEMPER_DIR"
+mkdir -p "$CORE/Scripts" "$CORE/meshes" "$CORE/textures" "$CORE/Sound" "$PKG/fomod" "$KS" "$TEMPER/SKSE/Plugins"
 cp "$ROOT/build/GooBelt.esp" "$CORE/GooBelt.esp"
 for file in "${PEX_FILES[@]}"; do
     cp "$ROOT/Scripts/$file" "$CORE/Scripts/"
@@ -227,6 +243,8 @@ cp "$FOMOD_TEMPLATE_DIR/ModuleConfig.xml" "$PKG/fomod/ModuleConfig.xml"
 xmllint --noout "$PKG/fomod/info.xml" "$PKG/fomod/ModuleConfig.xml" || fail "invalid staged FOMOD XML"
 cp "$ROOT/build/$KS_ESP_NAME" "$KS/$KS_ESP_NAME"
 cp -R "$KS_SOURCE/." "$KS/"
+cp "$ROOT/build/$TEMPER_ESP_NAME" "$TEMPER/$TEMPER_ESP_NAME"
+cp "$NATIVE_DLL" "$TEMPER/$NATIVE_DLL_ENTRY"
 
 mkdir -p "$(dirname "$OUTPUT")"
 rm -f "$TMP_ZIP"
@@ -238,6 +256,12 @@ actual_esp=$(unzip -p "$TMP_ZIP" "$CORE_DIR/GooBelt.esp" | sha256sum | awk '{pri
 expected_ks_esp=$(sha256sum "$ROOT/build/$KS_ESP_NAME" | awk '{print $1}')
 actual_ks_esp=$(unzip -p "$TMP_ZIP" "$KS_DIR/$KS_ESP_NAME" | sha256sum | awk '{print $1}')
 [[ "$expected_ks_esp" == "$actual_ks_esp" ]] || fail "archive KS Hair ESP hash does not match generated ESP"
+expected_temper_esp=$(sha256sum "$ROOT/build/$TEMPER_ESP_NAME" | awk '{print $1}')
+actual_temper_esp=$(unzip -p "$TMP_ZIP" "$TEMPER_DIR/$TEMPER_ESP_NAME" | sha256sum | awk '{print $1}')
+[[ "$expected_temper_esp" == "$actual_temper_esp" ]] || fail "archive Tempering ESP hash does not match generated ESP"
+expected_dll=$(sha256sum "$NATIVE_DLL" | awk '{print $1}')
+actual_dll=$(unzip -p "$TMP_ZIP" "$TEMPER_DIR/$NATIVE_DLL_ENTRY" | sha256sum | awk '{print $1}')
+[[ "$expected_dll" == "$actual_dll" ]] || fail "archive GooBeltNative.dll hash does not match the built DLL"
 
 EXPECTED_ENTRIES=(
     "fomod/info.xml"
@@ -251,6 +275,8 @@ EXPECTED_ENTRIES=(
     "$KS_DIR/$KS_ESP_NAME"
     "$KS_DIR/$FACE_GEOM"
     "$KS_DIR/$FACE_TINT"
+    "$TEMPER_DIR/$TEMPER_ESP_NAME"
+    "$TEMPER_DIR/$NATIVE_DLL_ENTRY"
 )
 for file in "${WARDED_TEXTURES[@]}"; do
     EXPECTED_ENTRIES+=("$CORE_DIR/textures/$file")
@@ -292,6 +318,13 @@ for entry in "${EXPECTED_ENTRIES[@]}"; do
     grep -Fxq "$entry" <<<"$ARCHIVE_ENTRIES" || fail "archive is missing $entry"
 done
 
+# The DLL and the Tempering ESP belong only to the optional folder: never in core or beside another option.
+for entry in "$CORE_DIR/$NATIVE_DLL_ENTRY" "$CORE_DIR/$TEMPER_ESP_NAME" "$KS_DIR/$NATIVE_DLL_ENTRY" "$KS_DIR/$TEMPER_ESP_NAME"; do
+    ! grep -Fxq "$entry" <<<"$ARCHIVE_ENTRIES" || fail "archive holds $entry outside $TEMPER_DIR"
+done
+[[ "$(grep -Ec '(^|/)GooBeltNative\.dll$|(^|/)GooBelt - Tempering\.esp$' <<<"$ARCHIVE_ENTRIES")" == "2" ]] \
+    || fail "the DLL and the Tempering ESP must each appear exactly once in the archive, under $TEMPER_DIR"
+
 # Every staged file must be in the archive with identical content, and the archive must hold
 # nothing else (directory entries are ignored; only files are compared).
 mkdir "$STAGE/unzipped"
@@ -308,6 +341,8 @@ STAGED_FILES=$(find "$PKG" -type f | wc -l)
 mv "$TMP_ZIP" "$OUTPUT"
 ESP_HASH=$expected_esp
 KS_ESP_HASH=$expected_ks_esp
+TEMPER_ESP_HASH=$expected_temper_esp
+DLL_HASH=$expected_dll
 ZIP_HASH=$(sha256sum "$OUTPUT" | awk '{print $1}')
 trap - EXIT
 rm -rf "$STAGE" "$GEN_LOG"
@@ -322,6 +357,8 @@ echo "Packs:    $PACK_SUMMARY"
 [[ -z "$VOICE_NOT_SHIPPED" ]] || echo "Voice:    $VOICE_NOT_SHIPPED"
 echo "ESP:      $ESP_HASH  build/GooBelt.esp"
 echo "KS ESP:   $KS_ESP_HASH  build/$KS_ESP_NAME"
+echo "Temper ESP: $TEMPER_ESP_HASH  build/$TEMPER_ESP_NAME ($TEMPER_DIR)"
+echo "DLL:      $DLL_HASH  build/native/GooBeltNative.dll ($TEMPER_DIR/$NATIVE_DLL_ENTRY)"
 echo "ZIP:      $ZIP_HASH  $OUTPUT"
-echo "Archive:  FOMOD, ESPs, SEQ, README, TESTPLAN, assets, PEX:"
+echo "Archive:  FOMOD, ESPs, DLL, SEQ, README, TESTPLAN, assets, PEX:"
 printf '          %s\n' "${PEX_FILES[@]}"

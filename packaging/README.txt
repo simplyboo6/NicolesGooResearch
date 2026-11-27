@@ -5,7 +5,7 @@ Requires: SKSE64, Address Library for SKSE Plugins, PapyrusUtil, SexLab, Devious
 (plus the Devious Devices SE/AE 5.2 assets, below) and Unforgiving Devices. HearthFires.esm is also a master (Phase 5, Nicole's
 Ring); it ships with every Skyrim SE/AE install.
 
-Install: add this archive in MO2 (mod name "Nicole's Goo Research"). A FOMOD installer opens with two
+Install: add this archive in MO2 (mod name "Nicole's Goo Research"). A FOMOD installer opens with three
 pages. Page 1, "Nicole's hair":
   Vanilla hair (default)   Nicole keeps her vanilla hairstyle. Nothing extra is installed.
   KS Hairdos hair          Gives Nicole the KS Hairdos hair "0Nomi" through the optional patch
@@ -18,6 +18,13 @@ Page 2, "Nicole's voice for other mods" (optional checkboxes; each is preselecte
   SexLab Romance           Nicole's voice for SexLab Romance dialogue; needs SexLab Romance.esp.
   Nether's Follower Framework  Nicole's voice for NFF dialogue; needs nwsFollowerFramework.esp.
 (Her voice for Unforgiving Devices dialogue is always installed.) Voice files only; no plugin is added.
+Page 3, "Tempering" (optional checkbox, not selected by default):
+  Tempering support        Lets you temper the armored Soul-Goo pieces at an armor workbench (one Ebony Ingot each) and makes the
+                           tempered armor count while a piece is worn and locked (about 1-2 s after it locks or after you leave the
+                           menu). Installs the SKSE plugin SKSE/Plugins/GooBeltNative.dll and the light plugin
+                           GooBelt - Tempering.esp (enable it after GooBelt.esp). Needs SKSE64 and Address Library for SKSE
+                           Plugins. Without it nothing changes: the armored pieces cannot be tempered. Log: GooBeltNative.log in
+                           the SKSE log folder.
 Then enable GooBelt.esp after its masters, in this order:
   Skyrim.esm
   Dawnguard.esm                     (Skyrim DLC, included with SE/AE: some of Nicole's spells)
@@ -54,8 +61,9 @@ copies of them.
 
 Saves: saves from before 0.3.128 are not supported. Start a new game or load a save made on 0.3.128 or later.
 
-Contents (the archive holds fomod/ plus two folders: "00 Core" is always installed, "10 KS Hair" only
-with the KS Hairdos hair option; paths below are inside "00 Core"):
+Contents (the archive holds fomod/ plus folders: "00 Core" is always installed, "10 KS Hair" only
+with the KS Hairdos hair option, "30 Tempering" only with the Tempering support option, and the "2x Voice" folders only with their
+voice options; paths below are inside "00 Core"):
   GooBelt.esp
   Scripts/GooBelt_InitScript.pex
   Scripts/GooBelt_BeltRenderScript.pex
@@ -97,6 +105,9 @@ with the KS Hairdos hair option; paths below are inside "00 Core"):
   GooBelt - KS Hair.esp
   meshes/actors/character/facegendata/facegeom/GooBelt.esp/00000811.nif   (overwrites the Core copy)
   textures/actors/character/facegendata/facetint/GooBelt.esp/00000811.dds (overwrites the Core copy)
+"30 Tempering" (Tempering support option only):
+  GooBelt - Tempering.esp
+  SKSE/Plugins/GooBeltNative.dll
 
 Phases 2 and 3 (Goo Protection and the evolution quests):
 - Generic guards comment when the player is visibly wearing Devious Devices.

@@ -21,7 +21,7 @@ add_commonlibsse_plugin(
     USE_ADDRESS_LIBRARY
     SOURCES
     src/main.cpp
-    src/TemperProbe.cpp
+    src/Tempering.cpp
 )
 target_precompile_headers(${PROJECT_NAME} PRIVATE src/PCH.h)
 target_compile_definitions(${PROJECT_NAME} PRIVATE WIN32_LEAN_AND_MEAN NOMINMAX UNICODE _UNICODE)

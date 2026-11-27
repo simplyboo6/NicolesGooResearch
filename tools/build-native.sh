@@ -1,11 +1,11 @@
 #!/bin/bash
-# Builds the optional SKSE plugin (native/) into build/native/GooBeltNative.dll on Linux: clang-cl and lld-link
+# Builds the optional SKSE plugin (native/; the armored Soul-Goo tempering sync) into build/native/GooBeltNative.dll on Linux: clang-cl and lld-link
 # against the MSVC CRT and Windows SDK unpacked by xwin, with CommonLibSSE-GG from vcpkg. Runs the same way on an
 # Ubuntu CI runner with LLVM installed.
 #
 # Usage:
 #   tools/build-native.sh --setup     Download xwin, splat the SDK (accepts the Microsoft license) and bootstrap vcpkg.
-#   tools/build-native.sh             Configure and build, check the DLL's exports and imports, stage the probe zip.
+#   tools/build-native.sh             Configure and build build/native/GooBeltNative.dll, then check its exports and imports.
 #
 # Environment:
 #   GOOBELT_NATIVE_CACHE  Tool cache (default: $HOME/.cache/goobelt-native): xwin, the splatted SDK, vcpkg and its
@@ -114,7 +114,6 @@ done
 link_sdk_lib_aliases
 command -v cmake >/dev/null 2>&1 || fail "cmake not found"
 command -v ninja >/dev/null 2>&1 || fail "ninja not found"
-command -v zip >/dev/null 2>&1 || fail "zip not found"
 
 export VCPKG_ROOT="$CACHE/vcpkg"
 export VCPKG_DEFAULT_BINARY_CACHE="$CACHE/vcpkg-archives"
@@ -135,11 +134,4 @@ cmake --build "$BUILD_DIR"
 cp "$BUILD_DIR/$PLUGIN.dll" "$OUT_DIR/$PLUGIN.dll"
 check_dll "$OUT_DIR/$PLUGIN.dll"
 
-# The MO2-installable probe: the DLL alone, at its game-relative path.
-STAGE="$OUT_DIR/stage"
-rm -rf "$STAGE" "$OUT_DIR/${PLUGIN}Probe.zip"
-mkdir -p "$STAGE/SKSE/Plugins"
-cp "$OUT_DIR/$PLUGIN.dll" "$STAGE/SKSE/Plugins/"
-(cd "$STAGE" && zip -qrX "$OUT_DIR/${PLUGIN}Probe.zip" SKSE)
 echo "DLL: build/native/$PLUGIN.dll sha256 $(sha256sum "$OUT_DIR/$PLUGIN.dll" | awk '{print $1}')"
-echo "Package: build/native/${PLUGIN}Probe.zip"
