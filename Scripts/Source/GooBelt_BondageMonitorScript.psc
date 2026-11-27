@@ -171,6 +171,23 @@ Int Function CatsuitColor(Actor akPlayer)
     if GooBelt_Utils.WearsAnyOf(akPlayer, WhiteCatsuitList)
         return 2
     endif
+    ; A jail strip took the rendered suit away but the lock record still holds its inventory item: its color, not black
+    ; (the repair brings the suit back).
+    String loc_key = GooBelt_Utils.LockedDevicesKey()
+    Int loc_index = StorageUtil.FormListCount(akPlayer, loc_key)
+    while loc_index > 0
+        loc_index -= 1
+        Armor loc_inventory = StorageUtil.FormListGet(akPlayer, loc_key, loc_index) as Armor
+        if loc_inventory && akPlayer.GetItemCount(loc_inventory) > 0
+            Armor loc_rendered = zadNativeFunctions.GetRenderDevice(loc_inventory)
+            if loc_rendered && RedCatsuitList && RedCatsuitList.HasForm(loc_rendered)
+                return 1
+            endif
+            if loc_rendered && WhiteCatsuitList && WhiteCatsuitList.HasForm(loc_rendered)
+                return 2
+            endif
+        endif
+    endwhile
     return 0
 EndFunction
 

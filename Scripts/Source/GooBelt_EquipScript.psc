@@ -68,6 +68,8 @@ Event OnContainerChanged(ObjectReference akNewContainer, ObjectReference akOldCo
         && !GooBelt_Utils.IsRemovalAuthorized(loc_player) \
         && StorageUtil.GetIntValue(loc_player, "UD_ignoreEvent" + deviceInventory, 0) == 0
         Debug.Trace("GooBelt: " + deviceName + " was moved into " + akNewContainer + " while locked on the player; moving it back")
+        ; Marks the strip as under way for the bondage monitor's and the temper sync's wait (GooBelt_WardedMonitorScript.IsRepairPending).
+        StorageUtil.SetFloatValue(loc_player, GooBelt_Utils.JailStripAtKey(), Utility.GetCurrentRealTime())
         akNewContainer.RemoveItem(deviceInventory, 1, True, akOldContainer)
         return
     endif

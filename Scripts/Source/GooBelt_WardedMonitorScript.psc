@@ -928,11 +928,16 @@ Function ScheduleRepair(Float afSeconds)
     endif
 EndFunction
 
-; True while the bondage monitor must not judge the player's devices: a repair pass is running, or a recorded device is held
+; True while the bondage monitor must not judge the player's devices: a repair pass is running, a jail strip is recent
+; (GooBelt_Utils.IsJailStripRecent), or a recorded device is held
 ; without its rendered copy and its repair has attempts left. A scheduled repair alone does not count, so a plain device
 ; add or remove never holds the monitor back.
 Bool Function IsRepairPending(Actor akPlayer)
     If _repairing
+        return True
+    EndIf
+    ; The strip spreads over a few seconds, so the missing copies may not show yet; the stamp covers that gap.
+    If GooBelt_Utils.IsJailStripRecent(akPlayer)
         return True
     EndIf
     String loc_key = GooBelt_Utils.LockedDevicesKey()
@@ -1013,6 +1018,8 @@ Function RepairMissingRenders()
     EndWhile
     If !loc_again
         StorageUtil.UnsetIntValue(Game.GetPlayer(), RepairBondageWasActiveKey)
+        ; Everything is back: the strip is over, so the monitor need not wait out the rest of the window.
+        StorageUtil.UnsetFloatValue(Game.GetPlayer(), GooBelt_Utils.JailStripAtKey())
     EndIf
     _repairing = False
     If !loc_again
@@ -1029,6 +1036,8 @@ Function ResetRepairFailures()
     Actor loc_player = Game.GetPlayer()
     ; A burst that was running when the game was saved or loaded is scheduled again right after.
     StorageUtil.UnsetIntValue(loc_player, RepairBondageWasActiveKey)
+    ; Real time restarts with the game, so a stamp from the previous session is meaningless.
+    StorageUtil.UnsetFloatValue(loc_player, GooBelt_Utils.JailStripAtKey())
     Int loc_index = StorageUtil.FormListCount(loc_player, GooBelt_Utils.LockedDevicesKey())
     While loc_index > 0
         loc_index -= 1
