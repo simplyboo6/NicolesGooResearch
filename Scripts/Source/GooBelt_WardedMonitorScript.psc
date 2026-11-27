@@ -1194,10 +1194,15 @@ Bool Function RepairOne(Actor akPlayer, Armor akInventory, Armor akRendered)
             akPlayer.RemoveItem(akRendered, loc_renderedCount, True)
         EndIf
         If loc_extraInventory > 0
-            ; Which copy RemoveItem takes is the engine's choice, so the repair cannot keep the tempered one on purpose. An armored
-            ; piece's temper comes back from the actor's record (GooBelt_SoulGooPlayerAlias.SyncTemper), which this path never
-            ; clears; the repair does not depend on GooBeltNative.dll.
-            akPlayer.RemoveItem(akInventory, loc_extraInventory, True)
+            ; Which copy a plain RemoveItem takes is the engine's choice, so with GooBeltNative.dll the native keeps the best one
+            ; (enchanted, then the highest temper, then the worn one) and removes the rest. Without it the engine chooses, and an
+            ; armored piece's temper comes back from the actor's record (GooBelt_SoulGooPlayerAlias.SyncTemper), which this path
+            ; never clears.
+            If SKSE.GetPluginVersion("GooBeltNative") > 0 && GooBeltNative.RemoveWeakestCopies(akPlayer, akInventory, 1)
+                Debug.Trace("GooBelt: repair kept the best copy of " + akInventory + " (native)")
+            Else
+                akPlayer.RemoveItem(akInventory, loc_extraInventory, True)
+            EndIf
         EndIf
         Utility.Wait(GooBelt_Utils.RemoveSettleSeconds())
         GooBelt_Utils.ClearIgnoreUnequip(akPlayer, akInventory)

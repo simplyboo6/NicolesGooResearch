@@ -18,5 +18,11 @@ Bool Function SetWornTemper(Actor akActor, Armor akItem, Float afHealth) Global 
 ; argument is None.
 Float Function GetMaxTemper(Actor akActor, Armor akItem) Global Native
 
+; Keeps the aiKeep best copies of akItem in akActor's inventory and removes the rest (the quiet way: nothing is moved or
+; dropped). Best is enchanted first, then the higher temper, then the worn copy. Rescans after each removal; at most 16 are
+; removed per call. True when it removed anything. A copy with no extra data is taken first; which copy the engine takes
+; when no extra list is named is reasoned, unverified. The caller sets UD's ignore flag first when DD would re-equip.
+Bool Function RemoveWeakestCopies(Actor akActor, Armor akItem, Int aiKeep) Global Native
+
 ; The plugin's native interface version (1).
 Int Function GetVersion() Global Native

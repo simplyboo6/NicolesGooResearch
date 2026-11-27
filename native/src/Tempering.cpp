@@ -34,6 +34,8 @@ namespace GooBelt::Tempering
         constexpr float kHealthEpsilon = 0.001F;
         // Returned by GetWornTemper when the item is not worn or the arguments are unusable.
         constexpr float kNotWorn = -1.0F;
+        // The most copies one RemoveWeakestCopies call removes.
+        constexpr int kMaxRemovals = 16;
 
         std::atomic<std::thread::id> dataLoadedThread{};
         std::atomic_bool             firstCallLogged{ false };
@@ -197,6 +199,102 @@ namespace GooBelt::Tempering
             return true;
         }
 
+        // How much a copy is worth keeping: enchanted first, then the higher temper, then the worn one on a tie.
+        struct CopyRank
+        {
+            bool  enchanted{ false };
+            float health{ kBaseHealth };
+            bool  worn{ false };
+        };
+
+        // True when a is worse than b.
+        bool IsWeaker(const CopyRank& a, const CopyRank& b)
+        {
+            if (a.enchanted != b.enchanted) {
+                return !a.enchanted;
+            }
+            if (std::abs(a.health - b.health) > kHealthEpsilon) {
+                return a.health < b.health;
+            }
+            return !a.worn && b.worn;
+        }
+
+        // The number of copies of the item in the actor's inventory (0 when it has none).
+        std::int32_t CountOf(RE::Actor* a_actor, RE::TESObjectARMO* a_armor)
+        {
+            std::int32_t total = 0;
+            const auto   items = a_actor->GetInventory([a_armor](RE::TESBoundObject& a_object) { return &a_object == a_armor; });
+            for (const auto& [object, data] : items) {
+                if (object == a_armor) {
+                    total += data.first;
+                }
+            }
+            return total;
+        }
+
+        // Removes the one weakest copy of the item. Rescanned for every removal, so no list pointer outlives the call that
+        // removes one. A copy with no extra list (no temper, no enchantment, not worn) ranks below every listed copy.
+        bool RemoveOneWeakest(RE::Actor* a_actor, RE::TESObjectARMO* a_armor)
+        {
+            const auto total = CountOf(a_actor, a_armor);
+            auto*      changes = a_actor->GetInventoryChanges(true);
+            if (total <= 0 || !changes || !changes->entryList) {
+                return false;
+            }
+            RE::ExtraDataList* weakest = nullptr;
+            CopyRank           weakestRank;
+            std::int32_t       listed = 0;
+            for (auto* entry : *changes->entryList) {
+                if (!entry || entry->object != a_armor || !entry->extraLists) {
+                    continue;
+                }
+                for (auto* list : *entry->extraLists) {
+                    if (!list) {
+                        continue;
+                    }
+                    ++listed;
+                    const CopyRank rank{ list->HasType(RE::ExtraDataType::kEnchantment), HealthOf(list), IsWornList(list) };
+                    if (!weakest || IsWeaker(rank, weakestRank)) {
+                        weakest = list;
+                        weakestRank = rank;
+                    }
+                }
+            }
+            if (total > listed) {
+                // A plain copy exists; the engine takes one without extra data when none is named.
+                weakest = nullptr;
+            }
+            if (!weakest && total <= listed) {
+                return false;
+            }
+            const auto before = total;
+            a_actor->RemoveItem(a_armor, 1, RE::ITEM_REMOVE_REASON::kRemove, weakest, nullptr);
+            const auto after = CountOf(a_actor, a_armor);
+            SKSE::log::info("RemoveWeakestCopies: actor {:08X} item {:08X}: removed a {} copy (enchanted {}, temper {:.4f}, worn {}); {} -> {}.",
+                a_actor->GetFormID(), a_armor->GetFormID(), weakest ? "listed" : "plain", weakestRank.enchanted, weakestRank.health,
+                weakestRank.worn, before, after);
+            return after < before;
+        }
+
+        // Keeps the aiKeep best copies of the item and removes the rest. True when it removed anything.
+        bool RemoveWeakestCopies(RE::StaticFunctionTag*, RE::Actor* a_actor, RE::TESObjectARMO* a_item, std::int32_t a_keep)
+        {
+            NoteFirstCall();
+            if (!a_actor || !a_item || a_keep < 0) {
+                SKSE::log::info("RemoveWeakestCopies: bad arguments.");
+                return false;
+            }
+            bool removedAny = false;
+            // Bounded: a stuck removal cannot spin the VM thread.
+            for (int i = 0; i < kMaxRemovals && CountOf(a_actor, a_item) > a_keep; ++i) {
+                if (!RemoveOneWeakest(a_actor, a_item)) {
+                    break;
+                }
+                removedAny = true;
+            }
+            return removedAny;
+        }
+
         std::int32_t GetVersion(RE::StaticFunctionTag*)
         {
             NoteFirstCall();
@@ -211,6 +309,7 @@ namespace GooBelt::Tempering
         a_vm->RegisterFunction("CopyWornTemper"sv, kScript, CopyWornTemper);
         a_vm->RegisterFunction("SetWornTemper"sv, kScript, SetWornTemper);
         a_vm->RegisterFunction("GetMaxTemper"sv, kScript, GetMaxTemper);
+        a_vm->RegisterFunction("RemoveWeakestCopies"sv, kScript, RemoveWeakestCopies);
         a_vm->RegisterFunction("GetVersion"sv, kScript, GetVersion);
         SKSE::log::info("Registered the {} Papyrus natives.", kScript);
         return true;

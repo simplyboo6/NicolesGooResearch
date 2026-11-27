@@ -52,6 +52,28 @@ Event OnUnequipped(Actor akActor)
     _lastUnequipActor = None
 EndEvent
 
+; JAIL. On arrest the jail moves the player's items into the crime faction's chest. For a locked device DD's
+; zadEquipScript.OnContainerChanged then runs "switching containers" and calls akNewContainer.RemoveItem(deviceInventory, 1, true)
+; with no destination (zadEquipScript.psc:425-427), which destroys the instance in the chest with its temper and enchantment;
+; its OnUnequipped "Caught and prevented unauthorized removal" branch then gives the player a new plain copy by EquipItem
+; (:281-289). Which of the two runs first is a race (unequipMutex). The device is therefore moved straight back, the way UD
+; returns a device (UD_CustomDevice_EquipScript.psc:190-195), and DD's handler never sees the move. Only for the last
+; copy of a device on the lock record that the player moves into a non-actor container with no removal authorized
+; and no UD ignore flag set; every other case, and an actor as the new container, is left to the parent unchanged.
+Event OnContainerChanged(ObjectReference akNewContainer, ObjectReference akOldContainer)
+    Actor loc_player = Game.GetPlayer()
+    if deviceInventory && akOldContainer == loc_player && akNewContainer && !(akNewContainer as Actor) \
+        && loc_player.GetItemCount(deviceInventory) == 0 \
+        && StorageUtil.FormListHas(loc_player, GooBelt_Utils.LockedDevicesKey(), deviceInventory) \
+        && !GooBelt_Utils.IsRemovalAuthorized(loc_player) \
+        && StorageUtil.GetIntValue(loc_player, "UD_ignoreEvent" + deviceInventory, 0) == 0
+        Debug.Trace("GooBelt: " + deviceName + " was moved into " + akNewContainer + " while locked on the player; moving it back")
+        akNewContainer.RemoveItem(deviceInventory, 1, True, akOldContainer)
+        return
+    endif
+    parent.OnContainerChanged(akNewContainer, akOldContainer)
+EndEvent
+
 Function DeviceMenu(Int msgChoice = 0)
     ; UD's DeviceMenu always resolves the player's device. When the same belt is
     ; also worn by an NPC, its OnUnequipped event would otherwise open a second
