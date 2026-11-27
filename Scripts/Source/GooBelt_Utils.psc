@@ -405,6 +405,8 @@ Function RemoveDeviceOnce(Actor akActor, UDCustomDeviceMain akMain, Armor akInve
     if !IsDevicePresent(akActor, akInventory, akRendered, akKeyword, abDestroy)
         ; An authorized removal that worked: the device must not be repaired as a lost one. A failed one keeps its record.
         ForgetLockedDevice(akActor, akInventory)
+        ; A later fresh copy must not inherit the temper. Only an authorized removal clears it, never the jail/repair path.
+        StorageUtil.UnsetFloatValue(akActor, TemperRecordKey(akInventory))
         if loc_device
             FinishUDRemoval(akActor, akMain, loc_device, asLabel)
         endif
@@ -594,6 +596,11 @@ Function RecordLockedDevice(Actor akActor, Form akInventory) Global
     if akInventory && akActor == Game.GetPlayer()
         StorageUtil.FormListAdd(akActor, LockedDevicesKey(), akInventory, False)
     endif
+EndFunction
+
+; Float on the actor: the best temper seen on an armored Soul-Goo piece (GooBelt_SoulGooPlayerAlias.SyncTemper restores it).
+String Function TemperRecordKey(Form akInventory) Global
+    return "GooBelt_Temper_" + akInventory
 EndFunction
 
 Function ForgetLockedDevice(Actor akActor, Form akInventory) Global

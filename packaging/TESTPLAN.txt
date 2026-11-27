@@ -304,7 +304,7 @@ SM11b — Optional tempering (only with the "Tempering support" option installed
       piece is offered at an armor workbench.
   Check:
     [ ] The recipe costs one Ebony Ingot and the item name shows the quality.
-    [ ] The armor value rises 1-2 s after the menu closes, again 1-2 s after the relock, and stays after the load.
+    [ ] The armor value rises a few seconds after the menu closes (the catsuit up to ~20 s), again after the relock, and stays after the load.
     [ ] GooBeltNative.log (SKSE log folder) shows "CopyWornTemper" lines; without the option nothing is offered and there is no log.
   If it fails: docs/testplan-full.txt TM1-TM8; send GooBeltNative.log back.
 

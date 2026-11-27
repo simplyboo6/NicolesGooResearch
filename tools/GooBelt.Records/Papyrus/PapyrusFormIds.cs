@@ -96,7 +96,7 @@ internal static class PapyrusFormIds
             if (pieces[index].Item1.ID != pieces[0].Item1.ID + 2u * (uint)index
                 || pieces[index].Item2.ID != pieces[index].Item1.ID + 1u)
             {
-                throw new InvalidOperationException("The armored Soul-Goo FormIDs are not contiguous pairs; fix ArmouredSoulGooInventory.");
+                throw new InvalidOperationException("The armored Soul-Goo FormIDs are not contiguous pairs; fix ArmoredSoulGooInventory.");
             }
         }
 
@@ -179,14 +179,14 @@ internal static class PapyrusFormIds
         Line("EndFunction");
         var armoured = ArmouredPieces();
         Line("");
-        Line("; The armored Soul-Goo pieces: how many, and each one's inventory item by index 0 to ArmouredSoulGooCount() - 1 (Heavy then");
+        Line("; The armored Soul-Goo pieces: how many, and each one's inventory item by index 0 to ArmoredSoulGooCount() - 1 (Heavy then");
         Line("; Light; Black, Red, White; catsuit, gloves, boots, hood). The rendered copy is zadNativeFunctions.GetRenderDevice of it.");
-        Line("Int Function ArmouredSoulGooCount() Global");
+        Line("Int Function ArmoredSoulGooCount() Global");
         Line($"    return {armoured.Count}");
         Line("EndFunction");
         Line("");
-        Line("Int Function ArmouredSoulGooInventory(Int aiIndex) Global");
-        Line("    if aiIndex < 0 || aiIndex >= ArmouredSoulGooCount()");
+        Line("Int Function ArmoredSoulGooInventory(Int aiIndex) Global");
+        Line("    if aiIndex < 0 || aiIndex >= ArmoredSoulGooCount()");
         Line("        return 0");
         Line("    endif");
         Line($"    return {Hex(armoured[0].Inventory)} + 2 * aiIndex");

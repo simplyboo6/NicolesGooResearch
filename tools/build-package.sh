@@ -149,8 +149,11 @@ while IFS=$'\t' read -r pack _ count; do
     PACK_EXPECTED[$pack]=$count
 done < <(python3 "$ROOT/tools/voice/generate.py" pack-manifest)
 
-# Remove the previous outputs so the existence checks below cannot pass on leftovers.
-rm -f "$ROOT/build/GooBelt.esp" "$ROOT/build/$KS_ESP_NAME" "$ROOT/build/$TEMPER_ESP_NAME" "$ROOT/build/seq/GooBelt.seq" "$NATIVE_DLL"
+# Remove the previous outputs so the existence checks below cannot pass on leftovers. The DLL goes only when it is rebuilt.
+if [[ "${NO_PACKAGE:-0}" != "1" ]]; then
+    rm -f "$NATIVE_DLL"
+fi
+rm -f "$ROOT/build/GooBelt.esp" "$ROOT/build/$KS_ESP_NAME" "$ROOT/build/$TEMPER_ESP_NAME" "$ROOT/build/seq/GooBelt.seq"
 
 echo "Generating ESP..."
 "$DOTNET" restore "$ROOT/tools/GooBelt.Records/GooBelt.Records.csproj" --locked-mode

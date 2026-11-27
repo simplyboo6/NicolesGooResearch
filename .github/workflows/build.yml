@@ -46,7 +46,8 @@ jobs:
           wget -qO /tmp/llvm.sh https://apt.llvm.org/llvm.sh
           chmod +x /tmp/llvm.sh
           sudo /tmp/llvm.sh 19
-          sudo apt-get install -y --no-install-recommends lld-19 llvm-19 cmake ninja-build
+          # clang-cl is in clang-tools-19, which llvm.sh does not install by default.
+          sudo apt-get install -y --no-install-recommends clang-tools-19 lld-19 llvm-19 cmake ninja-build
 
       # xwin's downloaded SDK, vcpkg and its binary cache; keyed on everything that decides what they hold.
       - name: Cache native toolchain

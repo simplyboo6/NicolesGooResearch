@@ -1194,6 +1194,9 @@ Bool Function RepairOne(Actor akPlayer, Armor akInventory, Armor akRendered)
             akPlayer.RemoveItem(akRendered, loc_renderedCount, True)
         EndIf
         If loc_extraInventory > 0
+            ; Which copy RemoveItem takes is the engine's choice, so the repair cannot keep the tempered one on purpose. An armored
+            ; piece's temper comes back from the actor's record (GooBelt_SoulGooPlayerAlias.SyncTemper), which this path never
+            ; clears; the repair does not depend on GooBeltNative.dll.
             akPlayer.RemoveItem(akInventory, loc_extraInventory, True)
         EndIf
         Utility.Wait(GooBelt_Utils.RemoveSettleSeconds())

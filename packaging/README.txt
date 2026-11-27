@@ -22,8 +22,8 @@ Page 2, "Nicole's voice for other mods" (optional checkboxes; each is preselecte
 (Her voice for Unforgiving Devices dialogue is always installed.) Voice files only; no plugin is added.
 Page 3, "Tempering" (checkbox, selected by default):
   Tempering support        Lets you temper the armored Soul-Goo pieces at an armor workbench (one Ebony Ingot each) and makes the
-                           tempered armor count while a piece is worn and locked (about 1-2 s after it locks or after you leave the
-                           menu). Installs the SKSE plugin SKSE/Plugins/GooBeltNative.dll and the light plugin
+                           tempered armor count while a piece is worn and locked (a few seconds after it locks or after you leave the
+                           menu; the catsuit can take up to ~20 s). Installs the SKSE plugin SKSE/Plugins/GooBeltNative.dll and the light plugin
                            GooBelt - Tempering.esp (enable it after GooBelt.esp; tick it in MO2's
                            plugin list if MO2 leaves it unticked after install). Needs SKSE64 and Address Library for SKSE
                            Plugins. Without it nothing changes: the armored pieces cannot be tempered. Log: GooBeltNative.log in

@@ -148,6 +148,30 @@ Function ScheduleKeywordRestore()
     RegisterForSingleUpdate(KeywordRestoreSeconds)
 EndFunction
 
+; Devious Interests compatibility: removes ArmorCuirass (PO3 form edits last for the session) from an armored catsuit's
+; inventory and rendered records before the catsuit is equipped, so Devious Interests' OnObjectEquipped does not strip it,
+; and (re)starts the restore timer. Does nothing for another piece. Shared by GooBelt_EquipScript and the temper sync.
+Function HideCuirassForEquip(Armor akInventory, Armor akRendered)
+    Keyword loc_keyword = GooBelt_Utils.ArmorCuirassKeyword()
+    if !loc_keyword || !ArmouredCatsuitList || !DeviousInterestsInstalled() \
+        || !zadNativeFunctions.PluginInstalled(GooBelt_Utils.Po3PluginName())
+        return
+    endif
+    if !ArmouredCatsuitList.HasForm(akInventory) && !ArmouredCatsuitList.HasForm(akRendered)
+        return
+    endif
+    if akInventory && akInventory.HasKeyword(loc_keyword)
+        PO3_SKSEFunctions.RemoveKeywordOnForm(akInventory, loc_keyword)
+        Debug.Trace("GooBelt: hid " + loc_keyword + " on " + akInventory + " for the equip")
+    endif
+    if akRendered && akRendered.HasKeyword(loc_keyword)
+        PO3_SKSEFunctions.RemoveKeywordOnForm(akRendered, loc_keyword)
+        Debug.Trace("GooBelt: hid " + loc_keyword + " on " + akRendered + " for the equip")
+    endif
+    ; Also when it was already hidden: a later equip must push the restore back.
+    ScheduleKeywordRestore()
+EndFunction
+
 Event OnUpdate()
     RestoreCuirassKeyword()
 EndEvent

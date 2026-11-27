@@ -10,5 +10,13 @@ Float Function GetWornTemper(Actor akActor, Armor akItem) Global Native
 ; and then the caller must unequip and re-equip akRendered for the engine to count it. Never equips anything itself.
 Bool Function CopyWornTemper(Actor akActor, Armor akInventory, Armor akRendered) Global Native
 
+; Writes afHealth as akItem's worn temper (removing it for 1.0). True only when the value changed; for a rendered copy the
+; caller must then unequip and re-equip it. Never equips anything itself.
+Bool Function SetWornTemper(Actor akActor, Armor akItem, Float afHealth) Global Native
+
+; The highest temper over all of akItem's entries in akActor's inventory, worn or not: 1.0 when none has one, -1.0 when an
+; argument is None.
+Float Function GetMaxTemper(Actor akActor, Armor akItem) Global Native
+
 ; The plugin's native interface version (1).
 Int Function GetVersion() Global Native

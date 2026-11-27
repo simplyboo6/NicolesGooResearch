@@ -7,13 +7,18 @@
 // (PLAN.md, docs/native-temper-probe.md): writing the value alone, or Actor::WornArmorChanged(), does not change the counted armor.
 //
 // The plugin has no threads, event sinks or tasks of its own. Everything runs inside a Papyrus call. Natives registered without
-// the callable-from-tasklets flag (the default here) run on the game thread, frame-synced with the VM; that is community knowledge
-// (reasoned, not proven from VM source). The 0.3.161 plugin ran from SKSE's AddTask queue, which SKSE also drains from a BSJobs
-// worker, and crashed walking an inventory list while UD re-rendered devices after a load.
+// the callable-from-tasklets flag (the default here) run on Papyrus VM job threads: the play test showed several different
+// threads, not the kDataLoaded one (observed). That is the same context as SKSE's own WornObject.SetItemHealthPercent and
+// EquipItemEx (SKSE PapyrusWornObject.cpp:526, :384-390, :103-118), which walk the inventory the same unlocked way and edit
+// ExtraHealth, here through CommonLib's locking ExtraDataList accessors. Remaining risk (reasoned, unverified): another VM
+// thread changing the same actor's entryList mid-walk, as with the vanilla and SKSE natives. The 0.3.161 plugin ran from SKSE's
+// AddTask queue, which SKSE also drains from a BSJobs worker, and crashed walking an inventory list while UD re-rendered devices
+// after a load.
 
 #include "Tempering.h"
 
 #include <atomic>
+#include <algorithm>
 #include <cmath>
 
 namespace GooBelt::Tempering
@@ -79,6 +84,28 @@ namespace GooBelt::Tempering
             return nullptr;
         }
 
+        // The highest ExtraHealth over every extra list of the item's inventory entries, worn or not.
+        // Returns kBaseHealth when none carries one.
+        float MaxHealthOf(RE::Actor* a_actor, const RE::TESObjectARMO* a_armor)
+        {
+            float best = kBaseHealth;
+            auto* changes = a_actor->GetInventoryChanges(true);
+            if (!changes || !changes->entryList) {
+                return best;
+            }
+            for (auto* entry : *changes->entryList) {
+                if (!entry || entry->object != a_armor || !entry->extraLists) {
+                    continue;
+                }
+                for (auto* list : *entry->extraLists) {
+                    if (list) {
+                        best = std::max(best, HealthOf(list));
+                    }
+                }
+            }
+            return best;
+        }
+
         void SetHealth(RE::ExtraDataList* a_list, float a_health)
         {
             if (std::abs(a_health - kBaseHealth) <= kHealthEpsilon) {
@@ -106,6 +133,41 @@ namespace GooBelt::Tempering
             const auto health = HealthOf(list);
             SKSE::log::info("GetWornTemper: actor {:08X} item {:08X} reads {:.4f}.", a_actor->GetFormID(), a_item->GetFormID(), health);
             return health;
+        }
+
+        // Writes the temper onto the item's worn entry; the caller re-equips the item when it is rendered. True only on change.
+        bool SetWornTemper(RE::StaticFunctionTag*, RE::Actor* a_actor, RE::TESObjectARMO* a_item, float a_health)
+        {
+            NoteFirstCall();
+            if (!a_actor || !a_item || !std::isfinite(a_health) || a_health <= 0.0F) {
+                SKSE::log::info("SetWornTemper: bad arguments.");
+                return false;
+            }
+            auto* list = FindWornList(a_actor, a_item);
+            if (!list) {
+                SKSE::log::info("SetWornTemper: actor {:08X} item {:08X} is not worn.", a_actor->GetFormID(), a_item->GetFormID());
+                return false;
+            }
+            const auto current = HealthOf(list);
+            if (std::abs(a_health - current) <= kHealthEpsilon) {
+                return false;
+            }
+            SetHealth(list, a_health);
+            SKSE::log::info("SetWornTemper: actor {:08X} item {:08X}: {:.4f} -> {:.4f}.", a_actor->GetFormID(), a_item->GetFormID(), current,
+                a_health);
+            return true;
+        }
+
+        float GetMaxTemper(RE::StaticFunctionTag*, RE::Actor* a_actor, RE::TESObjectARMO* a_item)
+        {
+            NoteFirstCall();
+            if (!a_actor || !a_item) {
+                SKSE::log::info("GetMaxTemper: bad arguments.");
+                return kNotWorn;
+            }
+            const auto best = MaxHealthOf(a_actor, a_item);
+            SKSE::log::info("GetMaxTemper: actor {:08X} item {:08X} reads {:.4f}.", a_actor->GetFormID(), a_item->GetFormID(), best);
+            return best;
         }
 
         bool CopyWornTemper(RE::StaticFunctionTag*, RE::Actor* a_actor, RE::TESObjectARMO* a_inventory, RE::TESObjectARMO* a_rendered)
@@ -144,9 +206,11 @@ namespace GooBelt::Tempering
 
     bool RegisterPapyrus(RE::BSScript::IVirtualMachine* a_vm)
     {
-        // The default callableFromTasklets=false: the VM runs these frame-synced on the game thread.
+        // The default callableFromTasklets=false: they run on Papyrus VM job threads (observed; see the file header).
         a_vm->RegisterFunction("GetWornTemper"sv, kScript, GetWornTemper);
         a_vm->RegisterFunction("CopyWornTemper"sv, kScript, CopyWornTemper);
+        a_vm->RegisterFunction("SetWornTemper"sv, kScript, SetWornTemper);
+        a_vm->RegisterFunction("GetMaxTemper"sv, kScript, GetMaxTemper);
         a_vm->RegisterFunction("GetVersion"sv, kScript, GetVersion);
         SKSE::log::info("Registered the {} Papyrus natives.", kScript);
         return true;

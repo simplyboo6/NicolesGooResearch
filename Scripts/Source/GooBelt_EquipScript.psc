@@ -29,21 +29,11 @@ Function HideKeywordForEquip()
         return
     endif
     GooBelt_SoulGooMonitorScript loc_monitor = GooBelt_Utils.SoulGooMonitor()
-    if !loc_monitor || !loc_monitor.DeviousInterestsInstalled() || !zadNativeFunctions.PluginInstalled(GooBelt_Utils.Po3PluginName())
-        return
+    if loc_monitor
+        ; The rendered record carries the keyword too (it holds the counted armor rating), and DD equips it as well, so
+        ; Devious Interests' handler sees it on that equip.
+        loc_monitor.HideCuirassForEquip(deviceInventory, deviceRendered)
     endif
-    if deviceInventory.HasKeyword(HideOnEquipKeyword)
-        PO3_SKSEFunctions.RemoveKeywordOnForm(deviceInventory, HideOnEquipKeyword)
-        Debug.Trace("GooBelt: hid " + HideOnEquipKeyword + " on " + deviceInventory + " for the equip")
-    endif
-    ; The rendered record carries the keyword too (it holds the counted armor rating), and DD equips it as well, so
-    ; Devious Interests' handler sees it on that equip.
-    if deviceRendered && deviceRendered.HasKeyword(HideOnEquipKeyword)
-        PO3_SKSEFunctions.RemoveKeywordOnForm(deviceRendered, HideOnEquipKeyword)
-        Debug.Trace("GooBelt: hid " + HideOnEquipKeyword + " on " + deviceRendered + " for the equip")
-    endif
-    ; Also when it was already hidden: a later equip must push the restore back.
-    loc_monitor.ScheduleKeywordRestore()
 EndFunction
 
 Event OnEquipped(Actor akActor)

@@ -173,14 +173,14 @@ Int Function NicoleSoulGooRendered(Int aiKind, Bool abRed) Global
     return 0
 EndFunction
 
-; The armored Soul-Goo pieces: how many, and each one's inventory item by index 0 to ArmouredSoulGooCount() - 1 (Heavy then
+; The armored Soul-Goo pieces: how many, and each one's inventory item by index 0 to ArmoredSoulGooCount() - 1 (Heavy then
 ; Light; Black, Red, White; catsuit, gloves, boots, hood). The rendered copy is zadNativeFunctions.GetRenderDevice of it.
-Int Function ArmouredSoulGooCount() Global
+Int Function ArmoredSoulGooCount() Global
     return 24
 EndFunction
 
-Int Function ArmouredSoulGooInventory(Int aiIndex) Global
-    if aiIndex < 0 || aiIndex >= ArmouredSoulGooCount()
+Int Function ArmoredSoulGooInventory(Int aiIndex) Global
+    if aiIndex < 0 || aiIndex >= ArmoredSoulGooCount()
         return 0
     endif
     return 0x8C0 + 2 * aiIndex
