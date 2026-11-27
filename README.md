@@ -37,6 +37,10 @@ For spoilers and additional information check [`docs/spec/README.md`](docs/spec/
 - Fuz Ro D-oh: Wylandriah's and the guards' added lines are unvoiced. Without it those lines may skip or take a long time. Nicole's own lines are voiced and do not need it.
 - KS Hairdos SSE (`KS Hairdo's.esp`): only for the installer's "KS Hairdos hair" option (step "Nicole's hair"), which installs the optional patch `GooBelt - KS Hair.esp` and gives Nicole the KS Hairdos hair "0Nomi". The default is "Vanilla hair". `GooBelt.esp` does not master it; the patch does.
 - powerofthree's Papyrus Extender: puts back plugs and piercings removed from under the Warded belt or bra (for example by the Devious Curses Magic Key).
+- Devious Lore (`Devious Lore.esp`): Nicole's voice for Devious Lore: optional installer choice, needs `Devious Lore.esp`.
+- SexLab Romance (`SexLab Romance.esp`): Nicole's voice for SexLab Romance: optional installer choice, needs `SexLab Romance.esp`.
+- Nether's Follower Framework (`nwsFollowerFramework.esp`): the Elope and Divorce paths with Nicole, which are detected at runtime. Nicole's voice for NFF: optional installer choice, needs `nwsFollowerFramework.esp`.
+- Unforgiving Devices (required): its dialogue lines that Nicole speaks are voiced in the core install; there is no choice to make.
 
 Load the mod after `Skyrim.esm`, `Dawnguard.esm`, `Dragonborn.esm`, `SexLab.esm`, `Devious Devices - Assets.esm`,
 `Devious Devices - Integration.esm`, `Devious Devices - Expansion.esm` and `UnforgivingDevices.esp`

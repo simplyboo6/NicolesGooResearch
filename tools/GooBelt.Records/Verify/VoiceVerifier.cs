@@ -76,6 +76,7 @@ internal static class VoiceVerifier
         }
 
         VerifyMoods(context, repoRoot, manifest.Lines, moods);
+        ExternalVoiceVerifier.Verify(context, repoRoot, moods);
         VerifyAudio(context, repoRoot, manifest.Lines, moods, cloneRevision);
     }
 

@@ -1540,7 +1540,7 @@ LC6 — Restart and log
   Do: pass two triggers of the same type a minute apart.   Expect: both comment; the quest is not left running after the
       line (sqv). Papyrus.0.log has no errors naming GooBelt_NicoleCommentary.
 
-Nicole's voice (NV1-NV16, 0.3.124-0.3.125; docs/spec/npcs-and-places.md "Nicole's voice")
+Nicole's voice (NV1-NV17, 0.3.124-0.3.150; docs/spec/npcs-and-places.md "Nicole's voice")
 -------------------------------------------------------------------------------------------
 Setup: any save where Nicole can talk (SM4 / PS). Subtitles on. Fuz Ro D-oh may be installed or not; it must make no
 difference to her lines.
@@ -2079,6 +2079,19 @@ NR-P5 — The arrival stamp: UD in-menu equip prompt
   Do: open UD's NPC menu on Nicole and equip a device you carry through its equip prompt; search the same log lines.
   Report: as NR-P4.
   If it fails: as NR-P4 (the ContainerMenu-close check).
+
+NV17 — Nicole's voice for other mods (0.3.150; needs the matching installer choice and mod)
+  Setup: install the voice choices for the mods you run; Nicole as a follower or in her house as the topic needs.
+  Do: Unforgiving Devices (core): talk to Nicole and say "Hello, friend, can you help me?".   Expect: her reply is spoken in
+      her voice, not silent (this needs no installer choice).
+  Do: Devious Lore (choice "Devious Lore", Devious Lore.esp): say "Can you help me with something, friend?".   Expect: "Hmm?
+      What is it?" is spoken in her voice.
+  Do: SexLab Romance (choice "SexLab Romance", SexLab Romance.esp), once married to her: say "I don't know about you, love,
+      but I'm in the mood.".   Expect: "That's nothing new for you, my love." is spoken in her voice.
+  Do: Nether's Follower Framework (choice "Nether's Follower Framework", nwsFollowerFramework.esp): give her a command and
+      listen to the acknowledgement.   Expect: it is spoken in her voice.
+  Expect (all): lips move, subtitles match, and one mood throughout each reply. A line left silent: note the mod, topic and
+      INFO (see PLAN Active known-unknowns: shared responses and response number 0 are reasoned, unverified).
 
 Report
 ------

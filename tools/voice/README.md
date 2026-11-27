@@ -11,6 +11,31 @@ from your own game install and are never copied into the repo (a gitignored copy
 
 The pipeline runs locally (GPU plus wine), never on CI.
 
+## Voice for other mods' dialogue (external lines)
+
+Nicole also speaks lines defined by other plugins. `tools/voice/external-lines.tsv` lists them (UnforgivingDevices.esp,
+Devious Lore.esp, SexLab Romance.esp, nwsFollowerFramework.esp); the same command (`tools/generate-voice.sh`) voices them with
+the same anchors, guards, attempts, LIP and `.fuz` packing, into `assets/voice-packs/<pack>/sound/voice/<plugin>/GooBelt_NicoleVoice/`
+(packs: `unforgiving-devices`, `devious-lore`, `sexlab-romance`, `nff`). Their state is `tools/voice/external-state.json`, keyed by
+the voice path. The first pack is staged into the core install, the others into the FOMOD step "Nicole's voice for other mods".
+
+Columns (tab-separated, header row first): `plugin` (defining plugin), `voice_path` (the exact game path, `Sound/Voice/<plugin>/
+GooBelt_NicoleVoice/<quest10>_<topic16>_<INFO id 8 hex>_<response>.fuz`), `info_formkey` (`<6 hex>:<plugin>`), `response_no`, `chain_id`
+(lines chained by `InvisibleContinue` share one; empty when not chained), `mood`, `text` (the response), `tts_text` (what is spoken:
+the text without `(...)` stage directions), `source_of_audio` (empty for a recording; otherwise the `voice_path` of a recording in the
+same pack with the same mood and `tts_text`, whose file is copied) and `notes`.
+
+- Mood rule (the Rule above): one mood per `info_formkey`, one per `chain_id`, copies share their source's mood and `tts_text`, every mood
+  defined in `nicole.json`. `check` and the records verifier (`ExternalVoiceVerifier.cs`) both enforce it.
+- Staleness is the same as for her own lines (text, mood, anchor or model change); a copy is stale when its recording's file changes.
+  `--prune` deletes orphan files and state entries of both sets. `--only`/`--reroll` take a line's full voice path.
+- A recording that fails the guards on every attempt is not written: state records `"failed": true`, the take's wav stays in
+  `build/voice/wav/` and `build/voice/external.html` to listen to, and `check` lists it (and its copies) as a warning, not a failure.
+  It is not retried until `--force`/`--reroll` or its text/mood/anchor changes. Gagged-noise lines (see `notes`) are the likely failures.
+- `tools/generate-voice.sh pack-manifest` prints the expected file count per pack; `build-package.sh` checks it.
+- Response number 0 (Unforgiving Devices INFO `014F9E`, `..._00014f9e_0.fuz`) and shared-response (DNAM) INFOs are reasoned,
+  unverified in game: the files ship under that rule; see `PLAN.md` Active known-unknowns.
+
 ## Setup
 
     tools/voice/setup.sh                    # venv at tools/voice/.venv (uv, Python 3.12, CUDA 12.1 torch)

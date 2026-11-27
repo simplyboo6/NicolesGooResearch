@@ -206,6 +206,23 @@ Pending in-game confirmation: that the higher-priority blocking branch wins over
 - Wylandriah's and the guards' added lines stay unvoiced (Fuz Ro D-oh).
 - Pipeline and files: `BUILDING.md` "Voice generation (local only)", `tools/voice/README.md`.
 
+### Nicole's voice for other mods
+
+Other mods' dialogue that Nicole speaks (she uses the voice type `GooBelt_NicoleVoice`) would be silent without voice
+files, so the mod ships synthetic ones for four plugins: Unforgiving Devices (core install, a hard dependency), and three
+optional FOMOD choices in the step "Nicole's voice for other mods": Devious Lore, SexLab Romance and Nether's Follower
+Framework (each needs its plugin; the option is preselected only when the plugin is active).
+
+- The lines are listed in `tools/voice/external-lines.tsv` (format in `tools/voice/README.md`); the files are generated with
+  the same pipeline as her own lines, from the mood's anchor, and committed under `assets/voice-packs/<pack>/sound/voice/`.
+- Path rule: `Sound/Voice/<plugin that defines the INFO>/GooBelt_NicoleVoice/<quest, 10 characters>_<topic, up to 16
+  characters>_<INFO id, 8 hex digits>_<response number>.fuz`. The folder is the defining plugin, not the one that overrides.
+- One mood per speech, as for her own lines: all responses of one INFO share a mood, and INFOs chained without player input
+  (`InvisibleContinue`) share one. Identical text and mood is recorded once and copied.
+- Lines written for other characters (a housecarl's "Thane" lines, Thelia's lines) are excluded.
+- A recording that fails the pitch/speaker guards on every attempt is not shipped (that line stays unvoiced); `check` lists
+  them as warnings.
+
 ## Nicole's backstory
 
 Nicole was a field researcher attached to the College of Winterhold, studying how the black goo

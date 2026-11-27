@@ -54,7 +54,10 @@ sources.
   the unvoiced Wylandriah and guard lines; Nicole's lines are voiced); KS Hairdos SSE (soft dependency: `GooBelt.esp` does not master `KS Hairdo's.esp`; the FOMOD step "Nicole's hair" offers "Vanilla hair" (default) or "KS Hairdos hair", which installs the optional patch `GooBelt - KS Hair.esp`, a records-only override giving Nicole the KS hair "0Nomi"; the patch masters `KS Hairdo's.esp`); powerofthree's Papyrus Extender (puts back plugs and piercings removed from
   under the Warded belt and bra, [put-back](devices/warded.md#covered-devices-are-put-back)); Nether's Follower Framework
   (soft dependency, guarded with `Game.GetModByName("nwsFollowerFramework.esp") != 255`; its Elope and Divorce paths,
-  [Nicole's Ring](quests/nicoles-ring.md#nff-paths)).
+  [Nicole's Ring](quests/nicoles-ring.md#nff-paths); Nicole's voice for NFF: optional installer choice, needs `nwsFollowerFramework.esp`);
+  Devious Lore (Nicole's voice for Devious Lore: optional installer choice, needs `Devious Lore.esp`); SexLab Romance (Nicole's voice
+  for SexLab Romance: optional installer choice, needs `SexLab Romance.esp`). Unforgiving Devices is required, and its Nicole lines
+  are voiced in the core install ([external voice packs](npcs-and-places.md#nicoles-voice-for-other-mods)).
 - **No other-mod edits:** do not edit the UnforgivingDevices, DeviousDevicesNG, or Devious
   Curses checkouts, or any other external mod. The only intended fallback that would
   touch another mod is a PR into Unforgiving Devices, and only with explicit user approval.

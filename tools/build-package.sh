@@ -3,7 +3,9 @@
 # packaging templates and loose textures.
 #
 # The archive is a FOMOD installer: fomod/ plus "00 Core" (always installed) and "10 KS Hair" (the optional
-# KS Hairdos hair: GooBelt - KS Hair.esp and the matching FaceGen files).
+# KS Hairdos hair: GooBelt - KS Hair.esp and the matching FaceGen files) and one folder per optional
+# "Nicole's voice for other mods" pack (Devious Lore, SexLab Romance, NFF). The Unforgiving Devices pack is
+# a hard dependency's voice, so it is part of "00 Core".
 #
 # Usage: tools/build-package.sh <version>
 #   e.g. tools/build-package.sh 0.1.17
@@ -16,6 +18,7 @@
 #   TEXTURE_SOURCE=...  Texture root (default: assets/textures)
 #   MESH_SOURCE=...     Mesh root (default: assets/meshes)
 #   SOUND_SOURCE=...    Sound root, staged as Sound/ (default: assets/sound)
+#   VOICE_PACKS_SOURCE=...  Voice pack root (default: assets/voice-packs; one folder per mod, with a sound/ tree)
 #   DOTNET=...          dotnet executable (default: dotnet, then DEPS_DIR/dotnet, ~/.dotnet)
 set -euo pipefail
 
@@ -42,6 +45,7 @@ OUTPUT=$(realpath -m -- "${OUTPUT:-"$ROOT/build/NicolesGooResearch-$VERSION.zip"
 TEXTURE_SOURCE=${TEXTURE_SOURCE:-"$ROOT/assets/textures"}
 MESH_SOURCE=${MESH_SOURCE:-"$ROOT/assets/meshes"}
 SOUND_SOURCE=${SOUND_SOURCE:-"$ROOT/assets/sound"}
+VOICE_PACKS_SOURCE=${VOICE_PACKS_SOURCE:-"$ROOT/assets/voice-packs"}
 FACE_GEOM="meshes/actors/character/facegendata/facegeom/GooBelt.esp/00000811.nif"
 FACE_TINT="textures/actors/character/facegendata/facetint/GooBelt.esp/00000811.dds"
 TEMPLATE_DIR="$ROOT/packaging"
@@ -58,6 +62,15 @@ WARDED_TEXTURES=(
     goobelt/warded1/collar_ward_d.dds goobelt/warded1/collar_ward_n.dds goobelt/warded1/collar_ward_em.dds
     goobelt/warded1/armcuffs_ward_d.dds goobelt/warded1/armcuffs_ward_n.dds goobelt/warded1/armcuffs_ward_em.dds
     goobelt/warded1/legcuffs_ward_d.dds goobelt/warded1/legcuffs_ward_n.dds goobelt/warded1/legcuffs_ward_em.dds
+)
+# Nicole's voice for other mods' dialogue (tools/voice/external-lines.tsv): pack folder|plugin|FOMOD folder.
+# An empty FOMOD folder means the core install. Keep the folders in sync with PACKS in tools/voice/generate.py
+# and the options in packaging/fomod/ModuleConfig.xml.
+VOICE_PACKS=(
+    "unforgiving-devices|UnforgivingDevices.esp|"
+    "devious-lore|Devious Lore.esp|20 Voice - Devious Lore"
+    "sexlab-romance|SexLab Romance.esp|21 Voice - SexLab Romance"
+    "nff|nwsFollowerFramework.esp|22 Voice - NFF"
 )
 SEVEN_ZIP=${SEVEN_ZIP:-7z}
 if ! command -v "$SEVEN_ZIP" >/dev/null 2>&1 && [[ "$SEVEN_ZIP" == "7z" ]] && command -v 7zz >/dev/null 2>&1; then
@@ -100,6 +113,12 @@ if [[ "${NO_PACKAGE:-0}" != "1" ]]; then
     # The whole sound tree is staged but only .fuz files are verified, so a stray file would ship unchecked.
     stray=$(find "$SOUND_SOURCE" -type f ! -name '*.fuz')
     [[ -z "$stray" ]] || fail "non-.fuz files under $SOUND_SOURCE (remove them):"$'\n'"$stray"
+    for entry in "${VOICE_PACKS[@]}"; do
+        IFS='|' read -r pack _ _ <<<"$entry"
+        [[ -d "$VOICE_PACKS_SOURCE/$pack/sound" ]] || fail "missing voice pack: $VOICE_PACKS_SOURCE/$pack/sound (run tools/generate-voice.sh)"
+        stray=$(find "$VOICE_PACKS_SOURCE/$pack" -type f ! -name '*.fuz')
+        [[ -z "$stray" ]] || fail "non-.fuz files under $VOICE_PACKS_SOURCE/$pack (remove them):"$'\n'"$stray"
+    done
     # Nicole has no template, so the game needs her CK-exported face files; without them she
     # renders with a dark face. See docs/ck-nicole-face.md.
     [[ -f "$MESH_SOURCE/${FACE_GEOM#meshes/}" ]] || fail "missing Nicole face mesh: $MESH_SOURCE/${FACE_GEOM#meshes/} (see docs/ck-nicole-face.md)"
@@ -114,6 +133,15 @@ fi
 cd "$ROOT"
 
 check_deps_pinned
+
+# The voice audit (no GPU): every voice file is present and current. An external recording that failed its
+# guards is a warning, so its pack ships without that line; pack-manifest then gives the expected file counts.
+VOICE_CHECK=$(python3 "$ROOT/tools/voice/generate.py" check) || fail "voice check failed (run tools/generate-voice.sh check):"$'\n'"$VOICE_CHECK"
+VOICE_NOT_SHIPPED=$(grep -F 'not shipped' <<<"$VOICE_CHECK" || true)
+declare -A PACK_EXPECTED
+while IFS=$'\t' read -r pack _ count; do
+    PACK_EXPECTED[$pack]=$count
+done < <(python3 "$ROOT/tools/voice/generate.py" pack-manifest)
 
 # Remove the previous outputs so the existence checks below cannot pass on leftovers.
 rm -f "$ROOT/build/GooBelt.esp" "$ROOT/build/$KS_ESP_NAME" "$ROOT/build/seq/GooBelt.seq"
@@ -157,6 +185,8 @@ if [[ "${NO_PACKAGE:-0}" == "1" ]]; then
     echo "Source:   $GOOBELT_CK_SOURCE"
     echo "Scripts:  ${#PEX_FILES[@]} PEX"
     printf '          %s\n' "${PEX_FILES[@]}"
+    echo "Voice:    check OK; expected external voice files per pack: $(for pack in "${!PACK_EXPECTED[@]}"; do printf '%s=%s ' "$pack" "${PACK_EXPECTED[$pack]}"; done)"
+    [[ -z "$VOICE_NOT_SHIPPED" ]] || echo "Voice:    $VOICE_NOT_SHIPPED"
     echo "ESP:      $ESP_HASH  build/GooBelt.esp"
     echo "KS ESP:   $KS_ESP_HASH  build/$KS_ESP_NAME"
     echo "Package:  skipped (NO_PACKAGE=1)"
@@ -178,6 +208,17 @@ cp "$ROOT/build/seq/GooBelt.seq" "$CORE/seq/"
 cp -R "$MESH_SOURCE/." "$CORE/meshes/"
 cp -R "$TEXTURE_SOURCE/." "$CORE/textures/"
 cp -R "$SOUND_SOURCE/." "$CORE/Sound/"
+# Each pack's sound/ tree is staged as Sound/ of its install folder (core for Unforgiving Devices).
+for entry in "${VOICE_PACKS[@]}"; do
+    IFS='|' read -r pack _ folder <<<"$entry"
+    target="$CORE"
+    if [[ -n "$folder" ]]; then
+        target="$PKG/$folder"
+        mkdir -p "$target"
+    fi
+    mkdir -p "$target/Sound"
+    cp -R "$VOICE_PACKS_SOURCE/$pack/sound/." "$target/Sound/"
+done
 sed "s/@VERSION@/$VERSION/g" "$TEMPLATE_DIR/README.txt" > "$CORE/README.txt"
 sed "s/@VERSION@/$VERSION/g" "$TEMPLATE_DIR/TESTPLAN.txt" > "$CORE/TESTPLAN.txt"
 sed "s/@VERSION@/$VERSION/g" "$FOMOD_TEMPLATE_DIR/info.xml" > "$PKG/fomod/info.xml"
@@ -228,6 +269,21 @@ while IFS= read -r file; do
     EXPECTED_ENTRIES+=("$CORE_DIR/Sound/${file#"$SOUND_SOURCE/"}")
     VOICE_FILES=$((VOICE_FILES + 1))
 done < <(find "$SOUND_SOURCE" -type f -name '*.fuz' | LC_ALL=C sort)
+# Each pack's files must all be in the archive under its own FOMOD folder, and their number must be the
+# expected one (every line of the pack except recordings that failed their guards).
+PACK_SUMMARY=""
+for entry in "${VOICE_PACKS[@]}"; do
+    IFS='|' read -r pack plugin folder <<<"$entry"
+    install_dir=${folder:-$CORE_DIR}
+    count=0
+    while IFS= read -r file; do
+        EXPECTED_ENTRIES+=("$install_dir/Sound/${file#"$VOICE_PACKS_SOURCE/$pack/sound/"}")
+        count=$((count + 1))
+    done < <(find "$VOICE_PACKS_SOURCE/$pack/sound" -type f -name '*.fuz' | LC_ALL=C sort)
+    [[ "$count" == "${PACK_EXPECTED[$pack]:-}" ]] || fail "voice pack $pack has $count files, expected ${PACK_EXPECTED[$pack]:-unknown} (run tools/generate-voice.sh)"
+    VOICE_FILES=$((VOICE_FILES + count))
+    PACK_SUMMARY+="$pack=$count -> $install_dir; "
+done
 while IFS= read -r file; do
     EXPECTED_ENTRIES+=("$KS_DIR/${file#"$KS_SOURCE/"}")
 done < <(find "$KS_SOURCE" -type f | LC_ALL=C sort)
@@ -261,7 +317,9 @@ echo "Version:  $VERSION"
 echo "Verifier: $VERIFIER_LINE"
 echo "Source:   $GOOBELT_CK_SOURCE"
 echo "Scripts:  ${#PEX_FILES[@]} PEX"
-echo "Voice:    voice files: $VOICE_FILES"
+echo "Voice:    voice files: $VOICE_FILES (own + packs)"
+echo "Packs:    $PACK_SUMMARY"
+[[ -z "$VOICE_NOT_SHIPPED" ]] || echo "Voice:    $VOICE_NOT_SHIPPED"
 echo "ESP:      $ESP_HASH  build/GooBelt.esp"
 echo "KS ESP:   $KS_ESP_HASH  build/$KS_ESP_NAME"
 echo "ZIP:      $ZIP_HASH  $OUTPUT"

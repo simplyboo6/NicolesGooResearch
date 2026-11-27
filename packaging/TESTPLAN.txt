@@ -445,7 +445,11 @@ NV — Nicole's voice (0.3.124-0.3.125; watch for these during SM4 and PS, subti
         say "Did you still need something?".
     [ ] Combat and alert lines come only now and then (about a third of the time), never while she is not following.
     [ ] "Mind the forge. It's still hot." (second stage, not following) plays only inside her house.
-  If it fails: docs/testplan-full.txt NV1-NV16.
+    [ ] Voice for other mods (0.3.150, only for the installer choices you made): Unforgiving Devices "Hello, friend, can you
+        help me?"; Devious Lore "Can you help me with something, friend?" ("Hmm? What is it?"); SexLab Romance, once
+        married, "I don't know about you, love, but I'm in the mood." ("That's nothing new for you, my love."); an NFF
+        command acknowledgement. Each reply is spoken in her voice, never silent.
+  If it fails: docs/testplan-full.txt NV1-NV17.
 
 SM13b — Refactor and load-resume checks (~6 min)
   Do: (1) With bondage mode on, start "Release your arms for an hour" or wait for a re-bind, quicksave mid-pass and load.

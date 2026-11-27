@@ -5,14 +5,19 @@ Requires: SKSE64, Address Library for SKSE Plugins, PapyrusUtil, SexLab, Devious
 (plus the Devious Devices SE/AE 5.2 assets, below) and Unforgiving Devices. HearthFires.esm is also a master (Phase 5, Nicole's
 Ring); it ships with every Skyrim SE/AE install.
 
-Install: add this archive in MO2 (mod name "Nicole's Goo Research"). A FOMOD installer opens with one
-page, "Nicole's hair":
+Install: add this archive in MO2 (mod name "Nicole's Goo Research"). A FOMOD installer opens with two
+pages. Page 1, "Nicole's hair":
   Vanilla hair (default)   Nicole keeps her vanilla hairstyle. Nothing extra is installed.
   KS Hairdos hair          Gives Nicole the KS Hairdos hair "0Nomi" through the optional patch
                            GooBelt - KS Hair.esp and matching face files. Needs KS Hairdos SSE; the option
                            is greyed out unless KS Hairdo's.esp is active. Enable GooBelt - KS Hair.esp
                            after both GooBelt.esp and KS Hairdo's.esp. To go back to vanilla hair,
                            reinstall and choose Vanilla hair.
+Page 2, "Nicole's voice for other mods" (optional checkboxes; each is preselected only when its plugin is active):
+  Devious Lore             Nicole's voice for Devious Lore dialogue; needs Devious Lore.esp.
+  SexLab Romance           Nicole's voice for SexLab Romance dialogue; needs SexLab Romance.esp.
+  Nether's Follower Framework  Nicole's voice for NFF dialogue; needs nwsFollowerFramework.esp.
+(Her voice for Unforgiving Devices dialogue is always installed.) Voice files only; no plugin is added.
 Then enable GooBelt.esp after its masters, in this order:
   Skyrim.esm
   Dawnguard.esm                     (Skyrim DLC, included with SE/AE: some of Nicole's spells)
@@ -24,14 +29,17 @@ Then enable GooBelt.esp after its masters, in this order:
   Devious Devices - Expansion.esm   (the Devious Devices NG version: the Black Soul-Goo items use
                                      its Black Ebonite armor addons and texture sets; it is also a
                                      master of Unforgiving Devices)
-  UnforgivingDevices.esp
+  UnforgivingDevices.esp            (its dialogue lines that Nicole speaks are voiced in the core install)
 Optional:
   Devious Curses.esp                (guard visibility, and the Warded ward charm)
   powerofthree's Papyrus Extender   (SKSE plugin; puts back plugs and piercings removed from
                                      under the Warded belt, bra or Goo Evolution belt, including
                                      while the Soul-Goo catsuit is worn)
   Nether's Follower Framework (NFF)  (soft dependency, detected at runtime: its Elope and Divorce options with Nicole run
-                                     her ring paths. Without it neither Elope nor Divorce happens)
+                                     her ring paths. Without it neither Elope nor Divorce happens.
+                                     Nicole's voice for NFF: optional installer choice, needs nwsFollowerFramework.esp)
+  Devious Lore                      (Nicole's voice for Devious Lore: optional installer choice, needs Devious Lore.esp)
+  SexLab Romance                    (Nicole's voice for SexLab Romance: optional installer choice, needs SexLab Romance.esp)
   Fuz Ro D-oh                       (Wylandriah's and the guards' lines are unvoiced; without it they
                                      may skip. Nicole's own lines are voiced)
   KS Hairdos SSE                    (KS Hairdo's.esp; only for the installer's "KS Hairdos hair" option, which

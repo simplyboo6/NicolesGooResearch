@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Generates the committed voice lines (.fuz) from tools/voice/lines.json.
 
-Subcommands: lines (default), design, check. Every line is voiced from the anchor of its mood (nicole-moods.tsv). See tools/voice/README.md.
+Subcommands: lines (default), design, check, pack-manifest. Every line is voiced from the anchor of its mood (nicole-moods.tsv). See tools/voice/README.md.
 
 `check` must stay importable and runnable without torch, numpy or soundfile, so the heavy imports are local to the
 functions that need them.
@@ -9,6 +9,7 @@ functions that need them.
 from __future__ import annotations
 
 import argparse
+import copy
 import hashlib
 import html
 import json
@@ -29,6 +30,22 @@ DEFAULT_LINES = VOICE_DIR / "lines.json"
 DEFAULT_STATE = VOICE_DIR / "state.json"
 DEFAULT_SEEDS = VOICE_DIR / "seeds.json"
 DEFAULT_ASSETS = ROOT / "assets" / "sound" / "voice"
+# Nicole's lines for other mods' dialogue (tools/voice/external-lines.tsv); one pack folder per FOMOD choice.
+DEFAULT_EXTERNAL = VOICE_DIR / "external-lines.tsv"
+DEFAULT_EXTERNAL_STATE = VOICE_DIR / "external-state.json"
+DEFAULT_PACKS = ROOT / "assets" / "voice-packs"
+# Plugin whose INFOs the lines belong to -> pack folder. Keep in sync with PACKS in tools/build-package.sh.
+PACKS = {
+    "UnforgivingDevices.esp": "unforgiving-devices",
+    "Devious Lore.esp": "devious-lore",
+    "SexLab Romance.esp": "sexlab-romance",
+    "nwsFollowerFramework.esp": "nff",
+}
+EXTERNAL_COLUMNS = [
+    "plugin", "voice_path", "info_formkey", "response_no", "chain_id", "mood", "text", "tts_text", "source_of_audio", "notes",
+]
+# Problem kinds that are reported but do not fail `check`.
+WARNING_KINDS = {"failedGuards"}
 DEFAULT_BUILD = ROOT / "build" / "voice"
 DEFAULT_WINEPREFIX = Path.home() / ".wine-goobelt-voice"
 
@@ -91,14 +108,34 @@ class Context:
         self.seeds_path = Path(args.seeds_file or DEFAULT_SEEDS)
         self.assets_root = Path(args.assets_dir or DEFAULT_ASSETS)
         self.build_dir = Path(args.build_dir or DEFAULT_BUILD)
+        self.external_path = Path(getattr(args, "external_file", None) or DEFAULT_EXTERNAL)
+        self.external_state_path = Path(getattr(args, "external_state_file", None) or DEFAULT_EXTERNAL_STATE)
+        self.packs_root = Path(getattr(args, "packs_dir", None) or DEFAULT_PACKS)
         manifest = read_json(self.lines_path)
         self.plugin: str = manifest["plugin"]
         self.lines: list[dict[str, Any]] = manifest["lines"]
+        self.is_external = False
+        self.label = "voice"
+        self.page_name = "index.html"
+
+    def external_context(self) -> "Context":
+        """The same run settings over the external lines (their own state file and listening page)."""
+        other = copy.copy(self)
+        other.lines = load_external_lines(self.external_path, self.packs_root)
+        other.state_path = self.external_state_path
+        other.is_external = True
+        other.label = "external voice"
+        other.page_name = "external.html"
+        return other
 
     def fuz_path(self, line: dict[str, Any]) -> Path:
+        if "path" in line:
+            return line["path"]
         return self.voice_dir(line) / line["file"]
 
     def voice_dir(self, line: dict[str, Any]) -> Path:
+        if "path" in line:
+            return line["path"].parent
         # A line for an INFO of another plugin (the wedding vow, Skyrim.esm's) names that plugin; every other line is under ours.
         return self.assets_root / (line.get("plugin") or self.plugin) / line["voiceType"]
 
@@ -106,26 +143,137 @@ class Context:
         return sorted({self.voice_dir(line) for line in self.lines})
 
 
+def load_external_lines(path: Path, packs_root: Path) -> list[dict[str, Any]]:
+    """Reads external-lines.tsv into line dicts. `file` is the full voice path (unique across plugins); `copyOf` names
+    the recording a duplicate copies; the spoken text is tts_text (the response text without stage directions)."""
+    if not path.is_file():
+        raise SystemExit(f"error: {path} not found")
+    rows = path.read_text(encoding="utf-8").splitlines()
+    if rows[0].split("\t") != EXTERNAL_COLUMNS:
+        raise SystemExit(f"error: {path} must start with the header {'<TAB>'.join(EXTERNAL_COLUMNS)}")
+    lines = []
+    for number, raw in enumerate(rows[1:], start=2):
+        if not raw:
+            continue
+        cells = raw.split("\t")
+        if len(cells) != len(EXTERNAL_COLUMNS):
+            raise SystemExit(f"error: {path}:{number} has {len(cells)} columns, expected {len(EXTERNAL_COLUMNS)}")
+        row = dict(zip(EXTERNAL_COLUMNS, cells))
+        parts = row["voice_path"].split("/")
+        if len(parts) != 5 or parts[:2] != ["Sound", "Voice"] or row["plugin"] not in PACKS:
+            raise SystemExit(f"error: {path}:{number} has an unexpected voice_path or plugin")
+        lines.append(
+            {
+                "file": row["voice_path"],
+                "voice": "nicole",
+                "voiceType": parts[3],
+                "plugin": row["plugin"],
+                "mood": row["mood"],
+                "text": row["tts_text"],
+                "textSha256": sha256_bytes(row["tts_text"].encode("utf-8")),
+                "info": row["info_formkey"],
+                "chain": row["chain_id"],
+                "copyOf": row["source_of_audio"] or None,
+                "external": True,
+                # Lowercase sound/voice like assets/sound; the pack's `sound` folder is staged as the archive's Sound.
+                "path": packs_root / PACKS[row["plugin"]] / "sound" / "voice" / parts[2] / parts[3] / parts[4],
+            }
+        )
+    return lines
+
+
+def external_rule_problems(lines: list[dict[str, Any]], moods: dict[str, Any]) -> list[str]:
+    """The mood rules of external-lines.tsv (also checked by the records verifier): one mood per INFO and per
+    InvisibleContinue chain, copies matching their source's mood and text, and moods defined in nicole.json."""
+    problems = []
+    by_file = {line["file"]: line for line in lines}
+    for key in ("info", "chain"):
+        groups: dict[str, set[str]] = {}
+        for line in lines:
+            if line[key]:
+                groups.setdefault(line[key], set()).add(line["mood"])
+        problems.extend(f"{key} {name} has more than one mood: {sorted(found)}" for name, found in groups.items() if len(found) > 1)
+    for line in lines:
+        if line["mood"] not in moods:
+            problems.append(f"{line['file']}: mood {line['mood']} is not defined in nicole.json")
+        source = by_file.get(line["copyOf"]) if line["copyOf"] else None
+        if line["copyOf"] and (
+            source is None
+            or source["copyOf"]
+            or source["plugin"] != line["plugin"]
+            or source["mood"] != line["mood"]
+            or source["text"] != line["text"]
+        ):
+            problems.append(f"{line['file']}: copy of {line['copyOf']} needs a recording in the same pack with the same mood and text")
+    return problems
+
+
+def wav_name(line: dict[str, Any]) -> str:
+    return line["file"].replace("/", "__") + ".wav"
+
+
 def load_state(ctx: Context) -> dict[str, Any]:
     return read_json(ctx.state_path, default={"lines": {}})
 
 
+def orphan_files(ctx: Context) -> list[Path]:
+    wanted = {ctx.fuz_path(line) for line in ctx.lines}
+    return sorted(p for directory in ctx.voice_dirs() if directory.is_dir() for p in directory.glob("*.fuz") if p not in wanted)
+
+
+def state_orphans(ctx: Context, state: dict[str, Any]) -> list[str]:
+    wanted = {line["file"] for line in ctx.lines}
+    return sorted(name for name in state.get("lines", {}) if name not in wanted)
+
+
+def file_label(ctx: Context, path: Path) -> str:
+    return str(path.relative_to(ctx.packs_root)) if ctx.is_external else path.name
+
+
 def check_problems(ctx: Context, state: dict[str, Any]) -> dict[str, list[str]]:
     """Mirrors the records verifier's audio consistency check (VoiceVerifier.VerifyAudio): missing, stale (text, mood,
-    mood anchor, base revision, fuz hash), bad header, orphan, and guard failures. Needs no GPU and no torch."""
-    problems: dict[str, list[str]] = {"missing": [], "stale": [], "orphan": [], "badHeader": [], "guards": []}
+    mood anchor, base revision, fuz hash), bad header, orphan, and guard failures. Needs no GPU and no torch.
+
+    External lines add `rules` (the mood rules) and the warning `failedGuards`: a recording that failed every attempt
+    has no file (it would be a bad take), so it is reported, not a gate failure. Copies follow their source."""
+    problems: dict[str, list[str]] = {
+        "missing": [], "stale": [], "orphan": [], "badHeader": [], "guards": [], "rules": [], "failedGuards": [],
+    }
     entries = state.get("lines", {})
     configs = {
         voice: read_json(VOICE_DIR / "voices" / f"{voice}.json")
         for voice in sorted({line["voice"] for line in ctx.lines})
     }
     moods = {voice: cfg.get("moods", {}) for voice, cfg in configs.items()}
-    wanted = {line["file"] for line in ctx.lines}
+    if ctx.is_external:
+        problems["rules"] = external_rule_problems(ctx.lines, moods.get("nicole", {}))
     for line in ctx.lines:
         name = line["file"]
         path = ctx.fuz_path(line)
         entry = entries.get(name)
-        if not path.is_file() or entry is None:
+        if line.get("copyOf"):
+            source_entry = entries.get(line["copyOf"])
+            if source_entry is not None and source_entry.get("failed"):
+                problems["failedGuards"].append(f"{name} (copy of a recording that failed its guards)")
+                if path.is_file():
+                    problems["stale"].append(name)
+            elif not path.is_file() or entry is None:
+                problems["missing"].append(name)
+            elif (
+                source_entry is None
+                or entry["textSha256"] != line["textSha256"]
+                or entry.get("mood") != line["mood"]
+                or entry.get("sourceFuzSha256") != source_entry.get("fuzSha256")
+                or entry["fuzSha256"] != sha256_file(path)
+            ):
+                problems["stale"].append(name)
+            if path.is_file():
+                with path.open("rb") as handle:
+                    if handle.read(4) != FUZ_MAGIC:
+                        problems["badHeader"].append(name)
+            continue
+        failed = bool(entry and entry.get("failed"))
+        if entry is None or (not path.is_file() and not failed):
             problems["missing"].append(name)
             continue
         mood = moods[line["voice"]].get(line.get("mood", ""))
@@ -135,9 +283,12 @@ def check_problems(ctx: Context, state: dict[str, Any]) -> dict[str, list[str]]:
             or mood is None
             or entry.get("anchorSha256") != mood.get("anchorSha256")
             or entry.get("baseRevision") != configs[line["voice"]]["clone"]["revision"]
-            or entry["fuzSha256"] != sha256_file(path)
+            or (not failed and entry["fuzSha256"] != sha256_file(path))
         ):
             problems["stale"].append(name)
+        if failed:
+            problems["failedGuards"].append(name)
+            continue
         if "guardsOk" not in entry:
             problems["guards"].append(f"{name}: no guardsOk in state.json (regenerate or backfill)")
         elif not entry["guardsOk"] and not entry.get("accepted", False):
@@ -145,31 +296,44 @@ def check_problems(ctx: Context, state: dict[str, Any]) -> dict[str, list[str]]:
         with path.open("rb") as handle:
             if handle.read(4) != FUZ_MAGIC:
                 problems["badHeader"].append(name)
-    for directory in ctx.voice_dirs():
-        if directory.is_dir():
-            problems["orphan"].extend(
-                sorted(p.name for p in directory.glob("*.fuz") if p.name not in wanted)
-            )
-    problems["orphan"].extend(sorted(name for name in entries if name not in wanted))
-    problems["orphan"] = sorted(set(problems["orphan"]))
+    problems["orphan"] = sorted(
+        {*(file_label(ctx, path) for path in orphan_files(ctx)), *state_orphans(ctx, state)}
+    )
     return problems
 
 
 def command_check(ctx: Context, _args: argparse.Namespace) -> int:
-    problems = check_problems(ctx, load_state(ctx))
     failed = False
-    for kind, names in problems.items():
-        if not names:
-            continue
-        failed = True
-        extra = f" (+{len(names) - LIST_CAP} more)" if len(names) > LIST_CAP else ""
-        print(f"{kind}: {len(names)}{extra}")
-        for name in names[:LIST_CAP]:
-            print(f"  {name}")
+    for current in (ctx, ctx.external_context()):
+        problems = check_problems(current, load_state(current))
+        for kind, names in problems.items():
+            if not names:
+                continue
+            failed = failed or kind not in WARNING_KINDS
+            level = "warning" if kind in WARNING_KINDS else "problem"
+            extra = f" (+{len(names) - LIST_CAP} more)" if len(names) > LIST_CAP else ""
+            print(f"{current.label} {kind} ({level}): {len(names)}{extra}")
+            for name in names[:LIST_CAP]:
+                print(f"  {name}")
+        warned = len(problems["failedGuards"])
+        print(f"{current.label}: {len(current.lines)} lines" + (f", {warned} not shipped (failed guards or copy of one)" if warned else ""))
     if failed:
         print("Run tools/generate-voice.sh to regenerate (orphans need --prune).")
         return 1
-    print(f"OK: {len(ctx.lines)} voice lines are present and current")
+    print("OK: voice lines are present and current")
+    return 0
+
+
+def command_pack_manifest(ctx: Context, _args: argparse.Namespace) -> int:
+    """Prints `pack<TAB>plugin<TAB>expected files` per external pack (lines whose recording did not fail its guards)."""
+    external = ctx.external_context()
+    entries = load_state(external).get("lines", {})
+    counts: dict[str, int] = {}
+    for line in external.lines:
+        failed = entries.get(line["copyOf"] or line["file"], {}).get("failed", False)
+        counts[line["plugin"]] = counts.get(line["plugin"], 0) + (0 if failed else 1)
+    for plugin, pack in PACKS.items():
+        print(f"{pack}\t{plugin}\t{counts.get(plugin, 0)}")
     return 0
 
 
@@ -466,7 +630,9 @@ def effective_seed(seeds: dict[str, int], line: dict[str, Any]) -> int:
 
 
 def stale_reason(line: dict[str, Any], entry: dict[str, Any] | None, path: Path, cfg: dict[str, Any]) -> str | None:
-    if entry is None or not path.is_file():
+    # An external recording that failed every attempt has no file on purpose; it stays failed until forced or changed.
+    failed = bool(line.get("external") and entry is not None and entry.get("failed"))
+    if entry is None or (not path.is_file() and not failed):
         return "missing"
     if entry["textSha256"] != line["textSha256"]:
         return "text changed"
@@ -476,7 +642,7 @@ def stale_reason(line: dict[str, Any], entry: dict[str, Any] | None, path: Path,
         return "anchor changed"
     if entry["baseRevision"] != cfg["clone"]["revision"]:
         return "base revision changed"
-    if entry["fuzSha256"] != sha256_file(path):
+    if not failed and entry["fuzSha256"] != sha256_file(path):
         return "fuz differs from state"
     return None
 
@@ -545,7 +711,7 @@ def write_listening_page(ctx: Context, cfg: dict[str, Any], rows: list[dict[str,
                 f'<div class="meta"><code>{esc(row["file"])}</code><span>mood {esc(mood)}</span><span>seed {row["seed"]}</span>'
                 f'<span>attempt {row["attempt"]}</span><span>F0 {row["f0"]:.0f} Hz</span>'
                 f'<span>similarity {row["similarity"]:.3f}</span>{flag}</div>'
-                f'<audio controls preload="none" src="wav/{esc(row["file"])}.wav"></audio></article>'
+                f'<audio controls preload="none" src="wav/{esc(wav_name(row))}"></audio></article>'
             )
         groups.append(
             f"<section><h2>{esc(mood)} ({len(cards)})</h2>"
@@ -564,25 +730,90 @@ def write_listening_page(ctx: Context, cfg: dict[str, Any], rows: list[dict[str,
         "audio{width:100%}.warn{color:#c60}</style></head><body>"
         f"<h1>Voice lines generated this run ({len(rows)})</h1>{''.join(groups)}</body></html>\n"
     )
-    path = ctx.build_dir / "index.html"
+    path = ctx.build_dir / ctx.page_name
     write_text_atomic(path, document)
     return path
 
 
 def command_lines(ctx: Context, args: argparse.Namespace) -> int:
-    state = load_state(ctx)
-    seeds: dict[str, int] = read_json(ctx.seeds_path, default={})
-    by_file = {line["file"]: line for line in ctx.lines}
+    contexts = [ctx, ctx.external_context()]
+    known = {line["file"] for current in contexts for line in current.lines}
     for name in [*(args.only or []), *(args.reroll or [])]:
-        if name not in by_file:
-            raise SystemExit(f"error: {name} is not in {ctx.lines_path}")
+        if name not in known:
+            raise SystemExit(f"error: {name} is not in {ctx.lines_path} or {ctx.external_path}")
+    seeds: dict[str, int] = read_json(ctx.seeds_path, default={})
+    status = 0
+    for current in contexts:
+        status |= lines_for_context(current, args, seeds)
+    return status
+
+
+def sync_copies(ctx: Context, state: dict[str, Any], dry_run: bool) -> int:
+    """Writes each duplicate external line from its recording's file (same text and mood, so the same lip sync).
+    A copy of a recording that failed its guards is removed. Returns how many copies changed."""
+    by_file = {line["file"]: line for line in ctx.lines}
+    changed = 0
+    for line in ctx.lines:
+        if not line.get("copyOf"):
+            continue
+        path = ctx.fuz_path(line)
+        source = state["lines"].get(line["copyOf"])
+        source_path = ctx.fuz_path(by_file[line["copyOf"]])
+        if source is None or source.get("failed") or not source_path.is_file():
+            if path.is_file() or line["file"] in state["lines"]:
+                changed += 1
+                if not dry_run:
+                    path.unlink(missing_ok=True)
+                    state["lines"].pop(line["file"], None)
+            continue
+        data = source_path.read_bytes()
+        entry = state["lines"].get(line["file"])
+        current = (
+            entry is not None
+            and path.is_file()
+            and entry["textSha256"] == line["textSha256"]
+            and entry.get("mood") == line["mood"]
+            and entry.get("sourceFuzSha256") == source["fuzSha256"]
+            and path.read_bytes() == data
+        )
+        if current:
+            continue
+        changed += 1
+        if not dry_run:
+            write_bytes_atomic(path, data)
+            state["lines"][line["file"]] = {
+                "voice": line["voice"],
+                "mood": line["mood"],
+                "textSha256": line["textSha256"],
+                "copyOf": line["copyOf"],
+                "sourceFuzSha256": source["fuzSha256"],
+                "fuzSha256": sha256_bytes(data),
+                "guardsOk": True,
+            }
+    if changed and not dry_run:
+        write_text_atomic(ctx.state_path, dump_json(state))
+    return changed
+
+
+def lines_for_context(ctx: Context, args: argparse.Namespace, seeds: dict[str, int]) -> int:
+    state = load_state(ctx)
+    by_file = {line["file"]: line for line in ctx.lines}
     voices = sorted({line["voice"] for line in ctx.lines})
     if args.voice:
         voices = [v for v in voices if v == args.voice]
-        if not voices:
-            raise SystemExit(f"error: no lines for voice {args.voice}")
+    if ctx.is_external:
+        rule_problems = external_rule_problems(ctx.lines, read_json(VOICE_DIR / "voices" / "nicole.json").get("moods", {}))
+        if rule_problems:
+            raise SystemExit("error: external-lines.tsv breaks the mood rules:\n  " + "\n  ".join(rule_problems))
+    elif not voices:
+        raise SystemExit(f"error: no lines for voice {args.voice}")
+    mine = {name for name in [*(args.only or []), *(args.reroll or [])] if name in by_file}
+    if (args.only or args.reroll) and not mine:
+        return 0
 
     for name in args.reroll or []:
+        if name not in by_file:
+            continue
         # Past every seed the recorded take tried (attempt k uses seed + k - 1), so no earlier attempt is reproduced.
         max_attempts = load_voice(by_file[name]["voice"])["guards"]["maxAttempts"]
         recorded = state["lines"].get(name, {}).get("seed")
@@ -592,20 +823,20 @@ def command_lines(ctx: Context, args: argparse.Namespace) -> int:
     if args.reroll and not args.dry_run:
         write_text_atomic(ctx.seeds_path, dump_json(seeds))
 
-    pruned = check_problems(ctx, state)["orphan"]
-    if pruned and args.prune:
-        for directory in ctx.voice_dirs():
-            for path in directory.glob("*.fuz"):
-                if path.name in pruned:
-                    print(f"prune {path}")
-                    if not args.dry_run:
-                        path.unlink()
-        for name in pruned:
+    pruned_files = orphan_files(ctx)
+    pruned_state = state_orphans(ctx, state)
+    if (pruned_files or pruned_state) and args.prune:
+        for path in pruned_files:
+            print(f"prune {path}")
+            if not args.dry_run:
+                path.unlink()
+        for name in pruned_state:
             state["lines"].pop(name, None)
         if not args.dry_run:
             write_text_atomic(ctx.state_path, dump_json(state))
-    elif pruned:
-        print(f"{len(pruned)} orphan file/state entries (use --prune to delete): {', '.join(pruned[:LIST_CAP])}")
+    elif pruned_files or pruned_state:
+        names = [*(file_label(ctx, path) for path in pruned_files), *pruned_state]
+        print(f"{len(names)} orphan file/state entries (use --prune to delete): {', '.join(names[:LIST_CAP])}")
 
     failed: list[str] = []
     for voice in voices:
@@ -613,10 +844,10 @@ def command_lines(ctx: Context, args: argparse.Namespace) -> int:
         unknown = sorted({line["mood"] for line in ctx.lines if line["voice"] == voice} - set(cfg["moods"]))
         if unknown:
             raise SystemExit(f"error: lines use moods not defined in {voice}.json: {', '.join(unknown)}")
-        selected = [line for line in ctx.lines if line["voice"] == voice]
+        # Duplicate external lines are copied from their recording below, never generated.
+        selected = [line for line in ctx.lines if line["voice"] == voice and not line.get("copyOf")]
         if args.only or args.reroll:
-            wanted = {*(args.only or []), *(args.reroll or [])}
-            selected = [line for line in selected if line["file"] in wanted]
+            selected = [line for line in selected if line["file"] in mine]
         forced = args.force or {*(args.reroll or [])}
         todo = []
         for line in selected:
@@ -625,7 +856,7 @@ def command_lines(ctx: Context, args: argparse.Namespace) -> int:
                 reason = "forced"
             if reason is not None:
                 todo.append((line, reason))
-        print(f"{voice}: {len(selected)} lines, {len(todo)} to generate")
+        print(f"{ctx.label} {voice}: {len(selected)} lines, {len(todo)} to generate")
         if args.dry_run:
             for line, reason in todo:
                 print(f"  {line['file']}  [{reason}]  seed {effective_seed(seeds, line)}")
@@ -635,6 +866,15 @@ def command_lines(ctx: Context, args: argparse.Namespace) -> int:
         for mood in sorted({line["mood"] for line, _ in todo}):
             mood_anchor_path(cfg, mood)
         failed.extend(generate_voice(ctx, voice, cfg, todo, seeds, state))
+    if ctx.is_external:
+        copies = sync_copies(ctx, state, args.dry_run)
+        print(f"{ctx.label}: {copies} copies {'to write' if args.dry_run else 'written or removed'}")
+    if failed and ctx.is_external:
+        # Not a gate failure: the take is not shipped (the line stays unvoiced); `check` lists it as a warning.
+        print(f"{len(failed)} external recording(s) failed their pitch/speaker guards and were not written:")
+        for name in failed:
+            print(f"  {name}")
+        return 0
     if failed:
         print(f"{len(failed)} line(s) failed their pitch/speaker guards (written so they can be listened to): reroll or accept them")
         for name in failed:
@@ -679,13 +919,38 @@ def generate_voice(ctx: Context, voice: str, cfg: dict[str, Any], todo: list[tup
             if not guards_ok:
                 failed.append(line["file"])
             wav = wav_bytes(take["samples"], out_cfg["sampleRate"])
+            if not guards_ok and line.get("external"):
+                # No file for a take that failed every attempt; the wav is kept in build/voice/wav to listen to.
+                ctx.fuz_path(line).unlink(missing_ok=True)
+                write_bytes_atomic(ctx.build_dir / "wav" / wav_name(line), wav)
+                state["lines"][line["file"]] = {
+                    "voice": voice,
+                    "mood": mood,
+                    "textSha256": line["textSha256"],
+                    "seed": take["seed"],
+                    "attempt": take["attempt"],
+                    "anchorSha256": cfg["moods"][mood]["anchorSha256"],
+                    "baseRevision": cfg["clone"]["revision"],
+                    "guardsOk": False,
+                    "failed": True,
+                    "f0": round(take["f0"], 1),
+                    "similarity": round(take["similarity"], 4),
+                }
+                write_text_atomic(ctx.state_path, dump_json(state))
+                rows.append({**take, "file": line["file"], "text": line["text"], "mood": mood})
+                print(
+                    f"[{number}/{len(todo)}] {line['file']} ({reason}) mood={mood} FAILED GUARDS, not written "
+                    f"f0={take['f0']:.0f}Hz sim={take['similarity']:.3f}",
+                    flush=True,
+                )
+                continue
             xwm, lip = tools.encode(wav, line["text"])
             facts = parse_xwm(xwm)
             if facts["sampleRate"] != out_cfg["sampleRate"] or facts["channels"] != out_cfg["channels"]:
                 raise RuntimeError(f"{line['file']}: unexpected xWMA format {facts}")
             fuz = pack_fuz(lip, xwm)
             write_bytes_atomic(ctx.fuz_path(line), fuz)
-            write_bytes_atomic(ctx.build_dir / "wav" / f"{line['file']}.wav", wav)
+            write_bytes_atomic(ctx.build_dir / "wav" / wav_name(line), wav)
             duration = round(len(take["samples"]) / out_cfg["sampleRate"], 2)
             state["lines"][line["file"]] = {
                 "voice": voice,
@@ -871,7 +1136,7 @@ def command_design(_ctx: Context | None, args: argparse.Namespace) -> int:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("command", nargs="?", default="lines", choices=["lines", "design", "check"])
+    parser.add_argument("command", nargs="?", default="lines", choices=["lines", "design", "check", "pack-manifest"])
     parser.add_argument("--voice", help="Only this voice.")
     parser.add_argument("--mood", help="design: make this mood's anchor.")
     parser.add_argument("--all-moods", action="store_true", help="design: make every mood's anchor that has none.")
@@ -886,6 +1151,9 @@ def main() -> int:
     parser.add_argument("--seeds-file", help=argparse.SUPPRESS)
     parser.add_argument("--assets-dir", help=argparse.SUPPRESS)
     parser.add_argument("--build-dir", help=argparse.SUPPRESS)
+    parser.add_argument("--external-file", help=argparse.SUPPRESS)
+    parser.add_argument("--external-state-file", help=argparse.SUPPRESS)
+    parser.add_argument("--packs-dir", help=argparse.SUPPRESS)
     args = parser.parse_args()
 
     if args.command == "design":
@@ -893,6 +1161,8 @@ def main() -> int:
     ctx = Context(args)
     if args.command == "check":
         return command_check(ctx, args)
+    if args.command == "pack-manifest":
+        return command_pack_manifest(ctx, args)
     return command_lines(ctx, args)
 
 

@@ -4,11 +4,14 @@
 # Usage:
 #   tools/generate-voice.sh [generate.py arguments]
 #   tools/generate-voice.sh check            List missing/stale/orphan/guard-failed lines (no GPU, no wine).
+#                                            Includes the lines for other mods (tools/voice/external-lines.tsv); an
+#                                            external recording that failed its guards is a warning, not a failure.
+#   tools/generate-voice.sh pack-manifest    Expected .fuz count per external voice pack (used by build-package.sh).
 #   tools/generate-voice.sh --dry-run        Show what would be generated.
 #   tools/generate-voice.sh --reroll FILE    Move FILE's seed past its recorded attempts and regenerate it.
 #   tools/generate-voice.sh design --mood M Design mood M's anchor (--all-moods for every mood without one).
 #
-# The manifest rebuild is skipped for check, --dry-run and design (no side effects; they use the committed
+# The manifest rebuild is skipped for check, pack-manifest, --dry-run and design (no side effects; they use the committed
 # tools/voice/lines.json). SKIP_MANIFEST=1 skips it for any command.
 # Exit status: 1 if any line written in a run failed its pitch/speaker guards (the line is still written).
 # Needs tools/voice/setup.sh run once, wine, and the game's Creation Kit LipGen tools
@@ -36,7 +39,7 @@ needs_tools=1
 rebuild_manifest=1
 for arg in "$@"; do
     case "$arg" in
-        check|design|--dry-run) needs_tools=0; rebuild_manifest=0 ;;
+        check|pack-manifest|design|--dry-run) needs_tools=0; rebuild_manifest=0 ;;
     esac
 done
 if [[ "$needs_tools" == 1 ]]; then
