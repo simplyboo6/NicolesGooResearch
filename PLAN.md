@@ -262,6 +262,9 @@ in `packaging/TESTPLAN.txt`. One reviewer pass run (2026-11-25), findings applie
 In-game, unless stated. Test steps are in "Open work" below and `docs/testplan-full.txt`.
 
 - Optional tempering (0.3.160: `native/src/Tempering.cpp` plus `GooBelt - Tempering.esp`, FOMOD option "Tempering support") is unverified in game
+  The 0.3.161 build crashed the game 2 s after a save load (`FindList` walking a freed inventory node); 0.3.162 adds main-thread checks, waits
+  10 s after the load and defers while loading or paused, and syncs one pair at a time per actor, aborting an actor's round if item counts change.
+  Unverified in game; whether the guards are enough is the open question (the cause is reasoned, unverified).
   (TESTPLAN TM1-TM8, SM11b): the equip-event, crafting-menu and post-load triggers, followers and Nicole, and the timing. The CI native
   build (LLVM 19 from apt.llvm.org, cached xwin/vcpkg) has not been run: CI cannot be run locally. During a sync the rendered copy is
   unworn for about 1 s; a Warded repair pass that happens to run then would judge it "not worn" (`NeedsRepair`) and re-lock it (reasoned,
