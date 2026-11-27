@@ -11,6 +11,8 @@ Last packaged build 0.3.129 (`review-cleanup`): verifier PASS 7008, ESP sha256
 `CHANGELOG.md`. Only part of the mod has been play-tested: the open in-game checks are listed in "Open work" below, with
 their steps in `docs/testplan-full.txt` and the shipped smoke run `packaging/TESTPLAN.txt`.
 
+0.3.165 (`nicole-external-voice`, 2026-11-27): our locked devices are moved straight back out of the jail chest (`GooBelt_EquipScript.OnContainerChanged`), and the Warded repair keeps the best copy (`RemoveWeakestCopies`); unverified in game (TESTPLAN TM5c).
+
 0.3.164 (`nicole-external-voice`, 2026-11-27): tempering survives the jail (per-actor temper record, `SetWornTemper`/`GetMaxTemper`), the sync re-equip is verified and hides Devious Interests' keyword for the catsuit; unverified in game (TM5b).
 
 0.3.163 (`nicole-external-voice`, 2026-11-27): the tempering DLL is now Papyrus natives only (no threads, tasks or event sinks) and the sync runs in `GooBelt_SoulGooPlayerAlias`; unverified in game (TESTPLAN TM1-TM8, SM11b).
@@ -281,6 +283,9 @@ In-game, unless stated. Test steps are in "Open work" below and `docs/testplan-f
   record-and-restore fix (`GooBelt_Temper_<form>` float on the actor, `SetWornTemper`, `GetMaxTemper`) is unverified in game (TESTPLAN TM5b); that
   Papyrus `EquipItem` adds an item the actor does not have is reasoned from CK docs, unverified. The catsuit re-equip is now verified by polling and
   timestamped in the trace; the Devious Interests keyword hide before it is unverified.
+- Jail move-back (0.3.165): `GooBelt_EquipScript.OnContainerChanged` is untested in game (TESTPLAN TM5c). The event order against DD's OnUnequipped "Caught"
+  branch is reasoned: if OnUnequipped runs first it gives a fresh copy and the move-back returns the original, so two copies exist and
+  the repair keeps the best (`RemoveWeakestCopies`; which copy a null-extra-list RemoveItem takes is reasoned, unverified). The jail scene and outfit swap interaction is untested.
 - Jail repair (0.3.159) is unverified in game after the review fixes (TESTPLAN SM10d, `docs/testplan-full.txt` JR1-JR3).
 - The armored catsuit repair timed out once in an older build (Papyrus log, the build with tempering): re-measure before tuning the repair timeout.
 - `NeedsRepair` can judge a device that is being locked right now as "not a live UD device": UD's locked event arrives about 1 second after `LockDevice` records it. A grace period was not added (reasoned, unverified).
@@ -1286,6 +1291,13 @@ The rule: `docs/spec/devices/warded.md` "Covered devices are put back". Source e
   not equipped. The tempered instance had already moved to the evidence chest, so the player is given a new untempered copy (Papyrus `EquipItem`
   adds the item when the actor has none: CK docs, unverified). The tempered copy may return on release as an extra copy that the Warded repair
   can remove. Hence the per-actor temper record restored by `SyncTemper`.
+- Jail destroys locked devices in the chest (Papyrus.0.log 2026-11-27 10:26:49-10:28:54, P:715-760, P:752, P:757-760, P:893, P:904, P:1016, P:1022;
+  DD NG source): `zadEquipScript.OnContainerChanged` (`DeviousDevicesNG/dist/scripts/source/zadEquipScript.psc:380-430`, the "switching containers"
+  branch at :425-427) calls `akNewContainer.RemoveItem(deviceInventory, 1, true)` with no destination, destroying the chest instance with its
+  ExtraHealth and enchantment; `OnUnequipped` "Caught" (:281-289) then `EquipItem`s a new copy. Which branch wins is a race (`unequipMutex`/`avoidRaceCondition`,
+  :272, :387); gloves and binder survived, six devices were destroyed. UD's pattern for moving a device back is
+  `UD_CustomDevice_EquipScript.psc:190-195` (`removeItem(..., giver)`). CommonLib `TESObjectREFR::RemoveItem(obj, count, reason, ExtraDataList*, moveToRef)`
+  is at `RE/T/TESObjectREFR.h:266`; `GetInventory(filter)` at :404 gives the counts. 0.3.165 fixes it (see Active known-unknowns).
 - Natives run on Papyrus VM job threads (observed, 0.3.163 play test: thread ids 1224, 3540, 1004, 3520, 1932; kDataLoaded 3072).
 - Why the 0.3.161 sync crashed (research 2026-11-27, reasoned from sources): SKSE64 v2.2.6 `skse64/Hooks_Threads.cpp:19-54` drains the AddTask
   queue from both `Main::Update` (AE id 36564, main thread) and AE id 36588, which the "Job_Post_process" BSJobs worker calls (ids

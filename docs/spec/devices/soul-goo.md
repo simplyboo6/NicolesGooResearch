@@ -145,13 +145,16 @@ decide when to call it:
   the pass runs 1 s later so UD and DD can finish), the Crafting Menu closing (the player, 0.5 s later) and a game load
   (`OnPlayerLoadGame`; the player, 5 s later). Pending actors are kept in a StorageUtil list; one pass runs at a time, and a trigger
   arriving mid-pass makes the pass go round again.
-- Jail: when the jail strips a locked quest device, DD NG's `zadEquipScript.OnUnequipped` ("Caught and prevented unauthorized
+- Jail (0.3.165): `GooBelt_EquipScript.OnContainerChanged` moves a locked device that the jail puts into the crime faction's
+  chest straight back to the player, so DD NG's destroying branch (`zadEquipScript.psc:425-427`) never runs and the tempered, enchanted
+  instance stays. The record below remains the fallback when a fresh copy was still given (the race with OnUnequipped), and the
+  Warded repair keeps the best copy (`GooBeltNative.RemoveWeakestCopies`). Before 0.3.165: when the jail strips a locked quest device, DD NG's `zadEquipScript.OnUnequipped` ("Caught and prevented unauthorized
   removal attempt!", `zadEquipScript.psc` ~270-290) calls `EquipItem` on the inventory item when it is not equipped; the tempered
   copy has already left for the evidence chest, so the player gets a new untempered copy (reasoned from CK docs: Papyrus `EquipItem`
   adds the item when the actor has none). To survive that, the sync keeps a per-actor record of each piece's best temper (a StorageUtil
   float on the actor, `GooBelt_Temper_<inventory form>`) and restores it onto the worn copy. The record is cleared only by an
-  authorized removal (`GooBelt_Utils.RemoveDeviceOnce`), never on the jail or repair path. The Warded repair may remove an extra
-  inventory copy of its choice; the record brings the temper back afterwards.
+  authorized removal (`GooBelt_Utils.RemoveDeviceOnce`), never on the jail or repair path. The Warded repair keeps the best copy with the DLL
+  (otherwise the engine picks the copy it removes); the record brings the temper back afterwards.
 - Guards: nothing happens without the DLL (`SKSE.GetPluginVersion("GooBeltNative")`, checked once per load; the Papyrus log may show
   unbound-native warnings), an actor without loaded 3D is skipped, and the pass waits while the Warded repair is in progress. The
   natives read the inventory without initializing it, take the extra-data list locks and keep no pointers. They run on Papyrus VM job

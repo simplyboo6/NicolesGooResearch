@@ -721,6 +721,13 @@ TM5b — Jail keeps the temper
   Do: temper the catsuit, boots and gloves to different values (e.g. 1.4, 1.2, 1.5), note each armor value, get arrested and released.
   Expect: after the repair all three are back at their values within a few seconds (the catsuit up to ~20 s); Papyrus.log shows
       "restored temper" for any piece that came back at 1.0, and no extra untempered copy is left worn.
+TM5c — Jail keeps the devices (0.3.165)
+  Do: wear a tempered and enchanted armored catsuit and the Warded set. Get arrested, then (a) serve the sentence, (b) in a second run
+      escape. While jailed, open the jail chest and the player inventory.
+  Expect: the devices stay in the player's inventory (log: "moving it back"; none in the jail chest); temper and enchantment are the same
+      as before; no duplicate copies, no "repair removed" line; the Warded lockout end is unchanged; the log has no
+      "switching containers" from DD. Record the jail scene and outfit behavior (reasoned, untested: the event order of OnContainerChanged
+      and OnUnequipped, and any jail outfit swap).
 TM6 — Enchanted piece
   Do: enchant a piece (EN1-EN3), then try to improve it at the table without, and then with, the Arcane Blacksmith perk
       (`player.addperk 0005218E`).
