@@ -264,11 +264,15 @@ in `packaging/TESTPLAN.txt`. One reviewer pass run (2026-11-25), findings applie
 In-game, unless stated. Test steps are in "Open work" below and `docs/testplan-full.txt`.
 
 - Optional tempering (0.3.160; reworked in 0.3.163 to Papyrus natives, `native/src/Tempering.cpp`, `GooBeltNative.psc`, the sync in
-  `GooBelt_SoulGooPlayerAlias.psc`; `GooBelt - Tempering.esp`, FOMOD option "Tempering support") is unverified in game
-  (TESTPLAN TM1-TM8, SM11b). The 0.3.161 build crashed 2 s after a save load because its sync ran from SKSE's AddTask queue (see Verified
-  facts); 0.3.163 has no threads, tasks or event sinks in the DLL. Open: the frame-synced native assumption is reasoned, not proven from VM
-  source (the log's two thread ids should match: "kDataLoaded on thread" and "First native call on thread"); the whole flow is untested in
-  game (lock, crafting-menu and 5 s post-load triggers, followers and Nicole, timing). The CI native build (LLVM 19 from apt.llvm.org,
+  `GooBelt_SoulGooPlayerAlias.psc`; `GooBelt - Tempering.esp`, FOMOD option "Tempering support") worked in a play test on 0.3.163
+  (2026-11-27, GooBeltNative.log and Papyrus.0.log): the post-load sync raised the boots and catsuit to 1.1, tempering at the workbench
+  synced 1.4 after the menu closed, and a fresh re-lock of the catsuit (new rendered copy at 1.0) was synced back to 1.4; no crash. The
+  0.3.161 build crashed 2 s after a save load because its sync ran from SKSE's AddTask queue (see Verified facts). Observed: the natives ran
+  on several different thread ids (1224, 3540, 1004, 3520, 1932), none of them the kDataLoaded thread (3072), so they run on Papyrus VM
+  threads, not the main thread: the same context as SKSE's own SetItemHealthPercent/EquipItemEx, but not proven safe. Also seen: the
+  catsuit's quiet re-equip took 6-20 s against about 1 s for the boots, and two UD errors "Cannot call removeLostRenderDevices() on a None
+  object" (`GooBelt_SoulGooRenderScript._UnregisterInvalid`, UD_CustomDevice_RenderScript.psc line 8473) came during the post-load catsuit
+  re-equip. Still untested: followers and Nicole, the jail repair keeping the temper, and installs without the option. The CI native build (LLVM 19 from apt.llvm.org,
   cached xwin/vcpkg) has not been run: CI cannot be run locally. During a sync the rendered copy is unworn for about 1 s; the Warded
   repair is deferred while pending, but the unequip itself sends no inventory event (reasoned, unverified).
 - Jail repair (0.3.159) is unverified in game after the review fixes (TESTPLAN SM10d, `docs/testplan-full.txt` JR1-JR3).
