@@ -986,7 +986,8 @@ def lines_for_context(ctx: Context, args: argparse.Namespace, seeds: dict[str, i
             entry = state["lines"][line["file"]]
             if tools is None and not entry.get("failed"):
                 tools = WineTools(ctx, cfg["output"]["xwmaBitrate"])
-            regain(ctx, line, entry, cfg["output"], tools)
+            # A failed take has no .fuz, and tools may already exist from an earlier line.
+            regain(ctx, line, entry, cfg["output"], None if entry.get("failed") else tools)
             write_text_atomic(ctx.state_path, dump_json(state))
         if not todo:
             continue

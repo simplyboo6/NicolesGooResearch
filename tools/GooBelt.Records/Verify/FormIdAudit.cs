@@ -43,6 +43,16 @@ internal static class FormIdAudit
             context.Check($"FormIds entry {key} is not generated exactly once", false);
         }
 
+        var reusedRetired = records
+            .Where(record => record.FormKey.ModKey == GameForms.GooBelt && FormIds.RetiredIds.Contains(record.FormKey.ID))
+            .Select(record => record.EditorID ?? record.FormKey.ToString())
+            .ToList();
+        context.Check("no record uses a retired FormID", reusedRetired.Count == 0);
+        foreach (var name in reusedRetired)
+        {
+            context.Check($"record {name} uses a retired FormID", false);
+        }
+
         var declared = FormIds.All.ToHashSet();
         var undeclared = codeRecords
             .Where(record => !declared.Contains(record.FormKey))

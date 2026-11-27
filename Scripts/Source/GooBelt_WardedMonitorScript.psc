@@ -928,24 +928,25 @@ Function ScheduleRepair(Float afSeconds)
     endif
 EndFunction
 
-; True while the bondage monitor must not judge the player's devices: a repair is scheduled or running, or a recorded Warded
-; piece is held without its rendered copy and its repair has attempts left.
+; True while the bondage monitor must not judge the player's devices: a repair pass is running, or a recorded device is held
+; without its rendered copy and its repair has attempts left. A scheduled repair alone does not count, so a plain device
+; add or remove never holds the monitor back.
 Bool Function IsRepairPending(Actor akPlayer)
-    If _repairing || StorageUtil.GetIntValue(akPlayer, RepairBondageWasActiveKey, -1) >= 0
+    If _repairing
         return True
     EndIf
-    Int loc_piece = 0
-    While loc_piece < 5
-        Armor loc_inventory = GooBelt_Utils.WardedInventory(loc_piece)
+    String loc_key = GooBelt_Utils.LockedDevicesKey()
+    Int loc_index = StorageUtil.FormListCount(akPlayer, loc_key)
+    While loc_index > 0
+        loc_index -= 1
+        Armor loc_inventory = StorageUtil.FormListGet(akPlayer, loc_key, loc_index) as Armor
         If loc_inventory && akPlayer.GetItemCount(loc_inventory) > 0 \
-            && StorageUtil.FormListHas(akPlayer, GooBelt_Utils.LockedDevicesKey(), loc_inventory) \
             && StorageUtil.GetIntValue(self, RepairFailKey + loc_inventory, 0) < MaxRepairAttempts
             Armor loc_rendered = zadNativeFunctions.GetRenderDevice(loc_inventory)
             If loc_rendered && akPlayer.GetItemCount(loc_rendered) == 0
                 return True
             EndIf
         EndIf
-        loc_piece += 1
     EndWhile
     return False
 EndFunction
@@ -1097,10 +1098,9 @@ Bool Function NeedsRepair(Actor akPlayer, Armor akInventory, Armor akRendered)
     If loc_renderedCount == 0
         return True
     EndIf
-    Int loc_inventoryCount = akPlayer.GetItemCount(akInventory)
-    If loc_renderedCount > 1 || loc_inventoryCount > 1
-        Debug.Trace("GooBelt: " + akInventory + " has " + loc_inventoryCount + " inventory and " + loc_renderedCount \
-            + " rendered copies; repairing")
+    ; Extra inventory copies are not a fault: a spare crafted while one is worn is the player's own.
+    If loc_renderedCount > 1
+        Debug.Trace("GooBelt: " + akInventory + " has " + loc_renderedCount + " rendered copies; repairing")
         return True
     EndIf
     ; The ring has no body slot, so it is never "worn" by the slot test.
@@ -1145,8 +1145,8 @@ Bool Function RepairOne(Actor akPlayer, Armor akInventory, Armor akRendered)
     If loc_wasActive < 0
         loc_bondageActive = GooBelt_Utils.IsBondageActive(akPlayer)
     EndIf
-    If loc_bondageItem && !loc_bondageActive
-        ; Bondage mode was off before the arrest, so the item has no business on the player: dropped without a message or a lock.
+    If loc_bondageItem && !loc_bondageActive && !GooBelt_Utils.IsBondageActive(akPlayer)
+        ; Bondage mode was off before the arrest and is off now, so the item has no business on the player: dropped without a message or a lock.
         SetIgnoreUnequip(akPlayer, akInventory)
         ; Every rendered copy goes too: an unworn one left loose in the inventory would pass for a worn device.
         Int loc_strayRendered = akPlayer.GetItemCount(akRendered)
@@ -1183,17 +1183,22 @@ Bool Function RepairOne(Actor akPlayer, Armor akInventory, Armor akRendered)
     ; The ignore flag stops DD re-equipping the inventory item that goes.
     Int loc_renderedCount = akPlayer.GetItemCount(akRendered)
     Int loc_inventoryCount = akPlayer.GetItemCount(akInventory)
-    If loc_renderedCount > 0 || loc_inventoryCount > 1
+    ; Extra inventory copies go only with a double return (more than one rendered copy); otherwise they are the player's own.
+    Int loc_extraInventory = 0
+    If loc_renderedCount > 1 && loc_inventoryCount > 1
+        loc_extraInventory = loc_inventoryCount - 1
+    EndIf
+    If loc_renderedCount > 0 || loc_extraInventory > 0
         SetIgnoreUnequip(akPlayer, akInventory)
         If loc_renderedCount > 0
             akPlayer.RemoveItem(akRendered, loc_renderedCount, True)
         EndIf
-        If loc_inventoryCount > 1
-            akPlayer.RemoveItem(akInventory, loc_inventoryCount - 1, True)
+        If loc_extraInventory > 0
+            akPlayer.RemoveItem(akInventory, loc_extraInventory, True)
         EndIf
         Utility.Wait(GooBelt_Utils.RemoveSettleSeconds())
         ClearIgnoreUnequip(akPlayer, akInventory)
-        Debug.Trace("GooBelt: repair removed " + loc_renderedCount + " early rendered and " + (loc_inventoryCount - 1) \
+        Debug.Trace("GooBelt: repair removed " + loc_renderedCount + " early rendered and " + loc_extraInventory \
             + " extra inventory copies of " + akInventory)
     EndIf
     ; The inventory item is still equipped, so equipping it again would send no event: it is taken off quietly first.

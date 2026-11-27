@@ -355,8 +355,6 @@ EndFunction
 Function RemoveDeviceOnce(Actor akActor, UDCustomDeviceMain akMain, Armor akInventory, Armor akRendered, \
     Keyword akKeyword, Bool abDestroy, Float afTimeoutSeconds, Float afPollSeconds, Float afSettleSeconds, \
     String asLabel) Global
-    ; An authorized removal: the device must not be repaired as a lost one.
-    ForgetLockedDevice(akActor, akInventory)
     UD_CustomDevice_RenderScript loc_device = None
     ; akRendered is None for devices without a rendered item (Goo Evolution, The Pure Goo Belt); they have no orphan case.
     if akRendered && akActor.GetItemCount(akRendered) > 0 && akActor.GetItemCount(akInventory) == 0
@@ -404,8 +402,12 @@ Function RemoveDeviceOnce(Actor akActor, UDCustomDeviceMain akMain, Armor akInve
     if akActor == Game.GetPlayer()
         Utility.Wait(afSettleSeconds)
     endif
-    if loc_device && !IsDevicePresent(akActor, akInventory, akRendered, akKeyword, abDestroy)
-        FinishUDRemoval(akActor, akMain, loc_device, asLabel)
+    if !IsDevicePresent(akActor, akInventory, akRendered, akKeyword, abDestroy)
+        ; An authorized removal that worked: the device must not be repaired as a lost one. A failed one keeps its record.
+        ForgetLockedDevice(akActor, akInventory)
+        if loc_device
+            FinishUDRemoval(akActor, akMain, loc_device, asLabel)
+        endif
     endif
 EndFunction
 

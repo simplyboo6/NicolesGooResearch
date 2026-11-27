@@ -634,6 +634,16 @@ internal static class FormIds
     // 0x000AEF was the GooBelt_TemperProbe debug global (T-probe 2), removed in 0.3.158 with the tempering feature; it stays retired, never reuse it.
 
     /// <summary>Every FormKey declared above, named fields and computed tables alike.</summary>
+    /// <summary>
+    /// FormIDs of records that were removed from the plugin: saves may still reference them, so no generated record may reuse
+    /// one (FormIdAudit). Keep in step with the "retired" comments next to the removed records above.
+    /// </summary>
+    internal static IReadOnlySet<uint> RetiredIds { get; } = new HashSet<uint>(
+        new uint[] { 0x000855, 0x000880, 0x000881, 0x000949, 0x000A2A, 0x000A48, 0x000A80, 0x000A84, 0x000A85, 0x000A8E }
+            .Concat(Enumerable.Range(0x000A8F, 3).Select(id => (uint)id))
+            .Concat(new uint[] { 0x000A93, 0x000AA0, 0x000AA1, 0x000AEE, 0x000AEF })
+            .Concat(Enumerable.Range(0x0009ED, 0x000A04 - 0x0009ED + 1).Select(id => (uint)id)));
+
     internal static IReadOnlyList<FormKey> All { get; } = BuildAll();
 
     private static List<FormKey> BuildAll()

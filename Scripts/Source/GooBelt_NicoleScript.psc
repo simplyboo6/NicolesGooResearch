@@ -78,6 +78,8 @@ EndFunction
 ; Re-applies her set whenever she loads in, so a save made before the Warded swap came due, or a
 ; change by another mod, is corrected the next time she is seen.
 Event OnLoad()
+    ; A combat-end event missed while she was unloaded would leave the flag set and drop every later combat start.
+    _inCombat = IsInCombat()
     if !GooProtection || GooProtection.GetStage() < 70
         return
     endif

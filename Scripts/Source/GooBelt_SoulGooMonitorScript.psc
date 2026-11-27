@@ -174,7 +174,9 @@ EndFunction
 ; the player (seen: a clone named "Shadow") wears the player's gear, but the monitor covers only the player, Nicole
 ; (a placed actor) and the player's followers.
 Bool Function IsRuntimeClone(Actor akActor)
-    return akActor.GetFormID() < 0 && !akActor.IsPlayerTeammate()
+    Int loc_id = akActor.GetFormID()
+    ; -16777216 is 0xFF000000 as a signed Int: the test covers the 0xFF runtime range only, not load-order bytes 0x80-0xFE.
+    return loc_id < 0 && loc_id >= -16777216 && !akActor.IsPlayerTeammate()
 EndFunction
 
 Event OnUDDeviceLocked(String asSource, Form akActor, Form akInventory, Form akRendered)

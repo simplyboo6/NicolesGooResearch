@@ -312,8 +312,8 @@ Event OnUDDeviceUnlocked(String asSource, Form akWearer, Form akInventory, Form 
 EndEvent
 
 ; DD sends this for every device taken off any actor. Only the wait on another mod's restraint or gag cares: the reconcile
-; then sees whether it is gone. The handler's signature follows the pushed arguments (reasoned, unverified); the recheck in
-; FinishReconcile covers a miss.
+; then sees whether it is gone. The signature follows zadLibs, which sends (Form inventory, Form keyword, Form actor); the
+; recheck in FinishReconcile covers a miss.
 Event OnDDDeviceRemoved(Form akInventory, Form akKeyword, Form akActor)
     if !_ready || !_awake || akActor != Game.GetPlayer()
         return
@@ -717,6 +717,27 @@ Function ReconcileSteps()
         Int loc_loose = loc_player.GetItemCount(GagRendered)
         loc_player.RemoveItem(GagRendered, loc_loose, True)
         Debug.Trace("GooBelt: bondage mode removed " + loc_loose + " loose unworn gag copies before fitting the gag")
+    endif
+
+    ; Loose rendered arm restraint copies (not equipped, no inventory item behind them) go the same way, ours only.
+    if loc_combatOver
+        Int loc_kind = 0
+        while loc_kind < GooBelt_FormIds.BondageRestraintCount()
+            Int loc_color = 0
+            while loc_color < GooBelt_FormIds.BondageColourCount()
+                Armor loc_armRendered = GooBelt_Utils.BondageRestraintRendered(loc_kind, loc_color)
+                Armor loc_armInventory = GooBelt_Utils.BondageRestraintInventory(loc_kind, loc_color)
+                if loc_armRendered && loc_armInventory && loc_player.GetItemCount(loc_armRendered) > 0 \
+                    && !loc_player.IsEquipped(loc_armRendered) && loc_player.GetItemCount(loc_armInventory) == 0
+                    Int loc_armLoose = loc_player.GetItemCount(loc_armRendered)
+                    loc_player.RemoveItem(loc_armRendered, loc_armLoose, True)
+                    Debug.Trace("GooBelt: bondage mode removed " + loc_armLoose + " loose unworn arm restraint copies of " \
+                        + loc_armRendered)
+                endif
+                loc_color = GooBelt_Utils.NextRestraintColor(loc_kind, loc_color)
+            endwhile
+            loc_kind += 1
+        endwhile
     endif
 
     ; The gag before the arms, as on engaging; both only out of combat.
