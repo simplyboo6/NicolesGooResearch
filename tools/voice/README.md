@@ -69,6 +69,12 @@ response's Emotion, 0-100), `instruct` (the VoiceDesign delivery text appended t
 `anchorText` (what the anchor says), `anchor` (path of its clip), `anchorSha256`, and the chosen design `seed` and
 `similarity` to the base anchor. `clone.revision` is the Base model revision lines are cloned with.
 
+**Rule for every Nicole line (ours and any other mod's lines voiced later):** her mood must not change within one
+stretch of speech the player does not interrupt. It may change only after the player says something (picks a dialogue
+choice or topic) or in a different conversation. So all responses of one INFO share one mood, and INFOs chained without
+player input (an `InvisibleContinue` INFO and the Nicole INFOs of the topics it links to, transitively) share one mood.
+A Blocking or force-greet line followed by the player's topic menu is fine. The records verifier checks both.
+
 The per-mood clips are in `voices/nicole/anchors/<mood>.wav`; `voices/nicole/anchor.wav` is the neutral base anchor.
 
 - `design --mood M` designs mood M's anchor from several VoiceDesign candidates, keeps the first that passes (F0 range,

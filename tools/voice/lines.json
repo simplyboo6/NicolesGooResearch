@@ -720,7 +720,7 @@
       "file": "goobelt_ni_goobelt_nicolee_00000aa4_1.fuz",
       "voiceType": "GooBelt_NicoleVoice",
       "voice": "nicole",
-      "mood": "curious",
+      "mood": "warm",
       "info": "00000AA4",
       "infoEditorId": "GooBelt_NicoleElopeInfo",
       "quest": "GooBelt_NicoleMarriage",
@@ -733,7 +733,7 @@
       "file": "goobelt_ni_goobelt_nicolee_00000ab9_1.fuz",
       "voiceType": "GooBelt_NicoleVoice",
       "voice": "nicole",
-      "mood": "clinical",
+      "mood": "warm",
       "info": "00000AB9",
       "infoEditorId": "GooBelt_NicoleElopeLine2Info",
       "quest": "GooBelt_NicoleMarriage",
@@ -1482,6 +1482,19 @@
       "responseNumber": 1,
       "text": "This is the happiest day of my life. Where shall we live?",
       "textSha256": "e7b461b2dde9d8ce1e9931d4dd1f8679cb6ad1a511b870e5588a1fe5e119175c"
+    },
+    {
+      "file": "goobelt_ni_goobelt_nicolem_00000aed_1.fuz",
+      "voiceType": "GooBelt_NicoleVoice",
+      "voice": "nicole",
+      "mood": "warm",
+      "info": "00000AED",
+      "infoEditorId": "GooBelt_NicoleMarriagePostWeddingLine4NoHouseInfo",
+      "quest": "GooBelt_NicoleMarriage",
+      "topic": "GooBelt_NicoleMarriagePostWeddingLine4Topic",
+      "responseNumber": 1,
+      "text": "Married. It feels less like an experiment than I thought it would. Until you have a home of your own, I'll stay on at the farmhouse.",
+      "textSha256": "df4c75e010e53a82ea7974dca7c4a78a1a39e38e4d8a8ec70627678f39ffd42b"
     },
     {
       "file": "goobelt_pu_goobelt_puregoo_00000913_1.fuz",
@@ -2733,19 +2746,6 @@
       "textSha256": "8785a95137a2348d0e21d926df629421acae1115de9e21a542330f5b63b1bd32"
     },
     {
-      "file": "relationsh_relationshipmar_00000a2a_1.fuz",
-      "voiceType": "GooBelt_NicoleVoice",
-      "voice": "nicole",
-      "mood": "warm",
-      "info": "00000A2A",
-      "infoEditorId": "GooBelt_MarriageWeddingOwnHouseInfo",
-      "quest": "RelationshipMarriageFIN",
-      "topic": "RelationshipMarriageWeddingSpouseHouse",
-      "responseNumber": 1,
-      "text": "Living with you would suit me perfectly.",
-      "textSha256": "b620392f60752b29e008aea65bca6cfe3fee7a1c4b3f51484b3d7df29278c27f"
-    },
-    {
       "file": "relationsh_relationshipmar_00000a2b_1.fuz",
       "voiceType": "GooBelt_NicoleVoice",
       "voice": "nicole",
@@ -3121,19 +3121,6 @@
       "responseNumber": 1,
       "text": "Oh? Where would you like us to go?",
       "textSha256": "6b349d55a62b72ce2703f0da650357301932dc254ea1c9ee2119db11ef09d5d3"
-    },
-    {
-      "file": "relationsh_relationshipmar_00000a48_1.fuz",
-      "voiceType": "GooBelt_NicoleVoice",
-      "voice": "nicole",
-      "mood": "warm",
-      "info": "00000A48",
-      "infoEditorId": "GooBelt_MarriageMoveOwnHouseInfo",
-      "quest": "RelationshipMarriageFIN",
-      "topic": "RelationshipMarriageFINSpouseHouse",
-      "responseNumber": 1,
-      "text": "I'll get everything ready and meet you there, my love.",
-      "textSha256": "299363f8e055c3f108e4877369fdd6a55713e330754be7dcb6aebef7f485e6f5"
     },
     {
       "file": "relationsh_relationshipmar_00000a49_1.fuz",
