@@ -41,6 +41,24 @@ For the fast inner loop while editing records or the verifier, use
 `Scripts/Source/GooBelt_FormIds.psc` from `Papyrus/PapyrusFormIds.cs` (the verifier fails when it is stale).
 `NO_PACKAGE=1 tools/build-package.sh <version>` runs the full generate + Papyrus compile +
 verify gate without staging or zipping.
+`dotnet run --project tools/GooBelt.Records -- --write-native-pairs` regenerates
+`native/src/ArmoredPairs.generated.h` (the 24 armored Soul-Goo FormID pairs the SKSE plugin reads) from
+`Native/ArmoredPairsHeader.cs`; the verifier fails when it is stale.
+
+### SKSE plugin (optional tempering)
+
+`native/` builds `GooBeltNative.dll`, the SKSE plugin of the optional "Tempering support" installer option (it ships beside
+`GooBelt - Tempering.esp` in the archive folder "30 Tempering"). It is cross-built on Linux with clang-cl, lld-link and the
+MSVC CRT and Windows SDK unpacked by xwin, with CommonLibSSE-GG from vcpkg (pinned in `native/vcpkg*.json`).
+
+- Prerequisites: LLVM 19 (`clang-cl`, `lld-link`, `llvm-rc`, `llvm-lib`, `llvm-mt`, `llvm-readobj`, by default in
+  `/usr/lib/llvm-19/bin`; `GOOBELT_LLVM_BIN` overrides), `cmake`, `ninja`, `curl` and `git`.
+- `tools/build-native.sh --setup` once: downloads xwin, unpacks the SDK (accepting Microsoft's license) and bootstraps vcpkg
+  into `$HOME/.cache/goobelt-native` (`GOOBELT_NATIVE_CACHE`). It is idempotent and quick on a warm cache.
+- `tools/build-native.sh` configures and builds `build/native/GooBeltNative.dll`, then checks that it exports the SKSE entry points
+  and imports only Windows and Visual C++ redistributable DLLs. `tools/build-package.sh` (not `NO_PACKAGE=1`) runs it and stages
+  the DLL; it stops with a pointer to `--setup` when the cache is missing.
+- CI (`.github/workflows/build.yml`) installs LLVM 19 from apt.llvm.org, caches the tool cache and runs `--setup` before the package build.
 
 `tools/compile-papyrus.sh` compiles and assembles one script per process, `PAPYRUS_JOBS` at a
 time (default `nproc`, minimum 1). The Papyrus step takes about 10-15 s on a 12-core machine

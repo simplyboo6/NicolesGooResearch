@@ -1,5 +1,10 @@
 # T-probe 2 (native): does a temper value on the worn rendered copy raise the counted armor?
 
+Historical. This describes the 0.3.159 probe build (`native/src/TemperProbe.cpp`, since removed). The `gbtemper` console command and the
+`BetaComment` takeover no longer exist: since 0.3.160 `GooBeltNative.dll` is the optional tempering plugin
+(`native/src/Tempering.cpp`, `docs/spec/devices/soul-goo.md` "Tempering (optional)"), which applies what this probe found. The
+install steps, commands and the zip below no longer apply (`tools/build-native.sh` no longer builds `GooBeltNativeProbe.zip`).
+
 `build/native/GooBeltNativeProbe.zip` (built by `tools/build-native.sh`) holds one file,
 `SKSE/Plugins/GooBeltNative.dll`. It adds one console command, `gbtemper`, and nothing else: no hooks, no Papyrus,
 no record changes. Source: `native/src/TemperProbe.cpp`.

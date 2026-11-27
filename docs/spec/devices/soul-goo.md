@@ -112,6 +112,40 @@ The 24 armored forge recipes and the Red and White belt recipes are unlocked by 
 Black belt in DD's Red and White Ebonite (same Kind, keywords, scripts and properties; own names, description, world
 model and armature) and are put-back covers like the Black belt.
 
+### Tempering (optional)
+
+Tempering is an optional installer choice, "Tempering support", off by default. It installs two files together:
+`SKSE/Plugins/GooBeltNative.dll` and the light (ESL-flagged) recipe plugin `GooBelt - Tempering.esp` (masters `Skyrim.esm` and
+`GooBelt.esp`; enable it after `GooBelt.esp`). It needs SKSE64 and Address Library for SKSE Plugins. Without the option the mod
+is exactly the 0.3.159 mod: `GooBelt.esp` and the scripts have no temper content, and there are no temper recipes.
+
+The plugin holds 24 recipes (`GooBelt_Temper_SoulGoo<Class><Color><Piece>`, its own FormIDs `0x000800-0x000817`): at an armor
+workbench (`CraftingSmithingArmorTable`) for one Ebony Ingot, with vanilla's conditions for armor tempering (the item is not
+enchanted, or the player has the Arcane Blacksmith perk). They improve the armored inventory record, as vanilla's do, and are always
+available: no unlock global. The original Black pieces and Nicole's copies have no player armor to improve and no recipe.
+
+The armor rating sits on the slotted rendered record, but the workbench improves the slotless inventory item (the game ignores
+its rating), and DD replaces the rendered copy on every lock and unlock. The engine reads a worn item's temper only when the item is
+equipped, so `GooBeltNative.dll` keeps the two in step (the probe results are in `PLAN.md` and `docs/native-temper-probe.md`):
+
+- Sync rule, per actor and per armored pair: read the temper (`ExtraHealth`, absent meaning 1.0) of the inventory item's worn extra
+  list and of the rendered copy's worn extra list. When they differ, write the inventory item's value onto the rendered copy's worn
+  list (removing it when the value is 1.0), then unequip the rendered copy 0.5 s later and re-equip the copy holding the value 1 s
+  after that (forced, silent, applied at once, never queued). Both then match, so there is no loop; a sync already pending for the
+  same actor and piece is not scheduled twice.
+- Triggers: any actor equipping a rendered copy (DD and UD locks and relocks, the jail repair, followers, Nicole; checked 1 s later so
+  DD and UD can finish), the Crafting Menu closing (all 24 pairs on the player), and a save being loaded (the player, once).
+- Before each step the plugin checks that the actor is still valid, the rendered copy is still worn and the inventory item still
+  worn, and drops the sync otherwise. Nothing sleeps on the game thread. The log is `GooBeltNative.log` in the SKSE log folder.
+
+So the bonus applies about 1-2 s after a tempered piece locks, and after leaving the forge menu when a worn piece was improved; the
+armor total rises then, not at the moment of tempering. The value persists in the save, so a reload needs no re-equip. The material
+keywords stay off the inventory record so Matching Set cannot count a piece twice.
+
+Unverified in game (`PLAN.md` known-unknowns, TESTPLAN TM1-TM8): the whole option as built (the probe covered one piece on the
+player), the equip-event and menu triggers, followers and Nicole, that the Daedric and Dragon Armor perks double it (they key on
+material keywords, which only the rendered record carries), and that tempering an enchanted piece needs Arcane Blacksmith.
+
 ## Mechanics
 
 - All five Black pieces, and the armored pieces (which share every mechanic in this section), are inescapable, use the

@@ -11,6 +11,8 @@ Last packaged build 0.3.129 (`review-cleanup`): verifier PASS 7008, ESP sha256
 `CHANGELOG.md`. Only part of the mod has been play-tested: the open in-game checks are listed in "Open work" below, with
 their steps in `docs/testplan-full.txt` and the shipped smoke run `packaging/TESTPLAN.txt`.
 
+0.3.160 (`nicole-external-voice`, 2026-11-27): optional armored Soul-Goo tempering (SKSE plugin `GooBeltNative.dll` plus the ESL recipe plugin `GooBelt - Tempering.esp`, one FOMOD option, off by default); GooBelt.esp and the scripts unchanged from 0.3.159; verifier PASS 9679. Unverified in game (TESTPLAN TM1-TM8, SM11b).
+
 0.3.159 (`nicole-external-voice`, 2026-11-27): 0.3.153-0.3.159 bring faster restraint removal, the jail repair of lost rendered copies, bondage-mode engages over another mod's devices, the removal of PlayerLocks and tempering, and the review fixes (repair judging, loose arm restraint cleanup, stray-item rule). Unverified in game: the jail repair (TESTPLAN SM10d, JR1-JR3); history is in `CHANGELOG.md`.
 
 0.3.152 (`nicole-external-voice`, 2026-11-27): Nicole voiced for Devious Lore, SexLab Romance, Unforgiving Devices and NFF dialogue (all 260 lines, optional installer packs except UD; guard-failed takes listened to and accepted); gagged-noise lines play at 60% volume (`gaggedGain`); verifier PASS 9664, 534 voice files. Unverified in game: the packs play (TESTPLAN NV17).
@@ -259,6 +261,11 @@ in `packaging/TESTPLAN.txt`. One reviewer pass run (2026-11-25), findings applie
 
 In-game, unless stated. Test steps are in "Open work" below and `docs/testplan-full.txt`.
 
+- Optional tempering (0.3.160: `native/src/Tempering.cpp` plus `GooBelt - Tempering.esp`, FOMOD option "Tempering support") is unverified in game
+  (TESTPLAN TM1-TM8, SM11b): the equip-event, crafting-menu and post-load triggers, followers and Nicole, and the timing. The CI native
+  build (LLVM 19 from apt.llvm.org, cached xwin/vcpkg) has not been run: CI cannot be run locally. During a sync the rendered copy is
+  unworn for about 1 s; a Warded repair pass that happens to run then would judge it "not worn" (`NeedsRepair`) and re-lock it (reasoned,
+  unverified; the repair runs only on inventory add/remove events, which the quiet re-equip does not send).
 - Jail repair (0.3.159) is unverified in game after the review fixes (TESTPLAN SM10d, `docs/testplan-full.txt` JR1-JR3).
 - The armored catsuit repair timed out once in an older build (Papyrus log, the build with tempering): re-measure before tuning the repair timeout.
 - `NeedsRepair` can judge a device that is being locked right now as "not a live UD device": UD's locked event arrives about 1 second after `LockDevice` records it. A grace period was not added (reasoned, unverified).
@@ -569,6 +576,12 @@ requires an in-game check.
 - [ ] **[test]** Option absent before Goo Evolution and before the first Trapped in Wards release;
       present after; each range extends within its range; cap at 30 days; held rolls hide it;
       companion can extend; Papyrus.log clean.
+
+### Optional armored Soul-Goo tempering (0.3.160; TESTPLAN TM1-TM8, SM11b)
+
+- [ ] **[test]** Install with "Tempering support": the 24 temper recipes appear at an armor workbench; a worn locked piece's armor
+      rises 1-2 s after the menu closes and after a relock; it survives save/reload and the jail repair; a follower or Nicole
+      wearing a tempered piece gets it too. Without the option there are no temper recipes and no Papyrus or record difference.
 
 ### Black Soul-Goo set (0.3.85; TESTPLAN S1-S8)
 
@@ -1240,6 +1253,15 @@ The rule: `docs/spec/devices/warded.md` "Covered devices are put back". Source e
   DD/UD did not react, and it persisted across a save and reload. So the engine counts a worn item's temper on equip only. Scrab's
   `ExtraTextDisplayData::temperFactor` stayed absent on the seeded item, so Scrab's `GetTemperFactor` cannot stand in for the read.
   The plugin builds on Linux with clang-cl + lld-link + xwin (`tools/build-native.sh`, CommonLibSSE `commonlibsse-gg`, as UDN).
+- Optional tempering (0.3.160) applies that finding: `native/src/Tempering.cpp` (the probe and its console command are gone) copies the
+  inventory item's worn `ExtraHealth` onto the rendered copy's worn list and quietly unequips and re-equips the rendered copy (0.5 s,
+  then 1 s later), on any actor's rendered-copy equip, the Crafting Menu closing, and a save load. The 24 (inventory, rendered) FormID
+  pairs are generated into `native/src/ArmoredPairs.generated.h` (`--write-native-pairs`; the verifier fails when stale). The 24 recipes live in
+  the ESL plugin `GooBelt - Tempering.esp` (own FormIDs 0x800-0x817, `Data/TemperingIds.cs`); GooBelt.esp and the scripts are unchanged
+  from 0.3.159 (same ESP hash). Both ship in the FOMOD folder "30 Tempering". Spec: `docs/spec/devices/soul-goo.md` "Tempering (optional)".
+  CommonLib facts used (confirmed in the vcpkg headers): `RE/T/TESEquipEvent.h` (actor, baseObject, equipped), `RE/M/MenuOpenCloseEvent.h`
+  (menuName, opening), `RE/C/CraftingMenu.h:28` `MENU_NAME`, `RE/A/ActorEquipManager.h:19,22` Equip/UnequipObject, `RE/E/ExtraHealth.h`,
+  `RE/E/ExtraDataList.h:196` `RemoveByType`, `RE/T/TESDataHandler.h:62` `LookupForm(localId, modName)`.
 
 ### Panel gag and bondage mode
 
