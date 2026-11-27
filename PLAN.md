@@ -12,6 +12,8 @@ Last packaged build 0.3.129 (`review-cleanup`): verifier PASS 7008, ESP sha256
 `5b83d8fc3aac5dc59055ac79396ed5b9ce252f6c79cf55d44ab592b103eab712`, not yet packaged). Only part of the mod has been play-tested: the open in-game checks are listed in "Open work" below, with
 their steps in `docs/testplan-full.txt` and the shipped smoke run `packaging/TESTPLAN.txt`.
 
+0.3.150 (`nicole-external-voice`, 2026-11-27): Nicole voiced for Devious Lore, SexLab Romance, Unforgiving Devices and NFF dialogue (260 lines, optional installer packs except UD); 69 lines unvoiced after guard failures; verifier PASS 9664, 465 voice files. Unverified in game: the packs play (TESTPLAN NV17).
+
 0.3.149 (`nicole-farmhouse-no-home`, 2026-11-27): no spouse-house choices for Nicole (her farmhouse never becomes a player home) and a no-house line that keeps her at the farmhouse; her outfit stays visible while bound (zad_NoHide removed); one mood per uninterrupted speech, enforced by the verifier; verifier PASS 9654, 77 PEX, ESP sha256 `abce8226a0995b739af1678ee2f4cb10556a9a6d67315e62b0139c5dba8eb550`. Unverified in game: the no-house and has-house post-wedding paths (NR15-NR17), her outfit while bound with the "naked NPCs when bound" hider setting (NR36), the re-voiced Elope lines.
 
 0.3.148 (`soul-goo-catsuit-blocks-belts`, 2026-11-26): the Soul-Goo catsuit pushes off forced chastity belts and bras, The Pure Goo Suit stage 50 advances before the suit removal (no speech replay), and every Nicole speech keeps one voice mood (39 lines re-voiced); verifier PASS 9668, 79 PEX, ESP sha256 `016ea095162bcdb45bb02991578cc48de280059b922a286ec8fc7bb1c04272cf`. Unverified in game: belt and bra push-off (TESTPLAN S4b, SM10c), no replay during the removal, the re-voiced lines (listen).
@@ -257,6 +259,8 @@ in `packaging/TESTPLAN.txt`. One reviewer pass run (2026-11-25), findings applie
 In-game, unless stated. Test steps are in "Open work" below and `docs/testplan-full.txt`.
 
 - KS Hairdos permissions: the KS FaceGen NIF embeds KS's Nomi hair mesh; check before any public release.
+- Before any public release: ask the authors of Devious Lore, SexLab Romance, Unforgiving Devices and NFF about shipping Nicole voice files for their dialogue (0.3.150 external voice packs).
+- External voice (0.3.150; reasoned, unverified in game, TESTPLAN NV17): that the engine finds a shared-response (DNAM) INFO's file under the file name of the INFO that owns the response, as the rule assumes for the shared NFF/Devious Lore lines; and that Unforgiving Devices INFO `014F9E`, whose record has response number 0, asks for `ud_dialogu_ud_dialogue_npc_00014f9e_0.fuz`. Both files ship; if a line stays silent in game, check these first.
 
 - Cross-quest Blocking priority (0.3.145, TESTPLAN PG14; reasoned, unverified): that between Blocking branches on different quests the higher quest priority wins, so the follower quest (60) would beat our quests (50) and the favor and gagged-talk starting INFOs carry the seven stage exclusions; and that DD's `zadGag` (quest priority 0) loses to our 50. If the engine orders by topic priority instead, the exclusions are harmless but the ordering needs rechecking.
 - Same-conversation replay of a Blocking line (0.3.145, TESTPLAN PG15; reasoned, unverified): the non-Goodbye lines (stage 65, Pure Goo 35/45/60, Evolution 20/50) return to her menu; if the engine re-picks Blocking topics then while the `OnEnd` stage advance is still pending or has failed, she could repeat the speech in the same conversation. No design change made. Seen in game on 2026-11-26 for The Pure Goo Suit stage 50 during the ~43 s spare-suit removal; fixed in 0.3.148 by advancing the stage before the removal. The other lines are still unverified.
@@ -799,6 +803,12 @@ Evidence is `file:line` into `Scripts/Source` and the pinned `tools/deps` source
   from the installed plugins (2026-11-15).
 
 ### Nicole's voice (0.3.124)
+
+- External voice path rule (0.3.150): `Sound/Voice/<plugin that defines the INFO>/<voice type>/<quest 10>_<topic 16>_<INFO id 8 hex>_<response>.fuz`,
+  checked against shipped voice files: DeviousInterests 224 of 249 and NFF 66 of 68 match it exactly; the plugin folder is the
+  defining plugin (the USSEP BSA evidence from the research agrees). Identical to
+  `VoiceManifest.cs:85-98`. The 260 external lines are in `tools/voice/external-lines.tsv` (rules checked by
+  `ExternalVoiceVerifier.cs` and `generate-voice.sh check`).
 
 - **Voice file names:** `<quest>_<topic>_<INFO id & 0xFFFFFF, x8>_<ResponseNumber>.fuz`, lowercased. The quest and topic
   EditorIDs share a 25-character budget; when over, the quest is cut to at most 10 and the topic to 25 minus the quest's
