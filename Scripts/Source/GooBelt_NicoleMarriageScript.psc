@@ -58,10 +58,10 @@ Int Property MainColor = 4 AutoReadOnly
 Int Property MainWards = 5 AutoReadOnly
 Int Property MainBondage = 6 AutoReadOnly
 ; Real seconds between the Done button and the change, and between retries while UD is busy with her.
-Float Property ApplyDelaySeconds = 1.0 AutoReadOnly
-Float Property ApplyRetrySeconds = 5.0 AutoReadOnly
-; Retries before the change is left for her next load.
-Int Property ApplyMaxTries = 24 AutoReadOnly
+Float Property ApplyDelaySeconds = 0.25 AutoReadOnly
+Float Property ApplyRetrySeconds = 1.0 AutoReadOnly
+; Retries before the change is left for her next load (about 120 s).
+Int Property ApplyMaxTries = 120 AutoReadOnly
 
 ; The marriage state (spec "Implementation").
 Int Property StateNone = 0 AutoReadOnly
@@ -107,6 +107,8 @@ Bool Property ControlsUnlocked = False Auto Hidden
 ; Set by Done in the control menu while Nicole is loaded; OnUpdate then applies her set. Cleared once it ran, or when she is no longer loaded.
 Bool _applyPending = False
 Int _applyTries = 0
+; Real time the Done button queued the apply, for the timing trace.
+Float _applyStartSeconds = 0.0
 ; A group other than the wards changed during this visit, so her set must be applied.
 Bool _setChanged = False
 ; The barks owed for this visit's changes; only one is said (BarkWardsOff, BarkWardsOn, BarkOff, then BarkHood).
@@ -636,6 +638,7 @@ Function FinishControls()
     endif
     _applyPending = True
     _applyTries = 0
+    _applyStartSeconds = Utility.GetCurrentRealTime()
     RegisterForSingleUpdate(ApplyDelaySeconds)
 EndFunction
 
@@ -655,6 +658,7 @@ Function ApplyControls()
     endif
     _applyPending = False
     ReapplyNicoleSet()
+    Debug.Trace("GooBelt: ring apply took " + (Utility.GetCurrentRealTime() - _applyStartSeconds) + " s")
     SayPendingBark()
 EndFunction
 

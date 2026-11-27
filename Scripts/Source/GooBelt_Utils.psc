@@ -369,11 +369,24 @@ Function RemoveDeviceOnce(Actor akActor, UDCustomDeviceMain akMain, Armor akInve
 
     Float loc_waited = 0.0
     while IsDevicePresent(akActor, akInventory, akRendered, akKeyword, abDestroy) && loc_waited < afTimeoutSeconds
-        Utility.Wait(afPollSeconds)
-        loc_waited += afPollSeconds
+        ; The rendered device is gone but duplicate inventory copies remain (a removal destroys only one while the
+        ; inventory counts): nothing will take them, so remove them now instead of polling out the timeout.
+        if abDestroy && !IsDeviceWorn(akActor, akRendered, akKeyword) && akActor.GetItemCount(akInventory) > 0
+            Int loc_extra = akActor.GetItemCount(akInventory)
+            Debug.Trace("GooBelt: " + asLabel + " removing " + loc_extra + " leftover " + akInventory \
+                + " copies after the unlock")
+            akActor.RemoveItem(akInventory, loc_extra, True)
+        else
+            Utility.Wait(afPollSeconds)
+            loc_waited += afPollSeconds
+        endif
     endwhile
 
-    Utility.Wait(afSettleSeconds)
+    ; DD's re-equip after a removal ("Caught remove-all") only applies to the player (zadEquipScript compares the actor
+    ; with libs.PlayerRef), so only the player's removals need the settle pause.
+    if akActor == Game.GetPlayer()
+        Utility.Wait(afSettleSeconds)
+    endif
     if loc_device && !IsDevicePresent(akActor, akInventory, akRendered, akKeyword, abDestroy)
         FinishUDRemoval(akActor, akMain, loc_device, asLabel)
     endif

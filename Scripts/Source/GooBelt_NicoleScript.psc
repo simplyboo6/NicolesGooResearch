@@ -95,9 +95,21 @@ Event OnCombatStateChanged(Actor akTarget, Int aeCombatState)
         return
     endif
 
+    ; Only a start (0 to fighting) and an end (back to 0) matter; searching (2) keeps the state as it was.
+    if aeCombatState == 2
+        return
+    endif
+    Bool loc_inCombat = aeCombatState != 0
+    ; A repeated start is skipped; an end always goes through, so a start this script missed (a save loaded mid-fight)
+    ; cannot leave her arms free after the fight.
+    if loc_inCombat && _inCombat
+        return
+    endif
+    _inCombat = loc_inCombat
+
     GooBelt_QuestController loc_controller = GooProtection as GooBelt_QuestController
     if loc_controller
-        loc_controller.SetNicoleInCombat(aeCombatState != 0)
+        loc_controller.SetNicoleInCombat(loc_inCombat)
     endif
 EndEvent
 
@@ -124,6 +136,8 @@ Float Property RejectDelaySeconds = 0.5 AutoReadOnly
 
 ; True while OnUpdate works through the queue, so the next update does not start a second pass over it.
 Bool _rejecting = False
+; Whether the last combat state change put her in combat; searching (2) is neither a start nor an end.
+Bool _inCombat = False
 
 Event OnInit()
     RegisterWatcherEvents()

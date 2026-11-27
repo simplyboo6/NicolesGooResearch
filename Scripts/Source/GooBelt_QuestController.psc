@@ -138,6 +138,10 @@ Bool _nicoleRefreshPending = False
 ; runs the set once more from fresh state at the end, so the change is not lost.
 Bool _nicoleEquipPending = False
 
+; Set when SetNicoleHood arrived during an EquipNicoleSet run (combat started or ended mid-run); the chosen-set run then applies
+; the hood and bondage once more at its end, otherwise it skips that second walk because it already applied both.
+Bool _nicoleHoodPending = False
+
 ; True while Nicole is in combat (or within CombatHoodLingerSeconds after it) in the Soul-Goo or Red outfit: her hood is on for it.
 ; Reset when she loads (ResetNicoleCombatHood).
 Bool _nicoleCombatHood = False
@@ -381,10 +385,39 @@ Function SetNicoleInCombat(Bool abInCombat)
         _nicoleCombatHood = loc_hoodStage
         ; Her arm restraint comes off for the fight (SetNicoleHood applies it); the gag stays.
         _nicoleCombatArms = loc_bound
+        if loc_bound
+            ReleaseNicoleArmsForCombat()
+        endif
         SetNicoleHood()
     else
         RegisterForSingleUpdate(CombatHoodLingerSeconds)
     endif
+EndFunction
+
+; Takes off the one arm restraint she wears, at once and ahead of everything else in the combat start: no wait for UD to idle, no gag
+; handling, and whether or not a set or hood run is in progress (that run then respects _nicoleCombatArms, which is already set, and
+; the refresh it queues finds her arms free). The recovery counter keeps the theft recovery out while UD moves the device.
+Function ReleaseNicoleArmsForCombat()
+    Actor loc_nicole = NicoleRef as Actor
+    if !loc_nicole
+        return
+    endif
+    Int loc_kind = GooBelt_Utils.WornArmRestraintKind(loc_nicole)
+    if loc_kind < 0
+        return
+    endif
+    Float loc_start = Utility.GetCurrentRealTime()
+    StorageUtil.AdjustIntValue(loc_nicole, GooBelt_Utils.NicoleBeltRecoveryKey(), 1)
+    Int loc_color = 0
+    while loc_color < GooBelt_FormIds.BondageColourCount()
+        Armor loc_rendered = GooBelt_Utils.BondageRestraintRendered(loc_kind, loc_color)
+        if loc_rendered && loc_nicole.GetItemCount(loc_rendered) > 0
+            WearNicolePiece(loc_nicole, GooBelt_Utils.BondageRestraintInventory(loc_kind, loc_color), loc_rendered, False)
+        endif
+        loc_color = GooBelt_Utils.NextRestraintColor(loc_kind, loc_color)
+    endwhile
+    StorageUtil.AdjustIntValue(loc_nicole, GooBelt_Utils.NicoleBeltRecoveryKey(), -1)
+    Debug.Trace("GooBelt: combat release of arm restraint kind " + loc_kind + " took " + (Utility.GetCurrentRealTime() - loc_start) + " s")
 EndFunction
 
 ; The linger after combat is over: clear the flag unless she is fighting again, then re-apply the hood from fresh state.
@@ -692,7 +725,8 @@ Function EquipNicoleSet()
     ; while the set is restored. A counter, not a flag: overlapping threads each hold one count.
     StorageUtil.AdjustIntValue(loc_nicole, GooBelt_Utils.NicoleBeltRecoveryKey(), 1)
 
-    if AreNicoleControlsUnlocked()
+    Bool loc_chosenSet = AreNicoleControlsUnlocked()
+    if loc_chosenSet
         EquipNicoleChosenSet(loc_nicole)
     elseif IsSoulGooOutfitDue() || IsRedOutfitDue()
         ; The robes are the NPC's default outfit, which Skyrim re-equips, so an empty outfit replaces it (once).
@@ -740,10 +774,16 @@ Function EquipNicoleSet()
     endif
 
     StorageUtil.AdjustIntValue(loc_nicole, GooBelt_Utils.NicoleBeltRecoveryKey(), -1)
+    ; The chosen set already applied the hood and bondage from the current state, so it only needs them again when a SetNicoleHood
+    ; call arrived mid-run (and returned early). The stage-based sets always run it, as before.
+    Bool loc_hoodAgain = !loc_chosenSet || _nicoleHoodPending
+    _nicoleHoodPending = False
     _equippingNicoleSet = False
 
     ; SetNicoleHood calls that arrived during the run returned early, so the hood is applied again from fresh state now.
-    SetNicoleHood()
+    if loc_hoodAgain
+        SetNicoleHood()
+    endif
 
     ; A call that arrived mid-run was dropped by the guard above; run once more from fresh state.
     if _nicoleEquipPending
@@ -864,6 +904,10 @@ Function ApplyNicoleBondage(Actor akNicole)
     Int loc_kind = PickNicoleRestraintKind(akNicole, loc_color)
     Int loc_restraintColor = NicoleRestraintColor(loc_kind, loc_color)
     RemoveNicoleRestraints(akNicole, loc_kind, loc_restraintColor)
+    if _nicoleCombatArms
+        ; Combat started during the slow removals above; the refresh that follows leaves her arms free.
+        return
+    endif
     ; Authorized around the lock like the player's bondage mode: GooBelt_EquipScript refuses the restraints otherwise.
     WearNicolePiece(akNicole, GooBelt_Utils.BondageRestraintInventory(loc_kind, loc_restraintColor), \
         GooBelt_Utils.BondageRestraintRendered(loc_kind, loc_restraintColor), True, GooBelt_Utils.BondageEquipAuthorizedKey())
@@ -947,7 +991,11 @@ EndFunction
 ; applies the hood itself and re-applies it when it ends. The recovery counter keeps the recovery handler out of the equips.
 Function SetNicoleHood()
     Actor loc_nicole = NicoleRef as Actor
-    if !loc_nicole || !NicoleBlackHoodInventory || _equippingNicoleSet
+    if !loc_nicole || !NicoleBlackHoodInventory
+        return
+    endif
+    if _equippingNicoleSet
+        _nicoleHoodPending = True
         return
     endif
     if _settingNicoleHood

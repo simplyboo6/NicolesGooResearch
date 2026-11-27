@@ -152,7 +152,7 @@ internal static partial class NicoleMarriageVerifier
 
         var controller = Read("GooBelt_QuestController");
         context.Check("EquipNicoleSet's first branch is the stored choices once the controls are unlocked (the stage-based set is the fallback)",
-            controller.Contains("    if AreNicoleControlsUnlocked()\n        EquipNicoleChosenSet(loc_nicole)\n    elseif IsSoulGooOutfitDue() || IsRedOutfitDue()", StringComparison.Ordinal)
+            controller.Contains("    if loc_chosenSet\n        EquipNicoleChosenSet(loc_nicole)\n    elseif IsSoulGooOutfitDue() || IsRedOutfitDue()", StringComparison.Ordinal)
             && controller.Contains("Bool Function AreNicoleControlsUnlocked()", StringComparison.Ordinal)
             && controller.Contains("return NicoleMarriage && NicoleMarriage.AreControlsUnlocked()", StringComparison.Ordinal));
         // A divorce clears the choices and runs the stage-based set, which must take off every belt and bra the chosen branch could have put on.
