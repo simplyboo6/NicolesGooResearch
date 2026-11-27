@@ -1501,19 +1501,20 @@
       "voice": "nicole"
     },
     "Sound/Voice/Devious Lore.esp/GooBelt_NicoleVoice/_dl_dialog__dl_dialoguefri_00064527_1.fuz": {
+      "accepted": true,
       "anchorSha256": "95838a14197e11a5ec6fe4814d6e0a9fdb48242ddc1baa042d925ff3e9cf19fb",
-      "attempt": 1,
+      "attempt": 3,
       "baseRevision": "fd4b254389122332181a7c3db7f27e918eec64e3",
-      "durationSeconds": 1.74,
-      "f0": 311.0,
-      "failed": true,
+      "durationSeconds": 1.18,
+      "f0": 184.8,
+      "fuzSha256": "2eeefe0a939b0d235f0212a31638be2546016ae61857c588cf91b3e7f35254f5",
       "guardsOk": false,
       "mood": "wry",
-      "seed": 3300047185,
-      "similarity": 0.9043,
+      "seed": 3300047190,
+      "similarity": 0.8821,
       "textSha256": "10dea1148eb96ab35bd441970a270d580d3df2d6104856146e14b01bd5a9e412",
       "voice": "nicole",
-      "wavSha256": "7274eed8edb8aa318c756eb6ee5b54c255309beff66c64f40eaedf04cdeb9180"
+      "wavSha256": "5fea7c47e0cc057f89ac38e8ca319ea526cb92511e48a21fa757e8d15c0deb9d"
     },
     "Sound/Voice/Devious Lore.esp/GooBelt_NicoleVoice/_dl_dialog__dl_dialoguefri_00064528_1.fuz": {
       "copyOf": "Sound/Voice/Devious Lore.esp/GooBelt_NicoleVoice/_dl_dialog__dl_dialoguefri_000634fc_1.fuz",
@@ -1525,12 +1526,13 @@
       "voice": "nicole"
     },
     "Sound/Voice/Devious Lore.esp/GooBelt_NicoleVoice/_dl_dialog__dl_dialoguefri_00064529_1.fuz": {
+      "accepted": true,
       "anchorSha256": "0901e0f2e6299061684230ffe9a818ee9160a55e2323b8e20723f77a31426c0e",
       "attempt": 3,
       "baseRevision": "fd4b254389122332181a7c3db7f27e918eec64e3",
       "durationSeconds": 0.54,
       "f0": 309.8,
-      "failed": true,
+      "fuzSha256": "f506dc57bd627492e06b7e4b2820ea630db20055cb5490689af0ab6835873499",
       "guardsOk": false,
       "mood": "clinical",
       "seed": 719827343,
