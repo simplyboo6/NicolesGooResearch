@@ -197,6 +197,13 @@ Function TraceWornTemper()
     endwhile
 EndFunction
 
+; True for an actor spawned at runtime (FormID 0xFF......, negative as an Int) that is not a follower: another mod's copy of
+; the player (seen: a clone named "Shadow") wears the player's gear, but the monitor covers only the player, Nicole
+; (a placed actor) and the player's followers.
+Bool Function IsRuntimeClone(Actor akActor)
+    return akActor.GetFormID() < 0 && !akActor.IsPlayerTeammate()
+EndFunction
+
 Event OnUDDeviceLocked(String asSource, Form akActor, Form akInventory, Form akRendered)
     Actor loc_actor = akActor as Actor
     if !loc_actor
@@ -211,7 +218,7 @@ Event OnUDDeviceLocked(String asSource, Form akActor, Form akInventory, Form akR
     endif
     ; The cheap check first, since this event fires for every actor UD locks a device on; the player's pieces are
     ; checked in IsBlockedBySoulGoo.
-    if loc_actor != Game.GetPlayer() && !WearsAnySoulGoo(loc_actor)
+    if loc_actor != Game.GetPlayer() && (IsRuntimeClone(loc_actor) || !WearsAnySoulGoo(loc_actor))
         return
     endif
     if QueueIfBlocked(loc_actor, akInventory as Armor, loc_rendered, False)
@@ -235,7 +242,7 @@ Event OnDDDeviceEquipped(Form akInventory, Form akKeyword, Form akActor)
         return
     endif
     ; The cheap check for every other actor DD equips a device on; the player's pieces are checked in IsBlockedBySoulGoo.
-    if loc_actor != Game.GetPlayer() && !WearsAnySoulGoo(loc_actor)
+    if loc_actor != Game.GetPlayer() && (IsRuntimeClone(loc_actor) || !WearsAnySoulGoo(loc_actor))
         return
     endif
     Armor loc_rendered = zadNativeFunctions.GetRenderDevice(loc_inventory)

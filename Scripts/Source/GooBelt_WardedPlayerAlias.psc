@@ -31,6 +31,8 @@ Function Setup()
     loc_monitor.RegisterUnlockEvent()
     loc_monitor.Refresh()
     loc_monitor.ResumePending()
+    loc_monitor.ResetRepairFailures()
+    loc_monitor.ScheduleRepair(loc_monitor.RepairLoadDelaySeconds)
 EndFunction
 
 ; Resolved on first use, not per event, and again after a load.
@@ -49,8 +51,12 @@ EndFunction
 Event OnItemAdded(Form akBaseItem, Int aiItemCount, ObjectReference akItemReference, ObjectReference akSourceContainer)
     NotifyBondage(akBaseItem)
     GooBelt_WardedMonitorScript loc_monitor = GetMonitor()
-    if loc_monitor && loc_monitor.IsWardedRendered(akBaseItem)
-        loc_monitor.Refresh()
+    if loc_monitor
+        ; A jail release returns the inventory items of our devices.
+        loc_monitor.NoteDeviceChange(akBaseItem)
+        if loc_monitor.IsWardedRendered(akBaseItem)
+            loc_monitor.Refresh()
+        endif
     endif
 EndEvent
 
@@ -61,6 +67,8 @@ Event OnItemRemoved(Form akBaseItem, Int aiItemCount, ObjectReference akItemRefe
         return
     endif
 
+    ; A jail strip removes the rendered copies. Deferred, and a no-op after an authorized unlock (no lock record).
+    loc_monitor.NoteDeviceChange(akBaseItem)
     if loc_monitor.IsWardedRendered(akBaseItem)
         loc_monitor.Refresh()
     elseif akBaseItem == loc_monitor.GetCharm()

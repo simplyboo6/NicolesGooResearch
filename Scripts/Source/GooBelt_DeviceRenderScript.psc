@@ -348,6 +348,8 @@ Function unlockRestrain(bool abForceDestroy = false, bool abWaitForRemove = True
     endif
 
     Debug.Trace("GooBelt: authorized unlock of " + getDeviceName())
+    ; Forgotten first, so the repair of lost rendered copies never re-locks a device that was taken off on purpose.
+    GooBelt_Utils.ForgetLockedDevice(loc_wearer, deviceInventory)
     parent.unlockRestrain(abForceDestroy, abWaitForRemove, bEvolution)
 EndFunction
 

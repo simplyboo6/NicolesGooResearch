@@ -340,6 +340,8 @@ EndFunction
 Function RemoveDeviceOnce(Actor akActor, UDCustomDeviceMain akMain, Armor akInventory, Armor akRendered, \
     Keyword akKeyword, Bool abDestroy, Float afTimeoutSeconds, Float afPollSeconds, Float afSettleSeconds, \
     String asLabel) Global
+    ; An authorized removal: the device must not be repaired as a lost one.
+    ForgetLockedDevice(akActor, akInventory)
     UD_CustomDevice_RenderScript loc_device = None
     ; akRendered is None for devices without a rendered item (Goo Evolution, The Pure Goo Belt); they have no orphan case.
     if akRendered && akActor.GetItemCount(akRendered) > 0 && akActor.GetItemCount(akInventory) == 0
@@ -556,6 +558,31 @@ EndFunction
 ; Game days of lockout rolled but not yet counting down, per wearer (the player only).
 String Function WardedLockHeldDaysKey() Global
     return "GooBelt_WardedLockHeldDays"
+EndFunction
+
+; Player form list of the inventory forms of our devices that locked successfully and were not removed by an authorized
+; unlock or removal. GooBelt_WardedMonitorScript.RepairMissingRenders re-locks an entry whose inventory item the player
+; still has but whose rendered copy is gone (a jail strip: DD re-equips only the inventory item of a quest device).
+String Function LockedDevicesKey() Global
+    return "GooBelt_LockedDevices"
+EndFunction
+
+; Player form flag set to the inventory item being re-locked by the repair; GooBelt_EquipScript.LockDevice and
+; GooBelt_WardedMonitorScript.ExtendLockout read it so a repair never starts or extends the Warded lockout.
+String Function RepairingKey() Global
+    return "GooBelt_LockRepairing"
+EndFunction
+
+Function RecordLockedDevice(Actor akActor, Form akInventory) Global
+    if akInventory && akActor == Game.GetPlayer()
+        StorageUtil.FormListAdd(akActor, LockedDevicesKey(), akInventory, False)
+    endif
+EndFunction
+
+Function ForgetLockedDevice(Actor akActor, Form akInventory) Global
+    if akInventory && akActor == Game.GetPlayer()
+        StorageUtil.FormListRemove(akActor, LockedDevicesKey(), akInventory, True)
+    endif
 EndFunction
 
 ; Integer on Nicole: 0 turns her protection watcher off (the "Wards" choice of Nicole's ring menu); absent means on, so read it

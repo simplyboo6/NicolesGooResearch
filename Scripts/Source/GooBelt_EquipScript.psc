@@ -92,7 +92,15 @@ Event LockDevice(Actor akActor, Bool abUseMutex = True)
     ; Only this device consumes the flag, and only when the parent will really equip it (rendered device
     ; absent). A LockDevice that aborts, or one for another device (DD re-equipping the evolving belt
     ; during its removal), leaves it for the real lock.
-    if deviceInventory && StorageUtil.GetFormValue(akActor, GooBelt_Utils.SkipLockoutCountKey()) == deviceInventory \
+    if deviceInventory && StorageUtil.GetFormValue(akActor, GooBelt_Utils.RepairingKey()) == deviceInventory
+        ; Set by GooBelt_WardedMonitorScript while it restores a rendered copy that went missing; never a lockout.
+        Debug.Trace("GooBelt: LockDevice " + deviceName + " on " + akActor + " skips lockout counting (repair)")
+    elseif deviceInventory && akActor.GetItemCount(deviceRendered) == 0 \
+        && StorageUtil.FormListHas(akActor, GooBelt_Utils.LockedDevicesKey(), deviceInventory)
+        ; Still on the lock record, so it was never unlocked: the player re-equips one whose rendered copy went missing
+        ; (a jail strip) before the repair runs. The lockout it is under stays as it was.
+        Debug.Trace("GooBelt: LockDevice " + deviceName + " on " + akActor + " skips lockout counting (re-lock of a lost device)")
+    elseif deviceInventory && StorageUtil.GetFormValue(akActor, GooBelt_Utils.SkipLockoutCountKey()) == deviceInventory \
         && akActor.GetItemCount(deviceRendered) == 0
         ; Set by Goo Evolution while it locks the Warded belt over the plugs and piercing; never a lockout.
         Debug.Trace("GooBelt: LockDevice " + deviceName + " on " + akActor + " skips lockout counting (evolution lock)")
@@ -105,6 +113,11 @@ Event LockDevice(Actor akActor, Bool abUseMutex = True)
 
     if loc_blocked > 0 && akActor.GetItemCount(deviceRendered) > 0
         WardedMonitor.ExtendLockout(akActor, loc_blocked)
+    endif
+
+    ; The lock record the repair of lost rendered copies relies on (see GooBelt_Utils.LockedDevicesKey).
+    if deviceRendered && akActor.GetItemCount(deviceRendered) > 0
+        GooBelt_Utils.RecordLockedDevice(akActor, deviceInventory)
     endif
 
     if akActor == Game.GetPlayer() && IsArmoredPiece()
@@ -236,6 +249,13 @@ int Function OnEquippedFilter(actor akActor, bool silent=false)
             Debug.Notification("The goo answers only to the wards.")
         endif
         Debug.Trace("GooBelt: OnEquippedFilter refuses " + deviceName + ": not equipped by bondage mode")
+        ; The refusal unequips the item; with bondage mode on, its monitor refits it by its own rules.
+        if GooBelt_Utils.IsBondageActive(akActor)
+            GooBelt_BondageMonitorScript loc_bondage = GooBelt_Utils.BondageMonitor()
+            if loc_bondage
+                loc_bondage.NotifyItemChanged(deviceInventory)
+            endif
+        endif
         return 2
     endif
     return parent.OnEquippedFilter(akActor, silent)

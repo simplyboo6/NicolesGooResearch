@@ -322,6 +322,15 @@ EndFunction
 
 ; True for the forms whose appearing or vanishing on the player can change what the monitor must do: the gag and every
 ; color of arm restraint. Identity and list membership tests only, no lookups by FormID.
+; True for the items that equip only while bondage mode authorizes it (GooBelt_EquipScript.RequiresBondageMode): the panel
+; gag and the arm restraints, as inventory or rendered forms.
+Bool Function IsBondageModeItem(Form akItem)
+    if !akItem
+        return False
+    endif
+    return akItem == GagRendered || akItem == GagInventory || (RestraintList && RestraintList.HasForm(akItem))
+EndFunction
+
 Bool Function IsRelevantForm(Form akItem)
     if !akItem
         return False
