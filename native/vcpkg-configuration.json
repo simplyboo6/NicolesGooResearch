@@ -1,0 +1,23 @@
+{
+    "default-registry": {
+        "kind": "git",
+        "repository": "https://github.com/microsoft/vcpkg.git",
+        "baseline": "fc6345e114c2e2c4f9714037340ccb08326b3e8c"
+    },
+    "registries": [
+        {
+            "kind": "git",
+            "repository": "https://github.com/naitro2010/skyrim-vcpkg-ports",
+            "baseline": "2630ab53da47eac8adf3d8b52d77d74586cb4cfe",
+            "packages": [
+                "commonlibsse-gg"
+            ]
+        }
+    ],
+    "overlay-triplets": [
+        "cmake/triplets"
+    ],
+    "overlay-ports": [
+        "vcpkg-ports"
+    ]
+}

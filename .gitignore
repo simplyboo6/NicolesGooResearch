@@ -31,3 +31,7 @@ __pycache__/
 
 # Machine-local notes
 WORKSPACE.local.md
+
+# SKSE plugin: in-tree CMake or vcpkg output if native/ is configured by hand (tools/build-native.sh uses build/native)
+native/build/
+native/vcpkg_installed/

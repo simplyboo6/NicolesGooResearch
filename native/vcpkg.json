@@ -1,0 +1,12 @@
+{
+    "$schema": "https://raw.githubusercontent.com/microsoft/vcpkg/master/scripts/vcpkg.schema.json",
+    "name": "goobelt-native",
+    "version-string": "0.1.0",
+    "description": "Optional SKSE plugin for Nicole's Goo Research.",
+    "dependencies": [
+        {
+            "name": "commonlibsse-gg",
+            "default-features": false
+        }
+    ]
+}

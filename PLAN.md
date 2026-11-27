@@ -1233,6 +1233,13 @@ The rule: `docs/spec/devices/warded.md` "Covered devices are put back". Source e
   `RegisterForMenu` on the scripted inventory instance fail with "no native object bound to the script object", and writing the worn rendered
   copy's health with `WornObject.SetItemHealthPercent` changed the stored value (1.0 to 1.5) but `DamageResist` stayed 13 immediately, after
   3 s and after the inventory menu. The recipes (0x0009ED-0x000A04) and the debug global (0x000AEF) are retired IDs.
+- Verified in game 2026-11-27 with the SKSE probe `gbtemper` (`native/src/TemperProbe.cpp`, `docs/native-temper-probe.md`; Light Red
+  gloves, inventory 0x340008E2, rendered 0x340008E3): native code reads and writes `ExtraHealth` on the slotless inventory item's worn extra
+  list. Copying 1.5 onto the rendered copy's worn list left `DamageResist` at 13, and so did `Actor::WornArmorChanged()`. Unequipping and
+  re-equipping the rendered copy (`ActorEquipManager`) raised it to 22 (skill and perks applied by the engine), the inventory menu agreed,
+  DD/UD did not react, and it persisted across a save and reload. So the engine counts a worn item's temper on equip only. Scrab's
+  `ExtraTextDisplayData::temperFactor` stayed absent on the seeded item, so Scrab's `GetTemperFactor` cannot stand in for the read.
+  The plugin builds on Linux with clang-cl + lld-link + xwin (`tools/build-native.sh`, CommonLibSSE `commonlibsse-gg`, as UDN).
 
 ### Panel gag and bondage mode
 
