@@ -21,6 +21,7 @@ import subprocess
 import sys
 import tempfile
 import time
+import wave
 from pathlib import Path
 from typing import Any
 
@@ -321,6 +322,59 @@ def command_check(ctx: Context, _args: argparse.Namespace) -> int:
         print("Run tools/generate-voice.sh to regenerate (orphans need --prune).")
         return 1
     print("OK: voice lines are present and current")
+    return 0
+
+
+def command_accept(ctx: Context, args: argparse.Namespace) -> int:
+    """Ships external takes that failed their guards and were listened to: encodes each kept wav into its .fuz."""
+    if not args.only:
+        raise SystemExit("error: accept needs --only FILE (the line's full voice path, repeatable)")
+    external = ctx.external_context()
+    by_file = {line["file"]: line for line in external.lines}
+    state = load_state(external)
+    wavs: dict[str, tuple[bytes, float]] = {}
+    # Validate every file before writing anything.
+    for name in args.only:
+        line = by_file.get(name)
+        if line is None:
+            raise SystemExit(f"error: {name} is not in {external.external_path}")
+        if line.get("copyOf"):
+            raise SystemExit(f"error: {name} is a copy of {line['copyOf']}; accept that recording instead")
+        entry = state["lines"].get(name)
+        if entry is None or not entry.get("failed"):
+            raise SystemExit(f"error: {name} has no failed-guards take to accept")
+        wav_path = external.build_dir / "wav" / wav_name(line)
+        if not wav_path.is_file():
+            raise SystemExit(f"error: {name}: kept wav {wav_path} not found; reroll it")
+        data = wav_path.read_bytes()
+        if "wavSha256" in entry and sha256_bytes(data) != entry["wavSha256"]:
+            raise SystemExit(f"error: {name}: wav is not the recorded take; reroll it")
+        with wave.open(str(wav_path), "rb") as handle:
+            wavs[name] = (data, handle.getnframes() / handle.getframerate())
+
+    out_cfg = load_voice(by_file[args.only[0]]["voice"])["output"]
+    tools = WineTools(external, out_cfg["xwmaBitrate"])
+    for name in dict.fromkeys(args.only):
+        line = by_file[name]
+        wav, seconds = wavs[name]
+        xwm, lip = tools.encode(wav, line["text"])
+        facts = parse_xwm(xwm)
+        if facts["sampleRate"] != out_cfg["sampleRate"] or facts["channels"] != out_cfg["channels"]:
+            raise RuntimeError(f"{name}: unexpected xWMA format {facts}")
+        fuz = pack_fuz(lip, xwm)
+        write_bytes_atomic(external.fuz_path(line), fuz)
+        entry = {key: value for key, value in state["lines"][name].items() if key != "failed"}
+        entry.update({
+            "fuzSha256": sha256_bytes(fuz),
+            "guardsOk": False,
+            "accepted": True,
+            "durationSeconds": entry.get("durationSeconds", round(seconds, 2)),
+        })
+        state["lines"][name] = entry
+        write_text_atomic(external.state_path, dump_json(state))
+        print(f"accepted {name}")
+    copies = sync_copies(external, state, dry_run=False)
+    print(f"{len(set(args.only))} accepted, {copies} copies written")
     return 0
 
 
@@ -933,6 +987,9 @@ def generate_voice(ctx: Context, voice: str, cfg: dict[str, Any], todo: list[tup
                     "baseRevision": cfg["clone"]["revision"],
                     "guardsOk": False,
                     "failed": True,
+                    # Lets `accept` check that the kept wav is still this take.
+                    "wavSha256": sha256_bytes(wav),
+                    "durationSeconds": round(len(take["samples"]) / out_cfg["sampleRate"], 2),
                     "f0": round(take["f0"], 1),
                     "similarity": round(take["similarity"], 4),
                 }
@@ -1136,7 +1193,7 @@ def command_design(_ctx: Context | None, args: argparse.Namespace) -> int:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("command", nargs="?", default="lines", choices=["lines", "design", "check", "pack-manifest"])
+    parser.add_argument("command", nargs="?", default="lines", choices=["lines", "design", "check", "pack-manifest", "accept"])
     parser.add_argument("--voice", help="Only this voice.")
     parser.add_argument("--mood", help="design: make this mood's anchor.")
     parser.add_argument("--all-moods", action="store_true", help="design: make every mood's anchor that has none.")
@@ -1163,6 +1220,8 @@ def main() -> int:
         return command_check(ctx, args)
     if args.command == "pack-manifest":
         return command_pack_manifest(ctx, args)
+    if args.command == "accept":
+        return command_accept(ctx, args)
     return command_lines(ctx, args)
 
 

@@ -32,6 +32,9 @@ same pack with the same mood and `tts_text`, whose file is copied) and `notes`.
 - A recording that fails the guards on every attempt is not written: state records `"failed": true`, the take's wav stays in
   `build/voice/wav/` and `build/voice/external.html` to listen to, and `check` lists it (and its copies) as a warning, not a failure.
   It is not retried until `--force`/`--reroll` or its text/mood/anchor changes. Gagged-noise lines (see `notes`) are the likely failures.
+  To ship one anyway, listen to it in `build/voice/wav/` (or `external.html`), then run
+  `tools/generate-voice.sh accept --only <voice path>`: it encodes the kept wav, marks the entry `accepted`, and writes its copies.
+  A later reroll replaces the accepted take.
 - `tools/generate-voice.sh pack-manifest` prints the expected file count per pack; `build-package.sh` checks it.
 - Response number 0 (Unforgiving Devices INFO `014F9E`, `..._00014f9e_0.fuz`) and shared-response (DNAM) INFOs are reasoned,
   unverified in game: the files ship under that rule; see `PLAN.md` Active known-unknowns.
