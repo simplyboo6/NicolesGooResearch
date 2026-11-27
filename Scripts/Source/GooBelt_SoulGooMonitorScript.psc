@@ -196,6 +196,14 @@ Event OnUDDeviceLocked(String asSource, Form akActor, Form akInventory, Form akR
     if loc_actor != Game.GetPlayer() && (IsRuntimeClone(loc_actor) || !WearsAnySoulGoo(loc_actor))
         return
     endif
+    ; An armored piece's rendered copy takes its inventory item's temper; the alias runs the sync a moment later.
+    if SoulGooCatsuitList.HasForm(loc_rendered) || SoulGooGlovesList.HasForm(loc_rendered) \
+        || SoulGooBootsList.HasForm(loc_rendered) || SoulGooHoodList.HasForm(loc_rendered)
+        GooBelt_SoulGooPlayerAlias loc_alias = GetAliasByName("Player") as GooBelt_SoulGooPlayerAlias
+        if loc_alias
+            loc_alias.RequestTemperSyncAfterLock(loc_actor)
+        endif
+    endif
     if QueueIfBlocked(loc_actor, akInventory as Armor, loc_rendered, False)
         ProcessBlocks()
     endif

@@ -1,0 +1,14 @@
+Scriptname GooBeltNative Hidden
+{Natives of the optional SKSE plugin GooBeltNative.dll ("30 Tempering" in the installer). Call them only when
+ SKSE.GetPluginVersion("GooBeltNative") > 0; without the DLL they are unbound.}
+
+; The ExtraHealth (temper) of akItem's worn entry in akActor's inventory: 1.0 when it has none, -1.0 when it is not worn
+; or an argument is None.
+Float Function GetWornTemper(Actor akActor, Armor akItem) Global Native
+
+; Copies akInventory's worn temper onto akRendered's worn entry (removing it for 1.0). True only when the value changed,
+; and then the caller must unequip and re-equip akRendered for the engine to count it. Never equips anything itself.
+Bool Function CopyWornTemper(Actor akActor, Armor akInventory, Armor akRendered) Global Native
+
+; The plugin's native interface version (1).
+Int Function GetVersion() Global Native

@@ -624,3 +624,19 @@ EndFunction
 String Function UdBlockSlotUpdateKey() Global
     return "UD_blockSlotUpdate"
 EndFunction
+
+; UD's per-item flag that makes its OnUnequipped return at once (UD_CustomDevice_EquipScript.psc:292-300); without it
+; DD re-equips a quest item that is unequipped.
+Function SetIgnoreUnequip(Actor akActor, Armor akInventory) Global
+    String loc_flag = "UD_ignoreEvent" + akInventory
+    StorageUtil.SetIntValue(akActor, loc_flag, Math.LogicalOr(StorageUtil.GetIntValue(akActor, loc_flag, 0), 0x100))
+EndFunction
+
+; Clears the flag when no unequip event consumed it, so a later real unequip is not ignored.
+Function ClearIgnoreUnequip(Actor akActor, Armor akInventory) Global
+    String loc_flag = "UD_ignoreEvent" + akInventory
+    Int loc_value = StorageUtil.GetIntValue(akActor, loc_flag, 0)
+    If Math.LogicalAnd(loc_value, 0x100) != 0
+        StorageUtil.SetIntValue(akActor, loc_flag, Math.LogicalAnd(loc_value, 0xEFF))
+    EndIf
+EndFunction

@@ -79,7 +79,29 @@ internal static class PapyrusFormIds
     internal static IEnumerable<FormKey> AllKeys() =>
         Entries.Select(entry => entry.Key)
             .Concat(RestraintTable().Select(row => row.Key))
-            .Concat(NicoleSoulGoo.Select(row => FormIds.NicoleRendered(row.Piece)));
+            .Concat(NicoleSoulGoo.Select(row => FormIds.NicoleRendered(row.Piece)))
+            .Concat(ArmouredPieces().SelectMany(piece => new[] { piece.Inventory, piece.Rendered }));
+
+    // The 24 armored Soul-Goo pieces in ArmouredSoulGoo.All order. Papyrus derives the inventory FormIDs from the first one and the
+    // index, so the table must be contiguous: an inventory armor then its rendered armor, two IDs apart.
+    private static List<(FormKey Inventory, FormKey Rendered)> ArmouredPieces()
+    {
+        var pieces = ArmouredSoulGoo.All()
+            .Select(piece => (
+                FormIds.ArmouredInventory(piece.Class, piece.Colour, piece.Piece),
+                FormIds.ArmouredRendered(piece.Class, piece.Colour, piece.Piece)))
+            .ToList();
+        for (var index = 0; index < pieces.Count; index++)
+        {
+            if (pieces[index].Item1.ID != pieces[0].Item1.ID + 2u * (uint)index
+                || pieces[index].Item2.ID != pieces[index].Item1.ID + 1u)
+            {
+                throw new InvalidOperationException("The armored Soul-Goo FormIDs are not contiguous pairs; fix ArmouredSoulGooInventory.");
+            }
+        }
+
+        return pieces;
+    }
 
     private static string Hex(FormKey key) => $"0x{key.ID & 0xFFFFFF:X}";
 
@@ -154,6 +176,20 @@ internal static class PapyrusFormIds
 
         Line("    endif");
         Line("    return 0");
+        Line("EndFunction");
+        var armoured = ArmouredPieces();
+        Line("");
+        Line("; The armored Soul-Goo pieces: how many, and each one's inventory item by index 0 to ArmouredSoulGooCount() - 1 (Heavy then");
+        Line("; Light; Black, Red, White; catsuit, gloves, boots, hood). The rendered copy is zadNativeFunctions.GetRenderDevice of it.");
+        Line("Int Function ArmouredSoulGooCount() Global");
+        Line($"    return {armoured.Count}");
+        Line("EndFunction");
+        Line("");
+        Line("Int Function ArmouredSoulGooInventory(Int aiIndex) Global");
+        Line("    if aiIndex < 0 || aiIndex >= ArmouredSoulGooCount()");
+        Line("        return 0");
+        Line("    endif");
+        Line($"    return {Hex(armoured[0].Inventory)} + 2 * aiIndex");
         Line("EndFunction");
         return text.ToString();
     }

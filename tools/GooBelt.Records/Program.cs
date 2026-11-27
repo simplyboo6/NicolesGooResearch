@@ -52,13 +52,6 @@ var commands = new Command[]
         Console.WriteLine($"Wrote Papyrus FormIDs: {idsPath}");
         return 0;
     }),
-    new(["--write-native-pairs"], 2, commandArgs =>
-    {
-        var pairsPath = commandArgs.Length == 2 ? Path.GetFullPath(commandArgs[1]) : DefaultNativePairsPath();
-        File.WriteAllText(pairsPath, ArmoredPairsHeader.Render());
-        Console.WriteLine($"Wrote native armored pairs: {pairsPath}");
-        return 0;
-    }),
     new(["--write-voice-manifest"], 2, commandArgs =>
     {
         var manifestPath = commandArgs.Length == 2 ? Path.GetFullPath(commandArgs[1]) : DefaultVoiceManifestPath();
@@ -209,9 +202,6 @@ static string DefaultOutputPath() =>
 static string DefaultPapyrusIdsPath() =>
     Path.GetFullPath(Path.Combine(VerifyPaths.RepoRoot(), PapyrusFormIds.RelativePath));
 
-static string DefaultNativePairsPath() =>
-    Path.GetFullPath(Path.Combine(VerifyPaths.RepoRoot(), ArmoredPairsHeader.RelativePath));
-
 static string DefaultVoiceManifestPath() =>
     Path.GetFullPath(Path.Combine(VerifyPaths.RepoRoot(), VoiceManifest.ManifestRelativePath));
 
@@ -234,8 +224,6 @@ static void PrintUsage(TextWriter writer)
     writer.WriteLine("  dotnet run --project tools/GooBelt.Records -- --verify-source [<source>]");
     writer.WriteLine("  dotnet run --project tools/GooBelt.Records -- --write-papyrus-ids [<path>]");
     writer.WriteLine("    writes Scripts/Source/GooBelt_FormIds.psc (default) from Papyrus/PapyrusFormIds.cs");
-    writer.WriteLine("  dotnet run --project tools/GooBelt.Records -- --write-native-pairs [<path>]");
-    writer.WriteLine("    writes native/src/ArmoredPairs.generated.h (default): the armored Soul-Goo inventory/rendered FormID pairs");
     writer.WriteLine("  dotnet run --project tools/GooBelt.Records -- --write-voice-manifest [<path>]");
     writer.WriteLine("    writes tools/voice/lines.json (default): Nicole's spoken lines and their voice file names");
     writer.WriteLine("  dotnet run --project tools/GooBelt.Records -- --help");

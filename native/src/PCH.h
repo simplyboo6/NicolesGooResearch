@@ -4,6 +4,7 @@
 #include "SKSE/SKSE.h"
 
 #include <chrono>
+#include <sstream>
 #include <optional>
 #include <string>
 #include <string_view>

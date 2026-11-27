@@ -1147,7 +1147,7 @@ Bool Function RepairOne(Actor akPlayer, Armor akInventory, Armor akRendered)
     EndIf
     If loc_bondageItem && !loc_bondageActive && !GooBelt_Utils.IsBondageActive(akPlayer)
         ; Bondage mode was off before the arrest and is off now, so the item has no business on the player: dropped without a message or a lock.
-        SetIgnoreUnequip(akPlayer, akInventory)
+        GooBelt_Utils.SetIgnoreUnequip(akPlayer, akInventory)
         ; Every rendered copy goes too: an unworn one left loose in the inventory would pass for a worn device.
         Int loc_strayRendered = akPlayer.GetItemCount(akRendered)
         If loc_strayRendered > 0
@@ -1155,7 +1155,7 @@ Bool Function RepairOne(Actor akPlayer, Armor akInventory, Armor akRendered)
         EndIf
         akPlayer.RemoveItem(akInventory, akPlayer.GetItemCount(akInventory), True)
         Utility.Wait(GooBelt_Utils.RemoveSettleSeconds())
-        ClearIgnoreUnequip(akPlayer, akInventory)
+        GooBelt_Utils.ClearIgnoreUnequip(akPlayer, akInventory)
         GooBelt_Utils.ForgetLockedDevice(akPlayer, akInventory)
         Debug.Trace("GooBelt: removed stray " + akInventory + " whose rendered copy went missing (bondage mode is off)")
         return False
@@ -1189,7 +1189,7 @@ Bool Function RepairOne(Actor akPlayer, Armor akInventory, Armor akRendered)
         loc_extraInventory = loc_inventoryCount - 1
     EndIf
     If loc_renderedCount > 0 || loc_extraInventory > 0
-        SetIgnoreUnequip(akPlayer, akInventory)
+        GooBelt_Utils.SetIgnoreUnequip(akPlayer, akInventory)
         If loc_renderedCount > 0
             akPlayer.RemoveItem(akRendered, loc_renderedCount, True)
         EndIf
@@ -1197,13 +1197,13 @@ Bool Function RepairOne(Actor akPlayer, Armor akInventory, Armor akRendered)
             akPlayer.RemoveItem(akInventory, loc_extraInventory, True)
         EndIf
         Utility.Wait(GooBelt_Utils.RemoveSettleSeconds())
-        ClearIgnoreUnequip(akPlayer, akInventory)
+        GooBelt_Utils.ClearIgnoreUnequip(akPlayer, akInventory)
         Debug.Trace("GooBelt: repair removed " + loc_renderedCount + " early rendered and " + loc_extraInventory \
             + " extra inventory copies of " + akInventory)
     EndIf
     ; The inventory item is still equipped, so equipping it again would send no event: it is taken off quietly first.
     If akPlayer.IsEquipped(akInventory)
-        SetIgnoreUnequip(akPlayer, akInventory)
+        GooBelt_Utils.SetIgnoreUnequip(akPlayer, akInventory)
         akPlayer.UnequipItem(akInventory, False, True)
         Float loc_waited = 0.0
         While akPlayer.IsEquipped(akInventory) && loc_waited < GooBelt_Utils.DeviceTimeoutSeconds()
@@ -1212,7 +1212,7 @@ Bool Function RepairOne(Actor akPlayer, Armor akInventory, Armor akRendered)
         EndWhile
         ; Lets the unequip event run while the ignore flag is still set; the flag is cleared if nothing consumed it.
         Utility.Wait(GooBelt_Utils.RemoveSettleSeconds())
-        ClearIgnoreUnequip(akPlayer, akInventory)
+        GooBelt_Utils.ClearIgnoreUnequip(akPlayer, akInventory)
     EndIf
 
     String loc_equipFlag = ""
@@ -1253,20 +1253,4 @@ Bool Function RepairOne(Actor akPlayer, Armor akInventory, Armor akRendered)
     ; Charm state as for any worn Warded piece; granting it never touches the lockout.
     Refresh()
     return False
-EndFunction
-
-; UD's per-item flag that makes its OnUnequipped return at once (UD_CustomDevice_EquipScript.psc:292-300); without it
-; DD re-equips a quest item that is unequipped.
-Function SetIgnoreUnequip(Actor akActor, Armor akInventory)
-    String loc_flag = "UD_ignoreEvent" + akInventory
-    StorageUtil.SetIntValue(akActor, loc_flag, Math.LogicalOr(StorageUtil.GetIntValue(akActor, loc_flag, 0), 0x100))
-EndFunction
-
-; Clears the flag when no unequip event consumed it, so a later real unequip is not ignored.
-Function ClearIgnoreUnequip(Actor akActor, Armor akInventory)
-    String loc_flag = "UD_ignoreEvent" + akInventory
-    Int loc_value = StorageUtil.GetIntValue(akActor, loc_flag, 0)
-    If Math.LogicalAnd(loc_value, 0x100) != 0
-        StorageUtil.SetIntValue(akActor, loc_flag, Math.LogicalAnd(loc_value, 0xEFF))
-    EndIf
 EndFunction
