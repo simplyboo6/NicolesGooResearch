@@ -94,8 +94,7 @@ internal static class FormIds
     public static readonly FormKey WardedCollarArmature = Id(0x00086A);
 
     public static readonly FormKey WardedMonitor = Id(0x00086B);
-    // Holds the player's locked devices as quest objects (PlayerLockSlots); its own quest so a save made before it existed still fills its script properties.
-    public static readonly FormKey PlayerLocksQuest = Id(0x000AEE);
+    // 0x000AEE was the GooBelt_PlayerLocks quest (quest-object aliases for the player's locked devices); ForceRefTo cannot fill an alias with an item inside an inventory, so it was removed and the ID stays retired, never reuse it.
 
     public static readonly FormKey WardedArmCuffsInventory = Id(0x00086C);
     public static readonly FormKey WardedArmCuffsRendered = Id(0x00086D);

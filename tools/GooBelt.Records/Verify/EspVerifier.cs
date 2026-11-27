@@ -135,7 +135,7 @@ internal static class EspVerifier
         context.Check("no DD 000D62 override", mod.TextureSets.All(textureSet => textureSet.FormKey != GameForms.DdBeltTextureSetOverride));
         context.Check("three keyword records (the removal token, the device keyword and the ring's device type)", mod.Keywords.Count == 3);
         context.Check("one key record", mod.Keys.Count == 1);
-        context.Check("sixteen quest records (eleven, plus the three commentary quests, Nicole's follower quest and the marriage quest)", mod.Quests.Count == 16);
+        context.Check("fifteen quest records (ten, plus the three commentary quests, Nicole's follower quest and the marriage quest)", mod.Quests.Count == 15);
         context.Check("fifty-eight constructible object records (eight, plus the 24 armored Soul-Goo recipes, the Red and White Soul-Goo belt recipes and the 24 armored tempering recipes)", mod.ConstructibleObjects.Count == 58);
         context.Check("one journal book", mod.Books.Count == 1);
         context.Check("Nicole NPC record appears once", mod.Npcs.Count(npc => npc.EditorID == "GooBelt_Nicole") == 1);
@@ -166,7 +166,7 @@ internal static class EspVerifier
             .Where(quest => quest.Flags.HasFlag(Quest.Flag.StartGameEnabled))
             .Select(quest => ((uint)GameForms.Masters.Count << 24) | (quest.FormKey.ID & 0x00FFFFFFu))
             .ToArray();
-        context.Check("SEQ has eight SGE quests (the six monitors, Nicole's follower quest and the marriage quest)", expected.Length == 8 && bytes.Length == expected.Length * 4);
+        context.Check("SEQ has seven SGE quests (the five monitors, Nicole's follower quest and the marriage quest)", expected.Length == 7 && bytes.Length == expected.Length * 4);
         if (bytes.Length != expected.Length * 4)
         {
             return;

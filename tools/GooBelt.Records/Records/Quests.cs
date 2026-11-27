@@ -338,49 +338,6 @@ internal static class Quests
         return quest;
     }
 
-    // Holds the player's locked devices as quest objects (PlayerLockSlots). A quest of its own, not an addition to the running
-    // Warded monitor: properties and aliases added to a running quest are not filled on an existing save.
-    public static Quest BuildPlayerLocks(SkyrimMod mod)
-    {
-        var quest = NewQuest(
-            mod, FormIds.PlayerLocksQuest, "GooBelt_PlayerLocks",
-            type: Quest.TypeEnum.None, flags: Quest.Flag.StartGameEnabled | Quest.Flag.RunOnce, priority: 0, nextAliasId: PlayerLockSlots.NextAliasId);
-
-        var script = BuildHelpers.Script("GooBelt_PlayerLockScript");
-        script.Properties.Add(BuildHelpers.ObjectProperty("libs", GameForms.DdLibsQuest));
-        script.Properties.Add(BuildHelpers.ObjectProperty("RingKeyword", FormIds.DeviousRing));
-        // The Warded set's inventory items, for the repair of a set locked before the lock record existed.
-        script.Properties.Add(BuildHelpers.ObjectProperty("WardedBeltInventory", FormIds.WardedBeltInventory));
-        script.Properties.Add(BuildHelpers.ObjectProperty("WardedBraInventory", FormIds.WardedBraInventory));
-        script.Properties.Add(BuildHelpers.ObjectProperty("WardedCollarInventory", FormIds.WardedCollarInventory));
-        script.Properties.Add(BuildHelpers.ObjectProperty("WardedArmCuffsInventory", FormIds.WardedArmCuffsInventory));
-        script.Properties.Add(BuildHelpers.ObjectProperty("WardedLegCuffsInventory", FormIds.WardedLegCuffsInventory));
-        for (var slot = 0; slot < PlayerLockSlots.Slots.Length; slot++)
-        {
-            script.Properties.Add(AliasProperty(FormIds.PlayerLocksQuest, PlayerLockSlots.PropertyName(PlayerLockSlots.Slots[slot].Slot, false), (int)PlayerLockSlots.InventoryAliasId(slot)));
-            script.Properties.Add(AliasProperty(FormIds.PlayerLocksQuest, PlayerLockSlots.PropertyName(PlayerLockSlots.Slots[slot].Slot, true), (int)PlayerLockSlots.RenderedAliasId(slot)));
-        }
-
-        quest.VirtualMachineAdapter = BuildHelpers.QuestAdapter(script);
-
-        // Empty (no fill conditions): the scripts force the player's locked devices into them, so a jail strip leaves them be.
-        for (var slot = 0; slot < PlayerLockSlots.Slots.Length; slot++)
-        {
-            foreach (var rendered in new[] { false, true })
-            {
-                quest.Aliases.Add(new QuestAlias
-                {
-                    ID = rendered ? PlayerLockSlots.RenderedAliasId(slot) : PlayerLockSlots.InventoryAliasId(slot),
-                    Name = PlayerLockSlots.AliasName(PlayerLockSlots.Slots[slot].Slot, rendered),
-                    Type = QuestAlias.TypeEnum.Reference,
-                    Flags = PlayerLockSlots.AliasFlags,
-                });
-            }
-        }
-
-        return quest;
-    }
-
     // Soul-Goo monitor (docs/spec/devices/soul-goo.md "Monitor"): pushes blocked devices off a Soul-Goo wearer. Runs from the
     // start of the game; its player alias script re-registers the UD mod events on every load.
     public static Quest BuildSoulGooMonitor(SkyrimMod mod)

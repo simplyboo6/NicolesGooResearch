@@ -70,6 +70,12 @@ String Property ForeignGagNotifiedKey = "GooBelt_BondageForeignGagNotified" Auto
 String Property LockedDevicesKey = "GooBelt_BondageUDLocked" AutoReadOnly
 String Property LockedEventName = "UDEvent_DeviceLocked" AutoReadOnly
 String Property UnlockedEventName = "UDEvent_DeviceUnlocked" AutoReadOnly
+; DD's own removal event (zadLibs.SendDeviceRemovedEventVerbose; the arguments are the inventory item, its device keyword and
+; the wearer). It also fires for devices UD never unlocks, such as another mod's restraint taken off by hand.
+String Property DeviceRemovedEventName = "DDI_DeviceRemoved" AutoReadOnly
+; While the goo waits for another mod's restraint or gag to come off, it looks again this often (real seconds), in case that
+; removal sent no event at all.
+Float Property ForeignRecheckSeconds = 5.0 AutoReadOnly
 ; Oldest entries are dropped past this, as events for devices this quest never waits on also arrive.
 Int Property MaxTrackedDevices = 16 AutoReadOnly
 ; A pass that has held _busy this long (real seconds) is taken to have lost its thread. The longest pass is EndBondage
@@ -81,8 +87,6 @@ Int Property MaxTrackedDevices = 16 AutoReadOnly
 Float Property StaleBusySeconds = 150.0 AutoReadOnly
 
 String Property EngageMessage = "The goo thickens around you and takes hold." AutoReadOnly
-String Property RefuseArmsMessage = "The goo cannot take hold while another restraint binds your arms." AutoReadOnly
-String Property RefuseGagMessage = "The goo cannot take hold while another gag fills your mouth." AutoReadOnly
 String Property ReleaseMessage = "The goo loosens its hold and falls away." AutoReadOnly
 String Property SealedMessage = "The wards hold the goo fast until the lockout ends." AutoReadOnly
 String Property RemoveFailedMessage = "The goo clings on; it will keep trying to let go." AutoReadOnly
@@ -218,12 +222,13 @@ Function Setup()
     ; Mod event registrations are not saved.
     RegisterForModEvent(LockedEventName, "OnUDDeviceLocked")
     RegisterForModEvent(UnlockedEventName, "OnUDDeviceUnlocked")
+    RegisterForModEvent(DeviceRemovedEventName, "OnDDDeviceRemoved")
     _ready = True
     Wake()
 EndFunction
 
 Bool Function ShouldRun()
-    return GooBelt_Utils.IsBondageActive(Game.GetPlayer()) || WearsGag()
+    return GooBelt_Utils.IsBondageActive(Game.GetPlayer()) || HasGagRendered()
 EndFunction
 
 ; Idempotent: while bondage mode is on or the player wears the gag, starts (once) and schedules a reconcile soon;
@@ -277,7 +282,16 @@ Function GoIdle()
     endif
 EndFunction
 
+; The gag is worn: its rendered copy is equipped. A rendered copy that is only in the inventory is a loose leftover (a
+; repair or jail strip removed the inventory item), which must not pass for a worn gag.
 Bool Function WearsGag()
+    return GagRendered && Game.GetPlayer().IsEquipped(GagRendered)
+EndFunction
+
+; Any rendered gag copy in the inventory, worn or not. Kept count-based where a freshly locked gag must count before DD has
+; equipped it (ShouldRun, so the monitor does not go idle in that moment) and where a loose copy must be removed too
+; (EndBondage).
+Bool Function HasGagRendered()
     return GagRendered && Game.GetPlayer().GetItemCount(GagRendered) > 0
 EndFunction
 
@@ -293,6 +307,18 @@ Event OnUDDeviceUnlocked(String asSource, Form akWearer, Form akInventory, Form 
         return
     endif
     if _waitingForeign || _waitingForeignGag || IsRelevantForm(akRendered) || IsRelevantForm(akInventory)
+        ScheduleReal(SoonSeconds)
+    endif
+EndEvent
+
+; DD sends this for every device taken off any actor. Only the wait on another mod's restraint or gag cares: the reconcile
+; then sees whether it is gone. The handler's signature follows the pushed arguments (reasoned, unverified); the recheck in
+; FinishReconcile covers a miss.
+Event OnDDDeviceRemoved(Form akInventory, Form akKeyword, Form akActor)
+    if !_ready || !_awake || akActor != Game.GetPlayer()
+        return
+    endif
+    if _waitingForeign || _waitingForeignGag
         ScheduleReal(SoonSeconds)
     endif
 EndEvent
@@ -414,10 +440,9 @@ Float Function ArmsReturnAt()
 EndFunction
 
 ; Turns bondage mode on for the player. It is refused (silently, with a trace) until Nicole has released the first
-; lockout (Trapped in Wards stage 20), so only her release reply (abByNicole) and, afterward, the Special menu engage
-; it. A manual engage is also refused while another mod's heavy bondage or gag is worn; Nicole's engage skips those
-; two refusals, as the reconcile waits out the foreign arm restraint and pushes the gag off (ClearForeignDevice). The
-; devices are fitted by the next tick, once combat is over. True when it is on.
+; lockout (Trapped in Wards stage 20), so only her release reply and, afterward, the Special menu engage it. Another mod's
+; heavy bondage or gag being worn does not refuse it: the reconcile waits out the foreign arm restraint and pushes the gag
+; off (ClearForeignDevice). The devices are fitted by the next tick, once combat is over. True when it is on.
 Bool Function EngageBondage(Actor akActor, Bool abByNicole = False)
     Actor loc_player = Game.GetPlayer()
     if akActor != loc_player
@@ -438,23 +463,12 @@ Bool Function EngageBondage(Actor akActor, Bool abByNicole = False)
         Debug.Trace("GooBelt: bondage mode not engaged: zadLibs unavailable")
         return False
     endif
-    ; Our own restraint or gag left from an earlier session does not count: only another mod's does.
-    if !abByNicole
-        if loc_player.WornHasKeyword(loc_libs.zad_DeviousHeavyBondage) \
-            && GooBelt_Utils.WornArmRestraintKind(loc_player) < 0
-            Debug.Notification(RefuseArmsMessage)
-            return False
-        endif
-        if loc_player.WornHasKeyword(loc_libs.zad_DeviousGag) && !WearsGag()
-            Debug.Notification(RefuseGagMessage)
-            return False
-        endif
-    endif
-
     StorageUtil.SetIntValue(loc_player, GooBelt_Utils.BondageActiveKey(), 1)
     StorageUtil.SetIntValue(loc_player, ReleasePendingKey, 0)
     StorageUtil.SetIntValue(loc_player, ArmsOutKey, ArmsBound)
     Debug.Notification(EngageMessage)
+    Debug.Trace("GooBelt: bondage mode engaged (by Nicole=" + abByNicole + ", foreign arms=" \
+        + loc_player.WornHasKeyword(loc_libs.zad_DeviousHeavyBondage) + ", foreign gag=" + loc_player.WornHasKeyword(loc_libs.zad_DeviousGag) + ")")
     Wake()
     return True
 EndFunction
@@ -599,6 +613,10 @@ Function FinishReconcile()
     if !_inCombat && _combatEndAt > loc_now
         ScheduleReal(_combatEndAt - loc_now + SoonSeconds)
     endif
+    ; Another mod's device comes off without any event in some paths, so the wait looks again every few seconds.
+    if _waitingForeign || _waitingForeignGag
+        ScheduleReal(ForeignRecheckSeconds)
+    endif
     ; Safety net for a combat finish that never arrives (the engine not re-evaluating the ability as assumed, the effect
     ; dropped over a load, or no ability at all): while in combat, or without the ability, look again in a few seconds;
     ; the pass re-reads IsInCombat. Costs nothing outside combat. A combat start that never arrives is not covered: it
@@ -657,6 +675,15 @@ Function ReconcileSteps()
     zadLibs loc_libs = _libs
     Bool loc_active = GooBelt_Utils.IsBondageActive(loc_player)
 
+    if loc_active && _wardedMonitor && _wardedMonitor.IsRepairPending(loc_player)
+        ; A jail strip is being repaired: the devices look missing until it is done, which must not end bondage mode (ending
+        ; on a release or on the Warded set looking gone, or rebinding the arms). The repair calls Wake when it finishes.
+        _pending = True
+        ScheduleReal(_wardedMonitor.RepairRetrySeconds)
+        Debug.Trace("GooBelt: bondage monitor waits for the device repair before judging the devices")
+        return
+    endif
+
     if loc_active && StorageUtil.GetIntValue(loc_player, ReleasePendingKey, 0) == 1
         EndBondage(loc_player, loc_libs, ReleaseMessage)
         return
@@ -682,6 +709,14 @@ Function ReconcileSteps()
     endif
     if !loc_active || !loc_libs
         return
+    endif
+
+    ; A rendered gag copy loose in the inventory (not equipped, and no inventory item behind it, so no UD device) is removed
+    ; first, or it would keep the real gag from being fitted. With the inventory item present it may be a lock in progress.
+    if loc_combatOver && !WearsGag() && HasGagRendered() && GagInventory && loc_player.GetItemCount(GagInventory) == 0
+        Int loc_loose = loc_player.GetItemCount(GagRendered)
+        loc_player.RemoveItem(GagRendered, loc_loose, True)
+        Debug.Trace("GooBelt: bondage mode removed " + loc_loose + " loose unworn gag copies before fitting the gag")
     endif
 
     ; The gag before the arms, as on engaging; both only out of combat.
@@ -822,6 +857,15 @@ Bool Function ClearForeignDevice(Actor akPlayer, zadLibs akLibs, Bool abGag)
     endif
 
     if !akPlayer.WornHasKeyword(loc_keyword)
+        if StorageUtil.GetFormValue(akPlayer, loc_notifiedKey, None)
+            If abGag
+                Debug.Trace("GooBelt: bondage mode: " + StorageUtil.GetFormValue(akPlayer, loc_notifiedKey, None) \
+                    + " is gone; fitting the gag")
+            Else
+                Debug.Trace("GooBelt: bondage mode: " + StorageUtil.GetFormValue(akPlayer, loc_notifiedKey, None) \
+                    + " is gone; binding the arms")
+            EndIf
+        endif
         SetWaitingForeign(abGag, False)
         StorageUtil.UnsetFormValue(akPlayer, loc_exemptKey)
         StorageUtil.UnsetFormValue(akPlayer, loc_notifiedKey)
@@ -912,10 +956,10 @@ Function EndBondage(Actor akPlayer, zadLibs akLibs, String asMessage)
         return
     endif
     RemoveArmRestraints(akPlayer, akLibs)
-    if WearsGag() && GagInventory
+    if HasGagRendered() && GagInventory
         RemoveDevice(akPlayer, akLibs, GagInventory, GagRendered)
     endif
-    if WearsGag() || GooBelt_Utils.WornArmRestraintKind(akPlayer) >= 0
+    if HasGagRendered() || GooBelt_Utils.WornArmRestraintKind(akPlayer) >= 0
         _failed = True
         StorageUtil.SetIntValue(akPlayer, ReleasePendingKey, 1)
         Debug.Trace("GooBelt: bondage mode could not take every device off; " \

@@ -56,6 +56,9 @@ Int Property MaxRepairAttempts = 3 AutoReadOnly
 ; Rendered devices UD finished setting up on the player, waited on by a repair re-lock.
 String Property RepairLockedKey = "GooBelt_RepairUDLocked" AutoReadOnly
 String Property RepairFailKey = "GooBelt_RepairFails" AutoReadOnly
+; Integer on the player: absent outside a repair burst; otherwise 1 when bondage mode was on when the burst began (the first
+; ScheduleRepair after a strip), 0 when it was off. Cleared when the pass completes. The bondage monitor waits while it is set.
+String Property RepairBondageWasActiveKey = "GooBelt_RepairBondageWasActive" AutoReadOnly
 ; The most that can be covered at once: belt (2 plugs, 1 piercing) or bra (1 piercing), with headroom.
 Int Property MaxQueued = 8 AutoReadOnly
 String Property QueuedRenderedKey = "GooBelt_RelockRendered" AutoReadOnly
@@ -911,16 +914,55 @@ EndFunction
 
 ; Debounced: each call moves the single update, so a burst of events (a jail strip or release) runs one repair after it.
 Function ScheduleRepair(Float afSeconds)
-    if StorageUtil.FormListCount(Game.GetPlayer(), GooBelt_Utils.LockedDevicesKey()) > 0 || HasWardedInventory()
+    Actor loc_player = Game.GetPlayer()
+    if StorageUtil.FormListCount(loc_player, GooBelt_Utils.LockedDevicesKey()) > 0 || HasWardedInventory()
+        ; Only the first call of a burst reads it: later calls come after the strip has already made bondage mode look broken.
+        if StorageUtil.GetIntValue(loc_player, RepairBondageWasActiveKey, -1) < 0
+            If GooBelt_Utils.IsBondageActive(loc_player)
+                StorageUtil.SetIntValue(loc_player, RepairBondageWasActiveKey, 1)
+            Else
+                StorageUtil.SetIntValue(loc_player, RepairBondageWasActiveKey, 0)
+            EndIf
+        endif
         RegisterForSingleUpdate(afSeconds)
     endif
+EndFunction
+
+; True while the bondage monitor must not judge the player's devices: a repair is scheduled or running, or a recorded Warded
+; piece is held without its rendered copy and its repair has attempts left.
+Bool Function IsRepairPending(Actor akPlayer)
+    If _repairing || StorageUtil.GetIntValue(akPlayer, RepairBondageWasActiveKey, -1) >= 0
+        return True
+    EndIf
+    Int loc_piece = 0
+    While loc_piece < 5
+        Armor loc_inventory = GooBelt_Utils.WardedInventory(loc_piece)
+        If loc_inventory && akPlayer.GetItemCount(loc_inventory) > 0 \
+            && StorageUtil.FormListHas(akPlayer, GooBelt_Utils.LockedDevicesKey(), loc_inventory) \
+            && StorageUtil.GetIntValue(self, RepairFailKey + loc_inventory, 0) < MaxRepairAttempts
+            Armor loc_rendered = zadNativeFunctions.GetRenderDevice(loc_inventory)
+            If loc_rendered && akPlayer.GetItemCount(loc_rendered) == 0
+                return True
+            EndIf
+        EndIf
+        loc_piece += 1
+    EndWhile
+    return False
 EndFunction
 
 ; A Warded set locked before the lock record existed has no record to repair from, so any Warded inventory item is a
 ; reason to look (AdoptUnrecordedWarded).
 Bool Function HasWardedInventory()
-    GooBelt_PlayerLockScript loc_locks = GooBelt_Utils.PlayerLocks()
-    return loc_locks && loc_locks.HasWardedInventory(Game.GetPlayer())
+    Actor loc_player = Game.GetPlayer()
+    Int loc_piece = 0
+    While loc_piece < 5
+        Armor loc_inventory = GooBelt_Utils.WardedInventory(loc_piece)
+        If loc_inventory && loc_player.GetItemCount(loc_inventory) > 0
+            return True
+        EndIf
+        loc_piece += 1
+    EndWhile
+    return False
 EndFunction
 
 ; Saves from before the lock record existed: a Warded piece the player has locked (its rendered copy is in the inventory, or
@@ -928,17 +970,11 @@ EndFunction
 ; state is not consulted: a strip makes Refresh take the charm back, and the lockout may long have run out. Only the Warded
 ; set is adopted; every other device needs a record.
 Function AdoptUnrecordedWarded(Actor akPlayer)
-    ; The inventory items are properties of the player-locks quest: a property added to this already running quest would not
-    ; be filled on an existing save.
-    GooBelt_PlayerLockScript loc_locks = GooBelt_Utils.PlayerLocks()
-    If !loc_locks
-        return
-    EndIf
-    AdoptWardedPiece(akPlayer, loc_locks.WardedBeltInventory, WardedBeltRendered)
-    AdoptWardedPiece(akPlayer, loc_locks.WardedBraInventory, WardedBraRendered)
-    AdoptWardedPiece(akPlayer, loc_locks.WardedCollarInventory, WardedCollarRendered)
-    AdoptWardedPiece(akPlayer, loc_locks.WardedArmCuffsInventory, WardedArmCuffsRendered)
-    AdoptWardedPiece(akPlayer, loc_locks.WardedLegCuffsInventory, WardedLegCuffsRendered)
+    AdoptWardedPiece(akPlayer, GooBelt_Utils.WardedInventory(0), WardedBeltRendered)
+    AdoptWardedPiece(akPlayer, GooBelt_Utils.WardedInventory(1), WardedBraRendered)
+    AdoptWardedPiece(akPlayer, GooBelt_Utils.WardedInventory(2), WardedCollarRendered)
+    AdoptWardedPiece(akPlayer, GooBelt_Utils.WardedInventory(3), WardedArmCuffsRendered)
+    AdoptWardedPiece(akPlayer, GooBelt_Utils.WardedInventory(4), WardedLegCuffsRendered)
 EndFunction
 
 Function AdoptWardedPiece(Actor akPlayer, Armor akInventory, Armor akRendered)
@@ -965,19 +1001,33 @@ Function RepairMissingRenders()
     endif
 
     _repairing = True
+    Bool loc_again = False
     While _repairDirty
         _repairDirty = False
-        If RepairPass()
-            ; A menu, an authorized removal or a loading screen is in the way: try again shortly.
+        loc_again = RepairPass()
+        If loc_again
+            ; A menu, an authorized removal or a loading screen is in the way, or a repair has attempts left: try again shortly.
             RegisterForSingleUpdate(RepairRetrySeconds)
         EndIf
     EndWhile
+    If !loc_again
+        StorageUtil.UnsetIntValue(Game.GetPlayer(), RepairBondageWasActiveKey)
+    EndIf
     _repairing = False
+    If !loc_again
+        ; Told once, after every piece is back: the monitor judges the devices only now.
+        GooBelt_BondageMonitorScript loc_bondage = GooBelt_Utils.BondageMonitor()
+        If loc_bondage
+            loc_bondage.Wake()
+        EndIf
+    EndIf
 EndFunction
 
 ; Forgets the failure counts of every recorded device. On game load.
 Function ResetRepairFailures()
     Actor loc_player = Game.GetPlayer()
+    ; A burst that was running when the game was saved or loaded is scheduled again right after.
+    StorageUtil.UnsetIntValue(loc_player, RepairBondageWasActiveKey)
     Int loc_index = StorageUtil.FormListCount(loc_player, GooBelt_Utils.LockedDevicesKey())
     While loc_index > 0
         loc_index -= 1
@@ -997,46 +1047,46 @@ Bool Function RepairPass()
         return True
     endif
 
-    GooBelt_PlayerLockScript loc_locks = GooBelt_Utils.PlayerLocks()
-    If loc_locks
-        loc_locks.ReleaseStalePlayerLocks(loc_player)
-    EndIf
     AdoptUnrecordedWarded(loc_player)
 
-    Int loc_index = StorageUtil.FormListCount(loc_player, loc_key)
-    While loc_index > 0
-        loc_index -= 1
-        Armor loc_inventory = StorageUtil.FormListGet(loc_player, loc_key, loc_index) as Armor
-        If loc_inventory && loc_player.GetItemCount(loc_inventory) > 0
-            Armor loc_rendered = zadNativeFunctions.GetRenderDevice(loc_inventory)
-            If loc_rendered && NeedsRepair(loc_player, loc_inventory, loc_rendered)
-                If Utility.IsInMenuMode() || GooBelt_Utils.IsRemovalAuthorized(loc_player)
-                    return True
+    ; The Warded pieces first, then the other devices, then bondage mode's gag and restraint: the bondage monitor reads the
+    ; Warded state, and a bondage item refitted before the belt is back would be judged against a missing belt.
+    Bool loc_again = False
+    Int loc_phase = 0
+    While loc_phase < 3
+        Int loc_index = StorageUtil.FormListCount(loc_player, loc_key)
+        While loc_index > 0
+            loc_index -= 1
+            Armor loc_inventory = StorageUtil.FormListGet(loc_player, loc_key, loc_index) as Armor
+            If loc_inventory && loc_player.GetItemCount(loc_inventory) > 0
+                Armor loc_rendered = zadNativeFunctions.GetRenderDevice(loc_inventory)
+                If loc_rendered && RepairPhase(loc_inventory, loc_rendered) == loc_phase \
+                    && NeedsRepair(loc_player, loc_inventory, loc_rendered)
+                    If Utility.IsInMenuMode() || GooBelt_Utils.IsRemovalAuthorized(loc_player)
+                        return True
+                    EndIf
+                    If RepairOne(loc_player, loc_inventory, loc_rendered)
+                        loc_again = True
+                    EndIf
                 EndIf
-                RepairOne(loc_player, loc_inventory, loc_rendered)
-            ElseIf loc_rendered
-                AdoptRenderedHold(loc_player, loc_inventory, loc_rendered)
             EndIf
-        EndIf
+        EndWhile
+        loc_phase += 1
     EndWhile
-    return False
+    return loc_again
 EndFunction
 
-; A healthy device locked before the quest-object holds existed has its rendered copy held now, if its alias is empty. The
-; inventory reference can only be held by the equip script itself, so it is filled on the next lock. Reasoned, unverified: if
-; the jail strips the inventory item but not the rendered copy, DD's quest branch EquipItem re-adds the inventory item and the
-; repair trims any duplicate on release.
-Function AdoptRenderedHold(Actor akPlayer, Armor akInventory, Armor akRendered)
-    GooBelt_PlayerLockScript loc_locks = GooBelt_Utils.PlayerLocks()
-    UDCustomDeviceMain loc_main = GooBelt_Utils.UdMain()
-    If !loc_locks || !loc_main
-        return
+; 0 for a Warded piece, 2 for bondage mode's gag and arm restraints, 1 for every other device: the order of the repair.
+Int Function RepairPhase(Armor akInventory, Armor akRendered)
+    If akRendered == WardedBeltRendered || akRendered == WardedBraRendered || akRendered == WardedCollarRendered \
+        || akRendered == WardedArmCuffsRendered || akRendered == WardedLegCuffsRendered
+        return 0
     EndIf
-    UD_CustomDevice_RenderScript loc_device = GooBelt_Utils.FindUdDevice(akPlayer, loc_main, akInventory, akRendered)
-    If loc_device
-        ; The render script extends ObjectReference: it is the rendered item's reference.
-        loc_locks.AdoptRenderedHold(loc_device.UD_DeviceKeyword, loc_device, akInventory.GetName())
+    GooBelt_BondageMonitorScript loc_bondage = GooBelt_Utils.BondageMonitor()
+    If loc_bondage && loc_bondage.IsBondageModeItem(akInventory)
+        return 2
     EndIf
+    return 1
 EndFunction
 
 ; True when a recorded device the player still has is not properly locked: no rendered copy (a jail strip), copies that
@@ -1069,16 +1119,17 @@ Bool Function NeedsRepair(Actor akPlayer, Armor akInventory, Armor akRendered)
     return False
 EndFunction
 
-; Re-locks one device whose rendered copy is missing, so the rendered copy and UD's registration come back.
-Function RepairOne(Actor akPlayer, Armor akInventory, Armor akRendered)
+; Re-locks one device whose rendered copy is missing, so the rendered copy and UD's registration come back. True when the
+; attempt failed and another one is allowed.
+Bool Function RepairOne(Actor akPlayer, Armor akInventory, Armor akRendered)
     String loc_failKey = RepairFailKey + akInventory
     If StorageUtil.GetIntValue(self, loc_failKey, 0) >= MaxRepairAttempts
-        return
+        return False
     EndIf
     UDCustomDeviceMain loc_main = GooBelt_Utils.UdMain()
     If !libs || !loc_main
         Debug.Trace("GooBelt: repair of " + akInventory + " skipped: zadLibs or UD unavailable")
-        return
+        return False
     EndIf
 
     ; The panel gag and the arm restraints equip only while bondage mode authorizes it.
@@ -1088,15 +1139,26 @@ Function RepairOne(Actor akPlayer, Armor akInventory, Armor akRendered)
     If loc_bondageMonitor
         loc_bondageItem = loc_bondageMonitor.IsBondageModeItem(akInventory)
     EndIf
-    Bool loc_bondageActive = GooBelt_Utils.IsBondageActive(akPlayer)
+    ; Bondage mode as it was when the strip began: the live value may already have been changed by the strip itself.
+    Int loc_wasActive = StorageUtil.GetIntValue(akPlayer, RepairBondageWasActiveKey, -1)
+    Bool loc_bondageActive = loc_wasActive == 1
+    If loc_wasActive < 0
+        loc_bondageActive = GooBelt_Utils.IsBondageActive(akPlayer)
+    EndIf
     If loc_bondageItem && !loc_bondageActive
-        ; Bondage mode is off, so the item has no business on the player: dropped without a message or a lock.
-        GooBelt_Utils.ReleaseQuestObjects(akPlayer, akInventory, akRendered)
+        ; Bondage mode was off before the arrest, so the item has no business on the player: dropped without a message or a lock.
         SetIgnoreUnequip(akPlayer, akInventory)
+        ; Every rendered copy goes too: an unworn one left loose in the inventory would pass for a worn device.
+        Int loc_strayRendered = akPlayer.GetItemCount(akRendered)
+        If loc_strayRendered > 0
+            akPlayer.RemoveItem(akRendered, loc_strayRendered, True)
+        EndIf
         akPlayer.RemoveItem(akInventory, akPlayer.GetItemCount(akInventory), True)
+        Utility.Wait(GooBelt_Utils.RemoveSettleSeconds())
+        ClearIgnoreUnequip(akPlayer, akInventory)
         GooBelt_Utils.ForgetLockedDevice(akPlayer, akInventory)
         Debug.Trace("GooBelt: removed stray " + akInventory + " whose rendered copy went missing (bondage mode is off)")
-        return
+        return False
     EndIf
 
     ; The lockout as it stands, so any change is undone below.
@@ -1122,7 +1184,6 @@ Function RepairOne(Actor akPlayer, Armor akInventory, Armor akRendered)
     Int loc_renderedCount = akPlayer.GetItemCount(akRendered)
     Int loc_inventoryCount = akPlayer.GetItemCount(akInventory)
     If loc_renderedCount > 0 || loc_inventoryCount > 1
-        GooBelt_Utils.ReleaseQuestObjects(akPlayer, akInventory, akRendered)
         SetIgnoreUnequip(akPlayer, akInventory)
         If loc_renderedCount > 0
             akPlayer.RemoveItem(akRendered, loc_renderedCount, True)
@@ -1173,23 +1234,20 @@ Function RepairOne(Actor akPlayer, Armor akInventory, Armor akRendered)
     If !loc_worn
         StorageUtil.AdjustIntValue(self, loc_failKey, 1)
         Debug.Trace("GooBelt: repair of " + akInventory + " did not bring its rendered copy back")
-        return
+        return StorageUtil.GetIntValue(self, loc_failKey, 0) < MaxRepairAttempts
     EndIf
     StorageUtil.UnsetIntValue(self, loc_failKey)
     If loc_bondageItem
         Debug.Trace("GooBelt: repaired " + akInventory + " after its rendered copy went missing (bondage mode; lockout " \
             + "unchanged, ends " + loc_untilBefore + ")")
-        ; The monitor looks over the fit itself.
-        GooBelt_BondageMonitorScript loc_bondage = GooBelt_Utils.BondageMonitor()
-        If loc_bondage
-            loc_bondage.NotifyItemChanged(akInventory)
-        EndIf
+        ; The bondage monitor is told once, after the whole pass (RepairMissingRenders).
     Else
         Debug.Trace("GooBelt: repaired " + akInventory + " after its rendered copy went missing (lockout unchanged, ends " \
             + loc_untilBefore + ")")
     EndIf
     ; Charm state as for any worn Warded piece; granting it never touches the lockout.
     Refresh()
+    return False
 EndFunction
 
 ; UD's per-item flag that makes its OnUnequipped return at once (UD_CustomDevice_EquipScript.psc:292-300); without it

@@ -130,9 +130,6 @@ Event LockDevice(Actor akActor, Bool abUseMutex = True)
                 Debug.Trace("GooBelt: LockDevice " + deviceName + " found its rendered copy already present; asking for a repair")
                 loc_monitor.ScheduleRepair(loc_monitor.RepairDelaySeconds)
             endif
-        elseif akActor.GetItemCount(deviceRendered) > 0
-            ; Held as a quest object so a vanilla jail strip leaves the inventory item (the rendered copy is held by its own script).
-            GooBelt_Utils.HoldQuestObject(akActor, zad_DeviousDevice, self, False, deviceName)
         endif
     endif
 

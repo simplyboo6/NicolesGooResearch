@@ -36,9 +36,29 @@ Int Function WardedMonitorId() Global
     return 0x86B
 EndFunction
 
-; The quest holding the player's locked devices as quest objects. [GooBelt.esp]
-Int Function PlayerLocksId() Global
-    return 0xAEE
+; The Warded belt's inventory item. [GooBelt.esp]
+Int Function WardedBeltInventoryId() Global
+    return 0x805
+EndFunction
+
+; The Warded bra's inventory item. [GooBelt.esp]
+Int Function WardedBraInventoryId() Global
+    return 0x807
+EndFunction
+
+; The Warded collar's inventory item. [GooBelt.esp]
+Int Function WardedCollarInventoryId() Global
+    return 0x863
+EndFunction
+
+; The Warded arm cuffs' inventory item. [GooBelt.esp]
+Int Function WardedArmCuffsInventoryId() Global
+    return 0x86C
+EndFunction
+
+; The Warded leg cuffs' inventory item. [GooBelt.esp]
+Int Function WardedLegCuffsInventoryId() Global
+    return 0x86E
 EndFunction
 
 ; The bondage monitor quest. [GooBelt.esp]

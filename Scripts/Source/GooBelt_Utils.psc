@@ -13,11 +13,6 @@ UDCustomDeviceMain Function UdMain() Global
         as UDCustomDeviceMain
 EndFunction
 
-; The quest that holds the player's locked devices as quest objects. Looked up, never a property of an existing script.
-GooBelt_PlayerLockScript Function PlayerLocks() Global
-    return Game.GetFormFromFile(GooBelt_FormIds.PlayerLocksId(), GooBelt_FormIds.GooBeltPlugin()) as GooBelt_PlayerLockScript
-EndFunction
-
 GooBelt_WardedMonitorScript Function WardedMonitor() Global
     return Game.GetFormFromFile(GooBelt_FormIds.WardedMonitorId(), GooBelt_FormIds.GooBeltPlugin()) \
         as GooBelt_WardedMonitorScript
@@ -134,6 +129,21 @@ EndFunction
 
 Armor Function GooBeltArmor(Int aiFormId) Global
     return Game.GetFormFromFile(aiFormId, GooBelt_FormIds.GooBeltPlugin()) as Armor
+EndFunction
+
+; The Warded set's inventory items: 0 belt, 1 bra, 2 collar, 3 arm cuffs, 4 leg cuffs. Looked up, never script properties
+; (a property added to an existing script is not filled on an existing save).
+Armor Function WardedInventory(Int aiPiece) Global
+    If aiPiece == 0
+        return GooBeltArmor(GooBelt_FormIds.WardedBeltInventoryId())
+    ElseIf aiPiece == 1
+        return GooBeltArmor(GooBelt_FormIds.WardedBraInventoryId())
+    ElseIf aiPiece == 2
+        return GooBeltArmor(GooBelt_FormIds.WardedCollarInventoryId())
+    ElseIf aiPiece == 3
+        return GooBeltArmor(GooBelt_FormIds.WardedArmCuffsInventoryId())
+    EndIf
+    return GooBeltArmor(GooBelt_FormIds.WardedLegCuffsInventoryId())
 EndFunction
 
 ; Skyrim.esm ArmorCuirass: Devious Interests unequips an item that carries it at its naked time.
@@ -347,7 +357,6 @@ Function RemoveDeviceOnce(Actor akActor, UDCustomDeviceMain akMain, Armor akInve
     String asLabel) Global
     ; An authorized removal: the device must not be repaired as a lost one.
     ForgetLockedDevice(akActor, akInventory)
-    ReleaseQuestObjects(akActor, akInventory, akRendered)
     UD_CustomDevice_RenderScript loc_device = None
     ; akRendered is None for devices without a rendered item (Goo Evolution, The Pure Goo Belt); they have no orphan case.
     if akRendered && akActor.GetItemCount(akRendered) > 0 && akActor.GetItemCount(akInventory) == 0
@@ -588,29 +597,6 @@ EndFunction
 Function ForgetLockedDevice(Actor akActor, Form akInventory) Global
     if akInventory && akActor == Game.GetPlayer()
         StorageUtil.FormListRemove(akActor, LockedDevicesKey(), akInventory, True)
-    endif
-EndFunction
-
-; Holds the player's locked device (the reference in akItem, the inventory item or the rendered copy) as a quest object so a
-; vanilla jail strip leaves it be; see GooBelt_PlayerLockScript.HoldAsQuestObject. The player only.
-Function HoldQuestObject(Actor akWearer, Keyword akKeyword, ObjectReference akItem, Bool abRendered, String asLabel) Global
-    if akWearer != Game.GetPlayer() || !akItem
-        return
-    endif
-    GooBelt_PlayerLockScript loc_locks = PlayerLocks()
-    if loc_locks
-        loc_locks.HoldAsQuestObject(akKeyword, akItem, abRendered, asLabel)
-    endif
-EndFunction
-
-; Clears the quest-object holds of a device about to be taken off on purpose: a quest object cannot be removed while held.
-Function ReleaseQuestObjects(Actor akActor, Form akInventory, Form akRendered) Global
-    if akActor != Game.GetPlayer()
-        return
-    endif
-    GooBelt_PlayerLockScript loc_locks = PlayerLocks()
-    if loc_locks
-        loc_locks.ReleasePlayerLock(akInventory, akRendered)
     endif
 EndFunction
 
