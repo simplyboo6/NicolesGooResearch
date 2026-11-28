@@ -57,6 +57,23 @@ MSVC CRT and Windows SDK unpacked by xwin, with CommonLibSSE-GG from vcpkg (pinn
 - `tools/build-native.sh` configures and builds `build/native/GooBeltNative.dll`, then checks that it exports the SKSE entry points
   and imports only Windows and Visual C++ redistributable DLLs. `tools/build-package.sh` (not `NO_PACKAGE=1`) runs it and stages
   the DLL; it stops with a pointer to `--setup` when the cache is missing.
+- Build-time dependencies (none is installed by players; the DLL imports only Windows and Visual C++ redistributable DLLs):
+
+  | Dependency | Version | Role |
+  | --- | --- | --- |
+  | CommonLibSSE-GG (vcpkg port `commonlibsse-gg`, from the `naitro2010/skyrim-vcpkg-ports` registry) | port `vcpkg_9_22_2026_12` (CommonLibSSE 4.40.0 per its `CMakeLists.txt`; the port's `vcpkg.json` says 4.39.3), registry baseline `2630ab53da47eac8adf3d8b52d77d74586cb4cfe`, features off, VR off | C++ library of reverse-engineered Skyrim engine types and the SKSE plugin interface. It resolves game addresses through Address Library IDs, so one DLL runs on SE and AE. Statically linked. |
+  | vcpkg | tool and default-registry baseline `fc6345e114c2e2c4f9714037340ccb08326b3e8c` (`native/vcpkg-configuration.json`; `VCPKG_COMMIT` in `tools/build-native.sh`) | Dependency resolution and build |
+  | spdlog, fmt | 1.16.0, 12.1.0 | Logging and formatting (static libraries) |
+  | DirectXTK (overlay port `native/vcpkg-ports/directxtk`, SimpleMath only), DirectXMath | 2025-10-27, 2025-04-03 | Math types CommonLibSSE needs (DirectXTK static; DirectXMath header-only) |
+  | xbyak, nlohmann-json, toml11, simpleini, rapidcsv | 7.28, 3.12.0, 4.4.0, 4.25, 8.90 | CommonLibSSE-GG's header-only dependencies |
+  | xwin | 0.10.0 (`XWIN_VERSION`) | Unpacks the MSVC CRT 14.44.17.14 and Windows SDK 10.0.26100 into `winsysroot` |
+  | LLVM (`clang-cl`, `lld-link`) | 19 (19.1.7 locally) | Compiler and linker |
+  | CMake, Ninja | 3.31.6, 1.12.1 locally (CMake 3.21 minimum) | Build |
+
+  License texts of the statically linked libraries are in `native/THIRD-PARTY-NOTICES.txt`, which `tools/build-package.sh` stages beside the DLL
+  (`30 Tempering/SKSE/Plugins/GooBeltNative-THIRD-PARTY-NOTICES.txt`) and checks against the installed vcpkg ports. It is committed rather than generated
+  because the CommonLibSSE-GG port ships no `copyright` file (its MIT text comes from the upstream `LICENSE`) and a warm vcpkg binary cache keeps no source tree to
+  read it from. Update it whenever a version above or the port set changes; the package build fails when a port has no entry.
 - CI (`.github/workflows/build.yml`) installs LLVM 19 (including `clang-tools-19`) from apt.llvm.org, caches the tool cache and runs `--setup` before the package build.
 
 `tools/compile-papyrus.sh` compiles and assembles one script per process, `PAPYRUS_JOBS` at a

@@ -20,7 +20,7 @@ For spoilers and additional information check [`docs/spec/README.md`](docs/spec/
 
 **Required**
 
-- Skyrim SE/AE with SKSE64 and Address Library.
+- Skyrim SE/AE with SKSE64. Address Library for SKSE Plugins is needed by the optional Tempering plugin, and Devious Devices NG and Unforgiving Devices normally need it too.
 - PapyrusUtil.
 - SexLab.
 - Devious Devices NG, plus the Devious Devices SE/AE 5.2 assets (the Goo-Steel and Warded items
@@ -36,7 +36,11 @@ For spoilers and additional information check [`docs/spec/README.md`](docs/spec/
   Without Devious Curses the warded devices don't make sense.
 - Fuz Ro D-oh: Wylandriah's and the guards' added lines are unvoiced. Without it those lines may skip or take a long time. Nicole's own lines are voiced and do not need it.
 - KS Hairdos SSE (`KS Hairdo's.esp`): only for the installer's "KS Hairdos hair" option (step "Nicole's hair"), which installs the optional patch `GooBelt - KS Hair.esp` and gives Nicole the KS Hairdos hair "0Nomi". The default is "Vanilla hair". `GooBelt.esp` does not master it; the patch does.
-- powerofthree's Papyrus Extender: puts back plugs and piercings removed from under the Warded belt or bra (for example by the Devious Curses Magic Key).
+- powerofthree's Papyrus Extender: puts back plugs and piercings removed from under the Warded belt or bra (for example by the Devious Curses Magic Key). Also needed, with Devious Interests, for the armored Soul-Goo catsuits to stay worn.
+- Devious Interests (`DeviousInterests.esp`): detected at runtime; only changes how the armored Soul-Goo catsuits are kept on (with powerofthree's Papyrus Extender).
+- Nether's Follower Framework (`nwsFollowerFramework.esp`): its Elope and Divorce options with Nicole. Without it neither happens.
+- SexLab Romance (`SexLab Romance.esp`): only for the installer's voice option for its dialogue.
+- Tempering support (installer option, SKSE plugin `GooBeltNative.dll`): needs the SKSE64 build for your game version and Address Library for SKSE Plugins; Skyrim SE 1.5.97 and AE 1.6.x, not VR. Built with CommonLibSSE, which is linked into the DLL (nothing to install; licenses in `SKSE/Plugins/GooBeltNative-THIRD-PARTY-NOTICES.txt`).
 - Devious Lore (`Devious Lore.esp`): Nicole's voice for Devious Lore: optional installer choice, needs `Devious Lore.esp`.
 - SexLab Romance (`SexLab Romance.esp`): Nicole's voice for SexLab Romance: optional installer choice, needs `SexLab Romance.esp`.
 - Nether's Follower Framework (`nwsFollowerFramework.esp`): the Elope and Divorce paths with Nicole, which are detected at runtime. Nicole's voice for NFF: optional installer choice, needs `nwsFollowerFramework.esp`.

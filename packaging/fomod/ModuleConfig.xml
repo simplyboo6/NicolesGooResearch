@@ -116,7 +116,7 @@
       <optionalFileGroups order="Explicit">
         <group name="Tempering" type="SelectAny">
           <plugins order="Explicit">
-            <plugin name="Tempering support (Skyrim 1.6.1170)">
+            <plugin name="Tempering support (Skyrim SE/AE)">
               <description>Temper the armored Soul-Goo pieces at an armor workbench. Needs SKSE64 and Address Library for SKSE Plugins. Enable GooBelt - Tempering.esp after GooBelt.esp.</description>
               <files>
                 <folder source="30 Tempering" destination="" priority="1" />

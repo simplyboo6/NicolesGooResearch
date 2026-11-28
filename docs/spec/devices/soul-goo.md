@@ -116,7 +116,7 @@ model and armature) and are put-back covers like the Black belt.
 
 Tempering is an optional installer choice, "Tempering support", selected by default (untick it to skip). It installs two files together:
 `SKSE/Plugins/GooBeltNative.dll` and the light (ESL-flagged) recipe plugin `GooBelt - Tempering.esp` (masters `Skyrim.esm` and
-`GooBelt.esp`; enable it after `GooBelt.esp`). It supports Skyrim SE 1.5.97 and AE 1.6.x (tested on 1.6.1170; not Skyrim VR) and needs the SKSE64 build for the game version and Address Library for SKSE Plugins. Without the option
+`GooBelt.esp`; enable it after `GooBelt.esp`). It supports Skyrim SE 1.5.97 and AE 1.6.x (tested on 1.6.1170; not Skyrim VR) and needs the SKSE64 build for the game version and Address Library for SKSE Plugins. The DLL is built with CommonLibSSE (reverse-engineered Skyrim engine types and the SKSE plugin interface, linked in statically; players install nothing for it, and its license text ships beside the DLL, `GooBeltNative-THIRD-PARTY-NOTICES.txt`). Without the option
 GooBelt.esp is unchanged and there are no temper recipes; the scripts detect the missing DLL and do nothing.
 
 The plugin holds 24 recipes (`GooBelt_Temper_SoulGoo<Class><Color><Piece>`, its own FormIDs `0x000800-0x000817`): at an armor

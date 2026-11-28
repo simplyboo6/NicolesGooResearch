@@ -1,9 +1,10 @@
 Nicole's Goo Research — test build @VERSION@
 ==============================================
 
-Requires: SKSE64, Address Library for SKSE Plugins, PapyrusUtil, SexLab, Devious Devices NG
-(plus the Devious Devices SE/AE 5.2 assets, below) and Unforgiving Devices. HearthFires.esm is also a master (Phase 5, Nicole's
-Ring); it ships with every Skyrim SE/AE install.
+Requires: SKSE64, PapyrusUtil, SexLab, Devious Devices NG (plus the Devious Devices SE/AE 5.2 assets, below)
+and Unforgiving Devices. Address Library for SKSE Plugins is needed by the optional Tempering plugin (below); Devious
+Devices NG and Unforgiving Devices normally need it as well. Dawnguard.esm, HearthFires.esm and Dragonborn.esm are also
+masters; they ship with every Skyrim SE/AE install.
 
 Install: add this archive in MO2 (mod name "Nicole's Goo Research"). A FOMOD installer opens with three
 pages. Page 1, "Nicole's hair":
@@ -28,7 +29,8 @@ Page 3, "Tempering" (checkbox, selected by default):
                            plugin list if MO2 leaves it unticked after install). Supports Skyrim SE 1.5.97 and AE 1.6.x
                            (tested on 1.6.1170); not Skyrim VR. Needs the SKSE64 build for your game version and Address
                            Library for SKSE Plugins. Without it nothing changes: the armored pieces cannot be tempered. Log: GooBeltNative.log in
-                           the SKSE log folder.
+                           the SKSE log folder. The plugin is built with CommonLibSSE and other open-source libraries linked into the
+                           DLL (nothing to install); their licenses are in SKSE/Plugins/GooBeltNative-THIRD-PARTY-NOTICES.txt.
 Then enable GooBelt.esp after its masters, in this order:
   Skyrim.esm
   Dawnguard.esm                     (Skyrim DLC, included with SE/AE: some of Nicole's spells)
@@ -45,7 +47,10 @@ Optional:
   Devious Curses.esp                (guard visibility, and the Warded ward charm)
   powerofthree's Papyrus Extender   (SKSE plugin; puts back plugs and piercings removed from
                                      under the Warded belt, bra or Goo Evolution belt, including
-                                     while the Soul-Goo catsuit is worn)
+                                     while the Soul-Goo catsuit is worn, and, with Devious Interests, keeps
+                                     the armored Soul-Goo catsuits worn. Without it neither happens)
+  Devious Interests                 (DeviousInterests.esp, detected at runtime: with it and powerofthree's Papyrus
+                                     Extender the armored catsuits are kept from being stripped as body armor)
   Nether's Follower Framework (NFF)  (soft dependency, detected at runtime: its Elope and Divorce options with Nicole run
                                      her ring paths. Without it neither Elope nor Divorce happens.
                                      Nicole's voice for NFF: optional installer choice, needs nwsFollowerFramework.esp)
@@ -111,6 +116,7 @@ voice options; paths below are inside "00 Core"):
   textures/actors/character/facegendata/facetint/GooBelt.esp/00000811.dds (overwrites the Core copy)
 "30 Tempering" (Tempering support option only):
   GooBelt - Tempering.esp
+  SKSE/Plugins/GooBeltNative-THIRD-PARTY-NOTICES.txt
   SKSE/Plugins/GooBeltNative.dll
 
 Phases 2 and 3 (Goo Protection and the evolution quests):

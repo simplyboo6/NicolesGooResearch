@@ -61,6 +61,10 @@ TEMPER_ESP_NAME="GooBelt - Tempering.esp"
 TEMPER_DIR="30 Tempering"
 NATIVE_DLL="$ROOT/build/native/GooBeltNative.dll"
 NATIVE_DLL_ENTRY="SKSE/Plugins/GooBeltNative.dll"
+# License texts of the libraries statically linked into the DLL; shipped beside it (committed, see the port check below).
+NATIVE_NOTICES="$ROOT/native/THIRD-PARTY-NOTICES.txt"
+NATIVE_NOTICES_ENTRY="SKSE/Plugins/GooBeltNative-THIRD-PARTY-NOTICES.txt"
+NATIVE_VCPKG_SHARE="$ROOT/build/native/vcpkg_installed/x64-windows-static-md-xwin/share"
 # The hand-listed Warded textures: checked in the sources and again in the archive.
 WARDED_TEXTURES=(
     goobelt/warded1/belt_wards_d.dds goobelt/warded1/belt_wards_n.dds goobelt/warded1/belt_wards_em.dds
@@ -175,6 +179,13 @@ if [[ "${NO_PACKAGE:-0}" != "1" ]]; then
     echo "Building the SKSE plugin..."
     "$ROOT/tools/build-native.sh"
     [[ -f "$NATIVE_DLL" ]] || fail "build-native.sh did not write $NATIVE_DLL"
+    # The notices file is committed, so a newly linked vcpkg port without an entry must fail the build.
+    [[ -f "$NATIVE_NOTICES" ]] || fail "missing $NATIVE_NOTICES"
+    for copyright in "$NATIVE_VCPKG_SHARE"/*/copyright; do
+        port=$(basename "$(dirname "$copyright")")
+        grep -Fxq "Source: vcpkg share/$port/copyright" "$NATIVE_NOTICES" \
+            || fail "native/THIRD-PARTY-NOTICES.txt has no entry for vcpkg port $port"
+    done
 fi
 # Derive the packaged PEX list from the sources so adding a script cannot
 # silently leave it out of the archive.
@@ -248,6 +259,7 @@ cp "$ROOT/build/$KS_ESP_NAME" "$KS/$KS_ESP_NAME"
 cp -R "$KS_SOURCE/." "$KS/"
 cp "$ROOT/build/$TEMPER_ESP_NAME" "$TEMPER/$TEMPER_ESP_NAME"
 cp "$NATIVE_DLL" "$TEMPER/$NATIVE_DLL_ENTRY"
+cp "$NATIVE_NOTICES" "$TEMPER/$NATIVE_NOTICES_ENTRY"
 
 mkdir -p "$(dirname "$OUTPUT")"
 rm -f "$TMP_ZIP"
@@ -280,6 +292,7 @@ EXPECTED_ENTRIES=(
     "$KS_DIR/$FACE_TINT"
     "$TEMPER_DIR/$TEMPER_ESP_NAME"
     "$TEMPER_DIR/$NATIVE_DLL_ENTRY"
+    "$TEMPER_DIR/$NATIVE_NOTICES_ENTRY"
 )
 for file in "${WARDED_TEXTURES[@]}"; do
     EXPECTED_ENTRIES+=("$CORE_DIR/textures/$file")
