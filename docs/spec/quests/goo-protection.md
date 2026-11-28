@@ -297,27 +297,27 @@ Goo-Steel belt and shared device scripts:
   ([Inescapability and removal](../devices/goo-steel.md#inescapability-and-removal)) and the Warded seal. Our devices are inert to UD activation (`UD_ActiveEffectName` "none",
   `canBeActivated` false, `activateDevice` a no-op): the belt does not pass a Share activation
   or modifier outcome on to a worn plug, nor the bra to nipple piercings. The property
-  `KeyUnlockable` (default True) is False only on the Soul-Goo panel gag ([panel gag](../devices/bondage-mode.md#black-soul-goo-panel-gag-bondage-mode-part-1)): its Soul Key,
+  `KeyUnlockable` (default True) is False only on the Soul-Goo large ball gags and arm restraints ([large ball gag](../devices/bondage-mode.md#soul-goo-large-ball-gag-bondage-mode-part-1)): its Soul Key,
   lockpick and repair menu entries are hidden, `LockMinigameAllowed` returns 0 and key unlocks are
   refused. The authorized-removal check (`StorageUtil` `GooBelt_RemovalAuthorized`) is in the base
   for every device. It also carries the Warded Special menu's bondage buttons
-  ([Removal lockout](../devices/warded.md#removal-lockout), [bondage mode](../devices/bondage-mode.md#bondage-mode-part-2)): `TiesArms` (set on the Warded arm cuffs only), `OffersArmRelease`, `ShowArmsReturnNotice` and
-  `ProcessWardedChoice`, which the wearer's and the helper's menu paths share.
+  ([Removal lockout](../devices/warded.md#removal-lockout), [bondage mode](../devices/bondage-mode.md#bondage-mode-part-2)): `ProcessWardedChoice`, which the wearer's and the helper's menu paths share, and the shared bondage menu of the
+  gag and the restraints (`SetBondageMenuSwitches`, `HandleBondageMenuChoice`; [Special menu](../devices/bondage-mode.md#the-special-menu)).
 - `GooBelt_Utils` (no parent, global functions): the shared device helpers
   (`TrackLockedDevice`, `WaitForLockedEvent`, `LockDeviceAndWait`, `IsDevicePresent`,
   `RemoveDeviceOnce`, `FinishUDRemoval`), the removal-authorization count (`AuthorizeRemoval`,
   `RevokeRemoval`, `ResetRemoval`, `IsRemovalAuthorized`) and `NotifyMinutesLeft`. DD/UD/own form lookups, rendered form IDs,
   `BlockableKeywords` and `HasAnyKeyword`, used by both monitors, `GooBelt_EquipScript` and
-  `GooBelt_InitScript`. `BondageMonitor()` finds the monitor quest; `GagPlugged(actor)` is the panel
-  gag's plug test (DD's panel faction rank, the same as UD's `isPlugged`). Bondage mode ([bondage mode](../devices/bondage-mode.md#bondage-mode-part-2)):
+  `GooBelt_InitScript`. `BondageMonitor()` finds the monitor quest; Bondage mode ([bondage mode](../devices/bondage-mode.md#bondage-mode-part-2)):
   `IsBondageActive`, the arm restraints' inventory and rendered records by kind (0 armbinder, 1
-  boxbinder, 2 butterfly, 3 the binding), `WornArmRestraintKind` (-1 when none) and
+  boxbinder, 2 butterfly, 3 the binding), `WornArmRestraintKind` (-1 when none), the large ball gags' records by color (`BondageGagInventory`, `BondageGagRendered`,
+  `WornBondageGagColor`, -1 when none, `IsBondageGagForm`) and
   `WearsWardedArmCuffs`.
 - `GooBelt_BeltRenderScript` (`GooBelt_DeviceRenderScript`): adds the Goo Evolution scripted
   removal, spell exposure and stale-unlock recovery.
 - `GooBelt_EquipScript` (`UD_CustomDevice_EquipScript`): notifies the controller when the player
   equips the belt (the bra reuses it without the quest property) and counts lockouts for Warded
-  pieces. The property `RequiresBondageMode` (set on the panel gag and the arm restraints) makes
+  pieces. The property `RequiresBondageMode` (set on the large ball gags and the arm restraints) makes
   `OnEquippedFilter` return 2 (refuse and unequip) unless the bondage monitor has set the
   `GooBelt_BondageEquipAuthorized` flag around its own lock; a refusal shows "The goo answers only
   to the wards." ([bondage mode](../devices/bondage-mode.md#bondage-mode-part-2)).
@@ -325,14 +325,16 @@ Goo-Steel belt and shared device scripts:
   (by keyword), inescapability and seal.
 - `GooBelt_BraRenderScript` (`GooBelt_DeviceRenderScript`): the bra's Soul Key/token removal
   gate.
-- `GooBelt_SoulGooGagRenderScript` (`GooBelt_DeviceRenderScript`): the Black Soul-Goo Panel Gag
-  ([panel gag](../devices/bondage-mode.md#black-soul-goo-panel-gag-bondage-mode-part-1)): no key route, the panel gag's plug Special menu, drool and the monitor wake-up.
+- `GooBelt_BondageGagRenderScript` (`GooBelt_DeviceRenderScript`): the Soul-Goo large ball gags
+  ([large ball gag](../devices/bondage-mode.md#soul-goo-large-ball-gag-bondage-mode-part-1)), worn by the player and by Nicole: no key route, the shared bondage Special menu, drool,
+  the gag expression on a wearer who is not the player and the monitor wake-up.
+- `GooBelt_SoulGooGagRenderScript` (`GooBelt_DeviceRenderScript`): the legacy Black Soul-Goo Panel Gag, kept only so a worn
+  copy in an old save can be removed; it shows no Special menu switches and still wakes the monitor.
 - `GooBelt_BondageRenderScript` (`GooBelt_DeviceRenderScript`): the four arm restraints of bondage
-  mode ([bondage mode](../devices/bondage-mode.md#bondage-mode-part-2)): UD device type by property, the restraint's Special menu "Release your arms for an
-  hour" and the AI priority of a hand restraint.
+  mode ([bondage mode](../devices/bondage-mode.md#bondage-mode-part-2)): UD device type by property, the shared bondage Special menu ([Special menu](../devices/bondage-mode.md#the-special-menu)) and the AI priority of a hand restraint.
 - `GooBelt_BondageMonitorScript` (Quest `GooBelt_BondageMonitor`) and `GooBelt_BondagePlayerAlias`
-  (ReferenceAlias on the player; restarts the monitor loop on every game load): the plug
-  timers and combat handling ([panel gag](../devices/bondage-mode.md#black-soul-goo-panel-gag-bondage-mode-part-1)) and bondage mode itself: engaging, releasing, the gag and arm
+  (ReferenceAlias on the player; restarts the monitor loop on every game load): the gag and arm
+  timers and combat handling ([large ball gag](../devices/bondage-mode.md#soul-goo-large-ball-gag-bondage-mode-part-1)) and bondage mode itself: engaging, releasing, the gag and arm
   restraints ([bondage mode](../devices/bondage-mode.md#bondage-mode-part-2)).
 
 Goo Protection scripts:

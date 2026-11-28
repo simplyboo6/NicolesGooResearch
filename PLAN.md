@@ -11,6 +11,8 @@ Last packaged build 0.3.129 (`review-cleanup`): verifier PASS 7008, ESP sha256
 `CHANGELOG.md`. Only part of the mod has been play-tested: the open in-game checks are listed in "Open work" below, with
 their steps in `docs/testplan-full.txt` and the shipped smoke run `packaging/TESTPLAN.txt`.
 
+0.3.170 (`nicole-external-voice`, 2026-11-28): bondage mode fits a large ball gag in the catsuit's color, shared with Nicole, removed in combat with the arms and removable for an hour from one shared Special menu (the Warded menu loses its arms button; the panel gag and its plug are retired to a migration-only record); Heavy armored Soul-Goo pieces weigh 40/6/6/6; Nicole's release reply names "your gag" (re-voiced). Verifier PASS 9743 checks, 79 PEX, ESP sha256 `14faadb079555f69bf95f75d1d0c0183d3e95e02916d029dbfb6bfe01ad04c87`, ZIP sha256 `5d091825240503ae25d81cd75f29e189c34205f676d795cf53f433a7c8391fc1`. Unverified in game (TESTPLAN SM9, SM9b-SM9d, SM11, SM8).
+
 0.3.169 (`nicole-external-voice`, 2026-11-28): Nicole leaves the Warded bra off in her Soul-Goo and Red outfits, as her line after The Pure Goo Belt says; unverified in game (TESTPLAN PG8, PS9, NR28).
 
 0.3.168 (`nicole-external-voice`, 2026-11-28): Nicole wears a belt and a bra under her robes at every stage (Goo-Steel from Goo Protection stage 70, Warded from the Warded stage), hidden by DD NG's hider; unverified in game (TESTPLAN P5b, E9).
@@ -65,13 +67,14 @@ in `packaging/TESTPLAN.txt`. One reviewer pass run (2026-11-25), findings applie
   - [ ] Evolution threshold (and the other tunables) in an MCM.
   - [x] Batch C (0.3.93): Warded Special menu to extend the lockout, 30-day lockout cap
     (`docs/spec/devices/warded.md` "Removal lockout"); needs play-testing (TESTPLAN WS1-WS8).
-  - [x] Batch A (0.3.94): Soul-Goo panel gag and `GooBelt_BondageMonitor` (`docs/spec/devices/bondage-mode.md` "Black Soul-Goo Panel Gag (bondage mode, part 1)"); built,
-    needs play-testing (TESTPLAN BG1-BG12). Since 0.3.95 the gag comes only from bondage mode.
+  - [x] Batch A (0.3.94): Soul-Goo panel gag and `GooBelt_BondageMonitor`; built, superseded in 0.3.170 by the large ball gag
+    (`docs/spec/devices/bondage-mode.md` "Soul-Goo Large Ball Gag (bondage mode, part 1)"; TESTPLAN SM9b-SM9d). The BG1-BG12 plug tests are obsolete. Since 0.3.95 the gag comes only from bondage mode.
   - [x] Batch B (0.3.95): bondage mode (`docs/spec/devices/bondage-mode.md` "Bondage mode (part 2)"), built; needs play-testing (TESTPLAN
-    BM1-BM23). Engaged from the Warded pieces' Special menu; "Release your arms for an hour" is on
-    each arm restraint's own Special menu (Soul-Goo armbinder/boxbinder/butterfly, or the nameless
-    binding when the Warded cuffs tie the arms; UD opens it directly in inventory-disabled mode) and
-    also on the Warded arm cuffs' menu while they tie the arms.
+    BM1-BM23). Engaged from the Warded pieces' Special menu; since 0.3.170 "Release arm bindings for an hour" and
+    "Remove gag for an hour" are on the shared `GooBelt_BondageSpecialMsg` of the gag and each arm restraint (Soul-Goo armbinder/boxbinder/butterfly, or the nameless
+    binding when the Warded cuffs tie the arms; UD opens it directly in inventory-disabled mode); the Warded menu has no arms button any more.
+  - [x] Batch 0.3.170: large ball gag shared by the player and Nicole (records `0x000AD6-0x000ADB`, FormList `GooBelt_BondageGags`), combat and manual removal,
+    shared Special menu, plug logic removed, legacy panel gag kept for migration; Heavy armored weights 40/6/6/6. Needs play-testing (TESTPLAN SM9, SM9b-SM9d, SM11, SM8).
 - [ ] **Soul-Goo set (`docs/spec/devices/soul-goo.md`):** the Black set built in 0.3.85 (2026-11-13); the armored Heavy/Light sets in Black, Red and White (0.3.103-0.3.106) and the Red/White bondage restraints (0.3.104) are built; in-game acceptance open (TESTPLAN S1-S9, EN1-EN8, AR1-AR9, BC1-BC8, DI1).
   - [x] Batch A: five items (DD Black Ebonite sources, keyword blocking), `CheckConflict` override
     across our families (Soul-Goo belt vs other belts refused), verifier assertions.
@@ -269,6 +272,12 @@ in `packaging/TESTPLAN.txt`. One reviewer pass run (2026-11-25), findings applie
 
 ## Active known-unknowns
 
+- Delete the legacy panel gag records (`GooBelt_SoulGooGag_*`) and `GooBelt_SoulGooGagRenderScript` in a later release with a save cutoff. Kept in 0.3.170
+  only so a worn copy in an old save is removed by the bondage monitor (migration, TESTPLAN SM9d). Deleting a worn record would drop it without UD's removal
+  path: a stale UD slot entry, DD's panel gag faction rank left on the player, and saved script instances for a missing form. Reasoned, unverified.
+- Large ball gag under the Soul-Goo hood and the 0.3.170 combat and menu flow (TESTPLAN SM9b-SM9d; reasoned, unverified): that DD accepts the ball gag with the hood's
+  `zad_PermitOral`, that the shared menu opens from the gag in UD's inventory-disabled mode, and that the game-time wake re-gags after waiting.
+
 - Jail with bondage mode (0.3.166, TM5d): the bondage monitor and temper sync wait while `GooBelt_Utils.IsJailStripRecent` (30 s real time after the last move-back) or a repair is pending; untested in game. A bondage restraint of the wrong color that is fitted anyway keeps its color until it is next bound; no swap exists (not built). Reasoned, unverified: the strip events all fall within the 30 s window.
 
 - Foreign devices on Nicole (0.3.165, `GooBelt_SoulGooMonitorScript.IsNicole`, the slot check in `GooBelt_QuestController.WearNicolePiece`) are untested in game (NF1-NF6). Reasoned, unverified: what DD does when a lock hits a slot a foreign device holds (refuse or displace); whether a foreign blindfold coexists with her hood; whether a foreign device on a body mesh slot without the catsuit's keyword conflicts (bounded to 3 attempts of 15 s per refresh). The protection watcher (`GooBelt_NicoleScript.JudgeDevice`) still rejects a device not handed over through the container menu while her Wards are on.
@@ -350,8 +359,7 @@ In-game, unless stated. Test steps are in "Open work" below and `docs/testplan-f
 - Nicole's gag quiet window (TESTPLAN GS1-GS2; reasoned, unverified): that Nicole's unprompted gag line
   after a conversation came from DD resetting `canTalk` on menu close, and that the 5-game-minute
   `GooBelt_NicoleGagQuietUntil` window stops it without hiding the line at the next conversation.
-- Quiet panel-gag re-plug (TESTPLAN BG8/BM20): that `RemoveItem(..., abSilent = True)` hides the notice
-  and that copying DD's three steps (`GagPanelStateChange`, plug item, faction rank 1) is all `PlugPanelGag` does.
+- Quiet panel-gag re-plug (TESTPLAN BG8/BM20): superseded in 0.3.170, the plug logic is gone.
 - Nicole's gag branch (TESTPLAN GS1-GS3; reasoned, unverified): that a Blocking branch on a priority-50
   quest is chosen over DD's priority-0 `zadGag` (if both show, the player gets two choices), and that DD's
   `canTalk` resets when the Dialogue Menu closes (its PEX registers for "Dialogue Menu" in `enableTalk`; the
@@ -430,7 +438,7 @@ In-game, unless stated. Test steps are in "Open work" below and `docs/testplan-f
 
 - Soul-Goo panel gag with the Soul-Goo hood: DD's own equip-time hood/gag conflict code could not be
   read (stubs only in `tools/deps/PAPYRUS/SRC_DD`); the hood carries `ZadPermitOral`, which is reasoned
-  (unverified) to let a gag through. Needs an in-game check (TESTPLAN BG1).
+  (unverified) to let a gag through. Needs an in-game check with the large ball gag (TESTPLAN SM9b, since 0.3.170).
 
 - Bondage mode (reasoned, unverified, needs play-testing, TESTPLAN BM1-BM23):
   - DD `LockDevice` with a nameless inventory item (the binding): that it locks, equips and UD
@@ -633,7 +641,9 @@ requires an in-game check.
       previously covered device gets normal Difficulty back on load.
 - [ ] **[test]** Papyrus log for `zadBQ00` None errors with only the catsuit worn.
 
-### Black Soul-Goo Panel Gag and bondage monitor (0.3.94; TESTPLAN BG1-BG12)
+### Black Soul-Goo Panel Gag and bondage monitor (0.3.94; TESTPLAN BG1-BG12; superseded by the large ball gag in 0.3.170, TESTPLAN SM9b-SM9d)
+
+Superseded: the plug items below (BG3-BG11) no longer apply; the gag is now removed in combat and manually for an hour (SM9b).
 
 - [ ] **[test]** Console-spawn and equip the gag, with and without the Soul-Goo hood (BG1).
 - [ ] **[test]** No key route: Soul Key, lockpick, struggle and cut never remove it; no Locks entries (BG2).
@@ -649,8 +659,8 @@ requires an in-game check.
 
 - [ ] **[test]** Engage from each Warded piece's Special menu, with and without the Warded arm cuffs;
       random restraint over several re-binds; the binding is absent from the inventory list (BM1-BM4).
-- [ ] **[test]** UD's inventory-disabled popup opens the restraint's menu with "Release your arms for an
-      hour" (BM5).
+- [ ] **[test]** UD's inventory-disabled popup opens the restraint's menu with "Release arm bindings for an
+      hour" (BM5; the menu is shared with the gag since 0.3.170, SM9b).
 - [ ] **[test]** Refusals: another mod's armbinder or gag; no manual equip of the gag or restraints;
       no key/struggle/cut/lockpick removal (BM6-BM8).
 - [ ] **[test]** Release arms for an hour (restraint and cuffs menus, minutes notification), combat free
@@ -1219,7 +1229,7 @@ The rule: `docs/spec/devices/warded.md` "Covered devices are put back". Source e
 
 - Vanilla stats read from Skyrim.esm by parsing the ARMO `DATA`/`DNAM` records (2026-11-14; the verifier now asserts them,
   `SoulGooVerifier.VerifyEnchantKeywords`): ArmorDaedricCuirass `01396B` rating 49 weight 50, Gauntlets `01396C` 18 / 6,
-  Boots `01396A` 18 / 10, Helmet `01396D` 23 / 15; ArmorDragonscaleCuirass `01393E` 41 / 10, Gauntlets `01393F` 12 / 3,
+  Boots `01396A` 18 / 10, Helmet `01396D` 23 / 15 (0.3.170: the verifier still asserts these for the rating source, and asserts our Heavy inventory records' own weights 40/6/6/6); ArmorDragonscaleCuirass `01393E` 41 / 10, Gauntlets `01393F` 12 / 3,
   Boots `01393D` 12 / 3, Helmet `013940` 17 / 4. Keyword FormIDs asserted by EditorID: ArmorHeavy `06BBD2`, ArmorLight
   `06BBD3`, ArmorCuirass `06C0EC`, ArmorGauntlets `06C0EF`, ArmorBoots `06C0ED`, ArmorHelmet `06C0EE` (`GameForms.cs`).
 - DD Expansion sources (inventory record / armature, local IDs, read from the ESM dump and asserted by the verifier
@@ -1354,8 +1364,8 @@ The rule: `docs/spec/devices/warded.md` "Covered devices are put back". Source e
 
 #### Panel gag and bondage monitor (0.3.94)
 
-- **Plug state:** UD's `isPlugged` is the panel faction rank test, a rank of 0 meaning the plug is out
-  (`UD_CustomPanelGag_RenderScript.psc:223-229`); `GooBelt_Utils.GagPlugged` uses the same test.
+- **Plug state (retired 0.3.170):** UD's `isPlugged` is the panel faction rank test, a rank of 0 meaning the plug is out
+  (`UD_CustomPanelGag_RenderScript.psc:223-229`); `GooBelt_Utils.GagPlugged` used the same test.
 - **Device init:** `InitPostPost` runs after the lock (`UD_CustomDevice_RenderScript.psc:1038-1044`),
   where the gag wakes the monitor.
 - **Removal hook:** `onRemoveDevicePost` is called from `UD_CustomDevice_RenderScript.psc:8083` and
@@ -1429,7 +1439,7 @@ The rule: `docs/spec/devices/warded.md` "Covered devices are put back". Source e
   boxbinder `zadNG_BoxbinderEboniteRed_ID` `A20074` (`A20075`) / `A20072`; White `A20076` (`A20077`) / `A20073`; Red butterfly
   `zadNG_ButterflyRedEbonite_ID` `A100A5` (`A100A6`) / `A100A3`; White `A100A7` (`A100A8`) / `A100A4`. The verifier asserts each.
 - **DD NG's hider: NoHide sends an armor through the naked-NPC check, so ours do not carry it (decision 2026-11-27):** an armor is hide-valid when it has a lockable or plug keyword and no Integration NoHide `0x043F84` (DD NG `src/Hider.cpp:125-129`). A hide-valid armor goes through `ProcessHider` and is hidden only by slot filters (`Hider.cpp:149-175`, `:277-301`); any other armor goes to `CheckNPCArmor` (`Hider.cpp:255-263`, called at `:344-354`), which with the MCM setting `sBoundNakedNPCs` refuses to render it on a non-player NPC wearing `zad_DeviousHeavyBondage`. NoHide on Nicole's renders (0.3.126-0.3.148) therefore made her whole outfit invisible, though equipped, under any armbinder or the Soul-Goo binding. DD's default filters make slot 32 hide only slots 49, 51, 56 and 58 (`zadDevicesUnderneathScript.psc:62-77`); our catsuit renders hold slots 32, 34 and 38 (`SoulGooCatsuitKind`, `DeviceCatalog.Kinds.cs`), so a catsuit cannot hide itself and Nicole's other pieces (gloves 33, boots 37, hood 31/41/43, gag 44, collar 45, binders 46, leg cuffs 53, arm cuffs 59) are untouched; only her belt (49) and bra (56) are hidden under the catsuit, like the player's. No catsuit render and none of Nicole's renders carries NoHide; the modelless Soul-Goo binding keeps it (`SoulGooBindingKind`, mirroring UD's invisible armbinder). Verifier: `SoulGooVerifier.VerifyNoHide`, `BondageVerifier` (binding).
-- **Missing: red and white panel gags.** `zadx_RDEGagEbHarnPanelInventory` `011130` and `zadx_WTEGagEbHarnPanelInventory`
+- **Missing: red and white panel gags (the reason for the 0.3.170 switch to the large ball gag, which has all three colors).** `zadx_RDEGagEbHarnPanelInventory` `011130` and `zadx_WTEGagEbHarnPanelInventory`
   `00F054` exist, but their rendered records `01112E` and `00F052` have no ARMA (and no `zadx_*Panel*AA` exists for them); the
   black one's is `0116DE`. The gag stays black.
 - Color rule and lists: `GooBelt_BondageMonitorScript.psc` `CatsuitColour`/`BindArms`/`IsRelevantForm`, `GooBelt_Utils.psc`

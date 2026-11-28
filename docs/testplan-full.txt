@@ -56,7 +56,7 @@ Devices
   Black Soul-Goo set                    S1-S9, S5b             devices/soul-goo.md
   Soul-Goo enchanting                   EN1-EN8, DI1           devices/soul-goo.md
   Armored Soul-Goo sets                AR1-AR9                devices/soul-goo.md
-  Soul-Goo panel gag, bondage monitor   BG1-BG12               devices/bondage-mode.md
+  Soul-Goo large ball gag, monitor      BG1-BG18               devices/bondage-mode.md
   Bondage mode                          BM1-BM23               devices/bondage-mode.md
   Bondage colors                       BC1-BC8                devices/bondage-mode.md
 Quests
@@ -414,7 +414,7 @@ WS2 — Present after release
       pieces (belt, bra, collar, arm cuffs, leg cuffs).
   Expect: "Start a ward lockout" (no lockout running) or "Extend the ward lockout" (one running; never
       both, since 0.3.99) and "(Back)" on each (also "Engage bondage mode" while bondage mode is off, see
-      BM1-BM2); "(Back)" returns to the device menu.
+      BM1-BM2); there is no "Release your arms for an hour" button since 0.3.170 (BG3); "(Back)" returns to the device menu.
 WS3 — Ranges
   Do: pick each range (up to a day, 1-3, 3-7, 7-14 days) several times, asking Nicole "How long..."
       or reading the top-left notification after each.
@@ -615,7 +615,7 @@ EN5 — Re-equip keeps the enchantment
   Do: equip the returned item again; check Active Effects; with a plain duplicate held too, note which is used.
   Expect: the enchantment is still active and the enchanted instance is used.
 EN6 — Everything else stays not enchantable
-  Do: look for the belt, panel gag, armbinder, boxbinder, butterfly, binding (inventory items), the Goo-Steel
+  Do: look for the belt, large ball gag, armbinder, boxbinder, butterfly, binding (inventory items), the Goo-Steel
       and Warded devices and any rendered item in the enchanter.
   Expect: none is listed.
 EN7 — The original Black Soul-Goo pieces are not enchantable
@@ -690,6 +690,7 @@ AR7 — Enchanting an armored piece
 AR8 — Soul Key
   Do: remove each class/color with the Soul Key.
   Expect: it comes off and goes back to the inventory; nothing else is left behind.
+AR10 — Heavy weights (0.3.170): see BG18.
 AR9 — Black pieces unchanged
   Do: repeat S1, S4-S7 and EN1 with the original Black Soul-Goo catsuit, gloves, boots and hood.
   Expect: they behave exactly as before, including the "catsuit" put-back message and blocking.
@@ -753,57 +754,80 @@ TM8 — Unaffected devices and the log
   Expect: no sync lines for them; no Papyrus errors; GooBeltNative.log shows both thread lines (different ids are expected) and no errors. Send the lines back whether or not
       they look right.
 
-Black Soul-Goo Panel Gag and bondage monitor (reached through bondage mode since 0.3.95; 0.3.94; BG1-BG12; docs/spec/devices/bondage-mode.md "Black Soul-Goo Panel Gag")
+Soul-Goo large ball gag and bondage monitor (0.3.170; BG1-BG18; docs/spec/devices/bondage-mode.md "Soul-Goo Large Ball Gag"; replaces the 0.3.94 panel gag and plug tests)
 ------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-Setup: a NEW save (old items keep old script instances); the gag now comes from bondage mode (BM1). Have the Soul Key, a lockpick, a Soul-Goo
-hood (S1), bondage mittens, an armbinder, a companion and something to fight ready.
+Setup: a NEW save (old items keep old script instances) for BG1-BG12; BG15-BG16 need a 0.3.169 save. Have the Soul Key, a lockpick, a Soul-Goo
+hood (S1), bondage mittens, an armbinder, a companion, something to fight and a Red and a White Soul-Goo catsuit (AR1) ready.
 
-BG1 — Spawn and equip
-  Do: engage bondage mode (BM1; since 0.3.95 the gag comes only from it and refuses a manual equip: a
-      console `player.additem <ModIndex>0008AB 1` plus equip is refused, see BM7). Repeat with the
+BG1 — Fit and hood
+  Do: engage bondage mode (BM1; the gag comes only from it and refuses a manual equip, see BM7). Repeat with the
       Soul-Goo hood worn first, and with the hood put on after the gag.
-  Expect: it locks on and looks like a black ebonite harness panel gag; the hood and gag coexist (if
-      DD refuses the gag with the hood, note the log line: the hood's ZadPermitOral is unverified);
-      no missing-script lines in Papyrus.0.log.
+  Expect: a large ball gag on a harness locks on, in the color of the worn catsuit (black with none); the hood and gag coexist (if
+      DD refuses the gag with the hood, note the log line: the hood's ZadPermitOral is unverified); no missing-script lines in Papyrus.0.log.
 BG2 — No key route
   Do: open its device menu; try struggle, lockpick, cut and the Soul Key; open the Locks entry.
   Expect: no Soul Key, lockpick or repair entries and no Locks entries; struggle and cut never remove
       it; the Soul Key does nothing; the log shows "blocked unauthorized unlockRestrain" if tried.
-BG3 — Plug menu with free hands
-  Do: open the Special menu, Remove plug, then Insert plug.
-  Expect: both work and the gag shows the plug state; the menu is UD's panel-gag Insert/Remove one.
-BG4 — Plug menu without free hands
-  Do: with bondage mittens on, then an armbinder on, open the Special menu and try Insert/Remove.
-      Then have a companion open the helper menu on your gag and do the same.
-  Expect: refused for you in both cases; the companion can insert and remove it.
+BG3 — Shared Special menu
+  Do: with the gag and an arm restraint worn, open the gag's Special menu, then each restraint's (and the binding's, with the Warded arm cuffs).
+  Expect: "Remove gag for an hour", "Release arm bindings for an hour" and "(Back)", each button only while its device is worn and not
+      already released; the same menu from every device; the Warded pieces' menu has no arms button (WS2).
+BG4 — No free hands needed; helper; UD inventory-disabled mode
+  Do: with bondage mittens, then an armbinder, open the gag's menu and use both buttons. Have a companion open the helper menu on your gag and
+      restraint. Enable UD's inventory-disabled mode and open the gag's and the restraint's menu from UD's device list.
+  Expect: all work for you and the companion (no hands needed); the menu opens in the inventory-disabled mode too.
 BG5 — Warded lockout
-  Do: start a Warded lockout (S2) with the gag worn; remove the plug from the Special menu.
-  Expect: plug removal works during the lockout; the gag itself still cannot be removed.
-BG6 — Manual removal returns
-  Do: remove the plug yourself, then wait 1 hour (`Wait` menu); then repeat and sleep past the hour.
-  Expect: the plug returns right after the hour (about an hour of game time); a
-      notification may show; the gag shows plugged again.
+  Do: start a Warded lockout (S2) with the gag worn; use both buttons.
+  Expect: both work during the lockout; neither gag nor restraint can otherwise be removed.
+BG6 — Manual gag removal returns
+  Do: choose "Remove gag for an hour", then wait 1 hour (`Wait` menu); then repeat and sleep past the hour.
+  Expect: "The goo lets go of your mouth. It will take hold again in an hour."; the gag returns right after the hour
+      ("The goo fills your mouth again."), also after sleeping.
 BG7 — Minutes left
-  Do: remove the plug, then open the gag's menu a few minutes of game time later.
-  Expect: "The goo will seal your gag again in about N minutes." top-left, N counting down.
-BG8 — Combat pulls the plug
-  Do: with the plug in, get into combat (a hostile bandit or a training dummy fight).
-  Expect: the plug comes out at once on entering combat (unless the goo is mid-way through fitting or removing a device, in which case right after); about 5 real seconds after combat ends it
-      goes back in, with no "removed" notice for the plug (the goo re-plugs silently).
+  Do: remove the gag (and release the arms), then open a device menu a few minutes of game time later.
+  Expect: "The goo will gag you again in about N minutes." (and "The goo will bind your arms again in about N minutes."), N counting down.
+BG8 — Combat removes the gag after the arms
+  Do: with gag and arms on, get into combat (a hostile bandit or a training dummy).
+  Expect: the arms come off, then the gag ("The goo releases your mouth."), at once (unless the goo is mid-way through fitting or removing
+      a device, in which case right after); about 5 real seconds after combat ends the gag goes back first
+      ("The goo fills your mouth again."), then the arms.
 BG9 — Manual removal during combat
-  Do: remove the plug yourself, then start and end a fight well within the hour.
-  Expect: the plug is not returned when combat ends; it returns only after the hour (and only once
-      combat is over if the hour passes mid-fight).
-BG10 — Removed by anything else
-  Do: have another mod or console script unlock the plug (not your own removal from the menu).
-  Expect: treated as a manual removal: it returns after an hour.
+  Do: remove the gag yourself, then start and end a fight well within the hour.
+  Expect: the gag is not returned when combat ends; it returns only after the hour (and only once combat is over if the hour passes mid-fight).
+BG10 — Removed by anything else / another mod's gag
+  Do: while the goo's gag is off, put on another mod's gag; also have a script unlock the goo's gag.
+  Expect: the goo pushes the other mod's gag off before it refits its own; an unlocked gag is refitted at the next pass.
 BG11 — Save/load mid-timer
-  Do: remove the plug, save, reload, wait out the hour; also save/reload with the plug out in combat.
-  Expect: the monitor wakes after the load; the plug still returns on time.
+  Do: remove the gag, save, reload, wait out the hour; also save/reload with the gag out in combat.
+  Expect: the monitor wakes after the load; the gag still returns on time.
 BG12 — Logs
   Do: read Papyrus.0.log after the above.
-  Expect: no errors from GooBelt_SoulGooGagRenderScript, GooBelt_BondageMonitorScript,
+  Expect: no errors from GooBelt_BondageGagRenderScript, GooBelt_SoulGooGagRenderScript, GooBelt_BondageMonitorScript,
       GooBelt_BondagePlayerAlias, GooBelt_DeviceRenderScript or GooBelt_Utils.
+BG13 — Gag color follows the catsuit
+  Do: with a Red, then a White, then a Black catsuit worn (Heavy or Light), engage; then swap the catsuit and remove the gag for an hour.
+  Expect: the gag is red, white, black respectively; after a swap the worn gag keeps its color until it is next fitted (after the manual removal).
+BG14 — Nicole's gag in combat (needs NR Bondage on)
+  Do: with Nicole following and her Bondage toggle on, talk to her; fight with her; end the fight; talk again; reload and repeat.
+  Expect: she wears the shared gag in her Color and answers with the muffled greeting; in the fight her arms come off, then her gag, and she talks
+      normally; about 10 seconds after the fight the gag goes back, then the arms, and the muffled greeting returns. Pickpocketing the worn
+      gag is recovered, a gag off for combat is not. Her Color change swaps the gag's color; Bondage off removes it; no "answers only to the wards" on her.
+BG15 — Migration of a worn panel gag
+  Do: load a 0.3.169 save with bondage mode on and the Black Soul-Goo Panel Gag worn (once with the plug in, once out); wait out of combat.
+  Expect: the panel gag is removed at the first pass out of combat (none left in the inventory) and the large ball gag is fitted in the catsuit's
+      color; DD no longer treats you as wearing a panel gag (no plug entries); an old timer under the plug keys is ignored.
+BG16 — Migration of Nicole's old gag
+  Do: load a 0.3.169 save with Nicole's Bondage on; talk to her; let her Bondage apply twice.
+  Expect: her gag is replaced once by a fresh shared gag (no second refit; `GooBelt_NicoleGagRefit` set), she wears one gag only.
+BG17 — Re-voiced Trapped in Wards line
+  Do: talk to Nicole at the end of Trapped in Wards (TW5).
+  Expect: her seventh line says "You can ask the goo to temporarily remove your arm restraints or your gag." in her warm voice, no
+      "plug in your gag".
+BG18 — Heavy armored weights (0.3.170)
+  Do: `player.additem` the Heavy Red catsuit, gloves, boots and hood and a Light Red catsuit and gloves; read the item cards and the carried
+      weight; also load a 0.3.169 save that already owns Heavy pieces.
+  Expect: Heavy weights 40, 6, 6, 6 (rating 49, 18, 18, 23); Light catsuit 10 and gloves 3; worn pieces add their inventory record's weight once
+      (the rendered record weighs 0); owned items show the new weights after the load.
 
 Bondage mode (0.3.95; BM1-BM23; docs/spec/devices/bondage-mode.md "Bondage mode (part 2)")
 ------------------------------------------------------------------------------------------
@@ -815,7 +839,7 @@ it herself, TW10): `setstage GooBelt_TrappedInWards 20` for these tests, or rele
 
 BM1 — Engage without the arm cuffs
   Do: wear only the Warded belt (no arm cuffs), open its Special menu, "Engage bondage mode".
-  Expect: "The goo thickens around you and takes hold."; within a few seconds the panel gag locks on
+  Expect: "The goo thickens around you and takes hold."; within a few seconds the large ball gag locks on
       and then a Soul-Goo armbinder, boxbinder or butterfly binder (black ebonite) binds the arms; no
       "The goo closes around your arms again." on this first fit (0.3.99).
 BM2 — Engage from each piece
@@ -827,7 +851,7 @@ BM3 — Engage with the arm cuffs
   Do: wear the Warded arm cuffs, engage.
   Expect: the gag locks on and the arms are tied by the cuffs' tie-up (bound idle, no restraint model).
 BM4 — Binding hidden, randomness
-  Do: with the cuffs tie-up on, open the inventory; then, without the cuffs, use "Release your arms for
+  Do: with the cuffs tie-up on, open the inventory; then, without the cuffs, use "Release arm bindings for
       an hour" and wait out the hour several times (BM9).
   Expect: no Soul-Goo Binding entry (or any other entry) in the inventory or UD's lists; with no cuffs,
       the restraint kind varies over a few re-binds (armbinder, boxbinder, butterfly); with the cuffs
@@ -835,7 +859,7 @@ BM4 — Binding hidden, randomness
 BM5 — UD's inventory-disabled popup
   Do: bound, enable UD's inventory-disabled mode (the one that opens the heavy-bondage device's menu
       directly) and open the popup, for a Soul-Goo restraint and for the cuffs' tie-up.
-  Expect: the restraint's menu opens with a Special button offering "Release your arms for an hour".
+  Expect: the restraint's menu opens with the shared Special menu ("Remove gag for an hour", "Release arm bindings for an hour"; BG3).
 BM6 — Engaging over another mod's devices
   Do: wear another mod's armbinder (or other heavy bondage) or gag and engage bondage mode; then remove
       that item.
@@ -850,8 +874,8 @@ BM8 — No key route
   Do: bound, try the Soul Key, a lockpick, struggle and cut on the gag and the restraint.
   Expect: none removes them (no key, lockpick or repair entries); both are destroyed on removal (none
       left in the inventory after a release).
-BM9 — Release your arms for an hour
-  Do: from the restraint's Special menu choose "Release your arms for an hour"; then wait about an
+BM9 — Release arm bindings for an hour
+  Do: from the restraint's (or the gag's) Special menu choose "Release arm bindings for an hour"; then wait about an
       hour (Wait menu) with no enemies; repeat while sleeping past the hour.
   Expect: "The goo lets go of your arms. It will take hold again in an hour."; the restraint is
       destroyed and the arms are free; after the hour a new random restraint binds the arms on the
@@ -859,16 +883,15 @@ BM9 — Release your arms for an hour
       the Wait menu straight after releasing, while the restraint is still coming off: the arms are
       bound again within about a second of the wait ending, with nothing else done (0.3.99 fix; the
       log shows "return already due" or "game-time wake in ... h").
-BM10 — Release arms from the cuffs
-  Do: with the Warded arm cuffs worn and tying the arms, open the cuffs' Special menu, choose "Release
-      your arms for an hour"; open the cuffs' menu again a few minutes later.
-  Expect: the arms are freed, the cuffs stay on; the cuffs' menu shows "The goo will bind your arms
-      again in about N minutes." with N counting down; the cuffs' tie-up returns after the hour. The
-      button is absent when a Soul-Goo restraint (not the tie-up) is worn.
+BM10 — Release arms from the cuffs' tie-up
+  Do: with the Warded arm cuffs worn and tying the arms, open the Warded cuffs' Special menu (no arms button, WS2), then the gag's menu or the
+      binding in UD's device list; choose "Release arm bindings for an hour"; open the gag's menu again a few minutes later.
+  Expect: the arms are freed, the cuffs stay on; the menu shows "The goo will bind your arms
+      again in about N minutes." with N counting down; the cuffs' tie-up returns after the hour.
 BM11 — Combat frees and re-binds
   Do: bound, start a fight; end it.
-  Expect: the arms are freed at once, unless the goo is mid-way through fitting or removing a device, in which case right after ("The goo lets go of your arms so you can fight."; the plug comes
-      out as in BG8); about 5 real seconds after combat ends they are bound again.
+  Expect: the arms are freed at once, unless the goo is mid-way through fitting or removing a device, in which case right after ("The goo lets go of your arms so you can fight."; the gag then comes
+      off as in BG8); about 5 real seconds after combat ends the gag goes back and then they are bound again.
 BM12 — Manual release vs combat
   Do: release your arms for an hour, then fight and end it well within the hour.
   Expect: the arms stay free after the fight; they are bound only after the hour (and only once combat
@@ -914,10 +937,10 @@ BM19 — Another mod's arm restraint at the re-bind (0.3.97, changed 0.3.127)
       again." a moment after the other armbinder comes off (its removal wakes the monitor). No repeating messages, and the log shows no repeating "timed out
       fitting" lines.
 BM20 — Combat effect (0.3.98)
-  Do: with bondage mode on, the plug in and the arms bound, enter combat (a hostile or a training
-      dummy), then end it. Read Papyrus.0.log. When the goo puts the plug back there is no "removed" notice.
-  Expect: the plug and the arms react within about 1-2 s of combat starting ("The goo lets go of your
-      arms so you can fight."), and the arms are bound and the plug back about 5-7 s after combat ends.
+  Do: with bondage mode on, the gag and the arms on, enter combat (a hostile or a training
+      dummy), then end it. Read Papyrus.0.log. When the goo refits the gag, "The goo fills your mouth again." shows.
+  Expect: the arms and the gag react within about 1-2 s of combat starting ("The goo lets go of your
+      arms so you can fight."), and the gag is back and the arms are bound about 5-7 s after combat ends.
       The log shows "GooBelt: bondage combat effect started" and "... finished" at those moments. Also
       check that the ability shows nowhere in the Magic menu or the active effects. If the effect lines
       never appear, the engine does not re-evaluate the ability's condition as assumed: report it (a finish
@@ -934,7 +957,7 @@ BM21 — No polling, backoff (0.3.98)
       the log shows no monitor activity at all.
 BM22 — Binding release with Devious Interests (0.3.100)
   Do: with Devious Interests installed and its bondage addiction at level 3, wear the Warded arm cuffs
-      (so the nameless Soul-Goo Binding ties the arms), engage bondage mode, then use "Release your arms
+      (so the nameless Soul-Goo Binding ties the arms), engage bondage mode, then use "Release arm bindings
       for an hour".
   Expect: the binding comes off and stays off for the hour, then binds again; the log shows no "Aborting
       Init ... because no inventory device is present" and no repeating failed attempts.
@@ -947,30 +970,30 @@ BM23 — Already-stuck binding recovers (0.3.100)
 Bondage colors (0.3.104; BC1-BC8; docs/spec/devices/bondage-mode.md "Colors")
 -------------------------------------------------------------------------------
 Setup: a NEW save (or freshly spawned pieces), a Warded piece for bondage mode, and the armored Soul-Goo
-catsuits from AR1 (`player.additem` the Heavy or Light Red and White catsuits). The panel gag is black in
-every color (DD has no red or white panel gag model).
+catsuits from AR1 (`player.additem` the Heavy or Light Red and White catsuits). The large ball gag follows the catsuit's
+color like the restraints (BG13).
 
 BC1 — Red catsuit gives red restraints
   Do: lock on a Heavy (then a Light) Red Soul-Goo catsuit, then engage bondage mode from the Warded piece.
   Expect: after the bondage pass the arm restraint is the RED Soul-Goo armbinder, boxbinder or butterfly
-      (random), looks red, and the gag is the usual black panel gag. Each re-bind (release your arms,
+      (random), looks red, and the gag is a red large ball gag. Each re-bind (release arm bindings,
       wait an hour) rolls the type again but stays red.
 BC2 — White catsuit gives white restraints
   Do: as BC1 with a White catsuit.
-  Expect: the arm restraint is white; the gag is black.
+  Expect: the arm restraint and the gag are white.
 BC3 — Black or no catsuit gives black
   Do: engage with the original Black Soul-Goo catsuit, a Heavy/Light Black one, and with no Soul-Goo catsuit.
-  Expect: black restraints each time, exactly as before 0.3.104.
+  Expect: black restraints and a black gag each time.
 BC4 — Change the catsuit color while bound
   Do: with a red restraint on, take the red catsuit off with the Soul Key and put a white one on.
-  Expect: the red restraint stays until the next re-bind (release your arms, wait an hour, or combat then
+  Expect: the red restraint stays until the next re-bind (release arm bindings, wait an hour, or combat then
       rebind); the next restraint is white. The reconcile does not swap a worn restraint.
 BC5 — Warded cuffs tie-up
   Do: wear the Warded arm cuffs and a red catsuit and engage bondage mode; then remove the cuffs.
   Expect: while the cuffs are worn the arms are tied by the invisible binding (no color). When the cuffs come
       off the goo swaps to a red restraint at the next reconcile; with a white catsuit, white.
 BC6 — Release and destroy are clean
-  Do: for a red and a white restraint, use "Release your arms for an hour", then release bondage mode and
+  Do: for a red and a white restraint, use "Release arm bindings for an hour" (and "Remove gag for an hour"), then release bondage mode and
       remove the Warded pieces; check the inventory afterward.
   Expect: the colored restraint is destroyed on release, no colored restraint or gag is left in the
       inventory or worn, no stuck item (as BM23), and bondage mode ends. Papyrus.0.log has no errors.
@@ -1227,7 +1250,7 @@ TW4 — Extra roll while held
       second "held" line and the held total grows by the new roll.
 TW5 — Release
   Do: talk to Nicole and choose "I, err... did something I shouldn't have...".   Expect: her nine
-      lines (the last six are about bondage mode, TW10); the objective changes to "Ask Nicole how long until the goo relaxes"; the trace shows
+      lines (the last six are about bondage mode, TW10; the seventh says "...remove your arm restraints or your gag.", re-voiced in 0.3.170, BG17); the objective changes to "Ask Nicole how long until the goo relaxes"; the trace shows
       "extended by N day(s) (released from hold)"; the countdown now runs and the topic is gone.
       Also: weapons can be drawn right after; Papyrus.log shows one removal per piece and no 'forced after the timeout' line.
 TW6 — How long
@@ -1253,10 +1276,10 @@ TW9 — No engage before release
 TW10 — Nicole engages bondage mode
   Do: with no other gag or heavy bondage worn, talk to Nicole ("I, err...").   Expect: after her full reply
       (the six new lines about keeping you bound), "The goo thickens around you and takes hold." shows;
-      once out of combat the black panel gag and an arm restraint (the cuffs' tie-up if the Warded arm
+      once out of combat the large ball gag and an arm restraint (the cuffs' tie-up if the Warded arm
       cuffs are worn) are fitted. Afterward "Engage bondage mode" is not offered (it is on), "Release
       bondage mode" is not offered while the lockout runs, and both "Extend the ward lockout" and
-      "Release your arms" work.
+      "Release arm bindings" and "Remove gag for an hour" work.
 TW11 — Nicole removes another mod's gag, waits out its armbinder (changed 0.3.127)
   Do: on another save, wear another mod's removable gag and armbinder plus non-Warded arm cuffs, then talk
       to Nicole.   Expect: the gag is removed (destroyed if destroy-on-remove, otherwise left in the
@@ -1719,9 +1742,9 @@ test that the monitors' generation guards stop a pass that was running when the 
 game; search Papyrus.0.log for the quoted traces.
 
 RL1 — Bondage load mid-pass
-  Do: with bondage mode on, start an arm release ("Release your arms for an hour") or a re-bind, quicksave mid-pass and
+  Do: with bondage mode on, start an arm release ("Release arm bindings for an hour"), a gag removal ("Remove gag for an hour") or a re-bind, quicksave mid-pass and
       load.
-  Expect: no hang; the plug and arms still cycle with combat. "GooBelt: bondage monitor pass from before the load stopped"
+  Expect: no hang; the gag and arms still cycle with combat. "GooBelt: bondage monitor pass from before the load stopped"
       appears at most once, with no interleaved duplicate fit/removal sequences for one device and no "pass stale for over
       150 s".
 RL2 — Soul-Goo load mid-drain
@@ -2124,7 +2147,7 @@ JR1 — Jail repair with bondage mode on (0.3.159)
       the gag and arm restraint refitted. Log: "repaired ... after its rendered copy went missing".
 JR2 — Jail repair with bondage mode off (0.3.159)
   Do: as JR1 with bondage mode off.
-  Expect: everything is back except the panel gag and the arm restraint, which are not refitted (none left in the inventory); the
+  Expect: everything is back except the large ball gag and the arm restraint, which are not refitted (none left in the inventory); the
       lockout end is unchanged.
 JR3 — A spare crafted belt is not a fault (0.3.159)
   Do: wearing a Warded belt, craft a second one at the forge.

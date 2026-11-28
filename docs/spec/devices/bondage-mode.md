@@ -1,54 +1,99 @@
 # Bondage mode
 
-## Black Soul-Goo Panel Gag (bondage mode, part 1)
+## Soul-Goo Large Ball Gag (bondage mode, part 1)
 
-A sixth Black Soul-Goo piece: a black ebonite harness panel gag, for any gender. It exists in black only, whatever the
-catsuit color (DD's red and white panel gags have no armature to render; [bondage mode, "Colors"](#colors)). The rendered record
-links DD Expansion's ArmorAddon `0116DE` (enchantment `00DFD3`), the same mesh as UD's Abadon panel
-gag, in slot 44 (`0x4000`), so it needs no copied files. It comes only from bondage mode
-([bondage mode](#bondage-mode-part-2)): it refuses every manual equip (`RequiresBondageMode`), so console `additem` plus equip is
-refused too.
+A large ball gag on a harness (DD Expansion's `zadx_GagEboniteHarnessBallBig`), in the color of the worn Soul-Goo catsuit
+(Black, Red or White; [bondage mode, "Colors"](#colors)), for any gender. The rendered record is slot 44 (`0x4000`) and links DD's
+own ArmorAddons, so it needs no copied files. It comes only from bondage mode ([bondage mode](#bondage-mode-part-2)) and, for
+Nicole, from her Bondage toggle ([Nicole's Ring](../quests/nicoles-ring.md#bondage)): it refuses every manual equip
+(`RequiresBondageMode`), so console `additem` plus equip is refused too. The player and Nicole wear the same records.
 
-| Item | Inventory / rendered EditorID |
-| --- | --- |
-| **Black Soul-Goo Panel Gag** | `GooBelt_SoulGooGag_Inventory` / `_Rendered` |
+| Item | Inventory / rendered EditorID | DD source (inventory / rendered) |
+| --- | --- | --- |
+| **Black Soul-Goo Large Ball Gag** | `GooBelt_SoulGooBlackGag_Inventory` / `_Rendered` | `047C07` / `047C06` |
+| **Red Soul-Goo Large Ball Gag** | `GooBelt_SoulGooRedGag_Inventory` / `_Rendered` | `001D9A` / `001D9B` |
+| **White Soul-Goo Large Ball Gag** | `GooBelt_SoulGooWhiteGag_Inventory` / `_Rendered` | `001DAC` / `001DAD` |
 
-- **Keywords.** DD's gag (`7EB8`), panel (`1F306`) and lockable (`3894`) keywords plus our Soul-Goo
-  keywords. It is destroy-on-remove (DD `DestroyOnRemove` true on the inventory script).
+The six records are at `0x000AD6-0x000ADB` (Black pair, Red pair, White pair; inventory then rendered; they were Nicole's
+own gag copies before 0.3.170 and keep their FormIDs). The FormList `GooBelt_BondageGags` (`0x000AF0`) holds
+them in that order, and `GooBelt_FormIds.BondageGag(color, rendered)` returns one (color 0 Black, 1 Red, 2 White), like
+`BondageRestraint`. The description is "A large ball gag on a harness, shaped from soul-charged {black|red|white} goo. The goo
+draws it out when a fight breaks out and seals it back once the danger has passed, or an hour after the wearer asks it to let
+go." The rendered record carries the DD source's armatures (Black also the Argonian, Khajiit, Orc and Elf ones `200007`, `20002F`,
+`20010A`, `2000D0`; Red `001D97`; White `001D9E`) and `zad_enchGag` (Integration `02B078`). The gags are never sold, crafted or
+in a leveled list.
+
+- **Keywords.** `zad_DeviousGag` (`7EB8`), `zad_DialGagHard` (`07C51F`), `zad_DeviousGagLarge` (`0840F7`), `zad_Lockable` (`3894`),
+  `zad_QuestItem` and our Soul-Goo and UD device keywords. No panel keyword and no `zad_NoHide` (DD NG would stop drawing it on
+  a bound NPC). It is destroy-on-remove (`DestroyOnRemove` true on the inventory script).
+- **Script.** `GooBelt_BondageGagRenderScript` (UD device type "Gag"), one script for both wearers. It wakes the bondage
+  monitor on `InitPostPost` and `onRemoveDevicePost` when the wearer is the player. On a wearer who is not the player it sets
+  DD's gag expression (`InitPostPost`, `OnUpdatePost`).
 - **Waits out a jail strip.** The monitor fits, rebinds, regags, recolors and ends nothing while a jail strip is recent or the
   Warded repair is pending ([Repair of lost rendered copies](warded.md#repair-of-lost-rendered-copies)); the repair's wake ends the
-  wait. If the worn suit's rendered copy is gone but its inventory item is on the lock record, the arm restraint takes that suit's
-  color (not black). A restraint already fitted keeps its color until it is next bound.
-
-- **No key route.** `GooBelt_SoulGooGagRenderScript` sets `KeyUnlockable` false ([Record and script contract](../quests/goo-protection.md#record-and-script-contract), the shared base): the Soul Key, lockpick and repair entries are hidden, the lock minigame is
+  wait. If the worn suit's rendered copy is gone but its inventory item is on the lock record, the gag and the arm restraint take
+  that suit's color (not black). A device already fitted keeps its color until it is next fitted.
+- **No key route.** The gag's script sets `KeyUnlockable` false ([Record and script contract](../quests/goo-protection.md#record-and-script-contract), the shared base): the Soul Key, lockpick and repair entries are hidden, the lock minigame is
   refused and key unlocks do nothing. Only our own scripted removals (`GooBelt_RemovalAuthorized`)
   and UD's `UD_blockSlotUpdate` maintenance pass remove it. It obeys a Warded lockout
   (`ObeysWardedLockout` only; it never starts or extends one).
-- **Plug menu.** UD's panel-gag Special menu (UD MESG `15289C`) offers Insert plug and Remove plug.
-  Either needs free hands: the wearer's, where bondage mittens count as no hands, or a helper's in the
-  helper menu. Removing the plug is allowed during a Warded lockout. The plug state is DD's panel
-  faction rank (`GooBelt_Utils.GagPlugged`).
+- **Special menu.** The shared bondage menu ([The Special menu](#the-special-menu)): "Remove gag for an hour" and, while the
+  arm restraint is worn, "Release arm bindings for an hour". It needs no free hands.
 - **Drool** like UD's gags (`OnUpdateHourPost`, 34 percent).
 - **Hood.** The Soul-Goo hood does not conflict: `CheckConflict` refuses only another mod's gag, the
   Soul-Goo monitor exempts our keyword, and the slots differ (hood `0x1002`, gag `0x4000`). The hood's
   `zad_PermitOral` is reasoned (unverified) to let a gag through DD's own equip-time check; that
-  code is only stubs in `tools/deps` (`PLAN.md`, Active known-unknowns).
+  code is only stubs in `tools/deps` (`PLAN.md`, Active known-unknowns). The gag is a ball gag in slot 44, so it sits under
+  the hood's open mouth like the old panel gag did (TESTPLAN SM9d).
+- **The legacy panel gag.** Before 0.3.170 bondage mode fitted the Black Soul-Goo Panel Gag (`GooBelt_SoulGooGag_Inventory` /
+  `_Rendered`, script `GooBelt_SoulGooGagRenderScript`, whose plug the goo pulled in combat). Its records and script are kept
+  only so that a worn copy in an old save can be removed: no list or menu except its own references it, and only the bondage
+  monitor's `GagRendered` / `GagInventory` properties name it. The monitor removes a worn panel gag at its next pass out of
+  combat (an authorized removal), takes the player out of DD's panel gag faction when no panel gag is left, and fits the new
+  gag. The panel gag's script shows no Special menu switches. Deleting the records is deferred to a release with a save cutoff
+  (`PLAN.md`, Active known-unknowns): deleting a worn record would drop it without UD's removal path.
+
+### The Special menu
+
+The gag and the arm restraints share one Special menu, `GooBelt_BondageSpecialMsg` (UD's Special entry of each device),
+which also works in UD's inventory-disabled mode, where UD opens the device's menu directly. Buttons by index:
+
+| Index | Button | UD switch | Shown while |
+| --- | --- | --- | --- |
+| 0 | "Remove gag for an hour" | `switch2` | the gag is worn and its state is on |
+| 1 | "Release arm bindings for an hour" | `switch1` | an arm restraint is worn and the arm state is bound |
+| 2 | "(Back)" | | always |
+
+- It is offered only when the wearer is the player and bondage mode is active, from either kind of device (the gag, the
+  armbinder, boxbinder and butterfly binder, the binding). It needs no free hands, is allowed during a Warded lockout, and a
+  helper may use it (`proccesSpecialMenuWH`).
+- Opening it while a manual timer runs shows "The goo will gag you again in about N minutes." and/or "The goo will bind your
+  arms again in about N minutes." (`GooBelt_Utils.NotifyMinutesLeft`).
+- The scripts share it through `GooBelt_DeviceRenderScript`: `SetBondageMenuSwitches` sets UD's `currentDeviceMenu_switch1`,
+  `switch2` and `allowSpecialMenu` from the monitor's state, and `HandleBondageMenuChoice` calls the monitor's
+  `RemoveGagManually` (button 0) or `ReleaseArmsManually` (button 1); `GooBelt_BondageGagRenderScript` and
+  `GooBelt_BondageRenderScript` both use them. The Warded pieces' menu no longer has an arms button
+  ([Warded Special menu](warded.md#warded-special-menu-start-or-extend-the-lockout)); the Warded arm cuffs' tie-up (the binding) is
+  released through this menu, from the gag or from the binding in UD's device list.
 
 ### Bondage monitor
 
 Quest `GooBelt_BondageMonitor`, player only, with `GooBelt_BondagePlayerAlias` restarting
 it on load:
 
-- Event-driven, with no polling loop. It is awake only while the gag is worn or bondage
+- Event-driven, with no polling loop. It is awake only while a gag is worn or bondage
   mode is on ([bondage mode](#bondage-mode-part-2)): the gag's `InitPostPost` and `onRemoveDevicePost` wake it (`Wake`), and the
   alias restarts it on load (`Setup`). Every lock and removal happens in one `Reconcile` pass
   (busy/dirty: an event arriving mid-pass makes it run once more, passes never stack), woken by:
   the combat ability (below); inventory changes of the player (forwarded by
-  `GooBelt_WardedPlayerAlias`, compared by identity against the cached gag, restraint, binding and
+  `GooBelt_WardedPlayerAlias`, compared by identity against the cached gag (all three colors and the legacy panel gag), restraint, binding and
   Warded forms) and UD's `UDEvent_DeviceUnlocked`, 0.1 real seconds later; one real-time wake (the
   5 s after-combat delay, the soon-reconcile after a menu action, backoff retries; a sooner wake is
-  never pushed later); and one game-time wake at the earliest manual return, which also fires after
+  never pushed later); and one game-time wake at the earliest manual return of the gag or the arms, which also fires after
   waiting or sleeping (reasoned, unverified).
+- **State** is StorageUtil on the player (no script-level arrays): the gag's `GooBelt_BondageGagOut` (0 on, 1 manual, 2 combat)
+  and `GooBelt_BondageGagReturnAt` (game days; `GagReturnAt()` returns 0 when no manual timer runs), next to the arm
+  restraint's own keys. `Setup` unsets the old plug keys `GooBelt_GagPlugOut` and `GooBelt_GagPlugReturnAt`.
 - **Combat detection.** While awake, the hidden ability `GooBelt_BondageCombatAbility` (a
   constant self ability, MGEF `GooBelt_BondageCombatEffect` with script
   `GooBelt_BondageCombatEffect`) is on the player. Its one effect carries the condition
@@ -67,25 +112,23 @@ it on load:
   real seconds, whatever events arrive) and is retried after 60 real seconds, doubling to 600, reset
   by a clean pass, as well as on the next relevant event. A foreign device that cannot be removed at
   all (quest or generic-blocked) is waited out by events only, with no timer.
-- **Combat.** Entering combat pulls the plug at once (state "combat"), unless the goo is mid-way
-  through fitting or removing a device, in which case right after (up to about 15 to 45 real seconds);
-  it goes back after 5 real seconds out of combat. The goo puts the plug back quietly: DD's
-  `PlugPanelGag` takes the plug item from the inventory with a visible "removed" notice
-  (`zadLibs.psc:2502-2510`, DD NG `f521932`), so the monitor does DD's three steps itself (the
-  `GagPanelStateChange` mod event, a silent `RemoveItem` of `zad_gagPanelPlug`, panel faction rank 1).
-  Inserting the plug from the gag's menu still uses DD's call.
-- **Manual removal.** A plug the wearer removes returns after 1 game hour, but only once combat has
-  also ended (a manual removal keeps its timer through a fight). A plug removed by anything else is
-  treated as a manual removal (noticed at the next reconcile, not instantly). Waiting or sleeping past the hour re-plugs right after (the game-time wake).
-- Opening the gag's menu with the plug out and a timer running shows "The goo will seal your gag
-  again in about N minutes." top-left.
+- **Combat.** Entering combat takes the gag off at once (state "combat"), after the arm restraint (a combat pass runs the arms
+  first, then the gag), unless the goo is mid-way through fitting or removing a device, in which case right after (up to about
+  15 to 45 real seconds). About 5 real seconds out of combat the goo fits the gag first, then the arms (a pass outside combat runs the
+  gag before the arms). The notice "The goo releases your mouth." shows when the gag comes off for combat, and "The goo fills
+  your mouth again." when it goes back after a combat release or a manual removal (not on the first fit after engaging).
+- **Manual removal.** "Remove gag for an hour" ([Special menu](#the-special-menu)) takes the gag off ("The goo lets go of your
+  mouth. It will take hold again in an hour."). It returns after 1 game hour, but only once combat has also ended (a manual
+  removal keeps its timer through a fight). Waiting or sleeping past the hour re-gags at the next pass (the game-time wake is
+  the earlier of the gag's and the arms' return).
+- **Migration.** A worn legacy panel gag is removed at the next pass out of combat and the normal fit follows (see
+  [the legacy panel gag](#soul-goo-large-ball-gag-bondage-mode-part-1) above).
 
 ## Bondage mode (part 2)
 
-Bondage mode keeps the Soul-Goo panel gag and an arm restraint on the player. It is player-only and
-is run by `GooBelt_BondageMonitor` ([panel gag](#black-soul-goo-panel-gag-bondage-mode-part-1)). State is StorageUtil on the player (no script-level
-arrays): `GooBelt_BondageActive`, the release
-and arms-out states and the return time in game days.
+Bondage mode keeps a Soul-Goo large ball gag and an arm restraint on the player. It is player-only and
+is run by `GooBelt_BondageMonitor` ([large ball gag](#soul-goo-large-ball-gag-bondage-mode-part-1)). State is StorageUtil on the player (no script-level
+arrays): `GooBelt_BondageActive`, the gag's and the arms' release states and their return times in game days.
 
 | Item | Inventory / rendered EditorID | Used |
 | --- | --- | --- |
@@ -93,8 +136,10 @@ and arms-out states and the return time in game days.
 | **Black Soul-Goo Boxbinder** | `GooBelt_SoulGooBoxbinder_Inventory` / `_Rendered` | random pick |
 | **Black Soul-Goo Butterfly Binder** | `GooBelt_SoulGooButterfly_Inventory` / `_Rendered` | random pick |
 | **Soul-Goo Binding** (nameless) | `GooBelt_SoulGooBinding_Inventory` / `_Rendered` | the Warded arm cuffs' tie-up |
-| `GooBelt_BondageSpecialMsg` | the restraints' Special menu |
-| `GooBelt_BondageCombatAbility` / `GooBelt_BondageCombatEffect` | combat detection ([panel gag](#black-soul-goo-panel-gag-bondage-mode-part-1)) |
+| **Soul-Goo Large Ball Gags** (Black, Red, White) | `GooBelt_SoulGoo{Black,Red,White}Gag_Inventory` / `_Rendered` | every fit ([large ball gag](#soul-goo-large-ball-gag-bondage-mode-part-1), color of the catsuit) |
+| `GooBelt_BondageGags` | FormList of the six gag records (inventory then rendered, Black, Red, White); the monitor wakes on any of them |
+| `GooBelt_BondageSpecialMsg` | the shared Special menu of the gag and the restraints ([Special menu](#the-special-menu)) |
+| `GooBelt_BondageCombatAbility` / `GooBelt_BondageCombatEffect` | combat detection ([large ball gag](#soul-goo-large-ball-gag-bondage-mode-part-1)) |
 
 ### Engaging
 
@@ -119,7 +164,7 @@ and arms-out states and the return time in game days.
 - Nicole's Trapped in Wards release reply ends by engaging bondage mode for the player, during the
   lockout she has just released ([Trapped in Wards quest](../quests/trapped-in-wards.md#trapped-in-wards-quest)).
   It is not refused by another mod's devices: before fitting its gag, the goo removes another
-  mod's gag (`zad_DeviousGag`, not our panel gag). Another mod's arm restraint
+  mod's gag (`zad_DeviousGag`, not our large ball gags or the legacy panel gag). Another mod's arm restraint
   (`zad_DeviousHeavyBondage`, not our restraints or binding) is never removed: the goo waits for it to
   come off and binds the arms then. The Warded arm cuffs and any other mod's arm cuffs stay on (they are not heavy bondage).
 - The gag's removal follows the push-off rule of "Another mod's restraint" ([The restraints](#the-restraints)):
@@ -149,13 +194,12 @@ and arms-out states and the return time in game days.
   cut never remove them) and `RequiresBondageMode` on their inventory scripts refuses any equip not
   made by the monitor (also the gag). All of them are destroy-on-remove, obey a Warded lockout
   (`ObeysWardedLockout` only) and are never sold or crafted.
-- **Release your arms for an hour.** Offered on each restraint's own Special menu
-  (`GooBelt_BondageSpecialMsg`, button "Release your arms for an hour", "(Back)"), which also works
-  in UD's inventory-disabled mode, where UD opens the heavy-bondage device's menu directly. It is
-  also on the Warded arm cuffs' Special menu, but only while the cuffs tie the arms (a Soul-Goo
-  restraint is the one worn). It is allowed during a Warded lockout. Releasing destroys a Soul-Goo
-  restraint or unties the cuffs (removes the binding); the cuffs stay on. The notification "The goo
-  lets go of your arms. It will take hold again in an hour." shows. The menus of the cuffs and the
+- **Release arm bindings for an hour.** Button 1 of the shared Special menu ([Special menu](#the-special-menu)), offered on each
+  restraint's own device menu and on the gag's, also in UD's inventory-disabled mode (UD then opens the heavy-bondage device's
+  menu directly). The Warded pieces' Special menu no longer has an arms button: while the Warded cuffs tie the arms (the binding
+  is the device worn), the tie-up is released from the gag's menu or from the binding in UD's device list. It is allowed
+  during a Warded lockout. Releasing destroys a Soul-Goo restraint or unties the cuffs (removes the binding); the cuffs stay
+  on. The notification "The goo lets go of your arms. It will take hold again in an hour." shows. The menus of the gag and the
   restraints show "The goo will bind your arms again in about N minutes." while the hour runs.
 - **Re-bind.** After 1 game hour a new random restraint (the cuffs' tie-up whenever the Warded cuffs
   are worn) is fitted, once combat is also over. Waiting or sleeping past the hour re-binds right
@@ -165,15 +209,15 @@ and arms-out states and the return time in game days.
   waits, with no fit attempt and no failure backoff, until it comes off (its inventory or unlock event wakes
   the monitor) and binds then. "The goo cannot reach your arms through that."
   shows once per such device (the same for quest and removable ones). Another mod's gag is different: the goo still
-  pushes it off through the Soul-Goo monitor's blocking removal ([panel gag](#black-soul-goo-panel-gag-bondage-mode-part-1)): destroy-on-remove devices are destroyed, others stay in the inventory.
+  pushes it off through the Soul-Goo monitor's blocking removal ([large ball gag](#soul-goo-large-ball-gag-bondage-mode-part-1)): destroy-on-remove devices are destroyed, others stay in the inventory.
   If the Soul-Goo monitor is already removing that device itself (the wearer also has the catsuit on), the push-off
   defers with the trace "Soul-Goo is already removing <gag>; push-off deferred" and retries on the next pass.
   The goo's arm restraint is then re-tied at the next free moment. The notice above shows once per device, and "The goo closes around your arms again." only when the
   restraint is actually worn and only on a re-bind (after a combat or manual release, or when the
   goo replaces the cuffs' tie-up); the first fit after engaging shows only the engage message.
-- **Combat.** Entering combat frees the arms at once (and pulls the plug), unless the goo is mid-way
+- **Combat.** Entering combat frees the arms at once and then takes the gag off ([large ball gag](#soul-goo-large-ball-gag-bondage-mode-part-1)), unless the goo is mid-way
   through fitting or removing a device, in which case right after; about 5 real seconds
-  after combat the arms are bound again. A manual release keeps its own hour through a fight.
+  after combat the gag is fitted again, then the arms are bound. A manual release keeps its own hour through a fight.
 - **Cuffs mid-mode.** Warded cuffs removed while they tie the arms: the goo swaps to a random
   Soul-Goo restraint at the next reconcile out of combat. Cuffs put on while a Soul-Goo restraint is
   worn: the restraint stays until the next re-bind, which then uses the cuffs' tie-up.
@@ -202,26 +246,37 @@ rendered record):
 | White Soul-Goo Boxbinder | `zadNG_BoxbinderEboniteWhite_ID` `A20076` | `A20073` | `GooBelt_SoulGooWhiteBoxbinder_Inventory` / `_Rendered` |
 | White Soul-Goo Butterfly Binder | `zadNG_ButterflyWhiteEbonite_ID` `A100A7` | `A100A4` | `GooBelt_SoulGooWhiteButterfly_Inventory` / `_Rendered` |
 
-**Missing color: the panel gag.** DD's red and white panel gags (`zadx_RDEGagEbHarnPanelInventory` `011130`,
-`zadx_WTEGagEbHarnPanelInventory` `00F054`) exist, but their rendered records (`01112E`, `00F052`) have no armature
-at all, so there is nothing to render when worn. The gag stays black in every color. The invisible binding has no model
-and no color.
+The large ball gag is colored the same way, from `GooBelt_BondageGags` (inventory then rendered for Black, Red, White) through
+`GooBelt_Utils.BondageGagInventory`/`BondageGagRendered` (the color index of the worn catsuit; `WornBondageGagColor` reads a worn
+gag's color) and the monitor's `CatsuitColor`. The gag is fitted in the color of the catsuit at its own fit time, so after a
+manual removal or a combat release it can come back in a new color if the catsuit changed meanwhile:
+
+| Gag | DD source inventory / rendered | Inventory / rendered |
+| --- | --- | --- |
+| Black Soul-Goo Large Ball Gag | `047C07` / `047C06` | `GooBelt_SoulGooBlackGag_*` |
+| Red Soul-Goo Large Ball Gag | `001D9A` / `001D9B` | `GooBelt_SoulGooRedGag_*` |
+| White Soul-Goo Large Ball Gag | `001DAC` / `001DAD` | `GooBelt_SoulGooWhiteGag_*` |
+
+The old panel gag stayed black because DD's red and white panel gags (`zadx_RDEGagEbHarnPanelInventory` `011130`,
+`zadx_WTEGagEbHarnPanelInventory` `00F054`) have rendered records (`01112E`, `00F052`) with no armature; the ball gag has all three
+colors, so the panel gag is retired ([legacy panel gag](#soul-goo-large-ball-gag-bondage-mode-part-1): migration only). The invisible binding has no model and no color.
 
 ### Releasing
 
 - "Release bondage mode" is on every Warded piece's Special menu while bondage mode is on, and only
   while no Warded lockout runs (`GooBelt_WardedMonitorScript.IsSealed`); a press during a lockout
   is refused with "The wards hold the goo fast until the lockout ends." It destroys the gag and the
-  arm restraint on the next reconcile.
+  arm restraint on the next reconcile. The Warded menu has no arms button any more: the gag and the arms are released
+  for an hour through [the gag's and the restraints' menu](#the-special-menu).
 - When the last Warded piece is removed, bondage mode ends the same way (a lockout cannot still be
   running then) with "With the wards gone, the goo falls away."
 - A companion using the helper menu may do each action the wearer could (engage, release bondage
-  mode, release the arms, extend the lockout).
+  mode, extend the lockout, and from the gag's or restraint's menu remove the gag or release the arms).
 
 ### Monitor details
 
-- The monitor is awake while bondage mode is on or the gag is worn; every lock and removal happens
-  in its reconcile pass ([panel gag](#black-soul-goo-panel-gag-bondage-mode-part-1)). Its forms (zadLibs, UD main, the monitors, the gag, restraints and
+- The monitor is awake while bondage mode is on or a gag is worn; every lock and removal happens
+  in its reconcile pass ([large ball gag](#soul-goo-large-ball-gag-bondage-mode-part-1)). Its forms (zadLibs, UD main, the monitors, the gag, restraints and
   binding) are resolved once in `Setup`. A device is fitted by DD `LockDevice` with the `GooBelt_BondageEquipAuthorized` flag set and
   the monitor waits for UD's `UDEvent_DeviceLocked`; removal is UD `unlockRestrain` with
   `GooBelt_RemovalAuthorized` set, retried up to three times, then UD's cleanup is finished

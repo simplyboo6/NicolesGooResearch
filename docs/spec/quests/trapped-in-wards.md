@@ -14,8 +14,8 @@ Evolution is complete, so Nicole is known to be reachable.
   guess how long it'll take to relax." The held days start counting down from now.
 - In the same reply she goes on: "I've also figured out how to get the warded devices to keep you
   bound. Since you're feeling devious I've turned it on. You should be able to turn it off yourself
-  when the lockout ends. You can ask the goo to temporarily remove your arm restraints or the plug
-  in your gag. They'll do it automatically during combat so you stay safe. I don't want you to get
+  when the lockout ends. You can ask the goo to temporarily remove your arm restraints or your
+  gag. They'll do it automatically during combat so you stay safe. I don't want you to get
   hurt. You remind me a lot of Amelia." When the reply ends she engages
   [bondage mode](../devices/bondage-mode.md#bondage-mode-part-2) for the player
   ([Engaged by Nicole](../devices/bondage-mode.md#engaged-by-nicole)), and from then on the Warded

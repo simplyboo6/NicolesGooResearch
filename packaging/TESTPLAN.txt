@@ -63,7 +63,10 @@ Contents
  SM6  Goo Evolution                                      (~4 min)
  SM7  Warded set, ward charm and removal lockout         (~3 min)
  SM8  Trapped in Wards (Nicole engages bondage mode)     (~3 min)
- SM9  Bondage mode, panel gag, save/reload, lockout end  (~3 min)
+ SM9  Bondage mode, large ball gag, save/reload, lockout end (~3 min)
+ SM9b Gag and arms: menu, manual removal, combat, wait    (~5 min)
+ SM9c Nicole's gag in combat (needs SM15 first)           (~3 min)
+ SM9d Migration from the old panel gag                    (~3 min, old saves)
  SM10 Black Soul-Goo set                                 (~2 min)
  SM10d Jail repair                                       (~6 min)
  SM11 Armored sets, enchanter and colors               (~3 min)
@@ -74,7 +77,7 @@ Contents
  SM14 Log check                                          (~2 min)
  KH   KS Hair option (optional, separate reinstalls)     (~6 min)
  PS   The Pure Goo Suit (optional, after SM12)           (~10 min)
- Report                                                  Total about 36 minutes, about 46 with PS
+ Report                                                  Total about 47 minutes, about 57 with PS
 
 Play-through
 ============
@@ -206,35 +209,84 @@ SM8 — Trapped in Wards: Nicole engages bondage mode (~3 min)
         takes hold." shows; `getstage GooBelt_TrappedInWards` is 20 and the objective is "Ask Nicole how
         long until the goo relaxes".
     [ ] The other mod's gag is pushed off first ("The Soul-Goo pushes the ... off."; a destroy-on-remove
-        one is destroyed, the other is in the inventory), then the black panel gag locks on. The other
+        one is destroyed, the other is in the inventory), then the large ball gag (in the color of your catsuit, black with none) locks on. The other
         mod's armbinder stays on, "The goo cannot reach your arms through that." shows once, and the
         arms are tied (the Warded arm cuffs tie them, with no restraint model) once it is taken off.
+    [ ] The reply's seventh line says "You can ask the goo to temporarily remove your arm restraints or your gag." (0.3.170:
+        re-voiced; it plays in her voice, warm, with no leftover "plug in your gag").
     [ ] "How long..." gives "It will probably be about..." and a box ("Less than a day", "1 day" or "N days"); the
         Trapped in Wards quest completes.
     [ ] The Special menu now offers "Extend the ward lockout" and no "Engage bondage mode" (it is on).
   If it fails: docs/testplan-full.txt TW5, TW6, TW10-TW12, WS1-WS2, BM2.
 
-SM9 — Bondage mode, panel gag, save/reload, lockout end (~3 min)
-  Do: from the Warded arm cuffs' Special menu choose "Release your arms for an hour". Save and reload.
-      Wait 1 hour. Open the panel gag's device menu, and try the Soul Key on it. Then `tgm`,
-      `player.placeatme 001091B9`, watch the plug and arms, `kill` it and `tgm` off. Try "Release
-      bondage mode" in a Warded piece's Special menu. Then Wait 24 hours four times (the lockout is at most
-      3.5 days).
+SM9 — Bondage mode, large ball gag, save/reload, lockout end (~3 min)
+  Do: open the Warded arm cuffs' Special menu and the large ball gag's Special menu. From the gag's menu choose "Release arm
+      bindings for an hour". Save and reload. Wait 1 hour. Open the gag's device menu, and try the Soul Key on it. Then
+      `tgm`, `player.placeatme 001091B9`, watch the gag and arms, `kill` it and `tgm` off. Try "Release bondage mode" in a
+      Warded piece's Special menu. Then Wait 24 hours four times (the lockout is at most 3.5 days).
   Check:
-    [ ] "The goo lets go of your arms. It will take hold again in an hour."; the arms are free and the gag
-        stays on.
-    [ ] After the reload the arms stay free; after the 1 hour wait "The goo closes around your arms
-        again." shows and the arms are tied again.
-    [ ] The panel gag menu has no key, lockpick or repair entry and the Soul Key does nothing.
-    [ ] In the fight the arms are freed and the plug comes out ("The goo lets go of your arms so you can
-        fight."; log "bondage combat effect started"), and about 5 seconds after it ends they return;
-        when the plug goes back in there is no "removed" notice.
+    [ ] The Warded cuffs' Special menu has no "Release your arms for an hour" (Engage, Release, Extend or Start, Back only).
+    [ ] "The goo lets go of your arms. It will take hold again in an hour."; the arms are free and the gag stays on.
+    [ ] After the reload the arms stay free; after the 1 hour wait "The goo closes around your arms again." shows and the
+        arms are tied again.
+    [ ] The gag menu has no key, lockpick or repair entry and the Soul Key does nothing.
+    [ ] In the fight the arms are freed and then the gag comes off ("The goo releases your mouth."; log "bondage combat
+        effect started"), and about 5 seconds after it ends the gag goes back first ("The goo fills your mouth again."),
+        then the arms.
     [ ] During the lockout "Release bondage mode" is not offered (or says "The wards hold the goo fast
         until the lockout ends.").
     [ ] After the waits "The Warded device has regained its normal state and can be unlocked." shows exactly
         once, and "Release bondage mode" is now offered; using it removes the gag and the arm restraint
         ("The goo loosens its hold and falls away.").
-  If it fails: docs/testplan-full.txt BM9-BM13, BM17, BM20, BG2, BG8, L7.
+  If it fails: docs/testplan-full.txt BM9-BM13, BM17, L7 (the BG and plug items there are superseded by SM9b).
+
+SM9b — Gag and arms: shared menu, manual removal, combat, waiting (0.3.170, ~5 min)
+  Do: (1) With bondage mode on and a Red Soul-Goo catsuit worn, open the gag's Special menu and each restraint's (re-bind
+      until you have seen an armbinder; use the Warded arm cuffs' tie-up too if you can). (2) Choose "Remove gag for an
+      hour"; open the menu again. Wait 30 minutes, then 40 more. (3) Choose "Remove gag for an hour" and "Release arm
+      bindings for an hour" both, then `tgm`, `player.placeatme 001091B9`, fight, and end the fight early. (4) Choose
+      "Remove gag for an hour", then Wait or sleep 8 hours. (5) Fight (tgm, an enemy) with gag and arms on and watch the
+      order. (6) In UD's MCM turn inventory-disabled mode on and open the gag's and the restraint's menu from UD's device
+      list; have a companion use the helper menu (UD's proccesSpecialMenuWH) on your gag. (7) Start a Warded lockout and use
+      both buttons. (8) Put on another mod's gag while the goo's is off (during the hour).
+  Check:
+    [ ] (1) The menu is "Remove gag for an hour", "Release arm bindings for an hour", "(Back)". Each button shows only while
+        that device is worn and not already released; no free hands are needed (try with mittens).
+    [ ] (2) "The goo lets go of your mouth. It will take hold again in an hour."; the menu shows "The goo will gag you again
+        in about N minutes." and the gag returns after the hour with "The goo fills your mouth again.".
+    [ ] (3) Ending the fight does not bring either back early; each returns when its own hour is over and combat is over.
+    [ ] (4) After the wait the gag is back at once (the game-time wake), with no hang; with both out the wake is the earlier.
+    [ ] (5) Combat: arms come off first, then the gag; after combat the gag goes back first, then the arms.
+    [ ] (6) Both menus open from the device list and a helper can use the buttons; (7) they work during a Warded lockout too.
+    [ ] (8) The goo pushes the other mod's gag off ("The Soul-Goo pushes the ... off.") before its gag returns.
+    [ ] Gag color: the gag is red with the Red catsuit; swap to the White catsuit and it is white at the next fit (not before).
+    [ ] With the Soul-Goo hood on, the ball gag fits (slot 44) with no conflict message.
+  If it fails: docs/testplan-full.txt BM9-BM12, BM17-BM18.
+
+SM9c — Nicole's gag in combat (0.3.170, ~3 min)
+  Do: (1) With Nicole married and following and her Bondage toggle on (SM15), talk to her. (2) Fight an enemy with her
+      along; end the fight; talk to her again. (3) Save, reload, repeat (2). (4) Pickpocket her gag during the calm.
+  Check:
+    [ ] (1) The gag is worn in her Color and she answers with the muffled greeting.
+    [ ] (2) In the fight her arm restraint comes off, then her gag; during the fight she talks normally (no muffled branch);
+        about 10 seconds after the fight the gag goes back, then the arms, and the muffled greeting returns.
+    [ ] (3) The same after a reload. On the first apply on an old save with Bondage on she is refitted once with a fresh gag
+        (no second refit at the next apply).
+    [ ] (4) She takes the stolen gag back (the same recovery as her other pieces); a gag off for combat is not "stolen".
+    [ ] Changing her Color swaps the gag's color; Bondage off removes the gag; no "answers only to the wards" notice on her.
+  If it fails: docs/testplan-full.txt NR1-NR43, SM15.
+
+SM9d — Migration from the old panel gag (0.3.170, ~3 min, needs saves from 0.3.169 or earlier)
+  Do: (1) Load a save made with bondage mode on and the Black Soul-Goo Panel Gag worn (try one with the plug in and one with
+      it out); wait out of combat. (2) Load a 0.3.169 save with Nicole's Bondage on and talk to her.
+  Check:
+    [ ] (1) At the first pass out of combat the panel gag is removed (nothing left in the inventory) and the large ball gag
+        is fitted in the catsuit's color; its menu is the shared one.
+    [ ] (1) DD no longer treats you as wearing a panel gag (no plug entries in UD's device menu).
+    [ ] (1) A manual-removal timer saved under the old plug keys is ignored; the gag is simply refitted.
+    [ ] (2) Nicole's gag is replaced once by a fresh shared gag; she wears one gag only and the muffled talk works.
+    [ ] No Papyrus errors naming GooBelt_SoulGooGagRenderScript or GooBelt_BondageGagRenderScript.
+  If it fails: send Papyrus.0.log and the save.
 
 Soul-Goo sets (~5 min)
 ----------------------
@@ -292,9 +344,12 @@ SM11 — Armored sets, enchanter and colors (~3 min)
   Check:
     [ ] The armored pieces are named "Heavy Red Soul-Goo Catsuit" and so on, lock on, and the armor
         value rises.
+    [ ] (0.3.170) The Heavy Red catsuit's item card shows armor 49 and weight 40 (gloves 6, boots 6, hood 6; Light Red
+        catsuit weight 10, gloves 3), and the carried weight in the inventory matches. Heavy pieces already owned in a
+        0.3.169 save show the new weights after loading it.
     [ ] The Enchant tab lists the armored pieces and does NOT list the Black catsuit, gloves, boots or
         hood (if you know an enchantment you may enchant one; skip otherwise).
-    [ ] After engaging, the black panel gag and a RED armbinder, boxbinder or butterfly binder are fitted.
+    [ ] After engaging, a RED large ball gag (the catsuit's color) and a RED armbinder, boxbinder or butterfly binder are fitted.
     [ ] "Release bondage mode" removes both and nothing is left in the inventory or stuck on.
   If it fails: docs/testplan-full.txt AR1-AR2, AR8, EN1, EN6, EN7, BC1, BC6, BM1.
 
@@ -462,14 +517,14 @@ NV — Nicole's voice (0.3.124-0.3.125; watch for these during SM4 and PS, subti
   If it fails: docs/testplan-full.txt NV1-NV17.
 
 SM13b — Refactor and load-resume checks (~6 min)
-  Do: (1) With bondage mode on, start "Release your arms for an hour" or wait for a re-bind, quicksave mid-pass and load.
+  Do: (1) With bondage mode on, choose "Remove gag for an hour" or "Release arm bindings for an hour", or wait for a re-bind, quicksave mid-pass and load.
       (2) Wearing the Soul-Goo catsuit, equip a blocked UD device (an armbinder), quicksave within about 2 seconds, load, and
       equip another blocked device. (3) With bondage mode on and the Soul-Goo catsuit, put on another mod's gag. (4) With
       Devious Curses, wear a Warded piece and let a cursed chest trap consume the charm. (5) Fit and remove one device of each
       family (Goo-Steel belt, Warded piece, Soul-Goo piece), let a Warded lockout start, and close a dialogue that shows a
       notification (the recipe unlock after the Goo Evolution result talk).
   Check:
-    [ ] (1) No hang; the plug and arms still cycle with combat; the log has "GooBelt: bondage monitor pass from before the
+    [ ] (1) No hang; the gag and arms still cycle with combat; the log has "GooBelt: bondage monitor pass from before the
         load stopped" at most once and no "pass stale for over 150 s".
     [ ] (2) The second device is pushed off ("The Soul-Goo pushes the ... off."), "Soul-Goo block pass from before the load
         stopped" appears at most once, and blocking still works afterward.
@@ -532,7 +587,7 @@ SM14 — Log check
         With Devious Curses and the Papyrus Extender also (GooBelt_WardedMonitorScript.psc):
           GooBelt: queued covered device ... to be put back
     [ ] No repeating "retry" or "timed out" lines (one or two retries are fine; a loop is a failure).
-  If it fails: docs/testplan-full.txt BM18, BG12, RS1-RS7.
+  If it fails: docs/testplan-full.txt BM18, RS1-RS7.
 
 Report
 ------

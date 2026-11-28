@@ -88,9 +88,10 @@ The Warded belt and bra also put back a plug or piercing removed from under them
 - The five Warded rendered pieces (belt, bra, collar, arm cuffs, leg cuffs) add a Special entry
   to Unforgiving Devices' device menu: `GooBelt_WardedSpecialMsg`. Its
   buttons are, in this order: "Engage bondage mode" (`currentDeviceMenu_switch1`), "Release bondage
-  mode" (`switch2`), "Release your arms for an hour" (`switch4`, the arm cuffs only), "Extend the
+  mode" (`switch2`), "Extend the
   ward lockout" (`switch3`, only while a lockout runs), "Start a ward lockout" (`switch5`,
-  only while none runs) and "(Back)". Each is shown through its UD `currentDeviceMenu_switchN`
+  only while none runs) and "(Back)" (five buttons; `switch4` is unused since 0.3.170, when the "Release your arms for an hour" button
+  moved to the shared gag and restraint menu, [Special menu](bondage-mode.md#the-special-menu)). Each is shown through its UD `currentDeviceMenu_switchN`
   (conditioned on the UD quest variable `::currentDeviceMenu_switchN_var` == 1, as UD's own
   special MESGs do); the scripts resolve buttons by absolute index, so the MESG order is fixed.
   The bondage buttons are described in [bondage mode](bondage-mode.md#bondage-mode-part-2); the pieces and the helper menu share
@@ -107,8 +108,7 @@ The Warded belt and bra also put back a plug or piercing removed from under them
   release (`CanExtendManually`).
 - "Engage bondage mode" has the same quest gate (Trapped in Wards at stage 20 or later; Nicole engages
   it then, [bondage mode](bondage-mode.md#engaged-by-nicole)). It needs no held-rolls test: `ShouldHold`
-  is only true at stage 0 or while held days are stored, and both end at stage 20. "Release bondage mode" and
-  "Release your arms for an hour" have no quest gate.
+  is only true at stage 0 or while held days are stored, and both end at stage 20. "Release bondage mode" has no quest gate.
 - The pieces find the monitor through `GooBelt_Utils.WardedMonitor()` (the monitor quest); no ARMO
   carries a monitor property.
 
@@ -176,7 +176,7 @@ of ours back without touching the Warded lockout.
   the Warded pieces, then every other device, then bondage mode's gag and arm restraints. Afterward the charm state is refreshed.
 - **No lockout change.** A repair never starts or extends a lockout. The lockout end and the held days are read before the
   re-lock and restored if anything changed them.
-- **Bondage-mode items** (the panel gag and the arm restraints) are refitted only when bondage mode was on when the strip began (read
+- **Bondage-mode items** (the large ball gags and the arm restraints) are refitted only when bondage mode was on when the strip began (read
   once at the first event of the burst) or is on now. Only when it was off then and is off now is the item treated as stray and
   removed without a message.
 - **Adoption.** A Warded piece the player holds and wears (rendered copy present, or the inventory item equipped) but that has no

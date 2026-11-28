@@ -1,6 +1,6 @@
 # Soul-Goo set
 
-Five Black items (a sixth, the panel gag, is in [panel gag](bondage-mode.md#black-soul-goo-panel-gag-bondage-mode-part-1)) built from Devious Devices NG's Black Ebonite devices, for any gender. Their rendered
+Five Black items (the large ball gags of bondage mode are in [large ball gag](bondage-mode.md#soul-goo-large-ball-gag-bondage-mode-part-1)) built from Devious Devices NG's Black Ebonite devices, for any gender. Their rendered
 records link DD's own ArmorAddons in `Devious Devices - Expansion.esm` (a master), so meshes,
 textures and footsteps are DD's, with no copies and no shipped files. The Black belt is crafted at the forge once The Pure Goo
 Belt quest has unlocked its recipe; the Black catsuit, gloves, boots and hood have no recipe, quest or vendor and are
@@ -38,8 +38,11 @@ slots, `GooBelt_SoulGooRenderScript`, Soul Lock and Soul Key, `ObeysWardedLockou
 not have. The Black Soul-Goo pieces above have neither. The armored pieces are crafted at the forge ([Recipes](#recipes)).
 
 - **Inventory record** (the one DD keeps equipped while locked, slotless): `HeavyArmor` or `LightArmor`, the armor rating
-  and weight of the vanilla class piece (Heavy: Daedric; Light: Dragonscale; read from Skyrim.esm and asserted by the
-  verifier), so the item card shows the rating and the carried weight is the vanilla weight. It carries `ArmorHeavy` `06BBD2`
+  of the vanilla class piece (Heavy: Daedric; Light: Dragonscale; read from Skyrim.esm and asserted by the
+  verifier), so the item card shows the rating. The Light pieces also keep the vanilla Dragonscale weight (catsuit 10, gloves 3, boots 3, hood 4).
+  The Heavy pieces weigh less than Daedric (since 0.3.170): catsuit 40, gloves 6, boots 6, hood 6 (the verifier asserts these
+  weights on our records, and still asserts Skyrim.esm's Daedric numbers 50/6/10/15 as the rating source). The carried weight is the inventory
+  record's weight. It carries `ArmorHeavy` `06BBD2`
   or `ArmorLight` `06BBD3` and the vanilla slot keyword (`ArmorCuirass` `06C0EC`, `ArmorGauntlets` `06C0EF`, `ArmorBoots`
   `06C0ED`, `ArmorHelmet` `06C0EE`) in place of `MagicDisallowEnchanting`, which is what makes it enchantable. No `Clothing*`
   keyword, no material keyword, no `EITM`, no description. The game ignores the armor rating of a slotless record (the item card shows the rating, the inventory armor total stays 0), so the rating here is for the card
@@ -51,7 +54,7 @@ not have. The Black Soul-Goo pieces above have neither. The armored pieces are c
   material keyword, so only the rendered record carries it (Matching Set counts worn apparel and the rendered
   record is the counted armor); it cannot be double-counted or affect enchanting. The Black originals and every other device
   have none. The inventory record has no material keyword (the keywords sit on the rendered record only, so Matching Set cannot count a piece twice). It keeps `MagicDisallowEnchanting` (the enchanter lists only the
-  inventory record) and weighs 0, so the worn total equals the vanilla weight (DD puts both records in the inventory). Both
+  inventory record) and weighs 0, so the worn total equals the inventory record's weight (40/6/6/6 Heavy, vanilla Light; DD puts both records in the inventory). An item already owned in a save takes the new weight from the plugin record, since the weight is not stored in the save (reasoned, unverified; TESTPLAN SM11). Both
   records are playable (no NonPlayable flag), the rendered one nameless with the default race like DD's own. The inventory
   armor total rises with the pieces locked on, Heavy/Light Armor skill XP is gained when hit, and Well Fitted, Custom Fit,
   Juggernaut and Agile Defender raise the armor value (checked in game); Matching Set is `PLAN.md` open item AR3.
@@ -75,18 +78,18 @@ not have. The Black Soul-Goo pieces above have neither. The armored pieces are c
 
 | Piece | DD source inventory, inventory/armature IDs | Armor | Weight | Inventory / rendered |
 | --- | --- | --- | --- | --- |
-| Heavy Black Soul-Goo Catsuit | Tight Ebonite/Latex, `A1001B/A1001D` | 49 | 50 | `GooBelt_SoulGooHeavyBlackCatsuit_Inventory` / `_Rendered` |
+| Heavy Black Soul-Goo Catsuit | Tight Ebonite/Latex, `A1001B/A1001D` | 49 | 40 | `GooBelt_SoulGooHeavyBlackCatsuit_Inventory` / `_Rendered` |
 | Heavy Black Soul-Goo Gloves | `zadx_catsuit_gloves`, `03D2C6/03D2C2` | 18 | 6 | `GooBelt_SoulGooHeavyBlackGloves_Inventory` / `_Rendered` |
-| Heavy Black Soul-Goo Ballet Boots | Tight Ebonite long ballet boots, `A20085/A20084` | 18 | 10 | `GooBelt_SoulGooHeavyBlackBoots_Inventory` / `_Rendered` |
-| Heavy Black Soul-Goo Hood | `zadx_hood_rubber_openeyesmouth`, `03D859/03D854+20025B+200264+20026C` | 23 | 15 | `GooBelt_SoulGooHeavyBlackHood_Inventory` / `_Rendered` |
-| Heavy Red Soul-Goo Catsuit | Tight Ebonite/Latex, `A10023/A10025` | 49 | 50 | `GooBelt_SoulGooHeavyRedCatsuit_Inventory` / `_Rendered` |
+| Heavy Black Soul-Goo Ballet Boots | Tight Ebonite long ballet boots, `A20085/A20084` | 18 | 6 | `GooBelt_SoulGooHeavyBlackBoots_Inventory` / `_Rendered` |
+| Heavy Black Soul-Goo Hood | `zadx_hood_rubber_openeyesmouth`, `03D859/03D854+20025B+200264+20026C` | 23 | 6 | `GooBelt_SoulGooHeavyBlackHood_Inventory` / `_Rendered` |
+| Heavy Red Soul-Goo Catsuit | Tight Ebonite/Latex, `A10023/A10025` | 49 | 40 | `GooBelt_SoulGooHeavyRedCatsuit_Inventory` / `_Rendered` |
 | Heavy Red Soul-Goo Gloves | `zadx_catsuit_gloves`, `03D91A/03D8A7` | 18 | 6 | `GooBelt_SoulGooHeavyRedGloves_Inventory` / `_Rendered` |
-| Heavy Red Soul-Goo Ballet Boots | Tight Ebonite long ballet boots, `A200A4/A20096` | 18 | 10 | `GooBelt_SoulGooHeavyRedBoots_Inventory` / `_Rendered` |
-| Heavy Red Soul-Goo Hood | `zadx_hood_rubber_openeyesmouth`, `001843/00183E` | 23 | 15 | `GooBelt_SoulGooHeavyRedHood_Inventory` / `_Rendered` |
-| Heavy White Soul-Goo Catsuit | Tight Ebonite/Latex, `A10027/A10029` | 49 | 50 | `GooBelt_SoulGooHeavyWhiteCatsuit_Inventory` / `_Rendered` |
+| Heavy Red Soul-Goo Ballet Boots | Tight Ebonite long ballet boots, `A200A4/A20096` | 18 | 6 | `GooBelt_SoulGooHeavyRedBoots_Inventory` / `_Rendered` |
+| Heavy Red Soul-Goo Hood | `zadx_hood_rubber_openeyesmouth`, `001843/00183E` | 23 | 6 | `GooBelt_SoulGooHeavyRedHood_Inventory` / `_Rendered` |
+| Heavy White Soul-Goo Catsuit | Tight Ebonite/Latex, `A10027/A10029` | 49 | 40 | `GooBelt_SoulGooHeavyWhiteCatsuit_Inventory` / `_Rendered` |
 | Heavy White Soul-Goo Gloves | `zadx_catsuit_gloves`, `03D91E/03D8A9` | 18 | 6 | `GooBelt_SoulGooHeavyWhiteGloves_Inventory` / `_Rendered` |
-| Heavy White Soul-Goo Ballet Boots | Tight Ebonite long ballet boots, `A200AC/A200A0` | 18 | 10 | `GooBelt_SoulGooHeavyWhiteBoots_Inventory` / `_Rendered` |
-| Heavy White Soul-Goo Hood | `zadx_hood_rubber_openeyesmouth`, `05850A/05850C` | 23 | 15 | `GooBelt_SoulGooHeavyWhiteHood_Inventory` / `_Rendered` |
+| Heavy White Soul-Goo Ballet Boots | Tight Ebonite long ballet boots, `A200AC/A200A0` | 18 | 6 | `GooBelt_SoulGooHeavyWhiteBoots_Inventory` / `_Rendered` |
+| Heavy White Soul-Goo Hood | `zadx_hood_rubber_openeyesmouth`, `05850A/05850C` | 23 | 6 | `GooBelt_SoulGooHeavyWhiteHood_Inventory` / `_Rendered` |
 | Light Black Soul-Goo Catsuit | Tight Ebonite/Latex, `A1001B/A1001D` | 41 | 10 | `GooBelt_SoulGooLightBlackCatsuit_Inventory` / `_Rendered` |
 | Light Black Soul-Goo Gloves | `zadx_catsuit_gloves`, `03D2C6/03D2C2` | 12 | 3 | `GooBelt_SoulGooLightBlackGloves_Inventory` / `_Rendered` |
 | Light Black Soul-Goo Ballet Boots | Tight Ebonite long ballet boots, `A20085/A20084` | 12 | 3 | `GooBelt_SoulGooLightBlackBoots_Inventory` / `_Rendered` |

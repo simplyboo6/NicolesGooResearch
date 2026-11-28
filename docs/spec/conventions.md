@@ -97,6 +97,10 @@ undeclared, ungenerated or duplicate IDs. The house location is not code-owned: 
 source-authored at a manual FormID, with `GooBelt_NicoleHouseMapMarker`. IDs the generator no longer creates stay
 retired and are recorded in `FormIds.cs` comments.
 
+Reused IDs: `0x000AD6-0x000ADB` were Nicole-only gag records until 0.3.170; they keep their FormIDs and are now the shared
+`GooBelt_SoulGoo{Black,Red,White}Gag_*` large ball gags (EditorIDs `GooBelt_SoulGoo{Black,Red,White}Gag_Inventory` / `_Rendered`), and the FormList
+`GooBelt_BondageGags` has its own ID at `0x000AF0` (`0x000AEE` and `0x000AEF` stay retired).
+
 The placed references `GooBelt_JournalRef`, `GooBelt_NicoleRef`, `GooBeltNicoleHouseInterior`,
 `GooBelt_NicoleHouseMapMarker`, `GooBelt_Forge` and `GooBelt_Smelter` are manual-source owned and keep their
 FormIDs for save stability. Code-owned FormIDs stay below `0x1000`; new records created in Creation Kit use

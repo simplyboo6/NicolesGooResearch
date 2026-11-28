@@ -17,7 +17,7 @@ sources.
 | [devices/goo-steel.md](devices/goo-steel.md) | The Goo-Steel Chastity Belt, the Goo-Steel Chastity Bra and the Soul Key. |
 | [devices/warded.md](devices/warded.md) | The Warded Goo-Steel set, warding scope, the removal lockout and put-back of covered devices. |
 | [devices/soul-goo.md](devices/soul-goo.md) | The Soul-Goo set: armored sets, enchanting, mechanics, monitor and covered devices. |
-| [devices/bondage-mode.md](devices/bondage-mode.md) | The Black Soul-Goo Panel Gag and bondage mode. |
+| [devices/bondage-mode.md](devices/bondage-mode.md) | The Soul-Goo large ball gag and bondage mode. |
 | [quests/goo-protection.md](quests/goo-protection.md) | The Goo Protection quest: decisions, stages, dialogue style, journal, key sale, contract and acceptance. |
 | [quests/goo-evolution.md](quests/goo-evolution.md) | The Goo Evolution quest. |
 | [quests/trapped-in-wards.md](quests/trapped-in-wards.md) | The Trapped in Wards quest. |

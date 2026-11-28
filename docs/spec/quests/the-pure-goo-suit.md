@@ -215,7 +215,8 @@ From the end of the quest Nicole is a normal vanilla follower: she joins `Curren
   - "I need to trade some things with you." (25): not a potential hireling. She says "What do you need me to carry? Mind the
     soul gems." and the inventory opens.
   - "I need you to do something." (75): enters favor mode. She says "Of course. What is it?"
-- **Gagged.** While Nicole wears a gag (`WornHasKeyword zad_DeviousGag` on her, DD Assets `007EB8`; her Bondage mode, or any gag),
+- **Gagged.** While Nicole wears a gag (`WornHasKeyword zad_DeviousGag` on her, DD Assets `007EB8`; her Bondage mode, or any gag; her bondage-mode gag is off while she fights, so the check is false during a fight and she talks normally
+  until the gag returns),
   talking to her plays a muffled blocking greeting in place of her normal menu, offering only the essentials. It is a
   `Blocking` branch on `GooBelt_NicoleFollower` (`GooBelt_NicoleGaggedTalkBranch` `000AE1`, topic `000AE0`), not top-level. A
   Blocking branch's starting topic plays on any activation whose INFO conditions pass, so the starting INFO `000AE2` is gated:

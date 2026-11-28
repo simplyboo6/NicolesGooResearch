@@ -440,19 +440,23 @@ collar button and no collar bark: the Warded collar is not a choice.
 ### Bondage
 
 The Bondage toggle (`GooBelt_RingCtl_Bondage`, 0 off by default, 1 on; notification "Bondage: on." or "Bondage: off.") puts Nicole in
-her own bondage mode. It behaves like [the player's](../devices/bondage-mode.md), with these differences: her gag is a **large ball
-gag** (the DD Expansion harness variant) and has no plug; there is no potion feature (the player has none either); her arm
-restraints come off in combat; she stays a follower throughout. It is applied on Done like every other choice, and it
+her own bondage mode. It behaves like [the player's](../devices/bondage-mode.md), with these differences: there is no potion feature
+(the player has none either); no manual "for an hour" removal (the shared menu is the player's); her arm restraints and her gag come off in
+combat; she stays a follower throughout. It is applied on Done like every other choice, and it
 is not a stage-based set: a divorce clears it.
 
-- **The gag.** Three Nicole-only pairs at `0x000AD6-0x000ADB` (`BlackGag`, `RedGag`, `WhiteGag`), built from DD Expansion's
+- **The gag.** The same **large ball gag** records the player wears ([bondage mode](../devices/bondage-mode.md#soul-goo-large-ball-gag-bondage-mode-part-1)):
+  the three pairs at `0x000AD6-0x000ADB` (`BlackGag`, `RedGag`, `WhiteGag`; `GooBelt_BondageGags`), built from DD Expansion's
   `zadx_GagEboniteHarnessBallBig` (Black inventory `047C07`, rendered `047C06`; Red `001D9A`/`001D9B`; White `001DAC`/`001DAD`).
-  The rendered record is slot 44 (`0x4000`), links DD's own ArmorAddons (Black `047C02` plus the Argonian, Khajiit, Orc and Elf ones
-  `200007`, `20002F`, `20010A`, `2000D0`; Red `001D97`; White `001D9E`), carries `zad_enchGag` (Integration `02B078`) and the keywords
-  `zad_DeviousGag`, `zad_DialGagHard` (`07C51F`), `zad_DeviousGagLarge` (`0840F7`) and `zad_Lockable`, plus our
-  quest-item, UD and device keywords (no `zad_NoHide`: DD NG would stop drawing it on her while she is bound). It has the same flags as her other pieces (`NicoleOnly`, `NoLocks`, `zad_QuestItem`, no key
-  route, no Warded lockout), no panel keyword and no Special menu, and uses `GooBelt_SoulGooRenderScript` (device type "Gag"), not the
-  panel gag's script. She wears the gag in her Color; the other colors' gags come off first. The gag is not a bondage-mode item (no equip gate).
+  Before 0.3.170 they were Nicole-only copies with their own script; now they are the shared, restraint-like records
+  (`GooBelt_BondageGagRenderScript`, `RequiresBondageMode`, destroy-on-remove, no key route, obeys a Warded lockout, never starts one),
+  and the player's bondage monitor and Warded monitor ignore them on another wearer, as they do the restraints. She wears the gag in her
+  Color; the other colors' gags come off first. Its lock is authorized like her restraints: the lock sets her
+  `GooBelt_BondageEquipAuthorized` around the call (`WearNicolePiece(..., True, GooBelt_Utils.BondageEquipAuthorizedKey())`), because the equip gate
+  refuses any equip without it. The gag script's expression for a wearer who is not the player gives her the gagged mouth.
+- **One-time refit.** A copy of her gag from before 0.3.170 still carries the old Nicole-only script. The first `ApplyNicoleBondage` with
+  Bondage on and the StorageUtil int `GooBelt_NicoleGagRefit` unset on her removes all three gags, wears hers fresh, and sets the flag. The flag
+  is cleared nowhere else.
 - **The arms.** Out of combat she wears an arm restraint in her Color: the invisible binding while her Cuffs choice has the arm
   cuffs on, else a random one of the armbinder, boxbinder and butterfly binder. The restraints are **the player's own records**
   (`GooBelt_Utils.BondageRestraintInventory`/`Rendered`, kinds 0-3, colors Black, Red, White; the binding has no color), not Nicole-only
@@ -464,18 +468,19 @@ is not a stage-based set: a divorce clears it.
 - **The remembered kind.** The kind is picked once and remembered on her (`GooBelt_NicoleBondageKind` and `GooBelt_NicoleBondageColor`), so a
   re-apply never swaps kinds. It is picked again only when the Color or the Cuffs choice changes, and after Bondage is turned off and on again.
   A Color change swaps the colors of the gag and the restraint.
-- **Combat.** `SetNicoleInCombat` removes her arm restraint at once when combat starts (the gag stays), through `SetNicoleHood`, which holds the
-  controller's guards and recovery counter, so the hood and the arms change in one pass. When combat ends, the controller's single
-  `OnUpdate` timer (`CombatHoodLingerSeconds`, 10 s) fires and binds the arms again if Bondage is still on. One flag per purpose
+- **Combat.** `SetNicoleInCombat` removes her arm restraint at once when combat starts, then her gag (`ReleaseNicoleBondageForCombat`), through
+  `SetNicoleHood`, which holds the controller's guards and recovery counter, so the hood, the arms and the gag change in one pass. When combat ends,
+  the controller's single `OnUpdate` timer (`CombatHoodLingerSeconds`, 10 s) fires and fits the gag first, then binds the arms, if Bondage is still on. One flag per purpose
   (`_nicoleCombatHood`, `_nicoleCombatArms`) shares the timer. The apply waits for UD to be idle (`IsUdBusy`) and is held off while `EquipNicoleSet` or
   `SetNicoleHood` runs (`IsNicoleSetBusy`); a combat that begins during an equip is applied by that run's final `SetNicoleHood`.
 - **Theft recovery.** While Bondage is on, `IsNicoleSetPiece` (through `IsChosenNicolePiece`) counts her gag in her Color and the restraint she
-  wears now, but not the restraint while her arms are free for combat, so the combat removal is not "recovered".
+  wears now, but neither the gag nor the restraint while her bondage is off for combat, so the combat removal is not "recovered".
 - **Off and divorce.** Bondage off removes the gags and every restraint and forgets the kind. A divorce clears the Bondage key, the kind and the
   Color (`ClearNicoleChoices`), and all three stage-based branches of `EquipNicoleSet` call `RemoveNicoleBondage`, which takes off every gag and restraint.
-- **Gagged talk.** While the gag is on, talking to her plays a muffled greeting with only Follow me, Follow me. I need your help., Wait here.,
-  the trade and Never mind choices (`GooBelt_NicoleGaggedTalkBranch`; [the-pure-goo-suit.md](the-pure-goo-suit.md#follower)).
-- **Follower.** Nothing dismisses her or changes her packages. DD may restrict a bound follower's combat (reasoned, unverified); her arms are free in
+- **Gagged talk.** While any gag is worn, talking to her plays a muffled greeting with only Follow me, Follow me. I need your help., Wait here.,
+  the trade and Never mind choices (`GooBelt_NicoleGaggedTalkBranch`; [the-pure-goo-suit.md](the-pure-goo-suit.md#follower)). The branch is gated on the worn gag keyword, so during a fight,
+  while her gag is off, she talks normally, and the muffled greeting returns when the gag does.
+- **Follower.** Nothing dismisses her or changes her packages. DD may restrict a bound follower's combat (reasoned, unverified); her arms and mouth are free in
   combat anyway.
 - **Voice.** The gagged talk adds six muffled lines (see above).
 
