@@ -59,6 +59,11 @@ Int Property ArmsOutCombat = 2 AutoReadOnly
 String Property ForeignNotifiedKey = "GooBelt_BondageForeignNotified" AutoReadOnly
 ; The same for another mod's gag.
 String Property ForeignGagNotifiedKey = "GooBelt_BondageForeignGagNotified" AutoReadOnly
+; Real seconds a worn heavy-bondage or gag keyword that cannot be tied to any inventory device is waited on. Another mod can
+; leave its keyword behind after its device is removed; waiting forever would stop the goo from binding or gagging.
+Float Property ForeignUnnamedTimeoutSeconds = 10.0 AutoReadOnly
+String Property ForeignUnnamedAtKey = "GooBelt_BondageForeignUnnamedAt" AutoReadOnly
+String Property ForeignGagUnnamedAtKey = "GooBelt_BondageForeignGagUnnamedAt" AutoReadOnly
 
 ; Rendered devices UD has finished setting up (UDEvent_DeviceLocked) on the player. A StorageUtil form list on this
 ; quest.
@@ -222,6 +227,9 @@ Function Setup()
     _holdUntil = 0.0
     _waitingForeign = False
     _waitingForeignGag = False
+    ; Real time restarts with the game session, so an unnameable-device stamp from the previous one is meaningless.
+    StorageUtil.UnsetFloatValue(loc_player, ForeignUnnamedAtKey)
+    StorageUtil.UnsetFloatValue(loc_player, ForeignGagUnnamedAtKey)
     StorageUtil.SetIntValue(loc_player, GooBelt_Utils.BondageEquipAuthorizedKey(), 0)
     UnregisterForUpdate()
     UnregisterForUpdateGameTime()
@@ -975,10 +983,12 @@ EndFunction
 Bool Function ClearForeignDevice(Actor akPlayer, zadLibs akLibs, Bool abGag)
     Keyword loc_keyword = akLibs.zad_DeviousHeavyBondage
     String loc_notifiedKey = ForeignNotifiedKey
+    String loc_unnamedKey = ForeignUnnamedAtKey
     String loc_message = ForeignArmsMessage
     if abGag
         loc_keyword = akLibs.zad_DeviousGag
         loc_notifiedKey = ForeignGagNotifiedKey
+        loc_unnamedKey = ForeignGagUnnamedAtKey
         loc_message = ForeignGagMessage
     endif
 
@@ -994,6 +1004,7 @@ Bool Function ClearForeignDevice(Actor akPlayer, zadLibs akLibs, Bool abGag)
         endif
         SetWaitingForeign(abGag, False)
         StorageUtil.UnsetFormValue(akPlayer, loc_notifiedKey)
+        StorageUtil.UnsetFloatValue(akPlayer, loc_unnamedKey)
         return True
     endif
 
@@ -1006,14 +1017,31 @@ Bool Function ClearForeignDevice(Actor akPlayer, zadLibs akLibs, Bool abGag)
         loc_foreign = GooBelt_Utils.WornHeavyBondageInventory(akPlayer)
     endif
     if !loc_foreign
-        ; The keyword stands in for the device nothing could name, so this is traced once too.
-        if StorageUtil.GetFormValue(akPlayer, loc_notifiedKey, None) != loc_keyword
-            StorageUtil.SetFormValue(akPlayer, loc_notifiedKey, loc_keyword)
-            Debug.Trace("GooBelt: bondage mode cannot name the worn foreign device (keyword " + loc_keyword \
-                + "); waiting")
+        ; Nothing can name the worn device. Another mod can leave its keyword behind when its device is removed, so the
+        ; wait is bounded: after ForeignUnnamedTimeoutSeconds the fit is tried anyway (and retried with the usual backoff
+        ; if the keyword really is still a worn device).
+        Float loc_now = Utility.GetCurrentRealTime()
+        Float loc_since = StorageUtil.GetFloatValue(akPlayer, loc_unnamedKey, 0.0)
+        if loc_since <= 0.0 || loc_now < loc_since
+            StorageUtil.SetFloatValue(akPlayer, loc_unnamedKey, loc_now)
+            loc_since = loc_now
+            if StorageUtil.GetFormValue(akPlayer, loc_notifiedKey, None) != loc_keyword
+                StorageUtil.SetFormValue(akPlayer, loc_notifiedKey, loc_keyword)
+                Debug.Trace("GooBelt: bondage mode cannot name the worn device (keyword " + loc_keyword \
+                    + "); waiting up to " + ForeignUnnamedTimeoutSeconds + " s")
+            endif
         endif
-        return False
+        if loc_now - loc_since < ForeignUnnamedTimeoutSeconds
+            return False
+        endif
+        StorageUtil.UnsetFloatValue(akPlayer, loc_unnamedKey)
+        StorageUtil.UnsetFormValue(akPlayer, loc_notifiedKey)
+        SetWaitingForeign(abGag, False)
+        Debug.Trace("GooBelt: bondage mode stops waiting for an unnameable device (keyword " + loc_keyword \
+            + "); retrying the fit")
+        return True
     endif
+    StorageUtil.UnsetFloatValue(akPlayer, loc_unnamedKey)
     ; Nothing failed, so there is no backoff: the foreign device's inventory and unlock events wake the monitor.
     if StorageUtil.GetFormValue(akPlayer, loc_notifiedKey, None) != loc_foreign
         StorageUtil.SetFormValue(akPlayer, loc_notifiedKey, loc_foreign)

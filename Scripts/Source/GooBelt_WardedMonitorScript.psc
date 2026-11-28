@@ -56,6 +56,8 @@ Int Property MaxRepairAttempts = 3 AutoReadOnly
 ; Rendered devices UD finished setting up on the player, waited on by a repair re-lock.
 String Property RepairLockedKey = "GooBelt_RepairUDLocked" AutoReadOnly
 String Property RepairFailKey = "GooBelt_RepairFails" AutoReadOnly
+; Set once a repair has been deferred for another mod's device of the same kind, so the trace is not repeated every retry.
+String Property RepairDeferredKey = "GooBelt_RepairDeferred" AutoReadOnly
 ; Integer on the player: absent outside a repair burst; otherwise 1 when bondage mode was on when the burst began (the first
 ; ScheduleRepair after a strip), 0 when it was off. Cleared when the pass completes. The bondage monitor waits while it is set.
 String Property RepairBondageWasActiveKey = "GooBelt_RepairBondageWasActive" AutoReadOnly
@@ -1195,6 +1197,33 @@ Bool Function RepairOne(Actor akPlayer, Armor akInventory, Armor akRendered)
         GooBelt_Utils.ForgetLockedDevice(akPlayer, akInventory)
         Debug.Trace("GooBelt: removed stray " + akInventory + " whose rendered copy went missing (bondage mode is off)")
         return False
+    EndIf
+
+    ; Do not refit a gag or arm restraint over another mod's device of the same kind: the bondage monitor waits that
+    ; device out, and a fit now would take its place and fail (2026-11-28 log: the binding was refitted while another
+    ; mod's armbinder was still being removed). Deferring leaves the repair retrying until the device is gone.
+    If loc_bondageItem
+        Bool loc_foreign = False
+        If GooBelt_Utils.IsBondageGagForm(akInventory)
+            Armor loc_gag = zadNativeFunctions.GetWornDevice(akPlayer, libs.zad_DeviousGag)
+            loc_foreign = akPlayer.WornHasKeyword(libs.zad_DeviousGag) \
+                && GooBelt_Utils.WornBondageGagColor(akPlayer) < 0 && loc_gag != None \
+                && !loc_gag.HasKeyword(GooBelt_Utils.DeviceKeyword())
+        Else
+            Armor loc_heavy = GooBelt_Utils.WornHeavyBondageInventory(akPlayer)
+            loc_foreign = akPlayer.WornHasKeyword(libs.zad_DeviousHeavyBondage) \
+                && GooBelt_Utils.WornArmRestraintKind(akPlayer) < 0 && loc_heavy != None \
+                && !loc_heavy.HasKeyword(GooBelt_Utils.DeviceKeyword())
+        EndIf
+        If loc_foreign
+            If StorageUtil.GetIntValue(self, RepairDeferredKey + akInventory, 0) == 0
+                StorageUtil.SetIntValue(self, RepairDeferredKey + akInventory, 1)
+                Debug.Trace("GooBelt: repair of " + akInventory \
+                    + " deferred; another mod's device of the same kind is worn")
+            EndIf
+            return True
+        EndIf
+        StorageUtil.UnsetIntValue(self, RepairDeferredKey + akInventory)
     EndIf
 
     ; The lockout as it stands, so any change is undone below.
