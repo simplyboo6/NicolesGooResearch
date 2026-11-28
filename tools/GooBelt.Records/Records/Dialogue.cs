@@ -543,7 +543,7 @@ internal static partial class Dialogue
                  "I've also figured out how to get the warded devices to keep you bound.",
                  "Since you're feeling devious I've turned it on.",
                  "You should be able to turn it off yourself when the lockout ends.",
-                 "You can ask the goo to temporarily remove your arm restraints or your gag.",
+                 "You can ask the goo to temporarily remove your arm restraints and gag.",
                  "They'll do it automatically during combat so you stay safe.",
                  "I don't want you to get hurt. You remind me a lot of Amelia."],
                 FragmentScript: TrappedReleaseScript));

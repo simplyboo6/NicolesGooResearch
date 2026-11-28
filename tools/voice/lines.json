@@ -1922,8 +1922,8 @@
       "quest": "GooBelt_TrappedInWards",
       "topic": "GooBelt_TrappedReleaseTopic",
       "responseNumber": 7,
-      "text": "You can ask the goo to temporarily remove your arm restraints or your gag.",
-      "textSha256": "068b98a293a9216bebcafce9b674369e5f1775f562ca2f675dc4ff7246d5df02"
+      "text": "You can ask the goo to temporarily remove your arm restraints and gag.",
+      "textSha256": "3ac9e05c6b370f0d878b910676dd71a0b1bbca4e4518b761a943fee9dc109f9b"
     },
     {
       "file": "goobelt_tr_goobelt_trapped_00000898_8.fuz",
