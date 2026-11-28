@@ -29,7 +29,7 @@ For spoilers and additional information check [`docs/spec/README.md`](docs/spec/
   items use its Black Ebonite devices. Unforgiving Devices masters it too.
 - Unforgiving Devices.
 - Fuz Ro D-oh: silent lines for the guards and Wylandriah. Their added dialogue lines have no voice files and need it to play. Nicole's own lines are voiced.
-- Skyrim's Dawnguard and Dragonborn DLC (included with SE/AE): some of Nicole's spells.
+- Skyrim's Dawnguard, HearthFires and Dragonborn DLC (included with SE/AE): some of Nicole's spells (Dawnguard, Dragonborn) and the adoption and house topics of the marriage (HearthFires).
 
 **Optional**
 
@@ -38,15 +38,14 @@ For spoilers and additional information check [`docs/spec/README.md`](docs/spec/
 - KS Hairdos SSE (`KS Hairdo's.esp`): only for the installer's "KS Hairdos hair" option (step "Nicole's hair"), which installs the optional patch `GooBelt - KS Hair.esp` and gives Nicole the KS Hairdos hair "0Nomi". The default is "Vanilla hair". `GooBelt.esp` does not master it; the patch does.
 - powerofthree's Papyrus Extender: puts back plugs and piercings removed from under the Warded belt or bra (for example by the Devious Curses Magic Key). Also needed, with Devious Interests, for the armored Soul-Goo catsuits to stay worn.
 - Devious Interests (`DeviousInterests.esp`): detected at runtime; only changes how the armored Soul-Goo catsuits are kept on (with powerofthree's Papyrus Extender).
-- Nether's Follower Framework (`nwsFollowerFramework.esp`): its Elope and Divorce options with Nicole. Without it neither happens.
-- SexLab Romance (`SexLab Romance.esp`): only for the installer's voice option for its dialogue.
 - Tempering support (installer option, SKSE plugin `GooBeltNative.dll`): needs the SKSE64 build for your game version and Address Library for SKSE Plugins; Skyrim SE 1.5.97 and AE 1.6.x, not VR. Built with CommonLibSSE, which is linked into the DLL (nothing to install; licenses in `SKSE/Plugins/GooBeltNative-THIRD-PARTY-NOTICES.txt`).
-- Devious Lore (`Devious Lore.esp`): Nicole's voice for Devious Lore: optional installer choice, needs `Devious Lore.esp`.
-- SexLab Romance (`SexLab Romance.esp`): Nicole's voice for SexLab Romance: optional installer choice, needs `SexLab Romance.esp`.
-- Nether's Follower Framework (`nwsFollowerFramework.esp`): the Elope and Divorce paths with Nicole, which are detected at runtime. Nicole's voice for NFF: optional installer choice, needs `nwsFollowerFramework.esp`.
-- Unforgiving Devices (required): its dialogue lines that Nicole speaks are voiced in the core install; there is no choice to make.
+- Nether's Follower Framework (`nwsFollowerFramework.esp`): detected at runtime; its Elope and Divorce options with Nicole (without it neither happens), and the installer's voice option for Nicole's NFF lines.
+- Devious Lore (`Devious Lore.esp`): only for the installer's voice option for Nicole's Devious Lore lines.
+- SexLab Romance (`SexLab Romance.esp`): only for the installer's voice option for Nicole's SexLab Romance lines.
 
-Load the mod after `Skyrim.esm`, `Dawnguard.esm`, `Dragonborn.esm`, `SexLab.esm`, `Devious Devices - Assets.esm`,
+Nicole's lines in Unforgiving Devices dialogue are voiced in the core install; there is no choice to make.
+
+Load the mod after `Skyrim.esm`, `Dawnguard.esm`, `HearthFires.esm`, `Dragonborn.esm`, `SexLab.esm`, `Devious Devices - Assets.esm`,
 `Devious Devices - Integration.esm`, `Devious Devices - Expansion.esm` and `UnforgivingDevices.esp`
 (its masters, in that order).
 
