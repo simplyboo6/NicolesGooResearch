@@ -111,6 +111,9 @@ it on load:
   real seconds, whatever events arrive) and is retried after 60 real seconds, doubling to 600, reset
   by a clean pass, as well as on the next relevant event. Another mod's heavy bondage or gag is never
   removed: it is waited out by events (and the `ForeignRecheckSeconds` recheck), with no attempt and no backoff.
+  If the worn keyword cannot be tied to any inventory device (a keyword left behind after another mod removed its
+  device), the wait is bounded to `ForeignUnnamedTimeoutSeconds` (10 s); the fit is then tried and, if the keyword really
+  is still a worn device, retried with the usual backoff.
 - **Combat.** Entering combat takes the gag off at once (state "combat"), after the arm restraint (a combat pass runs the arms
   first, then the gag), unless the goo is mid-way through fitting or removing a device, in which case right after (up to about
   15 to 45 real seconds). About 5 real seconds out of combat the goo fits the gag first, then the arms (a pass outside combat runs the
@@ -214,6 +217,10 @@ arrays): `GooBelt_BondageActive`, the gag's and the arms' release states and the
   shows once per such device (the same for quest and removable ones). Another mod's gag is waited out the same way
   ([large ball gag](#soul-goo-large-ball-gag-bondage-mode-part-1)) with "The goo cannot reach your mouth through that." once per
   such device, whenever the goo needs to fit its own gag (first fit, refit after combat or after a manual removal).
+  A worn keyword that no inventory device can be named for (left behind after another mod removed its device) stops
+  blocking the fit after 10 s, so a stale keyword cannot leave the arms or the mouth empty forever. The jail repair
+  also leaves a gag or arm restraint to the monitor while a named foreign device of the same kind is worn, rather than
+  fitting over it.
   The goo's arm restraint is then re-tied at the next free moment. The notice above shows once per device, and "The goo closes around your arms again." only when the
   restraint is actually worn and only on a re-bind (after a combat or manual release, or when the
   goo replaces the cuffs' tie-up); the first fit after engaging shows only the engage message.

@@ -6,10 +6,13 @@ environment commands: `BUILDING.md`; live MO2 path and sibling-repo facts: `WORK
 
 ## Status
 
-Last packaged build 0.3.129 (`review-cleanup`): verifier PASS 7008, ESP sha256
-`8eac034db9b1bff475e70e3cd4c52ea12193c6adb1ca9d4c545cd4b17d19553e`; the package gate (ZIP hash, PEX count) is recorded in
+Last packaged build 0.3.175 (`main`): verifier PASS 9680, 78 PEX, ESP sha256
+`1e055a07537605dfd5e06a85da6fa08ccbf7e9aa26a97fee1f545a7d8eaa95a6`, ZIP sha256
+`d6bf807b8ae8a120a8ac510e69eb29a1e242bdb7e7f7677ee4d2f0239246485f`; the version history and package gates are in
 `CHANGELOG.md`. Only part of the mod has been play-tested: the open in-game checks are listed in "Open work" below, with
 their steps in `docs/testplan-full.txt` and the shipped smoke run `packaging/TESTPLAN.txt`.
+
+0.3.175 (`main`, 2026-11-28): a worn heavy-bondage or gag keyword that no device can be named for stops blocking the fit after 10 s (it hid the Warded pieces' arms release after another mod's armbinder was removed); the Warded repair defers a gag/arm restraint while a named foreign device of the same kind is worn; new `ForeignUnnamedTimeoutSeconds` and `RepairDeferredKey`; verifier PASS 9680, 78 PEX, ESP sha256 `1e055a07537605dfd5e06a85da6fa08ccbf7e9aa26a97fee1f545a7d8eaa95a6`, ZIP sha256 `d6bf807b8ae8a120a8ac510e69eb29a1e242bdb7e7f7677ee4d2f0239246485f`. Unverified in game (TESTPLAN BM24, SM10d).
 
 0.3.174 (`main`, 2026-11-28): the Soul-Goo catsuit leaves alone a plug or piercing a worn put-back cover (belt or bra) blocks, so the catsuit and the cover no longer loop (catsuit removes, belt re-locks, repeat; 2026-11-28 log); new `IsHeldByWornCover` and `IsPutBackPending`; verifier PASS 9680, 78 PEX, ESP sha256 `1e055a07537605dfd5e06a85da6fa08ccbf7e9aa26a97fee1f545a7d8eaa95a6`, ZIP sha256 `4c0cf19e9d51253e1af36fb8ec7b5e5623845b2ca8b385b968af456468f24625`. Unverified in game (TESTPLAN S7b, SM10c).
 
@@ -447,7 +450,7 @@ In-game, unless stated. Test steps are in "Open work" below and `docs/testplan-f
   read (stubs only in `tools/deps/PAPYRUS/SRC_DD`); the hood carries `ZadPermitOral`, which is reasoned
   (unverified) to let a gag through. Needs an in-game check with the large ball gag (TESTPLAN SM9b, since 0.3.170).
 
-- Bondage mode (reasoned, unverified, needs play-testing, TESTPLAN BM1-BM23):
+- Bondage mode (reasoned, unverified, needs play-testing, TESTPLAN BM1-BM24):
   - DD `LockDevice` with a nameless inventory item (the binding): that it locks, equips and UD
     registers it.
   - UD's inventory-disabled popup opening the binding's or restraint's menu with the Special button.
@@ -664,7 +667,7 @@ Superseded: the plug items below (BG3-BG11) no longer apply; the gag is now remo
 - [ ] **[test]** Papyrus.log clean for the new scripts (BG12).
 - Console-spawning and equipping the gag is now refused (0.3.95): BG1 starts from bondage mode (BM1).
 
-### Bondage mode (0.3.95; TESTPLAN BM1-BM23)
+### Bondage mode (0.3.95; TESTPLAN BM1-BM24)
 
 - [ ] **[test]** Engage from each Warded piece's Special menu, with and without the Warded arm cuffs;
       random restraint over several re-binds; the binding is absent from the inventory list (BM1-BM4).
@@ -678,6 +681,9 @@ Superseded: the plug items below (BG3-BG11) no longer apply; the gag is now remo
       piece removed ends the mode; companion actions (BM13-BM15).
 - [ ] **[test]** Cuffs removed or put on mid-mode; save/load; wait/sleep past the hour; Papyrus.log
       clean (BM16-BM18).
+- [ ] **[test]** Foreign armbinder, jail/container strip and the cuffs' tie-up (0.3.175, BM24): the repair
+      defers the binding while the foreign device is worn, then fits it; the collar and cuffs' Special menu
+      shows "Release arm bindings for an hour"; no endless "cannot name the worn device" wait.
 - [x] **[code]** Follow-up: `GooBelt_BondageMonitorScript` duplicated Goo Evolution's `FitDevice`,
       `RemoveDevice` and `FinishUDRemoval`; done in 0.3.96: the shared halves live in
       `GooBelt_Utils` (event registration stays per quest). Needs the TESTPLAN E11 regression smoke.
@@ -714,6 +720,7 @@ Evidence is `file:line` into `Scripts/Source` and the pinned `tools/deps` source
 - DD NG's "(New)" ebonite armbinders are the armbinder sources (0.3.127, read from the pinned Expansion ESM with Mutagen): inventory / rendered / ARMA Black `zadNG_BLEArmbinderNewInventory` `A00001` / `A00000` / `A00013`, Red `A0001C` / `A0001D` / `A00022`, White `A00016` / `A00017` / `A00018`. Versus the old `zadx_*` ones (`00D4D6`/`00D4D5`/`00D4D4` and the Red/White equivalents) the keywords, slot 65536 on the rendered record, ARMA slots, armor type, value and the `zad_EnchHeavyBondage` enchantment are identical. Differences: mesh `Devious\AudHol\ArmbEboniteNew_go.nif` (ARMA `ArmbEboniteNew_1.nif`, female-only: the ARMA male model is none) instead of `Devious\Expansion\ArmbEbonite_*`, and three alternate textures (Fabric, Laces, Metal) instead of four. Our records only copy the ARMO world model and link the ARMA, so nothing else carries over.
 - Nicole's combat hood (0.3.127; reasoned, unverified in game): `GooBelt_QuestController` has no other `OnUpdate`, so `SetNicoleInCombat` uses `RegisterForSingleUpdate(10.0)` for the linger and `OnUpdate` re-checks `IsInCombat()`; the flag is a plain script Bool reset by `ResetNicoleCombatHood` from `GooBelt_NicoleScript.OnLoad`.
 - Bondage mode waits for another mod's heavy bondage and, since 0.3.172, its gag instead of pushing it off (`GooBelt_BondageMonitorScript.ClearForeignDevice`, arms and gag paths, "The goo cannot reach your arms/mouth through that." once per device); `PushOffDevice` and the `PushOffDone/Exempt/Failed` helpers are removed.
+- **An unnameable worn keyword is waited on for only 10 s (0.3.175; 2026-11-28 log).** After the other mod's armbinder was removed, `WornHasKeyword(zad_DeviousHeavyBondage)` stayed true while no inventory device could be named, and `ClearForeignDevice` logged `cannot name the worn foreign device ... waiting` for minutes; the binding was never refitted (`armKind=-1`), so the Warded pieces' "Release arm bindings for an hour" stayed hidden. `ForeignUnnamedTimeoutSeconds` (10 s) now bounds that wait and the fit is tried (the usual backoff covers a device that really is still worn). The same log showed the Warded repair fitting the binding at 02:00:05 while the foreign armbinder was still being removed (it ended at 02:01:04), so `RepairOne` now defers a gag/arm restraint while a named foreign device of the same kind is worn (`RepairDeferredKey`, no failure counted). Reasoned, unverified in game (TESTPLAN BM24, SM10d).
 
 ### Save load and the monitors' generation guards
 

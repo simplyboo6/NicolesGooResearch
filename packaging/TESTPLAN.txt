@@ -341,11 +341,15 @@ SM10c — Catsuit pushes off forced chastity devices (~4 min)
 SM10d — Jail repair (0.3.159, ~6 min)  (save first)
   Do: (1) Wear the Warded set and the Soul-Goo set with bondage mode on; get arrested and serve the sentence or escape.
       (2) Reload, turn bondage mode off, and repeat. (3) Wearing a Warded belt, craft a second one at the forge.
+      (4) Wear another mod's armbinder with the Warded arm cuffs and bondage mode on when the strip starts; remove it
+      after release and open the collar's and cuffs' Special menu.
   Check:
     [ ] (1) Every device is visible and locked, the lockout end is unchanged, and bondage mode is still on.
     [ ] (2) The gag and the arm restraint are not refitted; everything else is back.
     [ ] (3) Both belts stay; the worn one is not locked again.
-  If it fails: docs/testplan-full.txt JR1-JR3.
+    [ ] (4) The repair does not fit the binding over the foreign armbinder (log "repair ... deferred"); after it comes
+        off the binding returns and "Release arm bindings for an hour" is on every Warded piece.
+  If it fails: docs/testplan-full.txt JR1-JR3, BM24.
 
 SM11 — Armored sets, enchanter and colors (~3 min)
   Do: unlock the Black catsuit with the Soul Key. `player.additem` the Heavy Red catsuit and a Light Red

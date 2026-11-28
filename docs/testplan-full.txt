@@ -972,7 +972,8 @@ BM21 — No polling, backoff (0.3.98)
   Expect: no "GooBelt: bondage mode ..." attempt line repeating every second. A quest device is
       attempted at most once per wake (then waited out by events); a device that will not come off is
       retried about 60 s later, then 120 s, doubling to 10 minutes. With bondage mode off and no gag,
-      the log shows no monitor activity at all.
+      the log shows no monitor activity at all. A keyword left behind after its device is removed stops
+      blocking after 10 s (log "stops waiting for an unnameable device").
 BM22 — Binding release with Devious Interests (0.3.100)
   Do: with Devious Interests installed and its bondage addiction at level 3, wear the Warded arm cuffs
       (so the nameless Soul-Goo Binding ties the arms), engage bondage mode, then use "Release arm bindings
@@ -984,6 +985,16 @@ BM23 — Already-stuck binding recovers (0.3.100)
       01:52:03 log), let the next bondage pass run (release your arms, or any inventory event).
   Expect: the log shows "found orphaned ... with no inventory item; removing it directly", the arms are
       released and the next bind works normally. (Reasoned, unverified in-game.)
+BM24 — Foreign armbinder, jail repair and the cuffs' tie-up (0.3.175)
+  Do: with bondage mode on and the Warded arm cuffs worn, put another mod's armbinder on (remove any Soul-Goo
+      restraint first, or let the monitor wait it out), then get arrested while the cuffs and the binding are
+      worn (or use the container-move path that starts the repair). After release, remove the other mod's armbinder
+      by its own means. Open the Warded collar's and arm cuffs' Special menu.
+  Expect: the repair does not refit the binding while the foreign armbinder is worn (log "repair of ... deferred;
+      another mod's device of the same kind is worn"); once it is gone the binding is fitted (log armKind=3) and
+      "Release arm bindings for an hour" is on the collar, the cuffs and every Warded piece. No endless
+      "cannot name the worn device" wait: after at most 10 s the goo tries the fit (log "stops waiting for an
+      unnameable device").
 
 Bondage colors (0.3.104; BC1-BC8; docs/spec/devices/bondage-mode.md "Colors")
 -------------------------------------------------------------------------------

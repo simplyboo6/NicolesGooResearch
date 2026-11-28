@@ -185,7 +185,8 @@ of ours back without touching the Warded lockout.
   re-lock and restored if anything changed them.
 - **Bondage-mode items** (the large ball gags and the arm restraints) are refitted only when bondage mode was on when the strip began (read
   once at the first event of the burst) or is on now. Only when it was off then and is off now is the item treated as stray and
-  removed without a message.
+  removed without a message. While another mod's named heavy-bondage or gag device is worn and ours is not, the repair defers the
+  item (no lock, no failure counted) and retries; the bondage monitor waits that device out, so the repair does not fit over it.
 - **Adoption.** A Warded piece the player holds and wears (rendered copy present, or the inventory item equipped) but that has no
   record, such as one locked before the record existed, is added to it. Nothing else is adopted.
 - **Attempt cap.** A device that is not back after 3 attempts is left alone until the next game load, which resets the counts.
