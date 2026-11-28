@@ -209,23 +209,6 @@ internal static partial class DeviceCatalog
             QuestSeals = [new(QuestLock.PureGooSuit)],
         };
 
-    // Worn only through bondage mode; never sold or crafted. Like the rest of the set it obeys the Warded lockout
-    // without starting one, but its plug may still be removed during one.
-    public static readonly DeviceSpec SoulGooGag = new(
-        "GooBelt_SoulGooGag",
-        "Black Soul-Goo Panel Gag",
-        "A panel gag of soul-charged black goo that can be worn with the Soul-Goo hood. The goo draws the plug out when a fight breaks out and presses it back in once the danger has passed, or an hour after the wearer takes it out by hand.",
-        FormIds.SoulGooGagInventory,
-        FormIds.SoulGooGagRendered,
-        SoulGooGagKind,
-        null,
-        HasGooProtectionQuest: false,
-        DestroyOnRemove: true,
-        KeyUnlockable: false,
-        SpecialMenu: GameForms.UdPanelGagSpecialMsg,
-        Enchantment: GameForms.SoulGooGagEnchantment,
-        RequiresBondageMode: true);
-
     // The arm restraints of bondage mode: worn only through it, destroyed on removal, no key route, and released only
     // from their own Special menu for an hour (GooBelt_BondageSpecialMsg). Never sold or crafted.
     public static readonly DeviceSpec SoulGooArmbinder = new(

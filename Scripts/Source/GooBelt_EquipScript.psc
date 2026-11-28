@@ -6,7 +6,7 @@ GooBelt_QuestController Property GooProtectionQuest Auto
 GooBelt_WardedMonitorScript Property WardedMonitor Auto
 Keyword[] Property WardedLockoutKeywords Auto
 
-; Set only on the bondage mode items (the panel gag and the arm restraints): they equip only while the monitor
+; Set only on the bondage mode items (the large ball gags and the arm restraints): they equip only while the monitor
 ; authorizes it, so they cannot be worn by hand.
 Bool Property RequiresBondageMode = False Auto
 

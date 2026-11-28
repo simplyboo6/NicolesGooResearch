@@ -7,8 +7,8 @@ namespace GooBelt.Records;
 /// <summary>
 /// The Red and White arm restraints of bondage mode (docs/spec/devices/bondage-mode.md "Colors"): bondage mode locks the color of the
 /// worn Soul-Goo catsuit. Each is the Black restraint of its kind with another DD source and armature; behavior,
-/// keywords, scripts, properties and enchantment are the Black one's. The panel gag has no Red or White version
-/// (DD's red and white panel gag rendered records have no armature), and the invisible binding has no color.
+/// keywords, scripts, properties and enchantment are the Black one's.
+/// The invisible binding has no color.
 /// </summary>
 internal static class BondageColours
 {
@@ -156,7 +156,7 @@ internal static class BondageGags
 internal static partial class Items
 {
     // The three large ball gags and the list of them (inventory then rendered, Black, Red, White). The ArmorAddons are DD Expansion's own,
-    // linked directly like the panel gag's. None carries NoHide: with it DD NG's hider drops the render on a bound NPC (naked-NPC setting).
+    // linked directly. None carries NoHide: with it DD NG's hider drops the render on a bound NPC (naked-NPC setting).
     public static void BuildBondageGags(SkyrimMod mod, SourceMods sources)
     {
         var members = new List<FormKey>();

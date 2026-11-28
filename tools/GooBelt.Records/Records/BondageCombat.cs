@@ -8,7 +8,7 @@ namespace GooBelt.Records;
 /// <summary>
 /// The hidden ability the bondage monitor adds to the player while bondage mode is on or the gag is worn. Its one effect
 /// carries the condition IsInCombat == 1, so its script's start and finish events are the combat start and end the monitor
-/// reacts to without polling (docs/spec/devices/bondage-mode.md "Black Soul-Goo Panel Gag"). Not in any leveled list, recipe or book: only the monitor casts it.
+/// reacts to without polling (docs/spec/devices/bondage-mode.md). Not in any leveled list, recipe or book: only the monitor casts it.
 /// </summary>
 internal static class BondageCombat
 {

@@ -366,7 +366,7 @@ internal static class Quests
         return quest;
     }
 
-    // Bondage mode (batch A): owns the Soul-Goo panel gag's plug timer and combat handling for the player. Runs from
+    // Bondage mode (batch A): fits and removes the player's gag and arm restraints, including around combat. Runs from
     // the start of the game; its player alias script resumes the loop on every load.
     public static Quest BuildBondageMonitor(SkyrimMod mod)
     {
@@ -375,8 +375,6 @@ internal static class Quests
             type: Quest.TypeEnum.None, flags: Quest.Flag.StartGameEnabled | Quest.Flag.RunOnce, priority: 0, nextAliasId: 1);
 
         var script = BuildHelpers.Script("GooBelt_BondageMonitorScript");
-        script.Properties.Add(BuildHelpers.ObjectProperty("GagRendered", FormIds.SoulGooGagRendered));
-        script.Properties.Add(BuildHelpers.ObjectProperty("GagInventory", FormIds.SoulGooGagInventory));
         // Bondage mode locks restraints in the color of the worn Soul-Goo catsuit: Black unless a Red or White catsuit is
         // worn.
         script.Properties.Add(BuildHelpers.ObjectProperty("RedCatsuitList", FormIds.SoulGooRedCatsuitsRenderedList));

@@ -32,10 +32,10 @@ internal sealed record DeviceSpec(
     // The inventory record stays playable: the pieces show in her inventory and trade menu, and GooBelt_NicoleScript recovers one the
     // player takes.
     bool NicoleOnly = false,
-    // Set only on the Soul-Goo panel gag: the inventory script destroys the item when it is removed (UD reads
+    // Set on the bondage mode devices: the inventory script destroys the item when it is removed (UD reads
     // DestroyOnRemove from it).
     bool DestroyOnRemove = false,
-    // False only on the panel gag, whose rendered script then refuses every key, lockpick and repair route.
+    // False on the bondage mode devices, whose rendered script then refuses every key, lockpick and repair route.
     bool KeyUnlockable = true,
     // UD's Special menu for the rendered device (both the wearer's and the helper's), when it has one of its own.
     FormKey? SpecialMenu = null,

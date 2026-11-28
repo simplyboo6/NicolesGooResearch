@@ -74,10 +74,10 @@ internal static class WardedMenuVerifier
         {
             var script = armor.VirtualMachineAdapter?.Scripts
                 .FirstOrDefault(candidate => candidate.Properties.Any(property => MenuProperties.Contains(property.Name)));
-            if (armor.EditorID is "GooBelt_SoulGooGag_Rendered" or "GooBelt_SoulGooBinding_Rendered" or "GooBelt_NicoleRing_Rendered"
+            if (armor.EditorID is "GooBelt_SoulGooBinding_Rendered" or "GooBelt_NicoleRing_Rendered"
                 || (armor.EditorID is { } editorId && System.Text.RegularExpressions.Regex.IsMatch(editorId, "^GooBelt_SoulGoo(Red|White)?(Armbinder|Boxbinder|Butterfly)_Rendered$|^GooBelt_SoulGoo(Black|Red|White)Gag_Rendered$")))
             {
-                // The legacy panel gag uses UD's own Special menu, the restraints and the large ball gags the shared bondage menu, the ring its own; BondageVerifier and NicoleMarriageVerifier check them.
+                // The restraints and the large ball gags the shared bondage menu, the ring its own; BondageVerifier and NicoleMarriageVerifier check them.
                 continue;
             }
 

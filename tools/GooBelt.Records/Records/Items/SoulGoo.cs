@@ -62,14 +62,6 @@ internal static partial class Items
         }
     }
 
-    // The Soul-Goo panel gag (bondage mode). Built like the set's pieces; the rendered armor links DD Expansion's
-    // own ARMA.
-    public static void BuildSoulGooGag(SkyrimMod mod, SourceMods sources)
-    {
-        var device = BuildDevice(mod, DeviceCatalog.SoulGooGag, sources.ExpansionArmor(GameForms.SoulGooGagInventorySource));
-        device.Rendered.Armature.Add(new FormLink<IArmorAddonGetter>(GameForms.SoulGooGagArmature));
-    }
-
     // The arm restraints of bondage mode. Like the gag they link DD Expansion's own ARMAs; the binding has none.
     public static void BuildSoulGooRestraints(SkyrimMod mod, SourceMods sources)
     {

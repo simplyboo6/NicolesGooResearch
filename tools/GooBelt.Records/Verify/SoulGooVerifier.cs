@@ -3,7 +3,7 @@ using Mutagen.Bethesda.Skyrim;
 
 namespace GooBelt.Records;
 
-// Black Soul-Goo set and armored Soul-Goo sets (docs/spec/devices/soul-goo.md "Soul-Goo set" and docs/spec/devices/bondage-mode.md "Black Soul-Goo Panel Gag"). Slots, keywords, names and FormIDs are written out here
+// Black Soul-Goo set and armored Soul-Goo sets (docs/spec/devices/soul-goo.md "Soul-Goo set"). Slots, keywords, names and FormIDs are written out here
 // independently of the builder. The world model paths are read from the DD source records the world models are
 // copied from. The ArmorAddons are DD's own, linked, except the hoods': those link our copies of DD's with slot 41 added.
 internal static class SoulGooVerifier

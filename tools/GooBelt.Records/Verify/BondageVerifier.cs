@@ -3,21 +3,15 @@ using Mutagen.Bethesda.Skyrim;
 
 namespace GooBelt.Records;
 
-// Bondage mode: the large ball gags shared by the player and Nicole, the legacy Soul-Goo panel gag (kept only so worn copies in old saves
-// can be removed), the monitor, and the arm restraints, the invisible binding and the shared gag-and-restraints menu. Slots, keywords and FormIDs are written out here independently of the builder; the world
+// Bondage mode: the large ball gags shared by the player and Nicole, the monitor, and the arm restraints, the invisible binding and the shared gag-and-restraints menu. Slots, keywords and FormIDs are written out here independently of the builder; the world
 // models are read from the DD source records they are copied from.
 internal static class BondageVerifier
 {
-    private static readonly FormKey GagInventoryId = FormIds.SoulGooGagInventory;
-    private static readonly FormKey GagRenderedId = FormIds.SoulGooGagRendered;
+    // The retired Black Soul-Goo Panel Gag's FormIDs (0.3.171): no record may use them.
+    private static readonly uint[] RetiredPanelGagIds = [0x0008AB, 0x0008AC];
     private static readonly FormKey MonitorId = FormIds.BondageMonitor;
     private static readonly FormKey GagKeyword = GameForms.ZadDeviousGag;
-    private static readonly FormKey PanelKeyword = GameForms.ZadDeviousGagPanel;
     private static readonly FormKey LockableKeyword = GameForms.ZadLockable;
-    private static readonly FormKey GagArmature = GameForms.SoulGooGagArmature;
-    private static readonly FormKey GagEnchantment = GameForms.SoulGooGagEnchantment;
-    private static readonly FormKey PanelGagMenu = GameForms.UdPanelGagSpecialMsg;
-    private static readonly FormKey GagSource = GameForms.SoulGooGagInventorySource;
 
     private static readonly FormKey HeavyBondageKeyword = GameForms.ZadDeviousHeavyBondage;
     private static readonly FormKey ArmbinderKeyword = GameForms.ZadDeviousArmbinder;
@@ -78,31 +72,21 @@ internal static class BondageVerifier
     public static void Verify(VerificationContext context)
     {
         var mod = context.Mod;
-        var inventory = mod.Armors.SingleOrDefault(armor => armor.EditorID == "GooBelt_SoulGooGag_Inventory");
-        var rendered = mod.Armors.SingleOrDefault(armor => armor.EditorID == "GooBelt_SoulGooGag_Rendered");
-        context.Check("gag inventory exists at 0008AB", inventory?.FormKey == GagInventoryId);
-        context.Check("gag rendered exists at 0008AC", rendered?.FormKey == GagRenderedId);
-        context.Check("gag rendered does not carry zad_InventoryDevice", rendered is null || !context.HasKeyword(rendered, InventoryDeviceKeyword));
-        if (inventory is not null && rendered is not null)
-        {
-            VerifyArmors(context, inventory, rendered);
-        }
+        context.Check("no record uses the retired panel gag FormIDs 0008AB and 0008AC",
+            !mod.EnumerateMajorRecords().Any(record => RetiredPanelGagIds.Contains(record.FormKey.ID)));
+        context.Check("no GooBelt_SoulGooGag* record exists (the panel gag and its render script are gone)",
+            !mod.Armors.Any(armor => armor.EditorID?.StartsWith("GooBelt_SoulGooGag", StringComparison.Ordinal) == true));
 
-        // Key unlocking is disabled on the gag, the nine colored restraints and the binding, the four spare suit pieces and Nicole's
+        // Key unlocking is disabled on the nine colored restraints and the binding, the four spare suit pieces and Nicole's
         // twenty-nine devices (twenty-six pieces and three gags), and nowhere else.
-        context.Check("KeyUnlockable is set (false) only on the legacy panel gag, the nine colored restraints, the binding, the spare suit, the three large ball gags and Nicole's pieces (rendered records)",
+        context.Check("KeyUnlockable is set (false) only on the nine colored restraints, the binding, the spare suit, the three large ball gags and Nicole's pieces (rendered records)",
             mod.Armors.Where(armor => armor.VirtualMachineAdapter?.Scripts.Any(script => context.BoolProperty(script, "KeyUnlockable") == false) == true)
                 .Select(armor => armor.EditorID ?? "")
                 .Order()
-                .SequenceEqual(new[] { "GooBelt_SoulGooGag_Rendered" }.Concat(RestraintPrefixes.Select(prefix => $"{prefix}_Rendered"))
+                .SequenceEqual(RestraintPrefixes.Select(prefix => $"{prefix}_Rendered")
                     .Concat(SuitDevicesVerifier.SpareRenderedEditorIds).Concat(SuitDevicesVerifier.NicoleRenderedEditorIds).Append("GooBelt_NicoleRing_Rendered").Order()));
-        context.Check("KeyUnlockable is declared on exactly those 45 records",
-            mod.Armors.Count(armor => armor.VirtualMachineAdapter?.Scripts.Any(script => script.Properties.Any(property => property.Name == "KeyUnlockable")) == true) == 45);
-        context.Check("gag is in no recipe of ours",
-            !mod.ConstructibleObjects.Any(recipe => recipe.CreatedObject.FormKeyNullable == GagInventoryId
-                || recipe.Items?.Any(entry => entry.Item.Item.FormKey == GagInventoryId) == true));
-        context.Check("gag is in no leveled list of ours",
-            !mod.LeveledItems.Any(list => list.Entries?.Any(entry => entry.Data?.Reference.FormKey == GagInventoryId || entry.Data?.Reference.FormKey == GagRenderedId) == true));
+        context.Check("KeyUnlockable is declared on exactly those 44 records",
+            mod.Armors.Count(armor => armor.VirtualMachineAdapter?.Scripts.Any(script => script.Properties.Any(property => property.Name == "KeyUnlockable")) == true) == 44);
 
         VerifyBondageGags(context);
         VerifyMonitor(context);
@@ -112,16 +96,16 @@ internal static class BondageVerifier
         VerifyBondageFlags(context);
     }
 
-    // The bondage-only equip flag is set on the legacy panel gag, the three large ball gags and the ten restraints' inventories and nowhere else; TiesArms on the Warded
+    // The bondage-only equip flag is set on the three large ball gags and the ten restraints' inventories and nowhere else; TiesArms on the Warded
     // arm cuffs alone.
     private static void VerifyBondageFlags(VerificationContext context)
     {
         var mod = context.Mod;
-        string[] expected = ["GooBelt_SoulGooGag_Inventory", .. GagPrefixes.Select(prefix => $"{prefix}_Inventory"), .. RestraintPrefixes.Select(prefix => $"{prefix}_Inventory")];
+        string[] expected = [.. GagPrefixes.Select(prefix => $"{prefix}_Inventory"), .. RestraintPrefixes.Select(prefix => $"{prefix}_Inventory")];
         var flagged = mod.Armors
             .Where(armor => armor.VirtualMachineAdapter?.Scripts.Any(script => script.Properties.Any(property => property.Name == "RequiresBondageMode")) == true)
             .ToList();
-        context.Check("RequiresBondageMode is set only on the legacy panel gag, the three large ball gags, the nine colored restraints and the binding inventories, all true",
+        context.Check("RequiresBondageMode is set only on the three large ball gags, the nine colored restraints and the binding inventories, all true",
             flagged.Select(armor => armor.EditorID ?? "").Order().SequenceEqual(expected.Order())
             && flagged.All(armor => armor.VirtualMachineAdapter!.Scripts.All(script => context.BoolProperty(script, "RequiresBondageMode") != false)));
 
@@ -171,11 +155,10 @@ internal static class BondageVerifier
         context.Check("GooBelt_BondageRestraints exists at 000902 and holds the 20 arm restraint records (Black, Red, White, then the binding)",
             restraintList?.FormKey == RestraintListId && restraints.Count == 20
             && restraintList.Items?.Select(item => item.FormKey).SequenceEqual(restraints) == true);
-        context.Check("the panel gag has no Red or White version (DD has no armature for them): the only Soul-Goo gag records are its pair and the six large ball gag records",
+        context.Check("the only Soul-Goo gag records are the six large ball gag records",
             mod.Armors.Where(armor => armor.EditorID?.Contains("SoulGoo", StringComparison.Ordinal) == true && armor.EditorID.Contains("Gag", StringComparison.Ordinal))
                 .Select(armor => armor.EditorID ?? "").Order()
-                .SequenceEqual(new[] { "GooBelt_SoulGooGag_Inventory", "GooBelt_SoulGooGag_Rendered" }
-                    .Concat(GagPrefixes.SelectMany(prefix => new[] { $"{prefix}_Inventory", $"{prefix}_Rendered" })).Order()));
+                .SequenceEqual(GagPrefixes.SelectMany(prefix => new[] { $"{prefix}_Inventory", $"{prefix}_Rendered" }).Order()));
     }
 
     private static void VerifyRestraints(VerificationContext context)
@@ -304,60 +287,6 @@ internal static class BondageVerifier
         }
     }
 
-    private static void VerifyArmors(VerificationContext context, Armor inventory, Armor rendered)
-    {
-        var sourcePath = Path.GetFullPath(GameForms.DeviousExpansionSource);
-        var source = File.Exists(sourcePath)
-            ? SkyrimMod.CreateFromBinary(sourcePath, SkyrimRelease.SkyrimSE).Armors.SingleOrDefault(armor => armor.FormKey == GagSource)
-            : null;
-        context.Check($"DD source gag inventory {GagSource} exists", source is not null);
-        if (source is not null)
-        {
-            foreach (var (label, armor) in new[] { ("inventory", inventory), ("rendered", rendered) })
-            {
-                context.Check($"gag {label} world model path equals the DD source's",
-                    source.WorldModel?.Female?.Model?.File.GivenPath is { Length: > 0 } path
-                    && armor.WorldModel?.Female?.Model?.File.GivenPath == path);
-            }
-        }
-
-        context.Check("gag rendered armature is exactly DD's 0116DE",
-            rendered.Armature.Select(link => link.FormKey).SequenceEqual([GagArmature]));
-        context.Check("gag rendered enchantment is DD's 00DFD3", rendered.ObjectEffect.FormKeyNullable == GagEnchantment);
-        context.Check("gag rendered slot mask is 0x4000 (slot 44)", rendered.BodyTemplate?.FirstPersonFlags == (BipedObjectFlag)0x4000);
-        var renderedKeywords = new[]
-        {
-            GagKeyword, PanelKeyword, LockableKeyword, GameForms.ZadQuestItem, GameForms.UdUnforgivingDevice, FormIds.DeviceKeyword,
-        };
-        context.Check("gag rendered keywords include gag, panel gag, lockable, quest item, UD device and our device keyword",
-            renderedKeywords.All(keyword => context.HasKeyword(rendered, keyword)));
-        context.Check("gag inventory has our device keyword", context.HasKeyword(inventory, FormIds.DeviceKeyword));
-
-        var renderedScript = context.Script(rendered, "GooBelt_SoulGooGagRenderScript");
-        context.Check("gag rendered VMAD script GooBelt_SoulGooGagRenderScript", renderedScript is not null);
-        if (renderedScript is not null)
-        {
-            context.Check("gag UD_SpecialMenuInteraction is UD's panel gag menu",
-                context.ObjectProperty(renderedScript, "UD_SpecialMenuInteraction") == PanelGagMenu);
-            context.Check("gag UD_SpecialMenuInteractionWH is UD's panel gag menu",
-                context.ObjectProperty(renderedScript, "UD_SpecialMenuInteractionWH") == PanelGagMenu);
-            context.Check("gag ObeysWardedLockout", context.BoolProperty(renderedScript, "ObeysWardedLockout") == true);
-            context.Check("gag KeyUnlockable is false", context.BoolProperty(renderedScript, "KeyUnlockable") == false);
-            context.Check("gag RemovalToken", context.ObjectProperty(renderedScript, "RemovalToken") == FormIds.RemovalToken);
-            context.Check("gag UD_DeviceKeyword is the gag keyword", context.ObjectProperty(renderedScript, "UD_DeviceKeyword") == GagKeyword);
-        }
-
-        var inventoryScript = context.Script(inventory, "GooBelt_EquipScript");
-        context.Check("gag inventory VMAD script", inventoryScript is not null);
-        if (inventoryScript is not null)
-        {
-            context.Check("gag inventory DestroyOnRemove is true", context.BoolProperty(inventoryScript, "DestroyOnRemove") == true);
-            context.Check("gag inventory RequiresBondageMode is true", context.BoolProperty(inventoryScript, "RequiresBondageMode") == true);
-            context.Check("gag inventory deviceRendered link", context.ObjectProperty(inventoryScript, "deviceRendered") == GagRenderedId);
-            context.Check("gag inventory zad_DeviousDevice is the gag keyword", context.ObjectProperty(inventoryScript, "zad_DeviousDevice") == GagKeyword);
-        }
-    }
-
     // The editor ID prefixes of the three large ball gags (Black, Red, White).
     private static readonly string[] GagPrefixes = [.. BondageGags.All.Select(gag => $"GooBelt_SoulGoo{gag.Colour}Gag")];
 
@@ -386,7 +315,7 @@ internal static class BondageVerifier
     ];
 
     // The three large ball gags the player's bondage mode and Nicole's share (docs/spec/devices/bondage-mode.md): the records, their keywords, scripts and
-    // menu, the list, the legacy panel gag's isolation and the quest controller's links.
+    // menu, the list and the quest controller's links.
     private static void VerifyBondageGags(VerificationContext context)
     {
         var mod = context.Mod;
@@ -485,21 +414,6 @@ internal static class BondageVerifier
         var gagList = mod.FormLists.SingleOrDefault(candidate => candidate.EditorID == "GooBelt_BondageGags");
         context.Check("GooBelt_BondageGags exists at 000AF0 and holds the six gag records (inventory then rendered; Black, Red, White)",
             gagList?.FormKey == FormIds.BondageGagsList && gagList.Items?.Select(item => item.FormKey).SequenceEqual(listMembers) == true);
-        context.Check("the Soul-Goo panel gag keyword is only on the legacy panel gag (no large ball gag has a plug)",
-            mod.Armors.Where(armor => context.HasKeyword(armor, PanelKeyword)).Select(armor => armor.EditorID ?? "")
-                .SequenceEqual(["GooBelt_SoulGooGag_Rendered"]));
-
-        // The legacy panel gag stays built only so the monitor can remove a worn copy from an old save.
-        var legacy = new[] { GagInventoryId, GagRenderedId };
-        context.Check("no form list names the legacy panel gag", mod.FormLists.All(list => list.Items?.All(item => !legacy.Contains(item.FormKey)) != false));
-        context.Check("only the bondage monitor's GagRendered and GagInventory properties name the legacy panel gag among the quests",
-            mod.Quests.SelectMany(quest => quest.VirtualMachineAdapter?.Scripts.Select(script => (quest.EditorID, script)) ?? [])
-                .SelectMany(entry => entry.script.Properties
-                    .OfType<ScriptObjectProperty>()
-                    .Where(property => legacy.Contains(property.Object.FormKey))
-                    .Select(property => $"{entry.EditorID}.{property.Name}"))
-                .Order()
-                .SequenceEqual(["GooBelt_BondageMonitor.GagInventory", "GooBelt_BondageMonitor.GagRendered"]));
     }
 
     // The hidden combat ability: a constant self effect whose only condition is IsInCombat == 1 on the subject, with the
@@ -560,13 +474,10 @@ internal static class BondageVerifier
         context.Check("bondage monitor script exists", script is not null);
         if (script is not null)
         {
-            // The legacy panel gag, named only so the monitor can remove a worn copy from an old save.
-            context.Check("bondage monitor GagRendered link", context.ObjectProperty(script, "GagRendered") == GagRenderedId);
-            context.Check("bondage monitor GagInventory link", context.ObjectProperty(script, "GagInventory") == GagInventoryId);
             context.Check("bondage monitor RedCatsuitList link", context.ObjectProperty(script, "RedCatsuitList") == RedCatsuitsId);
             context.Check("bondage monitor WhiteCatsuitList link", context.ObjectProperty(script, "WhiteCatsuitList") == WhiteCatsuitsId);
             context.Check("bondage monitor RestraintList link", context.ObjectProperty(script, "RestraintList") == RestraintListId);
-            context.Check("bondage monitor sets exactly those properties", script.Properties.Count == 5);
+            context.Check("bondage monitor sets exactly those properties", script.Properties.Count == 3);
         }
 
         var aliasScript = quest.VirtualMachineAdapter?.Aliases.SingleOrDefault(candidate => candidate.Property.Alias == 0);

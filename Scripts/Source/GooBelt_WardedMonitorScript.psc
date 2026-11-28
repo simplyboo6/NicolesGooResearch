@@ -1141,7 +1141,7 @@ Bool Function RepairOne(Actor akPlayer, Armor akInventory, Armor akRendered)
         return False
     EndIf
 
-    ; The panel gag and the arm restraints equip only while bondage mode authorizes it.
+    ; The large ball gags and the arm restraints equip only while bondage mode authorizes it.
     ; Looked up by identity: the equip script extends ObjectReference, so it cannot be read from the inventory form.
     Bool loc_bondageItem = False
     GooBelt_BondageMonitorScript loc_bondageMonitor = GooBelt_Utils.BondageMonitor()

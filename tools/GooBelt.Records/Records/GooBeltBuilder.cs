@@ -84,7 +84,6 @@ internal static class GooBeltBuilder
         Items.BuildSoulGooHoodArmatures(mod, sources);
         Items.BuildSoulGooSet(mod, sources);
         Items.BuildArmouredSoulGoo(mod, sources);
-        Items.BuildSoulGooGag(mod, sources);
         Items.BuildSoulGooRestraints(mod, sources);
         Items.BuildBondageColours(mod, sources);
         Items.BuildBondageGags(mod, sources);

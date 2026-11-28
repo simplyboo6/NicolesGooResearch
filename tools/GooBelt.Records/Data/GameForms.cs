@@ -188,7 +188,6 @@ internal static class GameForms
     // Skyrim.esm's CurrentFollowerFaction. Her runtime membership comes from SetFollower; her NPC record must not list it as a static
     // member (NicoleVerifier.cs:59); our own follower dialogue conditions on it.
     public static readonly FormKey CurrentFollowerFaction = Key(Skyrim, 0x0005C84E);
-    public static readonly FormKey ZadDeviousGagPanel = Key(DeviousAssets, 0x0001F306);
     public static readonly FormKey ZadLockable = Key(DeviousAssets, 0x00003894);
     // Arm restraint keywords (bondage mode): DD's heavy bondage and armbinder, Expansion's boxbinder, butterfly and
     // hide-arms, Integration's hide-hands and no-hide, and UD's invisible heavy bondage.
@@ -243,12 +242,6 @@ internal static class GameForms
     public static readonly FormKey SoulGooHoodArgonianArmature = Key(DeviousExpansion, 0x20025B);
     public static readonly FormKey SoulGooHoodKhajiitArmature = Key(DeviousExpansion, 0x200264);
     public static readonly FormKey SoulGooHoodOrcArmature = Key(DeviousExpansion, 0x20026C);
-
-    // DD Expansion's black ebonite panel gag (bondage mode). The rendered record 0x00D4F2 supplies the ARMA and
-    // enchantment; the inventory record is a build-time source for the world model.
-    public static readonly FormKey SoulGooGagInventorySource = Key(DeviousExpansion, 0x00D4F3); // zadx_GagEbonitePanelInventory
-    public static readonly FormKey SoulGooGagArmature = Key(DeviousExpansion, 0x0116DE);
-    public static readonly FormKey SoulGooGagEnchantment = Key(DeviousExpansion, 0x00DFD3);
 
     // Nicole's own large ball gags (bondage mode, docs/spec/quests/nicoles-ring.md "Bondage"): DD Expansion's Black, Red and White
     // "Ebonite Gag (Large Ball) (Harness)" (probed on 2026-11-25 in DD NG). Per color the inventory ARMO is the build-time source of the world
@@ -330,8 +323,6 @@ internal static class GameForms
     public static readonly FormKey SteelLegCuffsInventory = Key(DeviousIntegration, 0x0001775D);
 
     public static readonly FormKey UdInventoryDevice = Key(UnforgivingDevices, 0x001553DD);
-    // UD_DefaultCustomPanelGag_SpecialInteractionMsg: Insert plug (switch1), Remove plug (switch2), Back.
-    public static readonly FormKey UdPanelGagSpecialMsg = Key(UnforgivingDevices, 0x0015289C);
     public static readonly FormKey UdUnforgivingDevice = Key(UnforgivingDevices, 0x0011A352);
     public static readonly FormKey ConcentratedGoo = Key(UnforgivingDevices, 0x001553DF);
     // UDCustomDeviceMain's quest; the same form GooBelt_InitScript resolves at runtime.

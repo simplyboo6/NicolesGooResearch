@@ -169,9 +169,8 @@ internal static class FormIds
     public static readonly FormKey WardedSpecialMsg = Id(0x0008A9);
     public static readonly FormKey WardedLockoutMsg = Id(0x0008AA);
 
-    // Bondage mode: the Soul-Goo panel gag and the monitor that owns its plug.
-    public static readonly FormKey SoulGooGagInventory = Id(0x0008AB);
-    public static readonly FormKey SoulGooGagRendered = Id(0x0008AC);
+    // Bondage mode: the monitor that fits and removes its devices.
+    // 0x0008AB and 0x0008AC were the Black Soul-Goo Panel Gag (inventory and rendered), removed in 0.3.171; they stay retired, never reuse them.
     public static readonly FormKey BondageMonitor = Id(0x0008AD);
 
     // Bondage mode, batch B: the arm restraints, the invisible binding and the restraints' Special menu.
@@ -645,7 +644,7 @@ internal static class FormIds
     internal static IReadOnlySet<uint> RetiredIds { get; } = new HashSet<uint>(
         new uint[] { 0x000855, 0x000880, 0x000881, 0x000949, 0x000A2A, 0x000A48, 0x000A80, 0x000A84, 0x000A85, 0x000A8E }
             .Concat(Enumerable.Range(0x000A8F, 3).Select(id => (uint)id))
-            .Concat(new uint[] { 0x000A93, 0x000AA0, 0x000AA1, 0x000AEE, 0x000AEF })
+            .Concat(new uint[] { 0x000A93, 0x000AA0, 0x000AA1, 0x000AEE, 0x000AEF, 0x0008AB, 0x0008AC })
             .Concat(Enumerable.Range(0x0009ED, 0x000A04 - 0x0009ED + 1).Select(id => (uint)id)));
 
     internal static IReadOnlyList<FormKey> All { get; } = BuildAll();

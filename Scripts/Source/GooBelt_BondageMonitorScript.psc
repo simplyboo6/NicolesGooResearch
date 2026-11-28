@@ -6,13 +6,8 @@ Scriptname GooBelt_BondageMonitorScript extends Quest
  combat has ended (the gag first); a gag or arms the wearer released by hand come back an hour later, but only once combat has
  also ended. Event-driven, with no polling loop: while bondage mode is on or a gag is worn, a hidden ability reports combat
  starting and ending, inventory and UD events report device changes, and two timers (game time for the hour, real time for the
- after-combat delay and for backoff retries) wake the one Reconcile pass that does every lock and removal. The Soul-Goo panel gag
- of earlier versions is only removed (it is replaced by a large ball gag).}
+ after-combat delay and for backoff retries) wake the one Reconcile pass that does every lock and removal.}
 
-; The legacy Soul-Goo panel gag, kept only to remove a worn copy from an old save (the gags of bondage mode are the large ball
-; gags, GooBelt_Utils.BondageGagRendered). It exists in black only: DD's red and white panel gags have no armature to render.
-Armor Property GagRendered Auto
-Armor Property GagInventory Auto
 ; The gag and the arm restraints take the color of the worn Soul-Goo catsuit (black unless one of these lists has a worn
 ; piece), picked when bondage mode locks them; a device already on keeps its color until it is next fitted (reconcile does
 ; not swap it).
@@ -48,9 +43,6 @@ String Property GagReturnAtKey = "GooBelt_BondageGagReturnAt" AutoReadOnly
 Int Property GagOn = 0 AutoReadOnly
 Int Property GagOutManual = 1 AutoReadOnly
 Int Property GagOutCombat = 2 AutoReadOnly
-; The plug state of the old panel gag, unset by Setup (an old save may still carry it).
-String Property LegacyPlugOutKey = "GooBelt_GagPlugOut" AutoReadOnly
-String Property LegacyPlugReturnAtKey = "GooBelt_GagPlugReturnAt" AutoReadOnly
 ; Set by ReleaseBondage; the next reconcile removes the devices and then ends bondage mode.
 String Property ReleasePendingKey = "GooBelt_BondageReleasePending" AutoReadOnly
 ; Set once EndBondage has told the wearer a device would not come off, so the retries stay quiet.
@@ -237,9 +229,6 @@ Function Setup()
     _waitingForeign = False
     _waitingForeignGag = False
     StorageUtil.SetIntValue(loc_player, GooBelt_Utils.BondageEquipAuthorizedKey(), 0)
-    ; The old panel gag's plug state means nothing to the large ball gag.
-    StorageUtil.UnsetIntValue(loc_player, LegacyPlugOutKey)
-    StorageUtil.UnsetFloatValue(loc_player, LegacyPlugReturnAtKey)
     UnregisterForUpdate()
     UnregisterForUpdateGameTime()
     EnsureForms()
@@ -321,16 +310,11 @@ Bool Function WearsGag()
     return False
 EndFunction
 
-; Any rendered gag copy in the inventory (a large ball gag of any color or the legacy panel gag), worn or not. Kept count-based
+; Any rendered gag copy in the inventory (a large ball gag of any color), worn or not. Kept count-based
 ; where a freshly locked gag must count before DD has equipped it (ShouldRun, so the monitor does not go idle in that moment) and
 ; where a loose copy must be removed too (EndBondage).
 Bool Function HasGagRendered()
-    return GooBelt_Utils.WornBondageGagColor(Game.GetPlayer()) >= 0 || HasLegacyGag()
-EndFunction
-
-; The legacy panel gag in the inventory, worn or not: the next pass out of combat removes it.
-Bool Function HasLegacyGag()
-    return GagRendered && Game.GetPlayer().GetItemCount(GagRendered) > 0
+    return GooBelt_Utils.WornBondageGagColor(Game.GetPlayer()) >= 0
 EndFunction
 
 ; UD sends this once a device is fully initialized, just before InitPostPost.
@@ -385,12 +369,12 @@ Function SetCombat(Bool abInCombat)
 EndFunction
 
 ; True for the items that equip only while bondage mode authorizes it (GooBelt_EquipScript.RequiresBondageMode): the large ball gags,
-; the legacy panel gag and the arm restraints, as inventory or rendered forms.
+; and the arm restraints, as inventory or rendered forms.
 Bool Function IsBondageModeItem(Form akItem)
     if !akItem
         return False
     endif
-    return akItem == GagRendered || akItem == GagInventory || GooBelt_Utils.IsBondageGagForm(akItem) \
+    return GooBelt_Utils.IsBondageGagForm(akItem) \
         || (RestraintList && RestraintList.HasForm(akItem))
 EndFunction
 
@@ -764,11 +748,6 @@ Function ReconcileSteps()
         return
     endif
 
-    ; The legacy panel gag of an old save comes off first, whether bondage mode is on or not, and only out of combat; the large ball
-    ; gag is fitted in its place by the ReconcileGag below.
-    if loc_combatOver && HasLegacyGag() && CanTry()
-        RemoveLegacyGag(loc_player, loc_libs)
-    endif
     if !loc_active
         return
     endif
@@ -776,7 +755,6 @@ Function ReconcileSteps()
     ; Loose rendered gag copies (not equipped, and no inventory item behind them, so no UD device) are removed first, or they would
     ; keep the real gag from being fitted. With the inventory item present it may be a lock in progress.
     if loc_combatOver
-        RemoveLooseCopies(loc_player, GagRendered, GagInventory)
         Int loc_gagColor = 0
         while loc_gagColor < GooBelt_FormIds.BondageColourCount()
             RemoveLooseCopies(loc_player, GooBelt_Utils.BondageGagRendered(loc_gagColor), GooBelt_Utils.BondageGagInventory(loc_gagColor))
@@ -818,22 +796,6 @@ Function RemoveLooseCopies(Actor akPlayer, Armor akRendered, Armor akInventory)
         akPlayer.RemoveItem(akRendered, loc_loose, True)
         Debug.Trace("GooBelt: bondage mode removed " + loc_loose + " loose unworn copies of " + akRendered)
     endif
-EndFunction
-
-; Takes the legacy panel gag off through UD (a worn copy from an old save). A failed removal is retried after a backoff. Once no
-; panel gag is worn any more, the player leaves DD's panel gag faction, as DD's own removal does (Devious Devices NG zadLibs.psc:437-440, when
-; the removed device has the panel keyword; UD's UD_CustomDevice_EquipScript.psc:241-247 for its inventory script). Done here as well so a
-; removal that skipped those paths cannot leave a rank behind, which mods that read the faction take for a plug that is not there.
-Function RemoveLegacyGag(Actor akPlayer, zadLibs akLibs)
-    RemoveDevice(akPlayer, akLibs, GagInventory, GagRendered)
-    if HasLegacyGag()
-        _failed = True
-        return
-    endif
-    if _udMain && _udMain.zadGagPanelFaction && !akPlayer.WornHasKeyword(akLibs.zad_DeviousGagPanel)
-        akPlayer.RemoveFromFaction(_udMain.zadGagPanelFaction)
-    endif
-    Debug.Trace("GooBelt: bondage mode removed the legacy panel gag")
 EndFunction
 
 ; The gag's combat and timer handling, mirroring the arm restraint: combat takes it off at once; it is fitted again after combat,
@@ -1130,7 +1092,7 @@ Function RemoveArmRestraints(Actor akPlayer, zadLibs akLibs)
     endif
 EndFunction
 
-; Removes every gag of ours the player wears: the large ball gag in any color and the legacy panel gag. Foreign gags are never touched.
+; Removes every gag of ours the player wears: the large ball gag in any color. Foreign gags are never touched.
 Function RemoveGags(Actor akPlayer, zadLibs akLibs)
     Int loc_color = 0
     while loc_color < GooBelt_FormIds.BondageColourCount()
@@ -1140,9 +1102,6 @@ Function RemoveGags(Actor akPlayer, zadLibs akLibs)
         endif
         loc_color += 1
     endwhile
-    if HasLegacyGag()
-        RemoveLegacyGag(akPlayer, akLibs)
-    endif
 EndFunction
 
 ; Locks a device through DD with the equip authorization set, and waits until UD reports it set up. True when the device

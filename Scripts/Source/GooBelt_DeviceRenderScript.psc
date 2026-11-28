@@ -11,7 +11,7 @@ Keyword Property RemovalToken Auto
 ; modifier and debug per-device unlocks also call unlockRestrain and must not remove this device.
 Bool _keyUnlockActive = False
 
-; False only on the Soul-Goo panel gag: no Soul Key, lockpick or repair route removes it (bondage mode and our own
+; False on the bondage mode devices: no Soul Key, lockpick or repair route removes it (bondage mode and our own
 ; scripted removals do). The menu entries are always hidden and UD's own maintenance pass still works.
 Bool Property KeyUnlockable = True Auto
 

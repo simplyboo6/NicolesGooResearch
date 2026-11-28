@@ -137,7 +137,7 @@ internal static partial class DeviceCatalog
     public static readonly DeviceKind SoulGooHoodKind = new(
         "GooBelt_SoulGooRenderScript",
         GameForms.ZadDeviousHood,
-        // Hair, Long Hair and Ears (slots 31, 41 and 43, matching the vanilla hood ARMAs' 0x2802); not slot 42, 44 (the panel gag's) or 45. Slot 41 is what hides an NPC's
+        // Hair, Long Hair and Ears (slots 31, 41 and 43, matching the vanilla hood ARMAs' 0x2802); not slot 42, 44 (the gag's) or 45. Slot 41 is what hides an NPC's
         // FaceGen hair (the player's hides with 31 alone): UD's Abadon hood ARMA is 0x02004802 and the vanilla hood ARMAs
         // are 0x2802. Those take 31/41/43 and not Circlet (42), so circlets can be worn over them; ours follow, and
         // clipping between a circlet and the hood mesh is accepted. The collar keyword (without its slot) blocks other mods' collars while the
@@ -147,20 +147,6 @@ internal static partial class DeviceCatalog
             GameForms.ZadDeviousHood,
             GameForms.ZadPermitOral,
             GameForms.ZadDeviousCollar,
-            GameForms.ZadLockable,
-            GameForms.ZadQuestItem,
-            GameForms.UdUnforgivingDevice,
-        ],
-        []);
-
-    // The Soul-Goo panel gag (bondage mode). Slot 44 is the DD source's own.
-    public static readonly DeviceKind SoulGooGagKind = new(
-        "GooBelt_SoulGooGagRenderScript",
-        GameForms.ZadDeviousGag,
-        (BipedObjectFlag)0x4000,
-        [
-            GameForms.ZadDeviousGag,
-            GameForms.ZadDeviousGagPanel,
             GameForms.ZadLockable,
             GameForms.ZadQuestItem,
             GameForms.UdUnforgivingDevice,
