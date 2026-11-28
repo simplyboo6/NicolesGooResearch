@@ -11,6 +11,8 @@ Last packaged build 0.3.129 (`review-cleanup`): verifier PASS 7008, ESP sha256
 `CHANGELOG.md`. Only part of the mod has been play-tested: the open in-game checks are listed in "Open work" below, with
 their steps in `docs/testplan-full.txt` and the shipped smoke run `packaging/TESTPLAN.txt`.
 
+0.3.174 (`main`, 2026-11-28): the Soul-Goo catsuit leaves alone a plug or piercing a worn put-back cover (belt or bra) blocks, so the catsuit and the cover no longer loop (catsuit removes, belt re-locks, repeat; 2026-11-28 log); new `IsHeldByWornCover` and `IsPutBackPending`; verifier PASS 9680, 78 PEX, ESP sha256 `1e055a07537605dfd5e06a85da6fa08ccbf7e9aa26a97fee1f545a7d8eaa95a6`, ZIP sha256 `4c0cf19e9d51253e1af36fb8ec7b5e5623845b2ca8b385b968af456468f24625`. Unverified in game (TESTPLAN S7b, SM10c).
+
 0.3.173 (`nicole-external-voice`, 2026-11-28): the Warded pieces' Special menu (`GooBelt_WardedSpecialMsg`, all five pieces and the helper menu) offers "Remove gag for an hour" and "Release arm bindings for an hour" again, seven buttons, with the shared menu's visibility rules (`CanRemoveGag` / `CanReleaseArms`), allowed during a lockout, plus the minutes-left notices, so the invisible binding is releasable from the cuffs' menu; verifier PASS 9680, 78 PEX, ESP sha256 `1e055a07537605dfd5e06a85da6fa08ccbf7e9aa26a97fee1f545a7d8eaa95a6`, ZIP sha256 `23050d3ac8e16e5f9195a9db4e8a0cafeeaddaf1ddd1dfb69011437ba70edfa4`. Unverified in game (TESTPLAN SM9, WS2, BG3, BM10).
 
 0.3.172 (`nicole-external-voice`, 2026-11-28): bondage mode waits for another mod's gag to come off instead of pushing it off, like the arm restraints ("The goo cannot reach your mouth through that." once per device); `PushOffDevice` removed; verifier PASS 9678, 78 PEX, ESP sha256 `9c40c6e670240250c2ad5a94fdb61ccc317a60273693ab90b4fee21a94aed2bb`, ZIP sha256 `78503c7347da3a8d89b6762835269e6aa3cc910e3fb79367732e9c28b60fc6ed`. Unverified in game (TESTPLAN SM9b, SM13b, BM6, BG10, TW11, TW12, RL3).
@@ -643,6 +645,9 @@ requires an in-game check.
 - [ ] **[test]** Catsuit without chastity function (0.3.128, S4b, S6, S7): a trap- or script-locked plug, piercing, harness or
       corset is pushed off (player and Nicole); deliberate equips and plug/piercing removal work; a save with a
       previously covered device gets normal Difficulty back on load.
+- [ ] **[test]** Catsuit and a worn cover do not fight (0.3.174, S7b): a plug or piercing under the Warded belt or bra is
+      left alone (log "Soul-Goo leaves ...; a worn belt or bra holds it"); the log does not repeat
+      "Soul-Goo blocks"/"queued covered device".
 - [ ] **[test]** Papyrus log for `zadBQ00` None errors with only the catsuit worn.
 
 ### Black Soul-Goo Panel Gag and bondage monitor (0.3.94; TESTPLAN BG1-BG12; superseded by the large ball gag in 0.3.170, TESTPLAN SM9b-SM9d)
@@ -1122,9 +1127,18 @@ The rule: `docs/spec/devices/warded.md` "Covered devices are put back". Source e
   instance) is reasoned; 0.3.70 uses StorageUtil form lists (`StorageUtil.psc:27-77`) instead.
 - **Put-back covers:** nine covers, in `GooBelt_WardedMonitorScript.PutBackCoverAt` order (`GooBelt_WardedMonitorScript.psc:535-562`):
   Warded belt, Goo Evolution belt, Goo-Steel belt, Soul-Goo belt, Pure Goo belt, Warded bra, Goo-Steel bra, then the Red and White
-  Soul-Goo belts (ids in `GooBelt_Utils.psc` `GooSteelBeltRenderedId` etc.). The Soul-Goo catsuits are not covers. `FindCover`
+  Soul-Goo belts (ids in `GooBelt_Utils.psc` `GooSteelBeltRenderedId` etc.). The Soul-Goo catsuits are not covers. `FindPutBackCover`
   returns the first worn cover with the keyword; `RelockOne` strips the keyword from every worn cover carrying it (up to 16
   pairs) and `ResetRelockState` restores them all.
+- **A worn cover and the Soul-Goo catsuit fought over the same plug (2026-11-28 log; fixed in 0.3.174):** with the Light Red
+  Soul-Goo Catsuit and the Warded belt/bra worn, a trap added the vaginal and anal plugs. The catsuit blocked and removed
+  them (`GooBelt_SoulGooMonitorScript.IsBlockedBySoulGoo`), the Warded monitor saw a covered removal and re-locked them
+  (`OnRestraintRemoved`/`RelockOne`), and the re-lock raised another lock event. The log had 38
+  `Soul-Goo blocks`/`Soul-Goo removing UD device` and 45 `queued covered device` lines and was still looping after a
+  reload. The Soul-Goo monitor now leaves alone any device a worn put-back cover blocks
+  (`GooBelt_SoulGooMonitorScript.IsHeldByWornCover`, through `GooBelt_WardedMonitorScript.IsPutBackCovered`), including a
+  put-back already in progress (`IsPutBackPending`, for the window where `RelockOne` strips the cover keyword). Only the
+  player has put-back covers. In-game unverified (TESTPLAN S7b).
 
 ### The Pure Goo Belt (0.3.110)
 

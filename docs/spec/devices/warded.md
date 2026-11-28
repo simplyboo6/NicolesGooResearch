@@ -128,6 +128,9 @@ belts cover anal and vaginal plugs and vaginal piercings and the bras cover nipp
   Restraints" or another mod's remove-all), the mod locks a fresh copy of the same inventory item
   back on, one device at a time, and shows "The goo under your belt/bra blocks removing the <device>." ("bra" when the
   cover is a bra). The covers are quest items, so they survive those removals themselves.
+- The Soul-Goo monitor leaves a device a worn cover blocks alone (`GooBelt_WardedMonitorScript.IsPutBackCovered`, plus
+  `IsPutBackPending` while a re-lock is stripping the cover keyword), so it never pushes off the put-back copy. Without
+  that, a catsuit and a worn belt or bra fought: the catsuit removed the plug, the belt re-locked it, and so on.
 - Exempt (nothing happens): Unforgiving Devices' debug "Unlock all" (`UD_blockSlotUpdate` set on the
   player), the MCM's single-device debug unlock (read as the Journal Menu being open at removal
   time; a heuristic), and our own scripted removals (`GooBelt_RemovalAuthorized`). Exemptions are

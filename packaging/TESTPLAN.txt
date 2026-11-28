@@ -328,12 +328,15 @@ SM10b — Deliberate equips and bondage-mode waiting (0.3.127, ~3 min)
 SM10c — Catsuit pushes off forced chastity devices (~4 min)
   Do: (1) Wearing the Black Soul-Goo catsuit with no belt, let a UD trap or a console-scripted lock put a chastity belt,
       a chastity bra, a plug, a piercing, a harness and a corset on you, then on Nicole in her Soul-Goo set. (2) Equip each of them by hand
-      from the inventory, then remove the plug and piercing normally.
+      from the inventory, then remove the plug and piercing normally. (3) With no cover worn, lock a plug and a piercing;
+      put the Warded belt and bra on with the catsuit; remove each once and let the cover put it back.
   Check:
     [ ] The trap- or script-locked chastity belt, chastity bra, plug, piercing, harness and corset are pushed off ("The Soul-Goo pushes the ...
         off."), on the player and on Nicole.
     [ ] The ones you equip by hand stay on, and the plug and piercing can be removed normally.
-  If it fails: docs/testplan-full.txt S4b, S6.
+    [ ] (3) The put-back copies are left alone (log "Soul-Goo leaves ...; a worn belt or bra holds it"); the log never
+        alternates "Soul-Goo blocks" with "queued covered device".
+  If it fails: docs/testplan-full.txt S4b, S6, S7b.
 
 SM10d — Jail repair (0.3.159, ~6 min)  (save first)
   Do: (1) Wear the Warded set and the Soul-Goo set with bondage mode on; get arrested and serve the sentence or escape.

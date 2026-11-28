@@ -219,6 +219,13 @@ that locks onto an actor (the player or a follower) while that actor wears the c
 - Leaves alone (never removes) any device whose inventory or rendered form carries
   `zad_QuestItem` or `zad_BlockGeneric`, or a keyword in `UDCustomDeviceMain.UD_QuestKeywords`,
   and our own devices.
+- Leaves alone a device a worn put-back cover blocks: the put-back belts (Warded, Goo Evolution, Goo-Steel, Soul-Goo,
+  the prototype Pure Goo belt, and the Red and White Soul-Goo belts) cover anal and vaginal plugs and vaginal piercings,
+  and the bras (Warded, Goo-Steel) cover nipple piercings
+  ([put-back](warded.md#covered-devices-are-put-back)). The cover owns the device, and its put-back would otherwise
+  fight this monitor: the catsuit removes the plug, the belt re-locks it, the catsuit blocks that, and so on. The
+  cover's goo barrier is why the Soul-Goo cannot reach it. A put-back already in progress is left alone too, because
+  the cover strips its blocked keyword for a moment while it re-locks the device.
 - Blocked categories: for the catsuit, heavy bondage (armbinders, yokes, elbow binders, straitjackets, pet suits),
   chastity belts and bras, anal and vaginal plugs, vaginal and nipple piercings, harnesses and corsets (DD's Plug (Pair) carries both plug keywords
   and is one removal); gloves, mittens; boots, hobble skirts and ankle shackles; hood, gags and blindfolds. The Soul-Goo
@@ -243,7 +250,7 @@ that locks onto an actor (the player or a follower) while that actor wears the c
 
 The Soul-Goo catsuits cover nothing: they are not put-back covers, and plugs and piercings under a catsuit are as
 removable as without one (UD's own rules, UD's belt and bra checks aside). The monitor pushes off those a non-player
-source locks on. The belt is a put-back cover ([put-back](warded.md#covered-devices-are-put-back)).
+source locks on, unless a worn belt or bra covers them (see above). The belt is a put-back cover ([put-back](warded.md#covered-devices-are-put-back)).
 
 ## Accepted side effects
 

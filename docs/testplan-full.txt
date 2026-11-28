@@ -486,7 +486,8 @@ R8 — Goo-Steel belt and bra (0.3.100)
 R9 — Soul-Goo belt (0.3.100, catsuit part removed 0.3.128)
   Do: repeat R8 with the Soul-Goo belt (plugs and piercings under it), also with the catsuit worn.
   Expect: every removed device comes back; the message says "belt". With only the catsuit worn (no belt) a
-      removed plug or piercing is NOT put back (the catsuit is no cover).
+      removed plug or piercing is NOT put back (the catsuit is no cover). With both worn, the catsuit does
+      not push the put-back copy off (no loop; S7b).
 R10 — Quest and generic-blocked devices (0.3.109)
   Do: wear a covered quest or BlockGeneric plug under the Warded belt (e.g. Laura's Teaser via Laura's
       quest, or `player.additem` and equip a Devious Curses Madness Plug), then remove it through the
@@ -533,6 +534,7 @@ S4b — Catsuit over chastity belts and bras, harnesses, corsets, plugs and pier
   Expect: the trap- or script-locked devices are pushed off with "The Soul-Goo pushes the <device> off." (Plug (Pair) is
       one removal; destroy-on-remove devices are destroyed); the hand-equipped ones stay on. A belt or bra locked by a UD outfit together with other devices is pushed off too. The catsuit goes on over a
       worn harness or corset (no refusal), and a worn plug or piercing is left alone when the catsuit goes on.
+      With a worn Warded belt or bra over the same device, the cover owns it: it is left alone (S7b), not pushed off and re-added.
 
 S4c — Hood as collar
   Do: wear only the Soul-Goo hood; struggle against any device and try another mod's collar.
@@ -570,6 +572,17 @@ S7 — Put-back without the catsuit
   Do: wear the Warded belt and the catsuit over a plug, then use the Devious Curses Magic Key or
       a remove-all.
   Expect: the plug is put back ("The goo under your belt blocks removing the ..."); the message never says "catsuit".
+      The catsuit does not push the put-back copy off: no repeated "Soul-Goo blocks"/"Soul-Goo removing" lines.
+
+S7b — Catsuit and a worn cover do not fight (0.3.174)
+  Do: with no cover worn, lock an anal plug, a vaginal plug and a vaginal piercing (by hand or a trap). Put
+      the catsuit on, then the Warded belt. Remove one device with the Magic Key or a remove-all and let the
+      belt put it back. Repeat with a nipple piercing: lock it, put the catsuit and the Warded bra on, then
+      remove it once. Watch Papyrus.0.log for 1-2 minutes. (DD/UD may refuse a fresh plug locked after the
+      belt is on; the lock-then-cover order above is the reproducible case.)
+  Expect: each put-back copy is left alone (log "Soul-Goo leaves ...; a worn belt or bra holds it" or no
+      "Soul-Goo blocks" for it); the log never alternates "Soul-Goo blocks"/"Soul-Goo removing" with
+      "queued covered device".
 
 S8 — Persistence and logs
   Do: save/reload with the full Soul-Goo set worn and with the monitor having removed a device.
@@ -684,7 +697,7 @@ AR6 — Plugs and piercings under a colored catsuit (0.3.128)
   Do: wear a Heavy and then a Light catsuit (any color), lock a plug and a nipple/vaginal piercing by hand, then
       remove them, and also let a trap or script lock new ones.
   Expect: the hand-locked ones can be struggled, picked and removed normally and are not put back; the trap- or
-      script-locked ones are pushed off.
+      script-locked ones are pushed off. With a Warded belt or bra also worn, the covered ones are left alone (S7b).
 AR7 — Enchanting an armored piece
   Do: at an arcane enchanter, enchant a Heavy and a Light piece (unworn), then lock it on.
   Expect: listed with armor enchantments (Fortify Heavy/Light Armor on the catsuit and gloves, as for
