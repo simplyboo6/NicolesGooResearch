@@ -1,6 +1,6 @@
 # Nicole's Ring: P1 headless probe results
 
-Raw evidence for [Nicole's Ring](spec/quests/nicoles-ring.md) Phase 5, probed on 2026-11-24. The build batches copy conditions,
+Raw evidence for [Nicole's Ring](spec/quests/nicoles-ring.md), probed on 2026-11-24. The build batches copy conditions,
 fragments and header values from this file. The summary table comes first; the listings after it are generated from the dumps.
 
 ## Method and caveats
@@ -1697,7 +1697,7 @@ USSEP overrides `075CAB` and `075CAC` with different conditions (the other mirro
 
 ## P1-10 Master change
 
-See the section in the repository `PLAN.md` ("Nicole's Ring (Phase 5 probes)") for the evidence. Result summary:
+See the section in the repository `PLAN.md` ("Nicole's Ring probes") for the evidence. Result summary:
 
 - Scratch worktree, `HearthFires.esm` inserted between `Dawnguard` and `Dragonborn` in `GameForms.Masters` only (plus its `ModKey`), then `tools/quick-check.sh`:
   build succeeded and the verifier failed exactly two checks: `master HearthFires.esm is present` and `masters are in load order`. The written ESP's master list had no `HearthFires.esm`:

@@ -1,4 +1,4 @@
-# Phase 2 — "Goo Protection" Quest
+# "Goo Protection" Quest
 
 ## Locked decisions
 
@@ -67,8 +67,7 @@ The guard question is a player-chosen topic, not a greeting: nothing force-greet
 player to Wylandriah and starts the quest.
 
 The guard and pre-guard Wylandriah topics must be hosted by a running Start Game Enabled quest.
-Phase 2 uses `GooBelt_GuardMonitor` for visibility sampling and both entry topics; keep it for
-this phase.
+The Goo Protection quest uses `GooBelt_GuardMonitor` for visibility sampling and both entry topics; keep it.
 
 ## Visibility detection
 
@@ -289,7 +288,7 @@ DIAL priority 70 so they sit at the top of the dialogue list; the lore and bra t
 
 Scripts (in `Scripts/Source`, flat):
 
-Phase 1 and shared device scripts:
+Goo-Steel belt and shared device scripts:
 
 - `GooBelt_InitScript` (Quest): registers the private removal token with Unforgiving Devices'
   quest keywords at init and on demand.
@@ -336,7 +335,7 @@ Phase 1 and shared device scripts:
   timers and combat handling ([panel gag](../devices/bondage-mode.md#black-soul-goo-panel-gag-bondage-mode-part-1)) and bondage mode itself: engaging, releasing, the gag and arm
   restraints ([bondage mode](../devices/bondage-mode.md#bondage-mode-part-2)).
 
-Phase 2:
+Goo Protection scripts:
 
 - `GooBelt_GuardMonitorScript` (Quest): owns visibility sampling and hosts the guard topic plus
   the pre-guard Wylandriah topic. It starts `GooProtection` at stage 10 from the guard, or stage
@@ -354,7 +353,7 @@ Phase 2:
   `TIF_GooBelt_NicoleLater` ("Maybe later"), `TIF_GooBelt_NicoleGooDone` (stage-65
   result conversation), and `TIF_GooBelt_NicoleBra` (bra recipe unlock).
 
-Phase 3:
+Belt evolution scripts:
 
 - `GooBelt_CollarRenderScript` and `GooBelt_CuffsRenderScript` (`GooBelt_DeviceRenderScript`):
   the Warded collar and both cuffs' device type and seal.
@@ -385,9 +384,9 @@ Quest aliases:
 | 3 | Journal | optional, forced to placed journal ref |
 | 4 | HouseObjective | optional, `AllowReuseInQuest`, forced to placed journal ref |
 
-Masters: keep the Phase 1 master order. Devious Curses is **not** a master on the soft path. The
+Masters: keep the Goo-Steel belt master order. Devious Curses is **not** a master on the soft path. The
 plugin should carry `Skyrim.esm`, `Dawnguard.esm`, `Dragonborn.esm`, `SexLab.esm`, `Devious Devices - Assets.esm`,
-`Devious Devices - Integration.esm`, and `UnforgivingDevices.esp` as required by the Phase 1
+`Devious Devices - Integration.esm`, and `UnforgivingDevices.esp` as required by the Goo-Steel belt
 records.
 
 Dialogue records must carry valid `SNAM` subtype names (`CUST`/`HIT_` as appropriate). All
@@ -458,7 +457,7 @@ Dialogue records must carry valid `SNAM` subtype names (`CUST`/`HIT_` as appropr
 
 Papyrus scripts must compile, and the package build must succeed.
 
-## Phase 2 manual acceptance
+## Manual acceptance
 
 - Guard comments only with visible DD; clothing-hidden devices do not trigger it.
 - The quest is absent from the journal before the guard comment unless the journal shortcut is

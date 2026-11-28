@@ -119,7 +119,7 @@ voice options; paths below are inside "00 Core"):
   SKSE/Plugins/GooBeltNative-THIRD-PARTY-NOTICES.txt
   SKSE/Plugins/GooBeltNative.dll
 
-Phases 2 and 3 (Goo Protection and the evolution quests):
+Goo Protection and the evolution quests:
 - Generic guards comment when the player is visibly wearing Devious Devices.
 - The main "Goo Protection" quest is hidden until that comment is overheard, the player speaks
   to Wylandriah (she starts it at stage 20 even before a guard has commented), or reads Nicole's
@@ -147,7 +147,7 @@ Phases 2 and 3 (Goo Protection and the evolution quests):
   nipple piercings; plugs and genital piercings remain belt-only.
 - Nicole's belt cannot be kept by pickpocketing; theft is reverted and she
   re-equips it.
-- The Phase 1 Soul Key forge recipe is removed.
+- The original Soul Key forge recipe is removed.
 - Warded Goo-Steel Chastity Belt, Bra, Collar and Cuffs (Arms) and (Legs) (fire-orange runes).
   Same behavior as the Goo-Steel belt and bra (Soul Lock, inescapable); the collar blocks only
   collars and the cuffs block nothing. Five forge recipes exist (Steel Chastity Belt, Bra, Collar,
@@ -207,7 +207,7 @@ Manual residue for this build:
   (wait, follow, trade, favor), re-recruit after dismissal and generic barks are missing until her own follower lines
   are added. Wylandriah's and the guards' added lines stay unvoiced and use Fuz Ro D-oh.
 
-Phase 5 (Nicole's Ring) notes:
+Nicole's Ring notes:
 - After The Pure Goo Suit, 14 game days of Nicole traveling with you as a teammate unlock her proposal. The wedding ends with her
   locking a sealed, invisible ring on you; "I really love the ring." then unlocks the "Nicole's devices" button in the ring's
   Unforgiving Devices menu (her belt, bra, cuffs, catsuit, gloves, boots, hood and wards).

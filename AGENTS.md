@@ -1,11 +1,11 @@
 # AGENTS.md — Nicole's Goo Research
 
-Nicole's Goo Research is an independent Skyrim SE/AE mod (this folder is the mod's repo; `origin` is configured) delivering the four phases of `docs/spec/README.md`: the Goo-Steel Chastity Belt, the "Goo Protection" quest, the belt-evolution quests and the Warded set, and packaging. Built on Devious Devices NG + Unforgiving Devices, with Devious Curses upon Phase 3 (the spec calls it "Devious Curses NG"; the 7z in the parent folder is Devious Curses 0.9.0.1's UD-integration build — same mod).
+Nicole's Goo Research is an independent Skyrim SE/AE mod (this folder is the mod's repo; `origin` is configured) delivering the features in `docs/spec/README.md`: the Goo-Steel Chastity Belt, the "Goo Protection" quest, the belt-evolution quests and the Warded set, Nicole's Ring, and packaging. Built on Devious Devices NG + Unforgiving Devices, with Devious Curses for the Warded set (the spec calls it "Devious Curses NG"; the 7z in the parent folder is Devious Curses 0.9.0.1's UD-integration build — same mod).
 
 ## Read first
 
-1. `docs/spec/README.md` — the consolidated requirements (phases 1–4), split into a `docs/spec/` folder (overview and index, `devices/`, `quests/`, NPCs, conventions); `docs/spec/conventions.md` holds the FormID tables and ranges (Record and FormID conventions).
-2. `PLAN.md` — current status, phase checklist, decisions, active known-unknowns, open work (in-game tests and unfinished code), and load-bearing verified facts. Follow it; keep its checkboxes/status current and append newly verified facts you learn (with `file:line` evidence).
+1. `docs/spec/README.md` — the consolidated requirements, split into a `docs/spec/` folder (overview and index, `devices/`, `quests/`, NPCs, conventions); `docs/spec/conventions.md` holds the FormID tables and ranges (Record and FormID conventions).
+2. `PLAN.md` — current status, feature checklist, decisions, active known-unknowns, open work (in-game tests and unfinished code), and load-bearing verified facts. Follow it; keep its checkboxes/status current and append newly verified facts you learn (with `file:line` evidence).
 3. `BUILDING.md` — build, bootstrap and environment commands. `WORKSPACE.md` — in-repo snapshot of the workspace-level AGENTS.md: sibling-repo build/CI/release facts and the live MO2 path. Keep it in sync when the workspace layout changes.
 4. `docs/mutagen-notes.md` — records-tool commands (`--dump`, `--verify`), versions and verified Mutagen behavior. `assets/ck/README.md` — the manual CK source. `docs/ck-reference.md` — CK how-to. `docs/ck-nicole-face.md` — Nicole's face export.
 5. `CHANGELOG.md` — version and build history; keep history out of the status docs.
@@ -36,14 +36,14 @@ Nicole's Goo Research is an independent Skyrim SE/AE mod (this folder is the mod
   currently `Simplyboo6 <sb6@t3s.uk>`) and never pass `--author` or set `GIT_AUTHOR_*`/`GIT_COMMITTER_*`
   to anything else. A local `pre-commit` hook (untracked, `.git/hooks/`) rejects violations;
   do not bypass it with `--no-verify`.
-- **Update `PLAN.md` at batch boundaries, not after every edit.** It is the handoff source of truth: tick phase checkboxes when a batch is complete, append newly verified facts (with `file:line` evidence) to **Verified facts the build relies on**, move resolved items out of **Active known-unknowns**, and refresh **Status** once per batch or session. Version history belongs in `CHANGELOG.md`; do not append it to `AGENTS.md`, `PLAN.md` or `docs/spec/`.
+- **Update `PLAN.md` at batch boundaries, not after every edit.** It is the handoff source of truth: tick feature checkboxes when a batch is complete, append newly verified facts (with `file:line` evidence) to **Verified facts the build relies on**, move resolved items out of **Active known-unknowns**, and refresh **Status** once per batch or session. Version history belongs in `CHANGELOG.md`; do not append it to `AGENTS.md`, `PLAN.md` or `docs/spec/`.
 
 ## Workflow
 
 - Branch/commit hygiene: this repo has an `origin` remote and feature branches; follow the user's branch instruction for each change and do not rewrite published history without asking.
-- **Maintain the session todo list from `PLAN.md`:** update it when starting/finishing any task; after a compaction, rebuild it from the phase checkboxes (the in-session todo state is not durable, `PLAN.md` is).
+- **Maintain the session todo list from `PLAN.md`:** update it when starting/finishing any task; after a compaction, rebuild it from the feature checkboxes (the in-session todo state is not durable, `PLAN.md` is).
 - Any claim about library/API behavior from a review, doc, or memory gets verified against the sources or a minimal dead-simple script before code depends on it ("reasoned, unverified" claims must be labeled as such).
-- Each phase round ends with: plan checkboxes updated, verification evidence recorded, and manual residue listed for the user (CK polish, in-game testing).
+- Each batch ends with: plan checkboxes updated, verification evidence recorded, and manual residue listed for the user (CK polish, in-game testing).
 - **Review mode is manual in this repo; this overrides the workspace auto-review default.** Do not spawn a reviewer on routine iterations or after each fix. When the user asks for a review, run one reviewer pass over the named diff → apply findings → one re-review only if the user asks for "full" or "to completion"; anything unresolved gets surfaced as an open finding and snapshotted into `PLAN.md`'s "Active known-unknowns".
 - **Stop rules:** if a batch needs more than roughly two generator runs to go green, stop and re-plan or ask instead of adding assertions one at a time. Do not edit the verifier after every generator run to discover what to assert next; specify the assertions for the batch up front.
 - **Spelling: American English** in player-facing text, docs and comments (color, armor, armored, toward). Existing identifiers and EditorIDs that use British spelling (e.g. `ArmouredCatsuitList`, `aiColour`) keep their names, because renaming script properties breaks saves; new identifiers use American spelling.
@@ -109,6 +109,6 @@ These are the maintainer's iteration rules for this repo; follow them by default
 
 ## Current status
 
-Current state, phase checklists, and verified implementation facts: [`PLAN.md`](PLAN.md). Version
+Current state, feature checklists, and verified implementation facts: [`PLAN.md`](PLAN.md). Version
 and build history: [`CHANGELOG.md`](CHANGELOG.md). Open manual/play-test work: the "Open work" section of [`PLAN.md`](PLAN.md)
 and [`docs/manual-ck-residue.md`](docs/manual-ck-residue.md).

@@ -143,9 +143,9 @@ versioned README/test plan from `packaging/`, stages the ESP, PEX, the generated
 (Nicole's face NIF) and `assets/textures/`, and verifies the archive ESP hash and required entries. `NO_PACKAGE=1` stops after the verifier and
 Papyrus compile; it does not render the templates, stage the assets, or write a ZIP.
 
-Devious Curses is not needed to build this mod. Phases 2 and 3 use it as a soft runtime
+Devious Curses is not needed to build this mod. The Goo Protection quest and the Warded set use it as a soft runtime
 dependency (visibility and the Warded ward charm) through the compile-only
-`Scripts/Compat/DCursesLib.psc` stub and runtime form lookups; Phase 3 already uses its runtime API.
+`Scripts/Compat/DCursesLib.psc` stub and runtime form lookups; the Warded set already uses its runtime API.
 Its local archive is kept in the parent `skyrim_ae/` folder.
 
 `Dawnguard.esm`, `HearthFires.esm` and `Dragonborn.esm` are masters of the generated plugin (Nicole's DLC spells and

@@ -9,7 +9,7 @@ ring is bound to the ward in her collar: while the player wears it, her collar s
 player decides every other device she wears. She stays a follower, may move into the player's
 house, and gives Lover's Comfort.
 
-This is Phase 5. There is no journal entry: the tracking quest is hidden, and the vanilla courting
+There is no journal entry: the tracking quest is hidden, and the vanilla courting
 quest already shows "Speak to Maramal about arranging your wedding" and "Attend your wedding
 ceremony".
 

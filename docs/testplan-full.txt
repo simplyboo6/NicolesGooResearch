@@ -87,7 +87,7 @@ T1 — Load and init
 T2 — Crafting
   Do: at a forge, craft the belt (1 Steel Chastity Belt (Padded) + 1 Concentrated
       Black Goo). Check that a Soul Key recipe is NOT available.
-  Expect: belt recipe visible only after the Phase 2 journal gate; correct items
+  Expect: belt recipe visible only after the Goo Protection journal gate; correct items
       consumed; no craftable Soul Key recipe.
 
 T3 — Equip and render / non-global texture check
@@ -2068,7 +2068,7 @@ NR43 — Her gagged talk
       like the normal topic (she follows, waits, opens trade, or the conversation ends) and answers with a muffled line. Her normal menu
       (favor, and so on) is not shown. With the gag off the normal menu is back. Note whether her marriage and Elope force-greets still play.
 
-Phase 5 in-game probes (from P2; NR-P1..NR-P5)
+Nicole's Ring in-game probes (from P2; NR-P1..NR-P5)
 ----------------------------------------------
 These are the checks deferred from PLAN.md P2 (no game on the build host). Each was built on an assumption with a fallback; report
 the result and the matching Papyrus.0.log lines. The ring finger visual (an art object on a finger node) is not built, so it has no

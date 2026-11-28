@@ -1,7 +1,7 @@
 # Nicole's Goo Research — Plan & Status
 
 Goal: an independent Skyrim SE/AE mod built on Devious Devices NG + Unforgiving Devices,
-delivering the four phases in `docs/spec/README.md`. Version history: `CHANGELOG.md`. Build, bootstrap and
+delivering the features in `docs/spec/README.md`. Version history: `CHANGELOG.md`. Build, bootstrap and
 environment commands: `BUILDING.md`; live MO2 path and sibling-repo facts: `WORKSPACE.md`.
 
 ## Status
@@ -31,26 +31,26 @@ their steps in `docs/testplan-full.txt` and the shipped smoke run `packaging/TES
 
 0.3.145 (`nicole-blocking-quest-lines`, 2026-11-25): Nicole's seven quest-progress lines are prompt-less Blocking topics and her follower quest's favor and gagged-talk starting INFOs step aside at those stages; verifier PASS 9646, 79 PEX, 275 voice files, ESP sha256 `cd70fc459729cef15bbd78c9404496a710f82def38fa5b247ca70d0680dd13ba`, ZIP sha256 `78cd101ac5409892997cc01f52f8af1e95c5bbb50a683422ab24882e219e8d21`. Unverified in game: the Blocking behavior (TESTPLAN PG14-PG15 and the other six lines).
 
-Phase 5 (Nicole's Ring) is built on `nicole-marriage` and packaged as 0.3.143 (2026-11-25): verifier PASS 9624, ESP
+Nicole's Ring is built on `nicole-marriage` and packaged as 0.3.143 (2026-11-25): verifier PASS 9624, ESP
 sha256 `3a77a6a69d9584917804b24767b461af1003fa5ea69a77959b0a3e75a3002d2b`, ZIP sha256 `804118110c0dce1b193ebc321a51740fea00dd821dbf4fce3a00439de090c4cc`, 79 PEX, 272 voice files. 0.3.143 applies review fixes (a mid-run `EquipNicoleSet` call is re-run, no stale off bark). 0.3.142 makes the ring show the controls with `Message.Show` (UD's special-menu box crashed UDNative). 0.3.140 adds Nicole's gagged talk (a gated Blocking branch with a muffled greeting and four essential choices; its six voice takes failed the speaker guard and are accepted pending a listen; NR43). 0.3.139 removes the ring follow-up, opens the controls straight from the ring's Special button, wears Nicole's Soul-Goo belt in her Color and applies her gag expression from script. 0.3.138 adds Nicole's bondage mode
 (a Bondage toggle in the ring's device menu: a large ball gag and an arm restraint in her Color, arms freed in combat and bound again after, cleared on divorce), the
 post-wedding rehire fix and the Color round's controls. 0.3.134 fixed the 0.3.133 in-game bug
-(the Elope chain played on any talk): the four chain and farmhouse branches are plain, not Blocking; 0.3.135 also gates every chained INFO and the farmhouse INFO like vanilla. Nothing in Phase 5 is
+(the Elope chain played on any talk): the four chain and farmhouse branches are plain, not Blocking; 0.3.135 also gates every chained INFO and the farmhouse INFO like vanilla. Nothing in Nicole's Ring is
 play-tested: TESTPLAN NR1-NR43, NR-W1-NR-W6 and the deferred P2 probes NR-P1-NR-P5 in `docs/testplan-full.txt`, smoke SM15
 in `packaging/TESTPLAN.txt`. One reviewer pass run (2026-11-25), findings applied. Unverified in game: DD's gag and heavy bondage on an NPC (speech, a bound follower still following, the gag's mouth: NR42).
 
-## Phase status
+## Feature status
 
-- [x] **Phase 0 — tooling spike:** Mutagen generation/read-back, Mono+Wine Papyrus compile,
+- [x] **Tooling spike:** Mutagen generation/read-back, Mono+Wine Papyrus compile,
   and the UD/DD/Devious Curses API surfaces were inventoried.
-- [x] **Phase 1 — Goo-Steel Chastity Belt:** the Goo-Steel belt, female-only Lustrous Black
+- [x] **Goo-Steel Chastity Belt:** the Goo-Steel belt, female-only Lustrous Black
   appearance, quest-tag removal gate, Soul Key, and in-game tests are complete.
-- [ ] **Phase 2 — "Goo Protection" quest:** core dialogue, stages, journal shortcut, goo test,
+- [ ] **"Goo Protection" quest:** core dialogue, stages, journal shortcut, goo test,
   key sale, belt visuals, Nicole's NPC and the CK farmhouse are implemented. Open: in-game
   acceptance only ("Open work" below).
-- [ ] **Phase 2b — Goo-Steel Chastity Bra:** post-quest optional bra unlocked by Nicole at
+- [ ] **Goo-Steel Chastity Bra:** post-quest optional bra unlocked by Nicole at
   stage 70+ (`docs/spec/devices/goo-steel.md` "Goo-Steel Chastity Bra"). Open: in-game acceptance.
-- [ ] **Phase 3 — Warded set, Goo Evolution and Trapped in Wards (`docs/spec/devices/warded.md`):**
+- [ ] **Warded set, Goo Evolution and Trapped in Wards (`docs/spec/devices/warded.md`):**
   - [x] Warded Goo-Steel belt, bra, collar and both cuffs with procedural rune textures.
   - [x] Non-consuming Devious Curses ward charm and the shared removal lockout.
   - [x] Five Warded forge recipes gated by `GooBelt_WardedRecipesUnlocked`; the Soul Key costs a
@@ -68,17 +68,17 @@ in `packaging/TESTPLAN.txt`. One reviewer pass run (2026-11-25), findings applie
     each arm restraint's own Special menu (Soul-Goo armbinder/boxbinder/butterfly, or the nameless
     binding when the Warded cuffs tie the arms; UD opens it directly in inventory-disabled mode) and
     also on the Warded arm cuffs' menu while they tie the arms.
-- [ ] **Phase 3b — Soul-Goo set (`docs/spec/devices/soul-goo.md`):** the Black set built in 0.3.85 (2026-11-13); the armored Heavy/Light sets in Black, Red and White (0.3.103-0.3.106) and the Red/White bondage restraints (0.3.104) are built; in-game acceptance open (TESTPLAN S1-S9, EN1-EN8, AR1-AR9, BC1-BC8, DI1).
+- [ ] **Soul-Goo set (`docs/spec/devices/soul-goo.md`):** the Black set built in 0.3.85 (2026-11-13); the armored Heavy/Light sets in Black, Red and White (0.3.103-0.3.106) and the Red/White bondage restraints (0.3.104) are built; in-game acceptance open (TESTPLAN S1-S9, EN1-EN8, AR1-AR9, BC1-BC8, DI1).
   - [x] Batch A: five items (DD Black Ebonite sources, keyword blocking), `CheckConflict` override
     across our families (Soul-Goo belt vs other belts refused), verifier assertions.
   - [x] Batch B: covered devices (zero lock accessibility, no struggle/cut, restore, re-apply on
     re-lock) and the put-back re-lock stripping the catsuit's keywords.
   - [x] Batch C: `GooBelt_SoulGooMonitor` (remove monitor-blocked devices, quest items exempt).
   - [ ] In-game acceptance (Open work, "Black Soul-Goo set").
-- [ ] **Phase 3c — The Pure Goo Belt (`docs/spec/quests/the-pure-goo-belt.md`):** implemented in 0.3.110
+- [ ] **The Pure Goo Belt (`docs/spec/quests/the-pure-goo-belt.md`):** implemented in 0.3.110
   (quest, prototype belt, goo test, refit, doubled threshold, release and recipe, Nicole's Soul-Goo outfit,
   cover lists). In-game acceptance pending (TESTPLAN PG1-PG13).
-- [ ] **Phase 3d — The Pure Goo Suit (`docs/spec/quests/the-pure-goo-suit.md`):** implemented in 0.3.117 (recipes in 0.3.116). Ruin field test with Nicole as a temporary companion, her Red Light
+- [ ] **The Pure Goo Suit (`docs/spec/quests/the-pure-goo-suit.md`):** implemented in 0.3.117 (recipes in 0.3.116). Ruin field test with Nicole as a temporary companion, her Red Light
   Soul-Goo outfit, 24 armored Soul-Goo forge recipes, Nicole as a vanilla follower.
   - [x] Probes of `Skyrim.esm` and the vanilla sources (recorded in the spec and Verified facts); the claims that remain unverified are in Active known-unknowns.
   - [x] Build: quest, ruin aliases, companion packages and timers, dialogue, outfit state, recipes, follower.
@@ -89,8 +89,8 @@ in `packaging/TESTPLAN.txt`. One reviewer pass run (2026-11-25), findings applie
   - [x] 0.3.123 location comments as a follower (spec "Location comments"): three Story-Manager commentary quests
     (`0x00098E`-`0x0009A2`, one-line scenes, 12 lines) and the `WIFollowerCommentNode` override, Serana-style.
   - [ ] In-game acceptance of the location comments (TESTPLAN LC1-LC6).
-- [ ] **Phase 4 — packaging and walkthrough:** FOMOD, release workflow, and walkthrough.
-- [ ] **Phase 5 — Nicole's Ring (`docs/spec/quests/nicoles-ring.md`):** spec written; not built.
+- [ ] **Packaging and walkthrough:** FOMOD, release workflow, and walkthrough.
+- [ ] **Nicole's Ring (`docs/spec/quests/nicoles-ring.md`):** spec written; not built.
   - [x] Research: vanilla/HearthFires marriage flow, spouse lines, slot survey, UD ring device, NFF, Devious Curses
     follower selection and lock-source detection (findings and evidence in the spec).
   - Batch rules: each build batch brings its own records, scripts, verifier assertions (in a new
@@ -101,7 +101,7 @@ in `packaging/TESTPLAN.txt`. One reviewer pass run (2026-11-25), findings applie
   - Decisions (2026-11-24): the protection watcher starts when the quests first put the Warded collar on her, not at the
     marriage; the menu's "Wards" choice switches only the watcher; turning the wards back on does not sweep devices
     locked meanwhile; divorce turns the wards back on; menu choices made while she is away apply on her next `OnLoad`.
-  - [x] **P1 — headless probes (done 2026-11-24; results in `docs/nicoles-ring-probes.md`, facts under "Nicole's Ring (Phase 5 probes)" below)** (Mutagen dumps of the vanilla, HearthFires, Kallax and NFF plugins; record results in the
+  - [x] **P1 — headless probes (done 2026-11-24; results in `docs/nicoles-ring-probes.md`, facts under "Nicole's Ring probes" below)** (Mutagen dumps of the vanilla, HearthFires, Kallax and NFF plugins; record results in the
     spec and in Verified facts). If a check fails, the next step is in parentheses.
     - [x] Break-up quest `07431B`: how its love-interest alias fills and when it starts after a failed wedding. Result: external alias to
       courting alias 0, no conditions, started by `CHRR` when wedding stage 200 sets rank -2; Nicole fills it, so the vanilla topics are used.
@@ -129,7 +129,7 @@ in `packaging/TESTPLAN.txt`. One reviewer pass run (2026-11-25), findings applie
     - [ ] NFF outfit reset on dismiss, and whether `EquipNicoleSet` recovers.
     - [ ] Arrival stamp: trading a device through DD's container path and UD's in-menu equip prompt both stamp before the
       lock event. (If not: add a ContainerMenu-close check.)
-  - [x] **B1 — protection watcher** (4bc97d3, 0.3.131 packaged in a worktree, not released) (independent of the marriage; changes the earlier phases' behavior, so it ships and is
+  - [x] **B1 — protection watcher** (4bc97d3, 0.3.131 packaged in a worktree, not released) (independent of the marriage; changes the earlier features' behavior, so it ships and is
     play-tested first).
     - `GooBelt_NicoleScript`: an inventory event filter for `zad_InventoryDevice` and `OnItemAdded` stamping items from the
       player while the ContainerMenu is open (StorageUtil `GooBelt_PlayerGiven`); stale stamps cleared on load.
@@ -141,7 +141,7 @@ in `packaging/TESTPLAN.txt`. One reviewer pass run (2026-11-25), findings applie
       leftover item, notify. That helper is shared, so re-run the Warded and Soul-Goo removal tests.
     - Verifier: the script properties the watcher needs are filled.
     - **Accept:** a Devious Curses follower curse or a console-script lock on Nicole is removed with the notification; a
-      device traded to her is kept; her own set changes are untouched. Earlier-phase test plans gain this check.
+      device traded to her is kept; her own set changes are untouched. Earlier test plans gain this check.
   - [x] **B2 — timer and proposal.** (d4afe45)
     - `Records/NicoleMarriage.cs` (new): quest `GooBelt_NicoleMarriage` (hidden, start-game enabled) with Player and
       Nicole aliases, and the proposal topic with its three choices. Vanilla factions and quests go in
@@ -239,7 +239,7 @@ in `packaging/TESTPLAN.txt`. One reviewer pass run (2026-11-25), findings applie
 - Belt and bra texture sets name DD's own **Lustrous Black** files and chitin cubemap; the mod
   ships no copies, so it requires an installed Devious Devices that contains them. No global DD
   texture override.
-- Phase 2 uses a 3-game-day Nicole return, an early journal shortcut, a forced stage-50 goo
+- The Goo Protection quest uses a 3-game-day Nicole return, an early journal shortcut, a forced stage-50 goo
   choice, a stage-65 result conversation, and a repeatable stage-70 Soul Key sale. The Soul Key
   is reusable, and since 0.3.73 authorizes a removal only during UD's key unlock.
 - Nicole uses a custom Alteration/Conjuration/Restoration class and `csHumanMagic`-derived
@@ -309,7 +309,7 @@ In-game, unless stated. Test steps are in "Open work" below and `docs/testplan-f
 
 - GetVMQuestVariable on our own quest script's variables did not make the proposal show in game (0.3.136; the values were confirmed by sqv: TeammateDays about 38, MarriageState 0); replaced by globals in 0.3.137. Unclear whether the Float type or the lookup failed.
 
-- Nicole's Ring (Phase 5, not built): P1 headless probes are done (`docs/nicoles-ring-probes.md`); the claims still reasoned, unverified are
+- Nicole's Ring (not built): P1 headless probes are done (`docs/nicoles-ring-probes.md`); the claims still reasoned, unverified are
   in the spec's "Unverified until play-tested" section (P2 in-game probes next).
   - Accepted risk: `RemoveRing` holds the player-wide removal authorization (`GooBelt_Utils.AuthorizeRemoval`) for the removal window, so other GooBelt devices on the player are removable during it.
   - Accepted risk: the watcher's arrival stamps are cleared on load, so a device handed over less than 60 s before a save/reload is rejected.
@@ -1430,7 +1430,7 @@ The rule: `docs/spec/devices/warded.md` "Covered devices are put back". Source e
 - Color rule and lists: `GooBelt_BondageMonitorScript.psc` `CatsuitColour`/`BindArms`/`IsRelevantForm`, `GooBelt_Utils.psc`
   `BondageRestraintId`/`WornArmRestraintKind`/`WearsAnyOf`; records in `Records/BondageColours.cs`, `Data/FormIds.cs`.
 
-### Nicole's Ring (Phase 5 probes)
+### Nicole's Ring probes
 
 - GetIsAliasRef reads the alias of the quest that owns the INFO's topic; conditions copied from a vanilla topic into our own quest's topic must remap the alias index (0.3.135 copied FIN's alias 0 into topics of `GooBelt_NicoleMarriage`, whose alias 0 is the player; fixed in 0.3.136 with `MarriageNicoleAliasId`). Guarded in `NicoleMarriageVerifier.cs`, `VerifyBranchAndView`.
 

@@ -41,7 +41,7 @@
   (Dawnguard Sun Fire and Vampire's Bane, Dragonborn Poison Rune). She has no Destruction spells
   and is not a Destruction mage. Her spell list is a static tiered list: she carries all
   tiers, and the AI uses the highest suitable spell that her magicka, skill, and combat state
-  allow. There is no runtime spell removal or swapping in Phase 2.
+  allow. There is no runtime spell removal or swapping in the Goo Protection quest.
 - Initially disabled; enabled three game days after the belt is equipped.
 - Lives and works at the farmhouse, with her journal, stations, and bed inside. Her 24-hour routine
   is four code-owned packages: `GooBelt_NicoleWorkForgePackage` (08:00-14:00, vanilla

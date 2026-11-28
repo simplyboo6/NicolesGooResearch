@@ -4,7 +4,7 @@ This is the authoritative requirements document for the mod. Implementation stat
 and open task tracking live in `PLAN.md`.
 
 The mod is an independent Skyrim SE/AE add-on built on **Devious Devices NG** and
-**Unforgiving Devices**, with **Devious Curses** support in Phase 3. It must not modify those
+**Unforgiving Devices**, with **Devious Curses** support for the Warded set. It must not modify those
 mods in place. All record edits go into this mod's own plugin; other plugins are read-only
 sources.
 
@@ -12,30 +12,30 @@ sources.
 
 | File | Contents |
 | --- | --- |
-| [conventions.md](conventions.md) | Build and packaging contract, manual CK residue, Phase 4 packaging, record and FormID conventions, verification policy. |
+| [conventions.md](conventions.md) | Build and packaging contract, manual CK residue, packaging, record and FormID conventions, verification policy. |
 | [npcs-and-places.md](npcs-and-places.md) | Wylandriah, Nicole, Nicole's backstory and the farmhouse. |
-| [devices/goo-steel.md](devices/goo-steel.md) | The Goo-Steel Chastity Belt (Phase 1), the Goo-Steel Chastity Bra and the Soul Key. |
+| [devices/goo-steel.md](devices/goo-steel.md) | The Goo-Steel Chastity Belt, the Goo-Steel Chastity Bra and the Soul Key. |
 | [devices/warded.md](devices/warded.md) | The Warded Goo-Steel set, warding scope, the removal lockout and put-back of covered devices. |
 | [devices/soul-goo.md](devices/soul-goo.md) | The Soul-Goo set: armored sets, enchanting, mechanics, monitor and covered devices. |
 | [devices/bondage-mode.md](devices/bondage-mode.md) | The Black Soul-Goo Panel Gag and bondage mode. |
-| [quests/goo-protection.md](quests/goo-protection.md) | The Goo Protection quest (Phase 2): decisions, stages, dialogue style, journal, key sale, contract and acceptance. |
-| [quests/goo-evolution.md](quests/goo-evolution.md) | The Goo Evolution quest (Phase 3). |
-| [quests/trapped-in-wards.md](quests/trapped-in-wards.md) | The Trapped in Wards quest (Phase 3). |
+| [quests/goo-protection.md](quests/goo-protection.md) | The Goo Protection quest: decisions, stages, dialogue style, journal, key sale, contract and acceptance. |
+| [quests/goo-evolution.md](quests/goo-evolution.md) | The Goo Evolution quest. |
+| [quests/trapped-in-wards.md](quests/trapped-in-wards.md) | The Trapped in Wards quest. |
 | [quests/the-pure-goo-belt.md](quests/the-pure-goo-belt.md) | The Pure Goo Belt quest: the Soul-Goo belt test, the doubled magic threshold, the Black Soul-Goo belt recipe and Nicole's Soul-Goo outfit. |
 | [quests/the-pure-goo-suit.md](quests/the-pure-goo-suit.md) | The Pure Goo Suit quest: the ruin field test with Nicole as a temporary companion, her Red Soul-Goo outfit, the 24 armored Soul-Goo recipes and Nicole as a vanilla follower. |
-| [quests/nicoles-ring.md](quests/nicoles-ring.md) | Nicole's Ring (Phase 5): marrying Nicole after 14 days together, the vanilla ceremony and spouse lines, her permanent ring, the player's control of her devices, and the protection watcher. |
+| [quests/nicoles-ring.md](quests/nicoles-ring.md) | Nicole's Ring: marrying Nicole after 14 days together, the vanilla ceremony and spouse lines, her permanent ring, the player's control of her devices, and the protection watcher. |
 
-## Phases
+## Scope
 
-1. **Phase 1 — Goo-Steel Chastity Belt:** the belt, its key, its inescapability, and its goo
+1. **Goo-Steel Chastity Belt:** the belt, its key, its inescapability, and its goo
    blocking.
-2. **Phase 2 — Goo Protection quest:** the guard prompt, Wylandriah, Nicole's farmhouse, the journal,
+2. **Goo Protection quest:** the guard prompt, Wylandriah, Nicole's farmhouse, the journal,
    the gated belt recipe, the repeatable Soul Key sale, and the optional post-quest Goo-Steel
    Chastity Bra.
-3. **Phase 3 — Belt evolution:** the Warded Goo-Steel set, the Goo Evolution quest and the
+3. **Belt evolution:** the Warded Goo-Steel set, the Goo Evolution quest and the
    Trapped in Wards quest.
-4. **Phase 4 — Packaging and walkthrough:** FOMOD packaging, CI, and the player walkthrough.
-5. **Phase 5 — Marriage:** Nicole's Ring: the proposal, the vanilla wedding and spouse features,
+4. **Packaging and walkthrough:** FOMOD packaging, CI, and the player walkthrough.
+5. **Marriage:** Nicole's Ring: the proposal, the vanilla wedding and spouse features,
    the ring and its control of Nicole's devices.
 
 ## Dependencies and compatibility
@@ -48,7 +48,7 @@ sources.
   `Devious Devices - Assets.esm`, `Devious Devices - Integration.esm`,
   `Devious Devices - Expansion.esm` (the DD NG version, for the Black Soul-Goo
   items, [Soul-Goo set](devices/soul-goo.md#soul-goo-set); also a master of Unforgiving Devices), `UnforgivingDevices.esp`.
-  Phase 5 adds `HearthFires.esm` between `Dawnguard.esm` and `Dragonborn.esm`
+  Nicole's Ring adds `HearthFires.esm` between `Dawnguard.esm` and `Dragonborn.esm`
   ([Nicole's Ring](quests/nicoles-ring.md#dependencies)).
 - **Optional:** Devious Curses (soft dependency: the plugin does not master it, and runtime code
   guards use of it with `Game.GetModByName("Devious Curses.esp") != 255`); KS Hairdos SSE (soft dependency: `GooBelt.esp` does not master `KS Hairdo's.esp`; the FOMOD step "Nicole's hair" offers "Vanilla hair" (selected by default unless `KS Hairdo's.esp` is active) or "KS Hairdos hair" (selected by default when it is), which installs the optional patch `GooBelt - KS Hair.esp`, a records-only override giving Nicole the KS hair "0Nomi"; the patch masters `KS Hairdo's.esp`); powerofthree's Papyrus Extender (puts back plugs and piercings removed from
@@ -75,7 +75,7 @@ sources.
   house location and map-marker binding, and the manual-source/build-merge workflow.
 - `assets/ck/README.md` — the manual CK source layout.
 - `BUILDING.md` — build commands and prerequisites.
-- `PLAN.md` — implementation status, evidence, known-unknowns, and phase checklists.
+- `PLAN.md` — implementation status, evidence, known-unknowns, and feature checklists.
 - `CHANGELOG.md` — version and build history.
 - `AGENTS.md` — the batch/verification loop contract and review policy.
 - `docs/mutagen-notes.md` — verified Mutagen/record-tool facts and focused inspection commands.

@@ -53,7 +53,7 @@ Not CK residue:
 - SEQ generation (`tools/GooBelt.Records` writes `build/seq/GooBelt.seq`);
 - Papyrus compilation.
 
-### Phase 4 — Packaging and walkthrough
+### Packaging and walkthrough
 
 - Build a FOMOD from a clean tree. It exists (`packaging/fomod/`, built by `tools/build-package.sh`) with a "Nicole's hair" step: Vanilla hair (default unless KS Hairdo's.esp is active) or the KS Hairdos hair (default when it is) (`GooBelt - KS Hair.esp`).
 - Add/retain a GitHub Actions workflow that builds a CI-versioned package from pinned
@@ -117,7 +117,7 @@ FormIDs for save stability. Code-owned FormIDs stay below `0x1000`; new records 
 - Verify every library/API/framework behavior claim before code depends on it (see `AGENTS.md`).
 - Automated checks must not be treated as engine proof. The plugin verifier and Papyrus compile
   are necessary but not sufficient; play-test checklists cover runtime behavior.
-- Each phase round ends with plan checkboxes updated, verification evidence recorded, and manual
+- Each batch ends with plan checkboxes updated, verification evidence recorded, and manual
   residue listed for the user.
 - Save/reload and console `SetStage` paths are part of the acceptance surface, not optional
   polish.

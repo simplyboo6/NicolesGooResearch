@@ -1,4 +1,4 @@
-# Phase 1 — Goo-Steel Chastity Belt
+# Goo-Steel Chastity Belt
 
 ## Core behavior
 
@@ -60,7 +60,7 @@ The rendered belt carries `zad_DeviousPlugAnal`, `zad_DeviousPlugVaginal`, and
 `zad_DeviousPiercingsVaginal`.
 
 Nipple piercings are deliberately **not** blocked. Other device categories, including collars,
-gags, hand restraints, and other bondage, may still spawn unless a later phase adds a broader
+gags, hand restraints, and other bondage, may still spawn unless a later feature adds a broader
 warding effect.
 
 Existing devices are not removed when the belt is equipped. DD's conflict handling only
@@ -192,4 +192,4 @@ The recipe is gated by `GooBelt_BraRecipeUnlocked == 1` and is unavailable befor
 
 ## Soul Key
 
-There is only one Soul Key: the reusable key Nicole sells (Phase 2).
+There is only one Soul Key: the reusable key Nicole sells (Goo Protection).

@@ -72,7 +72,7 @@ internal static class GameForms
     public static readonly FormKey PlayerFollowerCount = Key(Skyrim, 0x000BCC98);
     public static readonly FormKey PotentialHireling = Key(Skyrim, 0x000BCC9A);
     public static readonly FormKey CurrentHireling = Key(Skyrim, 0x000BD738);
-    // Vanilla marriage (Phase 5, probed in Skyrim.esm 2026-11-24): the courting quest RelationshipMarriage with its LoveInterest alias 0,
+    // Vanilla marriage (Nicole's Ring, probed in Skyrim.esm 2026-11-24): the courting quest RelationshipMarriage with its LoveInterest alias 0,
     // and the factions the proposal reads or sets. Her NPC record lists none of them; the TIF fragment adds them at runtime.
     public static readonly FormKey RelationshipMarriageQuest = Key(Skyrim, 0x00074793);
     public static readonly FormKey PotentialMarriageFaction = Key(Skyrim, 0x00019809);
