@@ -209,8 +209,8 @@ SM8 — Trapped in Wards: Nicole engages bondage mode (~3 min)
     [ ] Her reply has nine lines, the last six about bondage mode, then "The goo thickens around you and
         takes hold." shows; `getstage GooBelt_TrappedInWards` is 20 and the objective is "Ask Nicole how
         long until the goo relaxes".
-    [ ] The other mod's gag is pushed off first ("The Soul-Goo pushes the ... off."; a destroy-on-remove
-        one is destroyed, the other is in the inventory), then the large ball gag (in the color of your catsuit, black with none) locks on. The other
+    [ ] The other mod's gag stays on ("The goo cannot reach your mouth through that." shows once, no "pushes the ... off"), and the
+        large ball gag (in the color of your catsuit, black with none) locks on a moment after you take that gag off. The other
         mod's armbinder stays on, "The goo cannot reach your arms through that." shows once, and the
         arms are tied (the Warded arm cuffs tie them, with no restraint model) once it is taken off.
     [ ] The reply's seventh line says "You can ask the goo to temporarily remove your arm restraints and gag." (0.3.171:
@@ -259,7 +259,8 @@ SM9b — Gag and arms: shared menu, manual removal, combat, waiting (0.3.170, ~5
     [ ] (4) After the wait the gag is back at once (the game-time wake), with no hang; with both out the wake is the earlier.
     [ ] (5) Combat: arms come off first, then the gag; after combat the gag goes back first, then the arms.
     [ ] (6) Both menus open from the device list and a helper can use the buttons; (7) they work during a Warded lockout too.
-    [ ] (8) The goo pushes the other mod's gag off ("The Soul-Goo pushes the ... off.") before its gag returns.
+    [ ] (8) The other mod's gag stays on, "The goo cannot reach your mouth through that." shows once, and the goo's gag returns a
+        moment after you take the other gag off.
     [ ] Gag color: the gag is red with the Red catsuit; swap to the White catsuit and it is white at the next fit (not before).
     [ ] With the Soul-Goo hood on, the ball gag fits (slot 44) with no conflict message.
   If it fails: docs/testplan-full.txt BM9-BM12, BM17-BM18.
@@ -526,7 +527,7 @@ NV — Nicole's voice (0.3.124-0.3.125; watch for these during SM4 and PS, subti
 SM13b — Refactor and load-resume checks (~6 min)
   Do: (1) With bondage mode on, choose "Remove gag for an hour" or "Release arm bindings for an hour", or wait for a re-bind, quicksave mid-pass and load.
       (2) Wearing the Soul-Goo catsuit, equip a blocked UD device (an armbinder), quicksave within about 2 seconds, load, and
-      equip another blocked device. (3) With bondage mode on and the Soul-Goo catsuit, put on another mod's gag. (4) With
+      equip another blocked device. (3) With bondage mode on and the Soul-Goo catsuit, put on another mod's gag (it must stay on). (4) With
       Devious Curses, wear a Warded piece and let a cursed chest trap consume the charm. (5) Fit and remove one device of each
       family (Goo-Steel belt, Warded piece, Soul-Goo piece), let a Warded lockout start, and close a dialogue that shows a
       notification (the recipe unlock after the Goo Evolution result talk).
@@ -535,7 +536,7 @@ SM13b — Refactor and load-resume checks (~6 min)
         load stopped" at most once and no "pass stale for over 150 s".
     [ ] (2) The second device is pushed off ("The Soul-Goo pushes the ... off."), "Soul-Goo block pass from before the load
         stopped" appears at most once, and blocking still works afterward.
-    [ ] (3) The gag comes off exactly once; "Soul-Goo is already removing ...; push-off deferred" may appear once.
+    [ ] (3) The gag stays on, "The goo cannot reach your mouth through that." shows once, and no "push-off deferred" line appears.
     [ ] (4) "The runes flare, and the charm reforms." shows, and the log has the charm not-loaded/not-found lines at most once.
     [ ] (5) Every fit and removal completes, the lockout starts, and the notification shows after the dialogue closes.
     [ ] After the load, no missing-property or missing-function warning from GooBelt_SoulGooMonitorScript.

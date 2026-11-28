@@ -11,6 +11,8 @@ Last packaged build 0.3.129 (`review-cleanup`): verifier PASS 7008, ESP sha256
 `CHANGELOG.md`. Only part of the mod has been play-tested: the open in-game checks are listed in "Open work" below, with
 their steps in `docs/testplan-full.txt` and the shipped smoke run `packaging/TESTPLAN.txt`.
 
+0.3.172 (`nicole-external-voice`, 2026-11-28): bondage mode waits for another mod's gag to come off instead of pushing it off, like the arm restraints ("The goo cannot reach your mouth through that." once per device); `PushOffDevice` removed; verifier PASS 9678, 78 PEX, ESP sha256 `9c40c6e670240250c2ad5a94fdb61ccc317a60273693ab90b4fee21a94aed2bb`, ZIP sha256 `78503c7347da3a8d89b6762835269e6aa3cc910e3fb79367732e9c28b60fc6ed`. Unverified in game (TESTPLAN SM9b, SM13b, BM6, BG10, TW11, TW12, RL3).
+
 0.3.171 (`nicole-external-voice`, 2026-11-28): the legacy Black Soul-Goo Panel Gag, its records (`0x0008AB`/`0x0008AC` retired), script and migration are removed (saves from before 0.3.170 with a worn panel gag are unsupported); the bondage monitor's combat pass now runs on its own update, not on the combat effect's thread, and logs pass and wake traces, and always leaves a wake pending after combat so the gag and arms are refitted (observed in 0.3.170: not refitted for 2 minutes after a combat that ended mid-removal); Nicole's release reply says "...your arm restraints and gag." (re-voiced). Verifier PASS 9677, 78 PEX, ESP sha256 `9c40c6e670240250c2ad5a94fdb61ccc317a60273693ab90b4fee21a94aed2bb`, ZIP sha256 `3b531cf924058761563f49ccc3f1d60c723a266efcb5ccf6dfb14937349450e8`. Unverified in game (TESTPLAN SM9b, SM9d, SM9e, BG19).
 
 0.3.170 (`nicole-external-voice`, 2026-11-28): bondage mode fits a large ball gag in the catsuit's color, shared with Nicole, removed in combat with the arms and removable for an hour from one shared Special menu (the Warded menu loses its arms button; the panel gag and its plug are retired, the records removed in 0.3.171); Heavy armored Soul-Goo pieces weigh 40/6/6/6; Nicole's release reply names "your gag" (re-voiced). Verifier PASS 9743 checks, 79 PEX, ESP sha256 `14faadb079555f69bf95f75d1d0c0183d3e95e02916d029dbfb6bfe01ad04c87`, ZIP sha256 `5d091825240503ae25d81cd75f29e189c34205f676d795cf53f433a7c8391fc1`. Unverified in game (TESTPLAN SM9, SM9b-SM9d, SM11, SM8).
@@ -472,8 +474,7 @@ requires an in-game check.
     interleaved duplicate fit/removal, no "pass stale for over 150 s".
   - [ ] RL2 Soul-Goo load mid-drain: the next blocked device is pushed off, "Soul-Goo block pass from before the load
     stopped" at most once, blocking not stuck.
-  - [ ] RL3 Push-off while the Soul-Goo is blocking: another mod's gag comes off exactly once ("Soul-Goo is already removing
-    <gag>; push-off deferred" at most once, then a successful retry).
+  - [ ] RL3 Another mod's gag under the catsuit (changed 0.3.172): it stays on, the notice shows once, no "push-off deferred" line.
   - [ ] RL4 Charm cache: the Warded charm reforms after Devious Curses consumes it; the not-loaded/not-found traces at most once
     per session.
   - [ ] RL5 Evolution needs Nicole: at stage 50 with the Nicole alias empty the quest stays at stage 50 and retries; with Nicole
@@ -546,8 +547,8 @@ requires an in-game check.
 ### Nicole engages bondage mode (0.3.114; TESTPLAN TW9-TW12)
 
 - [ ] **[test]** Implemented; in-game acceptance pending: bondage mode is hidden and refused before Trapped in
-  Wards stage 20, Nicole's extended release reply engages it, another mod's gag and heavy bondage are pushed off
-  first, and a quest/blocked gag is waited out (TESTPLAN TW9-TW12).
+  Wards stage 20, Nicole's extended release reply engages it, another mod's gag and heavy bondage are waited out
+  (0.3.172: the gag is no longer pushed off; TESTPLAN TW9-TW12).
 
 ### Warded Goo-Steel set (in-game acceptance)
 
@@ -705,7 +706,7 @@ Evidence is `file:line` into `Scripts/Source` and the pinned `tools/deps` source
 - A player's inventory equip of a UD device runs UD's item script `OnEquipped` (`UD_CustomDevice_EquipScript.psc:253-279`, which ends in `LockDevice`; the filter at `:434` and `OnEquippedPre/Post` at `:320`/`:221` run inside it), and UD's `UDEvent_DeviceLocked` is sent "after the Unforgiving device is fully locked" (`UD_Events.psc:5-9`). DD's `DDI_DeviceEquipped` is pushed from `zadLibs` (`GooBelt_SoulGooMonitorScript.OnDDDeviceEquipped`). The engine's `OnObjectEquipped` on the player alias (`GooBelt_SoulGooPlayerAlias.psc`) therefore is expected to fire first, as the lock and settle waits take far longer than the event dispatch (the ordering between two engine events is not documented: reasoned, unverified). Signal used: `OnObjectEquipped` plus an open `InventoryMenu`/`ContainerMenu` (UD itself uses a container-menu check for the same purpose, `UD_CustomDevice_EquipScript.psc:268`); the stamp is a StorageUtil float on the player, valid 30 real seconds, cleared on `UDEvent_DeviceUnlocked`.
 - DD NG's "(New)" ebonite armbinders are the armbinder sources (0.3.127, read from the pinned Expansion ESM with Mutagen): inventory / rendered / ARMA Black `zadNG_BLEArmbinderNewInventory` `A00001` / `A00000` / `A00013`, Red `A0001C` / `A0001D` / `A00022`, White `A00016` / `A00017` / `A00018`. Versus the old `zadx_*` ones (`00D4D6`/`00D4D5`/`00D4D4` and the Red/White equivalents) the keywords, slot 65536 on the rendered record, ARMA slots, armor type, value and the `zad_EnchHeavyBondage` enchantment are identical. Differences: mesh `Devious\AudHol\ArmbEboniteNew_go.nif` (ARMA `ArmbEboniteNew_1.nif`, female-only: the ARMA male model is none) instead of `Devious\Expansion\ArmbEbonite_*`, and three alternate textures (Fabric, Laces, Metal) instead of four. Our records only copy the ARMO world model and link the ARMA, so nothing else carries over.
 - Nicole's combat hood (0.3.127; reasoned, unverified in game): `GooBelt_QuestController` has no other `OnUpdate`, so `SetNicoleInCombat` uses `RegisterForSingleUpdate(10.0)` for the linger and `OnUpdate` re-checks `IsInCombat()`; the flag is a plain script Bool reset by `ResetNicoleCombatHood` from `GooBelt_NicoleScript.OnLoad`.
-- Bondage mode waits for another mod's heavy bondage instead of pushing it off (`GooBelt_BondageMonitorScript.ClearForeignDevice`, arms path); `PushOffDevice` stays for the gag path.
+- Bondage mode waits for another mod's heavy bondage and, since 0.3.172, its gag instead of pushing it off (`GooBelt_BondageMonitorScript.ClearForeignDevice`, arms and gag paths, "The goo cannot reach your arms/mouth through that." once per device); `PushOffDevice` and the `PushOffDone/Exempt/Failed` helpers are removed.
 
 ### Save load and the monitors' generation guards
 
@@ -723,8 +724,7 @@ Evidence is `file:line` into `Scripts/Source` and the pinned `tools/deps` source
   "bondage monitor pass from before the load stopped"). `GooBelt_SoulGooMonitorScript.psc`: `_blockGeneration` (`:58`) bumped on every
   `Setup` (`:89`), captured by `ProcessBlocks` (`:393`) and checked through `IsStaleBlockPass` (`:433-439`, trace "Soul-Goo block pass
   from before the load stopped"). Both counters are plain Ints, never arrays.
-- **Push-off deferral:** `GooBelt_SoulGooMonitorScript.PushOffDevice` defers when the Soul-Goo is already removing that device
-  (`:560-564`: the inventory equals `_activeBlock`; trace "push-off deferred", `:562`; the caller backs off and retries). RL3.
+- **Push-off deferral (superseded 0.3.172):** `PushOffDevice` deferred when the Soul-Goo was already removing that device; the function is gone with the bondage gag push-off. RL3 now checks the gag is waited out.
 - **Warded charm cache:** `GooBelt_WardedMonitorScript` resolves the Devious Curses charm form once per session (`_charmResolved`,
   `:73`, `:86-109`), so the not-loaded and not-found traces appear at most once. RL4.
 - **Goo Evolution needs Nicole:** `GooBelt_EvolutionQuestScript.Complete` stays at stage 50 and retries when the Nicole alias is empty

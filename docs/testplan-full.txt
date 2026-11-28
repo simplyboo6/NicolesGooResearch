@@ -796,7 +796,8 @@ BG9 — Manual removal during combat
   Expect: the gag is not returned when combat ends; it returns only after the hour (and only once combat is over if the hour passes mid-fight).
 BG10 — Removed by anything else / another mod's gag
   Do: while the goo's gag is off, put on another mod's gag; also have a script unlock the goo's gag.
-  Expect: the goo pushes the other mod's gag off before it refits its own; an unlocked gag is refitted at the next pass.
+  Expect: the other mod's gag stays on, "The goo cannot reach your mouth through that." shows once, and the goo refits its own gag
+      a moment after the other gag comes off; an unlocked gag is refitted at the next pass.
 BG11 — Save/load mid-timer
   Do: remove the gag, save, reload, wait out the hour; also save/reload with the gag out in combat.
   Expect: the monitor wakes after the load; the gag still returns on time.
@@ -866,7 +867,7 @@ BM6 — Engaging over another mod's devices
   Do: wear another mod's armbinder (or other heavy bondage) or gag and engage bondage mode; then remove
       that item.
   Expect: the engage succeeds (bondage mode is on). Once the other mod's item is removed, the goo binds
-      the arms or fits its gag within about 5 seconds (another mod's removable gag is pushed off at once).
+      the arms or fits its gag within about 5 seconds (another mod's gag, removable or not, is waited out and shows "The goo cannot reach your mouth through that." once).
 BM7 — No manual equip
   Do: while bondage mode is off, `help "Soul-Goo" 4` and `player.additem` the Soul-Goo Large Ball Gag (any color) and each
       restraint (0008AE, 0008B0, 0008B2, 0008B4), then equip each from the inventory.
@@ -1282,11 +1283,11 @@ TW10 — Nicole engages bondage mode
       cuffs are worn) are fitted. Afterward "Engage bondage mode" is not offered (it is on), "Release
       bondage mode" is not offered while the lockout runs, and both "Extend the ward lockout" and
       "Release arm bindings" and "Remove gag for an hour" work.
-TW11 — Nicole removes another mod's gag, waits out its armbinder (changed 0.3.127)
+TW11 — Nicole waits out another mod's gag and armbinder (changed 0.3.172)
   Do: on another save, wear another mod's removable gag and armbinder plus non-Warded arm cuffs, then talk
-      to Nicole.   Expect: the gag is removed (destroyed if destroy-on-remove, otherwise left in the
-      inventory), the armbinder and the other arm cuffs stay, "The goo cannot reach your arms through
-      that." shows once, and the goo's gag fits. Taking the armbinder off makes the goo bind the arms.
+      to Nicole.   Expect: the gag, the armbinder and the other arm cuffs all stay, "The goo cannot reach your mouth through
+      that." and "The goo cannot reach your arms through that." show once each, and nothing is pushed off. Taking the gag off
+      makes the goo fit its gag; taking the armbinder off makes the goo bind the arms.
 TW12 — Blocked gag
   Do: wear a quest or blocked gag (for example a DD quest device) when Nicole engages.   Expect: bondage
       mode is on, "The goo cannot reach your mouth through that." shows once, and the arms still bind; after
@@ -1754,10 +1755,10 @@ RL2 — Soul-Goo load mid-drain
       removing UD device" is the last line, load, and equip another blocked device.
   Expect: the second device is pushed off ("The Soul-Goo pushes the ... off."); "Soul-Goo block pass from before the load
       stopped" appears at most once; blocking is not stuck.
-RL3 — Push-off while blocking
+RL3 — Another mod's gag under the catsuit (changed 0.3.172)
   Do: with bondage mode on and the Soul-Goo catsuit worn, put on another mod's gag.
-  Expect: the gag comes off exactly once. "Soul-Goo is already removing <gag>; push-off deferred" may appear once, followed
-      by a successful retry.
+  Expect: the gag stays on, "The goo cannot reach your mouth through that." shows once, and no "push-off deferred" line appears
+      (bondage mode no longer pushes gags off).
 RL4 — Charm cache
   Do: with Devious Curses installed, wear a Warded piece, shuffle items, and consume the charm through Devious Curses.
   Expect: the charm reforms ("The runes flare, and the charm reforms."); the "Devious Curses not loaded" and "Warding

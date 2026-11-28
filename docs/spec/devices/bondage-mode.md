@@ -106,10 +106,10 @@ it on load:
   Skyrim resumes the Papyrus stacks saved in a save file, so a pass in progress when the save was made resumes on load:
   `Setup` clears the monitor's flags and a generation counter makes the resumed pass stop at its next check
   (the trace "bondage monitor pass from before the load stopped").
-- **Failures back off.** A failed push-off, fit or release is not repeated at once (not within 5
+- **Failures back off.** A failed fit or release is not repeated at once (not within 5
   real seconds, whatever events arrive) and is retried after 60 real seconds, doubling to 600, reset
-  by a clean pass, as well as on the next relevant event. A foreign device that cannot be removed at
-  all (quest or generic-blocked) is waited out by events only, with no timer.
+  by a clean pass, as well as on the next relevant event. Another mod's heavy bondage or gag is never
+  removed: it is waited out by events (and the `ForeignRecheckSeconds` recheck), with no attempt and no backoff.
 - **Combat.** Entering combat takes the gag off at once (state "combat"), after the arm restraint (a combat pass runs the arms
   first, then the gag), unless the goo is mid-way through fitting or removing a device, in which case right after (up to about
   15 to 45 real seconds). About 5 real seconds out of combat the goo fits the gag first, then the arms (a pass outside combat runs the
@@ -156,9 +156,9 @@ arrays): `GooBelt_BondageActive`, the gag's and the arms' release states and the
   bondage mode" ([Removal lockout](warded.md#removal-lockout)). Only the player can engage it (a companion's helper-menu press on the
   player's piece counts, since the wearer is the player).
 - Another mod's heavy bondage (`zad_DeviousHeavyBondage`) or gag (`zad_DeviousGag`) does not stop an engage: bondage mode
-  switches on, and the reconcile deals with the device. Another mod's gag is pushed off before the goo's gag is fitted; another
-  mod's heavy bondage is waited out, re-checked every 5 real seconds (`ForeignRecheckSeconds`) and whenever DD sends
-  `DDI_DeviceRemoved`, and the arms are bound once it is gone. See [Engaged by Nicole](#engaged-by-nicole) for the removal rules
+  switches on, and the reconcile deals with the device. Another mod's gag and heavy bondage are never removed: the goo waits for
+  them, re-checked every 5 real seconds (`ForeignRecheckSeconds`) and whenever DD sends
+  `DDI_DeviceRemoved`, and its gag is fitted and the arms are bound once the device is gone. See [Engaged by Nicole](#engaged-by-nicole) for the removal rules
   and notices.
 - Engaging only sets the state; the next reconcile (0.1 real seconds later) fits the gag and then the arms, and only once
   combat is over (the same rule as every later re-bind).
@@ -167,20 +167,18 @@ arrays): `GooBelt_BondageActive`, the gag's and the arms' release states and the
 
 - Nicole's Trapped in Wards release reply ends by engaging bondage mode for the player, during the
   lockout she has just released ([Trapped in Wards quest](../quests/trapped-in-wards.md#trapped-in-wards-quest)).
-  It is not refused by another mod's devices: before fitting its gag, the goo removes another
-  mod's gag (`zad_DeviousGag`, not our large ball gags). Another mod's arm restraint
-  (`zad_DeviousHeavyBondage`, not our restraints or binding) is never removed: the goo waits for it to
-  come off and binds the arms then. The Warded arm cuffs and any other mod's arm cuffs stay on (they are not heavy bondage).
-- The gag's removal follows the push-off rule of "Another mod's restraint" ([The restraints](#the-restraints)):
-  through the Soul-Goo monitor's blocking removal, destroy-on-remove devices are destroyed and others
-  go back to the inventory. It runs in the reconcile after the dialogue, out of combat.
-- A quest or generic-blocked gag is never removed. Bondage mode is engaged anyway and the goo waits
-  for that device to come off (its inventory or unlock event wakes the monitor), then fits the gag. The
-  foreign-gag wait has its own one-time "The goo cannot reach your mouth through that." notice; the
-  foreign arm restraint wait (any kind, quest or not) keeps "The goo cannot reach your arms through that."
-- The same rules apply to every engage, manual or by Nicole. Once bondage mode is on, however engaged, the goo pushes off
-  another mod's gag whenever it needs to fit its own (for example a removable gag the wearer puts on after taking the goo's
-  gag off), by the same rule; another mod's heavy bondage is always waited out.
+  It is not refused by another mod's devices, and it removes none of them. Another mod's gag
+  (`zad_DeviousGag`, not our large ball gags) and arm restraint (`zad_DeviousHeavyBondage`, not our
+  restraints or binding) are never removed: the goo waits for each to come off and fits its gag or binds the
+  arms then. The Warded arm cuffs and any other mod's arm cuffs stay on (they are not heavy bondage).
+- Another mod's gag, quest or removable, is waited out like its heavy bondage: bondage mode is engaged anyway, and
+  the goo makes no fit attempt and no failure backoff until that device comes off (its inventory, UD unlock or DD
+  `DDI_DeviceRemoved` event wakes the monitor, plus the `ForeignRecheckSeconds` recheck), then fits the gag.
+  The gag wait has its own one-time-per-device notice "The goo cannot reach your mouth through that."; the
+  arm restraint wait keeps "The goo cannot reach your arms through that."
+- The same rules apply to every engage, manual or by Nicole. Once bondage mode is on, however engaged, the goo waits
+  for another mod's gag whenever it needs to fit its own (for example a removable gag the wearer puts on after taking the goo's
+  gag off), the same way; another mod's heavy bondage is waited out too.
 - If bondage mode is already on, nothing changes.
 
 ### The restraints
@@ -212,10 +210,9 @@ arrays): `GooBelt_BondageActive`, the gag's and the arms' release states and the
   a re-bind, the cuffs' tie-up) and another mod's heavy bondage is worn, it never removes it: the goo
   waits, with no fit attempt and no failure backoff, until it comes off (its inventory or unlock event wakes
   the monitor) and binds then. "The goo cannot reach your arms through that."
-  shows once per such device (the same for quest and removable ones). Another mod's gag is different: the goo still
-  pushes it off through the Soul-Goo monitor's blocking removal ([large ball gag](#soul-goo-large-ball-gag-bondage-mode-part-1)): destroy-on-remove devices are destroyed, others stay in the inventory.
-  If the Soul-Goo monitor is already removing that device itself (the wearer also has the catsuit on), the push-off
-  defers with the trace "Soul-Goo is already removing <gag>; push-off deferred" and retries on the next pass.
+  shows once per such device (the same for quest and removable ones). Another mod's gag is waited out the same way
+  ([large ball gag](#soul-goo-large-ball-gag-bondage-mode-part-1)) with "The goo cannot reach your mouth through that." once per
+  such device, whenever the goo needs to fit its own gag (first fit, refit after combat or after a manual removal).
   The goo's arm restraint is then re-tied at the next free moment. The notice above shows once per device, and "The goo closes around your arms again." only when the
   restraint is actually worn and only on a re-bind (after a combat or manual release, or when the
   goo replaces the cuffs' tie-up); the first fit after engaging shows only the engage message.
