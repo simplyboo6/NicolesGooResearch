@@ -614,7 +614,9 @@ SM16 — Load recovery and removal bookkeeping (0.3.176, ~5 min)  (save first)
   Expect: one repair pass completes; no double lock and no pass left with its busy flags set.
   Do: with bondage mode and another mod's armbinder on, get jailed, then fight.
   Expect: combat still frees her arms and gag; the goo binding/gag return after the foreign device is gone; no loop.
-  If it fails: docs/testplan-full.txt RL8-RL15.
+  Do: pickpocket two of Nicole's set pieces in the same trade, then buy a Soul Key and save within about a second and reload.
+  Expect: both pieces come back and her set is complete; the Soul Key notice shows once shortly after the load, never hours later.
+  If it fails: docs/testplan-full.txt RL8-RL15, E9.
 
 Report
 ------

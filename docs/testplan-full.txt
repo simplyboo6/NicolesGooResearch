@@ -1229,6 +1229,9 @@ E9 — Nicole's set
       charm added to you.
   Do: pickpocket one of the pieces.   Expect: it is returned and re-equipped, and the trace shows
       "recovered Nicole's set piece".
+  Do: take two set pieces in the same trade session (for example the belt and bra).   Expect: both are
+      pulled back and Nicole's set is complete; the player keeps neither (each belongs to a separate
+      recovery entry; the log has one "recovered ..." line per piece).
 E9b — Warded belt pickpocket window
   Do: complete Goo Evolution (E8), then straight away look at Nicole's inventory and pickpocket her
       (try Perfect Touch too) before the game day is up.
@@ -2233,6 +2236,9 @@ RL13 — Stale UD unlock, then a new Warded piece
 RL14 — Bra and Soul-Key notices
   Do: buy a Soul Key and unlock the bra recipe, both while the dialogue menu is open.
   Expect: each notification appears after the menu closes.
+  Do: buy a Soul Key and save within about a second, then reload.   Expect: the notice appears once
+      shortly after the load, not later from the previous session's real-time offset; the hood linger
+      does not fire late either.
 RL15 — Sealed foreign device on Nicole
   Do: let another mod lock a sealed device on Nicole with her wards on.
   Expect: "Nicole's devices reject the ..." appears only if it is removed; a device that cannot be removed is retried a few

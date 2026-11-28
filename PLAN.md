@@ -6,11 +6,13 @@ environment commands: `BUILDING.md`; live MO2 path and sibling-repo facts: `WORK
 
 ## Status
 
-Last packaged build 0.3.176 (`main`): verifier PASS 9679, 78 PEX, ESP sha256
+Last packaged build 0.3.177 (`main`): verifier PASS 9679, 78 PEX, ESP sha256
 `766ecb8010f896bb934f78fbbbd49cbb86cf311a0d13ae0d4cebf226746a4f7e`, ZIP sha256
-`38f1320b48e93777259d0ad175554f43ed38f111df1ead4e13fd845bd4229744`; the version history and package gates are in
+`a65453eef46f0cefed37e52b50534de81a38ff214e8ae152f26da12d429d3b2c`; the version history and package gates are in
 `CHANGELOG.md`. Only part of the mod has been play-tested: the open in-game checks are listed in "Open work" below, with
 their steps in `docs/testplan-full.txt` and the shipped smoke run `packaging/TESTPLAN.txt`.
+
+0.3.177 (`main`, 2026-11-28): review fixes for 0.3.176: the theft-recovery queue passes `allowDuplicate = True` on all four parallel lists, and `ResumeNicoleReturn` rebases a pending notice and drops `_hoodLingerAt` on load; the journal cap is `StartMaxAttempts` and the guard makes 20 start calls; verifier PASS 9679, 78 PEX, ESP sha256 `766ecb8010f896bb934f78fbbbd49cbb86cf311a0d13ae0d4cebf226746a4f7e`, ZIP sha256 `a65453eef46f0cefed37e52b50534de81a38ff214e8ae152f26da12d429d3b2c`. Unverified in game (TESTPLAN E9, RL14, SM16).
 
 0.3.176 (`main`, 2026-11-28): the full Papyrus review fixes: a stored deadline plus a load recovery for Nicole's stage-40 return, the guard poll re-armed on load, a 0.05 h game-time floor, a repair generation guard, per-device removal-in-progress bookkeeping (lock records survive an aborted removal and the belt's stale-unlock cleanup drops them), deferred-dialogue notices, an honest retry for Nicole's rejected devices, a deferred theft recovery, and the Evolution/Start and guarded-fit fixes. Verifier PASS 9679, 78 PEX, ESP sha256 `766ecb8010f896bb934f78fbbbd49cbb86cf311a0d13ae0d4cebf226746a4f7e`, ZIP sha256 `38f1320b48e93777259d0ad175554f43ed38f111df1ead4e13fd845bd4229744`. Unverified in game (TESTPLAN RL8-RL15, SM16).
 
@@ -615,6 +617,10 @@ requires an in-game check.
       them (T5, T6, W4, R1-R5).
 - [ ] **[test]** Nicole Warded-belt pickpocket (0.3.73): the Warded belt is not handed over and the
       set stays on her (E9).
+- [ ] **[test]** Nicole's theft recovery stays aligned when two set pieces are taken in one trade (0.3.177, E9):
+      both return, one "recovered Nicole's set piece" trace each.
+- [ ] **[test]** Save immediately after a queued notice (Soul Key or bra recipe) and load (0.3.177, RL14): the
+      notice shows once shortly after the load, never later from the previous session's real-time offset.
 - [ ] **[test]** Nicole's new Dawnguard/Dragonborn spells (0.3.73): she casts them without errors in
       the log (Poison Rune in NPC AI is unverified); no Destruction spells.
 - [ ] **[test]** Nicole wears the Warded belt, bra, collar and both cuffs a day after completion (the Goo-Steel pair gone) and the pickpocket
@@ -762,6 +768,16 @@ Evidence is `file:line` into `Scripts/Source` and the pinned `tools/deps` source
   on a player quest device can be undone by DD's `OnUnequipped`, and a `Utility.Wait` in an inventory event does not hold
   the other threads out. Direct removals use `SetIgnoreUnequip`, and Nicole's theft recovery is deferred to `OnUpdate`
   (`GooBelt_NicoleScript:45`). TESTPLAN RL15.
+- **Parallel StorageUtil lists must add with `allowDuplicate = True` (0.3.177, 2026-11-28 review).** `StorageUtil.FormListAdd`/`IntListAdd`
+  (`tools/deps/PAPYRUS/SRC_PAPUTIL/StorageUtil.psc:24-27`) drop an add whose value is already in that list when the flag is
+  `False`, so four index-aligned lists desync whenever destination, count or attempt repeats. `GooBelt_NicoleScript`'s theft
+  recovery queue now passes `True` on all four adds at both sites; `GooBelt_SoulGooMonitorScript.EnqueueBlock` already did.
+  The recovery loop also pulls every queued piece first and calls `EquipNicoleSet` once after the queue is drained, so the
+  first re-equip cannot fill another stolen piece's slot with a fresh copy before it is pulled back. TESTPLAN E9.
+- **Real-time deadlines do not survive a load (0.3.177).** `Utility.GetCurrentRealTime()` restarts with the session, so
+  `GooBelt_QuestController._noticeAt`/`_hoodLingerAt` are rebased/cleared by `ResumeNicoleReturn` on load: a pending notice
+  is moved to now + `NoticeDelaySeconds` and the hood deadline is dropped (`ResetNicoleCombatHood`/`ScheduleNextWake`).
+  TESTPLAN RL14.
 - **OnCombatStateChanged fires on a change only**, so combat that starts while Nicole is unloaded never reaches the
   controller; `GooBelt_NicoleScript.OnLoad` now calls `SetNicoleInCombat(True)` from the current state. TESTPLAN RL11.
 - **`SetStage` starts a non-running quest** (CK), and `Start()` is true only when it started, so the fitting quests mirror
