@@ -132,7 +132,7 @@ SM4 — Goo Protection: Nicole, the goo test, the key (~3 min)
     [ ] The "The test worked..." topic only appears after the goo has finished (stage 65); after it
         `getstage GooProtection` is 70.
     [ ] The key sale takes the gem and the 500 septims and gives one Soul Key ("Nicole hands you a Soul
-        Key."); `getstage GooProtection` is 100; Nicole wears nothing of ours (her dialogue still refers to the belt).
+        Key."); `getstage GooProtection` is 100; Nicole wears the Goo-Steel belt and bra under her robes, not drawn over them (her dialogue still refers to the belt).
   If it fails: docs/testplan-full.txt P4, P4b, P5, P5b, T10.
 
 SM5 — Goo-Steel bra (~2 min)
@@ -333,7 +333,7 @@ SM12 — The Pure Goo Belt (~4 min)  (save first)
         shows "briefed, threshold=100".
     [ ] "The belt has absorbed 10% of the magicka." and so on, then "The belt has absorbed 100% of the
         magicka."; the objective is "Return to Nicole"; the belt does not evolve; Nicole changes into the
-        Soul-Goo catsuit, gloves, boots, Warded collar, cuffs and belt (no hood, no bra, no robes).
+        Soul-Goo catsuit, gloves, boots, Warded collar, cuffs, belt and bra (no hood, no robes).
     [ ] A plug and the clitoral piercing put back under the belt show normal Difficulty and locks after the belt
         is removed; a plug or piercing under the catsuit alone has normal Difficulty (the catsuit is no cover).
     [ ] With DD's device hider enabled (default), the player's and Nicole's Soul-Goo catsuit stays visible after a load and with
@@ -384,8 +384,8 @@ PS — The Pure Goo Suit  (save first; run after SM12, before SM14)
         fewer interruptions."
     [ ] Talking to Nicole again while the spare suit pieces are still coming off does not repeat the speech.
     [ ] After four days the objective is "I wonder how Nicole's doing. I should go and check on her."; Nicole
-        wears the Light Red Soul-Goo catsuit, gloves and ballet boots with the Warded collar, cuffs and belt
-        (no bra, no hood, no Black Soul-Goo pieces).
+        wears the Light Red Soul-Goo catsuit, gloves and ballet boots with the Warded collar, cuffs, belt and bra
+        (no hood, no Black Soul-Goo pieces).
     [ ] After "I like the new suit. Red suits you." the notification "Nicole's findings have unlocked the
         armored Soul-Goo recipes." shows after the dialogue closes; the forge lists the 24 armored recipes
         and the Red and White Soul-Goo Chastity Belt recipes (1 filled Black Soul Gem, 1 Concentrated Black Goo and 1 Red

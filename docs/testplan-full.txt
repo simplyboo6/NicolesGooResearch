@@ -1046,11 +1046,15 @@ P5 — Confession and repeatable key sale
       Key; no key recipe is added; first purchase completes the quest; later
       purchases still work.
 
-P5b — Nicole wears no belt (flavor text) and pickpocket guard
-  Do: at stage 70+ (before the Warded set), inspect Nicole.   Expect: she wears nothing of ours (no belt, no bra); her dialogue
-      still refers to the belt. Save/reload and confirm the same. After the Warded swap (E9) she wears the collar and cuffs only;
-      try to pickpocket one of those, including with Perfect Touch, and use console `removeitem` to move one to the player.
-  Expect: the piece is returned and re-equipped; the player keeps no duplicate.
+P5b — Nicole wears the Goo-Steel belt and bra under her robes, and the pickpocket guard
+  Do: at stage 70+ (before the Warded set), inspect Nicole and open her trade menu.   Expect: she wears the Goo-Steel belt and
+      bra (shown as worn in her inventory) but they are not drawn over her robes with DD's default hider settings; her robes
+      are not stripped; her dialogue still refers to the belt. Save/reload and confirm the same. After the Warded swap (E9) she
+      wears the Warded belt, bra, collar and cuffs and the Goo-Steel pair is gone; her robes are still on and the belt and bra
+      are still not drawn. Try to pickpocket the belt and the bra, including with Perfect Touch, and use console `removeitem`
+      to move one to the player.
+  Expect: each piece is returned and re-equipped; the player keeps no duplicate.
+  Do (optional): turn DD's hider or its NPC hiding off in its MCM.   Expect: the belt and bra then show over her robes.
   Do: observe Nicole near the farmhouse and in combat with hostile creatures.
   Expect: she works around the forge/smelter area (P5c covers the routine), levels with the player,
       uses Alteration armor/utility, Conjuration summons/undead, and Restoration
@@ -1168,7 +1172,7 @@ E8 — Completion
       Also: weapons can be drawn right after; Papyrus.log shows one removal per piece and no 'forced after the timeout' line.
 E9 — Nicole's set
   Do: wait a game day after completion (or `setstage` and wait), then look at Nicole.   Expect: she
-      wears only the Warded collar and both cuffs over her robes (no belt, no bra, no Goo-Steel belt),
+      wears the Warded belt, bra, collar and both cuffs under her robes (the Goo-Steel belt and bra are gone; the robes stay on and the belt and bra are not drawn over them),
       with no removal lockout on her (no "lockout ... extended" for Nicole in the log) and no ward
       charm added to you.
   Do: pickpocket one of the pieces.   Expect: it is returned and re-equipped, and the trace shows
@@ -1177,7 +1181,7 @@ E9b — Warded belt pickpocket window
   Do: complete Goo Evolution (E8), then straight away look at Nicole's inventory and pickpocket her
       (try Perfect Touch too) before the game day is up.
   Expect: she holds no Warded piece yet (they are added to her only when the set is due), so there is
-      nothing to steal. A Warded belt put in her inventory by console and taken from her is not returned: she never wears one in her robes.
+      nothing to steal. A Warded belt put in her inventory by console and taken from her is returned from the Warded stage on (it is hers then).
   Do: after the swap, steal a Warded piece with Perfect Touch.   Expect: it is returned and re-equipped.
 
 E10 — Save and reload
@@ -1317,8 +1321,8 @@ PG7 — Briefing and 10% notifications
 PG8 — 100% and Nicole's outfit
   Do: reach 100%.   Expect: "The belt has absorbed 100% of the magicka."; the objective "Return to
       Nicole"; the belt does not evolve and no lockout starts. Nicole changes into the seven pieces (Black
-      Soul-Goo catsuit, gloves and ballet boots, Warded collar, both cuffs and belt); she wears no
-      Soul-Goo hood and no Warded bra, the bra she wore under her robes comes off, and the mage robes
+      Soul-Goo catsuit, gloves and ballet boots, Warded collar, both cuffs, belt and bra); she wears no
+      Soul-Goo hood, her Goo-Steel or Warded belt and bra from before are replaced by the Warded pair, and the mage robes
       are gone.
 PG9 — Release and recipe
   Do: talk to Nicole at stage 60 (no prompt to pick).
@@ -1431,7 +1435,7 @@ PS8 — The test and the research
 PS9 — Four days later
   Do: wait four game days after PS8.   Expect: stage 70, the objective "I wonder how Nicole's doing. I should go
       and check on her."; Nicole wears the Light Red Soul-Goo catsuit, gloves and ballet boots plus the Warded
-      belt, collar and both cuffs; no bra and no hood; the Black Soul-Goo pieces are gone from her
+      belt, bra, collar and both cuffs; no hood; the Black Soul-Goo pieces are gone from her
       (`help "Black Soul-Goo" 4` items are not in her inventory); the Soul-Goo monitor logs nothing for the swap
       (reasoned, unverified).
 PS10 — Pickpocketing Nicole
@@ -1775,8 +1779,8 @@ NR-W4 — Her own set changes are untouched
       and off; reload a save with her in the cell.
   Expect: no "GooBelt: rejecting" line and no rejection notification for any of her own pieces (they are quest items).
 NR-W5 — Works before the marriage, from the Warded collar stage
-  Do: repeat NR-W1 right after the Goo Evolution Warded swap (collar and cuffs, no belt), then before it (still in her robes
-      with only the Goo-Steel belt off).
+  Do: repeat NR-W1 right after the Goo Evolution Warded swap (Warded belt, bra, collar and cuffs), then before it (still in her robes
+      with the Goo-Steel belt and bra on).
   Expect: rejected after the swap; before the swap (collar not due) the foreign device stays and nothing is logged.
 NR-W6 — Save and load
   Do: repeat NR-W1 after a save and load (the mod event registrations are not saved).
@@ -1970,7 +1974,7 @@ NR28 — Defaults, and every choice applies
   Do: unlock the controls (NR25) and open the menu. Note nothing changes if you press Done at once. Then, with Nicole beside you, change one group at a
       time and press Done after each: Belt to Goo-Steel, Soul-Goo, none, then Warded; Bra to Warded, Goo-Steel, none; Cuffs to Arms only, Legs only, None, then Both;
       Color to Black, Red and White (with the catsuit, gloves, boots and hood on); Catsuit, Gloves and Boots each off and on; Hood to on, off and Nicole chooses.
-  Expect: the defaults are her current set (Warded belt, no bra, both cuffs, catsuit, gloves and boots on in the Color Red once The Pure Goo Suit is past stage 70
+  Expect: the defaults are her current set (Warded belt and bra, both cuffs, catsuit, gloves and boots on in the Color Red once The Pure Goo Suit is past stage 70
       (else Black), Nicole chooses, wards on). Every suit choice wears the Light armored Soul-Goo pieces of the chosen Color (Black, Red or White), and the other
       colors' pieces and the old unarmored Black ones come off in each slot.
       After Done she says "Hold on. One piece at a time." (clinical) and one piece at a time changes: the alternatives in a slot come off first (belt 49,

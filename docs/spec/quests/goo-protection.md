@@ -18,7 +18,7 @@
 | Belt recipe | Unlocked by reading Nicole's journal |
 | Nicole return | **3 game days** after the belt is equipped |
 | Goo test | Nicole offers **"Okay (eat goo)"** or **"Maybe later"**. **Okay** force-feeds one exact `UD_ConcentratedBlackGoo` (`1553DF:UnforgivingDevices.esp`) via `EquipItem`; **Maybe later** leaves the quest at stage 50 and can be retried. |
-| Nicole after test | Nothing changes visibly: Nicole wears no belt (flavor text only); her dialogue still refers to it |
+| Nicole after test | Nothing changes visibly: Nicole's Goo-Steel belt and bra sit under her robes (hidden by DD NG's hider); her dialogue still refers to the belt |
 | Key source | Nicole sells the actual Soul Key item for 1 filled Black Soul Gem + 500 septims |
 | Key purchase limit | Repeatable, no cap |
 | Bra unlock | Stage-70+ Nicole dialogue; not journal-gated |
@@ -106,7 +106,7 @@ at stage 10 from the guard, stage 20 from Wylandriah, or stage 30 from the journ
 | 50 | Return timer expires | Talk to Nicole | Nicole | Nicole is enabled; the "put on the belt" conversation and the goo-test choices are available |
 | 60 | Player chooses "Okay (eat goo)" | Eat the Concentrated Black Goo | Nicole | Nicole force-feeds exactly one `UD_ConcentratedBlackGoo`; the quest advances automatically to stage 65 |
 | 65 | Goo test result | Talk to Nicole about the goo test | Nicole | The stage-65 result conversation plays Nicole's success lines and advances to stage 70 |
-| 70 | Stage-65 result conversation completes | Ask Nicole for a Soul Key | Nicole | Key purchase, the three top-level topics, and the bra-unlock topic become available; Nicole wears no device |
+| 70 | Stage-65 result conversation completes | Ask Nicole for a Soul Key | Nicole | Key purchase, the three top-level topics, and the bra-unlock topic become available; Nicole wears the Goo-Steel belt and bra under her robes |
 | 100 | First successful key purchase | None | None | Quest completes; repeat purchases remain available |
 
 Rules:
@@ -408,7 +408,7 @@ Dialogue records must carry valid `SNAM` subtype names (`CUST`/`HIT_` as appropr
 - Player has no filled Black Soul Gem or not enough septims.
 - Player buys a key repeatedly.
 - Nicole disabled/enabled across save/reload.
-- Nicole wears no belt or bra in her robes, across save/reload.
+- Nicole wears the Goo-Steel belt and bra under her robes (not drawn over them), across save/reload.
 - Console `SetStage` jumps.
 - No key recipe is available at any forge.
 - Belt recipe is unavailable before the journal is read and available afterward.
@@ -488,7 +488,7 @@ Papyrus scripts must compile, and the package build must succeed.
 - The stage-50 response and both choices disappear after stage 50; the stage-65 result topic
   disappears after stage 70.
 - The key purchase and all three top-level topics are available at stage 70.
-- Nicole wears nothing of ours after the test (no belt, no bra) and keeps it across save/reload.
+- Nicole wears the Goo-Steel belt and bra after the test (under her robes) and keeps them across save/reload.
 - The key sale removes exactly one filled Black Soul Gem and 500 septims, adds one key, and is repeatable.
 - Missing ingredients remove nothing and change no stage.
 - Save/reload works at every stage.

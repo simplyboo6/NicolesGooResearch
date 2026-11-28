@@ -11,6 +11,8 @@ Last packaged build 0.3.129 (`review-cleanup`): verifier PASS 7008, ESP sha256
 `CHANGELOG.md`. Only part of the mod has been play-tested: the open in-game checks are listed in "Open work" below, with
 their steps in `docs/testplan-full.txt` and the shipped smoke run `packaging/TESTPLAN.txt`.
 
+0.3.168 (`nicole-external-voice`, 2026-11-28): Nicole wears a belt and a bra under her robes at every stage (Goo-Steel from Goo Protection stage 70, Warded from the Warded stage), hidden by DD NG's hider; unverified in game (TESTPLAN P5b, E9).
+
 0.3.165 (`nicole-external-voice`, 2026-11-27): our locked devices are moved straight back out of the jail chest (`GooBelt_EquipScript.OnContainerChanged`), and the Warded repair keeps the best copy (`RemoveWeakestCopies`); unverified in game (TESTPLAN TM5c).
 
 0.3.164 (`nicole-external-voice`, 2026-11-27): tempering survives the jail (per-actor temper record, `SetWornTemper`/`GetMaxTemper`), the sync re-equip is verified and hides Devious Interests' keyword for the catsuit; unverified in game (TM5b).
@@ -245,7 +247,7 @@ in `packaging/TESTPLAN.txt`. One reviewer pass run (2026-11-25), findings applie
 - Nicole uses a custom Alteration/Conjuration/Restoration class and `csHumanMagic`-derived
   combat style, a static tiered spell list (no runtime swaps) and a code-owned four-package daily
   routine. Her set pieces cannot be kept by pickpocketing: the placed-NPC script recovers the inventory
-  or rendered piece that is due now and re-equips it (she wears no belt in her robes since 0.3.126).
+  or rendered piece that is due now and re-equips it (since 0.3.168 she wears a belt and a bra under her robes at every stage; DD NG's hider hides them).
 - Manual CK work lives in the CK-editable partial source `assets/ck/GooBelt.esp` (same ModKey as
   the output) and is the only place manual placement, navmesh, decoration, the house interior and
   Nicole's appearance are authored; layout and rules in `assets/ck/README.md`. Code IDs stay below
@@ -594,8 +596,9 @@ requires an in-game check.
       set stays on her (E9).
 - [ ] **[test]** Nicole's new Dawnguard/Dragonborn spells (0.3.73): she casts them without errors in
       the log (Poison Rune in NPC AI is unverified); no Destruction spells.
-- [ ] **[test]** Nicole wears only the Warded collar and both cuffs a day after completion (no belt, no bra) and the pickpocket
-      recovery works with those three pieces (E9).
+- [ ] **[test]** Nicole wears the Warded belt, bra, collar and both cuffs a day after completion (the Goo-Steel pair gone) and the pickpocket
+      recovery works with those pieces (E9).
+- [ ] **[test]** Nicole's robes (0.3.168): she wears the Goo-Steel belt and bra from stage 70 and the Warded belt and bra from the Warded stage, and the robes stay on with the belt and bra not drawn over them under DD's default hider settings (P5b, E9).
 - [ ] **[test]** Save and reload at each Goo Evolution stage (E10).
 - [ ] **[test]** Trapped in Wards: the first lockout after Goo Evolution is held across time and
       reload, the "I, err..." release starts the countdown, and "How long..." shows "Less than a

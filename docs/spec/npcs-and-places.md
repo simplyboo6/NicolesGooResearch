@@ -139,9 +139,14 @@ It disappears once `GooBelt_BraRecipeUnlocked` is set.
 
 ### Nicole's belt
 
-After the forced goo test, Nicole's belt is flavor text only: in her robes she wears no belt
-and no bra. Before the Warded set she wears nothing of ours; in the Warded stage she wears only the Warded collar and both
-cuffs. Her dialogue still refers to the belt. The Warded belt and the Soul-Goo pieces come only with her Soul-Goo outfit.
+After the forced goo test, Nicole wears a belt and a bra under her robes at every stage. From Goo Protection stage 70 she
+wears the Goo-Steel belt and bra; in the Warded stage the Goo-Steel pair comes off first and she wears the Warded belt and bra
+with the Warded collar and both cuffs; the Soul-Goo pieces come only with her Soul-Goo outfit. Her dialogue still refers to
+the belt.
+
+Her belt and bra sit under her robes, and DD NG's device hider hides them there by default (none of her rendered devices
+carries `zad_NoHide`, and the hider hides slots 49 and 56 under body slot 32 for NPCs too). A player who turns DD's hider or
+its NPC hiding off sees them drawn over her robes.
 
 Every device Nicole wears is her own quest-unique copy ("Nicole's Warded Goo-Steel Collar" and so on) that
 no key, lockpick, struggle or cut can remove, and that shows in her inventory and trade menu but cannot be taken (a piece the

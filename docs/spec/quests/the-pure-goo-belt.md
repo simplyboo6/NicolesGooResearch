@@ -126,16 +126,14 @@ At 100%, Nicole changes from her Warded set under her mage robes into this outfi
 gone:
 
 - Black Soul-Goo Catsuit, Gloves and Ballet Boots (the unarmored pieces).
-- Warded Goo-Steel Collar, Cuffs (Arms), Cuffs (Legs) and Chastity Belt.
+- Warded Goo-Steel Collar, Cuffs (Arms), Cuffs (Legs), Chastity Belt and Chastity Bra.
 
-She does not wear the Black Soul-Goo Hood or the Warded Goo-Steel Chastity Bra, and the bra she wore
-under her robes comes off. She explains why in
-[After the quest](#after-the-quest): they are the most uncomfortable pieces, and she feels safe
-enough without them at home.
+She does not wear the Black Soul-Goo Hood. She explains in
+[After the quest](#after-the-quest) that the hood is the most uncomfortable piece. Her bra is the Warded one, as in her robes
+(the spoken line below still mentions leaving off the bra; it predates the bra and needs a re-voice to change).
 
 She keeps this outfit from now on. `EquipNicoleSet` puts her into it, and pickpocket recovery
-covers every worn piece. The Warded bra is not one of her pieces, so a stolen bra is not
-pulled back.
+covers every worn piece, the Warded bra included.
 
 ## Release
 
@@ -223,8 +221,8 @@ conversation.
 - **Belt family**: the quest belt is one of the "one belt at a time" belts. It obeys a Warded lockout
   (sealed) but never starts or extends one, and has no ward charm.
 - **Nicole's outfit**: `EquipNicoleSet` gains a third state, "Soul-Goo outfit due", once the quest
-  reaches stage 60. In that state it takes off the robes and the Warded bra, and wears the seven
-  pieces (three Soul-Goo, four Warded) through `WearNicolePiece`. The outfit change runs straight
+  reaches stage 60. In that state it takes off the robes and the Goo-Steel belt and bra, and wears the eight
+  pieces (three Soul-Goo, five Warded) through `WearNicolePiece`. The outfit change runs straight
   away, so Nicole changes on screen if the player is nearby.
 - **Counter**: the absorbed total and the threshold live on the quest script, as plain variables
   (not arrays, see AGENTS.md); the 10% step last shown is stored too, so a reload does not repeat it.
