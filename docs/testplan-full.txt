@@ -1234,7 +1234,8 @@ E9 — Nicole's set
       recovery entry; the log has one "recovered ..." line per piece).
   Do: take only the inventory item of a piece whose rendered copy stays on her (Perfect Touch can take the
       inventory item while the rendered piece is worn).   Expect: the inventory item is pulled back and
-      equipped again; the device is still locked and removable through UD.
+      equipped again; the device is still locked and removable through UD; the log has no UD
+      "already in inventory. Aborting" warning for it.
   Do: force the second piece's recovery to be deferred (take two pieces while UD is busy, or while another
       device is locking).   Expect: the first pulled piece is still re-applied once the queue drains or the
       second gives up; no piece is left unequipped in her inventory.

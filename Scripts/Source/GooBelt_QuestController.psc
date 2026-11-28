@@ -1228,7 +1228,18 @@ Function WearNicolePiece(Actor akNicole, Armor akInventory, Armor akRendered, Bo
             ; inventory item back and DD/UD keep both equipped, as UD's own trade handler does
             ; (UD_CustomDevice_EquipScript.psc:127-134).
             if UDCDmain && akNicole.GetItemCount(akInventory) > 0 && !akNicole.IsEquipped(akInventory)
+                ; The rendered copy is already worn, so UD's LockDevice sees it in the inventory and aborts with an
+                ; "already in inventory" warning (UD_CustomDevice_EquipScript.psc:670-674). UD's trade handler suppresses
+                ; that OnEquipped with UD_ignoreEvent 0x111 (:132-137); do the same and keep any existing bits.
+                String loc_ignoreKey = "UD_ignoreEvent" + akInventory
+                Int loc_ignore = StorageUtil.GetIntValue(akNicole, loc_ignoreKey, 0)
+                StorageUtil.SetIntValue(akNicole, loc_ignoreKey, Math.LogicalOr(loc_ignore, 0x111))
                 akNicole.EquipItem(akInventory, False, True)
+                if loc_ignore == 0
+                    StorageUtil.UnsetIntValue(akNicole, loc_ignoreKey)
+                else
+                    StorageUtil.SetIntValue(akNicole, loc_ignoreKey, loc_ignore)
+                endif
             endif
         endif
         return

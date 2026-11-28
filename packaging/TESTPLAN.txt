@@ -619,7 +619,8 @@ SM16 — Load recovery and removal bookkeeping (0.3.176, ~5 min)  (save first)
   Do: take only the inventory item of one of her worn pieces (the rendered copy stays on her) while a second piece is
       deferred by a busy UD.
   Expect: the pulled inventory item is equipped again and the deferred piece is either recovered or, after giving up, the
-      first piece is still re-applied; nothing is left unequipped in her inventory.
+      first piece is still re-applied; nothing is left unequipped in her inventory, and the log has no UD
+      "already in inventory. Aborting" warning for the re-equipped piece.
   If it fails: docs/testplan-full.txt RL8-RL15, E9.
 
 Report
