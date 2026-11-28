@@ -328,8 +328,6 @@ Goo-Steel belt and shared device scripts:
 - `GooBelt_BondageGagRenderScript` (`GooBelt_DeviceRenderScript`): the Soul-Goo large ball gags
   ([large ball gag](../devices/bondage-mode.md#soul-goo-large-ball-gag-bondage-mode-part-1)), worn by the player and by Nicole: no key route, the shared bondage Special menu, drool,
   the gag expression on a wearer who is not the player and the monitor wake-up.
-- `GooBelt_SoulGooGagRenderScript` (`GooBelt_DeviceRenderScript`): the legacy Black Soul-Goo Panel Gag, kept only so a worn
-  copy in an old save can be removed; it shows no Special menu switches and still wakes the monitor.
 - `GooBelt_BondageRenderScript` (`GooBelt_DeviceRenderScript`): the four arm restraints of bondage
   mode ([bondage mode](../devices/bondage-mode.md#bondage-mode-part-2)): UD device type by property, the shared bondage Special menu ([Special menu](../devices/bondage-mode.md#the-special-menu)) and the AI priority of a hand restraint.
 - `GooBelt_BondageMonitorScript` (Quest `GooBelt_BondageMonitor`) and `GooBelt_BondagePlayerAlias`

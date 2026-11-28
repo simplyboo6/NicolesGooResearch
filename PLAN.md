@@ -11,7 +11,9 @@ Last packaged build 0.3.129 (`review-cleanup`): verifier PASS 7008, ESP sha256
 `CHANGELOG.md`. Only part of the mod has been play-tested: the open in-game checks are listed in "Open work" below, with
 their steps in `docs/testplan-full.txt` and the shipped smoke run `packaging/TESTPLAN.txt`.
 
-0.3.170 (`nicole-external-voice`, 2026-11-28): bondage mode fits a large ball gag in the catsuit's color, shared with Nicole, removed in combat with the arms and removable for an hour from one shared Special menu (the Warded menu loses its arms button; the panel gag and its plug are retired to a migration-only record); Heavy armored Soul-Goo pieces weigh 40/6/6/6; Nicole's release reply names "your gag" (re-voiced). Verifier PASS 9743 checks, 79 PEX, ESP sha256 `14faadb079555f69bf95f75d1d0c0183d3e95e02916d029dbfb6bfe01ad04c87`, ZIP sha256 `5d091825240503ae25d81cd75f29e189c34205f676d795cf53f433a7c8391fc1`. Unverified in game (TESTPLAN SM9, SM9b-SM9d, SM11, SM8).
+0.3.171 (`nicole-external-voice`, 2026-11-28): the legacy Black Soul-Goo Panel Gag, its records (`0x0008AB`/`0x0008AC` retired), script and migration are removed (saves from before 0.3.170 with a worn panel gag are unsupported); the bondage monitor's combat pass now runs on its own update, not on the combat effect's thread, and logs pass and wake traces, and always leaves a wake pending after combat so the gag and arms are refitted (observed in 0.3.170: not refitted for 2 minutes after a combat that ended mid-removal); Nicole's release reply says "...your arm restraints and gag." (re-voiced). Verifier PASS 9677, 78 PEX, ESP sha256 `9c40c6e670240250c2ad5a94fdb61ccc317a60273693ab90b4fee21a94aed2bb`, ZIP sha256 `3b531cf924058761563f49ccc3f1d60c723a266efcb5ccf6dfb14937349450e8`. Unverified in game (TESTPLAN SM9b, SM9d, SM9e, BG19).
+
+0.3.170 (`nicole-external-voice`, 2026-11-28): bondage mode fits a large ball gag in the catsuit's color, shared with Nicole, removed in combat with the arms and removable for an hour from one shared Special menu (the Warded menu loses its arms button; the panel gag and its plug are retired, the records removed in 0.3.171); Heavy armored Soul-Goo pieces weigh 40/6/6/6; Nicole's release reply names "your gag" (re-voiced). Verifier PASS 9743 checks, 79 PEX, ESP sha256 `14faadb079555f69bf95f75d1d0c0183d3e95e02916d029dbfb6bfe01ad04c87`, ZIP sha256 `5d091825240503ae25d81cd75f29e189c34205f676d795cf53f433a7c8391fc1`. Unverified in game (TESTPLAN SM9, SM9b-SM9d, SM11, SM8).
 
 0.3.169 (`nicole-external-voice`, 2026-11-28): Nicole leaves the Warded bra off in her Soul-Goo and Red outfits, as her line after The Pure Goo Belt says; unverified in game (TESTPLAN PG8, PS9, NR28).
 
@@ -68,13 +70,14 @@ in `packaging/TESTPLAN.txt`. One reviewer pass run (2026-11-25), findings applie
   - [x] Batch C (0.3.93): Warded Special menu to extend the lockout, 30-day lockout cap
     (`docs/spec/devices/warded.md` "Removal lockout"); needs play-testing (TESTPLAN WS1-WS8).
   - [x] Batch A (0.3.94): Soul-Goo panel gag and `GooBelt_BondageMonitor`; built, superseded in 0.3.170 by the large ball gag
-    (`docs/spec/devices/bondage-mode.md` "Soul-Goo Large Ball Gag (bondage mode, part 1)"; TESTPLAN SM9b-SM9d). The BG1-BG12 plug tests are obsolete. Since 0.3.95 the gag comes only from bondage mode.
+    (`docs/spec/devices/bondage-mode.md` "Soul-Goo Large Ball Gag (bondage mode, part 1)"; TESTPLAN SM9b-SM9e). The BG1-BG12 plug tests are obsolete. Since 0.3.95 the gag comes only from bondage mode.
   - [x] Batch B (0.3.95): bondage mode (`docs/spec/devices/bondage-mode.md` "Bondage mode (part 2)"), built; needs play-testing (TESTPLAN
     BM1-BM23). Engaged from the Warded pieces' Special menu; since 0.3.170 "Release arm bindings for an hour" and
     "Remove gag for an hour" are on the shared `GooBelt_BondageSpecialMsg` of the gag and each arm restraint (Soul-Goo armbinder/boxbinder/butterfly, or the nameless
     binding when the Warded cuffs tie the arms; UD opens it directly in inventory-disabled mode); the Warded menu has no arms button any more.
   - [x] Batch 0.3.170: large ball gag shared by the player and Nicole (records `0x000AD6-0x000ADB`, FormList `GooBelt_BondageGags`), combat and manual removal,
-    shared Special menu, plug logic removed, legacy panel gag kept for migration; Heavy armored weights 40/6/6/6. Needs play-testing (TESTPLAN SM9, SM9b-SM9d, SM11, SM8).
+    shared Special menu, plug logic removed, legacy panel gag kept for migration (removed in 0.3.171); Heavy armored weights 40/6/6/6. Needs play-testing (TESTPLAN SM9, SM9b-SM9d, SM11, SM8).
+  - [x] Batch 0.3.171: legacy panel gag and migration removed; combat pass on the monitor's own update with pass and wake traces and a guaranteed after-combat wake; release line "...arm restraints and gag." Needs play-testing (TESTPLAN SM9d, SM9e, BG19).
 - [ ] **Soul-Goo set (`docs/spec/devices/soul-goo.md`):** the Black set built in 0.3.85 (2026-11-13); the armored Heavy/Light sets in Black, Red and White (0.3.103-0.3.106) and the Red/White bondage restraints (0.3.104) are built; in-game acceptance open (TESTPLAN S1-S9, EN1-EN8, AR1-AR9, BC1-BC8, DI1).
   - [x] Batch A: five items (DD Black Ebonite sources, keyword blocking), `CheckConflict` override
     across our families (Soul-Goo belt vs other belts refused), verifier assertions.
@@ -272,10 +275,8 @@ in `packaging/TESTPLAN.txt`. One reviewer pass run (2026-11-25), findings applie
 
 ## Active known-unknowns
 
-- Delete the legacy panel gag records (`GooBelt_SoulGooGag_*`) and `GooBelt_SoulGooGagRenderScript` in a later release with a save cutoff. Kept in 0.3.170
-  only so a worn copy in an old save is removed by the bondage monitor (migration, TESTPLAN SM9d). Deleting a worn record would drop it without UD's removal
-  path: a stale UD slot entry, DD's panel gag faction rank left on the player, and saved script instances for a missing form. Reasoned, unverified.
-- Large ball gag under the Soul-Goo hood and the 0.3.170 combat and menu flow (TESTPLAN SM9b-SM9d; reasoned, unverified): that DD accepts the ball gag with the hood's
+- Jail returns a second copy of a plug or piercing (reasoned from DD NG and vanilla, not ours; not tested without our mod): when the jail strips a worn plug or piercing, DD NG's `zadEquipScript.psc:353-357` `EquipItem` re-creates the stripped worn device on the player, and the vanilla jail then returns the original, so the player ends with two copies. No workaround, by decision. Reasoned, unverified.
+- Large ball gag under the Soul-Goo hood and the 0.3.170 combat and menu flow (TESTPLAN SM9b-SM9e; reasoned, unverified): that DD accepts the ball gag with the hood's
   `zad_PermitOral`, that the shared menu opens from the gag in UD's inventory-disabled mode, and that the game-time wake re-gags after waiting.
 
 - Jail with bondage mode (0.3.166, TM5d): the bondage monitor and temper sync wait while `GooBelt_Utils.IsJailStripRecent` (30 s real time after the last move-back) or a repair is pending; untested in game. A bondage restraint of the wrong color that is fitted anyway keeps its color until it is next bound; no swap exists (not built). Reasoned, unverified: the strip events all fall within the 30 s window.

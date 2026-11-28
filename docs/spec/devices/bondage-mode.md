@@ -44,14 +44,10 @@ in a leveled list.
   Soul-Goo monitor exempts our keyword, and the slots differ (hood `0x1002`, gag `0x4000`). The hood's
   `zad_PermitOral` is reasoned (unverified) to let a gag through DD's own equip-time check; that
   code is only stubs in `tools/deps` (`PLAN.md`, Active known-unknowns). The gag is a ball gag in slot 44, so it sits under
-  the hood's open mouth like the old panel gag did (TESTPLAN SM9d).
-- **The legacy panel gag.** Before 0.3.170 bondage mode fitted the Black Soul-Goo Panel Gag (`GooBelt_SoulGooGag_Inventory` /
-  `_Rendered`, script `GooBelt_SoulGooGagRenderScript`, whose plug the goo pulled in combat). Its records and script are kept
-  only so that a worn copy in an old save can be removed: no list or menu except its own references it, and only the bondage
-  monitor's `GagRendered` / `GagInventory` properties name it. The monitor removes a worn panel gag at its next pass out of
-  combat (an authorized removal), takes the player out of DD's panel gag faction when no panel gag is left, and fits the new
-  gag. The panel gag's script shows no Special menu switches. Deleting the records is deferred to a release with a save cutoff
-  (`PLAN.md`, Active known-unknowns): deleting a worn record would drop it without UD's removal path.
+  the hood's open mouth (TESTPLAN SM9b).
+- **No panel gag.** The Black Soul-Goo Panel Gag of 0.3.94-0.3.169 is gone: its records (`GooBelt_SoulGooGag_Inventory` /
+  `_Rendered`, `0x0008AB` / `0x0008AC`) and script are deleted, with no migration. A save from before 0.3.170 with a panel gag
+  worn is not supported.
 
 ### The Special menu
 
@@ -85,8 +81,8 @@ it on load:
   mode is on ([bondage mode](#bondage-mode-part-2)): the gag's `InitPostPost` and `onRemoveDevicePost` wake it (`Wake`), and the
   alias restarts it on load (`Setup`). Every lock and removal happens in one `Reconcile` pass
   (busy/dirty: an event arriving mid-pass makes it run once more, passes never stack), woken by:
-  the combat ability (below); inventory changes of the player (forwarded by
-  `GooBelt_WardedPlayerAlias`, compared by identity against the cached gag (all three colors and the legacy panel gag), restraint, binding and
+  the combat ability (below, which only schedules a pass on the monitor's own update); inventory changes of the player (forwarded by
+  `GooBelt_WardedPlayerAlias`, compared by identity against the cached gag (all three colors), restraint, binding and
   Warded forms) and UD's `UDEvent_DeviceUnlocked`, 0.1 real seconds later; one real-time wake (the
   5 s after-combat delay, the soon-reconcile after a menu action, backoff retries; a sooner wake is
   never pushed later); and one game-time wake at the earliest manual return of the gag or the arms, which also fires after
@@ -98,7 +94,9 @@ it on load:
   constant self ability, MGEF `GooBelt_BondageCombatEffect` with script
   `GooBelt_BondageCombatEffect`) is on the player. Its one effect carries the condition
   `IsInCombat == 1` on the subject, so the effect starts and finishes with combat and reports to the
-  monitor (`OnCombatChanged`). It is removed again when the monitor goes idle. Reasoned, unverified:
+  monitor (`OnCombatChanged`, which only records the new state, logs it and schedules a real-time wake `SoonSeconds` (0.1 real seconds) later:
+  the pass runs on the monitor's own `OnUpdate`, never on the effect's thread, because the effect instance is deleted when combat
+  ends, possibly mid-pass). It is removed again when the monitor goes idle. Reasoned, unverified:
   that the engine re-evaluates the condition about once a second and fires `OnEffectStart` /
   `OnEffectFinish` on the transitions for the player (PLAN.md Active known-unknowns). A finish that never arrives is covered:
   while in combat the monitor rechecks every 5 real seconds (the pass re-reads `IsInCombat`), which costs nothing
@@ -121,8 +119,14 @@ it on load:
   mouth. It will take hold again in an hour."). It returns after 1 game hour, but only once combat has also ended (a manual
   removal keeps its timer through a fight). Waiting or sleeping past the hour re-gags at the next pass (the game-time wake is
   the earlier of the gag's and the arms' return).
-- **Migration.** A worn legacy panel gag is removed at the next pass out of combat and the normal fit follows (see
-  [the legacy panel gag](#soul-goo-large-ball-gag-bondage-mode-part-1) above).
+- **Combat ending mid-removal.** If combat ends while the goo is still removing the arms or the gag, the pass finishes, and when
+  the gag or arms are still "out for combat" and combat is over, it always leaves a real-time wake pending (at the combat end plus
+  `SoonSeconds`, or `SoonSeconds` if that time has passed), so the gag and arms come back about 5 real seconds after combat.
+- **Traces.** Each line starts "GooBelt: bondage monitor": the combat change (`OnCombatChanged` with the new value); the pass start
+  (generation, in combat, combat over, gag and arms state, worn gag color, worn arm restraint kind); the pass end, listing every
+  wake it scheduled with its delay (retry, after-combat, foreign recheck, combat safety net, due return) or "no real-time wake"; a
+  `ScheduleReal` that keeps an earlier wake (old and requested times); and a call that returns because a pass is busy (seconds
+  busy; once per pass).
 
 ## Bondage mode (part 2)
 
@@ -164,7 +168,7 @@ arrays): `GooBelt_BondageActive`, the gag's and the arms' release states and the
 - Nicole's Trapped in Wards release reply ends by engaging bondage mode for the player, during the
   lockout she has just released ([Trapped in Wards quest](../quests/trapped-in-wards.md#trapped-in-wards-quest)).
   It is not refused by another mod's devices: before fitting its gag, the goo removes another
-  mod's gag (`zad_DeviousGag`, not our large ball gags or the legacy panel gag). Another mod's arm restraint
+  mod's gag (`zad_DeviousGag`, not our large ball gags). Another mod's arm restraint
   (`zad_DeviousHeavyBondage`, not our restraints or binding) is never removed: the goo waits for it to
   come off and binds the arms then. The Warded arm cuffs and any other mod's arm cuffs stay on (they are not heavy bondage).
 - The gag's removal follows the push-off rule of "Another mod's restraint" ([The restraints](#the-restraints)):
@@ -259,7 +263,7 @@ manual removal or a combat release it can come back in a new color if the catsui
 
 The old panel gag stayed black because DD's red and white panel gags (`zadx_RDEGagEbHarnPanelInventory` `011130`,
 `zadx_WTEGagEbHarnPanelInventory` `00F054`) have rendered records (`01112E`, `00F052`) with no armature; the ball gag has all three
-colors, so the panel gag is retired ([legacy panel gag](#soul-goo-large-ball-gag-bondage-mode-part-1): migration only). The invisible binding has no model and no color.
+colors, so the panel gag was retired. The invisible binding has no model and no color.
 
 ### Releasing
 

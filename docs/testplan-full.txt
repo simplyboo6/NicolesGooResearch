@@ -754,9 +754,9 @@ TM8 — Unaffected devices and the log
   Expect: no sync lines for them; no Papyrus errors; GooBeltNative.log shows both thread lines (different ids are expected) and no errors. Send the lines back whether or not
       they look right.
 
-Soul-Goo large ball gag and bondage monitor (0.3.170; BG1-BG18; docs/spec/devices/bondage-mode.md "Soul-Goo Large Ball Gag"; replaces the 0.3.94 panel gag and plug tests)
+Soul-Goo large ball gag and bondage monitor (0.3.171; BG1-BG19; docs/spec/devices/bondage-mode.md "Soul-Goo Large Ball Gag"; replaces the 0.3.94 panel gag and plug tests)
 ------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-Setup: a NEW save (old items keep old script instances) for BG1-BG12; BG15-BG16 need a 0.3.169 save. Have the Soul Key, a lockpick, a Soul-Goo
+Setup: a NEW save (old items keep old script instances) for BG1-BG12; BG16 needs a 0.3.169 save. Have the Soul Key, a lockpick, a Soul-Goo
 hood (S1), bondage mittens, an armbinder, a companion, something to fight and a Red and a White Soul-Goo catsuit (AR1) ready.
 
 BG1 — Fit and hood
@@ -802,7 +802,7 @@ BG11 — Save/load mid-timer
   Expect: the monitor wakes after the load; the gag still returns on time.
 BG12 — Logs
   Do: read Papyrus.0.log after the above.
-  Expect: no errors from GooBelt_BondageGagRenderScript, GooBelt_SoulGooGagRenderScript, GooBelt_BondageMonitorScript,
+  Expect: no errors from GooBelt_BondageGagRenderScript, GooBelt_BondageMonitorScript,
       GooBelt_BondagePlayerAlias, GooBelt_DeviceRenderScript or GooBelt_Utils.
 BG13 — Gag color follows the catsuit
   Do: with a Red, then a White, then a Black catsuit worn (Heavy or Light), engage; then swap the catsuit and remove the gag for an hour.
@@ -812,17 +812,19 @@ BG14 — Nicole's gag in combat (needs NR Bondage on)
   Expect: she wears the shared gag in her Color and answers with the muffled greeting; in the fight her arms come off, then her gag, and she talks
       normally; about 10 seconds after the fight the gag goes back, then the arms, and the muffled greeting returns. Pickpocketing the worn
       gag is recovered, a gag off for combat is not. Her Color change swaps the gag's color; Bondage off removes it; no "answers only to the wards" on her.
-BG15 — Migration of a worn panel gag
-  Do: load a 0.3.169 save with bondage mode on and the Black Soul-Goo Panel Gag worn (once with the plug in, once out); wait out of combat.
-  Expect: the panel gag is removed at the first pass out of combat (none left in the inventory) and the large ball gag is fitted in the catsuit's
-      color; DD no longer treats you as wearing a panel gag (no plug entries); an old timer under the plug keys is ignored.
 BG16 — Migration of Nicole's old gag
   Do: load a 0.3.169 save with Nicole's Bondage on; talk to her; let her Bondage apply twice.
   Expect: her gag is replaced once by a fresh shared gag (no second refit; `GooBelt_NicoleGagRefit` set), she wears one gag only.
 BG17 — Re-voiced Trapped in Wards line
   Do: talk to Nicole at the end of Trapped in Wards (TW5).
-  Expect: her seventh line says "You can ask the goo to temporarily remove your arm restraints or your gag." in her warm voice, no
+  Expect: her seventh line says "You can ask the goo to temporarily remove your arm restraints and gag." in her warm voice, no
       "plug in your gag".
+BG19 — Combat ends while the goo is removing (0.3.171)
+  Do: with bondage mode on, an arm restraint and the gag worn, `tgm`, `player.placeatme 001091B9`, start a fight and end it within a few
+      seconds, while the goo is still taking the arms and gag off.
+  Expect: the gag and then the arms come back about 5 real seconds after combat ends, with no other event needed; Papyrus.0.log shows
+      "GooBelt: bondage monitor" lines for the combat change, the pass start (gag and arms state, worn gag color, arm restraint kind) and
+      the pass end with every wake it scheduled (or "no real-time wake"); the pass is not run from the combat effect's thread.
 BG18 — Heavy armored weights (0.3.170)
   Do: `player.additem` the Heavy Red catsuit, gloves, boots and hood and a Light Red catsuit and gloves; read the item cards and the carried
       weight; also load a 0.3.169 save that already owns Heavy pieces.
@@ -866,7 +868,7 @@ BM6 — Engaging over another mod's devices
   Expect: the engage succeeds (bondage mode is on). Once the other mod's item is removed, the goo binds
       the arms or fits its gag within about 5 seconds (another mod's removable gag is pushed off at once).
 BM7 — No manual equip
-  Do: while bondage mode is off, `help "Soul-Goo" 4` and `player.additem` the gag (0008AB) and each
+  Do: while bondage mode is off, `help "Soul-Goo" 4` and `player.additem` the Soul-Goo Large Ball Gag (any color) and each
       restraint (0008AE, 0008B0, 0008B2, 0008B4), then equip each from the inventory.
   Expect: each is refused and unequipped with "The goo answers only to the wards."; the log shows
       "OnEquippedFilter refuses ... not equipped by bondage mode".
@@ -1250,7 +1252,7 @@ TW4 — Extra roll while held
       second "held" line and the held total grows by the new roll.
 TW5 — Release
   Do: talk to Nicole and choose "I, err... did something I shouldn't have...".   Expect: her nine
-      lines (the last six are about bondage mode, TW10; the seventh says "...remove your arm restraints or your gag.", re-voiced in 0.3.170, BG17); the objective changes to "Ask Nicole how long until the goo relaxes"; the trace shows
+      lines (the last six are about bondage mode, TW10; the seventh says "...remove your arm restraints and gag.", re-voiced in 0.3.171, BG17); the objective changes to "Ask Nicole how long until the goo relaxes"; the trace shows
       "extended by N day(s) (released from hold)"; the countdown now runs and the topic is gone.
       Also: weapons can be drawn right after; Papyrus.log shows one removal per piece and no 'forced after the timeout' line.
 TW6 — How long

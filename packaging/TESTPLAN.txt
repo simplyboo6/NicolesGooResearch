@@ -66,7 +66,8 @@ Contents
  SM9  Bondage mode, large ball gag, save/reload, lockout end (~3 min)
  SM9b Gag and arms: menu, manual removal, combat, wait    (~5 min)
  SM9c Nicole's gag in combat (needs SM15 first)           (~3 min)
- SM9d Migration from the old panel gag                    (~3 min, old saves)
+ SM9d Nicole's old gag refit                              (~2 min, old saves)
+ SM9e Combat ends while the goo is removing                (~3 min)
  SM10 Black Soul-Goo set                                 (~2 min)
  SM10d Jail repair                                       (~6 min)
  SM11 Armored sets, enchanter and colors               (~3 min)
@@ -212,7 +213,7 @@ SM8 — Trapped in Wards: Nicole engages bondage mode (~3 min)
         one is destroyed, the other is in the inventory), then the large ball gag (in the color of your catsuit, black with none) locks on. The other
         mod's armbinder stays on, "The goo cannot reach your arms through that." shows once, and the
         arms are tied (the Warded arm cuffs tie them, with no restraint model) once it is taken off.
-    [ ] The reply's seventh line says "You can ask the goo to temporarily remove your arm restraints or your gag." (0.3.170:
+    [ ] The reply's seventh line says "You can ask the goo to temporarily remove your arm restraints and gag." (0.3.171:
         re-voiced; it plays in her voice, warm, with no leftover "plug in your gag").
     [ ] "How long..." gives "It will probably be about..." and a box ("Less than a day", "1 day" or "N days"); the
         Trapped in Wards quest completes.
@@ -276,17 +277,23 @@ SM9c — Nicole's gag in combat (0.3.170, ~3 min)
     [ ] Changing her Color swaps the gag's color; Bondage off removes the gag; no "answers only to the wards" notice on her.
   If it fails: docs/testplan-full.txt NR1-NR43, SM15.
 
-SM9d — Migration from the old panel gag (0.3.170, ~3 min, needs saves from 0.3.169 or earlier)
-  Do: (1) Load a save made with bondage mode on and the Black Soul-Goo Panel Gag worn (try one with the plug in and one with
-      it out); wait out of combat. (2) Load a 0.3.169 save with Nicole's Bondage on and talk to her.
+SM9d — Nicole's old gag refit (0.3.170, ~2 min, needs a save from 0.3.169 or earlier)
+  Do: Load a 0.3.169 save with Nicole's Bondage on and talk to her. (Saves with a worn panel gag are not supported since 0.3.171.)
   Check:
-    [ ] (1) At the first pass out of combat the panel gag is removed (nothing left in the inventory) and the large ball gag
-        is fitted in the catsuit's color; its menu is the shared one.
-    [ ] (1) DD no longer treats you as wearing a panel gag (no plug entries in UD's device menu).
-    [ ] (1) A manual-removal timer saved under the old plug keys is ignored; the gag is simply refitted.
-    [ ] (2) Nicole's gag is replaced once by a fresh shared gag; she wears one gag only and the muffled talk works.
-    [ ] No Papyrus errors naming GooBelt_SoulGooGagRenderScript or GooBelt_BondageGagRenderScript.
+    [ ] Nicole's gag is replaced once by a fresh shared gag; she wears one gag only and the muffled talk works.
+    [ ] No second refit at the next apply.
+    [ ] No Papyrus errors naming GooBelt_BondageGagRenderScript.
   If it fails: send Papyrus.0.log and the save.
+
+SM9e — Combat ends while the goo is still removing (0.3.171, ~3 min)
+  Do: With bondage mode on, an armbinder (or other arm restraint) and the gag worn, `tgm`, `player.placeatme 001091B9` and start a
+      fight; kill or flee the enemy within a few seconds, while the goo is still taking the arms and gag off.
+  Check:
+    [ ] The gag and arms come back about 5 seconds after combat ends, without waiting for another event (gag first, then arms).
+    [ ] Papyrus.0.log shows "GooBelt: bondage monitor" lines: the combat change, the pass start (gag and arms state, worn gag color,
+        arm restraint kind), and the pass end listing its wakes (or "no real-time wake" outside combat).
+    [ ] The pass runs from the monitor's own update (no pass trace from the combat effect's thread).
+  If it fails: send Papyrus.0.log (the "GooBelt: bondage monitor" lines).
 
 Soul-Goo sets (~5 min)
 ----------------------

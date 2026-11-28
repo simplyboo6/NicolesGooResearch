@@ -101,6 +101,8 @@ Reused IDs: `0x000AD6-0x000ADB` were Nicole-only gag records until 0.3.170; they
 `GooBelt_SoulGoo{Black,Red,White}Gag_*` large ball gags (EditorIDs `GooBelt_SoulGoo{Black,Red,White}Gag_Inventory` / `_Rendered`), and the FormList
 `GooBelt_BondageGags` has its own ID at `0x000AF0` (`0x000AEE` and `0x000AEF` stay retired).
 
+`0x0008AB` and `0x0008AC` (the Black Soul-Goo Panel Gag, `GooBelt_SoulGooGag_Inventory` / `_Rendered`) are retired since 0.3.171: never reuse them.
+
 The placed references `GooBelt_JournalRef`, `GooBelt_NicoleRef`, `GooBeltNicoleHouseInterior`,
 `GooBelt_NicoleHouseMapMarker`, `GooBelt_Forge` and `GooBelt_Smelter` are manual-source owned and keep their
 FormIDs for save stability. Code-owned FormIDs stay below `0x1000`; new records created in Creation Kit use
