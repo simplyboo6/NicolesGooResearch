@@ -6,11 +6,13 @@ environment commands: `BUILDING.md`; live MO2 path and sibling-repo facts: `WORK
 
 ## Status
 
-Last packaged build 0.3.177 (`main`): verifier PASS 9679, 78 PEX, ESP sha256
+Last packaged build 0.3.178 (`main`): verifier PASS 9679, 78 PEX, ESP sha256
 `766ecb8010f896bb934f78fbbbd49cbb86cf311a0d13ae0d4cebf226746a4f7e`, ZIP sha256
-`a65453eef46f0cefed37e52b50534de81a38ff214e8ae152f26da12d429d3b2c`; the version history and package gates are in
+`27745469240af8e23a3dd49b7fd85e6abfc49a6702caa34b056f48c772fe45e9`; the version history and package gates are in
 `CHANGELOG.md`. Only part of the mod has been play-tested: the open in-game checks are listed in "Open work" below, with
 their steps in `docs/testplan-full.txt` and the shipped smoke run `packaging/TESTPLAN.txt`.
+
+0.3.178 (`main`, 2026-11-28): review fixes for 0.3.177: the theft-recovery re-apply obligation is stored in `RecoveryRestoreKey` across updates and a save, and `WearNicolePiece` re-equips the pulled inventory item when the rendered copy stayed worn; verifier PASS 9679, 78 PEX, ESP sha256 `766ecb8010f896bb934f78fbbbd49cbb86cf311a0d13ae0d4cebf226746a4f7e`, ZIP sha256 `27745469240af8e23a3dd49b7fd85e6abfc49a6702caa34b056f48c772fe45e9`. Unverified in game (TESTPLAN E9, SM16).
 
 0.3.177 (`main`, 2026-11-28): review fixes for 0.3.176: the theft-recovery queue passes `allowDuplicate = True` on all four parallel lists, and `ResumeNicoleReturn` rebases a pending notice and drops `_hoodLingerAt` on load; the journal cap is `StartMaxAttempts` and the guard makes 20 start calls; verifier PASS 9679, 78 PEX, ESP sha256 `766ecb8010f896bb934f78fbbbd49cbb86cf311a0d13ae0d4cebf226746a4f7e`, ZIP sha256 `a65453eef46f0cefed37e52b50534de81a38ff214e8ae152f26da12d429d3b2c`. Unverified in game (TESTPLAN E9, RL14, SM16).
 
@@ -619,6 +621,8 @@ requires an in-game check.
       set stays on her (E9).
 - [ ] **[test]** Nicole's theft recovery stays aligned when two set pieces are taken in one trade (0.3.177, E9):
       both return, one "recovered Nicole's set piece" trace each.
+- [ ] **[test]** Recovery of an inventory item whose rendered copy stayed worn, and after a deferred piece gives up
+      (0.3.178, E9): the pulled inventory item is equipped again and the earlier pulled piece is still re-applied.
 - [ ] **[test]** Save immediately after a queued notice (Soul Key or bra recipe) and load (0.3.177, RL14): the
       notice shows once shortly after the load, never later from the previous session's real-time offset.
 - [ ] **[test]** Nicole's new Dawnguard/Dragonborn spells (0.3.73): she casts them without errors in
@@ -773,7 +777,10 @@ Evidence is `file:line` into `Scripts/Source` and the pinned `tools/deps` source
   `False`, so four index-aligned lists desync whenever destination, count or attempt repeats. `GooBelt_NicoleScript`'s theft
   recovery queue now passes `True` on all four adds at both sites; `GooBelt_SoulGooMonitorScript.EnqueueBlock` already did.
   The recovery loop also pulls every queued piece first and calls `EquipNicoleSet` once after the queue is drained, so the
-  first re-equip cannot fill another stolen piece's slot with a fresh copy before it is pulled back. TESTPLAN E9.
+  first re-equip cannot fill another stolen piece's slot with a fresh copy before it is pulled back. The "re-apply owed"
+  flag is a StorageUtil int on Nicole (`RecoveryRestoreKey`), so it survives a deferred entry, a give-up and a save; and
+  `WearNicolePiece` re-equips the pulled inventory item when the rendered copy stayed worn (UD's trade handler behavior,
+  `UD_CustomDevice_EquipScript.psc:127-134`). TESTPLAN E9.
 - **Real-time deadlines do not survive a load (0.3.177).** `Utility.GetCurrentRealTime()` restarts with the session, so
   `GooBelt_QuestController._noticeAt`/`_hoodLingerAt` are rebased/cleared by `ResumeNicoleReturn` on load: a pending notice
   is moved to now + `NoticeDelaySeconds` and the hood deadline is dropped (`ResetNicoleCombatHood`/`ScheduleNextWake`).

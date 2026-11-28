@@ -1220,8 +1220,16 @@ Function WearNicolePiece(Actor akNicole, Armor akInventory, Armor akRendered, Bo
         if UDCDmain && !GooBelt_Utils.FindUdDevice(akNicole, UDCDmain, akInventory, akRendered)
             ; UD has no device script for it (e.g. it was worn without DD's lock flow), so UD cannot unlock it later.
             Debug.Trace("GooBelt: Nicole wears " + akRendered + " but UD has no device script for it; not re-locked")
-        elseif !akNicole.IsEquipped(akRendered)
-            akNicole.EquipItem(akRendered, True, True)
+        else
+            if !akNicole.IsEquipped(akRendered)
+                akNicole.EquipItem(akRendered, True, True)
+            endif
+            ; The rendered copy can stay worn while only the inventory item was taken; the theft recovery pulls the
+            ; inventory item back and DD/UD keep both equipped, as UD's own trade handler does
+            ; (UD_CustomDevice_EquipScript.psc:127-134).
+            if UDCDmain && akNicole.GetItemCount(akInventory) > 0 && !akNicole.IsEquipped(akInventory)
+                akNicole.EquipItem(akInventory, False, True)
+            endif
         endif
         return
     endif

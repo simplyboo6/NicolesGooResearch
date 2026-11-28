@@ -616,6 +616,10 @@ SM16 — Load recovery and removal bookkeeping (0.3.176, ~5 min)  (save first)
   Expect: combat still frees her arms and gag; the goo binding/gag return after the foreign device is gone; no loop.
   Do: pickpocket two of Nicole's set pieces in the same trade, then buy a Soul Key and save within about a second and reload.
   Expect: both pieces come back and her set is complete; the Soul Key notice shows once shortly after the load, never hours later.
+  Do: take only the inventory item of one of her worn pieces (the rendered copy stays on her) while a second piece is
+      deferred by a busy UD.
+  Expect: the pulled inventory item is equipped again and the deferred piece is either recovered or, after giving up, the
+      first piece is still re-applied; nothing is left unequipped in her inventory.
   If it fails: docs/testplan-full.txt RL8-RL15, E9.
 
 Report

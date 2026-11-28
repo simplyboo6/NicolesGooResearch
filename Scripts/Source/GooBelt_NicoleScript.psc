@@ -185,6 +185,9 @@ String Property RecoveryQueueKey = "GooBelt_NicoleRecoveryQueue" AutoReadOnly
 String Property RecoveryDestKey = "GooBelt_NicoleRecoveryDest" AutoReadOnly
 String Property RecoveryCountKey = "GooBelt_NicoleRecoveryCount" AutoReadOnly
 String Property RecoveryAttemptKey = "GooBelt_NicoleRecoveryAttempts" AutoReadOnly
+; Set while a pulled piece still needs the set re-applied. It survives updates (and a save), so a deferred piece that later
+; gives up does not strand the earlier pulled piece unequipped.
+String Property RecoveryRestoreKey = "GooBelt_NicoleRecoveryRestore" AutoReadOnly
 Int Property MaxRecoveryAttempts = 10 AutoReadOnly
 String Property LockedEventName = "UDEvent_DeviceLocked" AutoReadOnly
 String Property EquippedEventName = "DDI_DeviceEquipped" AutoReadOnly
@@ -225,7 +228,8 @@ Function WatcherLoaded()
     endwhile
     _rejecting = False
     UnregisterForUpdate()
-    if StorageUtil.FormListCount(Self, RecoveryQueueKey) > 0
+    if StorageUtil.FormListCount(Self, RecoveryQueueKey) > 0 \
+        || StorageUtil.GetIntValue(Self, RecoveryRestoreKey, 0) == 1
         RegisterForSingleUpdate(RecoveryDelaySeconds)
     elseif StorageUtil.FormListCount(Self, RejectQueueKey) > 0
         RegisterForSingleUpdate(RejectDelaySeconds)
@@ -321,7 +325,7 @@ Event OnUpdate()
 
     ; Theft recoveries first: they may re-equip her set before the rejection pass judges devices. The counts are
     ; snapshots, so an entry re-queued by a deferral is left for the next update rather than retried in this loop.
-    Bool loc_restore = False
+    Bool loc_restore = StorageUtil.GetIntValue(Self, RecoveryRestoreKey, 0) == 1
     Int loc_recoveries = StorageUtil.FormListCount(Self, RecoveryQueueKey)
     while loc_recoveries > 0
         loc_recoveries -= 1
@@ -331,13 +335,20 @@ Event OnUpdate()
         Int loc_attempt = StorageUtil.IntListShift(Self, RecoveryAttemptKey)
         if loc_piece && RecoverStolenPiece(loc_piece as Armor, loc_dest as ObjectReference, loc_count, loc_attempt)
             loc_restore = True
+            StorageUtil.SetIntValue(Self, RecoveryRestoreKey, 1)
         endif
     endwhile
-    ; Pull every stolen piece before re-applying the set once; a deferred entry waits for the next update.
+    ; Pull every stolen piece before re-applying the set once; a deferred entry waits for the next update, and the key
+    ; keeps the obligation alive across that wait (including a give-up and a save).
     if loc_restore && StorageUtil.FormListCount(Self, RecoveryQueueKey) == 0
         GooBelt_QuestController loc_controller = GooProtection as GooBelt_QuestController
         if loc_controller
+            ; Clear the obligation only after the re-apply: a save between the two lines then re-applies again on load.
             loc_controller.EquipNicoleSet()
+            StorageUtil.UnsetIntValue(Self, RecoveryRestoreKey)
+        else
+            StorageUtil.UnsetIntValue(Self, RecoveryRestoreKey)
+            Debug.Trace("GooBelt: recovery re-apply skipped; Goo Protection controller missing")
         endif
     endif
 
@@ -357,8 +368,9 @@ Event OnUpdate()
     SweepStamps()
     _rejecting = False
     UnregisterForUpdate()
-    ; An entry queued after the last look above is not lost.
-    if StorageUtil.FormListCount(Self, RecoveryQueueKey) > 0
+    ; An entry queued after the last look above is not lost; a re-apply owed across updates stays armed too.
+    if StorageUtil.FormListCount(Self, RecoveryQueueKey) > 0 \
+        || StorageUtil.GetIntValue(Self, RecoveryRestoreKey, 0) == 1
         RegisterForSingleUpdate(RecoveryDelaySeconds)
     elseif StorageUtil.FormListCount(Self, RejectQueueKey) > 0
         RegisterForSingleUpdate(RejectDelaySeconds)
