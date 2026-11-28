@@ -43,6 +43,8 @@ Then enable GooBelt.esp after its masters, in this order:
                                      its Black Ebonite armor addons and texture sets; it is also a
                                      master of Unforgiving Devices)
   UnforgivingDevices.esp            (its dialogue lines that Nicole speaks are voiced in the core install)
+  Fuz Ro D-oh                       (silent lines for the guards and Wylandriah: their added lines have no
+                                     voice files and need it to play. Nicole's own lines are voiced)
 Optional:
   Devious Curses.esp                (guard visibility, and the Warded ward charm)
   powerofthree's Papyrus Extender   (SKSE plugin; puts back plugs and piercings removed from
@@ -56,8 +58,6 @@ Optional:
                                      Nicole's voice for NFF: optional installer choice, needs nwsFollowerFramework.esp)
   Devious Lore                      (Nicole's voice for Devious Lore: optional installer choice, needs Devious Lore.esp)
   SexLab Romance                    (Nicole's voice for SexLab Romance: optional installer choice, needs SexLab Romance.esp)
-  Fuz Ro D-oh                       (Wylandriah's and the guards' lines are unvoiced; without it they
-                                     may skip. Nicole's own lines are voiced)
   KS Hairdos SSE                    (KS Hairdo's.esp; only for the installer's "KS Hairdos hair" option, which
                                      installs the optional patch GooBelt - KS Hair.esp: Nicole gets the hair
                                      "0Nomi". It masters KS Hairdo's.esp; GooBelt.esp does not)

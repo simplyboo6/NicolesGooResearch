@@ -20,7 +20,7 @@
 - Her alias is required and forced to her placed reference. It must use `AllowDisabled` and
   `AllowReserved`: `FreeformRiften14` reserves Wylandriah's reference, and omitting
   `AllowReserved` prevents the required alias from filling and stops the quest at stage 0.
-- No new voice assets for Wylandriah or the guards; use existing Wylandriah voice lines or Fuz Ro D-oh silent voice. (Nicole's
+- No new voice assets for Wylandriah or the guards; use existing Wylandriah voice lines or Fuz Ro D-oh silent voice (a required dependency). (Nicole's
   own lines are voiced: see "Nicole".)
 
 ## Nicole

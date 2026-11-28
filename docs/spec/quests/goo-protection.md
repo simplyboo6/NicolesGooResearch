@@ -493,6 +493,6 @@ Papyrus scripts must compile, and the package build must succeed.
 - The key sale removes exactly one filled Black Soul Gem and 500 septims, adds one key, and is repeatable.
 - Missing ingredients remove nothing and change no stage.
 - Save/reload works at every stage.
-- Fuz Ro D-oh subtitles work if used.
+- Fuz Ro D-oh (required) supplies the silent voice for these lines.
 - Nicole's exported face renders correctly (no dark/gray face or tint mismatch), she moves at
   normal speed, and the house map marker starts undiscovered and supports fast travel once discovered; all survive save/reload.

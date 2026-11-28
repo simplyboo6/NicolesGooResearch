@@ -42,7 +42,7 @@ sources.
 
 - **Required:** Skyrim SE/AE including the Dawnguard and Dragonborn DLC (both are masters),
   SKSE64, PapyrusUtil (`StorageUtil`), SexLab (a master; no script calls it), Devious Devices NG with the DD SE/AE 5.2
-  assets (`zadLibs`, `zadNativeFunctions`), and Unforgiving Devices (`UDCustomDeviceMain`). Address Library for SKSE Plugins
+  assets (`zadLibs`, `zadNativeFunctions`), Unforgiving Devices (`UDCustomDeviceMain`), and Fuz Ro D-oh (silent lines for the guards and Wylandriah: their added lines have no voice files and need it to play; Nicole's lines are voiced). Address Library for SKSE Plugins
   is needed directly only by the optional tempering plugin ([Tempering](devices/soul-goo.md#tempering-optional)).
 - **Masters, in order:** `Skyrim.esm`, `Dawnguard.esm`, `Dragonborn.esm`, `SexLab.esm`,
   `Devious Devices - Assets.esm`, `Devious Devices - Integration.esm`,
@@ -51,8 +51,7 @@ sources.
   Phase 5 adds `HearthFires.esm` between `Dawnguard.esm` and `Dragonborn.esm`
   ([Nicole's Ring](quests/nicoles-ring.md#dependencies)).
 - **Optional:** Devious Curses (soft dependency: the plugin does not master it, and runtime code
-  guards use of it with `Game.GetModByName("Devious Curses.esp") != 255`); Fuz Ro D-oh (covers
-  the unvoiced Wylandriah and guard lines; Nicole's lines are voiced); KS Hairdos SSE (soft dependency: `GooBelt.esp` does not master `KS Hairdo's.esp`; the FOMOD step "Nicole's hair" offers "Vanilla hair" (selected by default unless `KS Hairdo's.esp` is active) or "KS Hairdos hair" (selected by default when it is), which installs the optional patch `GooBelt - KS Hair.esp`, a records-only override giving Nicole the KS hair "0Nomi"; the patch masters `KS Hairdo's.esp`); powerofthree's Papyrus Extender (puts back plugs and piercings removed from
+  guards use of it with `Game.GetModByName("Devious Curses.esp") != 255`); KS Hairdos SSE (soft dependency: `GooBelt.esp` does not master `KS Hairdo's.esp`; the FOMOD step "Nicole's hair" offers "Vanilla hair" (selected by default unless `KS Hairdo's.esp` is active) or "KS Hairdos hair" (selected by default when it is), which installs the optional patch `GooBelt - KS Hair.esp`, a records-only override giving Nicole the KS hair "0Nomi"; the patch masters `KS Hairdo's.esp`); powerofthree's Papyrus Extender (puts back plugs and piercings removed from
   under the Warded belt and bra, [put-back](devices/warded.md#covered-devices-are-put-back); also the Devious Interests
   compatibility of the armored catsuits, see [Soul-Goo](devices/soul-goo.md)); Devious Interests (soft dependency, guarded with
   `Game.GetModByName("DeviousInterests.esp") != 255`; it only enables the ArmorCuirass hide of the armored catsuits); Nether's Follower Framework

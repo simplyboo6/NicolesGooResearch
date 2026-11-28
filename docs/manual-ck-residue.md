@@ -32,7 +32,7 @@ above: `docs/ck-nicole-face.md`.
 Nicole's 108 response lines are voiced by generated `.fuz` files under
 `assets/sound/voice/GooBelt.esp/GooBelt_NicoleVoice/`, made by `tools/generate-voice.sh` (`BUILDING.md`,
 `tools/voice/README.md`); no CK voice step is required. The Wylandriah and guard lines this mod adds are still
-unvoiced. Fuz Ro D-oh - Silent Voice is an accepted soft dependency that makes them readable and gives
+unvoiced. Fuz Ro D-oh - Silent Voice is a required dependency that makes them readable and gives
 responses a duration. Source:
 [Fuz Ro D-oh](https://www.nexusmods.com/skyrimspecialedition/mods/15109).
 

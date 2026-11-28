@@ -1562,7 +1562,7 @@ LC6 — Restart and log
 
 Nicole's voice (NV1-NV17, 0.3.124-0.3.150; docs/spec/npcs-and-places.md "Nicole's voice")
 -------------------------------------------------------------------------------------------
-Setup: any save where Nicole can talk (SM4 / PS). Subtitles on. Fuz Ro D-oh may be installed or not; it must make no
+Setup: any save where Nicole can talk (SM4 / PS). Subtitles on. Fuz Ro D-oh is required (for the guards and Wylandriah); it must make no
 difference to her lines.
 
 NV1 — Her lines play in her voice

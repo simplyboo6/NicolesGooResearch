@@ -28,13 +28,13 @@ For spoilers and additional information check [`docs/spec/README.md`](docs/spec/
   `Devious Devices - Expansion.esm` must be the Devious Devices NG version: the Black Soul-Goo
   items use its Black Ebonite devices. Unforgiving Devices masters it too.
 - Unforgiving Devices.
+- Fuz Ro D-oh: silent lines for the guards and Wylandriah. Their added dialogue lines have no voice files and need it to play. Nicole's own lines are voiced.
 - Skyrim's Dawnguard and Dragonborn DLC (included with SE/AE): some of Nicole's spells.
 
 **Optional**
 
 - Devious Curses: Guard visibility and the Warding Charm.
   Without Devious Curses the warded devices don't make sense.
-- Fuz Ro D-oh: Wylandriah's and the guards' added lines are unvoiced. Without it those lines may skip or take a long time. Nicole's own lines are voiced and do not need it.
 - KS Hairdos SSE (`KS Hairdo's.esp`): only for the installer's "KS Hairdos hair" option (step "Nicole's hair"), which installs the optional patch `GooBelt - KS Hair.esp` and gives Nicole the KS Hairdos hair "0Nomi". The default is "Vanilla hair". `GooBelt.esp` does not master it; the patch does.
 - powerofthree's Papyrus Extender: puts back plugs and piercings removed from under the Warded belt or bra (for example by the Devious Curses Magic Key). Also needed, with Devious Interests, for the armored Soul-Goo catsuits to stay worn.
 - Devious Interests (`DeviousInterests.esp`): detected at runtime; only changes how the armored Soul-Goo catsuits are kept on (with powerofthree's Papyrus Extender).
