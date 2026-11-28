@@ -107,6 +107,8 @@ Bool _awake = False
 ; arrives, and bumps _passGeneration so a resumed thread stops instead of touching the flags.
 Bool _busy = False
 Bool _dirty = False
+; Set once the pass-busy trace has been written for the running pass; reset when a pass starts.
+Bool _busyTraced = False
 ; Changes whenever _busy is cleared from outside the pass that holds it (Setup, the stale watchdog); every pass captures
 ; it when it takes _busy and stops, touching nothing, once it differs. A plain Int, never an array.
 Int _passGeneration = 0
@@ -345,17 +347,19 @@ Event OnDDDeviceRemoved(Form akInventory, Form akKeyword, Form akActor)
     endif
 EndEvent
 
-; The hidden combat ability's effect script reports here (GooBelt_BondageCombatEffect). Combat starting is acted on at
-; once, on the caller's thread, so the arms and gag come off without waiting for a timer; combat ending waits out the
-; delay.
+; The hidden combat ability's effect script reports here (GooBelt_BondageCombatEffect). Only the combat flag is recorded and a
+; pass is scheduled a moment later: the pass runs on the monitor's own OnUpdate, never on the effect's thread, because the
+; effect instance is deleted when combat ends, which could cut a pass running on its thread short. Combat ending then waits
+; out the after-combat delay.
 Function OnCombatChanged(Bool abInCombat)
     if !_ready || !_awake
         ; The effect also finishes when the monitor removes the ability on going idle, and the saved _awake can be True
         ; for a moment after a load, before Setup has run.
         return
     endif
+    Debug.Trace("GooBelt: bondage monitor combat changed to " + abInCombat)
     SetCombat(abInCombat)
-    Reconcile()
+    ScheduleReal(SoonSeconds)
 EndFunction
 
 Function SetCombat(Bool abInCombat)
@@ -413,6 +417,7 @@ Function ScheduleReal(Float afSeconds)
     Float loc_now = Utility.GetCurrentRealTime()
     Float loc_at = loc_now + afSeconds
     if _realWakeAt > loc_now && _realWakeAt <= loc_at
+        Debug.Trace("GooBelt: bondage monitor keeps its wake in " + (_realWakeAt - loc_now) + " s (requested " + afSeconds + " s)")
         return
     endif
     _realWakeAt = loc_at
@@ -559,7 +564,13 @@ EndEvent
 Function Reconcile()
     _dirty = True
     if _busy
-        if Utility.GetCurrentRealTime() - _busySince <= StaleBusySeconds
+        Float loc_busyFor = Utility.GetCurrentRealTime() - _busySince
+        if loc_busyFor <= StaleBusySeconds
+            ; Once per pass, so a burst of events cannot flood the log.
+            if !_busyTraced
+                _busyTraced = True
+                Debug.Trace("GooBelt: bondage monitor call returned, a pass has been busy for " + loc_busyFor + " s")
+            endif
             return
         endif
         ; The thread that held _busy is stuck or died: clear it and carry on. The generation bump stops that thread should it
@@ -615,6 +626,14 @@ EndFunction
 Function ReconcileOnce()
     _failed = False
     _pending = False
+    _busyTraced = False
+    Actor loc_player = Game.GetPlayer()
+    Debug.Trace("GooBelt: bondage monitor pass start, generation=" + _passGeneration + " inCombat=" + _inCombat \
+        + " combatOver=" + (!_inCombat && Utility.GetCurrentRealTime() >= _combatEndAt) \
+        + " gagOut=" + StorageUtil.GetIntValue(loc_player, GagOutKey, GagOn) \
+        + " armsOut=" + StorageUtil.GetIntValue(loc_player, ArmsOutKey, ArmsBound) \
+        + " gagColor=" + GooBelt_Utils.WornBondageGagColor(loc_player) \
+        + " armKind=" + GooBelt_Utils.WornArmRestraintKind(loc_player))
     ReconcileSteps()
     Float loc_now = Utility.GetCurrentRealTime()
     if _failed
@@ -641,20 +660,26 @@ EndFunction
 ; After the last pass: goes idle when nothing is left to do, otherwise plans the wakes a pending step needs.
 Function FinishReconcile()
     if !ShouldRun()
+        Debug.Trace("GooBelt: bondage monitor pass end, going idle")
         GoIdle()
         return
     endif
 
     Float loc_now = Utility.GetCurrentRealTime()
+    ; Every real-time wake planned below, for the pass-end trace.
+    String loc_wakes = ""
     if _retryAt > loc_now
         ScheduleReal(_retryAt - loc_now)
+        loc_wakes += " retry=" + (_retryAt - loc_now)
     endif
     if !_inCombat && _combatEndAt > loc_now
         ScheduleReal(_combatEndAt - loc_now + SoonSeconds)
+        loc_wakes += " afterCombat=" + (_combatEndAt - loc_now + SoonSeconds)
     endif
     ; Another mod's device comes off without any event in some paths, so the wait looks again every few seconds.
     if _waitingForeign || _waitingForeignGag
         ScheduleReal(ForeignRecheckSeconds)
+        loc_wakes += " foreignRecheck=" + ForeignRecheckSeconds
     endif
     ; Safety net for a combat finish that never arrives (the engine not re-evaluating the ability as assumed, the effect
     ; dropped over a load, or no ability at all): while in combat, or without the ability, look again in a few seconds;
@@ -662,6 +687,19 @@ Function FinishReconcile()
     ; is noticed at the next event or wake.
     if _inCombat || !_combatAbility
         ScheduleReal(CombatRecheckSeconds)
+        loc_wakes += " combatRecheck=" + CombatRecheckSeconds
+    endif
+    ; A gag or arms the goo took off for combat must always have a wake to put them back once combat is over, whatever the
+    ; branches above did (seen in game: combat ended mid-pass and no pass ran for two minutes).
+    Actor loc_player = Game.GetPlayer()
+    if !_inCombat && (StorageUtil.GetIntValue(loc_player, GagOutKey, GagOn) == GagOutCombat \
+        || StorageUtil.GetIntValue(loc_player, ArmsOutKey, ArmsBound) == ArmsOutCombat)
+        Float loc_combatOutWake = SoonSeconds
+        if _combatEndAt > loc_now
+            loc_combatOutWake = _combatEndAt - loc_now + SoonSeconds
+        endif
+        ScheduleReal(loc_combatOutWake)
+        loc_wakes += " combatOut=" + loc_combatOutWake
     endif
 
     ; One game-time wake, for the earliest manual return (gag or arms) still ahead.
@@ -679,6 +717,12 @@ Function FinishReconcile()
         Debug.Trace("GooBelt: bondage monitor return already due (gag=" + loc_gagDue + " arms=" + loc_armsDue \
             + "); reconciling again")
         ScheduleReal(SoonSeconds)
+        loc_wakes += " dueReturn=" + SoonSeconds
+    endif
+    if loc_wakes == ""
+        Debug.Trace("GooBelt: bondage monitor pass end, no real-time wake")
+    else
+        Debug.Trace("GooBelt: bondage monitor pass end, real-time wakes (seconds):" + loc_wakes)
     endif
     Float loc_next = 0.0
     if !loc_gagDue
