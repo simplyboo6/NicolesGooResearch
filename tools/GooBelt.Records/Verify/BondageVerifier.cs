@@ -411,6 +411,14 @@ internal static class BondageVerifier
             && gagScript.Contains("SetBondageMenuSwitches()", StringComparison.Ordinal)
             && gagScript.Contains("HandleBondageMenuChoice(msgChoice)", StringComparison.Ordinal));
 
+        var monitorScriptPath = Path.Combine(VerifyPaths.RepoRoot(), "Scripts", "Source", "GooBelt_BondageMonitorScript.psc");
+        var monitorScript = File.Exists(monitorScriptPath) ? File.ReadAllText(monitorScriptPath).Replace("\r\n", "\n") : string.Empty;
+        context.Check("GooBelt_BondageMonitorScript waits out another mod's gag and never pushes a foreign device off",
+            monitorScript.Length > 0
+            && !monitorScript.Contains("PushOffDevice", StringComparison.Ordinal)
+            && !monitorScript.Contains("ForeignGagExemptKey", StringComparison.Ordinal)
+            && monitorScript.Contains("zadNativeFunctions.GetWornDevice(akPlayer, akLibs.zad_DeviousGag)", StringComparison.Ordinal));
+
         var gagList = mod.FormLists.SingleOrDefault(candidate => candidate.EditorID == "GooBelt_BondageGags");
         context.Check("GooBelt_BondageGags exists at 000AF0 and holds the six gag records (inventory then rendered; Black, Red, White)",
             gagList?.FormKey == FormIds.BondageGagsList && gagList.Items?.Select(item => item.FormKey).SequenceEqual(listMembers) == true);

@@ -540,8 +540,8 @@ Function BlockOne(Actor akWearer, Armor akInventory, Armor akRendered, Bool abFr
     RemoveBlocked(akWearer, akInventory, akRendered, abFromDD, loc_device, False)
 EndFunction
 
-; Removes one worn device the Soul-Goo keeps off the wearer, through the same path for every caller (BlockOne and
-; PushOffDevice): the exemptions and any "still blocked" check are the caller's. True when the rendered device is gone.
+; Removes one worn device the Soul-Goo keeps off the wearer, for BlockOne: the exemptions and any "still blocked" check are
+; the caller's. True when the rendered device is gone.
 ; The UD slot cleanup runs now with abCleanUp, otherwise the wearer is recorded for ProcessBlocks to clean up once the
 ; queue is drained.
 Bool Function RemoveBlocked(Actor akWearer, Armor akInventory, Armor akRendered, Bool abFromDD, \
@@ -597,33 +597,4 @@ Bool Function RemoveBlocked(Actor akWearer, Armor akInventory, Armor akRendered,
         StorageUtil.FormListAdd(self, BlockCleanupActorKey, akWearer, False)
     endif
     return loc_removed
-EndFunction
-
-; Results of PushOffDevice.
-Int Property PushOffDone = 0 AutoReadOnly
-Int Property PushOffExempt = 1 AutoReadOnly
-Int Property PushOffFailed = 2 AutoReadOnly
-
-; Pushes a worn device that is not one of ours off the player on another quest's behalf (the bondage monitor's re-bind),
-; with BlockOne's removal: destroy-on-remove devices are destroyed, others stay in the inventory. Exempt devices (quest
-; and generic-blocked ones) are never removed. May block for several seconds.
-Int Function PushOffDevice(Armor akInventory)
-    ; ProcessBlocks is removing this very device right now; unlocking it here too would race that removal. The caller
-    ; treats a failure as a backoff and asks again.
-    if akInventory && akInventory == _activeBlock
-        Debug.Trace("GooBelt: Soul-Goo is already removing " + akInventory + "; push-off deferred")
-        return PushOffFailed
-    endif
-    Armor loc_rendered = None
-    if akInventory
-        loc_rendered = zadNativeFunctions.GetRenderDevice(akInventory)
-    endif
-    if !libs || !UDCDmain || IsExempt(akInventory, loc_rendered)
-        return PushOffExempt
-    endif
-    ; Whether UD knows the device decides the removal path, as in BlockOne; DD's own path covers the rest.
-    if RemoveBlocked(Game.GetPlayer(), akInventory, loc_rendered, True, None, True)
-        return PushOffDone
-    endif
-    return PushOffFailed
 EndFunction

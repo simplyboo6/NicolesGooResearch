@@ -54,13 +54,10 @@ String Property ArmsReturnAtKey = "GooBelt_BondageArmsReturnAt" AutoReadOnly
 Int Property ArmsBound = 0 AutoReadOnly
 Int Property ArmsOutManual = 1 AutoReadOnly
 Int Property ArmsOutCombat = 2 AutoReadOnly
-; For another mod's heavy bondage: the inventory form the goo cannot push off (a quest device), and the one the wearer was
-; last told about; each is told once per device. ClearForeignDevice forgets both as soon as no device with that kind's
-; keyword is worn.
-String Property ForeignExemptKey = "GooBelt_BondageForeignExempt" AutoReadOnly
+; For another mod's heavy bondage: the inventory form the wearer was last told about; each device is told once.
+; ClearForeignDevice forgets it as soon as no device with that kind's keyword is worn.
 String Property ForeignNotifiedKey = "GooBelt_BondageForeignNotified" AutoReadOnly
-; The same pair for another mod's gag.
-String Property ForeignGagExemptKey = "GooBelt_BondageForeignGagExempt" AutoReadOnly
+; The same for another mod's gag.
 String Property ForeignGagNotifiedKey = "GooBelt_BondageForeignGagNotified" AutoReadOnly
 
 ; Rendered devices UD has finished setting up (UDEvent_DeviceLocked) on the player. A StorageUtil form list on this
@@ -79,8 +76,7 @@ Int Property MaxTrackedDevices = 16 AutoReadOnly
 ; A pass that has held _busy this long (real seconds) is taken to have lost its thread. The longest pass is EndBondage
 ; removing two devices (a gag and an arm restraint), each up to GooBelt_Utils.MaxRemoveAttempts() attempts of
 ; GooBelt_Utils.DeviceTimeoutSeconds() plus GooBelt_Utils.RemoveSettleSeconds(): 2 * 3 * (15 + 1) = 96 s. The first pass
-; after Nicole engages is shorter: pushing off a foreign gag and a foreign heavy bondage waits at most 5 s each (the
-; Soul-Goo monitor's RemoveBlocked), then fitting the gag and the arms waits at most GooBelt_Utils.DeviceTimeoutSeconds()
+; after Nicole engages is shorter: fitting the gag and the arms waits at most GooBelt_Utils.DeviceTimeoutSeconds()
 ; each: 2 * 5 + 2 * 15 = 40 s. 150 s leaves margin so a slow pass is not mistaken for a dead one.
 Float Property StaleBusySeconds = 150.0 AutoReadOnly
 
@@ -143,7 +139,6 @@ Bool _waitingForeignGag = False
 zadLibs _libs = None
 UDCustomDeviceMain _udMain = None
 GooBelt_WardedMonitorScript _wardedMonitor = None
-GooBelt_SoulGooMonitorScript _soulGooMonitor = None
 Spell _combatAbility = None
 
 Function EnsureForms()
@@ -155,9 +150,6 @@ Function EnsureForms()
     endif
     if !_wardedMonitor
         _wardedMonitor = GooBelt_Utils.WardedMonitor()
-    endif
-    if !_soulGooMonitor
-        _soulGooMonitor = GooBelt_Utils.SoulGooMonitor()
     endif
     if !_combatAbility
         _combatAbility = GooBelt_Utils.BondageCombatAbility()
@@ -484,8 +476,8 @@ EndFunction
 
 ; Turns bondage mode on for the player. It is refused (silently, with a trace) until Nicole has released the first
 ; lockout (Trapped in Wards stage 20), so only her release reply and, afterward, the Special menu engage it. Another mod's
-; heavy bondage or gag being worn does not refuse it: the reconcile waits out the foreign arm restraint and pushes the gag
-; off (ClearForeignDevice). The devices are fitted by the next tick, once combat is over. True when it is on.
+; heavy bondage or gag being worn does not refuse it: the reconcile waits out both (ClearForeignDevice).
+; The devices are fitted by the next tick, once combat is over. True when it is on.
 Bool Function EngageBondage(Actor akActor, Bool abByNicole = False)
     Actor loc_player = Game.GetPlayer()
     if akActor != loc_player
@@ -883,7 +875,7 @@ Function ReconcileGag(Actor akPlayer, zadLibs akLibs, Bool abInCombat, Bool abCo
     if !abCombatOver || loc_worn >= 0
         return
     endif
-    ; Another mod's gag is pushed off first; while it stays on, the goo's gag is not fitted.
+    ; Another mod's gag is waited out, never pushed off; while it stays on, the goo's gag is not fitted.
     if !ClearForeignDevice(akPlayer, akLibs, True)
         return
     endif
@@ -976,19 +968,16 @@ Function ReconcileArms(Actor akPlayer, zadLibs akLibs, Bool abInCombat, Bool abC
     endif
 EndFunction
 
-; Makes room for the goo's gag (abGag True: another mod's gag) by having the Soul-Goo monitor push the foreign device
-; off (destroy-on-remove devices are destroyed, others stay in the inventory). Another mod's heavy bondage (abGag False)
-; is never pushed off: the goo waits, with no fit attempt and no backoff, until it comes off. True when nothing blocks
-; the fitting. A quest device is never removed: it is waited out, and a gag that would not come off is retried after a
-; backoff. Either way the wearer is told once per device.
+; Waits out another mod's restraint (abGag False: heavy bondage, True: a gag): the goo never removes it, makes no fit attempt
+; and sets no failure backoff until it comes off. The device's inventory, UD unlock and DD removal events wake the monitor
+; (NotifyItemChanged, OnUDDeviceUnlocked), plus the ForeignRecheckSeconds recheck. True when nothing blocks the fitting.
+; The wearer is told once per device, quest or removable.
 Bool Function ClearForeignDevice(Actor akPlayer, zadLibs akLibs, Bool abGag)
     Keyword loc_keyword = akLibs.zad_DeviousHeavyBondage
-    String loc_exemptKey = ForeignExemptKey
     String loc_notifiedKey = ForeignNotifiedKey
     String loc_message = ForeignArmsMessage
     if abGag
         loc_keyword = akLibs.zad_DeviousGag
-        loc_exemptKey = ForeignGagExemptKey
         loc_notifiedKey = ForeignGagNotifiedKey
         loc_message = ForeignGagMessage
     endif
@@ -1004,61 +993,35 @@ Bool Function ClearForeignDevice(Actor akPlayer, zadLibs akLibs, Bool abGag)
             EndIf
         endif
         SetWaitingForeign(abGag, False)
-        StorageUtil.UnsetFormValue(akPlayer, loc_exemptKey)
         StorageUtil.UnsetFormValue(akPlayer, loc_notifiedKey)
         return True
     endif
 
-    ; Until that device is gone, its inventory and unlock events wake the monitor (NotifyItemChanged,
-    ; OnUDDeviceUnlocked).
+    ; Until that device is gone, its inventory and unlock events wake the monitor.
     SetWaitingForeign(abGag, True)
-    GooBelt_SoulGooMonitorScript loc_monitor = _soulGooMonitor
     Armor loc_foreign = None
     if abGag
         loc_foreign = zadNativeFunctions.GetWornDevice(akPlayer, akLibs.zad_DeviousGag)
     else
         loc_foreign = GooBelt_Utils.WornHeavyBondageInventory(akPlayer)
     endif
-    if (abGag && !loc_monitor) || !loc_foreign
+    if !loc_foreign
         ; The keyword stands in for the device nothing could name, so this is traced once too.
         if StorageUtil.GetFormValue(akPlayer, loc_notifiedKey, None) != loc_keyword
             StorageUtil.SetFormValue(akPlayer, loc_notifiedKey, loc_keyword)
             Debug.Trace("GooBelt: bondage mode cannot name the worn foreign device (keyword " + loc_keyword \
-                + ", monitor " + loc_monitor + "); waiting")
+                + "); waiting")
         endif
         return False
     endif
-    if !abGag
-        ; Nothing failed, so there is no backoff: the foreign device's inventory and unlock events wake the monitor.
-        if StorageUtil.GetFormValue(akPlayer, loc_notifiedKey, None) != loc_foreign
-            StorageUtil.SetFormValue(akPlayer, loc_notifiedKey, loc_foreign)
-            Debug.Trace("GooBelt: bondage mode waits for " + loc_foreign + " to come off before binding the arms")
-            Debug.Notification(loc_message)
-        endif
-        return False
-    endif
-    if StorageUtil.GetFormValue(akPlayer, loc_exemptKey, None) == loc_foreign
-        return False
-    endif
-
-    if !CanTry()
-        return False
-    endif
-    Int loc_result = loc_monitor.PushOffDevice(loc_foreign)
-    if loc_result == loc_monitor.PushOffDone
-        SetWaitingForeign(abGag, False)
-        StorageUtil.UnsetFormValue(akPlayer, loc_notifiedKey)
-        return True
-    endif
-    if loc_result == loc_monitor.PushOffExempt
-        ; Waited out by events only: no backoff for a device that cannot be removed at all.
-        StorageUtil.SetFormValue(akPlayer, loc_exemptKey, loc_foreign)
-    else
-        _failed = True
-    endif
+    ; Nothing failed, so there is no backoff: the foreign device's inventory and unlock events wake the monitor.
     if StorageUtil.GetFormValue(akPlayer, loc_notifiedKey, None) != loc_foreign
         StorageUtil.SetFormValue(akPlayer, loc_notifiedKey, loc_foreign)
-        Debug.Trace("GooBelt: bondage mode could not push off " + loc_foreign + " (result " + loc_result + ")")
+        If abGag
+            Debug.Trace("GooBelt: bondage mode waits for " + loc_foreign + " to come off before fitting the gag")
+        Else
+            Debug.Trace("GooBelt: bondage mode waits for " + loc_foreign + " to come off before binding the arms")
+        EndIf
         Debug.Notification(loc_message)
     endif
     return False
