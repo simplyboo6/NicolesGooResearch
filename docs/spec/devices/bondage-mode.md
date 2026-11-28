@@ -68,9 +68,10 @@ which also works in UD's inventory-disabled mode, where UD opens the device's me
 - The scripts share it through `GooBelt_DeviceRenderScript`: `SetBondageMenuSwitches` sets UD's `currentDeviceMenu_switch1`,
   `switch2` and `allowSpecialMenu` from the monitor's state, and `HandleBondageMenuChoice` calls the monitor's
   `RemoveGagManually` (button 0) or `ReleaseArmsManually` (button 1); `GooBelt_BondageGagRenderScript` and
-  `GooBelt_BondageRenderScript` both use them. The Warded pieces' menu no longer has an arms button
-  ([Warded Special menu](warded.md#warded-special-menu-start-or-extend-the-lockout)); the Warded arm cuffs' tie-up (the binding) is
-  released through this menu, from the gag or from the binding in UD's device list.
+  `GooBelt_BondageRenderScript` both use them. Since 0.3.173 the Warded pieces' own menu offers the same two buttons again, on
+  all five pieces, with the same predicates and handler
+  ([Warded Special menu](warded.md#warded-special-menu-start-or-extend-the-lockout)); the Warded arm cuffs' tie-up (the binding,
+  which has no inventory entry) is therefore released from any Warded piece's menu as well as from this one.
 
 ### Bondage monitor
 
@@ -198,8 +199,8 @@ arrays): `GooBelt_BondageActive`, the gag's and the arms' release states and the
   (`ObeysWardedLockout` only) and are never sold or crafted.
 - **Release arm bindings for an hour.** Button 1 of the shared Special menu ([Special menu](#the-special-menu)), offered on each
   restraint's own device menu and on the gag's, also in UD's inventory-disabled mode (UD then opens the heavy-bondage device's
-  menu directly). The Warded pieces' Special menu no longer has an arms button: while the Warded cuffs tie the arms (the binding
-  is the device worn), the tie-up is released from the gag's menu or from the binding in UD's device list. It is allowed
+  menu directly). The Warded pieces' Special menu has the same button again (since 0.3.173), so while the Warded cuffs tie the arms (the binding
+  is the device worn) the tie-up is released from any Warded piece's menu, the gag's menu or the binding in UD's device list. It is allowed
   during a Warded lockout. Releasing destroys a Soul-Goo restraint or unties the cuffs (removes the binding); the cuffs stay
   on. The notification "The goo lets go of your arms. It will take hold again in an hour." shows. The menus of the gag and the
   restraints show "The goo will bind your arms again in about N minutes." while the hour runs.
@@ -267,8 +268,8 @@ colors, so the panel gag was retired. The invisible binding has no model and no 
 - "Release bondage mode" is on every Warded piece's Special menu while bondage mode is on, and only
   while no Warded lockout runs (`GooBelt_WardedMonitorScript.IsSealed`); a press during a lockout
   is refused with "The wards hold the goo fast until the lockout ends." It destroys the gag and the
-  arm restraint on the next reconcile. The Warded menu has no arms button any more: the gag and the arms are released
-  for an hour through [the gag's and the restraints' menu](#the-special-menu).
+  arm restraint on the next reconcile. The gag and the arms are released
+  for an hour through [the gag's and the restraints' menu](#the-special-menu) or the same two buttons on the Warded pieces' menu.
 - When the last Warded piece is removed, bondage mode ends the same way (a lockout cannot still be
   running then) with "With the wards gone, the goo falls away."
 - A companion using the helper menu may do each action the wearer could (engage, release bondage

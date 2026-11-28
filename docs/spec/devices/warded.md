@@ -87,11 +87,15 @@ The Warded belt and bra also put back a plug or piercing removed from under them
 
 - The five Warded rendered pieces (belt, bra, collar, arm cuffs, leg cuffs) add a Special entry
   to Unforgiving Devices' device menu: `GooBelt_WardedSpecialMsg`. Its
-  buttons are, in this order: "Engage bondage mode" (`currentDeviceMenu_switch1`), "Release bondage
-  mode" (`switch2`), "Extend the
-  ward lockout" (`switch3`, only while a lockout runs), "Start a ward lockout" (`switch5`,
-  only while none runs) and "(Back)" (five buttons; `switch4` is unused since 0.3.170, when the "Release your arms for an hour" button
-  moved to the shared gag and restraint menu, [Special menu](bondage-mode.md#the-special-menu)). Each is shown through its UD `currentDeviceMenu_switchN`
+  buttons are, in this order (seven buttons): 0 "Engage bondage mode" (`currentDeviceMenu_switch1`), 1 "Release bondage
+  mode" (`switch2`), 2 "Remove gag for an hour" (`switch6`), 3 "Release arm bindings for an hour" (`switch4`), 4 "Extend the
+  ward lockout" (`switch3`, only while a lockout runs), 5 "Start a ward lockout" (`switch5`,
+  only while none runs) and 6 "(Back)". The gag and arms buttons are on all five pieces and follow the shared gag and
+  restraint menu's rules ([Special menu](bondage-mode.md#the-special-menu)): shown while bondage mode is on and the goo's gag or
+  any goo arm restraint (including the invisible binding the cuffs tie) is worn and not already released or freed for combat
+  (`CanRemoveGag` / `CanReleaseArms`); allowed during a Warded lockout; no free hands needed. They call `RemoveGagManually` /
+  `ReleaseArmsManually`, the device comes off on the monitor's next pass, and the menu closes. Opening any Warded piece's menu
+  while a manual timer runs shows the same minutes-left notices as the shared menu. Each is shown through its UD `currentDeviceMenu_switchN`
   (conditioned on the UD quest variable `::currentDeviceMenu_switchN_var` == 1, as UD's own
   special MESGs do); the scripts resolve buttons by absolute index, so the MESG order is fixed.
   The bondage buttons are described in [bondage mode](bondage-mode.md#bondage-mode-part-2); the pieces and the helper menu share

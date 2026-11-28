@@ -221,12 +221,13 @@ SM8 — Trapped in Wards: Nicole engages bondage mode (~3 min)
   If it fails: docs/testplan-full.txt TW5, TW6, TW10-TW12, WS1-WS2, BM2.
 
 SM9 — Bondage mode, large ball gag, save/reload, lockout end (~3 min)
-  Do: open the Warded arm cuffs' Special menu and the large ball gag's Special menu. From the gag's menu choose "Release arm
+  Do: open the Warded arm cuffs' Special menu and the large ball gag's Special menu. From the cuffs' menu choose "Release arm
       bindings for an hour". Save and reload. Wait 1 hour. Open the gag's device menu, and try the Soul Key on it. Then
       `tgm`, `player.placeatme 001091B9`, watch the gag and arms, `kill` it and `tgm` off. Try "Release bondage mode" in a
       Warded piece's Special menu. Then Wait 24 hours four times (the lockout is at most 3.5 days).
   Check:
-    [ ] The Warded cuffs' Special menu has no "Release your arms for an hour" (Engage, Release, Extend or Start, Back only).
+    [ ] The Warded cuffs' Special menu (and each other Warded piece's) shows "Remove gag for an hour" and "Release arm bindings for an hour" while
+        the gag and the arms are on (and not already released), also during a lockout; the minutes-left notices show while a timer runs.
     [ ] "The goo lets go of your arms. It will take hold again in an hour."; the arms are free and the gag stays on.
     [ ] After the reload the arms stay free; after the 1 hour wait "The goo closes around your arms again." shows and the
         arms are tied again.

@@ -414,7 +414,9 @@ WS2 — Present after release
       pieces (belt, bra, collar, arm cuffs, leg cuffs).
   Expect: "Start a ward lockout" (no lockout running) or "Extend the ward lockout" (one running; never
       both, since 0.3.99) and "(Back)" on each (also "Engage bondage mode" while bondage mode is off, see
-      BM1-BM2); there is no "Release your arms for an hour" button since 0.3.170 (BG3); "(Back)" returns to the device menu.
+      BM1-BM2); with bondage mode on, "Remove gag for an hour" and "Release arm bindings for an hour" on all five pieces, each
+      only while its device is worn and not already released or freed for combat (also during a lockout, no free hands
+      needed; BG3, BM10); the minutes-left notices show while a timer runs; "(Back)" returns to the device menu.
 WS3 — Ranges
   Do: pick each range (up to a day, 1-3, 3-7, 7-14 days) several times, asking Nicole "How long..."
       or reading the top-left notification after each.
@@ -771,7 +773,7 @@ BG2 — No key route
 BG3 — Shared Special menu
   Do: with the gag and an arm restraint worn, open the gag's Special menu, then each restraint's (and the binding's, with the Warded arm cuffs).
   Expect: "Remove gag for an hour", "Release arm bindings for an hour" and "(Back)", each button only while its device is worn and not
-      already released; the same menu from every device; the Warded pieces' menu has no arms button (WS2).
+      already released; the same menu from every device; the Warded pieces' menu has the same two buttons on all five pieces (WS2).
 BG4 — No free hands needed; helper; UD inventory-disabled mode
   Do: with bondage mittens, then an armbinder, open the gag's menu and use both buttons. Have a companion open the helper menu on your gag and
       restraint. Enable UD's inventory-disabled mode and open the gag's and the restraint's menu from UD's device list.
@@ -887,8 +889,8 @@ BM9 — Release arm bindings for an hour
       bound again within about a second of the wait ending, with nothing else done (0.3.99 fix; the
       log shows "return already due" or "game-time wake in ... h").
 BM10 — Release arms from the cuffs' tie-up
-  Do: with the Warded arm cuffs worn and tying the arms, open the Warded cuffs' Special menu (no arms button, WS2), then the gag's menu or the
-      binding in UD's device list; choose "Release arm bindings for an hour"; open the gag's menu again a few minutes later.
+  Do: with the Warded arm cuffs worn and tying the arms, open the Warded cuffs' Special menu (and another Warded piece's, WS2); choose "Release arm bindings for an hour" there (repeat
+      from the gag's menu or the binding in UD's device list); open the gag's menu again a few minutes later.
   Expect: the arms are freed, the cuffs stay on; the menu shows "The goo will bind your arms
       again in about N minutes." with N counting down; the cuffs' tie-up returns after the hour.
 BM11 — Combat frees and re-binds
