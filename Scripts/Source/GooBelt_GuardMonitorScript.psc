@@ -47,9 +47,9 @@ Event OnUpdate()
             return
         else
             _startAttempts += 1
-            if _startAttempts >= StartMaxAttempts
+            if _startAttempts > StartMaxAttempts
                 _pendingStart = False
-                Debug.Trace("GooBelt: Goo Protection did not start after " + _startAttempts + " attempts; giving up")
+                Debug.Trace("GooBelt: Goo Protection did not start after " + StartMaxAttempts + " attempts; giving up")
             else
                 Bool loc_started = GooProtection.Start()
                 Debug.Trace("GooBelt: Goo Protection start attempt=" + loc_started + " (" + _startAttempts \

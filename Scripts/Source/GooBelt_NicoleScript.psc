@@ -28,27 +28,32 @@ Event OnItemRemoved(Form akBaseItem, int aiItemCount, ObjectReference akItemRefe
     ; would suspend this event's stack while more inventory events queue behind it (and would not count menu time), so
     ; the look is deferred to OnUpdate with the destination and count for the recovery. Self is the sentinel for no
     ; destination, because a FormList cannot reliably hold None.
-    StorageUtil.FormListAdd(Self, RecoveryQueueKey, akBaseItem, False)
+    ; Duplicates are allowed in all four lists so they stay index-aligned: destination, count and attempt repeat across
+    ; different pieces (two pieces taken to the same actor both have dest=actor, count=1, attempt=0). Deduping them would
+    ; drop entries and shift the later shifts onto the wrong piece.
+    StorageUtil.FormListAdd(Self, RecoveryQueueKey, akBaseItem, True)
     if akDestContainer
-        StorageUtil.FormListAdd(Self, RecoveryDestKey, akDestContainer, False)
+        StorageUtil.FormListAdd(Self, RecoveryDestKey, akDestContainer, True)
     else
-        StorageUtil.FormListAdd(Self, RecoveryDestKey, Self, False)
+        StorageUtil.FormListAdd(Self, RecoveryDestKey, Self, True)
     endif
-    StorageUtil.IntListAdd(Self, RecoveryCountKey, aiItemCount, False)
-    StorageUtil.IntListAdd(Self, RecoveryAttemptKey, 0, False)
+    StorageUtil.IntListAdd(Self, RecoveryCountKey, aiItemCount, True)
+    StorageUtil.IntListAdd(Self, RecoveryAttemptKey, 0, True)
     UnregisterForUpdate()
     RegisterForSingleUpdate(RecoveryDelaySeconds)
 EndEvent
 
-; The delayed half of OnItemRemoved: re-checks the UD/equip guards, then moves the stolen piece back (or notes that UD
-; already returned it). True is not returned because a retry is re-queued by the caller.
-Function RecoverStolenPiece(Armor akBaseItem, ObjectReference akDestContainer, Int aiItemCount, Int aiAttempt)
+; The delayed half of OnItemRemoved: re-checks the UD/equip guards and moves the stolen piece back (or notes that UD
+; already returned it). True when the set should be re-applied after the whole queue is drained. The pull and the set
+; re-apply are separate on purpose: re-equipping after each piece would fill the other stolen pieces' slots with fresh
+; copies before they are pulled back. A retry is re-queued by the caller.
+Bool Function RecoverStolenPiece(Armor akBaseItem, ObjectReference akDestContainer, Int aiItemCount, Int aiAttempt)
     if !akBaseItem || !GooProtection || GooProtection.GetStage() < 70
-        return
+        return False
     endif
     GooBelt_QuestController loc_controller = GooProtection as GooBelt_QuestController
     if !loc_controller || !loc_controller.IsNicoleSetPiece(akBaseItem)
-        return
+        return False
     endif
     ; The sentinel for a removal with no destination (a script removal or a consume); never a real container.
     ObjectReference loc_dest = akDestContainer
@@ -60,39 +65,37 @@ Function RecoverStolenPiece(Armor akBaseItem, ObjectReference akDestContainer, I
     if IsUdBusy(akBaseItem, loc_dest) || StorageUtil.GetIntValue(Self, GooBelt_Utils.NicoleBeltRecoveryKey()) > 0
         if aiAttempt + 1 < MaxRecoveryAttempts
             Debug.Trace("GooBelt: Nicole's set piece " + akBaseItem + " recovery deferred; UD or an equip is busy")
-            StorageUtil.FormListAdd(Self, RecoveryQueueKey, akBaseItem, False)
-            StorageUtil.FormListAdd(Self, RecoveryDestKey, akDestContainer, False)
-            StorageUtil.IntListAdd(Self, RecoveryCountKey, aiItemCount, False)
-            StorageUtil.IntListAdd(Self, RecoveryAttemptKey, aiAttempt + 1, False)
+            StorageUtil.FormListAdd(Self, RecoveryQueueKey, akBaseItem, True)
+            StorageUtil.FormListAdd(Self, RecoveryDestKey, akDestContainer, True)
+            StorageUtil.IntListAdd(Self, RecoveryCountKey, aiItemCount, True)
+            StorageUtil.IntListAdd(Self, RecoveryAttemptKey, aiAttempt + 1, True)
         else
             Debug.Trace("GooBelt: Nicole's set piece " + akBaseItem + " recovery gave up after " + (aiAttempt + 1) \
                 + " attempts; UD or an equip stayed busy")
         endif
-        return
+        return False
     endif
     if Self.GetItemCount(akBaseItem) > 0
-        loc_controller.EquipNicoleSet()
-        Debug.Trace("GooBelt: Nicole's set piece " + akBaseItem + " was already returned; set re-checked")
-        return
+        Debug.Trace("GooBelt: Nicole's set piece " + akBaseItem + " was already returned")
+        return True
     endif
     if loc_dest && loc_dest.GetItemCount(akBaseItem) <= 0
         ; Someone moved it on; recreating it would duplicate it, and her set re-apply uses what she has.
         Debug.Trace("GooBelt: Nicole's set piece " + akBaseItem + " is no longer in the recorded container; not recovered")
-        loc_controller.EquipNicoleSet()
-        return
+        return True
     endif
 
-    ; Pull the stolen piece back before re-equipping the set. The count stops the
-    ; RemoveItem/AddItem calls below from triggering another recovery.
+    ; Pull the stolen piece back; every queued piece is pulled before the set is re-applied once (see OnUpdate). The count
+    ; stops the RemoveItem/AddItem calls below from triggering another recovery.
     StorageUtil.AdjustIntValue(Self, GooBelt_Utils.NicoleBeltRecoveryKey(), 1)
     if loc_dest
         loc_dest.RemoveItem(akBaseItem, aiItemCount, True, Self)
     else
         Self.AddItem(akBaseItem, aiItemCount, True)
     endif
-    loc_controller.RestoreNicolePiece(akBaseItem)
     StorageUtil.AdjustIntValue(Self, GooBelt_Utils.NicoleBeltRecoveryKey(), -1)
     Debug.Trace("GooBelt: recovered Nicole's set piece " + akBaseItem + " after it was removed")
+    return True
 EndFunction
 
 ; True while UD is moving or locking or unlocking her devices. UDLockOperations is the count UD's zadLibs patch keeps on an actor
@@ -318,6 +321,7 @@ Event OnUpdate()
 
     ; Theft recoveries first: they may re-equip her set before the rejection pass judges devices. The counts are
     ; snapshots, so an entry re-queued by a deferral is left for the next update rather than retried in this loop.
+    Bool loc_restore = False
     Int loc_recoveries = StorageUtil.FormListCount(Self, RecoveryQueueKey)
     while loc_recoveries > 0
         loc_recoveries -= 1
@@ -325,10 +329,17 @@ Event OnUpdate()
         Form loc_dest = StorageUtil.FormListShift(Self, RecoveryDestKey)
         Int loc_count = StorageUtil.IntListShift(Self, RecoveryCountKey)
         Int loc_attempt = StorageUtil.IntListShift(Self, RecoveryAttemptKey)
-        if loc_piece
-            RecoverStolenPiece(loc_piece as Armor, loc_dest as ObjectReference, loc_count, loc_attempt)
+        if loc_piece && RecoverStolenPiece(loc_piece as Armor, loc_dest as ObjectReference, loc_count, loc_attempt)
+            loc_restore = True
         endif
     endwhile
+    ; Pull every stolen piece before re-applying the set once; a deferred entry waits for the next update.
+    if loc_restore && StorageUtil.FormListCount(Self, RecoveryQueueKey) == 0
+        GooBelt_QuestController loc_controller = GooProtection as GooBelt_QuestController
+        if loc_controller
+            loc_controller.EquipNicoleSet()
+        endif
+    endif
 
     StorageUtil.FormListClear(Self, RejectRetryKey)
     Int loc_rejects = StorageUtil.FormListCount(Self, RejectQueueKey)

@@ -5,6 +5,7 @@ GooBelt_QuestController Property GooProtection Auto
 Bool _loggedMissingQuest = False
 Int _startAttempts = 0
 Bool _pendingStart = False
+Int Property StartMaxAttempts = 20 AutoReadOnly
 
 Event OnRead()
     if !GooProtection
@@ -53,7 +54,7 @@ Event OnUpdate()
     if GooProtection.IsStarting()
         ; Count these waits too, so a quest that never leaves IsStarting cannot re-arm forever.
         _startAttempts += 1
-        if _startAttempts >= 20
+        if _startAttempts >= StartMaxAttempts
             _pendingStart = False
             Debug.Trace("GooBelt: Goo Protection was still starting after the journal read; giving up")
             return
@@ -64,7 +65,7 @@ Event OnUpdate()
 
     ; Give up after roughly ten seconds of rejected start attempts.
     _startAttempts += 1
-    if _startAttempts >= 20
+    if _startAttempts >= StartMaxAttempts
         _pendingStart = False
         Debug.Trace("GooBelt: Goo Protection did not start after the journal read")
         return

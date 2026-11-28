@@ -290,6 +290,17 @@ EndEvent
 ; re-checked after every load. A save with no stored deadline (the old SetStage-before-timestamp window) falls through to
 ; CheckNicoleReturn returning her at once, which is better than a permanent soft-lock.
 Function ResumeNicoleReturn()
+    ; Real time restarts with the game session, so a notice or hood deadline saved in the previous one is meaningless.
+    ; Rebase a pending notice so it still shows once, and drop the hood deadline (her load handler re-applies the current
+    ; combat state and the set from fresh state).
+    if _noticeText != ""
+        _noticeAt = Utility.GetCurrentRealTime() + NoticeDelaySeconds
+    else
+        _noticeAt = 0.0
+    endif
+    _hoodLingerAt = 0.0
+    ResetNicoleCombatHood()
+    ScheduleNextWake()
     if IsRunning() && GetStage() == 40
         CheckNicoleReturn()
     endif
@@ -1246,23 +1257,6 @@ Function WearNicolePiece(Actor akNicole, Armor akInventory, Armor akRendered, Bo
         Debug.Trace("GooBelt: Nicole's set lock attempt " + loc_attempt + "/" + GooBelt_Utils.MaxRemoveAttempts() \
             + " failed for " + akInventory)
     endwhile
-EndFunction
-
-; Called by GooBelt_NicoleScript once it has pulled a stolen piece back. A device UD still has registered on her only needs its
-; inventory item equipped again, which is what UD's own trade handler does (UD_CustomDevice_EquipScript.psc:118-124); otherwise
-; EquipNicoleSet locks whatever is missing through DD's flow.
-Function RestoreNicolePiece(Form akItem)
-    Actor loc_nicole = NicoleRef as Actor
-    Armor loc_armor = akItem as Armor
-    if loc_nicole && loc_armor && UDCDmain
-        ; The rendered piece is not known here; None only skips the unregistered lookup, and EquipNicoleSet then runs.
-        UD_CustomDevice_RenderScript loc_device = GooBelt_Utils.FindUdDevice(loc_nicole, UDCDmain, loc_armor, None)
-        if loc_device && loc_nicole.GetItemCount(loc_device.deviceRendered) > 0
-            loc_nicole.EquipItem(loc_armor, False, True)
-            return
-        endif
-    endif
-    EquipNicoleSet()
 EndFunction
 
 Function TryBuySoulKey(Actor akSpeaker)
