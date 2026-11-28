@@ -52,7 +52,6 @@ internal static partial class Dialogue
         var script = BuildHelpers.Script("GooBelt_NicoleMarriageScript");
         script.Properties.Add(BuildHelpers.AliasProperty(FormIds.NicoleMarriageQuest, "NicoleAlias", MarriageNicoleAliasId));
         script.Properties.Add(BuildHelpers.ObjectProperty("PureGooSuit", FormIds.PureGooSuitQuest));
-        script.Properties.Add(BuildHelpers.ObjectProperty("RelationshipMarriage", GameForms.RelationshipMarriageQuest));
         script.Properties.Add(BuildHelpers.ObjectProperty("WeddingQuest", GameForms.RelationshipMarriageWeddingQuest));
         script.Properties.Add(BuildHelpers.ObjectProperty("DialogueFollower", GameForms.DialogueFollowerQuest));
         script.Properties.Add(BuildHelpers.ObjectProperty("GooProtection", FormIds.GooProtectionQuest));
@@ -127,8 +126,7 @@ internal static partial class Dialogue
             BuildHelpers.AliasProperty(GameForms.RelationshipMarriageQuest, "LoveInterest", CourtingLoveInterestAliasId),
             BuildHelpers.ObjectProperty("PotentialMarriageFaction", GameForms.PotentialMarriageFaction),
             BuildHelpers.ObjectProperty("JobMiscFaction", GameForms.JobMiscFaction),
-            BuildHelpers.ObjectProperty("MarriageAskedFaction", GameForms.MarriageAskedFaction),
-            BuildHelpers.ObjectProperty("GagKeyword", GameForms.ZadDeviousGag));
+            BuildHelpers.ObjectProperty("MarriageAskedFaction", GameForms.MarriageAskedFaction));
         accept.Responses.Add(acceptInfo);
 
         // Loops back to the other two choices, like the proposal's first line links all three.

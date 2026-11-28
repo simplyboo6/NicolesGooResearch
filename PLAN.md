@@ -6,11 +6,13 @@ environment commands: `BUILDING.md`; live MO2 path and sibling-repo facts: `WORK
 
 ## Status
 
-Last packaged build 0.3.175 (`main`): verifier PASS 9680, 78 PEX, ESP sha256
-`1e055a07537605dfd5e06a85da6fa08ccbf7e9aa26a97fee1f545a7d8eaa95a6`, ZIP sha256
-`d6bf807b8ae8a120a8ac510e69eb29a1e242bdb7e7f7677ee4d2f0239246485f`; the version history and package gates are in
+Last packaged build 0.3.176 (`main`): verifier PASS 9679, 78 PEX, ESP sha256
+`766ecb8010f896bb934f78fbbbd49cbb86cf311a0d13ae0d4cebf226746a4f7e`, ZIP sha256
+`38f1320b48e93777259d0ad175554f43ed38f111df1ead4e13fd845bd4229744`; the version history and package gates are in
 `CHANGELOG.md`. Only part of the mod has been play-tested: the open in-game checks are listed in "Open work" below, with
 their steps in `docs/testplan-full.txt` and the shipped smoke run `packaging/TESTPLAN.txt`.
+
+0.3.176 (`main`, 2026-11-28): the full Papyrus review fixes: a stored deadline plus a load recovery for Nicole's stage-40 return, the guard poll re-armed on load, a 0.05 h game-time floor, a repair generation guard, per-device removal-in-progress bookkeeping (lock records survive an aborted removal and the belt's stale-unlock cleanup drops them), deferred-dialogue notices, an honest retry for Nicole's rejected devices, a deferred theft recovery, and the Evolution/Start and guarded-fit fixes. Verifier PASS 9679, 78 PEX, ESP sha256 `766ecb8010f896bb934f78fbbbd49cbb86cf311a0d13ae0d4cebf226746a4f7e`, ZIP sha256 `38f1320b48e93777259d0ad175554f43ed38f111df1ead4e13fd845bd4229744`. Unverified in game (TESTPLAN RL8-RL15, SM16).
 
 0.3.175 (`main`, 2026-11-28): a worn heavy-bondage or gag keyword that no device can be named for stops blocking the fit after 10 s (it hid the Warded pieces' arms release after another mod's armbinder was removed); the Warded repair defers a gag/arm restraint while a named foreign device of the same kind is worn; new `ForeignUnnamedTimeoutSeconds` and `RepairDeferredKey`; verifier PASS 9680, 78 PEX, ESP sha256 `1e055a07537605dfd5e06a85da6fa08ccbf7e9aa26a97fee1f545a7d8eaa95a6`, ZIP sha256 `d6bf807b8ae8a120a8ac510e69eb29a1e242bdb7e7f7677ee4d2f0239246485f`. Unverified in game (TESTPLAN BM24, SM10d).
 
@@ -728,16 +730,42 @@ Evidence is `file:line` into `Scripts/Source` and the pinned `tools/deps` source
   https://ck.uesp.net/wiki/Save_Files_Notes_(Papyrus); archived copy
   https://web.archive.org/web/20241210082014/https://ck.uesp.net/wiki/Save_Files_Notes_(Papyrus)). A function whose code
   changed runs its old version from the save to completion, and loading mid-session discards the current session's stacks
-  and restores the save's. Reasoned, unverified: whether a stack inside a native latent call (`Utility.Wait`, UD calls)
-  resumes the same way. TESTPLAN RL1, RL2.
-- **Generation guards (design, 0.3.129; play-test RL1/RL2):** a pass that was running when a save was made resumes on load and
-  could clear flags the new session owns or run a removal twice, so each monitor bumps a counter whenever it clears its busy flag
-  from outside the pass that holds it, and every pass captures the counter when it starts and returns, touching nothing, once it
-  differs. `GooBelt_BondageMonitorScript.psc`: `_passGeneration` (`:107`) bumped by `Setup` when `_busy` was set (`:197`) and by the
-  stale watchdog (`:507`), captured by `Reconcile` at `:512` and checked after every step (`:518-534`) through `IsStalePass` (`:543-549`, trace
-  "bondage monitor pass from before the load stopped"). `GooBelt_SoulGooMonitorScript.psc`: `_blockGeneration` (`:58`) bumped on every
-  `Setup` (`:89`), captured by `ProcessBlocks` (`:393`) and checked through `IsStaleBlockPass` (`:433-439`, trace "Soul-Goo block pass
-  from before the load stopped"). Both counters are plain Ints, never arrays.
+  and restores the save's. The 2026-11-28 log line "Soul-Goo block pass from before the load stopped" observed a pre-load
+  pass resuming past its UD waits, not just reasoned. TESTPLAN RL1, RL2, RL11.
+- **Generation guards (design, 0.3.129; play-test RL1/RL2; the Warded repair added 0.3.176):** a pass that was running when a
+  save was made resumes on load and could clear flags the new session owns or run a removal twice, so each monitor bumps a
+  counter whenever it clears its busy flag from outside the pass that holds it, and every pass captures the counter when it
+  starts and returns, touching nothing, once it differs. `GooBelt_BondageMonitorScript.psc`: `_passGeneration` (`:115`)
+  bumped by `Setup` (`:213`) and by the stale watchdog (`:580`), captured by `Reconcile` at `:585` and checked after every
+  step (`:591-607`) through `IsStalePass` (`:616`, trace "bondage monitor pass from before the load stopped").
+  `GooBelt_SoulGooMonitorScript.psc`: `_blockGeneration` (`:62`) bumped on every `Setup` (`:95`) and by its stale-busy reset
+  (`:474`), captured by `ProcessBlocks` (`:482`) and checked through `IsStaleBlockPass` (`:524`, trace "Soul-Goo block pass
+  from before the load stopped"). `GooBelt_WardedMonitorScript.psc` reuses `_generation` (`:100`, bumped by
+  `ResetRelockState` `:900`): `RepairMissingRenders` captures it (`:1047`) and checks it after each pass (`:1052`) and before
+  clearing the burst keys (`:1060`), and `RepairOne` checks it after its latent steps (`:1195`, `:1309`). All counters are
+  plain Ints, never arrays.
+- **Single-update timers are not durable state (0.3.176).** SKSE's `ClearInvalidRegistrations` only removes invalid entries
+  from the repeating `RegisterForUpdate`/`RegisterForUpdateGameTime` holders (`skse64/PapyrusVM.cpp:188-207`; Arthmoor's
+  statement), and practitioner guidance is to renew the registration in `OnPlayerLoadGame` (CK Complete Example Scripts;
+  PossiblyChesko). The mod now treats game-time timers as an optimisation: Goo Protection stores the return deadline before
+  it sets stage 40 (`QuestController:228`) and `GooBelt_WardedPlayerAlias.Setup` calls `ResumeNicoleReturn` after every
+  load (`QuestController:292`); a stage-40 save with no deadline returns Nicole at once. The same alias re-arms the guard's
+  poll (`GooBelt_GuardMonitorScript.Resume:22`). `OnPlayerLoadGame` is only sent to the player actor, player aliases and
+  effects on the player, and a new alias added to an already-running quest may not fill on an old save (CK note), which is
+  why the existing Warded alias carries the recovery.
+- **The game can save between any two script lines** (CK Save Files Notes), so a deadline must be stored before the stage
+  that announces it; `NotifyBeltEquipped` now does that (`:228-235`). TESTPLAN RL8.
+- **A game-time re-arm below about 0.0238-0.0244 hours inside OnUpdateGameTime can freeze the game** (CK
+  RegisterForSingleUpdateGameTime caveat). `GooBelt_Utils.MinRearmHours` is 0.05 h (`:299`), and every game-time re-arm
+  unregisters first. TESTPLAN RL10.
+- **Papyrus events can run concurrently with their caller** (CK Threading Notes; Talk:OnItemAdded), so a direct `RemoveItem`
+  on a player quest device can be undone by DD's `OnUnequipped`, and a `Utility.Wait` in an inventory event does not hold
+  the other threads out. Direct removals use `SetIgnoreUnequip`, and Nicole's theft recovery is deferred to `OnUpdate`
+  (`GooBelt_NicoleScript:44`). TESTPLAN RL15.
+- **OnCombatStateChanged fires on a change only**, so combat that starts while Nicole is unloaded never reaches the
+  controller; `GooBelt_NicoleScript.OnLoad` now calls `SetNicoleInCombat(True)` from the current state. TESTPLAN RL11.
+- **`SetStage` starts a non-running quest** (CK), and `Start()` is true only when it started, so the fitting quests mirror
+  the Suit's `IsRunning()` + `if !Start()` guard (`Evolution:96`, `PureGooBelt:99`).
 - **Push-off deferral (superseded 0.3.172):** `PushOffDevice` deferred when the Soul-Goo was already removing that device; the function is gone with the bondage gag push-off. RL3 now checks the gag is waited out.
 - **Warded charm cache:** `GooBelt_WardedMonitorScript` resolves the Devious Curses charm form once per session (`_charmResolved`,
   `:73`, `:86-109`), so the not-loaded and not-found traces appear at most once. RL4.

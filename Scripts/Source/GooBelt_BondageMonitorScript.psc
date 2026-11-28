@@ -732,10 +732,15 @@ Function FinishReconcile()
         loc_next = loc_arms
     endif
     if loc_next > 0.0
-        Debug.Trace("GooBelt: bondage monitor game-time wake in " + ((loc_next - loc_gameNow) * 24.0) + " h")
+        Float loc_hours = (loc_next - loc_gameNow) * 24.0
+        if loc_hours < GooBelt_Utils.MinRearmHours()
+            loc_hours = GooBelt_Utils.MinRearmHours()
+        endif
+        Debug.Trace("GooBelt: bondage monitor game-time wake in " + loc_hours + " h")
         if loc_next != _gameWakeAt
             _gameWakeAt = loc_next
-            RegisterForSingleUpdateGameTime((loc_next - loc_gameNow) * 24.0)
+            UnregisterForUpdateGameTime()
+            RegisterForSingleUpdateGameTime(loc_hours)
         endif
     elseif _gameWakeAt != 0.0
         _gameWakeAt = 0.0

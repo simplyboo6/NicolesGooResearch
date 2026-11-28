@@ -9,7 +9,6 @@ Faction Property MarriageAskedFaction Auto
 ; makes the stage-10 SpouseShop skip the store (RelationshipMarriageSpouseHouseScript.psc:196-198).
 Faction Property PotentialMarriageFaction Auto
 Faction Property JobMiscFaction Auto
-Keyword Property GagKeyword Auto
 
 ; Same as vanilla's TIF__000CDA0A, plus the two factions and our state.
 Function Fragment_0(ObjectReference akSpeakerRef)
@@ -22,7 +21,4 @@ Function Fragment_0(ObjectReference akSpeakerRef)
     Marriage.SetMarriageState(Marriage.StateEngaged)
     ; Snapshot now: booking starts the wedding quest, whose dismissal can land before any hourly tick sees her following.
     Marriage.RecordFollowing()
-    if Game.GetPlayer().WornHasKeyword(GagKeyword)
-        Debug.Notification("You can't speak the wedding vows while you're gagged.")
-    endif
 EndFunction

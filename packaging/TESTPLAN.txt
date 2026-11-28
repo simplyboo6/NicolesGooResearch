@@ -605,6 +605,17 @@ SM14 — Log check
     [ ] No repeating "retry" or "timed out" lines (one or two retries are fine; a loop is a failure).
   If it fails: docs/testplan-full.txt BM18, RS1-RS7.
 
+SM16 — Load recovery and removal bookkeeping (0.3.176, ~5 min)  (save first)
+  Do: equip the Goo-Steel belt to start the three-day wait, save, reload, then sleep or wait three game days.
+  Expect: Nicole returns at the farmhouse and the quest reaches stage 50. A save made just after equipping also returns her on load.
+  Do: on a save before Goo Protection starts, wear a device the guard comments on, remove it, save and reload.
+  Expect: the guard comment follows the current devices, not the saved state.
+  Do: trigger the Warded jail repair and save while it runs, then reload.
+  Expect: one repair pass completes; no double lock and no pass left with its busy flags set.
+  Do: with bondage mode and another mod's armbinder on, get jailed, then fight.
+  Expect: combat still frees her arms and gag; the goo binding/gag return after the foreign device is gone; no loop.
+  If it fails: docs/testplan-full.txt RL8-RL15.
+
 Report
 ------
 Send back: the build version (the title line above), the SM steps that failed (number, the exact

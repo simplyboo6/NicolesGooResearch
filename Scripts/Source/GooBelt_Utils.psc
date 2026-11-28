@@ -34,6 +34,19 @@ GooBelt_SoulGooMonitorScript Function SoulGooMonitor() Global
         as GooBelt_SoulGooMonitorScript
 EndFunction
 
+; The guard monitor quest (start-game enabled, so it exists before Goo Protection starts). Its poll is re-armed from an
+; existing player alias on load, because a new alias added to an already-running quest may not fill on an old save.
+GooBelt_GuardMonitorScript Function GuardMonitor() Global
+    return Game.GetFormFromFile(GooBelt_FormIds.GuardMonitorId(), GooBelt_FormIds.GooBeltPlugin()) \
+        as GooBelt_GuardMonitorScript
+EndFunction
+
+; The Goo Protection quest; it is not start-game enabled, so callers check IsRunning() before calling its functions.
+GooBelt_QuestController Function QuestController() Global
+    return Game.GetFormFromFile(GooBelt_FormIds.GooProtectionQuestId(), GooBelt_FormIds.GooBeltPlugin()) \
+        as GooBelt_QuestController
+EndFunction
+
 ; True while the player's bondage mode is on.
 Bool Function IsBondageActive(Actor akActor) Global
     return akActor && StorageUtil.GetIntValue(akActor, BondageActiveKey(), 0) == 1
@@ -281,9 +294,10 @@ Int Function MaxRemoveAttempts() Global
     return 3
 EndFunction
 
-; Shortest re-arm of a game-time timer, in game hours, so an update that fires a hair early does not spin.
+; Shortest re-arm of a game-time timer, in game hours. The CK wiki warns that re-registering for less than about
+; 0.0238-0.0244 h inside OnUpdateGameTime can freeze the game, so this floor is above that range.
 Float Function MinRearmHours() Global
-    return 0.02
+    return 0.05
 EndFunction
 
 ; Plugin names of the soft dependencies we test for at runtime.
@@ -384,14 +398,30 @@ Function RemoveDeviceOnce(Actor akActor, UDCustomDeviceMain akMain, Armor akInve
     Keyword akKeyword, Bool abDestroy, Float afTimeoutSeconds, Float afPollSeconds, Float afSettleSeconds, \
     String asLabel) Global
     UD_CustomDevice_RenderScript loc_device = None
+    ; The repair must not re-lock a device that is being taken off on purpose. The count nests with the render script's
+    ; own unlockRestrain.
+    if akInventory
+        SetDeviceRemovalInProgress(akActor, akInventory)
+    endif
     ; akRendered is None for devices without a rendered item (Goo Evolution, The Pure Goo Belt); they have no orphan case.
     if akRendered && akActor.GetItemCount(akRendered) > 0 && akActor.GetItemCount(akInventory) == 0
-        ; A stale UD entry may still exist; FinishUDRemoval cleans it up once the device is gone.
+        ; A rendered copy worn without its inventory item: UD cannot unlock it, so it is removed directly. The ignore
+        ; flag stops DD re-adding the quest item, as the repair does.
         loc_device = FindUdDevice(akActor, akMain, akInventory, akRendered)
         Debug.Trace("GooBelt: " + asLabel + " found orphaned " + akRendered \
             + " with no inventory item; removing it directly")
+        SetIgnoreUnequip(akActor, akInventory)
         akActor.UnequipItem(akRendered, False, True)
         akActor.RemoveItem(akRendered, akActor.GetItemCount(akRendered), True)
+        Utility.Wait(afSettleSeconds)
+        ClearIgnoreUnequip(akActor, akInventory)
+        ; FinishUDRemoval deliberately does nothing for an entry UD never unlocked, so a stale entry is forced out here.
+        if loc_device && !loc_device._isRemoved
+            loc_device.removeDevice(akActor)
+            if akMain.isRegistered(akActor)
+                akMain.getNPCSlot(akActor).unregisterDevice(loc_device)
+            endif
+        endif
     elseif IsDeviceWorn(akActor, akRendered, akKeyword)
         loc_device = FindUdDevice(akActor, akMain, akInventory, akRendered)
 
@@ -403,11 +433,15 @@ Function RemoveDeviceOnce(Actor akActor, UDCustomDeviceMain akMain, Armor akInve
             Debug.Trace("GooBelt: " + asLabel + " found no UD script for " + akInventory + "; cannot remove it")
         endif
     else
-        ; Not worn, but the inventory item is left over.
+        ; Not worn, but the inventory item is left over. DD re-equips a quest item it sees unequipped without a removal
+        ; token (zadEquipScript.psc:282-289, 354-371), so UD ignores the unequip while the copy goes.
         Int loc_left = akActor.GetItemCount(akInventory)
         Debug.Trace("GooBelt: " + asLabel + " removing " + loc_left + " leftover " + akInventory \
             + " from the inventory")
+        SetIgnoreUnequip(akActor, akInventory)
         akActor.RemoveItem(akInventory, loc_left, True)
+        Utility.Wait(afSettleSeconds)
+        ClearIgnoreUnequip(akActor, akInventory)
     endif
 
     Float loc_waited = 0.0
@@ -418,7 +452,12 @@ Function RemoveDeviceOnce(Actor akActor, UDCustomDeviceMain akMain, Armor akInve
             Int loc_extra = akActor.GetItemCount(akInventory)
             Debug.Trace("GooBelt: " + asLabel + " removing " + loc_extra + " leftover " + akInventory \
                 + " copies after the unlock")
+            SetIgnoreUnequip(akActor, akInventory)
             akActor.RemoveItem(akInventory, loc_extra, True)
+            ; Let the queued unequip/remove events run with the ignore flag still set.
+            Utility.Wait(afPollSeconds)
+            ClearIgnoreUnequip(akActor, akInventory)
+            loc_waited += afPollSeconds
         else
             Utility.Wait(afPollSeconds)
             loc_waited += afPollSeconds
@@ -438,6 +477,9 @@ Function RemoveDeviceOnce(Actor akActor, UDCustomDeviceMain akMain, Armor akInve
         if loc_device
             FinishUDRemoval(akActor, akMain, loc_device, asLabel)
         endif
+    endif
+    if akInventory
+        ClearDeviceRemovalInProgress(akActor, akInventory)
     endif
 EndFunction
 
@@ -649,6 +691,38 @@ Function RecordLockedDevice(Actor akActor, Form akInventory) Global
     if akInventory && akActor == Game.GetPlayer()
         StorageUtil.FormListAdd(akActor, LockedDevicesKey(), akInventory, False)
     endif
+EndFunction
+
+; Per-device count on the player while an authorized removal is in progress. GooBelt_WardedMonitorScript skips a recorded
+; device with this set, so the lost-render repair never re-locks a device that is being taken off. A count, because
+; RemoveDeviceOnce and the render script's unlockRestrain can nest.
+String Function RemovingDeviceKey(Form akInventory) Global
+    return "GooBelt_Removing_" + akInventory
+EndFunction
+
+Function SetDeviceRemovalInProgress(Actor akActor, Form akInventory) Global
+    if akInventory && akActor == Game.GetPlayer()
+        StorageUtil.AdjustIntValue(akActor, RemovingDeviceKey(akInventory), 1)
+    endif
+EndFunction
+
+Function ClearDeviceRemovalInProgress(Actor akActor, Form akInventory) Global
+    if akInventory
+        if StorageUtil.AdjustIntValue(akActor, RemovingDeviceKey(akInventory), -1) <= 0
+            StorageUtil.UnsetIntValue(akActor, RemovingDeviceKey(akInventory))
+        endif
+    endif
+EndFunction
+
+; Drops the count outright (game load only): a save made mid-removal would otherwise keep the repair off forever.
+Function ResetDeviceRemovalInProgress(Actor akActor, Form akInventory) Global
+    if akInventory
+        StorageUtil.UnsetIntValue(akActor, RemovingDeviceKey(akInventory))
+    endif
+EndFunction
+
+Bool Function IsDeviceRemovalInProgress(Actor akActor, Form akInventory) Global
+    return akActor && akInventory && StorageUtil.GetIntValue(akActor, RemovingDeviceKey(akInventory), 0) > 0
 EndFunction
 
 ; Float on the actor: the best temper seen on an armored Soul-Goo piece (GooBelt_SoulGooPlayerAlias.SyncTemper restores it).

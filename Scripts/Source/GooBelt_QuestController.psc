@@ -158,8 +158,19 @@ Bool _nicoleCombatHood = False
 ; the hood's timer and is reset with it.
 Bool _nicoleCombatArms = False
 
-; Real seconds her hood stays on after combat ends; the controller has no other OnUpdate, so this timer is its only one.
+; Real seconds her hood stays on after combat ends; the quest's one OnUpdate also serves the queued dialogue notice.
 Float Property CombatHoodLingerSeconds = 10.0 AutoReadOnly
+; A notification raised by a dialogue fragment is lost while the Dialogue Menu is open, so it is queued and shown after
+; the menu closes (the same rule Goo Evolution and the Pure Goo quests use).
+Float Property NoticeDelaySeconds = 1.0 AutoReadOnly
+Float Property NoticeMaxWaitSeconds = 30.0 AutoReadOnly
+Float Property NoticePollSeconds = 0.5 AutoReadOnly
+
+; Real time the queued notice may be shown, and its text; 0.0 when none is pending.
+Float _noticeAt = 0.0
+String _noticeText = ""
+; Real time the combat hood comes off; 0.0 when no linger is pending. Shares the quest's one update with the notice.
+Float _hoodLingerAt = 0.0
 
 Int Property KeyPrice = 500 AutoReadOnly
 
@@ -206,7 +217,7 @@ EndFunction
 Function UnlockBraRecipe()
     if BraRecipeUnlocked && BraRecipeUnlocked.GetValue() < 1
         BraRecipeUnlocked.SetValue(1)
-        Debug.Notification("Nicole's instructions have unlocked the Goo-Steel Chastity Bra recipe.")
+        QueueNotice("Nicole's instructions have unlocked the Goo-Steel Chastity Bra recipe.")
     endif
 EndFunction
 
@@ -223,10 +234,13 @@ Function NotifyBeltEquipped(Actor akActor)
         return
     endif
 
+    ; The deadline is stored before the stage change: the game can save between any two lines, and a stage-40 save without
+    ; a deadline (the old ordering) now returns Nicole on the next load rather than stranding the quest.
+    StorageUtil.SetFloatValue(akActor, NicoleReturnTimeKey, Utility.GetCurrentGameTime() + 3.0)
     SetStage(40)
     SetObjectiveCompleted(30, True)
     SetObjectiveDisplayed(40, True)
-    StorageUtil.SetFloatValue(akActor, NicoleReturnTimeKey, Utility.GetCurrentGameTime() + 3.0)
+    UnregisterForUpdateGameTime()
     RegisterForSingleUpdateGameTime(3.0 * 24.0)
     Debug.Trace("GooBelt: belt equipped; Nicole returns after three game days")
 EndFunction
@@ -242,6 +256,7 @@ Function CheckNicoleReturn()
     if !loc_player || !NicoleRef
         ; Not resolvable right now: look again in a game hour rather than ending the wait.
         Debug.Trace("GooBelt: Nicole's return check found no player or Nicole reference; trying again in one game hour")
+        UnregisterForUpdateGameTime()
         RegisterForSingleUpdateGameTime(1.0)
         return
     endif
@@ -249,7 +264,12 @@ Function CheckNicoleReturn()
     Float loc_returnTime = StorageUtil.GetFloatValue(loc_player, NicoleReturnTimeKey)
     Float loc_now = Utility.GetCurrentGameTime()
     if loc_returnTime > 0.0 && loc_now < loc_returnTime
-        RegisterForSingleUpdateGameTime((loc_returnTime - loc_now) * 24.0)
+        Float loc_hours = (loc_returnTime - loc_now) * 24.0
+        if loc_hours < GooBelt_Utils.MinRearmHours()
+            loc_hours = GooBelt_Utils.MinRearmHours()
+        endif
+        UnregisterForUpdateGameTime()
+        RegisterForSingleUpdateGameTime(loc_hours)
         return
     endif
 
@@ -265,6 +285,15 @@ EndFunction
 Event OnUpdateGameTime()
     CheckNicoleReturn()
 EndEvent
+
+; Called from GooBelt_WardedPlayerAlias on init and load: a game-time update is not a durable state, so a stage-40 save is
+; re-checked after every load. A save with no stored deadline (the old SetStage-before-timestamp window) falls through to
+; CheckNicoleReturn returning her at once, which is better than a permanent soft-lock.
+Function ResumeNicoleReturn()
+    if IsRunning() && GetStage() == 40
+        CheckNicoleReturn()
+    endif
+EndFunction
 
 Function NicoleFeedGoo()
     if GetStage() != 50
@@ -388,8 +417,7 @@ Function SetNicoleInCombat(Bool abInCombat)
     endif
 
     if abInCombat
-        ; A single update replaces any pending one, but an explicit cancel keeps a stale wake from ending this combat early.
-        UnregisterForUpdate()
+        _hoodLingerAt = 0.0
         _nicoleCombatHood = loc_hoodStage
         ; Her arm restraint and her gag come off for the fight (SetNicoleHood applies it).
         _nicoleCombatArms = loc_bound
@@ -397,8 +425,10 @@ Function SetNicoleInCombat(Bool abInCombat)
             ReleaseNicoleBondageForCombat()
         endif
         SetNicoleHood()
+        ScheduleNextWake()
     else
-        RegisterForSingleUpdate(CombatHoodLingerSeconds)
+        _hoodLingerAt = Utility.GetCurrentRealTime() + CombatHoodLingerSeconds
+        ScheduleNextWake()
     endif
 EndFunction
 
@@ -433,26 +463,85 @@ Function ReleaseNicoleBondageForCombat()
         + (Utility.GetCurrentRealTime() - loc_start) + " s")
 EndFunction
 
-; The linger after combat is over: clear the flag unless she is fighting again, then re-apply the hood from fresh state.
+; One update serves the queued notice and the hood linger, whichever comes first.
 Event OnUpdate()
-    Actor loc_nicole = NicoleRef as Actor
-    if (!_nicoleCombatHood && !_nicoleCombatArms) || (loc_nicole && loc_nicole.IsInCombat())
+    Float loc_now = Utility.GetCurrentRealTime()
+    if _noticeAt > 0.0 && loc_now >= _noticeAt
+        String loc_text = _noticeText
+        _noticeAt = 0.0
+        _noticeText = ""
+        if loc_text != ""
+            GooBelt_Utils.WaitForDialogueClosed(NoticeMaxWaitSeconds, NoticePollSeconds)
+            Debug.Notification(loc_text)
+        endif
+        loc_now = Utility.GetCurrentRealTime()
+    endif
+
+    ; The linger after combat is over: clear the flags unless she is fighting again, then re-apply from fresh state.
+    if _hoodLingerAt > 0.0 && loc_now >= _hoodLingerAt
+        Actor loc_nicole = NicoleRef as Actor
+        if loc_nicole && loc_nicole.IsInCombat()
+            ; Still fighting: the combat-end event arms a fresh linger.
+            _hoodLingerAt = 0.0
+        else
+            _hoodLingerAt = 0.0
+            _nicoleCombatHood = False
+            ; Her gag and arms are put back by the same apply that takes the hood off.
+            _nicoleCombatArms = False
+            SetNicoleHood()
+        endif
+    endif
+    ScheduleNextWake()
+EndEvent
+
+; A dialogue fragment cannot show a notification (the menu is still open), so it queues the text; OnUpdate shows it after
+; the menu has closed.
+Function QueueNotice(String asText)
+    if asText == ""
         return
     endif
-    _nicoleCombatHood = False
-    ; Her gag and arms are put back by the same apply that takes the hood off.
-    _nicoleCombatArms = False
-    SetNicoleHood()
-EndEvent
+    _noticeText = asText
+    _noticeAt = Utility.GetCurrentRealTime() + NoticeDelaySeconds
+    ScheduleNextWake()
+EndFunction
+
+; Arms the quest's single update for whichever of the notice and hood linger comes first; cancels it when neither is due.
+Function ScheduleNextWake()
+    Float loc_now = Utility.GetCurrentRealTime()
+    Float loc_delay = -1.0
+    if _noticeAt > 0.0
+        loc_delay = _noticeAt - loc_now
+    endif
+    if _hoodLingerAt > 0.0
+        Float loc_hood = _hoodLingerAt - loc_now
+        if loc_delay < 0.0 || loc_hood < loc_delay
+            loc_delay = loc_hood
+        endif
+    endif
+    UnregisterForUpdate()
+    if loc_delay < 0.0
+        return
+    endif
+    if loc_delay < 0.1
+        loc_delay = 0.1
+    endif
+    RegisterForSingleUpdate(loc_delay)
+EndFunction
+
+; True while Nicole's combat state is set (hood on and/or bondage released for the fight).
+Bool Function IsNicoleCombatFreed()
+    return _nicoleCombatHood || _nicoleCombatArms
+EndFunction
 
 ; Nicole's load handler calls this before EquipNicoleSet: the flag and its timer do not describe the new session, so it is only
 ; kept while she really is in combat.
 Function ResetNicoleCombatHood()
     Actor loc_nicole = NicoleRef as Actor
     if (_nicoleCombatHood || _nicoleCombatArms) && !(loc_nicole && loc_nicole.IsInCombat())
-        UnregisterForUpdate()
+        _hoodLingerAt = 0.0
         _nicoleCombatHood = False
         _nicoleCombatArms = False
+        ScheduleNextWake()
     endif
 EndFunction
 
@@ -1192,7 +1281,7 @@ Function TryBuySoulKey(Actor akSpeaker)
     endif
 
     if loc_player.GetItemCount(BlackSoulGem) < 1 || loc_player.GetItemCount(Gold) < KeyPrice
-        Debug.Notification("Nicole needs one filled Black Soul Gem and " + KeyPrice + " septims.")
+        QueueNotice("Nicole needs one filled Black Soul Gem and " + KeyPrice + " septims.")
         return
     endif
 
@@ -1200,7 +1289,7 @@ Function TryBuySoulKey(Actor akSpeaker)
     loc_player.RemoveItem(Gold, KeyPrice)
     loc_player.AddItem(SoulKey, 1)
     Debug.Trace("GooBelt: sold Soul Key for one filled Black Soul Gem and " + KeyPrice + " septims")
-    Debug.Notification("Nicole hands you a Soul Key.")
+    QueueNotice("Nicole hands you a Soul Key.")
 
     if GetStage() == 70
         SetStage(100)

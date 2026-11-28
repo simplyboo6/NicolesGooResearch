@@ -393,13 +393,32 @@ Function unlockRestrain(bool abForceDestroy = false, bool abWaitForRemove = True
     endif
 
     Debug.Trace("GooBelt: authorized unlock of " + getDeviceName())
-    ; Forgotten first, so the repair of lost rendered copies never re-locks a device that was taken off on purpose.
-    GooBelt_Utils.ForgetLockedDevice(loc_wearer, deviceInventory)
-    ; The temper record goes with a key unlock. Not on UDEvent_DeviceUnlocked: the jail repair's stale-entry cleanup sends it too.
-    if loc_wearer && deviceInventory
-        StorageUtil.UnsetFloatValue(loc_wearer, GooBelt_Utils.TemperRecordKey(deviceInventory))
+    Bool loc_tracked = loc_wearer && deviceInventory
+    if loc_tracked
+        ; The repair skips a device with this set, so it cannot re-lock one that is being taken off on purpose. The
+        ; record is forgotten for the duration too, in case a path ignores the flag.
+        GooBelt_Utils.SetDeviceRemovalInProgress(loc_wearer, deviceInventory)
+        GooBelt_Utils.ForgetLockedDevice(loc_wearer, deviceInventory)
     endif
     parent.unlockRestrain(abForceDestroy, abWaitForRemove, bEvolution)
+    if loc_tracked
+        GooBelt_Utils.ClearDeviceRemovalInProgress(loc_wearer, deviceInventory)
+        ; A removal UD aborted keeps its record, so the repair can still see the worn device. The rendered copy is the
+        ; device's presence; the inventory item may deliberately outlive a non-destroy removal for the quest to clear.
+        Bool loc_gone
+        if deviceRendered
+            loc_gone = loc_wearer.GetItemCount(deviceRendered) == 0
+        else
+            loc_gone = loc_wearer.GetItemCount(deviceInventory) == 0
+        endif
+        if loc_gone
+            ; The temper record goes with a key unlock. Not on UDEvent_DeviceUnlocked: the jail repair's stale-entry cleanup sends it too.
+            StorageUtil.UnsetFloatValue(loc_wearer, GooBelt_Utils.TemperRecordKey(deviceInventory))
+        else
+            GooBelt_Utils.RecordLockedDevice(loc_wearer, deviceInventory)
+            Debug.Trace("GooBelt: unlock of " + getDeviceName() + " did not remove it; lock record kept")
+        endif
+    endif
 EndFunction
 
 ; Only UD's key minigame/NPC key path reaches here. The flag covers its synchronous unlockRestrain call.

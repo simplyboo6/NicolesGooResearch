@@ -380,6 +380,12 @@ Function CheckTimers()
     endif
 
     if loc_next > 0.0
+        ; A hair-early wake must not re-register inside this event at a short interval (the CK wiki's freeze range),
+        ; and a pending registration is replaced deliberately.
+        if loc_next < GooBelt_Utils.MinRearmHours()
+            loc_next = GooBelt_Utils.MinRearmHours()
+        endif
+        UnregisterForUpdateGameTime()
         RegisterForSingleUpdateGameTime(loc_next)
     else
         UnregisterForUpdateGameTime()

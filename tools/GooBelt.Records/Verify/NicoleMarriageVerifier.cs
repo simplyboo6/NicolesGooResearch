@@ -110,10 +110,9 @@ internal static partial class NicoleMarriageVerifier
         var script = adapter?.Scripts.SingleOrDefault(candidate => candidate.Name == "GooBelt_NicoleMarriageScript");
         context.Check("the quest carries exactly GooBelt_NicoleMarriageScript", adapter?.Scripts.Count == 1 && script is not null);
         var properties = script?.Properties.OfType<IScriptObjectPropertyGetter>().ToList() ?? [];
-        context.Check("the script has exactly 28 properties, all objects (the thirteen of the timer, ring, faction and mirrored globals, the seven control menus, the six bark topics and the two divorce lines)", script?.Properties.Count == 28 && properties.Count == 28);
+        context.Check("the script has exactly 27 properties, all objects (the twelve of the timer, ring, faction and mirrored globals, the seven control menus, the six bark topics and the two divorce lines)", script?.Properties.Count == 27 && properties.Count == 27);
         (string Name, FormKey Key)[] questProperties =
         [
-            ("RelationshipMarriage", new FormKey(Skyrim, 0x074793)),
             ("WeddingQuest", new FormKey(Skyrim, 0x07404E)),
             ("DialogueFollower", new FormKey(Skyrim, 0x0750BA)),
             ("GooProtection", new FormKey(GooBelt, 0x812)),
@@ -207,7 +206,6 @@ internal static partial class NicoleMarriageVerifier
             ("PotentialMarriageFaction", new FormKey(Skyrim, 0x019809)),
             ("JobMiscFaction", new FormKey(Skyrim, 0x051599)),
             ("MarriageAskedFaction", new FormKey(Skyrim, 0x0FF7F3)),
-            ("GagKeyword", new FormKey(DeviousAssets, 0x007EB8)),
         ];
         foreach (var (propertyName, key) in expected)
         {
@@ -218,7 +216,7 @@ internal static partial class NicoleMarriageVerifier
         context.Check($"{label} LoveInterest is alias 0 of RelationshipMarriage 074793",
             properties.TryGetValue("LoveInterest", out var loveInterest) && loveInterest.Alias == 0
             && loveInterest.Object.FormKey == new FormKey(Skyrim, 0x074793));
-        context.Check($"{label} sets exactly seven properties", properties.Count == 7);
+        context.Check($"{label} sets exactly six properties", properties.Count == 6);
     }
 
     // The proposal is a top-level player branch (so it is offered on her normal menu next to the follower topics); its choices share it.

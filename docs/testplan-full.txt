@@ -67,7 +67,7 @@ Quests
   The Pure Goo Suit quest               PS1-PS25               quests/the-pure-goo-suit.md
   Nicole gag speak                      GS1-GS3                npcs-and-places.md
 Refactor smoke                        RS1-RS7                (cross-cutting)
-Refactor and load-resume checks       RL1-RL7                (cross-cutting)
+Refactor and load-resume checks       RL1-RL15               (cross-cutting)
 Nicole's protection watcher           NR-W1-NR-W6            quests/nicoles-ring.md
 Foreign devices on Nicole             NF1-NF6                quests/nicoles-ring.md
 Nicole's Ring                         NR1-NR43               quests/nicoles-ring.md
@@ -2206,6 +2206,37 @@ NF5 — Removing a foreign device fills the gap
 NF6 — Foreign blindfold and hood
   Do: give her a blindfold, then a foreign hood.
   Expect: the blindfold stays and her hood still goes on in combat (both worn); a foreign hood stays and her own hood is skipped.
+
+Load recovery and removal bookkeeping (0.3.176; RL8-RL15)
+---------------------------------------------------------
+RL8 — Save at Goo Protection stage 40
+  Do: equip the Goo-Steel belt to start the three-day wait, save, reload, then sleep or wait three game days.
+  Expect: Nicole returns at the farmhouse and the quest reaches stage 50. A save made immediately after the belt was
+      equipped (the old ordering window) also returns her on the next load instead of stranding the quest.
+RL9 — Guard topic after a reload
+  Do: on a save before Goo Protection starts, wear a device the guard comments on, remove it, save and reload.
+  Expect: the guard's comment follows the current devices, not the state at the save.
+RL10 — Game-time wake at a deadline
+  Do: sleep or wait to a Pure Goo Suit deadline (Wait, Backstop or Research) and to Nicole's return.
+  Expect: each deadline fires once; no freeze and no repeated same-timestamp lines in Papyrus.0.log.
+RL11 — Jail with a foreign armbinder, then combat
+  Do: with bondage mode on and another mod's armbinder worn, get jailed (the rendered copies are stripped), then start and
+      finish a fight.
+  Expect: the fight still frees her arms and gag; the goo binding and gag are refitted after the foreign device is gone; no
+      lock/remove loop in the log.
+RL12 — Save mid-repair
+  Do: trigger the Warded repair (a jail strip) and save while it runs, then reload.
+  Expect: one repair pass completes; no double lock and no pass left with `_repairing` or the burst keys set.
+RL13 — Stale UD unlock, then a new Warded piece
+  Do: after a Goo Evolution removal leaves a belt UD marked unlocked (or force that state), craft a Warded belt.
+  Expect: the new belt is not silently locked by the repair; the old lock and temper records are gone.
+RL14 — Bra and Soul-Key notices
+  Do: buy a Soul Key and unlock the bra recipe, both while the dialogue menu is open.
+  Expect: each notification appears after the menu closes.
+RL15 — Sealed foreign device on Nicole
+  Do: let another mod lock a sealed device on Nicole with her wards on.
+  Expect: "Nicole's devices reject the ..." appears only if it is removed; a device that cannot be removed is retried a few
+      times and traced, not destroyed, and the log shows the retry/give-up lines.
 
 Report
 ------

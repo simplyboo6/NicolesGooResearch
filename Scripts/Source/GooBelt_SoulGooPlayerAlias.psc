@@ -239,6 +239,11 @@ Function ReequipRendered(Actor akActor, Armor akInventory, Armor akRendered, Int
             + "; equip confirmed at " + loc_end + " (" + (loc_end - loc_start) + " s)")
     else
         Debug.Trace("GooBelt: temper re-equip failed: " + akRendered + " on " + akActor + " is not worn after " + (loc_end - loc_start) + " s")
+        ; Equip/unequip raises no inventory event, so nothing else would schedule the lost-render repair.
+        GooBelt_WardedMonitorScript loc_repairMonitor = GooBelt_Utils.WardedMonitor()
+        if loc_repairMonitor
+            loc_repairMonitor.ScheduleRepair(loc_repairMonitor.RepairDelaySeconds)
+        endif
     endif
 EndFunction
 

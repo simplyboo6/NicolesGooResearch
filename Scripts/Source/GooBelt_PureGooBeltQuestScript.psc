@@ -94,8 +94,17 @@ Function StartFitting()
         return
     endif
 
+    if IsRunning()
+        Debug.Trace("GooBelt: The Pure Goo Belt fitting ignored, the quest is already running at stage " + GetStage())
+        return
+    endif
+
     _fitting = True
-    Start()
+    if !Start()
+        Debug.Trace("GooBelt: The Pure Goo Belt could not start (an alias did not fill)")
+        _fitting = False
+        return
+    endif
     SetStage(10)
     Debug.Trace("GooBelt: The Pure Goo Belt started")
     RegisterUDEvents()

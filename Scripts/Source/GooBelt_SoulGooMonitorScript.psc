@@ -43,6 +43,8 @@ Float Property BlockSettleSeconds = 1.0 AutoReadOnly
 Float Property BlockUdLookupSeconds = 3.0 AutoReadOnly
 Float Property BlockRemoveTimeoutSeconds = 5.0 AutoReadOnly
 Float Property BlockPollSeconds = 0.25 AutoReadOnly
+; A drain thread a save resumed can be stuck; after this many real seconds a new call takes the queue over.
+Float Property StaleBusySeconds = 150.0 AutoReadOnly
 ; The player's deliberate equips: a device the player equips from the inventory or a container menu is stamped with the
 ; real time (StorageUtil float on the player, one key per inventory form) and is not blocked while the stamp is recent.
 String Property DeliberateKey = "GooBelt_DeliberateEquip" AutoReadOnly
@@ -53,6 +55,8 @@ Float Property DeliberateSeconds = 30.0 AutoReadOnly
 ; thread can be stuck on an event that never arrives, and bumps _blockGeneration so a resumed thread stops instead of
 ; touching these fields.
 Bool _blocking = False
+; Real time the current drain last ran, for the stale-busy reset.
+Float _blockingSince = 0.0
 ; Changes on every Setup; ProcessBlocks captures it when it takes _blocking and stops, touching nothing, once it differs.
 ; A plain Int, never an array.
 Int _blockGeneration = 0
@@ -90,6 +94,7 @@ Function Setup()
     ; at its next check because of the generation bump.
     _blockGeneration += 1
     _blocking = False
+    _blockingSince = 0.0
     _activeBlock = None
     _activeWearer = None
     ClearBlockQueue()
@@ -458,13 +463,26 @@ EndFunction
 ; Serial: concurrent callers only drain the queue that the running loop is already draining.
 Function ProcessBlocks()
     if _blocking
-        return
+        Float loc_busyFor = Utility.GetCurrentRealTime() - _blockingSince
+        if loc_busyFor <= StaleBusySeconds
+            return
+        endif
+        ; The thread that held _blocking died on a VM error or is stuck: take the queue over and let a resumed thread
+        ; stop at its next generation check.
+        Debug.Trace("GooBelt: Soul-Goo block pass stale for over " + StaleBusySeconds + " s; resetting")
+        GooBelt_Utils.ResetRemoval(Game.GetPlayer())
+        _blockGeneration += 1
+        _blocking = False
+        _activeBlock = None
+        _activeWearer = None
     endif
 
     _blocking = True
+    _blockingSince = Utility.GetCurrentRealTime()
     Int loc_generation = _blockGeneration
     while True
         while StorageUtil.FormListCount(self, BlockQueueKey) > 0 && loc_generation == _blockGeneration
+            _blockingSince = Utility.GetCurrentRealTime()
             Armor loc_inventory = StorageUtil.FormListShift(self, BlockQueueKey) as Armor
             Armor loc_rendered = StorageUtil.FormListShift(self, BlockQueueRenderedKey) as Armor
             Bool loc_fromDD = StorageUtil.IntListShift(self, BlockQueueDDKey) == 1
@@ -497,6 +515,7 @@ Function ProcessBlocks()
             return
         endif
         _blocking = True
+        _blockingSince = Utility.GetCurrentRealTime()
     endwhile
 EndFunction
 

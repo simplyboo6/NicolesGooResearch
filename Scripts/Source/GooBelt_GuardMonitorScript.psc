@@ -8,10 +8,31 @@ Bool _loggedMissingMain = False
 Int _lastVisible = -1
 Bool _pendingStart = False
 Int _pendingStage = 10
+Int _startAttempts = 0
+
+; Give up on a start that keeps failing rather than re-arming forever.
+Int Property StartMaxAttempts = 20 AutoReadOnly
 
 Event OnInit()
-    RegisterForSingleUpdate(2.0)
+    Resume()
 EndEvent
+
+; Re-armed on every game load from GooBelt_WardedPlayerAlias: a quest that is start-game enabled and RunOnce does not
+; run OnInit again on load, and its update registration is not durable.
+Function Resume()
+    UpdateVisibility()
+    if GooProtection && GooProtection.GetStage() >= 10
+        UnregisterForUpdate()
+        return
+    endif
+    UnregisterForUpdate()
+    if _pendingStart
+        RegisterForSingleUpdate(0.25)
+    else
+        RegisterForSingleUpdate(2.0)
+    endif
+    Debug.Trace("GooBelt: guard monitor resumed; pending=" + _pendingStart + " attempts=" + _startAttempts)
+EndFunction
 
 Event OnUpdate()
     ; Start() initializes the quest asynchronously and resets stage 0, so the
@@ -22,12 +43,23 @@ Event OnUpdate()
         elseif GooProtection.IsRunning()
             ApplyMainStage(_pendingStage)
             _pendingStart = False
+            _startAttempts = 0
             return
         else
-            Bool loc_started = GooProtection.Start()
-            Debug.Trace("GooBelt: Goo Protection start attempt=" + loc_started + " targetStage=" + _pendingStage)
-            RegisterForSingleUpdate(0.5)
-            return
+            _startAttempts += 1
+            if _startAttempts >= StartMaxAttempts
+                _pendingStart = False
+                Debug.Trace("GooBelt: Goo Protection did not start after " + _startAttempts + " attempts; giving up")
+            else
+                Bool loc_started = GooProtection.Start()
+                Debug.Trace("GooBelt: Goo Protection start attempt=" + loc_started + " (" + _startAttempts \
+                    + "/" + StartMaxAttempts + ") targetStage=" + _pendingStage)
+                ; Keep the guard's visibility sample alive through a long start retry.
+                UpdateVisibility()
+                UnregisterForUpdate()
+                RegisterForSingleUpdate(0.5)
+                return
+            endif
         endif
     endif
 
@@ -35,6 +67,7 @@ Event OnUpdate()
     if GooProtection && GooProtection.GetStage() >= 10
         return
     endif
+    UnregisterForUpdate()
     RegisterForSingleUpdate(2.0)
 EndEvent
 
@@ -122,8 +155,10 @@ Function StartMainQuestAt(Int aiStage)
     _pendingStage = aiStage
     if !_pendingStart
         _pendingStart = True
+        _startAttempts = 0
         Debug.Trace("GooBelt: queued Goo Protection start at stage " + aiStage)
     endif
+    UnregisterForUpdate()
     RegisterForSingleUpdate(0.25)
 EndFunction
 

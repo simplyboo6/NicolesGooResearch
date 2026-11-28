@@ -277,12 +277,13 @@ internal static partial class NicoleMarriageVerifier
             && pick.Contains("StorageUtil.SetIntValue(akNicole, NicoleBondageKindKey, loc_kind)", StringComparison.Ordinal));
         context.Check("combat frees her arms, then her gag; the shared timer puts them back, the gag first: one OnUpdate, one flag per purpose, the linger reused",
             inCombat.Contains("_nicoleCombatArms = loc_bound", StringComparison.Ordinal)
-            && inCombat.Contains("RegisterForSingleUpdate(CombatHoodLingerSeconds)", StringComparison.Ordinal)
+            && inCombat.Contains("_hoodLingerAt = Utility.GetCurrentRealTime() + CombatHoodLingerSeconds", StringComparison.Ordinal)
+            && inCombat.Contains("ScheduleNextWake()", StringComparison.Ordinal)
             && apply.Contains("if _nicoleCombatArms\n        ; Her hands and mouth are free for the fight; the gag and arms are put back once the linger after combat ends.\n        RemoveNicoleRestraints(akNicole, -1, -1)\n        RemoveNicoleGags(akNicole)\n        return", StringComparison.Ordinal)
             && Body("Function ReleaseNicoleBondageForCombat(").IndexOf("WearNicolePiece(loc_nicole, GooBelt_Utils.BondageRestraintInventory", StringComparison.Ordinal)
                 < Body("Function ReleaseNicoleBondageForCombat(").IndexOf("RemoveNicoleGags(loc_nicole)", StringComparison.Ordinal)
             && Body("Function ReleaseNicoleBondageForCombat(").Contains("RemoveNicoleGags(loc_nicole)", StringComparison.Ordinal)
-            && controller.Contains("    _nicoleCombatHood = False\n    ; Her gag and arms are put back by the same apply that takes the hood off.\n    _nicoleCombatArms = False\n    SetNicoleHood()", StringComparison.Ordinal)
+            && controller.Contains("            _nicoleCombatHood = False\n            ; Her gag and arms are put back by the same apply that takes the hood off.\n            _nicoleCombatArms = False\n            SetNicoleHood()", StringComparison.Ordinal)
             && controller.Split("Event OnUpdate()").Length == 2
             && hood.Contains("if IsNicoleBondageOn()\n        ApplyNicoleBondage(loc_nicole)", StringComparison.Ordinal));
         context.Check("the combat apply waits for UD to be idle and runs under SetNicoleHood's guards and recovery counter",

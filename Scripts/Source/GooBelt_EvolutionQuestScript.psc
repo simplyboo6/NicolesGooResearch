@@ -93,8 +93,17 @@ Function StartFitting()
         return
     endif
 
+    if IsRunning()
+        Debug.Trace("GooBelt: Goo Evolution fitting ignored, the quest is already running at stage " + GetStage())
+        return
+    endif
+
     _fitting = True
-    Start()
+    if !Start()
+        Debug.Trace("GooBelt: Goo Evolution could not start (an alias did not fill)")
+        _fitting = False
+        return
+    endif
     SetStage(10)
     _exposure = 0.0
     _notified = 0
@@ -120,7 +129,13 @@ Function FitAll()
     FitDevice(loc_player, PlugAnalInventory, PlugAnalKeyword)
     FitDevice(loc_player, PlugVaginalInventory, PlugVaginalKeyword)
     FitDevice(loc_player, PiercingInventory, PiercingKeyword)
-    FitDevice(loc_player, EvolvingBeltInventory, BeltKeyword)
+    ; The belt is the only exposure source (GooBelt_BeltRenderScript.AddExposure), so the quest must not advance without
+    ; it: staying at stage 10 leaves the load retry in OnGameLoaded.
+    if !FitDevice(loc_player, EvolvingBeltInventory, BeltKeyword) || !loc_player.WornHasKeyword(BeltKeyword)
+        Debug.Trace("GooBelt: Goo Evolution could not fit the evolving belt; staying at stage 10 to retry")
+        _fitting = False
+        return
+    endif
 
     SetStage(20)
     SetObjectiveDisplayed(20, True)
@@ -272,7 +287,8 @@ Function Complete()
         return
     endif
     GooBelt_Utils.AuthorizeRemoval(loc_player)
-    ; Not destroyed: the belt stays in the inventory so it can be handed to Nicole.
+    ; Removed without destruction so the removal keeps its inventory item for the copy cleanup below; the belt itself is
+    ; not handed to Nicole (she gets her own copy when her set is due).
     RemoveDevice(loc_player, WardedBeltInventory, BeltKeyword, False)
     GooBelt_Utils.RevokeRemoval(loc_player)
 
@@ -353,6 +369,7 @@ Function ArmNicoleSetTimer()
     if loc_hours < GooBelt_Utils.MinRearmHours()
         loc_hours = GooBelt_Utils.MinRearmHours()
     endif
+    UnregisterForUpdateGameTime()
     RegisterForSingleUpdateGameTime(loc_hours)
 EndFunction
 
@@ -426,19 +443,19 @@ Function OnGameLoaded()
 EndFunction
 
 ; Locks a device and waits until UD reports it set up, falling back to the worn check; traces if it never appears.
-Function FitDevice(Actor akActor, Armor akInventory, Keyword akKeyword)
+Bool Function FitDevice(Actor akActor, Armor akInventory, Keyword akKeyword)
     if !akInventory || !akKeyword
         Debug.Trace("GooBelt: Goo Evolution cannot fit a device (inventory item or keyword missing)")
-        return
+        return False
     endif
 
     if akActor.WornHasKeyword(akKeyword)
         Debug.Trace("GooBelt: Goo Evolution fit skipped, " + akInventory + " already worn")
-        return
+        return True
     endif
 
     ; Waits for UD's UDEvent_DeviceLocked, so the next device is not locked while UD is still initializing this one.
-    GooBelt_Utils.FitDeviceAndWait(self, LockedDevicesKey, akActor, libs, akInventory, \
+    return GooBelt_Utils.FitDeviceAndWait(self, LockedDevicesKey, akActor, libs, akInventory, \
         libs.GetRenderedDevice(akInventory), akKeyword, "", GooBelt_Utils.DeviceTimeoutSeconds(), \
             GooBelt_Utils.DevicePollSeconds(), "Goo Evolution")
 EndFunction

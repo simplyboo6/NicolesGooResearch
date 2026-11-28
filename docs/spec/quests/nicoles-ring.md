@@ -235,9 +235,10 @@ The house topics come from HearthFires' winning versions; the fragment logic is 
   spouse lines, not a choice), the homestead topics `HearthFires.esm:003D6B`-`003D6D` and the Creation Club topics
   `RelationshipMarriageFINCCHouseTopic01`-`20` (`HearthFires.esm`, `0009AD`-`000B60`) share (warm) "I'll get everything ready and meet you there, my love."
   Their fragments copy HearthFires'.
-- **Re-hiring after the wedding.** The script remembers whether she was following when wedding
-  stage 10 ran: it records `IsPlayerTeammate()` on the hourly tick (and on each poll) while she is engaged and courting stage 30 (booked) is
-  done, until wedding stage 10 is done. While the wedding quest runs it polls every 3 real seconds (`RegisterForSingleUpdate`): at stage 10
+- **Re-hiring after the wedding.** The script remembers whether she was following before booking: it records
+  `IsPlayerTeammate()` when the proposal is accepted and on each hourly tick while `RelationshipMarriageWedding` is not
+  running. Once booking starts that quest the snapshot is not overwritten, so a dismiss after booking does not cancel the
+  re-hire; the ceremony's own dismissal is the one the flag is for. While the wedding quest runs it polls every 3 real seconds (`RegisterForSingleUpdate`): at stage 10
   it warns about a gag and re-runs `EquipNicoleSet`; at stage 100 it re-runs `EquipNicoleSet` again and, after stage 100 and the ring lock,
   calls `DialogueFollower.SetFollower(Nicole)` if she was following (until the lock exists, right after stage 100). Each step runs once per
   ceremony. NFF replaces `DialogueFollowerScript` but keeps `SetFollower`, `DismissFollower`,
@@ -538,17 +539,18 @@ itself stays on either way.
   other mods locked on her meanwhile stay on, and only new locks are rejected.
 - **Divorce** turns the wards back on (see "NFF paths").
 
-- **Arrival stamp.** `GooBelt_NicoleScript.OnItemAdded` (with an inventory-event filter for
-  `zad_InventoryDevice`) stamps an item that comes from the player's inventory while the
-  ContainerMenu is open: StorageUtil `GooBelt_PlayerGiven` on Nicole, keyed by the item, set to the
-  real time. Both DD's and UD's trade paths lock only then (`zadEquipScript.psc:401-420`,
+- **Arrival stamp.** `GooBelt_NicoleScript.OnItemAdded` stamps an item that comes from the player's
+  inventory while the ContainerMenu is open: StorageUtil `GooBelt_PlayerGiven` on Nicole, keyed by the
+  item, set to the real time. Both DD's and UD's trade paths lock only then (`zadEquipScript.psc:401-420`,
   `UD_CustomDevice_EquipScript.psc:57`, `1025-1048`). A script lock adds the item from nowhere, so
-  `akSourceContainer` is None.
+  `akSourceContainer` is None. The alias is deliberately unfiltered: the same `OnItemRemoved` serves
+  the set recovery below, so the device keyword is checked after the cheap source test instead.
 - **Events.** It listens for `UDEvent_DeviceLocked` (wearer == Nicole) and `DDI_DeviceEquipped`
   (non-UD devices).
 - **Ignore** devices with `zad_QuestItem`, which includes all of ours. Also ignore events while the
   controller is equipping her set.
-- **Allow** a device whose stamp is under 60 real seconds old, and consume the stamp. UD's lock
+- **Allow** a device whose stamp is under 60 real seconds old. The stamp is not consumed: both DD
+  and UD can send an event for one device, and `SweepStamps` drops it once it expires. UD's lock
   event can arrive only after the menu closes (`UD_CustomDevice_RenderScript.psc:915-918`).
 - **Reject** everything else, off the event thread through a short `RegisterForSingleUpdate`
   queue:
@@ -557,10 +559,16 @@ itself stays on either way.
      - UD devices: `unlockRestrain(False, True, False)`; the third argument stays False so UD's
        unlock event and rewards still run normally.
      - Plain DD devices: `zadLibs.UnlockDevice(Nicole, inv, rd, kw, destroyDevice = true)`.
-     - `RemoveDeviceWithRetries` needs this DD fallback for foreign devices.
-  3. Then remove and destroy the inventory item if it remains.
-  4. Notify "Nicole's devices reject the <name>." The name comes from `getDeviceName()`, falling
-     back to the inventory item's name. Nicole says nothing.
+  3. If the rendered device is still there, leave the inventory copy alone and re-queue for another
+     pass, up to three attempts; a device that cannot be removed is traced rather than destroyed.
+  4. Once it is gone, remove and destroy any leftover inventory copy (with UD's ignore-unequip flag,
+     so DD does not re-equip it) and notify "Nicole's devices reject the <name>." The name comes from
+     `getDeviceName()`, falling back to the inventory item's name. Nicole says nothing.
+- **Set recovery.** A stolen set piece is not pulled back on the removal event thread (`Utility.Wait`
+  there would suspend its stack); `OnItemRemoved` queues the item, destination and count and the same
+  `OnUpdate` re-checks `IsUdBusy` and the recovery counter before moving it back, or notes that UD
+  already returned it. An entry whose destination no longer holds it is left alone (recreating it
+  would duplicate it).
 - **Stamp cleanup.** Stale stamps are cleared on load and by the watcher's sweep.
 - **Accepted misses:** a console `additem`, UD's debug equip option, and a mod that moves a device
   from the player's inventory before locking it.

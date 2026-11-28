@@ -130,6 +130,7 @@ Event LockDevice(Actor akActor, Bool abUseMutex = True)
     ; keywords being counted. A rendered device already present means the parent will abort.
     Int loc_renderedBefore = akActor.GetItemCount(deviceRendered)
     Int loc_blocked = 0
+    Bool loc_skipLockout = False
     ; Only this device consumes the flag, and only when the parent will really equip it (rendered device
     ; absent). A LockDevice that aborts, or one for another device (DD re-equipping the evolving belt
     ; during its removal), leaves it for the real lock.
@@ -145,12 +146,17 @@ Event LockDevice(Actor akActor, Bool abUseMutex = True)
         && akActor.GetItemCount(deviceRendered) == 0
         ; Set by Goo Evolution while it locks the Warded belt over the plugs and piercing; never a lockout.
         Debug.Trace("GooBelt: LockDevice " + deviceName + " on " + akActor + " skips lockout counting (evolution lock)")
-        StorageUtil.UnSetFormValue(akActor, GooBelt_Utils.SkipLockoutCountKey())
+        loc_skipLockout = True
     elseif WardedMonitor && WardedLockoutKeywords && akActor.GetItemCount(deviceRendered) == 0
         loc_blocked = CountBlockedDevices(akActor)
     endif
 
     parent.LockDevice(akActor, abUseMutex)
+
+    ; Consumed only once the lock really fitted the belt: an aborted lock leaves the flag for the real one.
+    if loc_skipLockout && akActor.GetItemCount(deviceRendered) > 0
+        StorageUtil.UnSetFormValue(akActor, GooBelt_Utils.SkipLockoutCountKey())
+    endif
 
     if loc_blocked > 0 && akActor.GetItemCount(deviceRendered) > 0
         WardedMonitor.ExtendLockout(akActor, loc_blocked)

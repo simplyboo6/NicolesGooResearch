@@ -5,13 +5,13 @@ Scriptname GooBelt_NicoleMarriageScript extends Quest
 ReferenceAlias Property NicoleAlias Auto
 ; The Pure Goo Suit quest: the timer starts at its stage 100.
 Quest Property PureGooSuit Auto
-; Vanilla's courting quest RelationshipMarriage (074793): its stage 30 means Maramal has booked the wedding.
-Quest Property RelationshipMarriage Auto
 ; Vanilla's wedding quest RelationshipMarriageWedding (07404E). It runs from the booking; stage 10 is the ceremony starting (it dismisses a
 ; following spouse) and stage 100 the vows done (a second dismiss, and it starts the post-wedding quest).
 Quest Property WeddingQuest Auto
 ; The follower quest (DialogueFollower, 0750BA): SetFollower makes her follow again after the ceremony dismissed her.
 Quest Property DialogueFollower Auto
+; Vanilla's courting quest RelationshipMarriage (074793) is not read here: the re-hire snapshot is taken before booking
+; (spec "Re-hiring after the wedding").
 ; The Goo Protection quest, whose script (GooBelt_QuestController) re-applies her set.
 Quest Property GooProtection Auto
 ; zad_DeviousGag: a gag blocks the player's vows.
@@ -89,8 +89,6 @@ Int Property MaxTrackedDevices = 16 AutoReadOnly
 Float Property TickHours = 1.0 AutoReadOnly
 ; The wedding poll interval, in real seconds.
 Float Property PollSeconds = 3.0 AutoReadOnly
-; RelationshipMarriage stage 30: booked at Maramal.
-Int Property BookedStage = 30 AutoReadOnly
 ; RelationshipMarriageWedding stages: 10 is the ceremony starting, 100 the vows done.
 Int Property WeddingStartStage = 10 AutoReadOnly
 Int Property WeddingDoneStage = 100 AutoReadOnly
@@ -174,6 +172,7 @@ Function Tick()
     endif
     SyncGlobals()
     ArmWeddingPoll()
+    UnregisterForUpdateGameTime()
     RegisterForSingleUpdateGameTime(TickHours)
 EndFunction
 
@@ -383,31 +382,10 @@ Bool Function CountsTime()
     return loc_nicole && loc_nicole.IsPlayerTeammate()
 EndFunction
 
-Int Function GetMarriageState()
-    return MarriageState
-EndFunction
-
 Function SetMarriageState(Int aiState)
     Debug.Trace("GooBelt: Nicole's marriage state " + MarriageState + " -> " + aiState)
     MarriageState = aiState
     SyncGlobals()
-EndFunction
-
-; Married in the temple or eloped.
-Bool Function IsMarried()
-    return MarriageState == StateMarried || MarriageState == StateEloped
-EndFunction
-
-Float Function GetTeammateDays()
-    return TeammateDays
-EndFunction
-
-Bool Function WasFollowerBeforeWedding()
-    return _followedBeforeWedding
-EndFunction
-
-Function SetFollowerBeforeWedding(Bool abValue)
-    _followedBeforeWedding = abValue
 EndFunction
 
 Bool Function AreControlsUnlocked()
@@ -689,10 +667,6 @@ Function RequestRingLock()
     _ringLockPending = True
     RegisterForSingleUpdate(RingLockDelaySeconds)
     Debug.Trace("GooBelt: the ring lock was requested")
-EndFunction
-
-Bool Function IsRingLockPending()
-    return _ringLockPending
 EndFunction
 
 ; UD sends this once it has set a device up. Mod event registrations are not saved, so LockRing registers before every lock.

@@ -33,6 +33,17 @@ Function Setup()
     loc_monitor.ResumePending()
     loc_monitor.ResetRepairFailures()
     loc_monitor.ScheduleRepair(loc_monitor.RepairLoadDelaySeconds)
+
+    ; Load recovery for the two quests whose own scripts cannot receive OnPlayerLoadGame. This alias is start-game
+    ; enabled and forced to the player, so it exists on old saves; a new alias on the guard quest might not fill.
+    GooBelt_GuardMonitorScript loc_guard = GooBelt_Utils.GuardMonitor()
+    if loc_guard
+        loc_guard.Resume()
+    endif
+    GooBelt_QuestController loc_controller = GooBelt_Utils.QuestController()
+    if loc_controller && loc_controller.IsRunning()
+        loc_controller.ResumeNicoleReturn()
+    endif
 EndFunction
 
 ; Resolved on first use, not per event, and again after a load.

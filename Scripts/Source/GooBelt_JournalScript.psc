@@ -27,6 +27,7 @@ Event OnRead()
     if !GooProtection.IsStarting()
         AttemptStart()
     endif
+    UnregisterForUpdate()
     RegisterForSingleUpdate(0.25)
 EndEvent
 
@@ -50,6 +51,13 @@ Event OnUpdate()
     endif
 
     if GooProtection.IsStarting()
+        ; Count these waits too, so a quest that never leaves IsStarting cannot re-arm forever.
+        _startAttempts += 1
+        if _startAttempts >= 20
+            _pendingStart = False
+            Debug.Trace("GooBelt: Goo Protection was still starting after the journal read; giving up")
+            return
+        endif
         RegisterForSingleUpdate(0.5)
         return
     endif

@@ -36,6 +36,16 @@ Int Function WardedMonitorId() Global
     return 0x86B
 EndFunction
 
+; The guard monitor quest. [GooBelt.esp]
+Int Function GuardMonitorId() Global
+    return 0x813
+EndFunction
+
+; The Goo Protection quest. [GooBelt.esp]
+Int Function GooProtectionQuestId() Global
+    return 0x812
+EndFunction
+
 ; The Warded belt's inventory item. [GooBelt.esp]
 Int Function WardedBeltInventoryId() Global
     return 0x805

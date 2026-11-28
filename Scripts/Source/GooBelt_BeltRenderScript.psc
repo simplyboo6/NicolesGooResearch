@@ -48,6 +48,13 @@ Function RecoverStaleUnlock(Actor akWearer, Bool abAuthorized, Bool abForceDestr
     endif
 
     Debug.Trace("GooBelt: finishing the removal of a belt UD already marked unlocked")
+    GooBelt_Utils.SetDeviceRemovalInProgress(akWearer, deviceInventory)
     libs.RemoveQuestDevice(akWearer, deviceInventory, deviceRendered, UD_DeviceKeyword, RemovalToken, \
         zad_DestroyOnRemove || hasModifier("DOR") || abForceDestroy)
+    GooBelt_Utils.ClearDeviceRemovalInProgress(akWearer, deviceInventory)
+    ; This path bypasses the base's cleanup, so the lock and temper records are dropped here once the belt is gone.
+    if !deviceRendered || akWearer.GetItemCount(deviceRendered) == 0
+        GooBelt_Utils.ForgetLockedDevice(akWearer, deviceInventory)
+        StorageUtil.UnsetFloatValue(akWearer, GooBelt_Utils.TemperRecordKey(deviceInventory))
+    endif
 EndFunction

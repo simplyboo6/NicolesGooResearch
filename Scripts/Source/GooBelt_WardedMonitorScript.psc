@@ -171,6 +171,8 @@ Function ResetTransientState()
     _repairDirty = False
     _charm = None
     _charmResolved = False
+    ; A save made mid-repair would otherwise leave the lockout-skip key set for a later normal lock.
+    StorageUtil.UnSetFormValue(Game.GetPlayer(), GooBelt_Utils.RepairingKey())
 EndFunction
 
 Function RefreshOnce()
@@ -508,6 +510,7 @@ Function ArmExpiry(Float afUntil)
     if loc_hours < GooBelt_Utils.MinRearmHours()
         loc_hours = GooBelt_Utils.MinRearmHours()
     endif
+    UnregisterForUpdateGameTime()
     RegisterForSingleUpdateGameTime(loc_hours)
 EndFunction
 
@@ -701,7 +704,7 @@ Function OnRestraintRemoved(Form akBaseItem)
         Debug.Trace("GooBelt: zadLibs unavailable; covered devices are not put back")
         return
     endif
-    if loc_rendered.HasKeyword(GooBeltDeviceKeyword) || loc_rendered.HasKeyword(libs.zad_InventoryDevice)
+    if loc_rendered.HasKeyword(libs.zad_InventoryDevice)
         return
     endif
     ; Only devious device renders that a cover can block are traced from here on; everything else stays silent.
@@ -974,7 +977,10 @@ Bool Function IsRepairPending(Actor akPlayer)
     While loc_index > 0
         loc_index -= 1
         Armor loc_inventory = StorageUtil.FormListGet(akPlayer, loc_key, loc_index) as Armor
-        If loc_inventory && akPlayer.GetItemCount(loc_inventory) > 0 \
+        ; A deferred repair and a removal in progress are not pending: the bondage monitor must keep working.
+        If loc_inventory && StorageUtil.GetIntValue(self, RepairDeferredKey + loc_inventory, 0) == 0 \
+            && !GooBelt_Utils.IsDeviceRemovalInProgress(akPlayer, loc_inventory) \
+            && akPlayer.GetItemCount(loc_inventory) > 0 \
             && StorageUtil.GetIntValue(self, RepairFailKey + loc_inventory, 0) < MaxRepairAttempts
             Armor loc_rendered = zadNativeFunctions.GetRenderDevice(loc_inventory)
             If loc_rendered && akPlayer.GetItemCount(loc_rendered) == 0
@@ -1036,15 +1042,24 @@ Function RepairMissingRenders()
     endif
 
     _repairing = True
+    ; A pass that was running when the game was saved resumes on load. It must stop instead of clearing the new
+    ; session's burst keys, waking bondage mode or clobbering _repairing.
+    Int loc_generation = _generation
     Bool loc_again = False
-    While _repairDirty
+    While _repairDirty && loc_generation == _generation
         _repairDirty = False
-        loc_again = RepairPass()
+        loc_again = RepairPass(loc_generation)
+        If loc_generation != _generation
+            return
+        EndIf
         If loc_again
             ; A menu, an authorized removal or a loading screen is in the way, or a repair has attempts left: try again shortly.
             RegisterForSingleUpdate(RepairRetrySeconds)
         EndIf
     EndWhile
+    If loc_generation != _generation
+        return
+    EndIf
     If !loc_again
         StorageUtil.UnsetIntValue(Game.GetPlayer(), RepairBondageWasActiveKey)
         ; Everything is back: the strip is over, so the monitor need not wait out the rest of the window.
@@ -1070,12 +1085,18 @@ Function ResetRepairFailures()
     Int loc_index = StorageUtil.FormListCount(loc_player, GooBelt_Utils.LockedDevicesKey())
     While loc_index > 0
         loc_index -= 1
-        StorageUtil.UnsetIntValue(self, RepairFailKey + StorageUtil.FormListGet(loc_player, GooBelt_Utils.LockedDevicesKey(), loc_index))
+        Form loc_inventory = StorageUtil.FormListGet(loc_player, GooBelt_Utils.LockedDevicesKey(), loc_index)
+        StorageUtil.UnsetIntValue(self, RepairFailKey + loc_inventory)
+        ; A removal in progress from the saved session is not one any more.
+        GooBelt_Utils.ResetDeviceRemovalInProgress(loc_player, loc_inventory)
     EndWhile
 EndFunction
 
 ; One pass over the lock record. True when it must run again later because the player cannot be touched now.
-Bool Function RepairPass()
+Bool Function RepairPass(Int aiGeneration)
+    If aiGeneration != _generation
+        return False
+    EndIf
     Actor loc_player = Game.GetPlayer()
     String loc_key = GooBelt_Utils.LockedDevicesKey()
     if StorageUtil.FormListCount(loc_player, loc_key) == 0 && !HasWardedInventory()
@@ -1101,10 +1122,13 @@ Bool Function RepairPass()
                 Armor loc_rendered = zadNativeFunctions.GetRenderDevice(loc_inventory)
                 If loc_rendered && RepairPhase(loc_inventory, loc_rendered) == loc_phase \
                     && NeedsRepair(loc_player, loc_inventory, loc_rendered)
+                    If aiGeneration != _generation
+                        return False
+                    EndIf
                     If Utility.IsInMenuMode() || GooBelt_Utils.IsRemovalAuthorized(loc_player)
                         return True
                     EndIf
-                    If RepairOne(loc_player, loc_inventory, loc_rendered)
+                    If RepairOne(loc_player, loc_inventory, loc_rendered, aiGeneration)
                         loc_again = True
                     EndIf
                 EndIf
@@ -1132,6 +1156,10 @@ EndFunction
 ; came back early (a jail release returns the rendered copy while UD never initialised it, or twice), or a rendered copy
 ; that is not worn or that UD does not hold as a live locked device.
 Bool Function NeedsRepair(Actor akPlayer, Armor akInventory, Armor akRendered)
+    ; A device being removed on purpose is not lost.
+    If GooBelt_Utils.IsDeviceRemovalInProgress(akPlayer, akInventory)
+        return False
+    EndIf
     Int loc_renderedCount = akPlayer.GetItemCount(akRendered)
     If loc_renderedCount == 0
         return True
@@ -1159,9 +1187,12 @@ EndFunction
 
 ; Re-locks one device whose rendered copy is missing, so the rendered copy and UD's registration come back. True when the
 ; attempt failed and another one is allowed.
-Bool Function RepairOne(Actor akPlayer, Armor akInventory, Armor akRendered)
+Bool Function RepairOne(Actor akPlayer, Armor akInventory, Armor akRendered, Int aiGeneration)
     String loc_failKey = RepairFailKey + akInventory
     If StorageUtil.GetIntValue(self, loc_failKey, 0) >= MaxRepairAttempts
+        return False
+    EndIf
+    If aiGeneration != _generation
         return False
     EndIf
     UDCustomDeviceMain loc_main = GooBelt_Utils.UdMain()
@@ -1275,6 +1306,10 @@ Bool Function RepairOne(Actor akPlayer, Armor akInventory, Armor akRendered)
         Debug.Trace("GooBelt: repair removed " + loc_renderedCount + " early rendered and " + loc_extraInventory \
             + " extra inventory copies of " + akInventory)
     EndIf
+    If aiGeneration != _generation
+        Debug.Trace("GooBelt: repair of " + akInventory + " abandoned: the pass is stale")
+        return False
+    EndIf
     ; The inventory item is still equipped, so equipping it again would send no event: it is taken off quietly first.
     If akPlayer.IsEquipped(akInventory)
         GooBelt_Utils.SetIgnoreUnequip(akPlayer, akInventory)
@@ -1289,12 +1324,20 @@ Bool Function RepairOne(Actor akPlayer, Armor akInventory, Armor akRendered)
         GooBelt_Utils.ClearIgnoreUnequip(akPlayer, akInventory)
     EndIf
 
+    If aiGeneration != _generation
+        Debug.Trace("GooBelt: repair of " + akInventory + " abandoned: the pass is stale")
+        return False
+    EndIf
     String loc_equipFlag = ""
     If loc_bondageItem
         loc_equipFlag = GooBelt_Utils.BondageEquipAuthorizedKey()
     EndIf
     Bool loc_worn = GooBelt_Utils.FitDeviceAndWait(self, RepairLockedKey, akPlayer, libs, akInventory, akRendered, \
         None, loc_equipFlag, GooBelt_Utils.DeviceTimeoutSeconds(), GooBelt_Utils.DevicePollSeconds(), "repair")
+    If aiGeneration != _generation
+        Debug.Trace("GooBelt: repair of " + akInventory + " abandoned: the pass is stale")
+        return False
+    EndIf
     StorageUtil.UnSetFormValue(akPlayer, GooBelt_Utils.RepairingKey())
 
     Float loc_untilAfter = StorageUtil.GetFloatValue(akPlayer, loc_untilKey, 0.0)

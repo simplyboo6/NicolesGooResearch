@@ -17,43 +17,83 @@ Event OnItemRemoved(Form akBaseItem, int aiItemCount, ObjectReference akItemRefe
         return
     endif
 
-    ; UD is working on her (its own unlock or lock operation, its "Unlock all") or moved the item to its event container,
-    ; where it waits to return: pulling it back would fight UD. Her devices are sealed, so what is left is theft.
-    if IsUdBusy(akBaseItem, akDestContainer)
-        Debug.Trace("GooBelt: ignored removal of Nicole's set piece " + akBaseItem + ", UD is handling it")
+    ; A removal by UD or by the controller's own equip is not theft.
+    if IsUdBusy(akBaseItem, akDestContainer) \
+        || StorageUtil.GetIntValue(Self, GooBelt_Utils.NicoleBeltRecoveryKey()) > 0
+        Debug.Trace("GooBelt: ignored removal of Nicole's set piece " + akBaseItem + ", UD or an equip is handling it")
         return
     endif
 
-    ; A counter shared with GooBelt_QuestController.EquipNicoleSet: above zero means a recovery or
-    ; an equip is in progress on some thread.
-    if StorageUtil.GetIntValue(Self, GooBelt_Utils.NicoleBeltRecoveryKey()) > 0
+    ; UD's trade handler returns the item a moment later, and an equip or recovery may be running. A Utility.Wait here
+    ; would suspend this event's stack while more inventory events queue behind it (and would not count menu time), so
+    ; the look is deferred to OnUpdate with the destination and count for the recovery. Self is the sentinel for no
+    ; destination, because a FormList cannot reliably hold None.
+    StorageUtil.FormListAdd(Self, RecoveryQueueKey, akBaseItem, False)
+    if akDestContainer
+        StorageUtil.FormListAdd(Self, RecoveryDestKey, akDestContainer, False)
+    else
+        StorageUtil.FormListAdd(Self, RecoveryDestKey, Self, False)
+    endif
+    StorageUtil.IntListAdd(Self, RecoveryCountKey, aiItemCount, False)
+    StorageUtil.IntListAdd(Self, RecoveryAttemptKey, 0, False)
+    UnregisterForUpdate()
+    RegisterForSingleUpdate(RecoveryDelaySeconds)
+EndEvent
+
+; The delayed half of OnItemRemoved: re-checks the UD/equip guards, then moves the stolen piece back (or notes that UD
+; already returned it). True is not returned because a retry is re-queued by the caller.
+Function RecoverStolenPiece(Armor akBaseItem, ObjectReference akDestContainer, Int aiItemCount, Int aiAttempt)
+    if !akBaseItem || !GooProtection || GooProtection.GetStage() < 70
         return
     endif
+    GooBelt_QuestController loc_controller = GooProtection as GooBelt_QuestController
+    if !loc_controller || !loc_controller.IsNicoleSetPiece(akBaseItem)
+        return
+    endif
+    ; The sentinel for a removal with no destination (a script removal or a consume); never a real container.
+    ObjectReference loc_dest = akDestContainer
+    if loc_dest == Self
+        loc_dest = None
+    endif
 
-    ; UD's trade handler (UD_CustomDevice_EquipScript.psc:125-140) moves the item back to its wearer itself a moment after the
-    ; removal, so wait briefly and look again before pulling anything back: pulling it too would give her two.
-    Utility.Wait(1.0)
+    ; The guards are re-read after the delay: an equip, a trade or a recovery can have started meanwhile.
+    if IsUdBusy(akBaseItem, loc_dest) || StorageUtil.GetIntValue(Self, GooBelt_Utils.NicoleBeltRecoveryKey()) > 0
+        if aiAttempt + 1 < MaxRecoveryAttempts
+            Debug.Trace("GooBelt: Nicole's set piece " + akBaseItem + " recovery deferred; UD or an equip is busy")
+            StorageUtil.FormListAdd(Self, RecoveryQueueKey, akBaseItem, False)
+            StorageUtil.FormListAdd(Self, RecoveryDestKey, akDestContainer, False)
+            StorageUtil.IntListAdd(Self, RecoveryCountKey, aiItemCount, False)
+            StorageUtil.IntListAdd(Self, RecoveryAttemptKey, aiAttempt + 1, False)
+        else
+            Debug.Trace("GooBelt: Nicole's set piece " + akBaseItem + " recovery gave up after " + (aiAttempt + 1) \
+                + " attempts; UD or an equip stayed busy")
+        endif
+        return
+    endif
     if Self.GetItemCount(akBaseItem) > 0
         loc_controller.EquipNicoleSet()
         Debug.Trace("GooBelt: Nicole's set piece " + akBaseItem + " was already returned; set re-checked")
+        return
+    endif
+    if loc_dest && loc_dest.GetItemCount(akBaseItem) <= 0
+        ; Someone moved it on; recreating it would duplicate it, and her set re-apply uses what she has.
+        Debug.Trace("GooBelt: Nicole's set piece " + akBaseItem + " is no longer in the recorded container; not recovered")
+        loc_controller.EquipNicoleSet()
         return
     endif
 
     ; Pull the stolen piece back before re-equipping the set. The count stops the
     ; RemoveItem/AddItem calls below from triggering another recovery.
     StorageUtil.AdjustIntValue(Self, GooBelt_Utils.NicoleBeltRecoveryKey(), 1)
-
-    if akDestContainer
-        akDestContainer.RemoveItem(akBaseItem, aiItemCount, true, Self)
+    if loc_dest
+        loc_dest.RemoveItem(akBaseItem, aiItemCount, True, Self)
     else
-        Self.AddItem(akBaseItem, aiItemCount, true)
+        Self.AddItem(akBaseItem, aiItemCount, True)
     endif
-
     loc_controller.RestoreNicolePiece(akBaseItem)
-
     StorageUtil.AdjustIntValue(Self, GooBelt_Utils.NicoleBeltRecoveryKey(), -1)
     Debug.Trace("GooBelt: recovered Nicole's set piece " + akBaseItem + " after it was removed")
-EndEvent
+EndFunction
 
 ; True while UD is moving or locking or unlocking her devices. UDLockOperations is the count UD's zadLibs patch keeps on an actor
 ; across every DD lock and unlock call (zadlibs_UDPatch.psc), UD_blockSlotUpdate is set around its "Unlock all" and the event
@@ -87,6 +127,11 @@ Event OnLoad()
     GooBelt_QuestController loc_controller = GooProtection as GooBelt_QuestController
     if loc_controller
         loc_controller.ResetNicoleCombatHood()
+        ; OnCombatStateChanged only fires on a change, so combat that began while she was unloaded never reached the
+        ; controller. Set its combat state before the set is applied, or she is bound during the fight.
+        if _inCombat && !loc_controller.IsNicoleCombatFreed()
+            loc_controller.SetNicoleInCombat(True)
+        endif
         loc_controller.EquipNicoleSet()
     endif
 EndEvent
@@ -128,6 +173,16 @@ String Property PlayerGivenKey = "GooBelt_PlayerGiven" AutoReadOnly
 String Property PlayerGivenItemsKey = "GooBelt_PlayerGivenItems" AutoReadOnly
 ; Inventory devices waiting to be removed.
 String Property RejectQueueKey = "GooBelt_NicoleRejectQueue" AutoReadOnly
+; Failed rejections are retried; this holds them for the rest of the current drain, so they are not retried in the same loop.
+String Property RejectRetryKey = "GooBelt_NicoleRejectRetry" AutoReadOnly
+; Per-device count of failed rejection passes, so a device that can never be removed is not retried forever.
+String Property RejectAttemptKey = "GooBelt_NicoleRejectAttempts" AutoReadOnly
+; Stolen set pieces waiting for the delayed recovery, with the destination and count from the removal.
+String Property RecoveryQueueKey = "GooBelt_NicoleRecoveryQueue" AutoReadOnly
+String Property RecoveryDestKey = "GooBelt_NicoleRecoveryDest" AutoReadOnly
+String Property RecoveryCountKey = "GooBelt_NicoleRecoveryCount" AutoReadOnly
+String Property RecoveryAttemptKey = "GooBelt_NicoleRecoveryAttempts" AutoReadOnly
+Int Property MaxRecoveryAttempts = 10 AutoReadOnly
 String Property LockedEventName = "UDEvent_DeviceLocked" AutoReadOnly
 String Property EquippedEventName = "DDI_DeviceEquipped" AutoReadOnly
 
@@ -135,6 +190,8 @@ String Property EquippedEventName = "DDI_DeviceEquipped" AutoReadOnly
 ; (UD_CustomDevice_RenderScript.psc:915-918).
 Float Property GivenStampSeconds = 60.0 AutoReadOnly
 Float Property RejectDelaySeconds = 0.5 AutoReadOnly
+Float Property RecoveryDelaySeconds = 1.0 AutoReadOnly
+Int Property MaxRejectAttempts = 3 AutoReadOnly
 
 ; True while OnUpdate works through the queue, so the next update does not start a second pass over it.
 Bool _rejecting = False
@@ -164,7 +221,10 @@ Function WatcherLoaded()
         loc_item = StorageUtil.FormListShift(Self, PlayerGivenItemsKey)
     endwhile
     _rejecting = False
-    if StorageUtil.FormListCount(Self, RejectQueueKey) > 0
+    UnregisterForUpdate()
+    if StorageUtil.FormListCount(Self, RecoveryQueueKey) > 0
+        RegisterForSingleUpdate(RecoveryDelaySeconds)
+    elseif StorageUtil.FormListCount(Self, RejectQueueKey) > 0
         RegisterForSingleUpdate(RejectDelaySeconds)
     endif
 EndFunction
@@ -255,15 +315,41 @@ Event OnUpdate()
         return
     endif
     _rejecting = True
-    Form loc_item = StorageUtil.FormListShift(Self, RejectQueueKey)
-    while loc_item
-        RejectDevice(loc_item as Armor)
-        loc_item = StorageUtil.FormListShift(Self, RejectQueueKey)
+
+    ; Theft recoveries first: they may re-equip her set before the rejection pass judges devices. The counts are
+    ; snapshots, so an entry re-queued by a deferral is left for the next update rather than retried in this loop.
+    Int loc_recoveries = StorageUtil.FormListCount(Self, RecoveryQueueKey)
+    while loc_recoveries > 0
+        loc_recoveries -= 1
+        Form loc_piece = StorageUtil.FormListShift(Self, RecoveryQueueKey)
+        Form loc_dest = StorageUtil.FormListShift(Self, RecoveryDestKey)
+        Int loc_count = StorageUtil.IntListShift(Self, RecoveryCountKey)
+        Int loc_attempt = StorageUtil.IntListShift(Self, RecoveryAttemptKey)
+        if loc_piece
+            RecoverStolenPiece(loc_piece as Armor, loc_dest as ObjectReference, loc_count, loc_attempt)
+        endif
     endwhile
+
+    StorageUtil.FormListClear(Self, RejectRetryKey)
+    Int loc_rejects = StorageUtil.FormListCount(Self, RejectQueueKey)
+    while loc_rejects > 0
+        loc_rejects -= 1
+        Form loc_item = StorageUtil.FormListShift(Self, RejectQueueKey)
+        if loc_item && RejectDevice(loc_item as Armor)
+            StorageUtil.FormListAdd(Self, RejectRetryKey, loc_item, False)
+        endif
+    endwhile
+    while StorageUtil.FormListCount(Self, RejectRetryKey) > 0
+        StorageUtil.FormListAdd(Self, RejectQueueKey, StorageUtil.FormListShift(Self, RejectRetryKey), False)
+    endwhile
+
     SweepStamps()
     _rejecting = False
-    ; A device queued after the last look above is not lost.
-    if StorageUtil.FormListCount(Self, RejectQueueKey) > 0
+    UnregisterForUpdate()
+    ; An entry queued after the last look above is not lost.
+    if StorageUtil.FormListCount(Self, RecoveryQueueKey) > 0
+        RegisterForSingleUpdate(RecoveryDelaySeconds)
+    elseif StorageUtil.FormListCount(Self, RejectQueueKey) > 0
         RegisterForSingleUpdate(RejectDelaySeconds)
     endif
 EndEvent
@@ -273,10 +359,10 @@ EndEvent
 ; (UD_CustomDevice_RenderScript.psc:1422-1430). A plain DD device has no UD script, so DD's own unlock removes it
 ; (zadLibs.psc:406); both refuse a quest item, which JudgeDevice has already excluded. Our removal authorization is not needed:
 ; it only covers devices of ours.
-Function RejectDevice(Armor akInventory)
+Bool Function RejectDevice(Armor akInventory)
     zadLibs loc_libs = GooBelt_Utils.DdLibs()
     if !akInventory || !loc_libs
-        return
+        return False
     endif
     Armor loc_rendered = loc_libs.GetRenderedDevice(akInventory)
     UDCustomDeviceMain loc_ud = GooBelt_Utils.UdMain()
@@ -293,7 +379,8 @@ Function RejectDevice(Armor akInventory)
     ; Gone already (the other mod took it off again, or a second event for it was handled first).
     if !GooBelt_Utils.IsDevicePresent(Self, akInventory, loc_rendered, None, True)
         Debug.Trace("GooBelt: " + akInventory + " is no longer on Nicole; nothing to reject")
-        return
+        StorageUtil.UnsetIntValue(Self, RejectAttemptKey + akInventory)
+        return False
     endif
 
     String loc_name = akInventory.GetName()
@@ -315,15 +402,32 @@ Function RejectDevice(Armor akInventory)
         GooBelt_Utils.FinishUDRemoval(Self, loc_ud, loc_device, "Nicole's watcher")
     endif
 
+    if GooBelt_Utils.IsDevicePresent(Self, akInventory, loc_rendered, None, True)
+        ; The rendered device is still there (a sealed foreign device, or UD still busy): do not destroy the inventory
+        ; copy, re-queue for another pass, and tell the player only on success or when giving up.
+        Int loc_attempts = StorageUtil.GetIntValue(Self, RejectAttemptKey + akInventory, 0) + 1
+        StorageUtil.SetIntValue(Self, RejectAttemptKey + akInventory, loc_attempts)
+        if loc_attempts < MaxRejectAttempts
+            Debug.Trace("GooBelt: Nicole's watcher could not remove " + akInventory + " (attempt " + loc_attempts \
+                + "/" + MaxRejectAttempts + "); retrying")
+            return True
+        endif
+        Debug.Trace("GooBelt: Nicole's watcher gave up removing " + akInventory + " after " + loc_attempts + " attempts")
+        StorageUtil.UnsetIntValue(Self, RejectAttemptKey + akInventory)
+        return False
+    endif
+
+    StorageUtil.UnsetIntValue(Self, RejectAttemptKey + akInventory)
     ; UD's unlock keeps the inventory item unless the device asks to be destroyed: it must not stay in her inventory.
+    ; The ignore flag stops DD re-equipping the quest item while the leftover goes.
     Int loc_left = Self.GetItemCount(akInventory)
     if loc_left > 0
+        GooBelt_Utils.SetIgnoreUnequip(Self, akInventory)
         Self.RemoveItem(akInventory, loc_left, True)
+        Utility.Wait(GooBelt_Utils.RemoveSettleSeconds())
+        GooBelt_Utils.ClearIgnoreUnequip(Self, akInventory)
     endif
-    if GooBelt_Utils.IsDevicePresent(Self, akInventory, loc_rendered, None, True)
-        Debug.Trace("GooBelt: Nicole's watcher could not remove " + akInventory + " from her")
-    else
-        Debug.Trace("GooBelt: Nicole's watcher removed " + akInventory)
-    endif
+    Debug.Trace("GooBelt: Nicole's watcher removed " + akInventory)
     Debug.Notification("Nicole's devices reject the " + loc_name + ".")
+    return False
 EndFunction
