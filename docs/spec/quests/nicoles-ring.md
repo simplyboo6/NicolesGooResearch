@@ -414,7 +414,7 @@ collar button and no collar bark: the Warded collar is not a choice.
 - **Hood.** The hood is the chosen Color's armored hood. "Nicole chooses" keeps today's behavior: on in combat and
   during a companion adventure (`IsHoodDue`, `SetNicoleInCombat`). "On" and "off" override it.
 - **Storage.** Choices are stored as StorageUtil ints on Nicole (`GooBelt_RingCtl_<Group>`), not
-  script arrays. Defaults when the controls unlock are her current set, with Color stored first (belt and bra: Warded from the Warded stage on, Goo-Steel from Goo Protection stage 70 before that, else none).
+  script arrays. Defaults when the controls unlock are her current set, with Color stored first (belt: Warded from the Warded stage on, Goo-Steel from Goo Protection stage 70 before that, else none; bra: none in the Soul-Goo and Red outfits, Warded in the Warded stage, Goo-Steel from stage 70 before that, else none).
 - **Applying them.** `GooBelt_QuestController.EquipNicoleSet` reads the stored choices once the
   controls are unlocked, instead of the stage-based set. A future quest may override the choices;
   it must say so in its own spec.

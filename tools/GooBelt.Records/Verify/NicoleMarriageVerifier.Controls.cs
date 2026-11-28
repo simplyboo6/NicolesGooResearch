@@ -179,12 +179,12 @@ internal static partial class NicoleMarriageVerifier
             && equipSet[redBranch..wardedBranch].Contains("RemoveNicoleChosenOnlySuit(loc_nicole)", StringComparison.Ordinal)
             && equipSet[wardedBranch..stageBranch].Contains("RemoveNicoleChosenOnlySuit(loc_nicole)", StringComparison.Ordinal)
             && equipSet[stageBranch..stageEnd].Contains("RemoveNicoleChosenOnlySuit(loc_nicole)", StringComparison.Ordinal));
-        context.Check("every stage-based branch of EquipNicoleSet removes the belts and bras only the chosen set can wear (the Soul-Goo belt everywhere; the Goo-Steel belt and bra before the Warded pair locks; the Warded pair before the Goo-Steel pair locks) and wears the pair of its stage",
+        context.Check("every stage-based branch of EquipNicoleSet removes the belts and bras only the chosen set can wear (the Soul-Goo belt everywhere; the Goo-Steel belt and bra before the Warded pair locks; the Warded pair before the Goo-Steel pair locks) and wears the pair of its stage (the Soul-Goo and Red outfits without the bra)",
             new[] { "GooSteelBelt", "SoulGooBelt", "GooSteelBra" }.All(piece => Removes(redBranch, wardedBranch, piece))
             && new[] { "GooSteelBelt", "SoulGooBelt", "GooSteelBra" }.All(piece => Removes(wardedBranch, stageBranch, piece))
             && new[] { "SoulGooBelt", "WardedBelt", "WardedBra" }.All(piece => Removes(stageBranch, stageEnd, piece))
-            && equipSet[redBranch..wardedBranch].Contains("EquipNicoleWardedSet(loc_nicole)", StringComparison.Ordinal)
-            && equipSet[wardedBranch..stageBranch].Contains("EquipNicoleWardedSet(loc_nicole)", StringComparison.Ordinal)
+            && equipSet[redBranch..wardedBranch].Contains("EquipNicoleWardedSet(loc_nicole, False)", StringComparison.Ordinal)
+            && equipSet[wardedBranch..stageBranch].Contains("EquipNicoleWardedSet(loc_nicole, True)", StringComparison.Ordinal)
             && equipSet[stageBranch..stageEnd].Contains("WearNicolePiece(loc_nicole, NicoleGooSteelBeltInventory, NicoleGooSteelBeltRendered, True)", StringComparison.Ordinal)
             && equipSet[stageBranch..stageEnd].Contains("WearNicolePiece(loc_nicole, NicoleGooSteelBraInventory, NicoleGooSteelBraRendered, True)", StringComparison.Ordinal));
         var removeBelts = controller[controller.IndexOf("Function RemoveNicoleSoulGooBelts(", StringComparison.Ordinal)..];

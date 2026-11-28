@@ -172,7 +172,7 @@ I should go and check on her.", and Nicole changes outfit.
 
 She replaces the Black Soul-Goo catsuit, gloves and ballet boots with the **Light Red Soul-Goo
 Catsuit, Gloves and Ballet Boots** ([Armored sets](../devices/soul-goo.md)). She keeps the Warded
-Goo-Steel Collar, Cuffs (Arms), Cuffs (Legs), Chastity Belt and Chastity Bra, and still does not wear the
+Goo-Steel Collar, Cuffs (Arms), Cuffs (Legs) and Chastity Belt, and still does not wear the bra or
 hood. The change is permanent. `EquipNicoleSet` gains a fourth state, "Red outfit due", once this
 quest reaches stage 70, and pickpocket recovery covers the new pieces instead of the black ones.
 
@@ -383,7 +383,7 @@ records are ordinary playable records: the pieces are visible in her
 inventory and trade menu but cannot be removed, because a piece the player takes is returned to her
 (`GooBelt_NicoleScript.OnItemRemoved`). The Warded copies never start or extend a lockout and have no ward charm. The copies
 cover the Goo-Steel belt and bra (worn from Goo Protection stage 70 until the Warded stage), the five Warded pieces (belt, bra, collar and
-both cuffs, worn from the Warded stage on), the Black Soul-Goo catsuit, gloves, ballet boots
+both cuffs; the bra only in the Warded stage, not in the Soul-Goo and Red outfits), the Black Soul-Goo catsuit, gloves, ballet boots
 and hood, and the Light Red catsuit, gloves and ballet boots. The spare
 suit is deleted when Nicole removes it. Her pickpocket recovery ignores UD's own item moves, so it
 cannot race a UD operation again. Every piece that comes off her (the hood, the swapped Black, Goo-Steel or bra pieces)

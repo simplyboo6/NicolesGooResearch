@@ -450,8 +450,8 @@ EndFunction
 ; True for the pieces Nicole should be wearing now, so a stolen one is pulled back and a belt or bra she has swapped out is not.
 ; In her robes she wears a belt and a bra at every stage (DD NG's hider keeps them from drawing over the robes): the Goo-Steel belt and
 ; bra from Goo Protection stage 70, then the five Warded pieces (belt, bra, collar, both cuffs) in the Warded stage. In the Soul-Goo
-; outfit that is eight pieces (three Soul-Goo, five Warded), and her Soul-Goo hood only while the adventure needs it or she is in
-; combat. In the Red outfit the three Soul-Goo pieces are the Light Red ones, not the Black ones. Only her own devices count; the
+; outfit that is seven pieces (three Soul-Goo, four Warded: no bra, as she says), and her Soul-Goo hood only while the adventure needs it
+; or she is in combat. In the Red outfit the three Soul-Goo pieces are the Light Red ones, not the Black ones. Only her own devices count; the
 ; player-facing ones are never hers.
 Bool Function IsNicoleSetPiece(Form akItem)
     if AreNicoleControlsUnlocked()
@@ -459,7 +459,6 @@ Bool Function IsNicoleSetPiece(Form akItem)
     endif
     if IsSoulGooOutfitDue() || IsRedOutfitDue()
         if akItem == NicoleWardedBeltInventory || akItem == NicoleWardedBeltRendered \
-            || akItem == NicoleWardedBraInventory || akItem == NicoleWardedBraRendered \
             || akItem == NicoleWardedCollarInventory || akItem == NicoleWardedCollarRendered \
             || akItem == NicoleWardedArmCuffsInventory || akItem == NicoleWardedArmCuffsRendered \
             || akItem == NicoleWardedLegCuffsInventory || akItem == NicoleWardedLegCuffsRendered
@@ -663,11 +662,20 @@ Function SetNicoleChoice(String asGroup, Int aiValue)
     endif
 EndFunction
 
-; Her current stage-based set as a choice: the Warded belt and bra from the Warded stage on, the Goo-Steel belt and bra from Goo Protection
-; stage 70 before that, the cuffs once her collar is on, the catsuit, gloves and boots on in the Color Red once the Red outfit is due (else Black), "Nicole chooses" for the hood and the wards on.
+; Her current stage-based set as a choice: the Warded belt from the Warded stage on and the Goo-Steel belt from Goo Protection stage 70
+; before that; the bra likewise, except that the Soul-Goo and Red outfits have none (as she says), the cuffs once her collar is on, the catsuit, gloves and boots on in the Color Red once the Red outfit is due (else Black), "Nicole chooses" for the hood and the wards on.
 Int Function DefaultNicoleChoice(String asGroup)
-    if asGroup == GroupBelt || asGroup == GroupBra
+    if asGroup == GroupBelt
         if IsNicoleCollarDue()
+            return 1
+        elseif GetStage() >= 70
+            return 2
+        endif
+        return 0
+    elseif asGroup == GroupBra
+        if IsSoulGooOutfitDue() || IsRedOutfitDue()
+            return 0
+        elseif IsWardedSetDue()
             return 1
         elseif GetStage() >= 70
             return 2
@@ -708,8 +716,8 @@ EndFunction
 
 ; Puts Nicole in whichever set she should wear: from stage 70 the Goo-Steel belt and bra (under her robes, where DD NG's hider
 ; keeps them from drawing), then the Warded belt, bra, collar and both cuffs once the Goo Evolution quest says so (the Goo-Steel
-; belt and bra come off first), then the same with the three Soul-Goo pieces (the hood only while The Pure Goo Suit has her
-; follow or wait) once The Pure Goo Belt reaches stage 60, then the same with the Light Red armored pieces in place of the Black
+; belt and bra come off first), then the same without the bra (she leaves it off, as she says) and with the three Soul-Goo pieces
+; (the hood only while The Pure Goo Suit has her follow or wait) once The Pure Goo Belt reaches stage 60, then the same with the Light Red armored pieces in place of the Black
 ; ones once The Pure Goo Suit reaches stage 70. All of them are her own devices. Safe to call repeatedly.
 Function EquipNicoleSet()
     Actor loc_nicole = NicoleRef as Actor
@@ -754,7 +762,7 @@ Function EquipNicoleSet()
         RemoveNicoleSoulGooBelts(loc_nicole)
         RemoveNicoleChosenOnlySuit(loc_nicole)
         RemoveNicoleBondage(loc_nicole)
-        EquipNicoleWardedSet(loc_nicole)
+        EquipNicoleWardedSet(loc_nicole, False)
         ; In the Red outfit the Black pieces come off and the Light Red ones go on.
         Bool loc_redDue = IsRedOutfitDue()
         WearNicolePiece(loc_nicole, NicoleBlackCatsuitInventory, NicoleBlackCatsuitRendered, !loc_redDue)
@@ -773,7 +781,7 @@ Function EquipNicoleSet()
         RemoveNicoleSoulGooBelts(loc_nicole)
         RemoveNicoleChosenOnlySuit(loc_nicole)
         RemoveNicoleBondage(loc_nicole)
-        EquipNicoleWardedSet(loc_nicole)
+        EquipNicoleWardedSet(loc_nicole, True)
     elseif GetStage() >= 70
         ; Before the Warded set she wears the Goo-Steel belt and bra under her robes. Other belts and bras (a Warded or Soul-Goo
         ; one from a divorce) come off before they lock.
@@ -1034,10 +1042,11 @@ Function SetNicoleHood()
     endif
 EndFunction
 
-; Wears the Warded belt, bra, collar and both cuffs: the part of every stage-based set from the Warded stage on.
-Function EquipNicoleWardedSet(Actor akNicole)
+; Wears the Warded belt, collar and both cuffs, and the bra when abWithBra (the Warded stage; the Soul-Goo and Red outfits leave it
+; off, so it comes off if she has it).
+Function EquipNicoleWardedSet(Actor akNicole, Bool abWithBra)
     WearNicolePiece(akNicole, NicoleWardedBeltInventory, NicoleWardedBeltRendered, True)
-    WearNicolePiece(akNicole, NicoleWardedBraInventory, NicoleWardedBraRendered, True)
+    WearNicolePiece(akNicole, NicoleWardedBraInventory, NicoleWardedBraRendered, abWithBra)
     WearNicolePiece(akNicole, NicoleWardedCollarInventory, NicoleWardedCollarRendered, True)
     WearNicolePiece(akNicole, NicoleWardedArmCuffsInventory, NicoleWardedArmCuffsRendered, True)
     WearNicolePiece(akNicole, NicoleWardedLegCuffsInventory, NicoleWardedLegCuffsRendered, True)

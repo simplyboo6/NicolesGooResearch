@@ -11,6 +11,8 @@ Last packaged build 0.3.129 (`review-cleanup`): verifier PASS 7008, ESP sha256
 `CHANGELOG.md`. Only part of the mod has been play-tested: the open in-game checks are listed in "Open work" below, with
 their steps in `docs/testplan-full.txt` and the shipped smoke run `packaging/TESTPLAN.txt`.
 
+0.3.169 (`nicole-external-voice`, 2026-11-28): Nicole leaves the Warded bra off in her Soul-Goo and Red outfits, as her line after The Pure Goo Belt says; unverified in game (TESTPLAN PG8, PS9, NR28).
+
 0.3.168 (`nicole-external-voice`, 2026-11-28): Nicole wears a belt and a bra under her robes at every stage (Goo-Steel from Goo Protection stage 70, Warded from the Warded stage), hidden by DD NG's hider; unverified in game (TESTPLAN P5b, E9).
 
 0.3.165 (`nicole-external-voice`, 2026-11-27): our locked devices are moved straight back out of the jail chest (`GooBelt_EquipScript.OnContainerChanged`), and the Warded repair keeps the best copy (`RemoveWeakestCopies`); unverified in game (TESTPLAN TM5c).
@@ -247,7 +249,7 @@ in `packaging/TESTPLAN.txt`. One reviewer pass run (2026-11-25), findings applie
 - Nicole uses a custom Alteration/Conjuration/Restoration class and `csHumanMagic`-derived
   combat style, a static tiered spell list (no runtime swaps) and a code-owned four-package daily
   routine. Her set pieces cannot be kept by pickpocketing: the placed-NPC script recovers the inventory
-  or rendered piece that is due now and re-equips it (since 0.3.168 she wears a belt and a bra under her robes at every stage; DD NG's hider hides them).
+  or rendered piece that is due now and re-equips it (since 0.3.168 she wears a belt and a bra under her robes at every stage, DD NG's hider hides them; since 0.3.169 no bra in the Soul-Goo and Red outfits).
 - Manual CK work lives in the CK-editable partial source `assets/ck/GooBelt.esp` (same ModKey as
   the output) and is the only place manual placement, navmesh, decoration, the house interior and
   Nicole's appearance are authored; layout and rules in `assets/ck/README.md`. Code IDs stay below

@@ -1321,8 +1321,8 @@ PG7 — Briefing and 10% notifications
 PG8 — 100% and Nicole's outfit
   Do: reach 100%.   Expect: "The belt has absorbed 100% of the magicka."; the objective "Return to
       Nicole"; the belt does not evolve and no lockout starts. Nicole changes into the seven pieces (Black
-      Soul-Goo catsuit, gloves and ballet boots, Warded collar, both cuffs, belt and bra); she wears no
-      Soul-Goo hood, her Goo-Steel or Warded belt and bra from before are replaced by the Warded pair, and the mage robes
+      Soul-Goo catsuit, gloves and ballet boots, Warded collar, both cuffs and belt); she wears no
+      Soul-Goo hood and no Warded bra (as her line after the quest says), the bra she wore under her robes comes off, and the mage robes
       are gone.
 PG9 — Release and recipe
   Do: talk to Nicole at stage 60 (no prompt to pick).
@@ -1435,7 +1435,7 @@ PS8 — The test and the research
 PS9 — Four days later
   Do: wait four game days after PS8.   Expect: stage 70, the objective "I wonder how Nicole's doing. I should go
       and check on her."; Nicole wears the Light Red Soul-Goo catsuit, gloves and ballet boots plus the Warded
-      belt, bra, collar and both cuffs; no hood; the Black Soul-Goo pieces are gone from her
+      belt, collar and both cuffs; no bra and no hood; the Black Soul-Goo pieces are gone from her
       (`help "Black Soul-Goo" 4` items are not in her inventory); the Soul-Goo monitor logs nothing for the swap
       (reasoned, unverified).
 PS10 — Pickpocketing Nicole
@@ -1974,7 +1974,7 @@ NR28 — Defaults, and every choice applies
   Do: unlock the controls (NR25) and open the menu. Note nothing changes if you press Done at once. Then, with Nicole beside you, change one group at a
       time and press Done after each: Belt to Goo-Steel, Soul-Goo, none, then Warded; Bra to Warded, Goo-Steel, none; Cuffs to Arms only, Legs only, None, then Both;
       Color to Black, Red and White (with the catsuit, gloves, boots and hood on); Catsuit, Gloves and Boots each off and on; Hood to on, off and Nicole chooses.
-  Expect: the defaults are her current set (Warded belt and bra, both cuffs, catsuit, gloves and boots on in the Color Red once The Pure Goo Suit is past stage 70
+  Expect: the defaults are her current set (Warded belt, no bra, both cuffs, catsuit, gloves and boots on in the Color Red once The Pure Goo Suit is past stage 70
       (else Black), Nicole chooses, wards on). Every suit choice wears the Light armored Soul-Goo pieces of the chosen Color (Black, Red or White), and the other
       colors' pieces and the old unarmored Black ones come off in each slot.
       After Done she says "Hold on. One piece at a time." (clinical) and one piece at a time changes: the alternatives in a slot come off first (belt 49,
