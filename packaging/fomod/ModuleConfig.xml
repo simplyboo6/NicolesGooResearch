@@ -117,7 +117,7 @@
         <group name="Tempering" type="SelectAny">
           <plugins order="Explicit">
             <plugin name="Tempering support">
-              <description>Lets you temper the armored Soul-Goo pieces at an armor workbench (one Ebony Ingot each) and makes the tempered armor count while they are worn and locked. Installs the SKSE plugin GooBeltNative.dll and the recipe plugin GooBelt - Tempering.esp (a light plugin: tick it in MO2's plugin list if MO2 leaves it unticked after install, and keep it after GooBelt.esp). Requires SKSE64 and Address Library for SKSE Plugins. Selected by default; untick it to skip. Without it the armored pieces cannot be tempered and nothing else changes.</description>
+              <description>Lets you temper the armored Soul-Goo pieces at an armor workbench (one Ebony Ingot each) and makes the tempered armor count while they are worn and locked. Installs the SKSE plugin GooBeltNative.dll and the recipe plugin GooBelt - Tempering.esp (a light plugin: tick it in MO2's plugin list if MO2 leaves it unticked after install, and keep it after GooBelt.esp). Supports Skyrim SE 1.5.97 and AE 1.6.x (tested on 1.6.1170); not Skyrim VR. Needs the SKSE64 build for your game version and Address Library for SKSE Plugins. Selected by default; untick it to skip. Without it the armored pieces cannot be tempered and nothing else changes.</description>
               <files>
                 <folder source="30 Tempering" destination="" priority="1" />
               </files>

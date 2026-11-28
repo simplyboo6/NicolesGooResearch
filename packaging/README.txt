@@ -25,8 +25,9 @@ Page 3, "Tempering" (checkbox, selected by default):
                            tempered armor count while a piece is worn and locked (a few seconds after it locks or after you leave the
                            menu; the catsuit can take up to ~20 s). Installs the SKSE plugin SKSE/Plugins/GooBeltNative.dll and the light plugin
                            GooBelt - Tempering.esp (enable it after GooBelt.esp; tick it in MO2's
-                           plugin list if MO2 leaves it unticked after install). Needs SKSE64 and Address Library for SKSE
-                           Plugins. Without it nothing changes: the armored pieces cannot be tempered. Log: GooBeltNative.log in
+                           plugin list if MO2 leaves it unticked after install). Supports Skyrim SE 1.5.97 and AE 1.6.x
+                           (tested on 1.6.1170); not Skyrim VR. Needs the SKSE64 build for your game version and Address
+                           Library for SKSE Plugins. Without it nothing changes: the armored pieces cannot be tempered. Log: GooBeltNative.log in
                            the SKSE log folder.
 Then enable GooBelt.esp after its masters, in this order:
   Skyrim.esm
