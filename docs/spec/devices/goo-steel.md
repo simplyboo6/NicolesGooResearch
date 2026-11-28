@@ -59,9 +59,10 @@ Blocked categories are:
 The rendered belt carries `zad_DeviousPlugAnal`, `zad_DeviousPlugVaginal`, and
 `zad_DeviousPiercingsVaginal`.
 
-Nipple piercings are deliberately **not** blocked. Other device categories, including collars,
-gags, hand restraints, and other bondage, may still spawn unless a later feature adds a broader
-warding effect.
+The belt deliberately does **not** block nipple piercings; the [Goo-Steel Chastity Bra](#goo-steel-chastity-bra)
+does. The belt does not block other device categories either (collars, gags, hand restraints and other bondage). The broader
+protection comes from later sets: the [Warded set](warded.md) wards cursed chests and locks and its collar blocks
+other collars, and the [Soul-Goo set](soul-goo.md) blocks heavy bondage, gags, blindfolds, mittens, hobbles and more.
 
 Existing devices are not removed when the belt is equipped. DD's conflict handling only
 unequips the new device on a slot conflict, so a plug or piercing equipped before the belt can
