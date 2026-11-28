@@ -761,11 +761,11 @@ Evidence is `file:line` into `Scripts/Source` and the pinned `tools/deps` source
 - **Papyrus events can run concurrently with their caller** (CK Threading Notes; Talk:OnItemAdded), so a direct `RemoveItem`
   on a player quest device can be undone by DD's `OnUnequipped`, and a `Utility.Wait` in an inventory event does not hold
   the other threads out. Direct removals use `SetIgnoreUnequip`, and Nicole's theft recovery is deferred to `OnUpdate`
-  (`GooBelt_NicoleScript:44`). TESTPLAN RL15.
+  (`GooBelt_NicoleScript:45`). TESTPLAN RL15.
 - **OnCombatStateChanged fires on a change only**, so combat that starts while Nicole is unloaded never reaches the
   controller; `GooBelt_NicoleScript.OnLoad` now calls `SetNicoleInCombat(True)` from the current state. TESTPLAN RL11.
 - **`SetStage` starts a non-running quest** (CK), and `Start()` is true only when it started, so the fitting quests mirror
-  the Suit's `IsRunning()` + `if !Start()` guard (`Evolution:96`, `PureGooBelt:99`).
+  the Suit's `IsRunning()` + `if !Start()` guard (`Evolution:96`, `PureGooBelt:97`).
 - **Push-off deferral (superseded 0.3.172):** `PushOffDevice` deferred when the Soul-Goo was already removing that device; the function is gone with the bondage gag push-off. RL3 now checks the gag is waited out.
 - **Warded charm cache:** `GooBelt_WardedMonitorScript` resolves the Devious Curses charm form once per session (`_charmResolved`,
   `:73`, `:86-109`), so the not-loaded and not-found traces appear at most once. RL4.
