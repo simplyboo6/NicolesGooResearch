@@ -22,15 +22,17 @@ internal static class WardedMenuVerifier
         context.Check("Warded special MESG exists at 0008A9", special?.FormKey == FormIds.WardedSpecialMsg);
         if (special is not null)
         {
-            context.Check("Warded special MESG is a message box with five buttons (no arms button: the gag and arm restraints have their own menu)",
-                special.Flags.HasFlag(Message.Flag.MessageBox) && special.MenuButtons.Count == 5);
+            context.Check("Warded special MESG is a message box with seven buttons (the gag and arms releases included)",
+                special.Flags.HasFlag(Message.Flag.MessageBox) && special.MenuButtons.Count == 7);
             context.Check("Warded special MESG has text", !string.IsNullOrWhiteSpace(special.Description.String));
             // Button order is the script's Menu constants (GooBelt_DeviceRenderScript): engage, release bondage mode,
-            // extend, start lockout; each shown by its own UD switch (switch 4, the removed arms button, is unused).
+            // remove gag, release arms, extend, start lockout; each shown by its own UD switch.
             (string Text, int Switch)[] buttons =
             [
                 ("Engage bondage mode", 1),
                 ("Release bondage mode", 2),
+                ("Remove gag for an hour", 6),
+                ("Release arm bindings for an hour", 4),
                 ("Extend the ward lockout", 3),
                 ("Start a ward lockout", 5),
             ];
@@ -51,7 +53,7 @@ internal static class WardedMenuVerifier
                     && data.VariableName == $"::currentDeviceMenu_switch{switchNumber}_var");
             }
 
-            var back = special.MenuButtons.ElementAtOrDefault(4);
+            var back = special.MenuButtons.ElementAtOrDefault(6);
             context.Check("Warded special MESG last button is (Back) with no conditions",
                 back?.Text.String == "(Back)" && back.Conditions.Count == 0);
         }

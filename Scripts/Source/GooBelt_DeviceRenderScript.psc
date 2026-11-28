@@ -24,18 +24,20 @@ Bool Property ObeysWardedLockout = False Auto
 ; carry no monitor property.
 Bool Property HasWardedMenu = False Auto
 Message Property WardedLockoutMsg Auto
-; Set only on the Warded arm cuffs, whose tie-up is the invisible binding. Only marks them: the arms are released from the
-; bondage Special menu (SetBondageMenuSwitches), not from the Warded one.
+; Set only on the Warded arm cuffs, whose tie-up is the invisible binding. Only marks them: the arm release button is on every
+; Warded piece's menu (AddWardedMenu), so the binding, which has no inventory entry, can be released from any of them.
 Bool Property TiesArms = False Auto
 
 ; Button indices of the Special menu (GooBelt_WardedSpecialMsg) and of the duration picker. Message.Show returns
 ; the absolute index, hidden buttons included, so these follow the MESG button order. Each button is shown by the
 ; UDCDmain.currentDeviceMenu_switchN its MESG condition reads (see AddWardedMenu): engage 1, release bondage mode 2,
-; extend 3, start lockout 5 (switch 4 was the removed arms button and is unused).
+; remove gag 6, release arms 4, extend 3, start lockout 5. The gag and arms buttons are the shared bondage menu's, repeated here.
 Int Property MenuEngage = 0 AutoReadOnly
 Int Property MenuReleaseBondage = 1 AutoReadOnly
-Int Property MenuExtend = 2 AutoReadOnly
-Int Property MenuStartLockout = 3 AutoReadOnly
+Int Property MenuWardedGag = 2 AutoReadOnly
+Int Property MenuWardedArms = 3 AutoReadOnly
+Int Property MenuExtend = 4 AutoReadOnly
+Int Property MenuStartLockout = 5 AutoReadOnly
 ; Button indices of the gag and arm restraints' shared Special menu (GooBelt_BondageSpecialMsg), shown by switch 2 and switch 1.
 Int Property MenuBondageGag = 0 AutoReadOnly
 Int Property MenuBondageArms = 1 AutoReadOnly
@@ -164,7 +166,8 @@ EndFunction
 ; offer them. Bondage mode can be engaged when it is off, but only once Nicole has released the first lockout (Trapped
 ; in Wards stage 20; before that she engages it herself in her release reply). When it is on it can be released
 ; outside a lockout. A lockout can be started while none runs and extended while one does; both are hidden while
-; Nicole holds the rolls.
+; Nicole holds the rolls. The gag and arms release buttons follow the shared bondage menu's rules (AddBondageReleaseButtons) and
+; are offered on every Warded piece, lockout or not.
 Function AddWardedMenu()
     Actor loc_player = Game.GetPlayer()
     if !HasWardedMenu || GetWearer() != loc_player
@@ -192,6 +195,8 @@ Function AddWardedMenu()
         endif
         UDCDmain.currentDeviceMenu_allowSpecialMenu = True
     endif
+
+    AddBondageReleaseButtons(True)
 EndFunction
 
 ; The Special menu of the goo's gag and arm restraints (GooBelt_BondageSpecialMsg): each button shows only while the goo's device of
@@ -199,17 +204,31 @@ EndFunction
 ; Warded lockout does not matter. Only the player's own devices, and only while bondage mode is on. A device already released by
 ; hand says when the goo takes hold again. Both the wearer's and a helper's menu come here.
 Function SetBondageMenuSwitches()
+    AddBondageReleaseButtons(False)
+EndFunction
+
+; Shows the gag and arms release buttons and the minutes-left notices, for the shared bondage menu (switches 2 and 1) or, with
+; abWarded, for the Warded pieces' menu (switches 6 and 4). The one place that decides when the buttons apply.
+Function AddBondageReleaseButtons(Bool abWarded)
     Actor loc_player = Game.GetPlayer()
     GooBelt_BondageMonitorScript loc_bondage = GooBelt_Utils.BondageMonitor()
     if GetWearer() != loc_player || !loc_bondage || !GooBelt_Utils.IsBondageActive(loc_player)
         return
     endif
     if loc_bondage.CanRemoveGag()
-        UDCDmain.currentDeviceMenu_switch2 = True
+        if abWarded
+            UDCDmain.currentDeviceMenu_switch6 = True
+        else
+            UDCDmain.currentDeviceMenu_switch2 = True
+        endif
         UDCDmain.currentDeviceMenu_allowSpecialMenu = True
     endif
     if loc_bondage.CanReleaseArms()
-        UDCDmain.currentDeviceMenu_switch1 = True
+        if abWarded
+            UDCDmain.currentDeviceMenu_switch4 = True
+        else
+            UDCDmain.currentDeviceMenu_switch1 = True
+        endif
         UDCDmain.currentDeviceMenu_allowSpecialMenu = True
     endif
     GooBelt_Utils.NotifyMinutesLeft("The goo will gag you again in about ", loc_bondage.GagReturnAt())
@@ -234,13 +253,17 @@ Bool Function HandleBondageMenuChoice(Int aiChoice)
     return False
 EndFunction
 
-; Runs one of the Warded Special menu's buttons: the bondage mode ones or the lockout extension. True closes the device menu. Both menu
+; Runs one of the Warded Special menu's buttons: the bondage mode ones, the gag and arms releases or the lockout extension. True closes the device menu. Both menu
 ; paths (the wearer's and a helper's) come here: a helper may do exactly what the wearer may.
 Bool Function ProcessWardedChoice(Int aiChoice)
     GooBelt_BondageMonitorScript loc_bondage = GooBelt_Utils.BondageMonitor()
     Actor loc_player = Game.GetPlayer()
     if aiChoice == MenuExtend || aiChoice == MenuStartLockout
         return ExtendWardedLockout()
+    elseif aiChoice == MenuWardedGag
+        return HandleBondageMenuChoice(MenuBondageGag)
+    elseif aiChoice == MenuWardedArms
+        return HandleBondageMenuChoice(MenuBondageArms)
     endif
     if !loc_bondage || GetWearer() != loc_player
         return False
