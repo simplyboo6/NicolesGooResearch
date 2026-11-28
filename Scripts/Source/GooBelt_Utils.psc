@@ -34,12 +34,6 @@ GooBelt_SoulGooMonitorScript Function SoulGooMonitor() Global
         as GooBelt_SoulGooMonitorScript
 EndFunction
 
-; The panel gag's plug test, the same as UD's isPlugged: a faction rank of 0 means the plug is out.
-Bool Function GagPlugged(Actor akActor) Global
-    UDCustomDeviceMain loc_main = UdMain()
-    return loc_main && akActor.GetFactionRank(loc_main.zadGagPanelFaction) != 0
-EndFunction
-
 ; True while the player's bondage mode is on.
 Bool Function IsBondageActive(Actor akActor) Global
     return akActor && StorageUtil.GetIntValue(akActor, BondageActiveKey(), 0) == 1
@@ -59,6 +53,52 @@ Armor Function BondageRestraintInventory(Int aiKind, Int aiColor = 0) Global
         return None
     endif
     return GooBeltArmor(loc_id)
+EndFunction
+
+; The large ball gag of bondage mode in a color (0 black, 1 red, 2 white; the same colors as the arm restraints), or None when out of range.
+Armor Function BondageGagRendered(Int aiColor) Global
+    Int loc_id = GooBelt_FormIds.BondageGag(aiColor, True)
+    if loc_id == 0
+        return None
+    endif
+    return GooBeltArmor(loc_id)
+EndFunction
+
+Armor Function BondageGagInventory(Int aiColor) Global
+    Int loc_id = GooBelt_FormIds.BondageGag(aiColor, False)
+    if loc_id == 0
+        return None
+    endif
+    return GooBeltArmor(loc_id)
+EndFunction
+
+; The color index of the large ball gag the actor wears (its rendered copy is in the inventory exactly while locked), or -1 when none.
+Int Function WornBondageGagColor(Actor akActor) Global
+    Int loc_color = 0
+    while loc_color < GooBelt_FormIds.BondageColourCount()
+        Armor loc_rendered = BondageGagRendered(loc_color)
+        if loc_rendered && akActor.GetItemCount(loc_rendered) > 0
+            return loc_color
+        endif
+        loc_color += 1
+    endwhile
+    return -1
+EndFunction
+
+; True for the inventory or rendered record of a large ball gag of any color. The armor cast keeps the lookups off the many
+; inventory events of other forms (gold, potions).
+Bool Function IsBondageGagForm(Form akForm) Global
+    if !(akForm as Armor)
+        return False
+    endif
+    Int loc_color = 0
+    while loc_color < GooBelt_FormIds.BondageColourCount()
+        if akForm == BondageGagRendered(loc_color) || akForm == BondageGagInventory(loc_color)
+            return True
+        endif
+        loc_color += 1
+    endwhile
+    return False
 EndFunction
 
 ; The next color to try in a walk over one kind's colors (from 0 up to GooBelt_FormIds.BondageColourCount()). The binding
@@ -197,18 +237,6 @@ Bool Function WaitForLockedEvent(Form akOwner, String asKey, Armor akRendered, F
     endif
     StorageUtil.FormListRemove(akOwner, asKey, akRendered, True)
     return True
-EndFunction
-
-; Copy of zadLibs.PlugPanelGag (Devious Devices NG f521932, dist/scripts/source/zadLibs.psc:2502-2510) whose RemoveItem is
-; silent: DD's shows a "removed" notice for the plug every time the goo puts it back.
-Function PlugPanelGagQuietly(zadLibs akLibs, Actor akActor) Global
-    if akActor.GetFactionRank(akLibs.zadGagPanelFaction) <= -1
-        Debug.Trace("GooBelt: " + akActor + " has no panel gag; not plugging it")
-        return
-    endif
-    akLibs.SendModEvent("GagPanelStateChange", akActor.GetLeveledActorBase().GetName(), 1.0)
-    akActor.RemoveItem(akLibs.zad_gagPanelPlug, 1, True)
-    akActor.SetFactionRank(akLibs.zadGagPanelFaction, 1)
 EndFunction
 
 ; Whether the device is worn. With a keyword that is the worn-keyword test (the keyword is only meaningful while no

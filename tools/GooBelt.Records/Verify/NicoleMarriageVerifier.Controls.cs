@@ -262,10 +262,12 @@ internal static partial class NicoleMarriageVerifier
             controller.Contains("String Property GroupBondage = \"Bondage\" AutoReadOnly", StringComparison.Ordinal)
             && controller.Contains("    ApplyNicoleHood(akNicole)\n    ApplyNicoleBondage(akNicole)\nEndFunction", StringComparison.Ordinal)
             && !Body("Int Function DefaultNicoleChoice(").Contains("GroupBondage", StringComparison.Ordinal));
-        context.Check("Bondage on wears the gag in her Color (the other colors' come off first) and locks the restraint with the bondage equip authorization; off removes both and forgets the kind",
+        context.Check("Bondage on wears the shared gag in her Color (the other colors' come off first) and locks it and the restraint with the bondage equip authorization, the gag first; off removes both and forgets the kind",
             apply.Contains("if !IsNicoleBondageOn()\n        RemoveNicoleBondage(akNicole)\n        StorageUtil.UnsetIntValue(akNicole, NicoleBondageKindKey)", StringComparison.Ordinal)
-            && apply.Contains("WearNicoleChoice(akNicole, loc_color, NicoleBlackGagInventory, NicoleBlackGagRendered, NicoleRedGagInventory, NicoleRedGagRendered, \\\n        NicoleWhiteGagInventory, NicoleWhiteGagRendered)", StringComparison.Ordinal)
+            && apply.Contains("WearNicoleChoice(akNicole, loc_color, NicoleBlackGagInventory, NicoleBlackGagRendered, NicoleRedGagInventory, NicoleRedGagRendered, \\\n        NicoleWhiteGagInventory, NicoleWhiteGagRendered, GooBelt_Utils.BondageEquipAuthorizedKey())", StringComparison.Ordinal)
             && apply.Contains("GooBelt_Utils.BondageRestraintRendered(loc_kind, loc_restraintColor), True, GooBelt_Utils.BondageEquipAuthorizedKey())", StringComparison.Ordinal)
+            && apply.IndexOf("WearNicoleChoice(akNicole, loc_color, NicoleBlackGagInventory", StringComparison.Ordinal)
+                < apply.IndexOf("PickNicoleRestraintKind(akNicole, loc_color)", StringComparison.Ordinal)
             && apply.Contains("RemoveNicoleRestraints(akNicole, loc_kind, loc_restraintColor)", StringComparison.Ordinal));
         context.Check("the restraint kind is the invisible binding while her arm cuffs are on, else a random one of the three, remembered and re-picked only when the cuffs choice or the Color changes",
             pick.Contains("GetNicoleChoice(GroupArmCuffs) == 1", StringComparison.Ordinal)
@@ -273,11 +275,14 @@ internal static partial class NicoleMarriageVerifier
             && pick.Contains("Utility.RandomInt(0, loc_bindingKind - 1)", StringComparison.Ordinal)
             && pick.Contains("(loc_kind == loc_bindingKind) != loc_cuffs || StorageUtil.GetIntValue(akNicole, NicoleBondageColorKey, 0) != aiColor", StringComparison.Ordinal)
             && pick.Contains("StorageUtil.SetIntValue(akNicole, NicoleBondageKindKey, loc_kind)", StringComparison.Ordinal));
-        context.Check("combat frees her arms and keeps the gag; the shared timer binds them again: one OnUpdate, one flag per purpose, the linger reused",
+        context.Check("combat frees her arms, then her gag; the shared timer puts them back, the gag first: one OnUpdate, one flag per purpose, the linger reused",
             inCombat.Contains("_nicoleCombatArms = loc_bound", StringComparison.Ordinal)
             && inCombat.Contains("RegisterForSingleUpdate(CombatHoodLingerSeconds)", StringComparison.Ordinal)
-            && apply.Contains("if _nicoleCombatArms\n        ; Her hands are free for the fight; they are bound again once the linger after combat ends.\n        RemoveNicoleRestraints(akNicole, -1, -1)\n        return", StringComparison.Ordinal)
-            && controller.Contains("    _nicoleCombatHood = False\n    ; Her arms are bound again by the same apply that takes the hood off.\n    _nicoleCombatArms = False\n    SetNicoleHood()", StringComparison.Ordinal)
+            && apply.Contains("if _nicoleCombatArms\n        ; Her hands and mouth are free for the fight; the gag and arms are put back once the linger after combat ends.\n        RemoveNicoleRestraints(akNicole, -1, -1)\n        RemoveNicoleGags(akNicole)\n        return", StringComparison.Ordinal)
+            && Body("Function ReleaseNicoleBondageForCombat(").IndexOf("WearNicolePiece(loc_nicole, GooBelt_Utils.BondageRestraintInventory", StringComparison.Ordinal)
+                < Body("Function ReleaseNicoleBondageForCombat(").IndexOf("RemoveNicoleGags(loc_nicole)", StringComparison.Ordinal)
+            && Body("Function ReleaseNicoleBondageForCombat(").Contains("RemoveNicoleGags(loc_nicole)", StringComparison.Ordinal)
+            && controller.Contains("    _nicoleCombatHood = False\n    ; Her gag and arms are put back by the same apply that takes the hood off.\n    _nicoleCombatArms = False\n    SetNicoleHood()", StringComparison.Ordinal)
             && controller.Split("Event OnUpdate()").Length == 2
             && hood.Contains("if IsNicoleBondageOn()\n        ApplyNicoleBondage(loc_nicole)", StringComparison.Ordinal));
         context.Check("the combat apply waits for UD to be idle and runs under SetNicoleHood's guards and recovery counter",
@@ -293,10 +298,16 @@ internal static partial class NicoleMarriageVerifier
         context.Check("all three stage-based branches of EquipNicoleSet remove her gags and arm restraints (RemoveNicoleBondage), which takes off three gags and every restraint",
             equipSet.Split("RemoveNicoleBondage(loc_nicole)").Length == 4
             && removeBondage.Contains("RemoveNicoleRestraints(akNicole, -1, -1)", StringComparison.Ordinal)
-            && new[] { "Black", "Red", "White" }.All(color => removeBondage.Contains($"WearNicolePiece(akNicole, Nicole{color}GagInventory, Nicole{color}GagRendered, False)", StringComparison.Ordinal)));
-        context.Check("her gag and the arm restraint she wears count as her set while Bondage is on, so a stolen piece is pulled back (the restraint not while her arms are free)",
+            && removeBondage.Contains("RemoveNicoleGags(akNicole)", StringComparison.Ordinal)
+            && new[] { "Black", "Red", "White" }.All(color => Body("Function RemoveNicoleGags(").Contains($"WearNicolePiece(akNicole, Nicole{color}GagInventory, Nicole{color}GagRendered, False)", StringComparison.Ordinal)));
+        context.Check("a one-time refit (GooBelt_NicoleGagRefit on Nicole, cleared nowhere) replaces a gag still carrying the old Nicole-only script before the shared gag is worn",
+            controller.Contains("String Property NicoleGagRefitKey = \"GooBelt_NicoleGagRefit\" AutoReadOnly", StringComparison.Ordinal)
+            && apply.Contains("if StorageUtil.GetIntValue(akNicole, NicoleGagRefitKey, 0) == 0\n", StringComparison.Ordinal)
+            && apply.Contains("StorageUtil.SetIntValue(akNicole, NicoleGagRefitKey, 1)", StringComparison.Ordinal)
+            && controller.Split("NicoleGagRefitKey").Length == 4);
+        context.Check("her gag and the arm restraint she wears count as her set while Bondage is on, so a stolen piece is pulled back (neither while her gag and arms are off for combat)",
             controller.Contains("    if IsNicoleBondageOn() && IsNicoleBondagePiece(akItem, loc_color)\n        return True", StringComparison.Ordinal)
-            && Body("Bool Function IsNicoleBondagePiece(").Contains("if _nicoleCombatArms || !loc_nicole\n        return False", StringComparison.Ordinal));
+            && Body("Bool Function IsNicoleBondagePiece(").Contains("if _nicoleCombatArms\n        return False", StringComparison.Ordinal));
         context.Check("WearNicolePiece passes the equip flag key to the lock (the restraints' authorization on Nicole)",
             controller.Contains("Bool abWear, String asEquipFlagKey = \"\")", StringComparison.Ordinal)
             && controller.Contains("asEquipFlagKey, GooBelt_Utils.DeviceTimeoutSeconds()", StringComparison.Ordinal));

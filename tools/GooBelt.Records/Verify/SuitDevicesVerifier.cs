@@ -63,9 +63,11 @@ internal static class SuitDevicesVerifier
 
     internal static IEnumerable<string> NicolePieceNames => Nicole.Select(entry => entry.Piece);
     internal static IEnumerable<string> SpareRenderedEditorIds => Spare.Select(entry => $"{entry.Prefix}_Rendered");
-    // Her three large ball gags (bondage mode) are Nicole-only devices too, so the exact-set checks count them with the other twenty-six.
-    internal static IEnumerable<string> NicoleRenderedEditorIds =>
-        Nicole.Select(entry => $"GooBelt_Nicole{entry.Piece}_Rendered").Concat(NicoleGagVerifier.RenderedEditorIds);
+    // Her twenty-six own pieces: the Nicole-only devices (NicoleOnly, no Locks section).
+    internal static IEnumerable<string> NicolePieceRenderedEditorIds => Nicole.Select(entry => $"GooBelt_Nicole{entry.Piece}_Rendered");
+    // Everything she wears: the twenty-six pieces and the three large ball gags she shares with the player (bondage mode), which are
+    // ordinary player-facing devices, so they are in the sets of the checks that are about what she wears but not in the Nicole-only ones.
+    internal static IEnumerable<string> NicoleRenderedEditorIds => NicolePieceRenderedEditorIds.Concat(BondageVerifier.GagRenderedEditorIds);
 
     // Properties that belong only to the player-facing devices' wiring (quests, Warded and evolution locks, menus, bondage ties).
     private static readonly string[] ForbiddenOnNicole =
@@ -79,7 +81,6 @@ internal static class SuitDevicesVerifier
     {
         VerifySpareSuit(context);
         VerifyNicoleDevices(context);
-        NicoleGagVerifier.Verify(context);
     }
 
     private static HashSet<FormKey> Keywords(IArmorGetter? armor) => (armor?.Keywords ?? []).Select(link => link.FormKey).ToHashSet();
@@ -147,7 +148,7 @@ internal static class SuitDevicesVerifier
                     && armor.VirtualMachineAdapter.Scripts.Any(script => script.Properties.Any(property => property.Name == "UD_LockList")) == false)
                 .Select(armor => armor.EditorID ?? "")
                 .Order()
-                .SequenceEqual(SpareRenderedEditorIds.Concat(NicoleRenderedEditorIds).Append("GooBelt_NicoleRing_Rendered").Order()));
+                .SequenceEqual(SpareRenderedEditorIds.Concat(NicolePieceRenderedEditorIds).Append("GooBelt_NicoleRing_Rendered").Order()));
 
         // The spare piece is in the four rendered lists exactly like the Black piece of its type (the list order is in SoulGooVerifier).
         foreach (var (editorId, index) in new[] { ("GooBelt_SoulGooCatsuitsRendered", 0), ("GooBelt_SoulGooGlovesRendered", 1), ("GooBelt_SoulGooBootsRendered", 2), ("GooBelt_SoulGooHoodsRendered", 3) })
@@ -239,12 +240,12 @@ internal static class SuitDevicesVerifier
                 && mod.FormLists.All(list => list.Items?.All(item => item.FormKey != inventory.FormKey && item.FormKey != rendered.FormKey) != false));
         }
 
-        context.Check("NicoleOnly is set only on Nicole's twenty-nine rendered records (twenty-six pieces and three gags)",
+        context.Check("NicoleOnly is set only on Nicole's twenty-six own rendered records (the gags are shared with the player)",
             mod.Armors
                 .Where(armor => armor.VirtualMachineAdapter?.Scripts.Any(script => context.BoolProperty(script, "NicoleOnly") == true) == true)
                 .Select(armor => armor.EditorID ?? "")
                 .Order()
-                .SequenceEqual(NicoleRenderedEditorIds.Order()));
+                .SequenceEqual(NicolePieceRenderedEditorIds.Order()));
         context.Check("no armor in the plugin is flagged non-playable (Nicole's pieces are visible in her inventory and trade menu)",
             mod.Armors.All(armor => !armor.MajorFlags.HasFlag(Armor.MajorFlag.NonPlayable)));
     }

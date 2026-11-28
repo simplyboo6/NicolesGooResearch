@@ -531,7 +531,7 @@ internal static class FormIds
     internal const NicolePiece NicoleArmoredFirstPiece = NicolePiece.LightBlackCatsuit;
     private const uint NicoleArmoredBase = 0x000AC2;
 
-    // Her bondage mode large ball gags: three pairs from 0x000AD6 to 0x000ADB, after the Color round's two menus (0x000AD4, 0x000AD5).
+    // The bondage mode large ball gags (the player's and Nicole's, one shared set): three pairs from 0x000AD6 to 0x000ADB, after the Color round's two menus (0x000AD4, 0x000AD5).
     internal const NicolePiece NicoleGagFirstPiece = NicolePiece.BlackGag;
     private const uint NicoleGagBase = 0x000AD6;
 
@@ -630,6 +630,10 @@ internal static class FormIds
     // Post-wedding greeting (02E118) chain: her last line for a player who owns no house, in the PostWeddingLine4Topic ahead of the one that offers
     // the house choices (0x000AED).
     public static readonly FormKey PostWeddingLine4NoHouseInfo = Id(0x000AED);
+
+    // The list of the large ball gags of bondage mode (inventory then rendered, Black, Red, White): the records are Nicole's
+    // gag pairs 0x000AD6-0x000ADB (NicoleGagBase), shared with the player.
+    public static readonly FormKey BondageGagsList = Id(0x000AF0);
 
     // 0x000AEF was the GooBelt_TemperProbe debug global (T-probe 2), removed in 0.3.158 with the tempering feature; it stays retired, never reuse it.
 

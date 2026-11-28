@@ -22,16 +22,15 @@ internal static class WardedMenuVerifier
         context.Check("Warded special MESG exists at 0008A9", special?.FormKey == FormIds.WardedSpecialMsg);
         if (special is not null)
         {
-            context.Check("Warded special MESG is a message box with six buttons",
-                special.Flags.HasFlag(Message.Flag.MessageBox) && special.MenuButtons.Count == 6);
+            context.Check("Warded special MESG is a message box with five buttons (no arms button: the gag and arm restraints have their own menu)",
+                special.Flags.HasFlag(Message.Flag.MessageBox) && special.MenuButtons.Count == 5);
             context.Check("Warded special MESG has text", !string.IsNullOrWhiteSpace(special.Description.String));
             // Button order is the script's Menu constants (GooBelt_DeviceRenderScript): engage, release bondage mode,
-            // release arms, extend, start lockout; each shown by its own UD switch.
+            // extend, start lockout; each shown by its own UD switch (switch 4, the removed arms button, is unused).
             (string Text, int Switch)[] buttons =
             [
                 ("Engage bondage mode", 1),
                 ("Release bondage mode", 2),
-                ("Release your arms for an hour", 4),
                 ("Extend the ward lockout", 3),
                 ("Start a ward lockout", 5),
             ];
@@ -52,7 +51,7 @@ internal static class WardedMenuVerifier
                     && data.VariableName == $"::currentDeviceMenu_switch{switchNumber}_var");
             }
 
-            var back = special.MenuButtons.ElementAtOrDefault(5);
+            var back = special.MenuButtons.ElementAtOrDefault(4);
             context.Check("Warded special MESG last button is (Back) with no conditions",
                 back?.Text.String == "(Back)" && back.Conditions.Count == 0);
         }
@@ -76,9 +75,9 @@ internal static class WardedMenuVerifier
             var script = armor.VirtualMachineAdapter?.Scripts
                 .FirstOrDefault(candidate => candidate.Properties.Any(property => MenuProperties.Contains(property.Name)));
             if (armor.EditorID is "GooBelt_SoulGooGag_Rendered" or "GooBelt_SoulGooBinding_Rendered" or "GooBelt_NicoleRing_Rendered"
-                || (armor.EditorID is { } editorId && System.Text.RegularExpressions.Regex.IsMatch(editorId, "^GooBelt_SoulGoo(Red|White)?(Armbinder|Boxbinder|Butterfly)_Rendered$")))
+                || (armor.EditorID is { } editorId && System.Text.RegularExpressions.Regex.IsMatch(editorId, "^GooBelt_SoulGoo(Red|White)?(Armbinder|Boxbinder|Butterfly)_Rendered$|^GooBelt_SoulGoo(Black|Red|White)Gag_Rendered$")))
             {
-                // The panel gag uses UD's own Special menu and the restraints their own, the ring its own; BondageVerifier and NicoleMarriageVerifier check them.
+                // The legacy panel gag uses UD's own Special menu, the restraints and the large ball gags the shared bondage menu, the ring its own; BondageVerifier and NicoleMarriageVerifier check them.
                 continue;
             }
 

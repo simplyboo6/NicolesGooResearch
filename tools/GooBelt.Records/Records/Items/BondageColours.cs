@@ -109,3 +109,69 @@ internal static partial class Items
         NewRenderedList(mod, FormIds.BondageRestraintsList, "GooBelt_BondageRestraints", [.. devices]);
     }
 }
+
+/// <summary>
+/// The large ball gags of bondage mode (docs/spec/devices/bondage-mode.md): one inventory and rendered pair per color, worn by the player and by
+/// Nicole alike. The records are the three gag pairs 0x000AD6-0x000ADB (<see cref="NicolePiece.BlackGag"/> on), which began as Nicole's own; the
+/// FormIDs are kept so her saves stay valid. Never sold, crafted or in a leveled list.
+/// </summary>
+internal static class BondageGags
+{
+    /// <summary>One gag: its color, its piece (which fixes the FormIDs), the DD inventory record the world model is copied from and the ArmorAddons the rendered record links.</summary>
+    internal sealed record Gag(ArmourColour Colour, NicolePiece Piece, FormKey Source, FormKey[] Armatures);
+
+    internal static readonly Gag[] All =
+    [
+        new(ArmourColour.Black, NicolePiece.BlackGag, GameForms.BondageGagBlackInventorySource, GameForms.BondageGagBlackArmatures),
+        new(ArmourColour.Red, NicolePiece.RedGag, GameForms.BondageGagRedInventorySource, [GameForms.BondageGagRedArmature]),
+        new(ArmourColour.White, NicolePiece.WhiteGag, GameForms.BondageGagWhiteInventorySource, [GameForms.BondageGagWhiteArmature]),
+    ];
+
+    internal static FormKey InventoryKey(Gag gag) => FormIds.NicoleInventory(gag.Piece);
+
+    internal static FormKey RenderedKey(Gag gag) => FormIds.NicoleRendered(gag.Piece);
+
+    // Mirrors the Soul-Goo arm restraints (DeviceCatalog.SoulGooArmbinder): worn only through bondage mode, destroyed on removal, no key
+    // route, obeys the Warded lockout without starting one, and the shared bondage Special menu.
+    internal static DeviceSpec Spec(Gag gag)
+    {
+        var colour = gag.Colour.ToString();
+        return new DeviceSpec(
+            EditorIdPrefix: $"GooBelt_SoulGoo{colour}Gag",
+            Name: $"{colour} Soul-Goo Large Ball Gag",
+            Description: $"A large ball gag on a harness, shaped from soul-charged {colour.ToLowerInvariant()} goo. The goo draws it out when a fight breaks out and seals it back once the danger has passed, or an hour after the wearer asks it to let go.",
+            InventoryKey: InventoryKey(gag),
+            RenderedKey: RenderedKey(gag),
+            Kind: DeviceCatalog.BondageGagKind,
+            TextureSetKey: null,
+            HasGooProtectionQuest: false,
+            DestroyOnRemove: true,
+            KeyUnlockable: false,
+            SpecialMenu: FormIds.BondageSpecialMsg,
+            Enchantment: GameForms.GagEnchantment,
+            RequiresBondageMode: true);
+    }
+}
+
+internal static partial class Items
+{
+    // The three large ball gags and the list of them (inventory then rendered, Black, Red, White). The ArmorAddons are DD Expansion's own,
+    // linked directly like the panel gag's. None carries NoHide: with it DD NG's hider drops the render on a bound NPC (naked-NPC setting).
+    public static void BuildBondageGags(SkyrimMod mod, SourceMods sources)
+    {
+        var members = new List<FormKey>();
+        foreach (var gag in BondageGags.All)
+        {
+            var device = BuildDevice(mod, BondageGags.Spec(gag), sources.ExpansionArmor(gag.Source));
+            foreach (var armature in gag.Armatures)
+            {
+                device.Rendered.Armature.Add(new FormLink<IArmorAddonGetter>(armature));
+            }
+
+            members.Add(BondageGags.InventoryKey(gag));
+            members.Add(BondageGags.RenderedKey(gag));
+        }
+
+        NewRenderedList(mod, FormIds.BondageGagsList, "GooBelt_BondageGags", [.. members]);
+    }
+}

@@ -167,10 +167,10 @@ internal static partial class DeviceCatalog
         ],
         []);
 
-    // Nicole's large ball gag (bondage mode, harness variant): the keywords are DD Expansion's rendered record's own (gag, dial-lock gag, large gag,
-    // lockable) plus our lock, quest and UD keywords. No panel keyword, so no plug. Slot 44 is the DD source's own.
-    public static readonly DeviceKind NicoleGagKind = new(
-        "GooBelt_SoulGooRenderScript",
+    // The large ball gag of bondage mode (harness variant, worn by the player and by Nicole): the keywords are DD Expansion's rendered record's own (gag,
+    // dial-lock gag, large gag, lockable) plus our lock, quest and UD keywords. No panel keyword, so no plug. Slot 44 is the DD source's own.
+    public static readonly DeviceKind BondageGagKind = new(
+        "GooBelt_BondageGagRenderScript",
         GameForms.ZadDeviousGag,
         (BipedObjectFlag)0x4000,
         [

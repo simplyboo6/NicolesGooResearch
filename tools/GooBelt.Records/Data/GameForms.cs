@@ -253,16 +253,16 @@ internal static class GameForms
     // Nicole's own large ball gags (bondage mode, docs/spec/quests/nicoles-ring.md "Bondage"): DD Expansion's Black, Red and White
     // "Ebonite Gag (Large Ball) (Harness)" (probed on 2026-11-25 in DD NG). Per color the inventory ARMO is the build-time source of the world
     // model and the rendered ARMO's ArmorAddons are linked directly; the Black one has four more race ArmorAddons (Argonian, Khajiit, Orc, Elf).
-    public static readonly FormKey NicoleGagBlackInventorySource = Key(DeviousExpansion, 0x047C07); // zadx_GagEboniteHarnessBallBig_Inventory
-    public static readonly FormKey[] NicoleGagBlackArmatures =
+    public static readonly FormKey BondageGagBlackInventorySource = Key(DeviousExpansion, 0x047C07); // zadx_GagEboniteHarnessBallBig_Inventory
+    public static readonly FormKey[] BondageGagBlackArmatures =
     [
         Key(DeviousExpansion, 0x047C02), Key(DeviousExpansion, 0x200007), Key(DeviousExpansion, 0x20002F), Key(DeviousExpansion, 0x20010A),
         Key(DeviousExpansion, 0x2000D0),
     ];
-    public static readonly FormKey NicoleGagRedInventorySource = Key(DeviousExpansion, 0x001D9A); // zadx_RDEGagEboniteHarnessBallBig_Inventory
-    public static readonly FormKey NicoleGagRedArmature = Key(DeviousExpansion, 0x001D97);
-    public static readonly FormKey NicoleGagWhiteInventorySource = Key(DeviousExpansion, 0x001DAC); // zadx_WTEGagEboniteHarnessBallBig_Inventory
-    public static readonly FormKey NicoleGagWhiteArmature = Key(DeviousExpansion, 0x001D9E);
+    public static readonly FormKey BondageGagRedInventorySource = Key(DeviousExpansion, 0x001D9A); // zadx_RDEGagEboniteHarnessBallBig_Inventory
+    public static readonly FormKey BondageGagRedArmature = Key(DeviousExpansion, 0x001D97);
+    public static readonly FormKey BondageGagWhiteInventorySource = Key(DeviousExpansion, 0x001DAC); // zadx_WTEGagEboniteHarnessBallBig_Inventory
+    public static readonly FormKey BondageGagWhiteArmature = Key(DeviousExpansion, 0x001D9E);
     // The rendered gags' own keywords and enchantment: the dial-lock gag keyword, the large-gag keyword and zad_enchGag (all Integration).
     public static readonly FormKey ZadDialGagHard = Key(DeviousIntegration, 0x0007C51F);
     public static readonly FormKey ZadDeviousGagLarge = Key(DeviousIntegration, 0x000840F7);

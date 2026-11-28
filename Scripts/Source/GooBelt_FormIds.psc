@@ -152,6 +152,27 @@ Int Function BondageRestraint(Int aiKind, Int aiColour, Bool abRendered) Global
     return 0
 EndFunction
 
+; The large ball gags of bondage mode by color (0 black, 1 red, 2 white) and record (inventory or rendered); 0 when out of range.
+Int Function BondageGag(Int aiColour, Bool abRendered) Global
+    if aiColour == 0
+        if abRendered
+            return 0xAD7
+        endif
+        return 0xAD6
+    elseif aiColour == 1
+        if abRendered
+            return 0xAD9
+        endif
+        return 0xAD8
+    elseif aiColour == 2
+        if abRendered
+            return 0xADB
+        endif
+        return 0xADA
+    endif
+    return 0
+EndFunction
+
 ; Nicole's own Soul-Goo rendered record by piece kind (0 catsuit, 1 gloves, 2 boots, 3 hood) and whether it is the
 ; Red one (she has no Red hood); 0 when there is none.
 Int Function NicoleSoulGooRendered(Int aiKind, Bool abRed) Global

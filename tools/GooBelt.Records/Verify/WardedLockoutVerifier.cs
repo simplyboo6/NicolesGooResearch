@@ -76,8 +76,8 @@ internal static class WardedLockoutVerifier
             }
         }
 
-        context.Check("ObeysWardedLockout is true on exactly the five Warded, four obey-only, five Black Soul-Goo, two Red and White Soul-Goo belt, four spare suit, 24 armored Soul-Goo, Soul-Goo gag, nine colored restraint and binding rendered records (Nicole's devices do not obey it)",
-            mod.Armors.Count(armor => armor.VirtualMachineAdapter?.Scripts.Any(script => context.BoolProperty(script, "ObeysWardedLockout") == true) == true) == 55);
+        context.Check("ObeysWardedLockout is true on exactly the five Warded, four obey-only, five Black Soul-Goo, two Red and White Soul-Goo belt, four spare suit, 24 armored Soul-Goo, Soul-Goo gag, nine colored restraint, binding and three large ball gag rendered records (Nicole's own devices do not obey it)",
+            mod.Armors.Count(armor => armor.VirtualMachineAdapter?.Scripts.Any(script => context.BoolProperty(script, "ObeysWardedLockout") == true) == true) == 58);
     }
 
     public static void VerifyWardedMonitor(VerificationContext context)

@@ -79,6 +79,7 @@ internal static class PapyrusFormIds
     internal static IEnumerable<FormKey> AllKeys() =>
         Entries.Select(entry => entry.Key)
             .Concat(RestraintTable().Select(row => row.Key))
+            .Concat(BondageGags.All.SelectMany(gag => new[] { BondageGags.InventoryKey(gag), BondageGags.RenderedKey(gag) }))
             .Concat(NicoleSoulGoo.Select(row => FormIds.NicoleRendered(row.Piece)))
             .Concat(ArmouredPieces().SelectMany(piece => new[] { piece.Inventory, piece.Rendered }));
 
@@ -156,6 +157,23 @@ internal static class PapyrusFormIds
                 + (rendered ? " && abRendered" : " && !abRendered");
             Line($"    {(first ? "if" : "elseif")} {condition}");
             Line($"        return {Hex(key)}");
+            first = false;
+        }
+
+        Line("    endif");
+        Line("    return 0");
+        Line("EndFunction");
+        Line("");
+        Line("; The large ball gags of bondage mode by color (0 black, 1 red, 2 white) and record (inventory or rendered); 0 when out of range.");
+        Line("Int Function BondageGag(Int aiColour, Bool abRendered) Global");
+        first = true;
+        foreach (var gag in BondageGags.All)
+        {
+            Line($"    {(first ? "if" : "elseif")} aiColour == {(int)gag.Colour}");
+            Line($"        if abRendered");
+            Line($"            return {Hex(BondageGags.RenderedKey(gag))}");
+            Line("        endif");
+            Line($"        return {Hex(BondageGags.InventoryKey(gag))}");
             first = false;
         }
 

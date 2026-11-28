@@ -150,6 +150,7 @@ internal static class FormIdAudit
             ("Nicole SoulGooBeltRed rendered", FormIds.NicoleRendered(NicolePiece.SoulGooBeltRed), 0x000ADD),
             ("Nicole SoulGooBeltWhite inventory", FormIds.NicoleInventory(NicolePiece.SoulGooBeltWhite), 0x000ADE),
             ("Nicole SoulGooBeltWhite rendered", FormIds.NicoleRendered(NicolePiece.SoulGooBeltWhite), 0x000ADF),
+            ("Bondage gag list", FormIds.BondageGagsList, 0x000AF0),
             ("Controls Suit menu", FormIds.ControlsSuitMsg, 0x000AD4),
             ("Controls Color menu", FormIds.ControlsColorMsg, 0x000AD5),
         };

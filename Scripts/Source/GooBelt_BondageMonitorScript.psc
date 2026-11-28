@@ -1,18 +1,20 @@
 Scriptname GooBelt_BondageMonitorScript extends Quest
-{Bondage mode monitor: owns the Soul-Goo panel gag's plug and the arm restraints for the player. Bondage mode is engaged
- from a Warded piece's Special menu and keeps the gag and an arm restraint on the player: the Warded arm cuffs' tie-up
- (an invisible binding) when the cuffs are worn, otherwise a random Soul-Goo armbinder, boxbinder or butterfly. The goo
- frees the arms and pulls the plug when combat starts and puts both back once combat has ended; arms or a plug the
- wearer released by hand come back an hour later, but only once combat has also ended. Event-driven, with no polling
- loop: while bondage mode is on or the gag is worn, a hidden ability reports combat starting and ending, inventory and
- UD events report device changes, and two timers (game time for the hour, real time for the after-combat delay and for
- backoff retries) wake the one Reconcile pass that does every lock and removal.}
+{Bondage mode monitor: owns the large ball gag and the arm restraints for the player. Bondage mode is engaged
+ from a Warded piece's Special menu and keeps a gag and an arm restraint on the player, both in the color of the worn Soul-Goo
+ catsuit: the gag, and the Warded arm cuffs' tie-up (an invisible binding) when the cuffs are worn, otherwise a random Soul-Goo
+ armbinder, boxbinder or butterfly. The goo frees the arms and takes the gag off when combat starts and puts both back once
+ combat has ended (the gag first); a gag or arms the wearer released by hand come back an hour later, but only once combat has
+ also ended. Event-driven, with no polling loop: while bondage mode is on or a gag is worn, a hidden ability reports combat
+ starting and ending, inventory and UD events report device changes, and two timers (game time for the hour, real time for the
+ after-combat delay and for backoff retries) wake the one Reconcile pass that does every lock and removal. The Soul-Goo panel gag
+ of earlier versions is only removed (it is replaced by a large ball gag).}
 
-; The panel gag exists in black only: DD's red and white panel gags have no armature to render.
+; The legacy Soul-Goo panel gag, kept only to remove a worn copy from an old save (the gags of bondage mode are the large ball
+; gags, GooBelt_Utils.BondageGagRendered). It exists in black only: DD's red and white panel gags have no armature to render.
 Armor Property GagRendered Auto
 Armor Property GagInventory Auto
-; The arm restraints take the color of the worn Soul-Goo catsuit (black unless one of these lists has a worn piece),
-; picked when bondage mode locks them; a restraint already on keeps its color until it is next bound (reconcile does
+; The gag and the arm restraints take the color of the worn Soul-Goo catsuit (black unless one of these lists has a worn
+; piece), picked when bondage mode locks them; a device already on keeps its color until it is next fitted (reconcile does
 ; not swap it).
 FormList Property RedCatsuitList Auto
 FormList Property WhiteCatsuitList Auto
@@ -28,23 +30,27 @@ Float Property BackoffMaxSeconds = 600.0 AutoReadOnly
 ; After a failed lock or removal the same step is not retried for this many real seconds, whatever events arrive: the
 ; failed attempt's own inventory events must not start another attempt at once.
 Float Property FailureHoldSeconds = 5.0 AutoReadOnly
-; Real seconds the player must be out of combat before the plug goes back in and the arms are bound again.
+; Real seconds the player must be out of combat before the gag is fitted and the arms are bound again.
 Float Property CombatEndDelaySeconds = 5.0 AutoReadOnly
 ; While in combat (or without the combat ability) the monitor looks again this often, in case the ability's finish event
 ; is never delivered; only then does anything run on a timer for combat.
 Float Property CombatRecheckSeconds = 5.0 AutoReadOnly
-; Game hours before a plug or arms the wearer released by hand are put back.
-Float Property PlugReturnHours = 1.0 AutoReadOnly
+; Game hours before a gag or arms the wearer released by hand are put back.
+Float Property GagReturnHours = 1.0 AutoReadOnly
 Float Property ArmsReturnHours = 1.0 AutoReadOnly
 
 ; State is StorageUtil on the player, with no script-level arrays: an array cannot be created on an existing save's quest
 ; instance.
-; PlugOutKey: 0 none, 1 the wearer removed it by hand, 2 the goo removed it for combat. PlugReturnAtKey: game days.
-String Property PlugOutKey = "GooBelt_GagPlugOut" AutoReadOnly
-String Property PlugReturnAtKey = "GooBelt_GagPlugReturnAt" AutoReadOnly
-Int Property PlugOutNone = 0 AutoReadOnly
-Int Property PlugOutManual = 1 AutoReadOnly
-Int Property PlugOutCombat = 2 AutoReadOnly
+; GagOutKey: 0 the gag is (or is to be) on, 1 the wearer took it off by hand, 2 the goo took it off for combat. GagReturnAtKey: game
+; days, for a manual removal.
+String Property GagOutKey = "GooBelt_BondageGagOut" AutoReadOnly
+String Property GagReturnAtKey = "GooBelt_BondageGagReturnAt" AutoReadOnly
+Int Property GagOn = 0 AutoReadOnly
+Int Property GagOutManual = 1 AutoReadOnly
+Int Property GagOutCombat = 2 AutoReadOnly
+; The plug state of the old panel gag, unset by Setup (an old save may still carry it).
+String Property LegacyPlugOutKey = "GooBelt_GagPlugOut" AutoReadOnly
+String Property LegacyPlugReturnAtKey = "GooBelt_GagPlugReturnAt" AutoReadOnly
 ; Set by ReleaseBondage; the next reconcile removes the devices and then ends bondage mode.
 String Property ReleasePendingKey = "GooBelt_BondageReleasePending" AutoReadOnly
 ; Set once EndBondage has told the wearer a device would not come off, so the retries stay quiet.
@@ -79,7 +85,7 @@ Float Property ForeignRecheckSeconds = 5.0 AutoReadOnly
 ; Oldest entries are dropped past this, as events for devices this quest never waits on also arrive.
 Int Property MaxTrackedDevices = 16 AutoReadOnly
 ; A pass that has held _busy this long (real seconds) is taken to have lost its thread. The longest pass is EndBondage
-; removing two devices (the gag and an arm restraint), each up to GooBelt_Utils.MaxRemoveAttempts() attempts of
+; removing two devices (a gag and an arm restraint), each up to GooBelt_Utils.MaxRemoveAttempts() attempts of
 ; GooBelt_Utils.DeviceTimeoutSeconds() plus GooBelt_Utils.RemoveSettleSeconds(): 2 * 3 * (15 + 1) = 96 s. The first pass
 ; after Nicole engages is shorter: pushing off a foreign gag and a foreign heavy bondage waits at most 5 s each (the
 ; Soul-Goo monitor's RemoveBlocked), then fitting the gag and the arms waits at most GooBelt_Utils.DeviceTimeoutSeconds()
@@ -91,6 +97,9 @@ String Property ReleaseMessage = "The goo loosens its hold and falls away." Auto
 String Property SealedMessage = "The wards hold the goo fast until the lockout ends." AutoReadOnly
 String Property RemoveFailedMessage = "The goo clings on; it will keep trying to let go." AutoReadOnly
 String Property WardsGoneMessage = "With the wards gone, the goo falls away." AutoReadOnly
+String Property GagReleasedMessage = "The goo lets go of your mouth. It will take hold again in an hour." AutoReadOnly
+String Property GagFreedMessage = "The goo releases your mouth." AutoReadOnly
+String Property GagBoundMessage = "The goo fills your mouth again." AutoReadOnly
 String Property ArmsReleasedMessage = "The goo lets go of your arms. It will take hold again in an hour." AutoReadOnly
 String Property ArmsFreedMessage = "The goo lets go of your arms so you can fight." AutoReadOnly
 String Property ArmsBoundMessage = "The goo closes around your arms again." AutoReadOnly
@@ -196,11 +205,6 @@ Bool Function WearsCuffs(Actor akPlayer)
         && akPlayer.GetItemCount(_wardedMonitor.WardedArmCuffsRendered) > 0
 EndFunction
 
-; The panel gag's plug test, the same as UD's isPlugged: a faction rank of 0 means the plug is out.
-Bool Function Plugged(Actor akPlayer)
-    return _udMain && akPlayer.GetFactionRank(_udMain.zadGagPanelFaction) != 0
-EndFunction
-
 ; Called by the alias at the start of every load, before Setup, so nothing is acted on from the previous session's
 ; state.
 Function MarkUnloaded()
@@ -221,7 +225,7 @@ Function Setup()
     _dirty = False
     _awake = False
     _inCombat = False
-    ; A load is not a fight just ended: do not make the plug or arms wait for a stopwatch that was not running.
+    ; A load is not a fight just ended: do not make the gag or arms wait for a stopwatch that was not running.
     _combatEndAt = 0.0
     _realWakeAt = 0.0
     _gameWakeAt = 0.0
@@ -233,6 +237,9 @@ Function Setup()
     _waitingForeign = False
     _waitingForeignGag = False
     StorageUtil.SetIntValue(loc_player, GooBelt_Utils.BondageEquipAuthorizedKey(), 0)
+    ; The old panel gag's plug state means nothing to the large ball gag.
+    StorageUtil.UnsetIntValue(loc_player, LegacyPlugOutKey)
+    StorageUtil.UnsetFloatValue(loc_player, LegacyPlugReturnAtKey)
     UnregisterForUpdate()
     UnregisterForUpdateGameTime()
     EnsureForms()
@@ -248,8 +255,8 @@ Bool Function ShouldRun()
     return GooBelt_Utils.IsBondageActive(Game.GetPlayer()) || HasGagRendered()
 EndFunction
 
-; Idempotent: while bondage mode is on or the player wears the gag, starts (once) and schedules a reconcile soon;
-; otherwise goes idle and forgets the plug state. Called when the gag locks, when it is removed, when bondage mode
+; Idempotent: while bondage mode is on or the player wears a gag, starts (once) and schedules a reconcile soon;
+; otherwise goes idle and forgets the gag state. Called when the gag locks, when it is removed, when bondage mode
 ; starts or ends and on load.
 Function Wake()
     if !ShouldRun()
@@ -291,7 +298,7 @@ Function GoIdle()
     if _combatAbility && loc_player.HasSpell(_combatAbility)
         loc_player.RemoveSpell(_combatAbility)
     endif
-    ClearPlugState()
+    ClearGagState()
     ; An EngageBondage or gag lock that landed while this ran saw _awake still True and only scheduled a wake that was
     ; just unregistered, so look again now that _awake is False.
     if ShouldRun()
@@ -299,16 +306,30 @@ Function GoIdle()
     endif
 EndFunction
 
-; The gag is worn: its rendered copy is equipped. A rendered copy that is only in the inventory is a loose leftover (a
+; A large ball gag is worn: its rendered copy is equipped. A rendered copy that is only in the inventory is a loose leftover (a
 ; repair or jail strip removed the inventory item), which must not pass for a worn gag.
 Bool Function WearsGag()
-    return GagRendered && Game.GetPlayer().IsEquipped(GagRendered)
+    Actor loc_player = Game.GetPlayer()
+    Int loc_color = 0
+    while loc_color < GooBelt_FormIds.BondageColourCount()
+        Armor loc_rendered = GooBelt_Utils.BondageGagRendered(loc_color)
+        if loc_rendered && loc_player.IsEquipped(loc_rendered)
+            return True
+        endif
+        loc_color += 1
+    endwhile
+    return False
 EndFunction
 
-; Any rendered gag copy in the inventory, worn or not. Kept count-based where a freshly locked gag must count before DD has
-; equipped it (ShouldRun, so the monitor does not go idle in that moment) and where a loose copy must be removed too
-; (EndBondage).
+; Any rendered gag copy in the inventory (a large ball gag of any color or the legacy panel gag), worn or not. Kept count-based
+; where a freshly locked gag must count before DD has equipped it (ShouldRun, so the monitor does not go idle in that moment) and
+; where a loose copy must be removed too (EndBondage).
 Bool Function HasGagRendered()
+    return GooBelt_Utils.WornBondageGagColor(Game.GetPlayer()) >= 0 || HasLegacyGag()
+EndFunction
+
+; The legacy panel gag in the inventory, worn or not: the next pass out of combat removes it.
+Bool Function HasLegacyGag()
     return GagRendered && Game.GetPlayer().GetItemCount(GagRendered) > 0
 EndFunction
 
@@ -341,7 +362,7 @@ Event OnDDDeviceRemoved(Form akInventory, Form akKeyword, Form akActor)
 EndEvent
 
 ; The hidden combat ability's effect script reports here (GooBelt_BondageCombatEffect). Combat starting is acted on at
-; once, on the caller's thread, so the plug and arms come off without waiting for a timer; combat ending waits out the
+; once, on the caller's thread, so the arms and gag come off without waiting for a timer; combat ending waits out the
 ; delay.
 Function OnCombatChanged(Bool abInCombat)
     if !_ready || !_awake
@@ -363,25 +384,24 @@ Function SetCombat(Bool abInCombat)
     endif
 EndFunction
 
-; True for the forms whose appearing or vanishing on the player can change what the monitor must do: the gag and every
-; color of arm restraint. Identity and list membership tests only, no lookups by FormID.
-; True for the items that equip only while bondage mode authorizes it (GooBelt_EquipScript.RequiresBondageMode): the panel
-; gag and the arm restraints, as inventory or rendered forms.
+; True for the items that equip only while bondage mode authorizes it (GooBelt_EquipScript.RequiresBondageMode): the large ball gags,
+; the legacy panel gag and the arm restraints, as inventory or rendered forms.
 Bool Function IsBondageModeItem(Form akItem)
     if !akItem
         return False
     endif
-    return akItem == GagRendered || akItem == GagInventory || (RestraintList && RestraintList.HasForm(akItem))
+    return akItem == GagRendered || akItem == GagInventory || GooBelt_Utils.IsBondageGagForm(akItem) \
+        || (RestraintList && RestraintList.HasForm(akItem))
 EndFunction
+
+; True for the forms whose appearing or vanishing on the player can change what the monitor must do: the gags and every color of
+; arm restraint (and a Warded piece).
 
 Bool Function IsRelevantForm(Form akItem)
     if !akItem
         return False
     endif
-    if akItem == GagRendered || akItem == GagInventory
-        return True
-    endif
-    if RestraintList && RestraintList.HasForm(akItem)
+    if IsBondageModeItem(akItem)
         return True
     endif
     return _wardedMonitor && _wardedMonitor.IsWardedRendered(akItem)
@@ -422,28 +442,45 @@ Function ScheduleReal(Float afSeconds)
     endif
 EndFunction
 
-; Called by the gag when the wearer takes the plug out through the menu: it returns an hour from now.
-Function RecordManualRemoval()
-    StorageUtil.SetIntValue(Game.GetPlayer(), PlugOutKey, PlugOutManual)
-    StorageUtil.SetFloatValue(Game.GetPlayer(), PlugReturnAtKey, Utility.GetCurrentGameTime() + PlugReturnHours / 24.0)
-    ; The reconcile arms the game-time wake for the return.
-    if _awake
-        ScheduleReal(SoonSeconds)
-    endif
-EndFunction
-
-Function ClearPlugState()
-    StorageUtil.UnsetIntValue(Game.GetPlayer(), PlugOutKey)
-    StorageUtil.UnsetFloatValue(Game.GetPlayer(), PlugReturnAtKey)
-EndFunction
-
-; Game days when a manually removed plug returns, or 0 when none is waiting on a timer.
-Float Function PlugReturnAt()
+; The wearer took the gag off from the Special menu: it comes off on the next reconcile and goes back on an hour from now, once
+; combat is also over. Allowed during a Warded lockout.
+Function RemoveGagManually()
     Actor loc_player = Game.GetPlayer()
-    if StorageUtil.GetIntValue(loc_player, PlugOutKey, PlugOutNone) != PlugOutManual
+    if !GooBelt_Utils.IsBondageActive(loc_player)
+        return
+    endif
+    StorageUtil.SetIntValue(loc_player, GagOutKey, GagOutManual)
+    StorageUtil.SetFloatValue(loc_player, GagReturnAtKey, Utility.GetCurrentGameTime() + GagReturnHours / 24.0)
+    Debug.Notification(GagReleasedMessage)
+    Wake()
+EndFunction
+
+Function ClearGagState()
+    StorageUtil.UnsetIntValue(Game.GetPlayer(), GagOutKey)
+    StorageUtil.UnsetFloatValue(Game.GetPlayer(), GagReturnAtKey)
+EndFunction
+
+; Game days when a gag the wearer took off by hand goes back on, or 0 when none is waiting on a timer.
+Float Function GagReturnAt()
+    Actor loc_player = Game.GetPlayer()
+    if !GooBelt_Utils.IsBondageActive(loc_player) || StorageUtil.GetIntValue(loc_player, GagOutKey, GagOn) != GagOutManual
         return 0.0
     endif
-    return StorageUtil.GetFloatValue(loc_player, PlugReturnAtKey, 0.0)
+    return StorageUtil.GetFloatValue(loc_player, GagReturnAtKey, 0.0)
+EndFunction
+
+; True while the goo's gag is on and neither released by hand nor taken off for combat: the Special menu then offers to remove it.
+Bool Function CanRemoveGag()
+    Actor loc_player = Game.GetPlayer()
+    return GooBelt_Utils.IsBondageActive(loc_player) && StorageUtil.GetIntValue(loc_player, GagOutKey, GagOn) == GagOn \
+        && GooBelt_Utils.WornBondageGagColor(loc_player) >= 0
+EndFunction
+
+; The same for the arm restraint: the Special menu then offers to release the arms.
+Bool Function CanReleaseArms()
+    Actor loc_player = Game.GetPlayer()
+    return GooBelt_Utils.IsBondageActive(loc_player) && StorageUtil.GetIntValue(loc_player, ArmsOutKey, ArmsBound) == ArmsBound \
+        && GooBelt_Utils.WornArmRestraintKind(loc_player) >= 0
 EndFunction
 
 ; Game days when arms the wearer released by hand are bound again, or 0 when none is waiting on a timer.
@@ -483,6 +520,7 @@ Bool Function EngageBondage(Actor akActor, Bool abByNicole = False)
     StorageUtil.SetIntValue(loc_player, GooBelt_Utils.BondageActiveKey(), 1)
     StorageUtil.SetIntValue(loc_player, ReleasePendingKey, 0)
     StorageUtil.SetIntValue(loc_player, ArmsOutKey, ArmsBound)
+    StorageUtil.SetIntValue(loc_player, GagOutKey, GagOn)
     Debug.Notification(EngageMessage)
     Debug.Trace("GooBelt: bondage mode engaged (by Nicole=" + abByNicole + ", foreign arms=" \
         + loc_player.WornHasKeyword(loc_libs.zad_DeviousHeavyBondage) + ", foreign gag=" + loc_player.WornHasKeyword(loc_libs.zad_DeviousGag) + ")")
@@ -490,7 +528,7 @@ Bool Function EngageBondage(Actor akActor, Bool abByNicole = False)
     return True
 EndFunction
 
-; Ends bondage mode: the next reconcile removes the gag and the arm restraint. Refused during a Warded lockout unless
+; Ends bondage mode: the next reconcile removes the gags and the arm restraint. Refused during a Warded lockout unless
 ; forced (the last Warded piece coming off). True when it was accepted.
 Bool Function ReleaseBondage(Actor akActor, Bool abForce = False)
     Actor loc_player = Game.GetPlayer()
@@ -506,8 +544,8 @@ Bool Function ReleaseBondage(Actor akActor, Bool abForce = False)
     return True
 EndFunction
 
-; The wearer released their arms from a restraint's menu or the cuffs' menu: they are freed on the next reconcile and
-; bound again an hour from now, once combat is also over. Allowed during a Warded lockout.
+; The wearer released their arms from the Special menu: they are freed on the next reconcile and bound again an hour from now,
+; once combat is also over. Allowed during a Warded lockout.
 Function ReleaseArmsManually()
     Actor loc_player = Game.GetPlayer()
     if !GooBelt_Utils.IsBondageActive(loc_player)
@@ -526,7 +564,7 @@ Event OnUpdate()
     Reconcile()
 EndEvent
 
-; The game-time wake for a plug or arms the wearer released by hand. Also fires after waiting or sleeping past the hour
+; The game-time wake for a gag or arms the wearer released by hand. Also fires after waiting or sleeping past the hour
 ; (reasoned, unverified: documented for RegisterForSingleUpdateGameTime, to be seen in game).
 Event OnUpdateGameTime()
     _gameWakeAt = 0.0
@@ -642,25 +680,25 @@ Function FinishReconcile()
         ScheduleReal(CombatRecheckSeconds)
     endif
 
-    ; One game-time wake, for the earliest manual return still ahead.
+    ; One game-time wake, for the earliest manual return (gag or arms) still ahead.
     Float loc_gameNow = Utility.GetCurrentGameTime()
-    Float loc_plug = PlugReturnAt()
+    Float loc_gag = GagReturnAt()
     Float loc_arms = ArmsReturnAt()
     ; A return that is already due but was not acted on: game time moved past it after the pass read it, which happens
     ; when the wearer waits or sleeps while a pass is still removing the restraint (seen in game: the arms never came
     ; back). No game-time wake would be registered for it, so run another pass soon. During combat or the after-combat
     ; delay the combat wakes cover it, and a held or backed-off step its retry wake (_retryAt). A failed bind has
     ; already set the state back to bound, so none of this can loop.
-    Bool loc_plugDue = loc_plug > 0.0 && loc_plug <= loc_gameNow
+    Bool loc_gagDue = loc_gag > 0.0 && loc_gag <= loc_gameNow
     Bool loc_armsDue = loc_arms > 0.0 && loc_arms <= loc_gameNow
-    if (loc_plugDue || loc_armsDue) && _libs && !_inCombat && _combatEndAt <= loc_now && _retryAt <= loc_now
-        Debug.Trace("GooBelt: bondage monitor return already due (plug=" + loc_plugDue + " arms=" + loc_armsDue \
+    if (loc_gagDue || loc_armsDue) && _libs && !_inCombat && _combatEndAt <= loc_now && _retryAt <= loc_now
+        Debug.Trace("GooBelt: bondage monitor return already due (gag=" + loc_gagDue + " arms=" + loc_armsDue \
             + "); reconciling again")
         ScheduleReal(SoonSeconds)
     endif
     Float loc_next = 0.0
-    if !loc_plugDue
-        loc_next = loc_plug
+    if !loc_gagDue
+        loc_next = loc_gag
     endif
     if !loc_armsDue && loc_arms > 0.0 && (loc_next == 0.0 || loc_arms < loc_next)
         loc_next = loc_arms
@@ -718,22 +756,32 @@ Function ReconcileSteps()
     Bool loc_inCombat = _inCombat
     Bool loc_combatOver = !loc_inCombat && Utility.GetCurrentRealTime() >= _combatEndAt
 
-    ; The plug first: it is quick, and pulling it for a fight must not wait behind a removal.
+    ; Our gag being on means no other mod's gag can be in the way; stop waking on gag-keyword events.
     if WearsGag()
-        ; Our gag is on, so no other mod's gag can be in the way; stop waking on gag-keyword events.
         _waitingForeignGag = False
-        ReconcilePlug(loc_player, loc_libs, loc_inCombat, loc_combatOver)
     endif
-    if !loc_active || !loc_libs
+    if !loc_libs
         return
     endif
 
-    ; A rendered gag copy loose in the inventory (not equipped, and no inventory item behind it, so no UD device) is removed
-    ; first, or it would keep the real gag from being fitted. With the inventory item present it may be a lock in progress.
-    if loc_combatOver && !WearsGag() && HasGagRendered() && GagInventory && loc_player.GetItemCount(GagInventory) == 0
-        Int loc_loose = loc_player.GetItemCount(GagRendered)
-        loc_player.RemoveItem(GagRendered, loc_loose, True)
-        Debug.Trace("GooBelt: bondage mode removed " + loc_loose + " loose unworn gag copies before fitting the gag")
+    ; The legacy panel gag of an old save comes off first, whether bondage mode is on or not, and only out of combat; the large ball
+    ; gag is fitted in its place by the ReconcileGag below.
+    if loc_combatOver && HasLegacyGag() && CanTry()
+        RemoveLegacyGag(loc_player, loc_libs)
+    endif
+    if !loc_active
+        return
+    endif
+
+    ; Loose rendered gag copies (not equipped, and no inventory item behind them, so no UD device) are removed first, or they would
+    ; keep the real gag from being fitted. With the inventory item present it may be a lock in progress.
+    if loc_combatOver
+        RemoveLooseCopies(loc_player, GagRendered, GagInventory)
+        Int loc_gagColor = 0
+        while loc_gagColor < GooBelt_FormIds.BondageColourCount()
+            RemoveLooseCopies(loc_player, GooBelt_Utils.BondageGagRendered(loc_gagColor), GooBelt_Utils.BondageGagInventory(loc_gagColor))
+            loc_gagColor += 1
+        endwhile
     endif
 
     ; Loose rendered arm restraint copies (not equipped, no inventory item behind them) go the same way, ours only.
@@ -742,66 +790,111 @@ Function ReconcileSteps()
         while loc_kind < GooBelt_FormIds.BondageRestraintCount()
             Int loc_color = 0
             while loc_color < GooBelt_FormIds.BondageColourCount()
-                Armor loc_armRendered = GooBelt_Utils.BondageRestraintRendered(loc_kind, loc_color)
-                Armor loc_armInventory = GooBelt_Utils.BondageRestraintInventory(loc_kind, loc_color)
-                if loc_armRendered && loc_armInventory && loc_player.GetItemCount(loc_armRendered) > 0 \
-                    && !loc_player.IsEquipped(loc_armRendered) && loc_player.GetItemCount(loc_armInventory) == 0
-                    Int loc_armLoose = loc_player.GetItemCount(loc_armRendered)
-                    loc_player.RemoveItem(loc_armRendered, loc_armLoose, True)
-                    Debug.Trace("GooBelt: bondage mode removed " + loc_armLoose + " loose unworn arm restraint copies of " \
-                        + loc_armRendered)
-                endif
+                RemoveLooseCopies(loc_player, GooBelt_Utils.BondageRestraintRendered(loc_kind, loc_color), \
+                    GooBelt_Utils.BondageRestraintInventory(loc_kind, loc_color))
                 loc_color = GooBelt_Utils.NextRestraintColor(loc_kind, loc_color)
             endwhile
             loc_kind += 1
         endwhile
     endif
 
-    ; The gag before the arms, as on engaging; both only out of combat.
-    ; Another mod's gag is pushed off first; a blocked gag only holds the goo's gag back, the arms carry on.
-    if loc_combatOver && !WearsGag() && GagInventory && ClearForeignDevice(loc_player, loc_libs, True) && CanTry()
-        if !FitDevice(loc_player, loc_libs, GagInventory, GagRendered)
-            _failed = True
-        endif
+    ; Combat takes the arms off first (a fight needs the hands), then the gag; afterward the gag goes on first, then the arms. Both
+    ; only out of combat. A blocked gag only holds the goo's gag back, the arms carry on.
+    if loc_inCombat
+        ReconcileArms(loc_player, loc_libs, loc_inCombat, loc_combatOver)
+        ReconcileGag(loc_player, loc_libs, loc_inCombat, loc_combatOver)
+    else
+        ReconcileGag(loc_player, loc_libs, loc_inCombat, loc_combatOver)
+        ReconcileArms(loc_player, loc_libs, loc_inCombat, loc_combatOver)
     endif
-    ReconcileArms(loc_player, loc_libs, loc_inCombat, loc_combatOver)
 EndFunction
 
-; The plug's combat and timer handling, only while the gag is worn.
-Function ReconcilePlug(Actor akPlayer, zadLibs akLibs, Bool abInCombat, Bool abCombatOver)
-    Bool loc_plugged = Plugged(akPlayer)
-    Int loc_state = StorageUtil.GetIntValue(akPlayer, PlugOutKey, PlugOutNone)
+; Removes a rendered copy of ours that sits unequipped in the inventory with no inventory item behind it (a lock that never finished or
+; a repair that took the inventory item), so it cannot keep the real device from being fitted.
+Function RemoveLooseCopies(Actor akPlayer, Armor akRendered, Armor akInventory)
+    if akRendered && akInventory && akPlayer.GetItemCount(akRendered) > 0 && !akPlayer.IsEquipped(akRendered) \
+        && akPlayer.GetItemCount(akInventory) == 0
+        Int loc_loose = akPlayer.GetItemCount(akRendered)
+        akPlayer.RemoveItem(akRendered, loc_loose, True)
+        Debug.Trace("GooBelt: bondage mode removed " + loc_loose + " loose unworn copies of " + akRendered)
+    endif
+EndFunction
 
-    if abInCombat
-        if loc_plugged && akLibs
-            akLibs.UnPlugPanelGag(akPlayer)
-            ; A manual removal keeps its own timer.
-            if loc_state != PlugOutManual
-                StorageUtil.SetIntValue(akPlayer, PlugOutKey, PlugOutCombat)
+; Takes the legacy panel gag off through UD (a worn copy from an old save). A failed removal is retried after a backoff. Once no
+; panel gag is worn any more, the player leaves DD's panel gag faction, as DD's own removal does (Devious Devices NG zadLibs.psc:437-440, when
+; the removed device has the panel keyword; UD's UD_CustomDevice_EquipScript.psc:241-247 for its inventory script). Done here as well so a
+; removal that skipped those paths cannot leave a rank behind, which mods that read the faction take for a plug that is not there.
+Function RemoveLegacyGag(Actor akPlayer, zadLibs akLibs)
+    RemoveDevice(akPlayer, akLibs, GagInventory, GagRendered)
+    if HasLegacyGag()
+        _failed = True
+        return
+    endif
+    if _udMain && _udMain.zadGagPanelFaction && !akPlayer.WornHasKeyword(akLibs.zad_DeviousGagPanel)
+        akPlayer.RemoveFromFaction(_udMain.zadGagPanelFaction)
+    endif
+    Debug.Trace("GooBelt: bondage mode removed the legacy panel gag")
+EndFunction
+
+; The gag's combat and timer handling, mirroring the arm restraint: combat takes it off at once; it is fitted again after combat,
+; or, when the wearer took it off by hand, once the hour has passed and combat is over.
+Function ReconcileGag(Actor akPlayer, zadLibs akLibs, Bool abInCombat, Bool abCombatOver)
+    Int loc_state = StorageUtil.GetIntValue(akPlayer, GagOutKey, GagOn)
+    ; The first fit after engaging bondage mode already got EngageMessage, so only a refit says "again".
+    Bool loc_refitting = loc_state != GagOn
+    Int loc_worn = GooBelt_Utils.WornBondageGagColor(akPlayer)
+
+    if abInCombat && loc_state == GagOn
+        ; A manual removal keeps its own timer.
+        loc_state = GagOutCombat
+        StorageUtil.SetIntValue(akPlayer, GagOutKey, loc_state)
+    endif
+
+    if loc_state != GagOn
+        if loc_worn >= 0
+            if !CanTry()
+                return
+            endif
+            RemoveGags(akPlayer, akLibs)
+            loc_worn = GooBelt_Utils.WornBondageGagColor(akPlayer)
+            if loc_worn >= 0
+                _failed = True
+                return
+            endif
+            if loc_state == GagOutCombat
+                Debug.Notification(GagFreedMessage)
             endif
         endif
-    elseif loc_plugged
-        ; Whatever took the plug out has put it back, so nothing is waiting.
-        if loc_state != PlugOutNone
-            ClearPlugState()
+        if !abCombatOver
+            return
         endif
-    elseif akLibs
-        if loc_state == PlugOutNone
-            ; Something else took the plug out; treat it like the wearer's own removal.
-            RecordManualRemoval()
-            loc_state = PlugOutManual
+        if loc_state == GagOutManual && Utility.GetCurrentGameTime() < StorageUtil.GetFloatValue(akPlayer, GagReturnAtKey, 0.0)
+            return
         endif
-        Bool loc_hourPassed = Utility.GetCurrentGameTime() >= StorageUtil.GetFloatValue(akPlayer, PlugReturnAtKey, 0.0)
-        ; Sleeping or waiting past the hour puts it back on the first reconcile after.
-        if abCombatOver && (loc_state == PlugOutCombat || loc_hourPassed)
-            ; The silent copy, so the goo putting the plug back shows no "removed" notice.
-            GooBelt_Utils.PlugPanelGagQuietly(akLibs, akPlayer)
-            ClearPlugState()
+        StorageUtil.SetIntValue(akPlayer, GagOutKey, GagOn)
+    endif
+
+    if !abCombatOver || loc_worn >= 0
+        return
+    endif
+    ; Another mod's gag is pushed off first; while it stays on, the goo's gag is not fitted.
+    if !ClearForeignDevice(akPlayer, akLibs, True)
+        return
+    endif
+    if !CanTry()
+        return
+    endif
+    Int loc_color = CatsuitColor(akPlayer)
+    if FitDevice(akPlayer, akLibs, GooBelt_Utils.BondageGagInventory(loc_color), GooBelt_Utils.BondageGagRendered(loc_color))
+        if loc_refitting
+            Debug.Notification(GagBoundMessage)
         endif
+    else
+        _failed = True
     endif
 EndFunction
 
-; The arm restraint's combat and timer handling, mirroring the plug: combat frees the arms at once; they are bound again
+; The arm restraint's combat and timer handling: combat frees the arms at once; they are bound again
 ; after combat, or, when the wearer released them by hand, once the hour has passed and combat is over.
 Function ReconcileArms(Actor akPlayer, zadLibs akLibs, Bool abInCombat, Bool abCombatOver)
     Int loc_state = StorageUtil.GetIntValue(akPlayer, ArmsOutKey, ArmsBound)
@@ -986,7 +1079,7 @@ Bool Function BindArms(Actor akPlayer, zadLibs akLibs, Bool abCuffs)
         GooBelt_Utils.BondageRestraintRendered(loc_kind, loc_color))
 EndFunction
 
-; Takes bondage mode away for good: both devices go and the state is forgotten. When RemoveDevice gave up on one of them
+; Takes bondage mode away for good: the gag and the arm restraint go and the state is forgotten. When RemoveDevice gave up on one of them
 ; bondage mode stays on with the release pending, so the next reconcile tries again rather than leaving a gag nothing
 ; can remove.
 Function EndBondage(Actor akPlayer, zadLibs akLibs, String asMessage)
@@ -994,9 +1087,7 @@ Function EndBondage(Actor akPlayer, zadLibs akLibs, String asMessage)
         return
     endif
     RemoveArmRestraints(akPlayer, akLibs)
-    if HasGagRendered() && GagInventory
-        RemoveDevice(akPlayer, akLibs, GagInventory, GagRendered)
-    endif
+    RemoveGags(akPlayer, akLibs)
     if HasGagRendered() || GooBelt_Utils.WornArmRestraintKind(akPlayer) >= 0
         _failed = True
         StorageUtil.SetIntValue(akPlayer, ReleasePendingKey, 1)
@@ -1013,7 +1104,7 @@ Function EndBondage(Actor akPlayer, zadLibs akLibs, String asMessage)
     StorageUtil.UnsetIntValue(akPlayer, ReleasePendingKey)
     StorageUtil.UnsetIntValue(akPlayer, ArmsOutKey)
     StorageUtil.UnsetFloatValue(akPlayer, ArmsReturnAtKey)
-    ClearPlugState()
+    ClearGagState()
     Debug.Notification(asMessage)
 EndFunction
 
@@ -1036,6 +1127,21 @@ Function RemoveArmRestraints(Actor akPlayer, zadLibs akLibs)
     endwhile
     if akLibs && !akPlayer.WornHasKeyword(akLibs.zad_DeviousHeavyBondage)
         akLibs.StopBoundEffects(akPlayer)
+    endif
+EndFunction
+
+; Removes every gag of ours the player wears: the large ball gag in any color and the legacy panel gag. Foreign gags are never touched.
+Function RemoveGags(Actor akPlayer, zadLibs akLibs)
+    Int loc_color = 0
+    while loc_color < GooBelt_FormIds.BondageColourCount()
+        Armor loc_rendered = GooBelt_Utils.BondageGagRendered(loc_color)
+        if loc_rendered && akPlayer.GetItemCount(loc_rendered) > 0
+            RemoveDevice(akPlayer, akLibs, GooBelt_Utils.BondageGagInventory(loc_color), loc_rendered)
+        endif
+        loc_color += 1
+    endwhile
+    if HasLegacyGag()
+        RemoveLegacyGag(akPlayer, akLibs)
     endif
 EndFunction
 
