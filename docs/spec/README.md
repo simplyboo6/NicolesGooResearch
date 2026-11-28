@@ -64,6 +64,7 @@ sources.
   Curses checkouts, or any other external mod. The only intended fallback that would
   touch another mod is a PR into Unforgiving Devices, and only with explicit user approval.
 - The belt is **female-only**. The worn model has no male variant.
+- **License:** MIT ([LICENSE](../../LICENSE)); see the README's License section for what it does not cover.
 
 ## Related Detail Documents
 

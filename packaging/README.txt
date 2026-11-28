@@ -70,6 +70,8 @@ copies of them.
 
 Saves: saves from before 0.3.128 are not supported. Start a new game or load a save made on 0.3.128 or later.
 
+License: MIT (see LICENSE in the source repository). Skyrim and the mods this one needs are not included and keep their own terms; the libraries linked into GooBeltNative.dll keep their own licenses (SKSE/Plugins/GooBeltNative-THIRD-PARTY-NOTICES.txt).
+
 Contents (the archive holds fomod/ plus folders: "00 Core" is always installed, "10 KS Hair" only
 with the KS Hairdos hair option, "30 Tempering" only with the Tempering support option, and the "2x Voice" folders only with their
 voice options; paths below are inside "00 Core"):

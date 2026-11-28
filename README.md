@@ -67,3 +67,13 @@ The mod is **heavily AI-assisted**. However, writing and design are human.
   - the procedural Warded textures (code, not an image model)
   - the verifier, the build tooling and CI
   - the docs
+
+## License
+
+Nicole's Goo Research is released under the [MIT License](LICENSE).
+
+The license covers this repository's own work. It does not cover:
+
+- Skyrim, Devious Devices, Unforgiving Devices, Devious Curses or any other mod this one needs. None of their files are included.
+- The third-party libraries linked into the optional `GooBeltNative.dll`, which keep their own licenses (`native/THIRD-PARTY-NOTICES.txt`, shipped as `SKSE/Plugins/GooBeltNative-THIRD-PARTY-NOTICES.txt`).
+- The compile-only stubs in `Scripts/Compat/`, which only restate other mods' and the base game's script signatures so this mod compiles. They are never packaged.
