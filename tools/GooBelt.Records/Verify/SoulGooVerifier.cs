@@ -81,11 +81,12 @@ internal static class SoulGooVerifier
     };
 
     // Vanilla Daedric (heavy) and Dragonscale (light) cuirass, gauntlets, boots and helmet. Skyrim.esm is checked for
-    // these numbers, so a wrong guess here fails the build.
-    private static readonly (string Class, string VanillaPrefix, float[] Rating, float[] Weight)[] ArmourClasses =
+    // these numbers, so a wrong guess here fails the build. Our inventory records take the vanilla rating, and the
+    // OwnWeight column: Light is Dragonscale's weight, Heavy is our own (lighter than Daedric's).
+    private static readonly (string Class, string VanillaPrefix, float[] Rating, float[] VanillaWeight, float[] OwnWeight)[] ArmourClasses =
     [
-        ("Heavy", "ArmorDaedric", [49f, 18f, 18f, 23f], [50f, 6f, 10f, 15f]),
-        ("Light", "ArmorDragonscale", [41f, 12f, 12f, 17f], [10f, 3f, 3f, 4f]),
+        ("Heavy", "ArmorDaedric", [49f, 18f, 18f, 23f], [50f, 6f, 10f, 15f], [40f, 6f, 6f, 6f]),
+        ("Light", "ArmorDragonscale", [41f, 12f, 12f, 17f], [10f, 3f, 3f, 4f], [10f, 3f, 3f, 4f]),
     ];
 
     private static readonly string[] VanillaSuffixes = ["Cuirass", "Gauntlets", "Boots", "Helmet"];
@@ -201,7 +202,7 @@ internal static class SoulGooVerifier
     {
         var classIndex = (int)armourClass;
         var pieceIndex = (int)piece;
-        var (className, _, rating, weight) = ArmourClasses[classIndex];
+        var (className, _, rating, _, ownWeight) = ArmourClasses[classIndex];
         var lowerColour = colour.ToString().ToLowerInvariant();
         var black = BlackExpectations[pieceIndex + 1];
         var pieceName = piece switch
@@ -231,7 +232,7 @@ internal static class SoulGooVerifier
             ClassKeywords[classIndex],
             armourClass == ArmourClass.Heavy ? ArmorType.HeavyArmor : ArmorType.LightArmor,
             rating[pieceIndex],
-            weight[pieceIndex],
+            ownWeight[pieceIndex],
             0f);
     }
 
@@ -349,7 +350,7 @@ internal static class SoulGooVerifier
         }
 
         // The armored pieces' rating and weight are the vanilla class pieces' (Daedric heavy, Dragonscale light).
-        foreach (var (className, vanillaPrefix, rating, weight) in ArmourClasses)
+        foreach (var (className, vanillaPrefix, rating, weight, _) in ArmourClasses)
         {
             for (var piece = 0; piece < VanillaSuffixes.Length; piece++)
             {

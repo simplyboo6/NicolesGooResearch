@@ -75,9 +75,10 @@ internal static class ArmouredSoulGoo
         new(GameForms.SoulHoodWhiteInventorySource, [GameForms.SoulHoodWhiteArmature]),
     ];
 
-    // Vanilla Daedric (heavy) and Dragonscale (light) armor rating and weight, indexed by ArmourPiece.
+    // Armor rating (vanilla Daedric heavy, Dragonscale light) and weight, indexed by ArmourPiece. The light weights are
+    // Dragonscale's; the heavy weights are our own (lighter than Daedric's 50/6/10/15).
     private static readonly float[] HeavyRating = [49f, 18f, 18f, 23f];
-    private static readonly float[] HeavyWeight = [50f, 6f, 10f, 15f];
+    private static readonly float[] HeavyWeight = [40f, 6f, 6f, 6f];
     private static readonly float[] LightRating = [41f, 12f, 12f, 17f];
     private static readonly float[] LightWeight = [10f, 3f, 3f, 4f];
 
