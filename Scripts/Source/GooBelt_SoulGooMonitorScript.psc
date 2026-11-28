@@ -2,9 +2,9 @@ Scriptname GooBelt_SoulGooMonitorScript extends Quest
 {Soul-Goo monitor (docs/spec/devices/soul-goo.md "Soul-Goo set" and "Monitor"). Blocking: a device in a category a worn
  Soul-Goo piece blocks (for the catsuit: heavy bondage, chastity belts and bras, plugs, piercings, harnesses and corsets; for the gloves,
  mittens; for the boots, hobbles and shackles; for the hood, gags and blindfolds) that locks onto any actor wearing the
- piece (the player or a follower; never Nicole, whose devices the player chooses) is removed again, unless it is ours, a quest
- device or a generic-blocked one, or the player equipped it deliberately. The catsuit is not itself a chastity device and
- covers nothing.}
+  piece (the player or a follower; never Nicole, whose devices the player chooses) is removed again, unless it is ours, a quest
+  device or a generic-blocked one, the player equipped it deliberately, or a worn put-back cover (belt or bra) holds it. The
+  catsuit is not itself a chastity device and covers nothing.}
 
 zadLibs Property libs Auto
 UDCustomDeviceMain Property UDCDmain Auto
@@ -299,7 +299,27 @@ Bool Function QueueIfBlocked(Actor akWearer, Armor akInventory, Armor akRendered
         || IsDeliberatePlayerEquip(akWearer, akInventory)
         return False
     endif
+    if IsHeldByWornCover(akWearer, akRendered)
+        Debug.Trace("GooBelt: Soul-Goo leaves " + akInventory + "; a worn belt or bra holds it")
+        return False
+    endif
     return EnqueueBlock(akWearer, akInventory, akRendered, abFromDD)
+EndFunction
+
+; True when a worn put-back cover (a belt or bra, docs/spec/devices/warded.md "Covered devices are put back") blocks this
+; device. The cover owns it, and its put-back would otherwise fight this monitor: the catsuit removes the plug, the belt
+; re-locks it, the catsuit blocks that, and so on. The cover strips its blocked keyword for a moment while it re-locks a
+; device (GooBelt_WardedMonitorScript.RelockOne), so IsPutBackPending covers that window. Only the player has put-back
+; covers; another actor's devices are blocked as before.
+Bool Function IsHeldByWornCover(Actor akWearer, Armor akRendered)
+    if akWearer != Game.GetPlayer() || !akRendered
+        return False
+    endif
+    GooBelt_WardedMonitorScript loc_warded = GooBelt_Utils.WardedMonitor()
+    if !loc_warded
+        return False
+    endif
+    return loc_warded.IsPutBackCovered(akRendered) || loc_warded.IsPutBackPending(akRendered)
 EndFunction
 
 ; Called by the player alias for every equip. Stamps a DD inventory device (not ours) the player equips while the
@@ -534,6 +554,12 @@ Function BlockOne(Actor akWearer, Armor akInventory, Armor akRendered, Bool abFr
         return
     endif
     if IsDeliberatePlayerEquip(akWearer, akInventory)
+        return
+    endif
+    ; A worn cover owns a plug or piercing under it (checked again here because the cover's put-back also strips the
+    ; cover keyword for a moment during its re-lock).
+    if IsHeldByWornCover(akWearer, akRendered)
+        Debug.Trace("GooBelt: blocking skipped " + akInventory + ", a worn belt or bra holds it")
         return
     endif
 

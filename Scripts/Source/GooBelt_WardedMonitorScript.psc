@@ -605,10 +605,37 @@ EndFunction
 
 ; True when the removed rendered device carries a keyword that some worn cover blocks.
 Bool Function IsPutBackCovered(Armor akRendered)
+    if !akRendered || !libs
+        return False
+    endif
     Keyword[] loc_keywords = GooBelt_Utils.BlockableKeywords(libs)
     Int loc_index = 0
     while loc_index < loc_keywords.Length
         if akRendered.HasKeyword(loc_keywords[loc_index]) && FindPutBackCover(loc_keywords[loc_index])
+            return True
+        endif
+        loc_index += 1
+    endwhile
+    return False
+EndFunction
+
+; True while this monitor is re-locking akRendered: it is queued, or RelockOne is working on it now, and a cover is still
+; worn. RelockOne strips the cover's blocked keyword for the duration of the lock (UD refuses a lock when the wearer
+; already wears the keyword), so a keyword check alone cannot see the cover then. The Soul-Goo monitor uses this to leave
+; the put-back copy alone; if the cover came off mid-re-lock the check fails and the catsuit removes the device as before.
+Bool Function IsPutBackPending(Armor akRendered)
+    if !akRendered || !IsAnyPutBackCoverWorn()
+        return False
+    endif
+    return _activeRendered == akRendered || StorageUtil.FormListFind(self, QueuedRenderedKey, akRendered) >= 0
+EndFunction
+
+; True when any put-back cover's rendered form is in the player's inventory (it is in the inventory exactly while locked).
+Bool Function IsAnyPutBackCoverWorn()
+    Int loc_index = 0
+    while loc_index < PutBackCoverCount()
+        Armor loc_cover = PutBackCoverAt(loc_index)
+        if loc_cover && Game.GetPlayer().GetItemCount(loc_cover) > 0
             return True
         endif
         loc_index += 1
