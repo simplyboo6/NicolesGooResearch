@@ -89,6 +89,7 @@ internal static class GooBeltBuilder
         Items.BuildBondageGags(mod, sources);
         Items.BuildNicoleDevices(mod);
         Items.BuildNicoleRing(mod);
+        Items.BuildImplant(mod);
         Items.BuildWardedRecipes(mod);
         Items.BuildSoulGooBeltRecipe(mod);
         Items.BuildSoulGooBeltColourRecipes(mod);
@@ -109,6 +110,7 @@ internal static class GooBeltBuilder
         Quests.BuildBondageMonitor(mod);
         BondageCombat.Build(mod);
         WardedMenu.Build(mod);
+        ImplantMenu.Build(mod);
         NicoleControlsMenu.Build(mod);
 
         var manual = ManualSource.Load(options.CkSource);

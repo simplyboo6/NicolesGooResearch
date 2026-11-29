@@ -1,0 +1,214 @@
+using Mutagen.Bethesda.Plugins;
+using Mutagen.Bethesda.Skyrim;
+
+namespace GooBelt.Records;
+
+// The slotless Goo Vibrating Implant (docs/spec/devices/implant.md). Expectations are written out independently of the builder.
+internal static class ImplantVerifier
+{
+    private static readonly FormKey Inventory = new(GameForms.GooBelt, 0xAF2);
+    private static readonly FormKey Rendered = new(GameForms.GooBelt, 0xAF3);
+    private static readonly FormKey Armature = new(GameForms.GooBelt, 0xAF4);
+    private static readonly FormKey Keyword = new(GameForms.GooBelt, 0xAF1);
+    private static readonly FormKey SpecialMenu = new(GameForms.GooBelt, 0xAF5);
+    private static readonly FormKey StrengthMenu = new(GameForms.GooBelt, 0xAF6);
+
+    public static void Verify(VerificationContext context, string repoRoot)
+    {
+        var mod = context.Mod;
+        context.Check("the implant's device keyword is GooBelt_DeviousImplant at 000AF1",
+            mod.Keywords.SingleOrDefault(keyword => keyword.FormKey == Keyword)?.EditorID == "GooBelt_DeviousImplant");
+
+        var inventory = mod.Armors.SingleOrDefault(armor => armor.FormKey == Inventory);
+        var rendered = mod.Armors.SingleOrDefault(armor => armor.FormKey == Rendered);
+        context.Check("the implant inventory and rendered records exist at 000AF2 and 000AF3",
+            inventory?.EditorID == "GooBelt_Implant_Inventory" && rendered?.EditorID == "GooBelt_Implant_Rendered");
+        if (inventory is null || rendered is null)
+        {
+            return;
+        }
+
+        context.Check("the implant is named and described", !string.IsNullOrWhiteSpace(inventory.Name?.String)
+            && !string.IsNullOrWhiteSpace(inventory.Description?.String));
+        context.Check("the implant inventory and rendered records have no body slot",
+            inventory.BodyTemplate?.FirstPersonFlags == 0 && rendered.BodyTemplate?.FirstPersonFlags == 0);
+        context.Check("the implant world models are the placeholder gold ring on both records",
+            new[] { inventory, rendered }.All(armor =>
+                armor.WorldModel?.Male?.Model?.File.GivenPath == Items.ImplantModelPath
+                && armor.WorldModel?.Female?.Model?.File.GivenPath == Items.ImplantModelPath));
+        context.Check("the implant inventory is playable (it goes into the player's inventory)",
+            !inventory.MajorFlags.HasFlag(Armor.MajorFlag.NonPlayable));
+
+        var armature = mod.ArmorAddons.SingleOrDefault(addon => addon.FormKey == Armature);
+        context.Check("the implant ARMA 000AF4 has no biped flags, no model and is the rendered record's only armature",
+            armature?.BodyTemplate?.FirstPersonFlags == 0 && armature.WorldModel?.Male is null && armature.WorldModel?.Female is null
+            && rendered.Armature.Select(link => link.FormKey).SequenceEqual([Armature]));
+
+        FormKey[] inventoryKeywords =
+        [
+            GameForms.MagicDisallowEnchanting, GameForms.VendorNoSale, GameForms.SexLabNoStrip,
+            GameForms.ZadInventoryDevice, GameForms.UdInventoryDevice,
+        ];
+        context.Check("the implant inventory keywords are exactly the plain inventory device set (no quest, block, removal-token or device keyword)",
+            inventory.Keywords?.Select(link => link.FormKey).SequenceEqual(inventoryKeywords) == true);
+
+        FormKey[] renderedKeywords =
+        [
+            GameForms.MagicDisallowEnchanting, GameForms.VendorNoSale, GameForms.SexLabNoStrip,
+            GameForms.ZadLockable, GameForms.UdUnforgivingDevice,
+        ];
+        context.Check("the implant rendered keywords are exactly the plain lockable device set (no quest, block, removal-token, device or zad_Devious* keyword)",
+            rendered.Keywords?.Select(link => link.FormKey).SequenceEqual(renderedKeywords) == true);
+        context.Check("the implant carries no zad_Devious type keyword",
+            rendered.Keywords?.Any(link => link.FormKey == GameForms.ZadDeviousBelt) != true);
+
+        var inventoryScript = context.Script(inventory, "UD_CustomDevice_EquipScript");
+        context.Check("the implant inventory carries UD_CustomDevice_EquipScript with the pair and custom device keyword linked",
+            inventoryScript is not null
+            && context.ObjectProperty(inventoryScript, "deviceInventory") == Inventory
+            && context.ObjectProperty(inventoryScript, "deviceRendered") == Rendered
+            && context.ObjectProperty(inventoryScript, "zad_DeviousDevice") == Keyword
+            && context.ObjectProperty(inventoryScript, "libs") == GameForms.DdLibsQuest
+            && context.StringProperty(inventoryScript, "deviceName") == "Goo Vibrating Implant");
+        context.Check("the implant inventory sets no key or sealed-device wiring",
+            inventoryScript is not null && !inventoryScript.Properties.Any(property =>
+                property.Name is "deviceKey" or "GooProtectionQuest" or "WardedMonitor" or "WardedLockoutKeywords"
+                    or "ObeysWardedLockout" or "KeyUnlockable" or "RemovalToken" or "UD_LockList" or "UD_LockNameList"));
+
+        var renderScript = context.Script(rendered, "GooBelt_ImplantRenderScript");
+        context.Check("the implant rendered record carries GooBelt_ImplantRenderScript",
+            rendered.VirtualMachineAdapter?.Scripts.Count == 1 && renderScript is not null);
+        if (renderScript is not null)
+        {
+            context.Check("the implant render script links the inventory, custom UD keyword and both menus",
+                context.ObjectProperty(renderScript, "deviceInventory") == Inventory
+                && context.ObjectProperty(renderScript, "UD_DeviceKeyword") == Keyword
+                && context.ObjectProperty(renderScript, "UD_SpecialMenuInteraction") == SpecialMenu
+                && context.ObjectProperty(renderScript, "UD_SpecialMenuInteractionWH") == SpecialMenu
+                && context.ObjectProperty(renderScript, "StrengthMenu") == StrengthMenu);
+            context.Check("the implant has no locks, no key and no Warded/EVolution/Pure-Goo/Nicole seal property",
+                !renderScript.Properties.Any(property => property.Name is
+                    "UD_LockList" or "UD_LockNameList" or "zad_deviceKey" or "KeyUnlockable" or "ObeysWardedLockout"
+                    or "HasWardedMenu" or "WardedLockoutMsg" or "ObeysEvolutionLock" or "ObeysPureGooLock"
+                    or "ObeysPureGooSuitLock" or "NicoleOnly" or "TiesArms"));
+        }
+
+        VerifySpecialMenu(context);
+        VerifyStrengthMenu(context);
+        VerifySource(context, repoRoot);
+    }
+
+    private static void VerifySpecialMenu(VerificationContext context)
+    {
+        var menu = context.Mod.Messages.SingleOrDefault(message => message.FormKey == SpecialMenu);
+        context.Check("the implant Special MESG exists at 000AF5 as a message box",
+            menu?.EditorID == "GooBelt_ImplantSpecialMsg" && menu.Flags.HasFlag(Message.Flag.MessageBox)
+            && !string.IsNullOrWhiteSpace(menu.Description.String));
+        if (menu is null)
+        {
+            return;
+        }
+
+        (string Text, int? Switch)[] buttons =
+        [
+            ("Off", 1),
+            ("Manual", 2),
+            ("Auto relief", 3),
+            ("Auto shock", 4),
+            ("Denial", 5),
+            ("Set strength", null),
+            ("Remove implant", null),
+            ("(Back)", null),
+        ];
+        context.Check("the implant Special MESG has eight buttons in the script's index order",
+            menu.MenuButtons.Count == buttons.Length);
+        for (var index = 0; index < buttons.Length; index++)
+        {
+            var button = menu.MenuButtons.ElementAtOrDefault(index);
+            var (text, switchNumber) = buttons[index];
+            if (switchNumber is { } number)
+            {
+                context.Check($"implant Special MESG button {index} is {text} on UD's switch{number}",
+                    button is not null && button.Text.String == text && button.Conditions.Count == 1
+                    && button.Conditions[0] is ConditionFloat condition
+                    && condition.CompareOperator == CompareOperator.EqualTo && condition.ComparisonValue == 1f
+                    && condition.Flags == 0
+                    && condition.Data is GetVMQuestVariableConditionData data
+                    && data.RunOnType == Condition.RunOnType.Subject
+                    && data.Quest.Link.FormKey == GameForms.UdCustomDeviceQuest
+                    && data.VariableName == $"::currentDeviceMenu_switch{number}_var");
+            }
+            else
+            {
+                context.Check($"implant Special MESG button {index} is {text} with no condition",
+                    button is not null && button.Text.String == text && button.Conditions.Count == 0);
+            }
+        }
+    }
+
+    private static void VerifyStrengthMenu(VerificationContext context)
+    {
+        var menu = context.Mod.Messages.SingleOrDefault(message => message.FormKey == StrengthMenu);
+        context.Check("the implant strength MESG exists at 000AF6 as a message box",
+            menu?.EditorID == "GooBelt_ImplantStrengthMsg" && menu.Flags.HasFlag(Message.Flag.MessageBox)
+            && !string.IsNullOrWhiteSpace(menu.Description.String));
+        if (menu is null)
+        {
+            return;
+        }
+
+        context.Check("the implant strength MESG has 1-5 and (Back), all unconditioned",
+            menu.MenuButtons.Select(button => button.Text.String).SequenceEqual(["1", "2", "3", "4", "5", "(Back)"])
+            && menu.MenuButtons.All(button => button.Conditions.Count == 0));
+    }
+
+    private static void VerifySource(VerificationContext context, string repoRoot)
+    {
+        var path = Path.Combine(repoRoot, "Scripts", "Source", "GooBelt_ImplantRenderScript.psc");
+        if (!File.Exists(path))
+        {
+            context.Check("GooBelt_ImplantRenderScript.psc exists", false);
+            return;
+        }
+        var source = File.ReadAllText(path);
+        context.Check("GooBelt_ImplantRenderScript extends UD_CustomDevice_RenderScript",
+            source.Contains("extends UD_CustomDevice_RenderScript", StringComparison.Ordinal));
+        context.Check("the implant seals its controls while a belt is worn",
+            source.Contains("WornHasKeyword(libs.zad_DeviousBelt)", StringComparison.Ordinal)
+            && source.Contains("currentDeviceMenu_allowSpecialMenu = False", StringComparison.Ordinal)
+            && source.Contains("(sealed by belt)", StringComparison.Ordinal));
+        context.Check("Auto relief runs at maximum with orgasm rate only and stops on an orgasm",
+            source.Contains("Function StartRelief", StringComparison.Ordinal)
+            && source.Contains("StartVibSoundForStrength(85)", StringComparison.Ordinal)
+            && source.Contains("OrgasmSystem.GetOrgasmingCount", StringComparison.Ordinal)
+            && source.Contains("ReliefResume", StringComparison.Ordinal)
+            && source.Contains("ReliefCooldownSeconds", StringComparison.Ordinal)
+            && !source.Contains("OrgasmSystem.ForceOrgasm", StringComparison.Ordinal));
+        context.Check("Denial always prevents orgasms while active",
+            source.Contains("SetPreventOrgasm", StringComparison.Ordinal)
+            && source.Contains("OrgasmSystem.SetOrgasmFlags", StringComparison.Ordinal)
+            && source.Contains("ClearPreventOrgasm", StringComparison.Ordinal)
+            && source.Contains("DenialEdgeProgress", StringComparison.Ordinal)
+            && source.Contains("DenialResumeProgress", StringComparison.Ordinal)
+            && source.Contains("DenialCooldownSeconds", StringComparison.Ordinal));
+        context.Check("the implant uses UD's piercing strength scale and rate formulas",
+            source.Contains("Int Function MappedVibStrength", StringComparison.Ordinal)
+            && source.Contains("return 40", StringComparison.Ordinal)
+            && source.Contains("UDCDmain.UD_ArousalMultiplier", StringComparison.Ordinal)
+            && source.Contains("UDCDmain.UD_VibrationMultiplier", StringComparison.Ordinal));
+        context.Check("Auto shock uses the 30% orgasm progress trigger and the 3 s visible cadence, and Denial keeps the 90/50 edge cycle",
+            source.Contains("ShockOrgasmProgress", StringComparison.Ordinal)
+            && source.Contains("ShockVisibleSeconds", StringComparison.Ordinal)
+            && source.Contains("DenialEdgeProgress", StringComparison.Ordinal));
+        context.Check("the special menu shows a dynamic mode/status header",
+            source.Contains("_GetSpecialActionsMenuText", StringComparison.Ordinal)
+            && source.Contains("ModeName()", StringComparison.Ordinal)
+            && source.Contains("ModeState()", StringComparison.Ordinal)
+            && source.Contains("GetOrgasmProgress", StringComparison.Ordinal));
+        context.Check("the vibration plays DD's matching vibration sound",
+            source.Contains("VibrateVeryStrongSound", StringComparison.Ordinal)
+            && source.Contains("StartVibSoundForStrength", StringComparison.Ordinal));
+        context.Check("the implant's shock effect deals no health damage",
+            !source.Contains("damageAV(\"Health\"", StringComparison.OrdinalIgnoreCase));
+    }
+}

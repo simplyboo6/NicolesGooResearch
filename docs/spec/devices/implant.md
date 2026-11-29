@@ -1,0 +1,145 @@
+# Goo Vibrating Implant
+
+A slotless goo implant worn by the player. It occupies no body slot, hides nothing, and blocks no
+other device. It is **console/debug-only** for now: there is no recipe and no quest.
+
+## Design
+
+- **Slotless.** The inventory and rendered armors and the ArmorAddon all have empty biped flags.
+  The worn model is invisible; the inventory/ground model is a placeholder gold ring.
+- **Any gender.** It uses `OrgasmSystem`'s default ero zone (`0x200`); no gender check.
+- **Plain, freely removable device.** It is not a quest item, carries no `zad_QuestItem`,
+  `zad_BlockGeneric`, removal token, `GooBelt_DeviceKeyword`, Soul Lock or Warded/Evolution/Pure-Goo
+  seal, and is not inescapable. Its device type is `GooBelt_DeviousImplant`, which is only the
+  equip script's `zad_DeviousDevice` and the render script's `UD_DeviceKeyword`, never a keyword on
+  the armor, so it neither blocks nor swaps other devices.
+- **A worn chastity belt seals it.** While any worn device carries `zad_DeviousBelt`:
+  - it cannot be removed;
+  - its controls cannot be changed (no mode, strength or removal change);
+  - the current mode keeps running (including Auto relief and Denial);
+  - the Special menu is hidden and the device menu's lock controls are disabled;
+  - opening the device menu shows a notice with the current mode, e.g.
+    "Implant: Auto relief (sealed by belt)."
+  Removing the belt restores the controls. Off stays Off if a belt goes on while the implant is
+  Off. The check uses `Actor.WornHasKeyword(zad_DeviousBelt)`, so our belts and other mods' DD
+  belts behave the same.
+
+## Acquisition (console)
+
+```
+player.additem <GooBelt_Implant_Inventory> 1
+player.equipitem <GooBelt_Implant_Inventory>
+```
+
+Equipping the inventory item locks the device through UD. The deterministic debug path is:
+
+```
+cqf GooBelt_InitQuest InstallImplant
+```
+
+## Controls
+
+Eight buttons, in fixed order (the script resolves absolute indices):
+
+| Index | Button | Shown when |
+| --- | --- | --- |
+| 0 | Off | mode is not Off |
+| 1 | Manual | mode is not Manual |
+| 2 | Auto relief | mode is not Auto relief |
+| 3 | Auto shock | mode is not Auto shock |
+| 4 | Denial | mode is not Denial |
+| 5 | Set strength | always |
+| 6 | Remove implant | always |
+| 7 | `(Back)` | always |
+
+Selecting a mode turns it on. "Set strength" only changes the stored strength; it does not change
+the mode. It refreshes Manual or Denial if either is active.
+
+### Dynamic status
+
+The Special menu header shows the current mode and state, the stored strength, arousal and orgasm
+progress. Examples:
+
+- `Mode: Manual` / `State: Vibrating`
+- `Mode: Auto relief` / `State: Armed: fires at arousal 50`
+- `Mode: Auto shock` / `State: Watching: arousal > 30 or progress > 30%`
+- `Mode: Denial` / `State: Vibrating; orgasm prevented`
+
+The belt notice covers the same information while the Special menu is hidden.
+
+### Strength
+
+The 1-5 levels use UD's own vibrator scale, so strength 3 exactly matches a standard vibrating
+genital piercing:
+
+| Menu | Keyword | Strength | Arousal/s | Orgasm/s |
+| --- | --- | --- | --- | --- |
+| 1 | VeryWeak | 10 | 0.50 | 1.00 |
+| 2 | Weak | 25 | 1.25 | 2.50 |
+| 3 (default) | Vibrating | 40 | 2.00 | 4.00 |
+| 4 | Strong | 65 | 3.25 | 6.50 |
+| 5 | VeryStrong | 85 | 4.25 | 8.50 |
+
+The rates are UD's own formulas: `arousal = strength × UDCDmain.UD_ArousalMultiplier` and
+`orgasm = strength × UDCDmain.UD_VibrationMultiplier`. Manual and Denial vibrate with both rates and
+play DD's matching vibration sound. Auto relief plays the VeryStrong sound while it runs; Auto shock
+plays only DD's shock effect.
+
+## Modes
+
+- **Off** (0): no vibration, no shock, no rates or sound.
+- **Manual** (1): vibrates at the selected strength with both rates; natural orgasms are allowed.
+- **Auto relief** (2): does not add arousal rate. At arousal above **50** it starts the implant at
+  **maximum (85 / VeryStrong)** with **orgasm rate only** and the VeryStrong sound. It stops when
+  the wearer orgasms (`GetOrgasmingCount` increases or `IsOrgasming` is true), then re-arms only
+  below **40** arousal and after a **30-second** cooldown. Below 50 or while cooling down it does
+  nothing.
+- **Auto shock** (3): no vibration. When arousal is above **30** or orgasm progress is above
+  **30%**, it shocks and lowers arousal and progress. A visible shock plays at most every **3 s**
+  while the condition holds; the fixed-key 8-second change stays active between shocks. No health
+  damage.
+- **Denial** (4): vibrates at the selected strength with both rates. While the mode is active it
+  always sets `OrgasmSystem.eOfPreventOrgasm`, so no orgasm can finish from the implant or any other
+  device or scene; the flag is re-asserted each update and on load. At **90% orgasm progress** it
+  stops the vibration and sound, casts one ShockEffect, and enters the denied state. It resumes
+  when progress is below **50%** and **3 seconds** have passed, clearing the denial shock and
+  restarting vibration. The prevent-orgasm flag stays set throughout. No arousal-based shock.
+
+"Orgasm progress" is `OrgasmSystem.GetOrgasmProgress(actor, 1)` (0-1, shown by UD as a percentage),
+not the Op/s orgasm rate.
+
+### Shock lowering
+
+Both shock uses (Auto shock and the Denial edge) cast DD's own `ShockEffect` (`libs.shockeffect`) and
+apply one timed `OrgasmSystem` change with the fixed key `GooBelt.Implant.Shock`: 8 seconds, a
+negative arousal rate and `-2.0` orgasm rate. It lowers arousal and orgasm progress. The fixed key
+refreshes the change instead of stacking it. No health damage and no tears.
+
+## Compatibility
+
+- No body slot, no `zad_Devious*` type keyword, no hider keyword: it cannot hide or displace a
+  belt, bra, plug, piercing, suit or collar, and DD's hider does not touch it.
+- It is not a Warded or Pure-Goo cover and is not put back by the Warded monitor.
+- Orgasm, arousal and the prevent-orgasm flag use `OrgasmSystem`, the same system UD's own vibrators
+  and shock effects use.
+
+## Verification
+
+`ImplantVerifier` asserts the records, the exact keyword sets, the scripts and their properties,
+the eight menu buttons, and the script source's belt seal, Auto relief cycle, Denial prevent-orgasm
+flag, shock cadence, dynamic status header and absence of health damage. The focused gate is
+`tools/quick-check.sh`; the full gate is `tools/build-package.sh <version>`.
+
+## Open in-game checks
+
+- The implant equips, survives a save reload, is invisible worn and removable when no belt is worn.
+- The UD device menu exposes the Special button; the dynamic header shows the mode, state, strength,
+  arousal and progress.
+- Strength 3 feels like a standard vibrating genital piercing; strength 5 is stronger and uses the
+  VeryStrong sound.
+- Auto relief does nothing below 50; above 50 it runs at maximum, forces an orgasm, stops, and does
+  not fire again until below 40 plus the cooldown.
+- Auto shock shocks above 30 arousal or 30% progress at most every 3 s, with no health loss.
+- Denial prevents every orgasm while active and repeats the 90%/50% edge cycle every 3 s or more.
+- Wearing a belt hides the controls and refuses removal while the active mode continues; the notice
+  names the mode; removing the belt restores control.

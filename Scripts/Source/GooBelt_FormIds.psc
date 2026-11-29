@@ -101,6 +101,16 @@ Int Function DcWardCharmId() Global
     return 0x845
 EndFunction
 
+; The Goo Vibrating Implant's inventory item. [GooBelt.esp]
+Int Function ImplantInventoryId() Global
+    return 0xAF2
+EndFunction
+
+; The Goo Vibrating Implant's rendered device. [GooBelt.esp]
+Int Function ImplantRenderedId() Global
+    return 0xAF3
+EndFunction
+
 ; The arm restraints of bondage mode by kind: 0 armbinder, 1 boxbinder, 2 butterfly, 3 the invisible binding.
 Int Function BondageRestraintCount() Global
     return 4

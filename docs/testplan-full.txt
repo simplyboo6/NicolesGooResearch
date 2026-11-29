@@ -2256,3 +2256,41 @@ Report
 For each failure: test number, exact console/MCM step, what happened, and the
 matching Papyrus.0.log lines. Include the mod list/load order and whether a control
 run (no belt) produced the expected devices.
+
+Goo Vibrating Implant (IM1-IM12)
+--------------------------------
+Console-only device (no recipe). Use a current save; the implant records are
+GooBelt_Implant_Inventory/Rendered (help "Goo Vibrating Implant").
+  IM1  cqf GooBelt_InitQuest InstallImplant. The notification shows, and the
+       implant appears as a worn device in UD's device menu.
+  IM2  The Special menu has eight buttons: Off, Manual, Auto relief, Auto shock,
+       Denial, Set strength, Remove implant, (Back). The header shows the
+       current mode, state, strength, arousal and orgasm progress.
+  IM3  Manual: the implant vibrates, plays DD's vibration sound and raises
+       arousal. Strength 3 should feel like a standard vibrating genital
+       piercing (about 2.0 arousal/s, 4.0 orgasm/s); strength 5 is stronger
+       (about 4.25 arousal/s, 8.5 orgasm/s) and uses the VeryStrong sound.
+  IM4  Auto relief: below 50 nothing happens. Above 50 the implant starts at
+       maximum with orgasm rate only and the VeryStrong sound, forces an orgasm,
+       and stops. It does not fire again until arousal is below 40 and 30 s pass.
+  IM5  Auto shock: with no vibration, arousal above 30 OR orgasm progress above
+       30% shocks (DD shader/sound) and lowers both; the visible shock plays at
+       most every 3 s. No health is lost.
+  IM6  Denial: while active, no orgasm can finish from the implant or another
+       device/scene. The implant vibrates; at 90% orgasm progress it stops,
+       shocks once and denies. It resumes below 50% after at least 3 s.
+       Repeat the edge cycle and confirm no orgasm.
+  IM7  Set strength changes the stored strength without changing the mode. In
+       Manual or Denial it updates the running vibration; in Off, Auto relief
+       or Auto shock it only stores the value.
+  IM8  Put on any chastity belt while a mode is active. The mode keeps running,
+       but the Special button is gone and Set strength/Remove cannot be used.
+       Opening the device menu shows "Implant: <mode> (sealed by belt)."
+  IM9  Try to remove the implant while belted (any route). It stays on. Remove
+       the belt: the controls return and the mode is unchanged.
+  IM10 Remove the implant with no belt worn. The vibration, orgasm change,
+       shock change and prevent-orgasm flag are cleared.
+  IM11 Save and reload in each mode. The mode and strength survive; Manual and
+       Denial vibration, active Auto relief and Denial's prevent flag re-apply.
+  IM12 Put a belt on while Off. The implant stays Off. Try the same while in
+       Denial: orgasm remains prevented and the edge cycle continues.

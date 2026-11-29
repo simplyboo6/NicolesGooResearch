@@ -43,6 +43,8 @@ internal static class PapyrusFormIds
         new("DeviceKeywordId", FormIds.DeviceKeyword, "On every rendered and inventory record of ours."),
         new("ArmorCuirassId", GameForms.ArmorCuirass, "Skyrim.esm ArmorCuirass keyword."),
         new("DcWardCharmId", GameForms.DcWardCharm, "Devious Curses' ward charm; resolved at runtime, never a master."),
+        new("ImplantInventoryId", FormIds.ImplantInventory, "The Goo Vibrating Implant's inventory item."),
+        new("ImplantRenderedId", FormIds.ImplantRendered, "The Goo Vibrating Implant's rendered device."),
     ];
 
     // Nicole's own Soul-Goo renders by piece kind (0 catsuit, 1 gloves, 2 boots, 3 hood) and whether Red; she has no Red hood.

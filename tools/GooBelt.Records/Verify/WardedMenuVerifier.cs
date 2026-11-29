@@ -70,16 +70,17 @@ internal static class WardedMenuVerifier
                 && lockout.MenuButtons.All(button => button.Conditions.Count == 0));
         }
 
-        context.Check("ten message records (the Warded menu, the restraints' menu, the lockout picker and the seven device-control menus, the main one doubling as the ring's Special menu; NicoleMarriageVerifier pins the seven)", mod.Messages.Count == 10);
+        context.Check("twelve message records (the Warded menu, the restraints' menu, the lockout picker, the seven device-control menus, the main one doubling as the ring's Special menu, and the implant's two; NicoleMarriageVerifier pins the seven and ImplantVerifier the two)", mod.Messages.Count == 12);
 
         foreach (var armor in mod.Armors)
         {
             var script = armor.VirtualMachineAdapter?.Scripts
                 .FirstOrDefault(candidate => candidate.Properties.Any(property => MenuProperties.Contains(property.Name)));
-            if (armor.EditorID is "GooBelt_SoulGooBinding_Rendered" or "GooBelt_NicoleRing_Rendered"
+            if (armor.EditorID is "GooBelt_SoulGooBinding_Rendered" or "GooBelt_NicoleRing_Rendered" or "GooBelt_Implant_Rendered"
                 || (armor.EditorID is { } editorId && System.Text.RegularExpressions.Regex.IsMatch(editorId, "^GooBelt_SoulGoo(Red|White)?(Armbinder|Boxbinder|Butterfly)_Rendered$|^GooBelt_SoulGoo(Black|Red|White)Gag_Rendered$")))
             {
-                // The restraints and the large ball gags the shared bondage menu, the ring its own; BondageVerifier and NicoleMarriageVerifier check them.
+                // The restraints and the large ball gags use the shared bondage menu, the ring and the implant their own;
+                // BondageVerifier, NicoleMarriageVerifier and ImplantVerifier check them.
                 continue;
             }
 

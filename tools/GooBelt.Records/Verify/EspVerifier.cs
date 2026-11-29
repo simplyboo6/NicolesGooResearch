@@ -94,6 +94,7 @@ internal static class EspVerifier
         NicoleCommentaryVerifier.Verify(context);
         NicoleFollowerVerifier.Verify(context, VerifyPaths.RepoRoot());
         NicoleMarriageVerifier.Verify(context, VerifyPaths.RepoRoot());
+        ImplantVerifier.Verify(context, VerifyPaths.RepoRoot());
         SuitDevicesVerifier.Verify(context);
         TrappedVerifier.Verify(context);
         SoulGooVerifier.Verify(context);
@@ -129,12 +130,12 @@ internal static class EspVerifier
     private static void VerifyRecordCounts(VerificationContext context)
     {
         var mod = context.Mod;
-        context.Check("168 armor records (96, plus the four spare suit pairs, Nicole's twenty-six pairs, the three shared gag pairs, the Red and White Soul-Goo belt pairs and Nicole's ring pair)", mod.Armors.Count == 168);
+        context.Check("170 armor records (96, plus the four spare suit pairs, Nicole's twenty-six pairs, the three shared gag pairs, the Red and White Soul-Goo belt pairs, Nicole's ring pair and the implant pair)", mod.Armors.Count == 170);
         context.Check("nine form lists (four rendered-piece lists, two catsuit color lists, the restraint list, the gag list, the armored catsuit inventories)", mod.FormLists.Count == 9);
-        context.Check("fourteen armor addon records (seven, plus six Soul-Goo hood copies and the ring's empty one)", mod.ArmorAddons.Count == 14);
+        context.Check("fifteen armor addon records (seven, plus six Soul-Goo hood copies, the ring's empty one and the implant's empty one)", mod.ArmorAddons.Count == 15);
         context.Check("seven texture set records", mod.TextureSets.Count == 7);
         context.Check("no DD 000D62 override", mod.TextureSets.All(textureSet => textureSet.FormKey != GameForms.DdBeltTextureSetOverride));
-        context.Check("three keyword records (the removal token, the device keyword and the ring's device type)", mod.Keywords.Count == 3);
+        context.Check("four keyword records (the removal token, the device keyword, the ring's device type and the implant's device type)", mod.Keywords.Count == 4);
         context.Check("one key record", mod.Keys.Count == 1);
         context.Check("fifteen quest records (ten, plus the three commentary quests, Nicole's follower quest and the marriage quest)", mod.Quests.Count == 15);
         context.Check("thirty-four constructible object records (eight, plus the 24 armored Soul-Goo recipes and the Red and White Soul-Goo belt recipes)", mod.ConstructibleObjects.Count == 34);

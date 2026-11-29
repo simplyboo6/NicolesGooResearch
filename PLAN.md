@@ -6,11 +6,13 @@ environment commands: `BUILDING.md`; live MO2 path and sibling-repo facts: `WORK
 
 ## Status
 
-Last packaged build 0.3.179 (`main`): verifier PASS 9679, 78 PEX, ESP sha256
-`766ecb8010f896bb934f78fbbbd49cbb86cf311a0d13ae0d4cebf226746a4f7e`, ZIP sha256
-`d65b788e93b42fa7ee8f62ae4329ddecf44544213b3d085e3711c0f6d434b36a`; the version history and package gates are in
+Last packaged build 0.3.180 (`goo-vibrating-implant`): verifier PASS 9723, 79 PEX, ESP sha256
+`f5b22260d727a5dbc2137e569c43c5ddedeed4add5f2fc57b8255e39b5ee7f90`, ZIP sha256
+`0e9e0fbd628418ab36834755a0a84c8d6a9d6b19e9ab3f2c92a8b86d9305558a`; the version history and package gates are in
 `CHANGELOG.md`. Only part of the mod has been play-tested: the open in-game checks are listed in "Open work" below, with
 their steps in `docs/testplan-full.txt` and the shipped smoke run `packaging/TESTPLAN.txt`.
+
+0.3.180 (`goo-vibrating-implant`, 2026-11-29): the slotless Goo Vibrating Implant, console-only, with Manual, Auto relief (max orgasm-rate vibration that stops on orgasm), Auto shock (3 s cadence) and Denial (always prevents orgasms, 90%/50% edge cycle); a worn chastity belt seals removal and controls while the active mode keeps running; verifier PASS 9723, 79 PEX, ESP sha256 `f5b22260d727a5dbc2137e569c43c5ddedeed4add5f2fc57b8255e39b5ee7f90`, ZIP sha256 `0e9e0fbd628418ab36834755a0a84c8d6a9d6b19e9ab3f2c92a8b86d9305558a`. Unverified in game (TESTPLAN IM1-IM12).
 
 0.3.179 (`main`, 2026-11-28): the theft recovery's inventory re-equip sets `UD_ignoreEvent` 0x111 around UD's `EquipItem`, so UD no longer logs its harmless "already in inventory. Aborting" warning; verifier PASS 9679, 78 PEX, ESP sha256 `766ecb8010f896bb934f78fbbbd49cbb86cf311a0d13ae0d4cebf226746a4f7e`, ZIP sha256 `d65b788e93b42fa7ee8f62ae4329ddecf44544213b3d085e3711c0f6d434b36a`. Unverified in game (TESTPLAN E9, SM16).
 
@@ -237,6 +239,21 @@ in `packaging/TESTPLAN.txt`. One reviewer pass run (2026-11-25), findings applie
     Devious Curses follower curses.
   - [x] Farmhouse interior door (`001AED`) owned by `GooBelt_NicoleHouseFaction` instead of the vanilla
     `TownLoreiusFarmFaction` (`0284B8`) left from the Loreius copy (CK fix, 0.3.146).
+- [ ] **Goo Vibrating Implant (`docs/spec/devices/implant.md`):** implemented in 0.3.180; console-only,
+  slotless, any gender, freely removable unless a chastity belt is worn.
+  - [x] Records: `GooBelt_DeviousImplant` keyword (`0x000AF1`), inventory/rendered
+    (`0x000AF2`/`0x000AF3`), empty ARMA (`0x000AF4`), Special and strength MESGs (`0x000AF5`/`0x000AF6`).
+  - [x] `GooBelt_ImplantRenderScript`: strength 1-5 on UD's scale 10/25/40/65/85 with UD's rate
+    formulas and DD vibration sounds (strength 3 = standard vibrating piercing); Manual (both
+    rates), Auto relief (max 85, orgasm rate only, stops on orgasm, re-arms below 40 + 30 s),
+    Auto shock (>30 arousal or >30% progress, visible shock every 3 s, no health damage), and
+    Denial (both rates, always sets `eOfPreventOrgasm`, 90%/50% edge cycle with a single shock).
+    A worn `zad_DeviousBelt` seals removal and all controls while the active mode keeps running.
+    The Special menu header shows mode, state, strength, arousal and progress.
+  - [x] Console install: `player.additem` + `player.equipitem`, or
+    `cqf GooBelt_InitQuest InstallImplant`.
+  - [ ] In-game acceptance (TESTPLAN IM1-IM12): registration/menu reachability, the four modes,
+    Auto relief, the denial prevent-flag and edge cycle, the belt seal and save/reload.
 
 ## Locked decisions
 
@@ -481,6 +498,11 @@ Test labels (T, P, B, W, G, R, L, TW, E, S, WS, BG, BM, BC, AR, EN, RS, RL) are 
 **[code]** Papyrus/Mutagen/verifier work. **[CK]** Creation Kit or manual-source work. **[test]**
 requires an in-game check.
 
+- [ ] **[test]** Goo Vibrating Implant (0.3.180; TESTPLAN IM1-IM12): install from the console, the UD menu registers and shows
+  the Special button, Manual, Auto relief, Auto shock, Denial, the dynamic status header, the belt seal and removal block, the
+  denial prevent-orgasm flag and edge cycle, and save/reload. In-game unverified: Auto relief's orgasm detection, the 3 s shock
+  cadence, the prevent flag's interaction with other mods, and whether UD registers a slotless non-quest device (the same open
+  question as the ring's P2 probe).
 - [ ] **[test]** Refactor smoke (0.3.129; the Papyrus changes are reasoned, unverified in game): one fit and one removal per
   device family, a Warded lockout, a Goo Evolution step, the Pure Goo Belt exposure rise and a dialogue notification after
   dialogue closes (TESTPLAN RS1-RS6 and RS7; shipped as SM13b in `packaging/TESTPLAN.txt`).
@@ -1552,3 +1574,13 @@ conditions and fragment code: `docs/nicoles-ring-probes.md`. HearthFires/Dawngua
   `Skyrim, Dawnguard, HearthFires, Dragonborn, SexLab, DD Assets, DD Integration, DD Expansion, UnforgivingDevices`, own object IDs unchanged (`0x000809`...), file-index byte 9, and the SEQ (`SeqFile.Write` uses `GameForms.Masters.Count`) matches (`xxd`: `09080009 ...`).
 - `zadLibs.LockDevice` (`DeviousDevicesNG/dist/scripts/source/zadLibs.psc:383-396`, pinned commit `f521932`) does `if akActor.GetItemCount(deviceInventory) <= 0: akActor.AddItem(deviceInventory, 1, true)` (`:391-393`) then `EquipItemEx` (`:394`); with UD the call goes to `LockDevicePatched` (`zadlibs_UDPatch.psc:40`), which does the same (`:121-123`, `:125`)
   and returns false if the device is none, not a `zad_InventoryDevice`, the actor invalid, or the rendered device already equipped (`:51-71`). `GooBelt_Utils.LockDeviceAndWait` calls it (`Scripts/Source/GooBelt_Utils.psc:422`).
+
+### Goo Vibrating Implant (0.3.180)
+
+- **A slotless, non-quest UD device is built like the ring** (`Records/Items/Implant.cs`): empty biped flags on both armors and the ARMA, `zad_InventoryDevice`/UD inventory keyword on the inventory record, `zad_Lockable` and `UnforgivingDevice` on the rendered record, and the custom `GooBelt_DeviousImplant` keyword only as the equip script's `zad_DeviousDevice` and the render script's `UD_DeviceKeyword`. No `zad_QuestItem`/`zad_BlockGeneric`/removal token/`GooBelt_DeviceKeyword`, so it is not a Warded cover and not inescapable.
+- **Shock uses DD's own spell and UD's arousal lowering:** `libs.shockeffect` is declared in `zadLibs.psc:222`; UD's `ShockActorPatched` casts it and adds a timed negative-arousal `OrgasmSystem` change with `AddOrgasmChange(..., 0x80024, 0x200, -2.0)` and `UpdateOrgasmChangeVar(..., 9, -(aiArousalUpdate/8.0), 1)` (`zadlibs_UDPatch.psc:697-722`). The implant uses the same math with a fixed key and `0x80004` (8 s timed, no `mMakeKey`) so the per-update shock refreshes instead of stacking, and no `damageAV("Health")` (`Scripts/Source/GooBelt_ImplantRenderScript.psc`).
+- **Arousal and forced orgasm are `OrgasmSystem` calls:** `GetOrgasmVariable(actor, 8)` is the arousal value (`UD_API.psc:659-660`) and `ForceOrgasm` is the compatibility path (`OrgasmSystem.psc:118`). The belt seal uses `Actor.WornHasKeyword(libs.zad_DeviousBelt)`, the same test UD uses (`UDCustomDeviceMain.psc:2220`).
+- **The controls are a custom UD Special MESG** with five switch-conditioned buttons and three unconditional ones (Set strength, Remove implant, Back); UD's `currentDeviceMenu_switchN` flags are set in `onDeviceMenuInitPost` and the script resolves absolute MESG indices, as the Warded menu does.
+- **Console install:** `player.additem` + `player.equipitem` locks through UD, or `cqf GooBelt_InitQuest InstallImplant` calls `zadLibs.LockDevice` (`zadlibs_UDPatch.psc:36`, which adds the inventory item when missing at `:121-123`).
+- **Orgasm rate does not raise arousal (verified in UD's native source, 2026-11-29):** `UpdateArousal` applies only `ArousalRate * ArousalRateMult` (`UnforgivingDevicesNative/src/OrgasmSystem/OrgasmData.cpp:399-404`), while `CalculateOrgasmRate` returns a positive orgasm rate only when arousal is at least `Arousal.fOrgasmThreshold` (default 35) and feeds `CalculateOrgasmProgress`, not arousal (`:538-556`, `:513`). The high-arousal mode therefore adds an arousal rate as well as orgasm rate. The implant's strength 1-5 maps to UD's vibrator keywords 10/25/40/65/85 (VeryWeak, Weak, Vibrating, Strong, VeryStrong) and uses UD's `UD_ArousalMultiplier`/`UD_VibrationMultiplier`; strength 3 equals a standard vibrating piercing (0.05/0.10 defaults give 2.0 A/s and 4.0 O/s). Both shock modes also trigger on `GetOrgasmProgress(actor, 1) > 0.30`, the 0-1 progress value UD shows as a percentage.
+- **Denial's orgasm lock and Auto relief's stop (verified in `OrgasmSystem.psc`):** `eOfPreventOrgasm` is flag `0x1` (`OrgasmSystem.psc:91`), read/written with the `GetOrgasmFlags`/`SetOrgasmFlags` natives (`:126-127`). The implant holds that bit for the whole Denial mode, reasserts it on load and each Denial update, and clears only its own bit on exit. Auto relief records `GetOrgasmingCount` (`:120`) when it starts its max-strength orgasm-rate change and stops when the count increases or `IsOrgasming` is true. Shock drops arousal and orgasm progress through the fixed-key timed change; no health damage.

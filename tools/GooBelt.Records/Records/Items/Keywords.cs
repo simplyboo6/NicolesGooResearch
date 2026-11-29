@@ -21,6 +21,12 @@ internal static partial class Items
         var deviousRing = mod.Keywords.AddNew().WithFormKey(FormIds.DeviousRing);
         deviousRing.EditorID = "GooBelt_DeviousRing";
         deviousRing.Color = Color.Black;
+
+        // The implant's device type, like the ring's: the equip script's zad_DeviousDevice and the render script's UD_DeviceKeyword,
+        // never a keyword on the armor, so it blocks and swaps nothing.
+        var deviousImplant = mod.Keywords.AddNew().WithFormKey(FormIds.DeviousImplant);
+        deviousImplant.EditorID = "GooBelt_DeviousImplant";
+        deviousImplant.Color = Color.Black;
     }
 
     public static void BuildSoulKey(SkyrimMod mod)

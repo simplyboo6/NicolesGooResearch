@@ -67,8 +67,8 @@ internal static partial class NicoleMarriageVerifier
         context.Check("no controls menu has a Collar button and no collar bark topic exists",
             main is not null && main.MenuButtons.All(button => button.Text.String?.Contains("Collar", StringComparison.OrdinalIgnoreCase) != true)
             && mod.DialogTopics.All(topic => topic.EditorID != "GooBelt_NicoleControlsCollarTopic"));
-        context.Check("ten message records (the Warded menu, the restraints' menu, the lockout picker, the controls main menu, which is also the ring's Special menu, and six submenus)",
-            mod.Messages.Count == 10);
+        context.Check("twelve message records (the Warded menu, the restraints' menu, the lockout picker, the controls main menu, which is also the ring's Special menu, six submenus and the implant's two)",
+            mod.Messages.Count == 12);
     }
 
     private static void VerifyControlsBarks(VerificationContext context, Quest quest, FormKey nicole)

@@ -12,6 +12,33 @@ Event OnUpdate()
     EnsureRegistered()
 EndEvent
 
+; Debug-only install path for the slotless Goo Vibrating Implant (docs/spec/devices/implant.md): cqf GooBelt_InitQuest InstallImplant.
+Function InstallImplant()
+    Actor loc_player = Game.GetPlayer()
+    if !loc_player
+        return
+    endif
+
+    Armor loc_inventory = Game.GetFormFromFile(GooBelt_FormIds.ImplantInventoryId(), GooBelt_FormIds.GooBeltPlugin()) as Armor
+    Armor loc_rendered = Game.GetFormFromFile(GooBelt_FormIds.ImplantRenderedId(), GooBelt_FormIds.GooBeltPlugin()) as Armor
+    if !loc_inventory
+        Debug.Notification("The goo implant records are missing.")
+        return
+    endif
+    if loc_rendered && loc_player.GetItemCount(loc_rendered) > 0
+        Debug.Notification("The goo implant is already installed.")
+        return
+    endif
+
+    zadLibs loc_libs = GooBelt_Utils.DdLibs()
+    if !loc_libs
+        Debug.Notification("Devious Devices is not ready.")
+        return
+    endif
+    loc_libs.LockDevice(loc_player, loc_inventory)
+    Debug.Notification("The goo implant settles into place.")
+EndFunction
+
 Function EnsureRegistered()
     if !RemovalToken
         return

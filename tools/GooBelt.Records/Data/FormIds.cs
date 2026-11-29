@@ -634,6 +634,15 @@ internal static class FormIds
     // gag pairs 0x000AD6-0x000ADB (NicoleGagBase), shared with the player.
     public static readonly FormKey BondageGagsList = Id(0x000AF0);
 
+    // The slotless Goo Vibrating Implant (docs/spec/devices/implant.md), after the bondage gag list: its custom device keyword, the
+    // inventory and rendered armors, the invisible armature, and the two menus (the Special menu and the strength picker).
+    public static readonly FormKey DeviousImplant = Id(0x000AF1);
+    public static readonly FormKey ImplantInventory = Id(0x000AF2);
+    public static readonly FormKey ImplantRendered = Id(0x000AF3);
+    public static readonly FormKey ImplantArmature = Id(0x000AF4);
+    public static readonly FormKey ImplantSpecialMsg = Id(0x000AF5);
+    public static readonly FormKey ImplantStrengthMsg = Id(0x000AF6);
+
     // 0x000AEF was the GooBelt_TemperProbe debug global (T-probe 2), removed in 0.3.158 with the tempering feature; it stays retired, never reuse it.
 
     /// <summary>Every FormKey declared above, named fields and computed tables alike.</summary>
