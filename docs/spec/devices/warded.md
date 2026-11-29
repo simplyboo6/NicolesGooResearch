@@ -116,6 +116,15 @@ The Warded belt and bra also put back a plug or piercing removed from under them
 - The pieces find the monitor through `GooBelt_Utils.WardedMonitor()` (the monitor quest); no ARMO
   carries a monitor property.
 
+## Abadon Master contract
+
+While an [Abadon Master](abadon-master.md) contract is active, all five Warded pieces are held:
+key, lockpick, repair and UD-menu removal are refused until the contract ends (scripted and
+UD-debug removals keep their existing exemptions). The Warded lockout, charm and put-back rules are
+otherwise unchanged. First wear of a Warded piece during the contract grants a one-time Favor bonus;
+the Master's own belt can substitute for the Warded belt in the contract's one-time belt piece and
+full-set bonuses.
+
 ## Covered devices are put back
 
 The Warded belt, the Warded bra, the Goo Evolution belt (the "special belt", [Goo Evolution quest](../quests/goo-evolution.md#goo-evolution-quest)), the

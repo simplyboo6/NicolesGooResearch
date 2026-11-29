@@ -8,16 +8,20 @@ other device. It is **console/debug-only** for now: there is no recipe and no qu
 - **Slotless.** The inventory and rendered armors and the ArmorAddon all have empty biped flags.
   The worn model is invisible; the inventory/ground model is a placeholder gold ring.
 - **Any gender.** It uses `OrgasmSystem`'s default ero zone (`0x200`); no gender check.
-- **Plain, freely removable device.** It is not a quest item, carries no `zad_QuestItem`,
-  `zad_BlockGeneric`, removal token, `GooBelt_DeviceKeyword`, Soul Lock or Warded/Evolution/Pure-Goo
-  seal, and is not inescapable. Its device type is `GooBelt_DeviousImplant`, which is only the
-  equip script's `zad_DeviousDevice` and the render script's `UD_DeviceKeyword`, never a keyword on
-  the armor, so it neither blocks nor swaps other devices.
+- **Plain, freely removable device**, except while an [Abadon Master](abadon-master.md) contract
+  is active, which holds it until the contract ends or is released. It is not a quest item, carries
+  no `zad_QuestItem`, `zad_BlockGeneric`, removal token, `GooBelt_DeviceKeyword`, Soul Lock or
+  Warded/Evolution/Pure-Goo seal, and is not inescapable. Its device type is
+  `GooBelt_DeviousImplant`, which is only the equip script's `zad_DeviousDevice` and the render
+  script's `UD_DeviceKeyword`, never a keyword on the armor, so it neither blocks nor swaps other
+  devices.
 - **A worn chastity belt seals it.** While any worn device carries `zad_DeviousBelt`:
   - it cannot be removed;
   - its controls cannot be changed (no mode, strength or removal change);
   - the current mode keeps running (including Auto relief and Denial);
-  - the Special menu is hidden and the device menu's lock controls are disabled;
+  - the Special menu is hidden and the device menu's lock controls are disabled, except that while
+    an Abadon Master contract is active and early release was allowed, that contract's status/early
+    release entry stays reachable ([Abadon Master](abadon-master.md));
   - opening the device menu shows a notice with the current mode, e.g.
     "Implant: Auto relief (sealed by belt)."
   Removing the belt restores the controls. The menu's Struggle, Cut and Escape entries are also
@@ -39,7 +43,7 @@ cqf GooBelt_InitQuest InstallImplant
 
 ## Controls
 
-Eight buttons, in fixed order (the script resolves absolute indices):
+Nine buttons, in fixed order (the script resolves absolute indices):
 
 | Index | Button | Shown when |
 | --- | --- | --- |
@@ -50,7 +54,11 @@ Eight buttons, in fixed order (the script resolves absolute indices):
 | 4 | Denial | mode is not Denial |
 | 5 | Set strength | always |
 | 6 | Remove implant | always |
-| 7 | `(Back)` | always |
+| 7 | Abadon Master | always; also reachable through the belt seal when its contract allows early release |
+| 8 | `(Back)` | always |
+
+The Abadon Master entry starts its contract flow when none is active, or opens its status/early
+release entry when one is active ([Abadon Master](abadon-master.md)).
 
 Selecting a mode turns it on. "Set strength" only changes the stored strength; it does not change
 the mode. It refreshes Manual or Denial if either is active.
@@ -121,6 +129,16 @@ fixed -35/8 arousal rate and `-2.0` orgasm rate. It lowers arousal and orgasm pr
 not scale with the selected vibration strength. The fixed key refreshes the change instead of stacking
 it. No health damage and no tears.
 
+## Abadon Master contract
+
+The implant is also the host for the **Abadon Master** contract: a text-only,
+player-only mode with start-time options, strictness, confinement, six tasks,
+denial and earned orgasms, an optional belt with built-in invisible plugs, and a
+deactivation reward. While a contract is active the implant is non-removable and
+its usual controls are locked; the contract's own status and early-release
+entry are described in [Abadon Master](abadon-master.md). Completion returns the
+implant to Off.
+
 ## Compatibility
 
 - No body slot, no `zad_Devious*` type keyword, no hider keyword: it cannot hide or displace a
@@ -132,8 +150,9 @@ it. No health damage and no tears.
 ## Verification
 
 `ImplantVerifier` asserts the records, the exact keyword sets, the scripts and their properties,
-the eight menu buttons, and the script source's belt seal, Auto relief cycle, Denial prevent-orgasm
-flag, shock cadence, dynamic status header and absence of health damage. The focused gate is
+the nine menu buttons and the Abadon Master entry, and the script source's belt seal, Auto relief
+cycle, Denial prevent-orgasm flag, shock cadence, dynamic status header and absence of health damage.
+The focused gate is
 `tools/quick-check.sh`; the full gate is `tools/build-package.sh <version>`.
 
 ## Open in-game checks
