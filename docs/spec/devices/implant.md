@@ -8,16 +8,20 @@ other device. It is **console/debug-only** for now: there is no recipe and no qu
 - **Slotless.** The inventory and rendered armors and the ArmorAddon all have empty biped flags.
   The worn model is invisible; the inventory/ground model is a placeholder gold ring.
 - **Any gender.** It uses `OrgasmSystem`'s default ero zone (`0x200`); no gender check.
-- **Plain, freely removable device**, except while an [Abadon Master](abadon-master.md) contract
-  is active, which holds it until the contract ends or is released. It is not a quest item, carries
-  no `zad_QuestItem`, `zad_BlockGeneric`, removal token, `GooBelt_DeviceKeyword`, Soul Lock or
-  Warded/Evolution/Pure-Goo seal, and is not inescapable. Its device type is
+- **Permanent.** It has no ordinary removal route: no menu entry, key, lockpick, repair or jail
+  route. It is normally removed only by an authorized script (an MCM action is planned); UD's debug
+  'Unlock all' (`UD_blockSlotUpdate`) can still force it off, as it can for every non-`NicoleOnly`
+  device. The engine Quest Item record flag is what makes the vanilla jail leave it on;
+  `zad_QuestItem` and the removal token are for UD's authorized removal. The implant uses stock
+  `UD_CustomDevice_EquipScript`, so the `GooBelt_EquipScript` jail move-back and the Warded repair do
+  not cover it; the engine flag is its jail protection. It has no `zad_Lockable`, no `zad_BlockGeneric`,
+  no `GooBelt_DeviceKeyword`, no Soul Lock and no Warded/Evolution/Pure-Goo seal. Its device type is
   `GooBelt_DeviousImplant`, which is only the equip script's `zad_DeviousDevice` and the render
   script's `UD_DeviceKeyword`, never a keyword on the armor, so it neither blocks nor swaps other
-  devices.
-- **A worn chastity belt seals it.** While any worn device carries `zad_DeviousBelt`:
-  - it cannot be removed;
-  - its controls cannot be changed (no mode, strength or removal change);
+  devices. It extends our `GooBelt_DeviceRenderScript`, so only an authorized removal bypasses the
+  guard.
+- **A worn chastity belt seals its controls.** While any worn device carries `zad_DeviousBelt`:
+  - its controls cannot be changed (no mode or strength change; removal is already impossible);
   - the current mode keeps running (including Auto relief and Denial);
   - the Special menu is hidden and the device menu's lock controls are disabled, except that while
     an Abadon Master contract is active and early release was allowed, that contract's status/early
@@ -35,7 +39,7 @@ player.additem <GooBelt_Implant_Inventory> 1
 player.equipitem <GooBelt_Implant_Inventory>
 ```
 
-Equipping the inventory item locks the device through UD. The deterministic debug path is:
+Equipping the inventory item locks the device through UD permanently. The deterministic debug path is:
 
 ```
 cqf GooBelt_InitQuest InstallImplant
@@ -43,7 +47,7 @@ cqf GooBelt_InitQuest InstallImplant
 
 ## Controls
 
-Nine buttons, in fixed order (the script resolves absolute indices):
+Seven buttons, in fixed order (the script resolves absolute indices):
 
 | Index | Button | Shown when |
 | --- | --- | --- |
@@ -53,12 +57,10 @@ Nine buttons, in fixed order (the script resolves absolute indices):
 | 3 | Auto shock | mode is not Auto shock |
 | 4 | Denial | mode is not Denial |
 | 5 | Set strength | always |
-| 6 | Remove implant | always |
-| 7 | Abadon Master | always; also reachable through the belt seal when its contract allows early release |
-| 8 | `(Back)` | always |
+| 6 | `(Back)` | always |
 
-The Abadon Master entry starts its contract flow when none is active, or opens its status/early
-release entry when one is active ([Abadon Master](abadon-master.md)).
+There is no Remove entry: the implant is permanent. The planned [Abadon
+Master](abadon-master.md) entry will be inserted before `(Back)` when it is implemented.
 
 Selecting a mode turns it on. "Set strength" only changes the stored strength; it does not change
 the mode. It refreshes Manual or Denial if either is active.
@@ -149,15 +151,16 @@ implant to Off.
 
 ## Verification
 
-`ImplantVerifier` asserts the records, the exact keyword sets, the scripts and their properties,
-the nine menu buttons and the Abadon Master entry, and the script source's belt seal, Auto relief
-cycle, Denial prevent-orgasm flag, shock cadence, dynamic status header and absence of health damage.
-The focused gate is
+`ImplantVerifier` asserts the records, the exact keyword sets, the engine Quest Item flag, the
+scripts and their properties, the seven menu buttons, and the script source's belt control seal,
+Auto relief cycle, Denial prevent-orgasm flag, shock cadence, dynamic status header and absence of
+health damage. The focused gate is
 `tools/quick-check.sh`; the full gate is `tools/build-package.sh <version>`.
 
 ## Open in-game checks
 
-- The implant equips, survives a save reload, is invisible worn and removable when no belt is worn.
+- The implant equips, survives a save reload, is invisible worn, and cannot be removed by any
+  player route (belted or not).
 - The UD device menu exposes the Special button; the dynamic header shows the mode, state, strength,
   arousal and progress.
 - Strength 3 feels like a standard vibrating genital piercing; strength 5 is stronger and uses the
@@ -166,5 +169,7 @@ The focused gate is
   not fire again until below 40 plus the cooldown.
 - Auto shock shocks above 30 arousal or 30% progress at most every 3 s, with no health loss.
 - Denial prevents every orgasm while active and repeats the 90%/50% edge cycle every 3 s or more.
-- Wearing a belt hides the controls and refuses removal while the active mode continues; the notice
-  names the mode; removing the belt restores control.
+- Wearing a belt hides the controls while the active mode continues; the notice names the mode;
+  removing the belt restores control.
+- Serving a jail sentence leaves the implant worn and puts no copy in the evidence chest (the
+  engine Quest Item flag).

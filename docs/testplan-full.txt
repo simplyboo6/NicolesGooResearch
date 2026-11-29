@@ -2263,9 +2263,10 @@ Console-only device (no recipe). Use a current save; the implant records are
 GooBelt_Implant_Inventory/Rendered (help "Goo Vibrating Implant").
   IM1  cqf GooBelt_InitQuest InstallImplant. The notification shows, and the
        implant appears as a worn device in UD's device menu.
-  IM2  The Special menu has eight buttons: Off, Manual, Auto relief, Auto shock,
-       Denial, Set strength, Remove implant, (Back). The header shows the
-       current mode, state, strength, arousal and orgasm progress.
+  IM2  The Special menu has seven buttons: Off, Manual, Auto relief, Auto shock,
+       Denial, Set strength, (Back). There is no Remove implant entry. The
+       header shows the current mode, state, strength, arousal and orgasm
+       progress.
   IM3  Manual: the implant vibrates, plays DD's vibration sound and raises
        arousal. Strength 3 should feel like a standard vibrating genital
        piercing (about 2.0 arousal/s, 4.0 orgasm/s); strength 5 is stronger
@@ -2284,13 +2285,16 @@ GooBelt_Implant_Inventory/Rendered (help "Goo Vibrating Implant").
        Manual or Denial it updates the running vibration; in Off, Auto relief
        or Auto shock it only stores the value.
   IM8  Put on any chastity belt while a mode is active. The mode keeps running,
-       but the Special button is gone, Set strength/Remove/Struggle/Cut/Escape
-       cannot be used, and the lock/struggle controls are hidden. Opening the
-       device menu shows "Implant: <mode> (sealed by belt)."
-  IM9  Try to remove the implant while belted (any route). It stays on. Remove
-       the belt: the controls return and the mode is unchanged.
-  IM10 Remove the implant with no belt worn. The vibration, orgasm change,
-       shock change and prevent-orgasm flag are cleared.
+       but the Special button is gone, Set strength/Struggle/Cut/Escape cannot
+       be used, and the lock/struggle controls are hidden. Opening the device
+       menu shows "Implant: <mode> (sealed by belt)."
+  IM9  Try to remove the implant (any route, belted or not). It stays on. Put a
+       belt on: the controls are hidden; remove the belt: the controls return
+       and the mode is unchanged.
+  IM10 The implant is permanent: no menu, key, lockpick, repair or jail route
+       removes it. UD's debug 'Unlock all' can still force it off. Only an
+       authorized scripted removal (the planned MCM action) may clear the
+       vibration, orgasm change, shock change and prevent-orgasm flag.
   IM11 Save and reload in each mode. The mode and strength survive; Manual and
        Denial vibration, active Auto relief and Denial's prevent flag re-apply.
        The one-second ticker restarts and sound returns; timers are not stuck.
@@ -2300,6 +2304,10 @@ GooBelt_Implant_Inventory/Rendered (help "Goo Vibrating Implant").
        arousal drop stays fixed; strength only changes vibration. Confirm that
        another worn vibrating plug/piercing keeps running when the implant
        changes mode or stops.
+  IM14 Jail: wear the implant, another GooBelt device and (if married) Nicole's
+       ring, then serve a jail sentence. Nothing is stripped: every device stays
+       worn, the evidence chest has no copy of ours, and no repair runs on
+       release. This is the engine Quest Item flag (0x400) on both records.
 
 MCM (MC1-MC12)
 --------------

@@ -295,4 +295,42 @@ internal static class DeviceChecks
         GameForms.ZadQuestItem,
         GameForms.UdUnforgivingDevice,
     ];
+
+    // The vanilla jail keeps engine quest-flagged items (its RemoveAllItems call uses the default
+    // abRemoveQuestItems=false), so every player device pair must carry the flag; DD's zad_QuestItem keyword
+    // alone does not stop the strip. Nicole's dedicated pairs are deliberately left unflagged.
+    internal static void VerifyQuestItemFlags(VerificationContext context)
+    {
+        var armors = context.Mod.Armors.ToList();
+        var playerDevices = 0;
+        var nicoleDevices = 0;
+        foreach (var rendered in armors)
+        {
+            var deviceScript = rendered.VirtualMachineAdapter?.Scripts
+                .FirstOrDefault(script => script.Properties.Any(property => property.Name == "UD_DeviceKeyword"));
+            if (deviceScript is null)
+            {
+                continue;
+            }
+
+            var inventoryKey = context.ObjectProperty(deviceScript, "deviceInventory");
+            var inventory = inventoryKey is { } key ? armors.FirstOrDefault(armor => armor.FormKey == key) : null;
+            var label = rendered.EditorID ?? rendered.FormKey.ToString();
+            if (context.BoolProperty(deviceScript, "NicoleOnly") == true)
+            {
+                nicoleDevices++;
+                context.Check($"{label} does not carry the engine Quest Item flag", (rendered.MajorRecordFlagsRaw & Items.QuestItemFlag) == 0);
+                context.Check($"{label}'s inventory does not carry the engine Quest Item flag",
+                    inventory is not null && (inventory.MajorRecordFlagsRaw & Items.QuestItemFlag) == 0);
+                continue;
+            }
+
+            playerDevices++;
+            context.Check($"{label} carries the engine Quest Item flag", (rendered.MajorRecordFlagsRaw & Items.QuestItemFlag) != 0);
+            context.Check($"{label}'s inventory carries the engine Quest Item flag",
+                inventory is not null && (inventory.MajorRecordFlagsRaw & Items.QuestItemFlag) != 0);
+        }
+        context.Check("the player device records were found for the jail quest-item check", playerDevices > 0);
+        context.Check("Nicole's dedicated device records were found and are unflagged", nicoleDevices > 0);
+    }
 }

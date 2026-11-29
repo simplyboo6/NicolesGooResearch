@@ -13,6 +13,15 @@ internal static partial class Items
     /// <summary>UD lock-list entry (UD_LockList value, not a FormID) for the Soul Lock.</summary>
     internal const int SoulLock = 0x7FE400;
 
+    /// <summary>
+    /// The engine Quest Item record flag (UESP record flags). The vanilla jail's RemoveAllItems call leaves
+    /// quest-flagged items on the player (it uses the default abRemoveQuestItems=false); DD's zad_QuestItem
+    /// keyword alone does not stop the jail. A modded jail that passes abRemoveQuestItems=true or calls
+    /// RemoveItem directly is not covered by the flag, which is why GooBelt_EquipScript's move-back remains.
+    /// Nicole's dedicated pairs are excluded: the jail only strips the player.
+    /// </summary>
+    internal const int QuestItemFlag = 0x400;
+
     private sealed record DevicePair(Armor Inventory, Armor Rendered);
 
     private static DevicePair BuildDevice(
@@ -25,6 +34,15 @@ internal static partial class Items
 
         BuildInventory(spec, inventory, rendered);
         BuildRendered(spec, inventory, rendered);
+
+        // The engine Quest Item flag keeps the vanilla jail from stripping the device; DD's zad_QuestItem
+        // keyword alone does not (see QuestItemFlag).
+        if (!spec.NicoleOnly)
+        {
+            inventory.MajorRecordFlagsRaw |= QuestItemFlag;
+            rendered.MajorRecordFlagsRaw |= QuestItemFlag;
+        }
+
         if (spec.Enchantment is { } enchantment)
         {
             rendered.ObjectEffect = new FormLinkNullable<IObjectEffectGetter>(enchantment);

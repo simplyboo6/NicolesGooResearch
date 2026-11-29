@@ -82,15 +82,17 @@ internal static partial class NicoleMarriageVerifier
         FormKey[] renderedKeywords =
         [
             GameForms.MagicDisallowEnchanting, GameForms.VendorNoSale, GameForms.SexLabNoStrip,
-            new(DeviousAssets, 0x003894), // zad_Lockable
             new(DeviousIntegration, 0x05AEA8), // zad_QuestItem
             new(UnforgivingDevices, 0x11A352), // UnforgivingDevice
             DeviceKeyword,
         ];
-        context.Check("the ring rendered keywords are exactly zad_Lockable, zad_QuestItem and UnforgivingDevice with the usual three and the device keyword, "
-            + "and no zad_Devious* type keyword or GooBelt_DeviousRing",
+        context.Check("the ring rendered keywords are exactly zad_QuestItem and UnforgivingDevice with the usual three and the device keyword, "
+            + "no zad_Lockable, no zad_Devious* type keyword and no GooBelt_DeviousRing",
             rendered.Keywords?.Select(link => link.FormKey).SequenceEqual(renderedKeywords) == true
             && !context.HasKeyword(rendered, RingKeyword));
+        context.Check("the ring records carry the engine Quest Item flag so the vanilla jail cannot strip the ring",
+            (inventory.MajorRecordFlagsRaw & Items.QuestItemFlag) != 0
+            && (rendered.MajorRecordFlagsRaw & Items.QuestItemFlag) != 0);
 
         VerifyRingScripts(context, inventory, rendered);
         VerifyRingMenu(context);

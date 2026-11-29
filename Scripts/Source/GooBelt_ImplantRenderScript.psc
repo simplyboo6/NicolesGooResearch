@@ -1,7 +1,7 @@
-Scriptname GooBelt_ImplantRenderScript extends UD_CustomDevice_RenderScript
-{A slotless, freely removable goo implant. Manual mode vibrates; Auto relief forces a climax only when arousal is high;
-Auto shock punishes arousal and orgasm progress; Denial keeps the wearer at the edge and prevents every orgasm. A worn
-chastity belt seals both its removal and its controls; the current mode keeps running.}
+Scriptname GooBelt_ImplantRenderScript extends GooBelt_DeviceRenderScript
+{A slotless, permanent goo implant; only an authorized removal (a future MCM) takes it off. Manual mode vibrates; Auto
+relief forces a climax only when arousal is high; Auto shock punishes arousal and orgasm progress; Denial keeps the wearer
+at the edge and prevents every orgasm. A worn chastity belt seals its controls; the current mode keeps running.}
 
 import UD_Native
 
@@ -21,8 +21,7 @@ Int Property MenuAutoRelief = 2 AutoReadOnly
 Int Property MenuAutoShock = 3 AutoReadOnly
 Int Property MenuDenial = 4 AutoReadOnly
 Int Property MenuStrength = 5 AutoReadOnly
-Int Property MenuRemove = 6 AutoReadOnly
-Int Property MenuBack = 7 AutoReadOnly
+Int Property MenuBack = 6 AutoReadOnly
 
 Int Property StrengthCount = 5 AutoReadOnly
 Float Property ReliefThreshold = 50.0 AutoReadOnly
@@ -43,7 +42,6 @@ Float Property UD_OrgasmMult = 1.0 Auto
 
 Int _mode = 0
 Int _strength = 3
-Bool _removeRequested = False
 Bool _shockBandNotified = False
 Bool _configured = False
 Int _vibSoundId = -1
@@ -400,8 +398,6 @@ Bool Function ProcessImplantChoice(Int msgChoice)
                 Debug.Notification("The implant's vibration strength is now " + _strength + " (" + StrengthName() + ").")
             endif
         endif
-    elseif msgChoice == MenuRemove
-        _removeRequested = True
     elseif msgChoice == MenuBack
         return False
     else
@@ -479,25 +475,6 @@ Function onDeviceMenuInitPostWH(bool[] aControl)
     UpdateImplantMenu()
 EndFunction
 
-Int Function LockMinigameAllowed(Float afAccesibility)
-    if IsBeltWorn(GetWearer())
-        return 0
-    endif
-    return parent.LockMinigameAllowed(afAccesibility)
-EndFunction
-
-Function unlockRestrain(bool abForceDestroy = false, bool abWaitForRemove = True, Bool bEvolution = False)
-    Actor loc_wearer = GetWearer()
-    Bool loc_force = loc_wearer && StorageUtil.GetIntValue(loc_wearer, "UD_blockSlotUpdate") == 1
-    if !loc_force && IsBeltWorn(loc_wearer)
-        Debug.Trace("GooBelt: refused implant removal while a belt is worn")
-        ResetHealth()
-        return
-    endif
-    StopVibeAndShock()
-    parent.unlockRestrain(abForceDestroy, abWaitForRemove, bEvolution)
-EndFunction
-
 Function onRemoveDevicePost(Actor akActor)
     StopVibeAndShock()
     parent.onRemoveDevicePost(akActor)
@@ -508,17 +485,6 @@ Function OnUpdatePost(Float timePassed)
 
     Actor loc_wearer = GetWearer()
     if !loc_wearer || !libs
-        return
-    endif
-
-    if _removeRequested
-        _removeRequested = False
-        if IsBeltWorn(loc_wearer)
-            Debug.Notification("The belt blocks access to the implant.")
-        else
-            StopVibeAndShock()
-            unlockRestrain(False, True)
-        endif
         return
     endif
 

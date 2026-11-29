@@ -148,9 +148,10 @@ decide when to call it:
   the pass runs 1 s later so UD and DD can finish), the Crafting Menu closing (the player, 0.5 s later) and a game load
   (`OnPlayerLoadGame`; the player, 5 s later). Pending actors are kept in a StorageUtil list; one pass runs at a time, and a trigger
   arriving mid-pass makes the pass go round again.
-- Jail (0.3.165): `GooBelt_EquipScript.OnContainerChanged` moves a locked device that the jail puts into the crime faction's
-  chest straight back to the player, so DD NG's destroying branch (`zadEquipScript.psc:425-427`) never runs and the tempered, enchanted
-  instance stays. The record below remains the fallback when a fresh copy was still given (the race with OnUnequipped), and the
+- Jail: every player device record carries the engine Quest Item flag (`0x400`), so the vanilla jail never moves it into the
+  crime faction's chest and DD NG's destroying branch (`zadEquipScript.psc:425-427`) never runs; the tempered, enchanted instance
+  stays. Since 0.3.165 `GooBelt_EquipScript.OnContainerChanged` also moves a locked device that a modded jail puts into the chest
+  straight back to the player as a fallback. The record below remains the fallback when a fresh copy was still given (the race with OnUnequipped), and the
   Warded repair keeps the best copy (`GooBeltNative.RemoveWeakestCopies`). Before 0.3.165: when the jail strips a locked quest device, DD NG's `zadEquipScript.OnUnequipped` ("Caught and prevented unauthorized
   removal attempt!", `zadEquipScript.psc` ~270-290) calls `EquipItem` on the inventory item when it is not equipped; the tempered
   copy has already left for the evidence chest, so the player gets a new untempered copy (reasoned from CK docs: Papyrus `EquipItem`

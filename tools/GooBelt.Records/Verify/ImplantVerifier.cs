@@ -47,20 +47,24 @@ internal static class ImplantVerifier
         FormKey[] inventoryKeywords =
         [
             GameForms.MagicDisallowEnchanting, GameForms.VendorNoSale, GameForms.SexLabNoStrip,
-            GameForms.ZadInventoryDevice, GameForms.UdInventoryDevice,
+            GameForms.ZadInventoryDevice, GameForms.UdInventoryDevice, GameForms.ZadQuestItem,
+            FormIds.RemovalToken,
         ];
-        context.Check("the implant inventory keywords are exactly the plain inventory device set (no quest, block, removal-token or device keyword)",
+        context.Check("the implant inventory keywords are exactly the permanent inventory device set (quest-item and removal-token, no block or device keyword)",
             inventory.Keywords?.Select(link => link.FormKey).SequenceEqual(inventoryKeywords) == true);
 
         FormKey[] renderedKeywords =
         [
             GameForms.MagicDisallowEnchanting, GameForms.VendorNoSale, GameForms.SexLabNoStrip,
-            GameForms.ZadLockable, GameForms.UdUnforgivingDevice,
+            GameForms.ZadQuestItem, GameForms.UdUnforgivingDevice,
         ];
-        context.Check("the implant rendered keywords are exactly the plain lockable device set (no quest, block, removal-token, device or zad_Devious* keyword)",
+        context.Check("the implant rendered keywords are exactly the quest-item UD device set (no zad_Lockable, block or zad_Devious* keyword)",
             rendered.Keywords?.Select(link => link.FormKey).SequenceEqual(renderedKeywords) == true);
         context.Check("the implant carries no zad_Devious type keyword",
             rendered.Keywords?.Any(link => link.FormKey == GameForms.ZadDeviousBelt) != true);
+        context.Check("the implant records carry the engine Quest Item flag so the vanilla jail cannot strip them",
+            (inventory.MajorRecordFlagsRaw & Items.QuestItemFlag) != 0
+            && (rendered.MajorRecordFlagsRaw & Items.QuestItemFlag) != 0);
 
         var inventoryScript = context.Script(inventory, "UD_CustomDevice_EquipScript");
         context.Check("the implant inventory carries UD_CustomDevice_EquipScript with the pair and custom device keyword linked",
@@ -86,11 +90,13 @@ internal static class ImplantVerifier
                 && context.ObjectProperty(renderScript, "UD_SpecialMenuInteraction") == SpecialMenu
                 && context.ObjectProperty(renderScript, "UD_SpecialMenuInteractionWH") == SpecialMenu
                 && context.ObjectProperty(renderScript, "StrengthMenu") == StrengthMenu);
-            context.Check("the implant has no locks, no key and no Warded/EVolution/Pure-Goo/Nicole seal property",
+            context.Check("the implant is permanent: no locks, no key route, a removal token and KeyUnlockable false",
                 !renderScript.Properties.Any(property => property.Name is
-                    "UD_LockList" or "UD_LockNameList" or "zad_deviceKey" or "KeyUnlockable" or "ObeysWardedLockout"
+                    "UD_LockList" or "UD_LockNameList" or "zad_deviceKey" or "ObeysWardedLockout"
                     or "HasWardedMenu" or "WardedLockoutMsg" or "ObeysEvolutionLock" or "ObeysPureGooLock"
-                    or "ObeysPureGooSuitLock" or "NicoleOnly" or "TiesArms"));
+                    or "ObeysPureGooSuitLock" or "NicoleOnly" or "TiesArms")
+                && context.ObjectProperty(renderScript, "RemovalToken") == FormIds.RemovalToken
+                && context.BoolProperty(renderScript, "KeyUnlockable") == false);
         }
 
         VerifySpecialMenu(context);
@@ -117,10 +123,9 @@ internal static class ImplantVerifier
             ("Auto shock", 4),
             ("Denial", 5),
             ("Set strength", null),
-            ("Remove implant", null),
             ("(Back)", null),
         ];
-        context.Check("the implant Special MESG has eight buttons in the script's index order",
+        context.Check("the implant Special MESG has seven buttons in the script's index order (no removal, it is permanent)",
             menu.MenuButtons.Count == buttons.Length);
         for (var index = 0; index < buttons.Length; index++)
         {
@@ -171,8 +176,8 @@ internal static class ImplantVerifier
             return;
         }
         var source = File.ReadAllText(path);
-        context.Check("GooBelt_ImplantRenderScript extends UD_CustomDevice_RenderScript",
-            source.Contains("extends UD_CustomDevice_RenderScript", StringComparison.Ordinal));
+        context.Check("GooBelt_ImplantRenderScript extends GooBelt_DeviceRenderScript so it borrows the authorized-removal guard",
+            source.Contains("extends GooBelt_DeviceRenderScript", StringComparison.Ordinal));
         context.Check("the implant seals its controls while a belt is worn",
             source.Contains("WornHasKeyword(libs.zad_DeviousBelt)", StringComparison.Ordinal)
             && source.Contains("currentDeviceMenu_allowSpecialMenu = False", StringComparison.Ordinal)
@@ -215,10 +220,14 @@ internal static class ImplantVerifier
         context.Check("the implant does not stop or overwrite other UD vibrators",
             !source.Contains("libs.SetVibrating", StringComparison.Ordinal)
             && !source.Contains("libs.StopVibrating", StringComparison.Ordinal));
-        context.Check("the belt refusal restores health and hides struggle/cut/escape",
-            source.Contains("ResetHealth()", StringComparison.Ordinal)
-            && source.Contains("currentDeviceMenu_allowstruggling = False", StringComparison.Ordinal)
-            && source.Contains("currentDeviceMenu_allowcutting = False", StringComparison.Ordinal));
+        context.Check("the belt seal hides struggle, cut and escape",
+            source.Contains("currentDeviceMenu_allowstruggling = False", StringComparison.Ordinal)
+            && source.Contains("currentDeviceMenu_allowcutting = False", StringComparison.Ordinal)
+            && source.Contains("currentDeviceMenu_allowEscape = False", StringComparison.Ordinal));
+        context.Check("the implant has no removal menu entry and no removal request path (it is permanent)",
+            !source.Contains("MenuRemove", StringComparison.Ordinal)
+            && !source.Contains("_removeRequested", StringComparison.Ordinal)
+            && source.Contains("Function onRemoveDevicePost", StringComparison.Ordinal));
         context.Check("the shock drop is fixed, not scaled by the selected strength",
             !source.Contains("ShockDropBase", StringComparison.Ordinal)
             && !source.Contains("ShockDropPerStrength", StringComparison.Ordinal));

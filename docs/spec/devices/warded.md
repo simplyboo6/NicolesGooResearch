@@ -169,9 +169,11 @@ belts cover anal and vaginal plugs and vaginal piercings and the bras cover nipp
 A jail arrest strips the player's devices; the release returns the items out of step with UD. The repair puts every device
 of ours back without touching the Warded lockout.
 
-- **Jail: our devices stay with the player.** DD NG's `zadEquipScript.OnContainerChanged` destroys a locked device that the jail
-  moves into the crime faction's chest (`zadEquipScript.psc:425-427`, `RemoveItem(deviceInventory, 1, true)` with no destination),
-  with its temper and enchantment. `GooBelt_EquipScript.OnContainerChanged` therefore moves the instance straight back
+- **Jail: our devices stay with the player.** Every player device record carries the engine Quest Item flag (`0x400`), so the
+  vanilla jail never moves it into the crime faction's chest (`RemoveAllItems` skips quest-flagged items); DD NG's
+  `zadEquipScript.OnContainerChanged` destroying branch (`zadEquipScript.psc:425-427`) therefore never sees it. `NicoleOnly`
+  records are excluded because the jail only strips the player. As a fallback for modded jails that call `RemoveItem` directly,
+  `GooBelt_EquipScript.OnContainerChanged` still moves the instance straight back
   (`RemoveItem(..., akOldContainer)`, the way UD does) when the player's last copy of a recorded device goes into a non-actor
   container with no authorized removal or UD ignore flag; DD's handler never runs for it. Moves to an actor, spares, drops and every
   other case go to the parent unchanged. The rendered copies that went into the chest with it are destroyed there (as DD would), so

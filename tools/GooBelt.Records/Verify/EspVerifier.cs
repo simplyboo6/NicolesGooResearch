@@ -101,6 +101,7 @@ internal static class EspVerifier
         SoulGooVerifier.Verify(context);
         SoulGooRecipesVerifier.Verify(context);
         BondageVerifier.Verify(context);
+        DeviceChecks.VerifyQuestItemFlags(context);
         WardedMenuVerifier.Verify(context);
         ScriptPropertyVerifier.Verify(context, VerifyPaths.RepoRoot());
         PapyrusFormIdsVerifier.Verify(context, VerifyPaths.RepoRoot());

@@ -77,16 +77,17 @@ internal static class BondageVerifier
         context.Check("no GooBelt_SoulGooGag* record exists (the panel gag and its render script are gone)",
             !mod.Armors.Any(armor => armor.EditorID?.StartsWith("GooBelt_SoulGooGag", StringComparison.Ordinal) == true));
 
-        // Key unlocking is disabled on the nine colored restraints and the binding, the four spare suit pieces and Nicole's
-        // twenty-nine devices (twenty-six pieces and three gags), and nowhere else.
-        context.Check("KeyUnlockable is set (false) only on the nine colored restraints, the binding, the spare suit, the three large ball gags and Nicole's pieces (rendered records)",
+        // Key unlocking is disabled on the nine colored restraints and the binding, the four spare suit pieces, Nicole's
+        // twenty-nine devices (twenty-six pieces and three gags), the ring and the permanent implant, and nowhere else.
+        context.Check("KeyUnlockable is set (false) only on the nine colored restraints, the binding, the spare suit, the three large ball gags, Nicole's pieces, the ring and the implant (rendered records)",
             mod.Armors.Where(armor => armor.VirtualMachineAdapter?.Scripts.Any(script => context.BoolProperty(script, "KeyUnlockable") == false) == true)
                 .Select(armor => armor.EditorID ?? "")
                 .Order()
                 .SequenceEqual(RestraintPrefixes.Select(prefix => $"{prefix}_Rendered")
-                    .Concat(SuitDevicesVerifier.SpareRenderedEditorIds).Concat(SuitDevicesVerifier.NicoleRenderedEditorIds).Append("GooBelt_NicoleRing_Rendered").Order()));
-        context.Check("KeyUnlockable is declared on exactly those 44 records",
-            mod.Armors.Count(armor => armor.VirtualMachineAdapter?.Scripts.Any(script => script.Properties.Any(property => property.Name == "KeyUnlockable")) == true) == 44);
+                    .Concat(SuitDevicesVerifier.SpareRenderedEditorIds).Concat(SuitDevicesVerifier.NicoleRenderedEditorIds)
+                    .Append("GooBelt_NicoleRing_Rendered").Append("GooBelt_Implant_Rendered").Order()));
+        context.Check("KeyUnlockable is declared on exactly those 45 records",
+            mod.Armors.Count(armor => armor.VirtualMachineAdapter?.Scripts.Any(script => script.Properties.Any(property => property.Name == "KeyUnlockable")) == true) == 45);
 
         VerifyBondageGags(context);
         VerifyMonitor(context);

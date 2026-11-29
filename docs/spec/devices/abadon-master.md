@@ -11,8 +11,8 @@ tracking live in `PLAN.md`.
 
 ## Entry and contract options
 
-The implant's Special menu gains an **Abadon Master** button (index 7; `(Back)`
-moves to index 8). With no active contract it opens a short, text-only option
+The implant's Special menu gains an **Abadon Master** button (index 6; `(Back)`
+moves to index 7, since the implant has no Remove entry). With no active contract it opens a short, text-only option
 flow; nothing is locked until the final confirmation.
 
 1. **Early release** — "Allow early release" or "No early release".

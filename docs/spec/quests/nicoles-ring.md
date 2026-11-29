@@ -320,8 +320,13 @@ the vanilla INFO it mirrors, without the voice-type check.
     `UD_CustomDevice_EquipScript.psc:678` allows one device per keyword.
   - The only side effect is a DD "invalid keyword" log line from `LookupDeviceType`
     (`zadLibs.psc:2809-2870`).
-  - The rendered record keeps `zad_Lockable` and `UnforgivingDevice`, which gives it UD's menu and
-    undress immunity (`UDCustomDeviceMain.psc:1657`, `1765`).
+  - The rendered record keeps `zad_QuestItem` and `UnforgivingDevice`, which gives it UD's menu and
+    keeps it non-removable. It deliberately no longer carries `zad_Lockable`, so DD/UD and other
+    mods do not treat it as a lockable restraint; strip immunity now relies on being slotless and
+    on `SexLabNoStrip` rather than on UD's `zad_Lockable` filter (`UDCustomDeviceMain.psc:1657`,
+    `1765`).
+  - Both the inventory and rendered records carry the engine Quest Item flag (`0x400`), so the
+    vanilla jail does not move the ring into the evidence chest.
 - **No body slot.** Both the ARMO and the ARMA have empty biped flags:
   - Vanilla's ring slot is 36 and its amulet slot 35.
   - Every modder slot is claimed somewhere. Notably 47 by Creation Club Backpacks; 60 by Left Hand

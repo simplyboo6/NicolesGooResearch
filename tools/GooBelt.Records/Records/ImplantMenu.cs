@@ -28,7 +28,6 @@ internal static class ImplantMenu
         special.MenuButtons.Add(WardedMenu.Button("Auto shock", AutoShockSwitch));
         special.MenuButtons.Add(WardedMenu.Button("Denial", DenialSwitch));
         special.MenuButtons.Add(WardedMenu.Button("Set strength", null));
-        special.MenuButtons.Add(WardedMenu.Button("Remove implant", null));
         special.MenuButtons.Add(WardedMenu.Button("(Back)", null));
 
         var strength = new Message(FormIds.ImplantStrengthMsg, mod.SkyrimRelease);

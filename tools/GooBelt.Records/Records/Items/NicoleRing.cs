@@ -18,8 +18,9 @@ internal static class NicoleRing
         "GooBelt_RingRenderScript",
         FormIds.DeviousRing,
         (BipedObjectFlag)0,
+        // No zad_Lockable: the ring is a UD device and non-removable, but must not count as a DD lockable
+        // restraint for DD/UD and other mods' checks.
         [
-            GameForms.ZadLockable,
             GameForms.ZadQuestItem,
             GameForms.UdUnforgivingDevice,
         ],
