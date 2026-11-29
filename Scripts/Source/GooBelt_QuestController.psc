@@ -236,13 +236,14 @@ Function NotifyBeltEquipped(Actor akActor)
 
     ; The deadline is stored before the stage change: the game can save between any two lines, and a stage-40 save without
     ; a deadline (the old ordering) now returns Nicole on the next load rather than stranding the quest.
-    StorageUtil.SetFloatValue(akActor, NicoleReturnTimeKey, Utility.GetCurrentGameTime() + 3.0)
+    Float loc_days = GooBelt_Utils.NicoleReturnDays()
+    StorageUtil.SetFloatValue(akActor, NicoleReturnTimeKey, Utility.GetCurrentGameTime() + loc_days)
     SetStage(40)
     SetObjectiveCompleted(30, True)
     SetObjectiveDisplayed(40, True)
     UnregisterForUpdateGameTime()
-    RegisterForSingleUpdateGameTime(3.0 * 24.0)
-    Debug.Trace("GooBelt: belt equipped; Nicole returns after three game days")
+    RegisterForSingleUpdateGameTime(loc_days * 24.0)
+    Debug.Trace("GooBelt: belt equipped; Nicole returns after " + loc_days + " game days")
 EndFunction
 
 ; Nicole's return is waited for on game time: one wake at the return time, not a poll. A time change (or a wake that
@@ -279,7 +280,7 @@ Function CheckNicoleReturn()
     SetObjectiveCompleted(40, True)
     SetObjectiveDisplayed(50, True)
     Debug.Notification("Nicole has returned to the farmhouse.")
-    Debug.Trace("GooBelt: Nicole returned after the three-game-day delay")
+    Debug.Trace("GooBelt: Nicole returned after the configured delay")
 EndFunction
 
 Event OnUpdateGameTime()

@@ -1,0 +1,79 @@
+# MCM
+
+SkyUI MCM for Nicole's Goo Research. Settings are **per save**, stored in `StorageUtil` on the player under
+`GooBelt_Config_*`; defaults preserve the documented behavior, so an old save without any MCM values behaves as before. The
+MCM itself needs SkyUI; without it the MCM quest logs a missing-script error and the rest of the mod still runs.
+
+## Pages
+
+### Implant
+
+| Option | Default | Range |
+| --- | --- | --- |
+| Default strength | 3 (Vibrating) | 1–5 |
+| Vibration sound | On | toggle |
+| Auto relief threshold | 50 arousal | 10–100, step 5 |
+| Auto relief resume | 40 arousal | 0–90, step 5 |
+| Auto relief cooldown | 30 s | 0–120, step 5 |
+| Auto shock arousal | 30 | 0–100, step 5 |
+| Auto shock orgasm progress | 30% | 5–100, step 5 |
+| Auto shock visible interval | 3 s | 1–10, step 1 |
+| Denial edge | 90% | 50–100, step 5 |
+| Denial resume | 50% | 10–90, step 5 |
+| Denial cooldown | 3 s | 1–10, step 1 |
+
+The default strength applies to a newly installed implant; an existing device keeps the strength set through the device
+menu. Thresholds, cooldowns and the sound toggle apply live. The implant runs its timers from a one-second ticker on the
+MCM quest's player alias, so the 3 s shock/denial intervals are real even when UD's device update is 5 s.
+
+### Quests
+
+| Option | Default | Range |
+| --- | --- | --- |
+| Warded lockout min per device | 1.0 day | 0–7, step 0.5 |
+| Warded lockout max per device | 3.5 days | 0–14, step 0.5 |
+| Warded lockout cap | 30 days | 1–60, step 1 |
+| Goo Protection: Nicole return | 3 days | 1–14, step 1 |
+| The Pure Goo Suit: Nicole's research | 4 days | 1–14, step 1 |
+| Goo Evolution threshold override | Off | toggle + 100–2000, step 25 |
+| Pure Goo Belt threshold override | Off | toggle + 100–4000, step 25 |
+
+The lockout minimum is clamped to the maximum. The two override toggles write the existing
+`GooBelt_EvolutionThresholdOverride` and `GooBelt_PureGooThresholdOverride` globals; turning an override off sets the global
+to 0. Threshold changes affect the next quest start, not one already running.
+
+### Debug
+
+| Option | Behavior |
+| --- | --- |
+| Install Goo Implant | Runs `GooBelt_InitScript.InstallImplant`. |
+| Stop Goo Implant | Safe word: stops vibration, shock, relief and denial and sets the implant to Off; the device stays worn, even under a belt. |
+| Remove Nicole's Ring | Confirmation → `GooBelt_NicoleMarriageScript.RemoveRing()`. Authorized removal; the ring is destroyed and the marriage state and ring-controls flag are unchanged. |
+| Install Nicole's Ring | Confirmation → `GooBelt_NicoleMarriageScript.LockRing()`. Re-locks the ring; this is the post-wedding path and may re-hire Nicole. |
+
+The ring actions detect “not worn” and “already worn” and notify instead of doing nothing. They use the same synchronous UD waits as the quest, so the MCM can pause for a few seconds while the ring is fitted or removed.
+
+## Deliberately not exposed
+
+- Global notification muting.
+- Quest skips, recipe gates or device blocking/quest-tag changes.
+- Duplicating the ring's Wards/Bondage controls.
+- Shock health damage.
+- Bondage-mode combat behavior.
+
+## Architecture
+
+- Hidden Start Game Enabled quest `GooBelt_MCM` (`0x000AF7`), Type None, no stages/objectives.
+- `GooBelt_MCMConfigScript extends SKI_ConfigBase` on the quest.
+- Player alias 0 (forced `PlayerRef`) with `GooBelt_ImplantTickerScript`, which calls the worn implant's `FastTick()` every
+  second and re-registers on `OnPlayerLoadGame`.
+- The MCM compiles against the pinned `SRC_SKYUI` source; no compatibility stub is needed.
+- Two confirmation MESGs: `GooBelt_MCMRemoveRingMsg` (`0x000AF8`) and `GooBelt_MCMInstallRingMsg` (`0x000AF9`).
+- Existing scripts read the settings through `GooBelt_Utils.ConfigFloat/ConfigInt/ConfigBool` with their old constants as
+  defaults; no new properties were added to existing script instances.
+
+## Verification
+
+`McmVerifier` checks the quest, SGE flag, script and linked properties, the ticker alias and its script, both confirmation
+MESGs, and the source's pages, options, waits and Debug actions. `tools/compile-papyrus.sh` compiles the MCM against the
+pinned SkyUI source; the package derives its PEX list from `Scripts/Source`.

@@ -95,6 +95,7 @@ internal static class EspVerifier
         NicoleFollowerVerifier.Verify(context, VerifyPaths.RepoRoot());
         NicoleMarriageVerifier.Verify(context, VerifyPaths.RepoRoot());
         ImplantVerifier.Verify(context, VerifyPaths.RepoRoot());
+        McmVerifier.Verify(context, VerifyPaths.RepoRoot());
         SuitDevicesVerifier.Verify(context);
         TrappedVerifier.Verify(context);
         SoulGooVerifier.Verify(context);
@@ -137,7 +138,7 @@ internal static class EspVerifier
         context.Check("no DD 000D62 override", mod.TextureSets.All(textureSet => textureSet.FormKey != GameForms.DdBeltTextureSetOverride));
         context.Check("four keyword records (the removal token, the device keyword, the ring's device type and the implant's device type)", mod.Keywords.Count == 4);
         context.Check("one key record", mod.Keys.Count == 1);
-        context.Check("fifteen quest records (ten, plus the three commentary quests, Nicole's follower quest and the marriage quest)", mod.Quests.Count == 15);
+        context.Check("sixteen quest records (ten, plus the three commentary quests, Nicole's follower quest, the marriage quest and the MCM)", mod.Quests.Count == 16);
         context.Check("thirty-four constructible object records (eight, plus the 24 armored Soul-Goo recipes and the Red and White Soul-Goo belt recipes)", mod.ConstructibleObjects.Count == 34);
         context.Check("one journal book", mod.Books.Count == 1);
         context.Check("Nicole NPC record appears once", mod.Npcs.Count(npc => npc.EditorID == "GooBelt_Nicole") == 1);
@@ -168,7 +169,7 @@ internal static class EspVerifier
             .Where(quest => quest.Flags.HasFlag(Quest.Flag.StartGameEnabled))
             .Select(quest => ((uint)GameForms.Masters.Count << 24) | (quest.FormKey.ID & 0x00FFFFFFu))
             .ToArray();
-        context.Check("SEQ has seven SGE quests (the five monitors, Nicole's follower quest and the marriage quest)", expected.Length == 7 && bytes.Length == expected.Length * 4);
+        context.Check("SEQ has eight SGE quests (the five monitors, Nicole's follower quest, the marriage quest and the MCM)", expected.Length == 8 && bytes.Length == expected.Length * 4);
         if (bytes.Length != expected.Length * 4)
         {
             return;

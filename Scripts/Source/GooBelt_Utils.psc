@@ -774,3 +774,66 @@ Function ClearIgnoreUnequip(Actor akActor, Armor akInventory) Global
         StorageUtil.SetIntValue(akActor, loc_flag, Math.LogicalAnd(loc_value, 0xEFF))
     EndIf
 EndFunction
+
+; MCM settings, per save, stored on the player under GooBelt_Config_<name>. Existing scripts read them through these
+; helpers with the script's own default, so old saves behave exactly as before the MCM existed.
+String Function ConfigKey(String asName) Global
+    return "GooBelt_Config_" + asName
+EndFunction
+
+Float Function ConfigFloat(String asName, Float afDefault) Global
+    Actor loc_player = Game.GetPlayer()
+    if !loc_player
+        return afDefault
+    endif
+    return StorageUtil.GetFloatValue(loc_player, ConfigKey(asName), afDefault)
+EndFunction
+
+Int Function ConfigInt(String asName, Int aiDefault) Global
+    Actor loc_player = Game.GetPlayer()
+    if !loc_player
+        return aiDefault
+    endif
+    return StorageUtil.GetIntValue(loc_player, ConfigKey(asName), aiDefault)
+EndFunction
+
+Bool Function ConfigBool(String asName, Bool abDefault) Global
+    Actor loc_player = Game.GetPlayer()
+    if !loc_player
+        return abDefault
+    endif
+    if abDefault
+        return StorageUtil.GetIntValue(loc_player, ConfigKey(asName), 1) != 0
+    endif
+    return StorageUtil.GetIntValue(loc_player, ConfigKey(asName), 0) != 0
+EndFunction
+
+Function SetConfigFloat(String asName, Float afValue) Global
+    Actor loc_player = Game.GetPlayer()
+    if loc_player
+        StorageUtil.SetFloatValue(loc_player, ConfigKey(asName), afValue)
+    endif
+EndFunction
+
+Function SetConfigInt(String asName, Int aiValue) Global
+    Actor loc_player = Game.GetPlayer()
+    if loc_player
+        StorageUtil.SetIntValue(loc_player, ConfigKey(asName), aiValue)
+    endif
+EndFunction
+
+Function SetConfigBool(String asName, Bool abValue) Global
+    Actor loc_player = Game.GetPlayer()
+    if loc_player
+        StorageUtil.SetIntValue(loc_player, ConfigKey(asName), abValue as Int)
+    endif
+EndFunction
+
+; The two Nicole waits exposed by the MCM.
+Float Function NicoleReturnDays() Global
+    return ConfigFloat("NicoleReturnDays", 3.0)
+EndFunction
+
+Float Function PureGooResearchDays() Global
+    return ConfigFloat("PureGooResearchDays", 4.0)
+EndFunction

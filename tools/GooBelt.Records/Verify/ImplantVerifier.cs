@@ -208,6 +208,32 @@ internal static class ImplantVerifier
         context.Check("the vibration plays DD's matching vibration sound",
             source.Contains("VibrateVeryStrongSound", StringComparison.Ordinal)
             && source.Contains("StartVibSoundForStrength", StringComparison.Ordinal));
+        context.Check("the implant's timers survive a game restart and run on the one-second ticker",
+            source.Contains("Function ResetAfterLoad", StringComparison.Ordinal)
+            && source.Contains("Function FastTick", StringComparison.Ordinal)
+            && source.Contains("loc_now < _lastRealTime", StringComparison.Ordinal));
+        context.Check("the implant does not stop or overwrite other UD vibrators",
+            !source.Contains("libs.SetVibrating", StringComparison.Ordinal)
+            && !source.Contains("libs.StopVibrating", StringComparison.Ordinal));
+        context.Check("the belt refusal restores health and hides struggle/cut/escape",
+            source.Contains("ResetHealth()", StringComparison.Ordinal)
+            && source.Contains("currentDeviceMenu_allowstruggling = False", StringComparison.Ordinal)
+            && source.Contains("currentDeviceMenu_allowcutting = False", StringComparison.Ordinal));
+        context.Check("the shock drop is fixed, not scaled by the selected strength",
+            !source.Contains("ShockDropBase", StringComparison.Ordinal)
+            && !source.Contains("ShockDropPerStrength", StringComparison.Ordinal));
+        context.Check("the numeric defaults match the documented contract",
+            source.Contains("Float Property ReliefThreshold = 50.0", StringComparison.Ordinal)
+            && source.Contains("Float Property ReliefResume = 40.0", StringComparison.Ordinal)
+            && source.Contains("Float Property ReliefCooldownSeconds = 30.0", StringComparison.Ordinal)
+            && source.Contains("Float Property ShockThreshold = 30.0", StringComparison.Ordinal)
+            && source.Contains("Float Property ShockOrgasmProgress = 0.30", StringComparison.Ordinal)
+            && source.Contains("Float Property ShockVisibleSeconds = 3.0", StringComparison.Ordinal)
+            && source.Contains("Float Property DenialEdgeProgress = 0.90", StringComparison.Ordinal)
+            && source.Contains("Float Property DenialResumeProgress = 0.50", StringComparison.Ordinal)
+            && source.Contains("Float Property DenialCooldownSeconds = 3.0", StringComparison.Ordinal));
+        context.Check("Back leaves UD's device menu open",
+            source.Contains("elseif msgChoice == MenuBack\n        return False", StringComparison.Ordinal));
         context.Check("the implant's shock effect deals no health damage",
             !source.Contains("damageAV(\"Health\"", StringComparison.OrdinalIgnoreCase));
     }

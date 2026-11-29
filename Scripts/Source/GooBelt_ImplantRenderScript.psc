@@ -34,8 +34,7 @@ Float Property ShockVisibleSeconds = 3.0 AutoReadOnly
 Float Property DenialEdgeProgress = 0.90 AutoReadOnly
 Float Property DenialResumeProgress = 0.50 AutoReadOnly
 Float Property DenialCooldownSeconds = 3.0 AutoReadOnly
-Float Property ShockDropBase = 20.0 AutoReadOnly
-Float Property ShockDropPerStrength = 5.0 AutoReadOnly
+Float Property ShockArousalDrop = 35.0 AutoReadOnly
 
 ; Multipliers matching UD's own vibrator base (UD_CustomVibratorBase_RenderScript), where the default rates are
 ; mappedStrength * 0.05 arousal and mappedStrength * 0.10 orgasm.
@@ -46,8 +45,10 @@ Int _mode = 0
 Int _strength = 3
 Bool _removeRequested = False
 Bool _shockBandNotified = False
+Bool _configured = False
 Int _vibSoundId = -1
 Float _nextShockAt = 0.0
+Float _lastRealTime = 0.0
 
 ; Auto relief.
 Bool _reliefArmed = True
@@ -72,6 +73,11 @@ Function InitPost()
     parent.InitPost()
     UD_DeviceType = "Vibrator"
     UD_ActiveEffectName = "Implant"
+    if !_configured
+        _strength = GooBelt_Utils.ConfigInt("ImplantDefaultStrength", 3)
+        _strength = iRange(_strength, 1, StrengthCount)
+        _configured = True
+    endif
 EndFunction
 
 Function InitPostPost()
@@ -142,6 +148,10 @@ Sound Function VibrationSoundForStrength(Int aiStrength)
 EndFunction
 
 Function StartVibSoundForStrength(Int aiStrength)
+    if !GooBelt_Utils.ConfigBool("ImplantSound", True)
+        StopVibSound()
+        return
+    endif
     Actor loc_wearer = GetWearer()
     if !loc_wearer || !libs || !loc_wearer.Is3DLoaded() || _vibSoundId != -1
         return
@@ -185,7 +195,6 @@ Function ApplyVibe()
 
     OrgasmSystem.AddOrgasmChange(loc_wearer, VibeKey(), 0, 0x200, loc_orgasm, 0.0, 1.0)
     OrgasmSystem.UpdateOrgasmChangeVar(loc_wearer, VibeKey(), 9, loc_arousal, 1)
-    libs.SetVibrating(loc_wearer, 1)
     StartVibSound()
 EndFunction
 
@@ -199,7 +208,6 @@ Function StartRelief()
 
     Float loc_orgasm = 85.0 * UDCDmain.UD_VibrationMultiplier * UD_OrgasmMult
     OrgasmSystem.AddOrgasmChange(loc_wearer, VibeKey(), 0, 0x200, loc_orgasm, 0.0, 1.0)
-    libs.SetVibrating(loc_wearer, 1)
     _reliefActive = True
     _reliefOrgasmCount = OrgasmSystem.GetOrgasmingCount(loc_wearer)
     StartVibSoundForStrength(85)
@@ -220,9 +228,6 @@ Function RemoveVibe()
         return
     endif
     OrgasmSystem.RemoveOrgasmChange(loc_wearer, VibeKey())
-    if libs && libs.IsVibrating(loc_wearer)
-        libs.StopVibrating(loc_wearer)
-    endif
 EndFunction
 
 ; The same ShockEffect the existing shock devices use. The timed negative-arousal change uses one fixed key (refreshed, never
@@ -238,7 +243,7 @@ Function ApplyShock()
         ; 0x80000 is the 8 second duration and 0x04 makes it timed; no 0x20 (mMakeKey), so the key is reused.
         OrgasmSystem.AddOrgasmChange(loc_wearer, ShockKey(), 0x80004, 0x200, -2.0)
     endif
-    OrgasmSystem.UpdateOrgasmChangeVar(loc_wearer, ShockKey(), 9, -((ShockDropBase + _strength * ShockDropPerStrength) / 8.0), 1)
+    OrgasmSystem.UpdateOrgasmChangeVar(loc_wearer, ShockKey(), 9, -(ShockArousalDrop / 8.0), 1)
 EndFunction
 
 Function SetPreventOrgasm()
@@ -262,6 +267,13 @@ Function ClearPreventOrgasm()
     Int loc_flags = OrgasmSystem.GetOrgasmFlags(loc_wearer)
     OrgasmSystem.SetOrgasmFlags(loc_wearer, Math.LogicalAnd(loc_flags, Math.LogicalNot(0x1)))
     _preventOwned = False
+EndFunction
+
+; MCM safe word: stop every effect and switch Off, leaving the device worn even under a belt.
+Function SafeStop()
+    _mode = ModeOff
+    StopVibeAndShock()
+    Debug.Notification("The implant falls silent.")
 EndFunction
 
 Function StopVibeAndShock()
@@ -296,14 +308,16 @@ String Function ModeState()
         if _reliefActive
             return "Relieving at maximum"
         elseif _reliefArmed
-            return "Armed: fires at arousal 50"
+            return "Armed: fires at arousal " + Round(GooBelt_Utils.ConfigFloat("ImplantReliefThreshold", ReliefThreshold))
         endif
         return "Cooling down"
     elseif _mode == ModeAutoShock
-        return "Watching: arousal > 30 or progress > 30%"
+        return "Watching: arousal > " + Round(GooBelt_Utils.ConfigFloat("ImplantShockThreshold", ShockThreshold)) \
+            + " or progress > " + Round(GooBelt_Utils.ConfigFloat("ImplantShockOrgasmProgress", ShockOrgasmProgress) * 100.0) + "%"
     elseif _mode == ModeDenial
         if _denied
-            return "Denied; orgasm prevented; resumes below 50%"
+            return "Denied; orgasm prevented; resumes below " \
+                + Round(GooBelt_Utils.ConfigFloat("ImplantDenialResumeProgress", DenialResumeProgress) * 100.0) + "%"
         endif
         return "Vibrating; orgasm prevented"
     endif
@@ -357,11 +371,10 @@ Bool Function ProcessImplantChoice(Int msgChoice)
         ApplyVibe()
         Debug.Notification("The implant hums to life.")
     elseif msgChoice == MenuAutoRelief
+        ; The cooldown and armed state are deliberately preserved: re-selecting the mode must not bypass them.
         _mode = ModeAutoRelief
         StopVibeAndShock()
-        _reliefArmed = True
-        _reliefBlockedUntil = 0.0
-        Debug.Notification("The implant will relieve your arousal above 50.")
+        Debug.Notification("The implant will relieve your arousal above " + Round(GooBelt_Utils.ConfigFloat("ImplantReliefThreshold", ReliefThreshold)) + ".")
     elseif msgChoice == MenuAutoShock
         _mode = ModeAutoShock
         StopVibeAndShock()
@@ -390,7 +403,7 @@ Bool Function ProcessImplantChoice(Int msgChoice)
     elseif msgChoice == MenuRemove
         _removeRequested = True
     elseif msgChoice == MenuBack
-        return True
+        return False
     else
         return False
     endif
@@ -440,6 +453,10 @@ Function UpdateImplantMenu()
         UDCDmain.currentDeviceMenu_allowkey = False
         UDCDmain.currentDeviceMenu_allowlockpick = False
         UDCDmain.currentDeviceMenu_allowlockrepair = False
+        UDCDmain.currentDeviceMenu_allowstruggling = False
+        UDCDmain.currentDeviceMenu_allowUselessStruggling = False
+        UDCDmain.currentDeviceMenu_allowcutting = False
+        UDCDmain.currentDeviceMenu_allowEscape = False
         Debug.Notification("Implant: " + ModeName() + " (sealed by belt).")
         return
     endif
@@ -474,6 +491,7 @@ Function unlockRestrain(bool abForceDestroy = false, bool abWaitForRemove = True
     Bool loc_force = loc_wearer && StorageUtil.GetIntValue(loc_wearer, "UD_blockSlotUpdate") == 1
     if !loc_force && IsBeltWorn(loc_wearer)
         Debug.Trace("GooBelt: refused implant removal while a belt is worn")
+        ResetHealth()
         return
     endif
     StopVibeAndShock()
@@ -504,6 +522,23 @@ Function OnUpdatePost(Float timePassed)
         return
     endif
 
+    FastTick()
+EndFunction
+
+; Runs from UD's device update and from the one-second ticker alias, so the 3 s shock and denial timers are real even
+; though UD's default device update is 5 s. Every action is guarded by its state, so running twice is harmless.
+Function FastTick()
+    Actor loc_wearer = GetWearer()
+    if !loc_wearer || !libs
+        return
+    endif
+
+    Float loc_now = Utility.GetCurrentRealTime()
+    if loc_now < _lastRealTime
+        ResetAfterLoad(loc_now)
+    endif
+    _lastRealTime = loc_now
+
     if _mode == ModeOff
         return
     endif
@@ -511,7 +546,6 @@ Function OnUpdatePost(Float timePassed)
         return
     endif
 
-    Float loc_now = Utility.GetCurrentRealTime()
     Float loc_arousal = OrgasmSystem.GetOrgasmVariable(loc_wearer, 8)
     Float loc_progress = OrgasmSystem.GetOrgasmProgress(loc_wearer, 1)
 
@@ -520,10 +554,13 @@ Function OnUpdatePost(Float timePassed)
     elseif _mode == ModeAutoRelief
         UpdateAutoRelief(loc_wearer, loc_arousal, loc_now)
     elseif _mode == ModeAutoShock
-        if loc_arousal > ShockThreshold || loc_progress > ShockOrgasmProgress
+        Float loc_threshold = GooBelt_Utils.ConfigFloat("ImplantShockThreshold", ShockThreshold)
+        Float loc_progressThreshold = GooBelt_Utils.ConfigFloat("ImplantShockOrgasmProgress", ShockOrgasmProgress)
+        Float loc_interval = GooBelt_Utils.ConfigFloat("ImplantShockVisibleSeconds", ShockVisibleSeconds)
+        if loc_arousal > loc_threshold || loc_progress > loc_progressThreshold
             if loc_now >= _nextShockAt
                 ApplyShock()
-                _nextShockAt = loc_now + ShockVisibleSeconds
+                _nextShockAt = loc_now + loc_interval
             endif
             if !_shockBandNotified
                 Debug.Notification("The implant jolts you, forcing your arousal down.")
@@ -538,12 +575,39 @@ Function OnUpdatePost(Float timePassed)
     endif
 EndFunction
 
+; Real time restarts at zero in a new game process. Saved deadlines and the saved sound instance would otherwise stay
+; in the future / stale, leaving Auto relief, Auto shock or Denial stuck and the vibration silent.
+Function ResetAfterLoad(Float afNow)
+    _nextShockAt = 0.0
+    _reliefBlockedUntil = 0.0
+    _denyResumeAt = 0.0
+    _vibSoundId = -1
+    Actor loc_wearer = GetWearer()
+    if !loc_wearer
+        return
+    endif
+    _reliefOrgasmCount = OrgasmSystem.GetOrgasmingCount(loc_wearer)
+    if _mode == ModeManual
+        ApplyVibe()
+    elseif _mode == ModeAutoRelief && _reliefActive
+        StartRelief()
+    elseif _mode == ModeDenial
+        SetPreventOrgasm()
+        if !_denied
+            ApplyVibe()
+        endif
+    endif
+EndFunction
+
 Function UpdateAutoRelief(Actor akWearer, Float afArousal, Float afNow)
+    Float loc_threshold = GooBelt_Utils.ConfigFloat("ImplantReliefThreshold", ReliefThreshold)
+    Float loc_resume = GooBelt_Utils.ConfigFloat("ImplantReliefResume", ReliefResume)
+    Float loc_cooldown = GooBelt_Utils.ConfigFloat("ImplantReliefCooldownSeconds", ReliefCooldownSeconds)
     if _reliefActive
         if OrgasmSystem.IsOrgasming(akWearer) || OrgasmSystem.GetOrgasmingCount(akWearer) > _reliefOrgasmCount
             StopRelief()
             _reliefArmed = False
-            _reliefBlockedUntil = afNow + ReliefCooldownSeconds
+            _reliefBlockedUntil = afNow + loc_cooldown
             if akWearer == Game.GetPlayer()
                 Debug.Notification("The implant releases you.")
             endif
@@ -554,22 +618,25 @@ Function UpdateAutoRelief(Actor akWearer, Float afArousal, Float afNow)
     endif
 
     if !_reliefArmed
-        if afArousal < ReliefResume && afNow >= _reliefBlockedUntil
+        if afArousal < loc_resume && afNow >= _reliefBlockedUntil
             _reliefArmed = True
         endif
         return
     endif
 
-    if afArousal > ReliefThreshold && afNow >= _reliefBlockedUntil && !OrgasmSystem.IsOrgasming(akWearer)
+    if afArousal > loc_threshold && afNow >= _reliefBlockedUntil && !OrgasmSystem.IsOrgasming(akWearer)
         StartRelief()
     endif
 EndFunction
 
 Function UpdateDenial(Actor akWearer, Float afProgress, Float afNow)
     SetPreventOrgasm()
+    Float loc_edge = GooBelt_Utils.ConfigFloat("ImplantDenialEdgeProgress", DenialEdgeProgress)
+    Float loc_resume = GooBelt_Utils.ConfigFloat("ImplantDenialResumeProgress", DenialResumeProgress)
+    Float loc_cooldown = GooBelt_Utils.ConfigFloat("ImplantDenialCooldownSeconds", DenialCooldownSeconds)
 
     if _denied
-        if afProgress < DenialResumeProgress && afNow >= _denyResumeAt
+        if afProgress < loc_resume && afNow >= _denyResumeAt
             _denied = False
             OrgasmSystem.RemoveOrgasmChange(akWearer, ShockKey())
             ApplyVibe()
@@ -580,9 +647,9 @@ Function UpdateDenial(Actor akWearer, Float afProgress, Float afNow)
         return
     endif
 
-    if afProgress >= DenialEdgeProgress
+    if afProgress >= loc_edge
         _denied = True
-        _denyResumeAt = afNow + DenialCooldownSeconds
+        _denyResumeAt = afNow + loc_cooldown
         RemoveVibe()
         ApplyShock()
         if akWearer == Game.GetPlayer()

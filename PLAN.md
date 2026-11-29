@@ -6,11 +6,13 @@ environment commands: `BUILDING.md`; live MO2 path and sibling-repo facts: `WORK
 
 ## Status
 
-Last packaged build 0.3.180 (`goo-vibrating-implant`): verifier PASS 9723, 79 PEX, ESP sha256
-`f5b22260d727a5dbc2137e569c43c5ddedeed4add5f2fc57b8255e39b5ee7f90`, ZIP sha256
-`0e9e0fbd628418ab36834755a0a84c8d6a9d6b19e9ab3f2c92a8b86d9305558a`; the version history and package gates are in
+Last packaged build 0.3.181 (`goo-vibrating-implant`): verifier PASS 9749, 81 PEX, ESP sha256
+`b1e40c9c45f52facaf35be5f8e4d571914e94d9d80e63a1565bd1a9fe7091ead`, ZIP sha256
+`8bb2388b0c026f34dde9e6758651828844fbdbd531b1115d7cd7524b53a60c9a`; the version history and package gates are in
 `CHANGELOG.md`. Only part of the mod has been play-tested: the open in-game checks are listed in "Open work" below, with
 their steps in `docs/testplan-full.txt` and the shipped smoke run `packaging/TESTPLAN.txt`.
+
+0.3.181 (`goo-vibrating-implant`, 2026-11-29): the SkyUI MCM (Implant, Quests and Debug pages), the one-second implant ticker, both Nicole waits (3 and 4 days) and the implant review fixes; verifier PASS 9749, 81 PEX, ESP sha256 `b1e40c9c45f52facaf35be5f8e4d571914e94d9d80e63a1565bd1a9fe7091ead`, ZIP sha256 `8bb2388b0c026f34dde9e6758651828844fbdbd531b1115d7cd7524b53a60c9a`. Unverified in game (MC1-MC12, IM1-IM12).
 
 0.3.180 (`goo-vibrating-implant`, 2026-11-29): the slotless Goo Vibrating Implant, console-only, with Manual, Auto relief (max orgasm-rate vibration that stops on orgasm), Auto shock (3 s cadence) and Denial (always prevents orgasms, 90%/50% edge cycle); a worn chastity belt seals removal and controls while the active mode keeps running; verifier PASS 9723, 79 PEX, ESP sha256 `f5b22260d727a5dbc2137e569c43c5ddedeed4add5f2fc57b8255e39b5ee7f90`, ZIP sha256 `0e9e0fbd628418ab36834755a0a84c8d6a9d6b19e9ab3f2c92a8b86d9305558a`. Unverified in game (TESTPLAN IM1-IM12).
 
@@ -254,6 +256,14 @@ in `packaging/TESTPLAN.txt`. One reviewer pass run (2026-11-25), findings applie
     `cqf GooBelt_InitQuest InstallImplant`.
   - [ ] In-game acceptance (TESTPLAN IM1-IM12): registration/menu reachability, the four modes,
     Auto relief, the denial prevent-flag and edge cycle, the belt seal and save/reload.
+- [ ] **MCM (`docs/spec/mcm.md`):** implemented in 0.3.181.
+  - [x] Hidden SGE `GooBelt_MCM` with `GooBelt_MCMConfigScript`, a one-second `GooBelt_ImplantTickerScript` player alias, and
+    the two ring confirmation MESGs.
+  - [x] Implant page (strength, sound, relief/shock/denial tunables), Quests page (Warded lockout min/max/cap, Goo
+    Protection return 3 d, The Pure Goo Suit research 4 d, Evolution/Pure Goo overrides), Debug page (install/stop implant,
+    remove/install Nicole's Ring).
+  - [x] Per-save `StorageUtil` settings read through `GooBelt_Utils`; the MCM compiles against the pinned `SRC_SKYUI` source.
+  - [ ] In-game acceptance (TESTPLAN MC1-MC12), including without SkyUI.
 
 ## Locked decisions
 
@@ -498,6 +508,9 @@ Test labels (T, P, B, W, G, R, L, TW, E, S, WS, BG, BM, BC, AR, EN, RS, RL) are 
 **[code]** Papyrus/Mutagen/verifier work. **[CK]** Creation Kit or manual-source work. **[test]**
 requires an in-game check.
 
+- [ ] **[test]** MCM (0.3.181; TESTPLAN MC1-MC12): the three pages load, defaults match, each Implant/Quests slider changes the
+  live behavior or the next wait, the Debug install/stop and ring remove/install work, settings persist per save, and the mod
+  still works without SkyUI. In-game unverified: SkyUI registration, the ticker alias, and the ring re-hire side effect.
 - [ ] **[test]** Goo Vibrating Implant (0.3.180; TESTPLAN IM1-IM12): install from the console, the UD menu registers and shows
   the Special button, Manual, Auto relief, Auto shock, Denial, the dynamic status header, the belt seal and removal block, the
   denial prevent-orgasm flag and edge cycle, and save/reload. In-game unverified: Auto relief's orgasm detection, the 3 s shock
@@ -1582,5 +1595,14 @@ conditions and fragment code: `docs/nicoles-ring-probes.md`. HearthFires/Dawngua
 - **Arousal and forced orgasm are `OrgasmSystem` calls:** `GetOrgasmVariable(actor, 8)` is the arousal value (`UD_API.psc:659-660`) and `ForceOrgasm` is the compatibility path (`OrgasmSystem.psc:118`). The belt seal uses `Actor.WornHasKeyword(libs.zad_DeviousBelt)`, the same test UD uses (`UDCustomDeviceMain.psc:2220`).
 - **The controls are a custom UD Special MESG** with five switch-conditioned buttons and three unconditional ones (Set strength, Remove implant, Back); UD's `currentDeviceMenu_switchN` flags are set in `onDeviceMenuInitPost` and the script resolves absolute MESG indices, as the Warded menu does.
 - **Console install:** `player.additem` + `player.equipitem` locks through UD, or `cqf GooBelt_InitQuest InstallImplant` calls `zadLibs.LockDevice` (`zadlibs_UDPatch.psc:36`, which adds the inventory item when missing at `:121-123`).
-- **Orgasm rate does not raise arousal (verified in UD's native source, 2026-11-29):** `UpdateArousal` applies only `ArousalRate * ArousalRateMult` (`UnforgivingDevicesNative/src/OrgasmSystem/OrgasmData.cpp:399-404`), while `CalculateOrgasmRate` returns a positive orgasm rate only when arousal is at least `Arousal.fOrgasmThreshold` (default 35) and feeds `CalculateOrgasmProgress`, not arousal (`:538-556`, `:513`). The high-arousal mode therefore adds an arousal rate as well as orgasm rate. The implant's strength 1-5 maps to UD's vibrator keywords 10/25/40/65/85 (VeryWeak, Weak, Vibrating, Strong, VeryStrong) and uses UD's `UD_ArousalMultiplier`/`UD_VibrationMultiplier`; strength 3 equals a standard vibrating piercing (0.05/0.10 defaults give 2.0 A/s and 4.0 O/s). Both shock modes also trigger on `GetOrgasmProgress(actor, 1) > 0.30`, the 0-1 progress value UD shows as a percentage.
+- **Orgasm rate does not raise arousal (verified in UD's native source, 2026-11-29):** `UpdateArousal` applies only `ArousalRate * ArousalRateMult` (`UnforgivingDevicesNative/src/OrgasmSystem/OrgasmData.cpp:399-404`), while `CalculateOrgasmRate` returns a positive orgasm rate only when arousal is at least `Arousal.fOrgasmThreshold` (default 35) and feeds `CalculateOrgasmProgress`, not arousal (`:538-556`, `:513`). Auto relief deliberately adds orgasm rate only, so it does not raise arousal; Denial adds both rates and holds the prevent-orgasm bit. The implant's strength 1-5 maps to UD's vibrator keywords 10/25/40/65/85 (VeryWeak, Weak, Vibrating, Strong, VeryStrong) and uses UD's `UD_ArousalMultiplier`/`UD_VibrationMultiplier`; strength 3 equals a standard vibrating piercing (0.05/0.10 defaults give 2.0 A/s and 4.0 O/s). Auto shock triggers on `GetOrgasmProgress(actor, 1) > 0.30`; Denial uses the 0.90 edge and 0.50 resume.
 - **Denial's orgasm lock and Auto relief's stop (verified in `OrgasmSystem.psc`):** `eOfPreventOrgasm` is flag `0x1` (`OrgasmSystem.psc:91`), read/written with the `GetOrgasmFlags`/`SetOrgasmFlags` natives (`:126-127`). The implant holds that bit for the whole Denial mode, reasserts it on load and each Denial update, and clears only its own bit on exit. Auto relief records `GetOrgasmingCount` (`:120`) when it starts its max-strength orgasm-rate change and stops when the count increases or `IsOrgasming` is true. Shock drops arousal and orgasm progress through the fixed-key timed change; no health damage.
+
+### MCM and implant review fixes (0.3.181)
+
+- **SkyUI MCM:** the quest is `GooBelt_MCM` (`0x000AF7`), Start Game Enabled, Type None, script `GooBelt_MCMConfigScript extends SKI_ConfigBase`. The MCM compiles against the pinned `SRC_SKYUI` source (`tools/deps/PAPYRUS/SRC_SKYUI/SKI_ConfigBase.psc`); SkyUI supplies the runtime PEX. The package's PEX list comes from `Scripts/Source`, so the MCM PEX ships automatically.
+- **Settings:** each option is `StorageUtil` on the player under `GooBelt_Config_<name>`, read through `GooBelt_Utils.ConfigFloat/ConfigInt/ConfigBool` with the old constants as defaults. This keeps old saves unchanged and avoids new properties on existing script instances. The two threshold overrides write the existing `GooBelt_EvolutionThresholdOverride` and `GooBelt_PureGooThresholdOverride` globals.
+- **Two Nicole waits:** Goo Protection's return is `GooBelt_QuestController.NicoleReturnTime` set to `GooBelt_Utils.NicoleReturnDays()` (default 3.0; `Scripts/Source/GooBelt_QuestController.psc:239`). The Pure Goo Suit research is `GooBelt_Utils.PureGooResearchDays()` (default 4.0; `Scripts/Source/GooBelt_PureGooSuitQuestScript.psc:374`, originally `ResearchDays = 4.0`). Both are on the MCM Quests page.
+- **One-second implant ticker:** UD's device update defaults to `UD_UpdateTime = 5.0` (`tools/deps/UnforgivingDevices/Scripts/Source/UD_Config.psc:136`), so the implant's 3 s shock/denial timers were not real. The MCM's forced player alias runs `GooBelt_ImplantTickerScript` every second and calls `GooBelt_ImplantRenderScript.FastTick()`; `FastTick` is also called from UD's `OnUpdatePost`. Both paths are state-guarded, so repeated calls are harmless.
+- **Review fixes:** the implant no longer calls `libs.SetVibrating`/`libs.StopVibrating`, so it cannot stop other UD vibrators; `ResetAfterLoad` detects `Utility.GetCurrentRealTime()` restarting and resets deadlines and the sound instance; `ApplyShock` uses a fixed 35-arousal drop rather than `_strength`; the belt menu disables Struggle/Cut/Escape and a refused removal calls `ResetHealth()`; Back returns false so UD's device menu stays open.
+- **Debug ring actions:** Remove uses `GooBelt_NicoleMarriageScript.RemoveRing()` (authorized, destroy, leaves marriage state and ring controls) and Install uses `LockRing()` (post-wedding path, may re-hire Nicole). Both are behind confirmation MESGs.

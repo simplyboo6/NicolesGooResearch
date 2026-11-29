@@ -16,7 +16,7 @@
 | Journal access | The journal can be read before the guard or Wylandriah; reading it starts the quest and skips to stage 30 |
 | Alternate entry | Wylandriah can be spoken to before a guard; she starts the quest at stage 20 |
 | Belt recipe | Unlocked by reading Nicole's journal |
-| Nicole return | **3 game days** after the belt is equipped |
+| Nicole return | **3 game days** after the belt is equipped (tunable on the MCM Quests page, 1–14 days) |
 | Goo test | Nicole offers **"Okay (eat goo)"** or **"Maybe later"**. **Okay** force-feeds one exact `UD_ConcentratedBlackGoo` (`1553DF:UnforgivingDevices.esp`) via `EquipItem`; **Maybe later** leaves the quest at stage 50 and can be retried. |
 | Nicole after test | Nothing changes visibly: Nicole's Goo-Steel belt and bra sit under her robes (hidden by DD NG's hider); her dialogue still refers to the belt |
 | Key source | Nicole sells the actual Soul Key item for 1 filled Black Soul Gem + 500 septims |
@@ -175,7 +175,7 @@ Sources: [Bethesda Tutorial: Dialogue](https://ck.uesp.net/wiki/Bethesda_Tutoria
     10 and 20, and display objective 30;
   - if the quest is at stage 20, advance normally to stage 30;
   - if the player already wears the Goo-Steel Chastity Belt, immediately advance to stage 40 and start the
-    three-game-day timer;
+    three-game-day timer (MCM-tunable, default 3 days; see [MCM](../mcm.md));
   - show `Nicole's notes have unlocked the Goo-Steel Chastity Belt recipe.`
 - Reading at stage 30 or later must be idempotent: unlock the recipe if needed, do not reset the
   quest stage, objectives, or return timer.

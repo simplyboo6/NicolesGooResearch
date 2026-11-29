@@ -55,8 +55,8 @@ The Warded belt and bra also put back a plug or piercing removed from under them
 
 - If the belt or bra is put on while a device it is meant to block is attached, it cannot be
   removed for a period of time.
-- The period is one roll of 1 to 3.5 game days per equip (fractional), multiplied by the number
-  of such devices (all four devices across belt and bra give 4 to 14 days).
+- The period is one roll of 1 to 3.5 game days per equip by default (fractional; MCM-tunable on the Quests page),
+  multiplied by the number of such devices (all four devices across belt and bra give 4 to 14 days by default).
 - Lockouts add together: attaching the belt over plugs and then the bra over piercings gives a
   total equal to both periods added.
 - When a lockout begins for the player, a popup reads "The goo fiercely reacts to the devices it's
@@ -78,7 +78,7 @@ The Warded belt and bra also put back a plug or piercing removed from under them
   there is no time display, because Nicole tells the player in the Trapped in Wards quest
   ([Trapped in Wards quest](../quests/trapped-in-wards.md#trapped-in-wards-quest)).
 - Works for any wearer, since the check is a timestamp. The Goo-Steel items are unaffected.
-- Every lockout is capped at 30 game days from now (`MaxLockoutDays`): device-triggered rolls,
+- Every lockout is capped at 30 game days from now by default (`MaxLockoutDays`; MCM-tunable on the Quests page): device-triggered rolls,
   days held for Nicole (held days never exceed 30 minus the days already running), Nicole's
   release, and manual extensions are all clamped. A clamp that cuts days shows "The wards can
   hold you no longer than a month." (top-left) and is traced.

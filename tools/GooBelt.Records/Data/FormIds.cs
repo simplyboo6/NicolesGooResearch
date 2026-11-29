@@ -643,6 +643,11 @@ internal static class FormIds
     public static readonly FormKey ImplantSpecialMsg = Id(0x000AF5);
     public static readonly FormKey ImplantStrengthMsg = Id(0x000AF6);
 
+    // The MCM quest and its two Nicole's Ring confirmation messages (docs/spec/mcm.md).
+    public static readonly FormKey McmQuest = Id(0x000AF7);
+    public static readonly FormKey McmRemoveRingMsg = Id(0x000AF8);
+    public static readonly FormKey McmInstallRingMsg = Id(0x000AF9);
+
     // 0x000AEF was the GooBelt_TemperProbe debug global (T-probe 2), removed in 0.3.158 with the tempering feature; it stays retired, never reuse it.
 
     /// <summary>Every FormKey declared above, named fields and computed tables alike.</summary>

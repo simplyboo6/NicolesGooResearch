@@ -1,0 +1,97 @@
+using Mutagen.Bethesda.Plugins;
+using Mutagen.Bethesda.Skyrim;
+
+namespace GooBelt.Records;
+
+// The SkyUI MCM (docs/spec/mcm.md). Expectations are written out independently of the builder.
+internal static class McmVerifier
+{
+    private static readonly FormKey McmQuestKey = new(GameForms.GooBelt, 0xAF7);
+    private static readonly FormKey RemoveRing = new(GameForms.GooBelt, 0xAF8);
+    private static readonly FormKey InstallRing = new(GameForms.GooBelt, 0xAF9);
+
+    public static void Verify(VerificationContext context, string repoRoot)
+    {
+        var mod = context.Mod;
+        var quest = mod.Quests.SingleOrDefault(candidate => candidate.FormKey == McmQuestKey);
+        context.Check("the MCM quest exists at 000AF7 as GooBelt_MCM",
+            quest?.EditorID == "GooBelt_MCM" && quest.Flags.HasFlag(Quest.Flag.StartGameEnabled)
+            && quest.Type == Quest.TypeEnum.None && quest.Stages.Count == 0 && quest.Objectives.Count == 0);
+        if (quest is null)
+        {
+            return;
+        }
+
+        var script = quest.VirtualMachineAdapter?.Scripts.SingleOrDefault(candidate => candidate.Name == "GooBelt_MCMConfigScript");
+        context.Check("the MCM carries GooBelt_MCMConfigScript",
+            script is not null && quest.VirtualMachineAdapter!.Scripts.Count == 1);
+        if (script is not null)
+        {
+            context.Check("the MCM links the two threshold globals, the init quest, the implant, the marriage quest and both confirmations",
+                context.ObjectProperty(script, "EvolutionThresholdOverride") == FormIds.EvolutionThresholdOverride
+                && context.ObjectProperty(script, "PureGooThresholdOverride") == FormIds.PureGooThresholdOverride
+                && context.ObjectProperty(script, "InitQuest") == FormIds.InitQuest
+                && context.ObjectProperty(script, "ImplantRendered") == FormIds.ImplantRendered
+                && context.ObjectProperty(script, "Marriage") == FormIds.NicoleMarriageQuest
+                && context.ObjectProperty(script, "ConfirmRemoveRing") == RemoveRing
+                && context.ObjectProperty(script, "ConfirmInstallRing") == InstallRing);
+        }
+
+        var alias = quest.Aliases.SingleOrDefault(candidate => candidate.ID == 0);
+        context.Check("the MCM has the forced player alias for the one-second implant ticker",
+            alias?.Name == "Player" && alias.ForcedReference.FormKeyNullable == GameForms.PlayerRef);
+        var aliasScript = quest.VirtualMachineAdapter?.Aliases
+            .SingleOrDefault(candidate => candidate.Property.Alias == 0)?.Scripts
+            .SingleOrDefault(candidate => candidate.Name == "GooBelt_ImplantTickerScript");
+        context.Check("the MCM player alias carries GooBelt_ImplantTickerScript linked to the implant rendered record",
+            aliasScript is not null && context.ObjectProperty(aliasScript, "ImplantRendered") == FormIds.ImplantRendered);
+
+        VerifyConfirmation(context, RemoveRing, "GooBelt_MCMRemoveRingMsg");
+        VerifyConfirmation(context, InstallRing, "GooBelt_MCMInstallRingMsg");
+        VerifySource(context, repoRoot);
+    }
+
+    private static void VerifyConfirmation(VerificationContext context, FormKey key, string editorId)
+    {
+        var message = context.Mod.Messages.SingleOrDefault(candidate => candidate.FormKey == key);
+        context.Check($"the MCM confirmation {editorId} exists as a two-button message box",
+            message?.EditorID == editorId && message.Flags.HasFlag(Message.Flag.MessageBox)
+            && message.MenuButtons.Count == 2
+            && message.MenuButtons[0].Text.String == "Yes" && message.MenuButtons[1].Text.String == "No");
+    }
+
+    private static void VerifySource(VerificationContext context, string repoRoot)
+    {
+        var path = Path.Combine(repoRoot, "Scripts", "Source", "GooBelt_MCMConfigScript.psc");
+        var ticker = Path.Combine(repoRoot, "Scripts", "Source", "GooBelt_ImplantTickerScript.psc");
+        context.Check("the MCM config and ticker sources exist",
+            File.Exists(path) && File.Exists(ticker));
+        if (!File.Exists(path) || !File.Exists(ticker))
+        {
+            return;
+        }
+
+        var source = File.ReadAllText(path);
+        var tick = File.ReadAllText(ticker);
+        context.Check("the MCM has the Implant, Quests and Debug pages",
+            source.Contains("Pages[0] = \"Implant\"", StringComparison.Ordinal)
+            && source.Contains("Pages[1] = \"Quests\"", StringComparison.Ordinal)
+            && source.Contains("Pages[2] = \"Debug\"", StringComparison.Ordinal));
+        context.Check("the MCM exposes both Nicole waits and the lockout tunables",
+            source.Contains("NicoleReturnDays", StringComparison.Ordinal)
+            && source.Contains("PureGooResearchDays", StringComparison.Ordinal)
+            && source.Contains("WardedLockoutMinDays", StringComparison.Ordinal)
+            && source.Contains("WardedLockoutMaxDays", StringComparison.Ordinal)
+            && source.Contains("WardedLockoutCapDays", StringComparison.Ordinal));
+        context.Check("the Debug page has both ring actions and the implant install/stop",
+            source.Contains("Remove Nicole's Ring", StringComparison.Ordinal)
+            && source.Contains("Install Nicole's Ring", StringComparison.Ordinal)
+            && source.Contains("Install Goo Implant", StringComparison.Ordinal)
+            && source.Contains("Stop Goo Implant", StringComparison.Ordinal));
+        context.Check("the ticker calls the implant's FastTick every second and re-registers on load",
+            tick.Contains("FastTick()", StringComparison.Ordinal)
+            && tick.Contains("RegisterForSingleUpdate(1.0)", StringComparison.Ordinal)
+            && tick.Contains("OnPlayerLoadGame()", StringComparison.Ordinal)
+            && tick.Contains("GetItemCount(ImplantRendered) > 0", StringComparison.Ordinal));
+    }
+}

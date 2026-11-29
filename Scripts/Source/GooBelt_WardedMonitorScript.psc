@@ -292,7 +292,12 @@ Function ExtendLockout(Actor akActor, Int aiCount)
     EndIf
     Float loc_now = Utility.GetCurrentGameTime()
     Float loc_until = StorageUtil.GetFloatValue(akActor, GooBelt_Utils.WardedLockUntilKey(), 0.0)
-    Float loc_roll = Utility.RandomFloat(LockoutMinDaysPerDevice, LockoutMaxDaysPerDevice)
+    Float loc_min = GooBelt_Utils.ConfigFloat("WardedLockoutMinDays", LockoutMinDaysPerDevice)
+    Float loc_max = GooBelt_Utils.ConfigFloat("WardedLockoutMaxDays", LockoutMaxDaysPerDevice)
+    if loc_min > loc_max
+        loc_min = loc_max
+    endif
+    Float loc_roll = Utility.RandomFloat(loc_min, loc_max)
     Bool loc_isPlayer = akActor == Game.GetPlayer()
 
     if loc_isPlayer && ShouldHold()
@@ -368,7 +373,7 @@ EndFunction
 
 ; Clamps an expiry to MaxLockoutDays from now. Only the player is told: others have no UI.
 Float Function CapUntil(Actor akActor, Float afUntil, Float afNow)
-    Float loc_cap = afNow + MaxLockoutDays
+    Float loc_cap = afNow + GooBelt_Utils.ConfigFloat("WardedLockoutCapDays", MaxLockoutDays)
     if afUntil <= loc_cap
         return afUntil
     endif
@@ -377,7 +382,8 @@ Float Function CapUntil(Actor akActor, Float afUntil, Float afNow)
 EndFunction
 
 Function NotifyCapped(Actor akActor, Float afCutDays)
-    Debug.Trace("GooBelt: lockout on " + akActor + " capped at " + MaxLockoutDays + " day(s), cut " + afCutDays \
+    Debug.Trace("GooBelt: lockout on " + akActor + " capped at " \
+        + GooBelt_Utils.ConfigFloat("WardedLockoutCapDays", MaxLockoutDays) + " day(s), cut " + afCutDays \
         + " day(s)")
     if akActor == Game.GetPlayer()
         Debug.Notification(LockoutCappedMessage)
@@ -426,7 +432,7 @@ Function HoldLockout(Actor akActor, Float afRoll, Int aiCount)
     if loc_remaining < 0.0
         loc_remaining = 0.0
     endif
-    Float loc_room = MaxLockoutDays - loc_remaining
+    Float loc_room = GooBelt_Utils.ConfigFloat("WardedLockoutCapDays", MaxLockoutDays) - loc_remaining
     if loc_room < 0.0
         loc_room = 0.0
     endif

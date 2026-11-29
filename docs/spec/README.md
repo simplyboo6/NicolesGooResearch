@@ -13,6 +13,7 @@ sources.
 | File | Contents |
 | --- | --- |
 | [conventions.md](conventions.md) | Build and packaging contract, manual CK residue, packaging, record and FormID conventions, verification policy. |
+| [mcm.md](mcm.md) | The SkyUI MCM: implant, quest and debug options, per-save storage and the one-second implant ticker. |
 | [npcs-and-places.md](npcs-and-places.md) | Wylandriah, Nicole, Nicole's backstory and the farmhouse. |
 | [devices/goo-steel.md](devices/goo-steel.md) | The Goo-Steel Chastity Belt, the Goo-Steel Chastity Bra and the Soul Key. |
 | [devices/warded.md](devices/warded.md) | The Warded Goo-Steel set, warding scope, the removal lockout and put-back of covered devices. |

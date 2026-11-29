@@ -165,7 +165,7 @@ While she is researching she is at home on her normal schedule, and a new topic 
 
 > Well, but quicker with fewer interruptions.
 
-Four game days after the conversation above, the objective changes to "I wonder how Nicole's doing.
+Four game days after the conversation above (tunable on the MCM Quests page, default 4), the objective changes to "I wonder how Nicole's doing.
 I should go and check on her.", and Nicole changes outfit.
 
 ## Nicole's new outfit
@@ -427,7 +427,7 @@ map-marker reference aliases, all forced to Yngol Barrow records and none reserv
 | 10 | "Okay" accepted; Yngol Barrow aliases filled; player's suit locked; Nicole follows in her hood | Defeat the guardian of <ruin> |
 | 50 | Boss dead | Talk to Nicole |
 | 60 | Nicole's Blocking test speech finished; player's suit removed; start time recorded | Visit Nicole in a few days (no marker) |
-| 70 | Four game days after stage 60; outfit change | I wonder how Nicole's doing. I should go and check on her. |
+| 70 | Four game days after stage 60 (MCM-tunable, default 4); outfit change | I wonder how Nicole's doing. I should go and check on her. |
 | 100 | "I like the new suit" chosen; recipes unlocked; `PotentialFollowerFaction` | none (complete) |
 
 - **Waiting** is a script state with its own objective ("Return to Nicole at <ruin>"), not a stage,

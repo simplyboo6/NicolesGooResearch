@@ -20,8 +20,8 @@ other device. It is **console/debug-only** for now: there is no recipe and no qu
   - the Special menu is hidden and the device menu's lock controls are disabled;
   - opening the device menu shows a notice with the current mode, e.g.
     "Implant: Auto relief (sealed by belt)."
-  Removing the belt restores the controls. Off stays Off if a belt goes on while the implant is
-  Off. The check uses `Actor.WornHasKeyword(zad_DeviousBelt)`, so our belts and other mods' DD
+  Removing the belt restores the controls. The menu's Struggle, Cut and Escape entries are also
+  disabled. Off stays Off if a belt goes on while the implant is Off. The check uses `Actor.WornHasKeyword(zad_DeviousBelt)`, so our belts and other mods' DD
   belts behave the same.
 
 ## Acquisition (console)
@@ -65,7 +65,7 @@ progress. Examples:
 - `Mode: Auto shock` / `State: Watching: arousal > 30 or progress > 30%`
 - `Mode: Denial` / `State: Vibrating; orgasm prevented`
 
-The belt notice covers the same information while the Special menu is hidden.
+While the Special menu is hidden, the belt notice names the current mode but does not show the full status.
 
 ### Strength
 
@@ -108,12 +108,18 @@ plays only DD's shock effect.
 "Orgasm progress" is `OrgasmSystem.GetOrgasmProgress(actor, 1)` (0-1, shown by UD as a percentage),
 not the Op/s orgasm rate.
 
+The implant's timers run from a one-second ticker on the MCM quest's player alias, so the 3 s shock and
+denial intervals are real even though UD's device update defaults to 5 s. The thresholds, cooldowns
+and sound toggle are exposed on the MCM's Implant page ([MCM](../mcm.md)); the script defaults are
+the values above.
+
 ### Shock lowering
 
 Both shock uses (Auto shock and the Denial edge) cast DD's own `ShockEffect` (`libs.shockeffect`) and
 apply one timed `OrgasmSystem` change with the fixed key `GooBelt.Implant.Shock`: 8 seconds, a
-negative arousal rate and `-2.0` orgasm rate. It lowers arousal and orgasm progress. The fixed key
-refreshes the change instead of stacking it. No health damage and no tears.
+fixed -35/8 arousal rate and `-2.0` orgasm rate. It lowers arousal and orgasm progress; the drop does
+not scale with the selected vibration strength. The fixed key refreshes the change instead of stacking
+it. No health damage and no tears.
 
 ## Compatibility
 

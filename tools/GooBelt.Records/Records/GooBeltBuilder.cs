@@ -111,6 +111,7 @@ internal static class GooBeltBuilder
         BondageCombat.Build(mod);
         WardedMenu.Build(mod);
         ImplantMenu.Build(mod);
+        Mcm.Build(mod);
         NicoleControlsMenu.Build(mod);
 
         var manual = ManualSource.Load(options.CkSource);

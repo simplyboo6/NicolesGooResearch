@@ -1,7 +1,7 @@
 Scriptname GooBelt_PureGooSuitQuestScript extends Quest
 {The Pure Goo Suit: Nicole joins the player as a temporary companion to test her suit in Yngol Barrow, \
     waits at its map marker when the
- player leaves early, goes home after the boss dies, changes into the armored Red Soul-Goo suit four game days later, \
+ player leaves early, goes home after the boss dies, changes into the armored Red Soul-Goo suit after the configured research wait (default four game days), \
      unlocks
  the armored recipes and may then join as a vanilla follower.}
 
@@ -59,6 +59,7 @@ Bool _enteredRuin = False
 Float _waitStart = 0.0
 Float _backstopStart = 0.0
 Float _researchStart = 0.0
+Float _researchDuration = 0.0
 ; A notification is waiting for the dialogue menu to close.
 Bool _recipeNotificationPending = False
 ; Guards so a game load in the middle of a fitting or removal does not start a second thread over the same pieces.
@@ -334,7 +335,8 @@ Function TestDiscussed()
     RemoveSuit()
     SendNicoleHome()
     _researchStart = Utility.GetCurrentGameTime()
-    Debug.Trace("GooBelt: The Pure Goo Suit research started at game time " + _researchStart)
+    _researchDuration = GooBelt_Utils.PureGooResearchDays()
+    Debug.Trace("GooBelt: The Pure Goo Suit research started for " + _researchDuration + " days at game time " + _researchStart)
     CheckTimers()
 EndFunction
 
@@ -371,7 +373,11 @@ Function CheckTimers()
             loc_next = loc_left
         endif
     elseif loc_stage == 60 && _researchStart > 0.0
-        loc_left = ResearchDays * 24.0 - (loc_now - _researchStart) * 24.0
+        Float loc_duration = _researchDuration
+        if loc_duration <= 0.0
+            loc_duration = GooBelt_Utils.PureGooResearchDays()
+        endif
+        loc_left = loc_duration * 24.0 - (loc_now - _researchStart) * 24.0
         if loc_left <= 0.0
             ResearchDone()
             return
@@ -411,7 +417,7 @@ Function WaitExpired()
     Stop()
 EndFunction
 
-; Four game days after the talk: Nicole changes into the Red suit and the player is asked to visit.
+; After the configured research wait (default four game days): Nicole changes into the Red suit and the player is asked to visit.
 Function ResearchDone()
     _researchStart = 0.0
     SetObjectiveCompleted(60, True)

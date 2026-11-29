@@ -1,0 +1,26 @@
+Scriptname GooBelt_ImplantTickerScript extends ReferenceAlias
+{Runs the worn Goo Implant's FastTick every second, so its 3 s shock/denial timers are real even though UD's default device
+ update is 5 s. Lives on the MCM quest's player alias, which is start-game enabled and re-registers after every load.}
+
+Armor Property ImplantRendered Auto
+
+Event OnInit()
+    RegisterForSingleUpdate(1.0)
+EndEvent
+
+Event OnPlayerLoadGame()
+    RegisterForSingleUpdate(1.0)
+EndEvent
+
+Event OnUpdate()
+    UDCustomDeviceMain loc_main = GooBelt_Utils.UdMain()
+    Actor loc_actor = GetActorRef()
+    if loc_main && loc_actor && ImplantRendered && loc_actor.GetItemCount(ImplantRendered) > 0
+        GooBelt_ImplantRenderScript loc_implant = \
+            loc_main.getDeviceScriptByRender(loc_actor, ImplantRendered) as GooBelt_ImplantRenderScript
+        if loc_implant
+            loc_implant.FastTick()
+        endif
+    endif
+    RegisterForSingleUpdate(1.0)
+EndEvent
