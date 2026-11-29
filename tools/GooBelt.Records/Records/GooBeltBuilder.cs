@@ -81,6 +81,9 @@ internal static class GooBeltBuilder
         Items.BuildLatexAssets(mod, sources.ExpansionArmature(GameForms.BeltLatexBlackArmature), belts);
         Items.BuildBraLatexAssets(mod, sources.ExpansionArmature(GameForms.BraLatexBlackArmature), bra);
         Items.BuildWardedSet(mod, sources);
+        Items.BuildAbadonBelt(mod, sources);
+        Items.BuildAbadonPetSuit(mod, sources);
+        Items.BuildAbadonPetMark(mod);
         Items.BuildSoulGooHoodArmatures(mod, sources);
         Items.BuildSoulGooSet(mod, sources);
         Items.BuildArmouredSoulGoo(mod, sources);
@@ -111,6 +114,7 @@ internal static class GooBeltBuilder
         BondageCombat.Build(mod);
         WardedMenu.Build(mod);
         ImplantMenu.Build(mod);
+        AbadonMaster.Build(mod);
         Mcm.Build(mod);
         NicoleControlsMenu.Build(mod);
 

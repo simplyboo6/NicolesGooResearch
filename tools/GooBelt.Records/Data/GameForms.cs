@@ -228,6 +228,9 @@ internal static class GameForms
     public static readonly FormKey SoulGooGlovesInventorySource = Key(DeviousExpansion, 0x03D2C6); // zadx_catsuit_gloves_black_Inventory
     public static readonly FormKey SoulGooBootsInventorySource = Key(DeviousExpansion, 0x03D2D4); // zadx_catsuit_balletboots_black_Inventory
     public static readonly FormKey SoulGooHoodInventorySource = Key(DeviousExpansion, 0x03D859); // zadx_hood_rubber_openeyesmouth_black_Inventory
+    // The Abadon Master's temporary Pet task suit: DD Expansion's Black Leather Pet Suit.
+    public static readonly FormKey PetSuitBlackInventory = Key(DeviousExpansion, 0x04ACE8);
+    public static readonly FormKey PetSuitBlackRendered = Key(DeviousExpansion, 0x04ACE9);
     public static readonly FormKey SoulGooBeltArmature = Key(DeviousExpansion, 0xA20020);
     // DD's Red and White Ebonite belts behind the Red and White Soul-Goo Chastity Belts. Their rendered ARMOs
     // (0xA20027, 0xA20029) are not used: the build links the ARMAs below from our own rendered records.
@@ -478,6 +481,15 @@ internal static class GameForms
     public static readonly FormKey LocTypeFalmerHive = Key(Skyrim, 0x000130E4); // LocTypeFalmerHive (keyword)
     public static readonly FormKey LocTypeWarlockLair = Key(Skyrim, 0x000130EC); // LocTypeWarlockLair (keyword)
     public static readonly FormKey LocTypeVampireLair = Key(Skyrim, 0x000130EB); // LocTypeVampireLair (keyword)
+
+    // The Abadon Master safety gate and Pet locations (docs/spec/devices/abadon-master.md).
+    public static readonly FormKey LocTypeDungeon = Key(Skyrim, 0x000130DB); // LocTypeDungeon (keyword)
+    public static readonly FormKey LocTypeCity = Key(Skyrim, 0x00013168); // LocTypeCity (keyword)
+    public static readonly FormKey LocTypeTown = Key(Skyrim, 0x00013166); // LocTypeTown (keyword)
+    public static readonly FormKey LocTypeInn = Key(Skyrim, 0x0001CB87); // LocTypeInn (keyword)
+    public static readonly FormKey LocTypeDwelling = Key(Skyrim, 0x000130DC); // LocTypeDwelling (keyword)
+    public static readonly FormKey LocTypeHouse = Key(Skyrim, 0x0001CB85); // LocTypeHouse (keyword)
+    public static readonly FormKey LocTypePlayerHouse = Key(Skyrim, 0x000FC1A3); // LocTypePlayerHouse (keyword)
     public static readonly FormKey WIFollowerCommentNode = Key(Skyrim, 0x0004C729); // WIFollowerCommentNode (Story Manager quest node)
     public static readonly FormKey WIFollowerCommentNodeParent = Key(Skyrim, 0x0001379A); // The Script Event node above it
     public static readonly FormKey WIFollowerCommentNodePreviousSibling = Key(Skyrim, 0x00047AE9); // DGIntimidateQuestNode

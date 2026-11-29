@@ -21,7 +21,16 @@ Int Property MenuAutoRelief = 2 AutoReadOnly
 Int Property MenuAutoShock = 3 AutoReadOnly
 Int Property MenuDenial = 4 AutoReadOnly
 Int Property MenuStrength = 5 AutoReadOnly
-Int Property MenuBack = 6 AutoReadOnly
+
+; The implant is permanent, so the Abadon Master entry sits after Set strength and Back follows it. These are functions,
+; not properties: an existing save's implant instance must not depend on a newly added property being filled.
+Int Function MenuAbadonIndex() Global
+    return 6
+EndFunction
+
+Int Function MenuBackIndex() Global
+    return 7
+EndFunction
 
 Int Property StrengthCount = 5 AutoReadOnly
 Float Property ReliefThreshold = 50.0 AutoReadOnly
@@ -99,6 +108,61 @@ EndFunction
 
 Bool Function IsBeltWorn(Actor akActor)
     return akActor && libs && akActor.WornHasKeyword(libs.zad_DeviousBelt)
+EndFunction
+
+; The contract controller is looked up at runtime so no new property is needed on an existing implant instance.
+GooBelt_AbadonMasterScript Function AbadonMaster()
+    return GooBelt_Utils.AbadonMaster()
+EndFunction
+
+Bool Function IsAbadonActive()
+    GooBelt_AbadonMasterScript loc_ab = AbadonMaster()
+    return loc_ab && loc_ab.IsActive()
+EndFunction
+
+; The entry is available whenever no belt seals the implant; while a belt is worn it is shown only for an active
+; contract that allowed early release, so the status/early-release entry remains reachable.
+Bool Function ShowsAbadonEntry(Actor akWearer)
+    GooBelt_AbadonMasterScript loc_ab = AbadonMaster()
+    if !loc_ab || !akWearer
+        return False
+    endif
+    if IsBeltWorn(akWearer)
+        return loc_ab.IsActive() && loc_ab.CanShowEarlyReleaseEntry()
+    endif
+    return True
+EndFunction
+
+; The Abadon Master owns the implant's vibration, shock and orgasm lock while its contract runs. These wrappers use the
+; same keys and formulas as the implant's own modes, but the contract picks the strength; the normal mode buttons are
+; hidden meanwhile.
+Function AbadonVibrate(Int aiStrength)
+    Actor loc_wearer = GetWearer()
+    if !loc_wearer || !UDCDmain
+        return
+    endif
+    RemoveVibe()
+    Float loc_arousal = aiStrength * UDCDmain.UD_ArousalMultiplier * UD_ArousalMult
+    Float loc_orgasm = aiStrength * UDCDmain.UD_VibrationMultiplier * UD_OrgasmMult
+    OrgasmSystem.AddOrgasmChange(loc_wearer, VibeKey(), 0, 0x200, loc_orgasm, 0.0, 1.0)
+    OrgasmSystem.UpdateOrgasmChangeVar(loc_wearer, VibeKey(), 9, loc_arousal, 1)
+    StartVibSoundForStrength(aiStrength)
+EndFunction
+
+Function AbadonStopVibration()
+    RemoveVibe()
+EndFunction
+
+Function AbadonShock()
+    ApplyShock()
+EndFunction
+
+Function AbadonPreventOrgasm()
+    SetPreventOrgasm()
+EndFunction
+
+Function AbadonClearPreventOrgasm()
+    ClearPreventOrgasm()
 EndFunction
 
 ; The 1-5 menu strength on UD's own vibrator scale, so strength 3 matches a standard vibrating genital piercing.
@@ -329,6 +393,17 @@ String Function _GetSpecialActionsMenuText()
     loc_res += UDMTF.FontBegin(aiFontSize = UDMTF.FontSize, asColor = UDMTF.TextColorDefault)
     loc_res += UDMTF.ParagraphBegin(asAlign = "center")
     loc_res += UDMTF.LineGap()
+    if IsAbadonActive()
+        GooBelt_AbadonMasterScript loc_ab = AbadonMaster()
+        if loc_ab
+            String loc_short = loc_ab.ShortStatus()
+            if loc_short != ""
+                loc_res += UDMTF.Text(loc_short)
+                loc_res += UDMTF.LineBreak()
+                loc_res += UDMTF.LineGap()
+            endif
+        endif
+    endif
     loc_res += UDMTF.Text("Mode: " + ModeName())
     loc_res += UDMTF.LineBreak()
     loc_res += UDMTF.Text("State: " + ModeState())
@@ -355,11 +430,23 @@ Bool Function ProcessImplantChoice(Int msgChoice)
         return False
     endif
     if IsBeltWorn(loc_wearer)
+        if msgChoice == MenuAbadonIndex()
+            OpenAbadon()
+            return True
+        endif
         Debug.Notification("Implant: " + ModeName() + " (sealed by belt).")
         return False
     endif
 
-    if msgChoice == MenuOff
+    if msgChoice == MenuAbadonIndex()
+        OpenAbadon()
+        return True
+    elseif msgChoice == MenuBackIndex()
+        return False
+    elseif IsAbadonActive() && msgChoice != MenuStrength
+        ; The Master owns the implant while its contract runs; only the strength picker remains available.
+        return False
+    elseif msgChoice == MenuOff
         _mode = ModeOff
         StopVibeAndShock()
         Debug.Notification("The implant falls silent.")
@@ -398,8 +485,6 @@ Bool Function ProcessImplantChoice(Int msgChoice)
                 Debug.Notification("The implant's vibration strength is now " + _strength + " (" + StrengthName() + ").")
             endif
         endif
-    elseif msgChoice == MenuBack
-        return False
     else
         return False
     endif
@@ -407,13 +492,20 @@ Bool Function ProcessImplantChoice(Int msgChoice)
     return True
 EndFunction
 
+Function OpenAbadon()
+    GooBelt_AbadonMasterScript loc_ab = AbadonMaster()
+    if !loc_ab
+        Debug.Notification("The Abadon Master is not ready.")
+    elseif loc_ab.IsActive()
+        loc_ab.OpenStatus()
+    else
+        loc_ab.BeginContractFlow()
+    endif
+EndFunction
+
 Bool Function proccesSpecialMenu(Int msgChoice)
     Actor loc_wearer = GetWearer()
     if loc_wearer == Game.GetPlayer()
-        if IsBeltWorn(loc_wearer)
-            Debug.Notification("Implant: " + ModeName() + " (sealed by belt).")
-            return False
-        endif
         return ProcessImplantChoice(msgChoice)
     endif
     return parent.proccesSpecialMenu(msgChoice)
@@ -422,10 +514,6 @@ EndFunction
 Bool Function proccesSpecialMenuWH(Actor akSource, Int msgChoice)
     Actor loc_wearer = GetWearer()
     if loc_wearer == Game.GetPlayer()
-        if IsBeltWorn(loc_wearer)
-            Debug.Notification("Implant: " + ModeName() + " (sealed by belt).")
-            return False
-        endif
         return ProcessImplantChoice(msgChoice)
     endif
     return parent.proccesSpecialMenuWH(akSource, msgChoice)
@@ -437,14 +525,18 @@ Function UpdateImplantMenu()
         return
     endif
 
-    if IsBeltWorn(loc_wearer)
+    Bool loc_belt = IsBeltWorn(loc_wearer)
+    Bool loc_abEntry = ShowsAbadonEntry(loc_wearer)
+    Bool loc_abActive = IsAbadonActive()
+
+    if loc_belt
         UDCDmain.currentDeviceMenu_switch1 = False
         UDCDmain.currentDeviceMenu_switch2 = False
         UDCDmain.currentDeviceMenu_switch3 = False
         UDCDmain.currentDeviceMenu_switch4 = False
         UDCDmain.currentDeviceMenu_switch5 = False
-        UDCDmain.currentDeviceMenu_switch6 = False
-        UDCDmain.currentDeviceMenu_allowSpecialMenu = False
+        UDCDmain.currentDeviceMenu_switch6 = loc_abEntry
+        UDCDmain.currentDeviceMenu_allowSpecialMenu = loc_abEntry
         UDCDmain.currentDeviceMenu_allowLockMenu = False
         UDCDmain.currentDeviceMenu_allowkey = False
         UDCDmain.currentDeviceMenu_allowlockpick = False
@@ -457,11 +549,13 @@ Function UpdateImplantMenu()
         return
     endif
 
-    UDCDmain.currentDeviceMenu_switch1 = _mode != ModeOff
-    UDCDmain.currentDeviceMenu_switch2 = _mode != ModeManual
-    UDCDmain.currentDeviceMenu_switch3 = _mode != ModeAutoRelief
-    UDCDmain.currentDeviceMenu_switch4 = _mode != ModeAutoShock
-    UDCDmain.currentDeviceMenu_switch5 = _mode != ModeDenial
+    ; During a contract the Master owns the modes; only Set strength, the Abadon Master entry and Back stay.
+    UDCDmain.currentDeviceMenu_switch1 = !loc_abActive && _mode != ModeOff
+    UDCDmain.currentDeviceMenu_switch2 = !loc_abActive && _mode != ModeManual
+    UDCDmain.currentDeviceMenu_switch3 = !loc_abActive && _mode != ModeAutoRelief
+    UDCDmain.currentDeviceMenu_switch4 = !loc_abActive && _mode != ModeAutoShock
+    UDCDmain.currentDeviceMenu_switch5 = !loc_abActive && _mode != ModeDenial
+    UDCDmain.currentDeviceMenu_switch6 = loc_abEntry
     UDCDmain.currentDeviceMenu_allowSpecialMenu = True
 EndFunction
 
@@ -504,6 +598,11 @@ Function FastTick()
         ResetAfterLoad(loc_now)
     endif
     _lastRealTime = loc_now
+
+    GooBelt_AbadonMasterScript loc_ab = AbadonMaster()
+    if loc_ab
+        loc_ab.Tick()
+    endif
 
     if _mode == ModeOff
         return

@@ -23,6 +23,12 @@ GooBelt_BondageMonitorScript Function BondageMonitor() Global
         as GooBelt_BondageMonitorScript
 EndFunction
 
+; The Abadon Master contract controller. It is start-game enabled, so the lookup is valid before the implant is worn.
+GooBelt_AbadonMasterScript Function AbadonMaster() Global
+    return Game.GetFormFromFile(GooBelt_FormIds.AbadonMasterId(), GooBelt_FormIds.GooBeltPlugin()) \
+        as GooBelt_AbadonMasterScript
+EndFunction
+
 ; The hidden ability the bondage monitor adds to the player to learn when combat starts and ends.
 Spell Function BondageCombatAbility() Global
     return Game.GetFormFromFile(GooBelt_FormIds.BondageCombatAbilityId(), \
@@ -609,6 +615,11 @@ EndFunction
 ; Set on the player (1) while bondage mode is on.
 String Function BondageActiveKey() Global
     return "GooBelt_BondageActive"
+EndFunction
+
+; The Abadon Master's per-save state keys, all on the player. The full key is GooBelt.Abadon.<name>.
+String Function AbadonKey(String asName) Global
+    return "GooBelt.Abadon." + asName
 EndFunction
 
 ; Set on the player (1) around the bondage monitor's own LockDevice calls; GooBelt_EquipScript refuses the bondage items

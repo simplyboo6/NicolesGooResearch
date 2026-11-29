@@ -34,13 +34,20 @@ Int _oidDebugInstall
 Int _oidDebugStop
 Int _oidDebugRemoveRing
 Int _oidDebugInstallRing
+Int _oidAbadonLinger
+Int _oidAbadonStatus
+Int _oidAbadonRelease
+Int _oidAbadonRemoveBelt
+Int _oidAbadonEnd
+Int _oidAbadonComplete
 
 Event OnConfigInit()
     ModName = "Nicole's Goo Research"
-    Pages = new String[3]
+    Pages = new String[4]
     Pages[0] = "Implant"
-    Pages[1] = "Quests"
-    Pages[2] = "Debug"
+    Pages[1] = "Abadon Master"
+    Pages[2] = "Quests"
+    Pages[3] = "Debug"
 EndEvent
 
 Event OnPageReset(String a_page)
@@ -66,6 +73,27 @@ Event OnPageReset(String a_page)
         _oidDenialEdge = AddSliderOption("Edge progress", GooBelt_Utils.ConfigFloat("ImplantDenialEdgeProgress", 0.90) * 100.0, "{0}%")
         _oidDenialResume = AddSliderOption("Resume below", GooBelt_Utils.ConfigFloat("ImplantDenialResumeProgress", 0.50) * 100.0, "{0}%")
         _oidDenialCooldown = AddSliderOption("Cooldown", GooBelt_Utils.ConfigFloat("ImplantDenialCooldownSeconds", 3.0), "{0} s")
+    elseif a_page == "Abadon Master"
+        GooBelt_AbadonMasterScript loc_ab = Abadon()
+        AddHeaderOption("Pet")
+        _oidAbadonLinger = AddSliderOption("Pet failure linger", GooBelt_Utils.ConfigFloat("AbadonPetLingerMinutes", 3.0), "{0} min")
+        AddHeaderOption("Contract")
+        _oidAbadonStatus = AddTextOption("Status", "View")
+        _oidAbadonRelease = -1
+        _oidAbadonRemoveBelt = -1
+        if loc_ab && loc_ab.CanShowEarlyReleaseEntry()
+            _oidAbadonRelease = AddTextOption("Release contract (early)", "Release")
+        endif
+        if loc_ab && loc_ab.IsCompleted() && loc_ab.BeltRendered && Game.GetPlayer().GetItemCount(loc_ab.BeltRendered) > 0
+            _oidAbadonRemoveBelt = AddTextOption("Remove Master's belt", "Remove")
+        endif
+        AddHeaderOption("Debug")
+        _oidAbadonEnd = -1
+        _oidAbadonComplete = -1
+        if loc_ab && loc_ab.IsActive()
+            _oidAbadonEnd = AddTextOption("End contract (debug)", "End")
+            _oidAbadonComplete = AddTextOption("Complete contract (debug)", "Complete")
+        endif
     elseif a_page == "Quests"
         AddHeaderOption("Warded lockout")
         _oidLockoutMin = AddSliderOption("Min days per device", GooBelt_Utils.ConfigFloat("WardedLockoutMinDays", 1.0), "{0} d")
@@ -124,6 +152,35 @@ Event OnOptionSelect(Int a_option)
         GooBelt_Utils.SetConfigBool("McmPureGooOverride", loc_value)
         ApplyPureGooOverride(loc_value)
         ForcePageReset()
+    elseif a_option == _oidAbadonStatus
+        GooBelt_AbadonMasterScript loc_ab = Abadon()
+        if loc_ab
+            Debug.MessageBox(loc_ab.StatusText())
+        endif
+    elseif a_option == _oidAbadonRelease
+        GooBelt_AbadonMasterScript loc_ab = Abadon()
+        if loc_ab
+            loc_ab.OpenStatus()
+        endif
+        ForcePageReset()
+    elseif a_option == _oidAbadonRemoveBelt
+        GooBelt_AbadonMasterScript loc_ab = Abadon()
+        if loc_ab
+            loc_ab.RemoveMasterBelt()
+        endif
+        ForcePageReset()
+    elseif a_option == _oidAbadonEnd
+        GooBelt_AbadonMasterScript loc_ab = Abadon()
+        if loc_ab
+            loc_ab.EndDebug()
+        endif
+        ForcePageReset()
+    elseif a_option == _oidAbadonComplete
+        GooBelt_AbadonMasterScript loc_ab = Abadon()
+        if loc_ab
+            loc_ab.CompleteDebug()
+        endif
+        ForcePageReset()
     elseif a_option == _oidDebugInstall
         if InitQuest
             InitQuest.InstallImplant()
@@ -177,6 +234,8 @@ Event OnOptionDefault(Int a_option)
         SetSliderDefault(_oidNicoleReturn, "NicoleReturnDays", 3.0, "{0} d")
     elseif a_option == _oidResearchDays
         SetSliderDefault(_oidResearchDays, "PureGooResearchDays", 4.0, "{0} d")
+    elseif a_option == _oidAbadonLinger
+        SetSliderDefault(_oidAbadonLinger, "AbadonPetLingerMinutes", 3.0, "{0} min")
     elseif a_option == _oidEvolutionOverride
         GooBelt_Utils.SetConfigBool("McmEvolutionOverride", False)
         ApplyEvolutionOverride(False)
@@ -227,6 +286,8 @@ Event OnOptionSliderOpen(Int a_option)
         SetSliderDialog(_oidNicoleReturn, GooBelt_Utils.NicoleReturnDays(), 3.0, 1.0, 14.0, 1.0)
     elseif a_option == _oidResearchDays
         SetSliderDialog(_oidResearchDays, GooBelt_Utils.PureGooResearchDays(), 4.0, 1.0, 14.0, 1.0)
+    elseif a_option == _oidAbadonLinger
+        SetSliderDialog(_oidAbadonLinger, GooBelt_Utils.ConfigFloat("AbadonPetLingerMinutes", 3.0), 3.0, 0.0, 10.0, 0.5)
     elseif a_option == _oidEvolutionValue
         SetSliderDialog(_oidEvolutionValue, ClampMax(EvolutionValue(), 2000.0), ClampMax(DefaultEvolution(), 2000.0), 100.0, 2000.0, 25.0)
     elseif a_option == _oidPureValue
@@ -287,6 +348,9 @@ Event OnOptionSliderAccept(Int a_option, Float a_value)
     elseif a_option == _oidResearchDays
         GooBelt_Utils.SetConfigFloat("PureGooResearchDays", a_value)
         SetSliderOptionValue(a_option, a_value, "{0} d")
+    elseif a_option == _oidAbadonLinger
+        GooBelt_Utils.SetConfigFloat("AbadonPetLingerMinutes", a_value)
+        SetSliderOptionValue(a_option, a_value, "{0} min")
     elseif a_option == _oidEvolutionValue
         GooBelt_Utils.SetConfigFloat("McmEvolutionThreshold", a_value)
         if GooBelt_Utils.ConfigBool("McmEvolutionOverride", False)
@@ -404,6 +468,10 @@ String Function StrengthLabel(Int aiValue)
         return "4 - Strong"
     endif
     return "5 - Very strong"
+EndFunction
+
+GooBelt_AbadonMasterScript Function Abadon()
+    return GooBelt_Utils.AbadonMaster()
 EndFunction
 
 GooBelt_ImplantRenderScript Function WornImplant()

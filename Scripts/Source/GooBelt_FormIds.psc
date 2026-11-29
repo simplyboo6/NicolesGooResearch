@@ -96,6 +96,56 @@ Int Function ArmorCuirassId() Global
     return 0x6C0EC
 EndFunction
 
+; Skyrim.esm LocTypeDungeon keyword. [Skyrim.esm]
+Int Function LocTypeDungeonId() Global
+    return 0x130DB
+EndFunction
+
+; Skyrim.esm LocTypeCity keyword. [Skyrim.esm]
+Int Function LocTypeCityId() Global
+    return 0x13168
+EndFunction
+
+; Skyrim.esm LocTypeTown keyword. [Skyrim.esm]
+Int Function LocTypeTownId() Global
+    return 0x13166
+EndFunction
+
+; Skyrim.esm LocTypeInn keyword. [Skyrim.esm]
+Int Function LocTypeInnId() Global
+    return 0x1CB87
+EndFunction
+
+; Skyrim.esm LocTypeDwelling keyword. [Skyrim.esm]
+Int Function LocTypeDwellingId() Global
+    return 0x130DC
+EndFunction
+
+; Skyrim.esm LocTypeHouse keyword. [Skyrim.esm]
+Int Function LocTypeHouseId() Global
+    return 0x1CB85
+EndFunction
+
+; Skyrim.esm LocTypePlayerHouse keyword. [Skyrim.esm]
+Int Function LocTypePlayerHouseId() Global
+    return 0xFC1A3
+EndFunction
+
+; Skyrim.esm LocTypeFalmerHive keyword. [Skyrim.esm]
+Int Function LocTypeFalmerHiveId() Global
+    return 0x130E4
+EndFunction
+
+; Skyrim.esm LocTypeWarlockLair keyword. [Skyrim.esm]
+Int Function LocTypeWarlockLairId() Global
+    return 0x130EC
+EndFunction
+
+; Skyrim.esm LocTypeVampireLair keyword. [Skyrim.esm]
+Int Function LocTypeVampireLairId() Global
+    return 0x130EB
+EndFunction
+
 ; Devious Curses' ward charm; resolved at runtime, never a master. [Devious Curses.esp]
 Int Function DcWardCharmId() Global
     return 0x845
@@ -109,6 +159,36 @@ EndFunction
 ; The Goo Vibrating Implant's rendered device. [GooBelt.esp]
 Int Function ImplantRenderedId() Global
     return 0xAF3
+EndFunction
+
+; The Abadon Master controller quest. [GooBelt.esp]
+Int Function AbadonMasterId() Global
+    return 0xAFC
+EndFunction
+
+; The Abadon Master's belt inventory item. [GooBelt.esp]
+Int Function AbadonBeltInventoryId() Global
+    return 0xAFA
+EndFunction
+
+; The Abadon Master's belt rendered device. [GooBelt.esp]
+Int Function AbadonBeltRenderedId() Global
+    return 0xAFB
+EndFunction
+
+; The Abadon Master's Pet suit inventory item. [GooBelt.esp]
+Int Function AbadonPetSuitInventoryId() Global
+    return 0xB03
+EndFunction
+
+; The Abadon Master's Pet suit rendered device. [GooBelt.esp]
+Int Function AbadonPetSuitRenderedId() Global
+    return 0xB04
+EndFunction
+
+; The Abadon Master's Pet destination mark. [GooBelt.esp]
+Int Function AbadonPetMarkId() Global
+    return 0xB05
 EndFunction
 
 ; The arm restraints of bondage mode by kind: 0 armbinder, 1 boxbinder, 2 butterfly, 3 the invisible binding.

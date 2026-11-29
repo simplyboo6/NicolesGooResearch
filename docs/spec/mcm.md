@@ -28,7 +28,7 @@ MCM quest's player alias, so the 3 s shock/denial intervals are real even when U
 
 ### Abadon Master
 
-The page is added with the Abadon Master contract. The start-time choices
+The page is part of the Abadon Master contract. The start-time choices
 (early release, strictness, confinement and belt) are made in the implant's
 contract flow, not here; the page shows the current contract and its
 settings.
@@ -96,6 +96,5 @@ The ring actions detect “not worn” and “already worn” and notify instead
 ## Verification
 
 `McmVerifier` checks the quest, SGE flag, script and linked properties, the ticker alias and its script, both confirmation
-MESGs, and the source's pages, options, waits and Debug actions; when the Abadon Master page is added, it also checks that
-page and its linger setting. `tools/compile-papyrus.sh` compiles the MCM against the pinned SkyUI source; the package
+MESGs, and the source's pages, options, waits and Debug actions; it also checks the Abadon Master page and its linger setting. `tools/compile-papyrus.sh` compiles the MCM against the pinned SkyUI source; the package
 derives its PEX list from `Scripts/Source`.

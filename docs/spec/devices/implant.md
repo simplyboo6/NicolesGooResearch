@@ -47,7 +47,7 @@ cqf GooBelt_InitQuest InstallImplant
 
 ## Controls
 
-Seven buttons, in fixed order (the script resolves absolute indices):
+Eight buttons, in fixed order (the script resolves absolute indices):
 
 | Index | Button | Shown when |
 | --- | --- | --- |
@@ -56,11 +56,12 @@ Seven buttons, in fixed order (the script resolves absolute indices):
 | 2 | Auto relief | mode is not Auto relief |
 | 3 | Auto shock | mode is not Auto shock |
 | 4 | Denial | mode is not Denial |
-| 5 | Set strength | always |
-| 6 | `(Back)` | always |
+| 5 | Set strength | no Abadon Master contract is active |
+| 6 | Abadon Master | always when no belt is worn; while belted only for an active contract that allowed early release |
+| 7 | `(Back)` | always |
 
-There is no Remove entry: the implant is permanent. The planned [Abadon
-Master](abadon-master.md) entry will be inserted before `(Back)` when it is implemented.
+There is no Remove entry: the implant is permanent. The [Abadon
+Master](abadon-master.md) entry opens its contract flow, or its status/early-release entry when a contract is active.
 
 Selecting a mode turns it on. "Set strength" only changes the stored strength; it does not change
 the mode. It refreshes Manual or Denial if either is active.
@@ -152,7 +153,7 @@ implant to Off.
 ## Verification
 
 `ImplantVerifier` asserts the records, the exact keyword sets, the engine Quest Item flag, the
-scripts and their properties, the seven menu buttons, and the script source's belt control seal,
+scripts and their properties, the eight menu buttons, and the script source's belt control seal,
 Auto relief cycle, Denial prevent-orgasm flag, shock cadence, dynamic status header and absence of
 health damage. The focused gate is
 `tools/quick-check.sh`; the full gate is `tools/build-package.sh <version>`.

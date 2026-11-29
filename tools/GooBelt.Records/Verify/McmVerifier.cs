@@ -73,10 +73,18 @@ internal static class McmVerifier
 
         var source = File.ReadAllText(path);
         var tick = File.ReadAllText(ticker);
-        context.Check("the MCM has the Implant, Quests and Debug pages",
+        context.Check("the MCM has the Implant, Abadon Master, Quests and Debug pages",
             source.Contains("Pages[0] = \"Implant\"", StringComparison.Ordinal)
-            && source.Contains("Pages[1] = \"Quests\"", StringComparison.Ordinal)
-            && source.Contains("Pages[2] = \"Debug\"", StringComparison.Ordinal));
+            && source.Contains("Pages[1] = \"Abadon Master\"", StringComparison.Ordinal)
+            && source.Contains("Pages[2] = \"Quests\"", StringComparison.Ordinal)
+            && source.Contains("Pages[3] = \"Debug\"", StringComparison.Ordinal));
+        context.Check("the Abadon Master page has the linger setting, status, early release, belt removal and both debug actions",
+            source.Contains("AbadonPetLingerMinutes", StringComparison.Ordinal)
+            && source.Contains("Release contract (early)", StringComparison.Ordinal)
+            && source.Contains("Remove Master's belt", StringComparison.Ordinal)
+            && source.Contains("End contract (debug)", StringComparison.Ordinal)
+            && source.Contains("Complete contract (debug)", StringComparison.Ordinal)
+            && source.Contains("Abadon()", StringComparison.Ordinal));
         context.Check("the MCM exposes both Nicole waits and the lockout tunables",
             source.Contains("NicoleReturnDays", StringComparison.Ordinal)
             && source.Contains("PureGooResearchDays", StringComparison.Ordinal)

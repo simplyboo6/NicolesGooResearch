@@ -9,6 +9,10 @@ Event OnInit()
 EndEvent
 
 Event OnPlayerLoadGame()
+    GooBelt_AbadonMasterScript loc_ab = GooBelt_Utils.AbadonMaster()
+    if loc_ab
+        loc_ab.OnLoadReset(Utility.GetCurrentRealTime(), Utility.GetCurrentGameTime())
+    endif
     RegisterForSingleUpdate(1.0)
 EndEvent
 

@@ -95,6 +95,7 @@ internal static class EspVerifier
         NicoleFollowerVerifier.Verify(context, VerifyPaths.RepoRoot());
         NicoleMarriageVerifier.Verify(context, VerifyPaths.RepoRoot());
         ImplantVerifier.Verify(context, VerifyPaths.RepoRoot());
+        AbadonMasterVerifier.Verify(context, VerifyPaths.RepoRoot());
         McmVerifier.Verify(context, VerifyPaths.RepoRoot());
         SuitDevicesVerifier.Verify(context);
         TrappedVerifier.Verify(context);
@@ -132,16 +133,17 @@ internal static class EspVerifier
     private static void VerifyRecordCounts(VerificationContext context)
     {
         var mod = context.Mod;
-        context.Check("170 armor records (96, plus the four spare suit pairs, Nicole's twenty-six pairs, the three shared gag pairs, the Red and White Soul-Goo belt pairs, Nicole's ring pair and the implant pair)", mod.Armors.Count == 170);
+        context.Check("174 armor records (96, plus the four spare suit pairs, Nicole's twenty-six pairs, the three shared gag pairs, the Red and White Soul-Goo belt pairs, Nicole's ring pair, the implant pair, the Abadon belt pair and the Abadon pet suit pair)", mod.Armors.Count == 174);
         context.Check("nine form lists (four rendered-piece lists, two catsuit color lists, the restraint list, the gag list, the armored catsuit inventories)", mod.FormLists.Count == 9);
         context.Check("fifteen armor addon records (seven, plus six Soul-Goo hood copies, the ring's empty one and the implant's empty one)", mod.ArmorAddons.Count == 15);
         context.Check("seven texture set records", mod.TextureSets.Count == 7);
         context.Check("no DD 000D62 override", mod.TextureSets.All(textureSet => textureSet.FormKey != GameForms.DdBeltTextureSetOverride));
         context.Check("four keyword records (the removal token, the device keyword, the ring's device type and the implant's device type)", mod.Keywords.Count == 4);
         context.Check("one key record", mod.Keys.Count == 1);
-        context.Check("sixteen quest records (ten, plus the three commentary quests, Nicole's follower quest, the marriage quest and the MCM)", mod.Quests.Count == 16);
+        context.Check("seventeen quest records (ten, plus the three commentary quests, Nicole's follower quest, the marriage quest, the MCM and the Abadon Master controller)", mod.Quests.Count == 17);
         context.Check("thirty-four constructible object records (eight, plus the 24 armored Soul-Goo recipes and the Red and White Soul-Goo belt recipes)", mod.ConstructibleObjects.Count == 34);
         context.Check("one journal book", mod.Books.Count == 1);
+        context.Check("one Abadon Master pet mark activator", mod.Activators.Count(activator => activator.EditorID == "GooBelt_AbadonPetMark") == 1);
         context.Check("Nicole NPC record appears once", mod.Npcs.Count(npc => npc.EditorID == "GooBelt_Nicole") == 1);
         context.Check("Nicole is the only NPC record, with no vanilla NPC overrides", mod.Npcs.Count == 1);
         context.Check("fourteen globals (the eleven of the belt and quests and the three the marriage script mirrors)", mod.Globals.Count == 14);
@@ -170,7 +172,7 @@ internal static class EspVerifier
             .Where(quest => quest.Flags.HasFlag(Quest.Flag.StartGameEnabled))
             .Select(quest => ((uint)GameForms.Masters.Count << 24) | (quest.FormKey.ID & 0x00FFFFFFu))
             .ToArray();
-        context.Check("SEQ has eight SGE quests (the five monitors, Nicole's follower quest, the marriage quest and the MCM)", expected.Length == 8 && bytes.Length == expected.Length * 4);
+        context.Check("SEQ has nine SGE quests (the five monitors, Nicole's follower quest, the marriage quest, the MCM and the Abadon Master controller)", expected.Length == 9 && bytes.Length == expected.Length * 4);
         if (bytes.Length != expected.Length * 4)
         {
             return;

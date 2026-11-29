@@ -1,4 +1,5 @@
 using Mutagen.Bethesda;
+using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Skyrim;
 
 namespace GooBelt.Records;
@@ -7,12 +8,34 @@ namespace GooBelt.Records;
 internal static class ImplantMenu
 {
     // UD shows a conditional button while the matching UDCustomDeviceMain.currentDeviceMenu_switchN flag is true; the
-    // script sets them in onDeviceMenuInitPost. The two unconditional buttons and (Back) follow the five switched ones.
+    // script sets them in onDeviceMenuInitPost. Set strength is hidden while the Abadon Master owns the implant, and the
+    // Abadon Master entry is switch 6 because it is hidden while a belt seals the implant unless early release applies.
     public const int OffSwitch = 1;
     public const int ManualSwitch = 2;
     public const int AutoReliefSwitch = 3;
     public const int AutoShockSwitch = 4;
     public const int DenialSwitch = 5;
+    public const int AbadonSwitch = 6;
+
+    // The Master picks the strength while its contract runs, so the picker is hidden then. The AB script's conditional
+    // ActiveState property is the condition; the implant has only UD's switches 1-6, all already used.
+    private static MessageButton StrengthButton()
+    {
+        var button = new MessageButton { Text = "Set strength" };
+        var data = new GetVMQuestVariableConditionData
+        {
+            RunOnType = Condition.RunOnType.Subject,
+            VariableName = "::ActiveState_var",
+        };
+        data.Quest = new FormLinkOrIndex<IQuestGetter>(data, FormIds.AbadonMasterQuest);
+        button.Conditions.Add(new ConditionFloat
+        {
+            CompareOperator = CompareOperator.EqualTo,
+            ComparisonValue = 0f,
+            Data = data,
+        });
+        return button;
+    }
 
     public static void Build(SkyrimMod mod)
     {
@@ -27,7 +50,8 @@ internal static class ImplantMenu
         special.MenuButtons.Add(WardedMenu.Button("Auto relief", AutoReliefSwitch));
         special.MenuButtons.Add(WardedMenu.Button("Auto shock", AutoShockSwitch));
         special.MenuButtons.Add(WardedMenu.Button("Denial", DenialSwitch));
-        special.MenuButtons.Add(WardedMenu.Button("Set strength", null));
+        special.MenuButtons.Add(StrengthButton());
+        special.MenuButtons.Add(WardedMenu.Button("Abadon Master", AbadonSwitch));
         special.MenuButtons.Add(WardedMenu.Button("(Back)", null));
 
         var strength = new Message(FormIds.ImplantStrengthMsg, mod.SkyrimRelease);

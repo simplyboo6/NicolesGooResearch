@@ -6,8 +6,7 @@ contract is entered from the implant's Special menu. It can summon an optional
 belt with built-in invisible plugs, sets tasks and denial sessions, locks worn
 Warded pieces in place, and rewards the player when it deactivates.
 
-**Status:** specified, not implemented. Implementation status and play-test
-tracking live in `PLAN.md`.
+**Status:** implemented in 0.3.183. Play-test tracking lives in `PLAN.md`.
 
 ## Entry and contract options
 
@@ -42,8 +41,10 @@ is unavailable until the contract ends.
 
 ## Strictness
 
-Strictness sets the schedule, sentence range and penalties. The implant's
-current strength remains the physical vibration/shock intensity.
+Strictness sets the schedule, sentence range and penalties. The Master picks
+the implant's vibration strength randomly and hides the implant's Set strength
+entry while the contract runs; strength is therefore not player-controlled
+during the contract.
 
 | Strictness | Sentence roll (days) | Directive interval | Success Favor | Demerit days | Failure effect |
 | --- | --- | --- | --- | --- | --- |
@@ -200,10 +201,8 @@ sessions, and the suit is scripted-removed at expiry. The linger is persisted
 and resumes after a load. The duration is the MCM value
 `GooBelt_Config_AbadonPetLingerMinutes` (StorageUtil, default 3).
 
-**Safety abort** (combat, a dungeon/hostile location, death, or the cell
-becoming unsafe): remove the suit, mark and linger immediately, with no demerit.
-If the suit is force-removed during the task, the **Pet task only** fails; the
-contract continues.
+**Safety abort** (combat, a dungeon/hostile location, or death): remove the suit, mark and linger immediately, with no demerit.
+If the suit is force-removed during the task, the **Pet task only** fails; the contract continues and the no-demerit path removes the mark and clears the directive without awarding Favor. Leaving the safe cell/location or losing the mark is an ordinary failure, not a safety abort.
 
 The suit can coexist with the Master's belt and worn Warded pieces unless a real
 body-slot conflict exists; if a conflicting suit/heavy bondage is already worn,
@@ -276,9 +275,12 @@ autonomously.
 
 - With the belt option: refuse if any belt is worn (including the Warded belt),
   any anal/vaginal plug or vaginal piercing is worn, the player is in combat,
-  or the implant is not worn. Remove leftover AB belt copies, then fit the belt
-  through `GooBelt_Utils.FitDeviceAndWait`/`RemoveDeviceWithRetries`; abort and
-  clean up on failure.
+  or the implant is not worn. A belt left over from a completed contract must
+  be removed through the MCM first; sealing a new contract is refused until it
+  is. Remove a belt this start fitted, then fit the belt through
+  `GooBelt_Utils.FitDeviceAndWait`/`RemoveDeviceWithRetries`; abort and clean up
+  on failure. Starting again does not clear `Completed` until the new contract
+  actually seals, and cancelling does not remove a pre-existing completed belt.
 - The belt is non-removable while the contract is active. It uses `NoLocks=true`
   (the AB guard is its only lock).
 - After deactivation it is **keyless and destroyed on removal**: the MCM's
@@ -323,7 +325,8 @@ autonomously.
   - one `OrgasmSystem.ForceOrgasm(wearer)` followed by a fixed-key timed
     afterglow;
   - clear the Master's prevent/effects first; defer if the player is dead or
-    in a menu;
+    in a menu, then retry on the next tick or load so it still pays exactly
+    once;
   - no reward if `ServedDays < 0.1`.
 - The reward does not depend on removing the belt or any other device. The
   belt, if worn, is still on when the reward fires; the player removes it
@@ -338,9 +341,9 @@ The MCM infrastructure is in [mcm](../mcm.md). Add an **Abadon Master** page:
 | Pet failure linger | 3 minutes | 0–10, step 0.5, `GooBelt_Config_AbadonPetLingerMinutes` |
 | Release contract (early) | — | shown while active only when early release was allowed; scaled reward |
 | Remove Master's belt | — | shown when the contract is completed and the belt is worn; keyless scripted removal, destroys the belt |
-| End contract (debug) | — | ends without reward; cleans up Pet |
-| Complete contract (debug) | — | sets the sentence to 0 and runs the normal completion/reward |
-| Status | — | active/completed, exact remaining days, Favor, demerits, strictness, confinement, early release, Warded credits, release credits, Pet linger |
+| End contract (debug) | — | shown while active only; ends without reward; cleans up Pet |
+| Complete contract (debug) | — | shown while active only; sets the sentence to 0 and runs the normal completion/reward |
+| Status | — | active/completed, exact remaining days, Favor, demerits, strictness, confinement, belt choice, early release, Warded credits, release credits, Pet linger, denial state |
 
 The page is added to the existing MCM quest and config script; it calls the
 controller's public API. It must not grant the reward for the debug end.
@@ -348,18 +351,23 @@ controller's public API. It must not grant the reward for the debug end.
 ## Persistence
 
 Contract state lives in `StorageUtil` on the player under `GooBelt.Abadon.*`:
-`Active`, `Completed`, `Starting`, `RemainingDays`, `InitialDays`, `ServedDays`,
-`Favor`, `Demerits`, `Strictness`, `Confinement`, `EarlyRelease`, `BeltOption`,
-`Directive`, `DirectiveProgress`, `DirectiveRemaining`, `AttentionWindow`,
-`DirectiveCell`, `DirectiveX/Y/Z`, `NextIn`, `LastTickReal`, `LastTickGame`,
-`WardedMask`, `WardedSetGranted`, `PreventOwned`, `ReleaseCredits`,
-`PetSuit`, `PetMark`, `PetCell`, `PetDeadline`, `PetLingerUntil`,
-`RewardPending`.
+`Active`, `Completed`, `Starting`, `StartFittedBelt`, `RemainingDays`,
+`ServedDays`, `Favor`, `Demerits`, `Strictness`, `Confinement`, `EarlyRelease`,
+`BeltOption`, `Directive`, `DirectiveProgress`, `DirectiveDeadline`,
+`DirectiveCell`, `DirectiveX/Y/Z`, `NextIn`, `NextDenial`, `LastTickReal`,
+`LastTickGame`, `WardedMask`, `WardedSetGranted`, `PreventOwned`,
+`ReleaseCredits`, `ReleaseProgress`, `ReleaseActive`, `ReleaseOrgasmStart`,
+`DenialActive`, `DenialRemaining`, `ReleaseRemaining`, `TeaseRemaining`,
+`PetSuit`, `PetMark`, `PetCell`, `PetRemaining`, `PetLingerRemaining`,
+`ConfinementGrace`, `ConfinementNext`, `ConfineWarned`, `StartX/Y/Z`,
+`StartLocation`, `StartCell`, `RewardPending`.
 
-No script-level arrays (the repo's save gotcha). On load, reset the tick stamps,
-resume an active directive/linger, re-apply the pet suit slow path if the suit is
-worn, clean an interrupted start, and leave a completed contract ready for its
-keyless belt removal. A save made mid-start must clean up partial devices.
+The state uses no script-level arrays (the repo's save gotcha). The denial,
+release and tease timers are remaining-duration floats, not absolute
+real-time deadlines, because real time restarts each session. On load, reset the
+tick stamps, stop any running tease, drop the release state, re-assert denial
+prevention if a denial was active, resume the Pet linger, validate the Pet mark's stored cell, clean an interrupted start, and leave a completed contract ready for
+its keyless belt removal. A save made mid-start must clean up partial devices.
 
 ## Compatibility
 
@@ -425,7 +433,7 @@ denial/release credits, reward, no health damage); `ImplantVerifier` (AB entry,
 early-release carve-out, mode/exit); `McmVerifier` (AB page); `EspVerifier`
 counts; `WardedMenuVerifier`/`NicoleMarriageVerifier.Controls` message counts;
 `SuitDevicesVerifier` no-UD_LockList list gains the Master's belt and the pet
-suit (both use `NoLocks=true`); `BondageVerifier` (44) and
+suit (both use `NoLocks=true`); `BondageVerifier` (47) and
 `WardedLockoutVerifier` (57) stay unchanged.
 
 ## Open in-game checks

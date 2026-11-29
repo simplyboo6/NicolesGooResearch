@@ -648,6 +648,21 @@ internal static class FormIds
     public static readonly FormKey McmRemoveRingMsg = Id(0x000AF8);
     public static readonly FormKey McmInstallRingMsg = Id(0x000AF9);
 
+    // The Abadon Master contract (docs/spec/devices/abadon-master.md), after the MCM block: the optional belt pair, the
+    // controller quest, the five option messages and the early-release status message, the pet suit pair and the mark.
+    public static readonly FormKey AbadonBeltInventory = Id(0x000AFA);
+    public static readonly FormKey AbadonBeltRendered = Id(0x000AFB);
+    public static readonly FormKey AbadonMasterQuest = Id(0x000AFC);
+    public static readonly FormKey AbadonTermsMsg = Id(0x000AFD);
+    public static readonly FormKey AbadonStrictnessMsg = Id(0x000AFE);
+    public static readonly FormKey AbadonConfinementMsg = Id(0x000AFF);
+    public static readonly FormKey AbadonBeltChoiceMsg = Id(0x000B00);
+    public static readonly FormKey AbadonConfirmMsg = Id(0x000B01);
+    public static readonly FormKey AbadonStatusMsg = Id(0x000B02);
+    public static readonly FormKey AbadonPetSuitInventory = Id(0x000B03);
+    public static readonly FormKey AbadonPetSuitRendered = Id(0x000B04);
+    public static readonly FormKey AbadonPetMark = Id(0x000B05);
+
     // 0x000AEF was the GooBelt_TemperProbe debug global (T-probe 2), removed in 0.3.158 with the tempering feature; it stays retired, never reuse it.
 
     /// <summary>Every FormKey declared above, named fields and computed tables alike.</summary>

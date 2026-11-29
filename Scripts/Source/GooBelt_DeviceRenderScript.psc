@@ -146,7 +146,13 @@ Bool Function IsLockoutSealed()
     if ObeysPureGooLock && GooBelt_PureGooBeltQuestScript.IsLocked(loc_wearer)
         return True
     endif
-    return ObeysPureGooSuitLock && GooBelt_PureGooSuitQuestScript.IsLocked(loc_wearer)
+    if ObeysPureGooSuitLock && GooBelt_PureGooSuitQuestScript.IsLocked(loc_wearer)
+        return True
+    endif
+    ; The Abadon Master holds the five Warded pieces while its contract runs. Its own belt and pet suit are not Warded
+    ; inventory forms, so this check does not affect them.
+    GooBelt_AbadonMasterScript loc_ab = GooBelt_Utils.AbadonMaster()
+    return loc_ab && loc_ab.HoldsWardedPiece(deviceInventory)
 EndFunction
 
 ; True while UD's own "Unlock all" runs on the wearer, which forces the removal unless the device is Nicole's.

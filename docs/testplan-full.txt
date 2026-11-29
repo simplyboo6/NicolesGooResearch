@@ -2312,9 +2312,9 @@ GooBelt_Implant_Inventory/Rendered (help "Goo Vibrating Implant").
 MCM (MC1-MC12)
 --------------
 The MCM needs SkyUI. Settings are per save. Open it under "Nicole's Goo Research".
-  MC1  The MCM lists the Implant, Quests and Debug pages, and every default matches the
-       current behavior (strength 3, sound on, relief 50/40/30, shock 30/30%/3 s, denial
-       90%/50%/3 s).
+  MC1  The MCM lists the Implant, Abadon Master, Quests and Debug pages, and every default
+       matches the current behavior (strength 3, sound on, relief 50/40/30, shock 30/30%/3 s,
+       denial 90%/50%/3 s; Pet linger 3 minutes).
   MC2  On the Implant page, change Auto relief threshold to 70, resume to 50 and cooldown
        to 10 s. Auto relief now fires only above 70 and re-arms as configured.
   MC3  Change Auto shock to 50 arousal / 50% progress / 5 s; the behavior follows. Change
@@ -2338,3 +2338,41 @@ The MCM needs SkyUI. Settings are per save. Open it under "Nicole's Goo Research
        and active modes resume with correct timers and sound.
   MC12 Without SkyUI installed: the MCM quest logs a missing-script error, but the rest of
        the mod (devices, quests, implant) still works.
+
+
+Abadon Master (AM1-AM12)
+------------------------
+Install the implant with the console (IM1). All AM checks are player-only.
+  AM1  Open the implant's Special menu without a belt: the Abadon Master entry is index 6,
+       Back is 7. Open it and check the five steps (early release, strictness, confinement,
+       belt, confirm); Back returns a step and Cancel leaves nothing locked.
+  AM2  Seal a Standard/No belt contract. The implant's mode buttons and Set strength are
+       hidden; the AB entry opens the status. Save and reload: the status and remaining days
+       return, and an early-release contract's status entry stays reachable while belted.
+  AM3  Let a directive run and fail it. Check the demerit, the strictness discipline
+       (shock/inflation), and that a success grants the strictness Favor and a release credit
+       at the right cadence.
+  AM4  Try Confinement None, Fence, Hold and Cell. Leaving warns, waits out the grace period,
+       extends the sentence and applies the strictness discipline; returning stops it. Hold
+       and Cell are unavailable when the location/cell is not valid.
+  AM5  Enter combat or a dungeon/hostile lair while a directive runs: it pauses, the sentence
+       clock continues, and it resumes safely. No directive or denial starts there.
+  AM6  Start a contract with the Master's belt in a safe location. The belt fits, the UD widget
+       shows both plug icons and the inflation icons, and vibration/inflation/shock come from
+       the belt. With No belt, the same effects come from the implant.
+  AM7  Use Pet in a city/inn/home. The mark is visible and reachable within three minutes at
+       the standard pet-suit slowdown. Success removes the suit and mark and grants Favor.
+  AM8  Fail Pet by timing out: the suit stays for the MCM linger (default 3 minutes; set 0
+       to remove immediately), no new directive starts during the linger, and it removes at
+       expiry. A danger abort removes it at once with no demerit.
+  AM9  Wear Warded pieces during a contract: key/lockpick/repair/UD-menu removal is refused.
+       The first wear of each piece grants +8, the full set adds +10, and with the Master's
+       belt the four non-belt pieces complete the set.
+  AM10 Reach completion or an allowed early release: the reward fires once, scales with days
+       served, sets the implant Off and removes the Pet devices. The MCM debug End gives no
+       reward; Complete gives the normal reward.
+  AM11 After completion the implant's AB entry and Warded hold are gone. The MCM's Remove
+       Master's belt removes and destroys the keyless belt; no Soul Key is needed or given.
+  AM12 Save and reload mid-start, mid-Pet, during a linger and during a denial. Partial
+       starts clean up, the Pet mark/suit state resumes or aborts safely, and the denial
+       prevent-orgasm bit is restored or cleared correctly.
