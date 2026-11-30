@@ -177,6 +177,81 @@ GooBelt_AbadonBeltRenderScript Function WornBelt()
     return loc_ud.getDeviceByRender(loc_player, BeltRendered) as GooBelt_AbadonBeltRenderScript
 EndFunction
 
+; The live UD device of one worn Abadon plug or piercing, or None. UD logs an error for a render the wearer does not carry, hence the
+; item-count guard, and an entry UD marked unlocked or removed is a leftover that a later re-lock sits behind (see
+; GooBelt_Utils.FinishUDRemoval).
+UD_CustomDevice_RenderScript Function LiveAbadonDevice(Armor akRendered)
+    UDCustomDeviceMain loc_ud = GooBelt_Utils.UdMain()
+    Actor loc_player = Game.GetPlayer()
+    if !loc_ud || !loc_player || !akRendered || !IsActive() || loc_player.GetItemCount(akRendered) <= 0
+        return None
+    endif
+    UD_CustomDevice_RenderScript loc_device = loc_ud.getDeviceByRender(loc_player, akRendered)
+    if !loc_device || loc_device.IsUnlocked || loc_device._isRemoved
+        return None
+    endif
+    return loc_device
+EndFunction
+
+GooBelt_AbadonPlugRenderScript Function WornVaginalPlug()
+    return LiveAbadonDevice(AbadonPlugVaginalRendered()) as GooBelt_AbadonPlugRenderScript
+EndFunction
+
+GooBelt_AbadonPlugRenderScript Function WornAnalPlug()
+    return LiveAbadonDevice(AbadonPlugAnalRendered()) as GooBelt_AbadonPlugRenderScript
+EndFunction
+
+GooBelt_AbadonPiercingRenderScript Function WornGenitalPiercing()
+    return LiveAbadonDevice(AbadonGenitalPiercingRendered()) as GooBelt_AbadonPiercingRenderScript
+EndFunction
+
+GooBelt_AbadonPiercingRenderScript Function WornNipplePiercings()
+    return LiveAbadonDevice(AbadonNipplePiercingRendered()) as GooBelt_AbadonPiercingRenderScript
+EndFunction
+
+; Keeps every worn Abadon plug and piercing vibrating at aiStrength (0 stops them). False when none is worn, so the caller can
+; fall back to the implant.
+Bool Function VibrateAbadonDevices(Int aiStrength)
+    Bool loc_any = False
+    GooBelt_AbadonPlugRenderScript loc_vaginal = WornVaginalPlug()
+    if loc_vaginal
+        loc_vaginal.AbadonVibrate(aiStrength)
+        loc_any = True
+    endif
+    GooBelt_AbadonPlugRenderScript loc_anal = WornAnalPlug()
+    if loc_anal
+        loc_anal.AbadonVibrate(aiStrength)
+        loc_any = True
+    endif
+    GooBelt_AbadonPiercingRenderScript loc_genital = WornGenitalPiercing()
+    if loc_genital
+        loc_genital.AbadonVibrate(aiStrength)
+        loc_any = True
+    endif
+    GooBelt_AbadonPiercingRenderScript loc_nipples = WornNipplePiercings()
+    if loc_nipples
+        loc_nipples.AbadonVibrate(aiStrength)
+        loc_any = True
+    endif
+    return loc_any
+EndFunction
+
+; Sets both worn plugs to one inflation level (0-5). False when no plug is worn. abRaiseOnly leaves a plug already above aiLevel as it is.
+Bool Function InflateAbadonPlugs(Int aiLevel, Bool abRaiseOnly = False)
+    Bool loc_any = False
+    GooBelt_AbadonPlugRenderScript loc_vaginal = WornVaginalPlug()
+    if loc_vaginal
+        loc_vaginal.SetInflationLevel(aiLevel, abRaiseOnly)
+        loc_any = True
+    endif
+    GooBelt_AbadonPlugRenderScript loc_anal = WornAnalPlug()
+    if loc_anal
+        loc_anal.SetInflationLevel(aiLevel, abRaiseOnly)
+        loc_any = True
+    endif
+    return loc_any
+EndFunction
+
 
 ; ---------------------------------------------------------------------------------------------------------------------
 ; Entry and options
@@ -416,6 +491,7 @@ Bool Function StartContract(Int aiEarly, Int aiStrict, Int aiConfine)
     StorageUtil.SetFloatValue(loc_player, K("DenialRemaining"), 0.0)
     StorageUtil.SetFloatValue(loc_player, K("ReleaseRemaining"), 0.0)
     StorageUtil.SetFloatValue(loc_player, K("TeaseRemaining"), 0.0)
+    StorageUtil.SetIntValue(loc_player, K("TeaseStrength"), 0)
     StorageUtil.SetFloatValue(loc_player, K("ShockCooldownRemaining"), 0.0)
     StorageUtil.SetFloatValue(loc_player, K("MandatoryGearRetryRemaining"), 0.0)
     StorageUtil.SetFloatValue(loc_player, K("LastTickReal"), Utility.GetCurrentRealTime())
@@ -1108,25 +1184,26 @@ Bool Function TeaseRunning(Actor akPlayer)
     return StorageUtil.GetFloatValue(akPlayer, K("TeaseRemaining"), 0.0) > 0.0
 EndFunction
 
+; The tease strength is remembered so each tick can renew the devices' lease (ServiceTease) and restart one whose loop was still
+; winding down or that a jail re-fit replaced.
 Function TeasePulse(Actor akPlayer)
-    GooBelt_AbadonBeltRenderScript loc_belt = WornBelt()
-    if loc_belt
-        loc_belt.SetPlugVibration(Utility.RandomInt(10, 85))
-        loc_belt.SetPlugInflation(Utility.RandomInt(1, 3))
+    Int loc_strength = Utility.RandomInt(10, 85)
+    StorageUtil.SetIntValue(akPlayer, K("TeaseStrength"), loc_strength)
+    if VibrateAbadonDevices(loc_strength)
+        InflateAbadonPlugs(Utility.RandomInt(1, 3), True)
     else
         GooBelt_ImplantRenderScript loc_implant = WornImplant()
         if loc_implant
-            loc_implant.AbadonVibrate(Utility.RandomInt(10, 85))
+            loc_implant.AbadonVibrate(loc_strength)
         endif
     endif
     StorageUtil.SetFloatValue(akPlayer, K("TeaseRemaining"), 2.0)
 EndFunction
 
 Function TeaseHigh(Actor akPlayer)
-    GooBelt_AbadonBeltRenderScript loc_belt = WornBelt()
-    if loc_belt
-        loc_belt.SetPlugVibration(85)
-        loc_belt.SetPlugInflation(5)
+    StorageUtil.SetIntValue(akPlayer, K("TeaseStrength"), 85)
+    if VibrateAbadonDevices(85)
+        InflateAbadonPlugs(5, True)
     else
         GooBelt_ImplantRenderScript loc_implant = WornImplant()
         if loc_implant
@@ -1137,9 +1214,9 @@ Function TeaseHigh(Actor akPlayer)
 EndFunction
 
 Function StopTease(Actor akPlayer)
-    GooBelt_AbadonBeltRenderScript loc_belt = WornBelt()
-    if loc_belt
-        loc_belt.StopPlugVibrationAndInflation()
+    StorageUtil.SetIntValue(akPlayer, K("TeaseStrength"), 0)
+    if VibrateAbadonDevices(0)
+        InflateAbadonPlugs(0)
     else
         GooBelt_ImplantRenderScript loc_implant = WornImplant()
         if loc_implant
@@ -1147,6 +1224,14 @@ Function StopTease(Actor akPlayer)
         endif
     endif
     StorageUtil.SetFloatValue(akPlayer, K("TeaseRemaining"), 0.0)
+EndFunction
+
+; Renews the devices' vibration lease while a tease runs (see GooBelt_Utils.AbadonVibrateDevice).
+Function ServiceTease(Actor akPlayer)
+    Int loc_strength = StorageUtil.GetIntValue(akPlayer, K("TeaseStrength"), 0)
+    if loc_strength > 0
+        VibrateAbadonDevices(loc_strength)
+    endif
 EndFunction
 
 String Function AfterglowKey() Global
@@ -1169,6 +1254,7 @@ Function TickTease(Actor akPlayer, Float afRealDelta)
         endif
     else
         StorageUtil.SetFloatValue(akPlayer, K("TeaseRemaining"), loc_left)
+        ServiceTease(akPlayer)
     endif
 EndFunction
 
@@ -1205,9 +1291,9 @@ Function ApplyDiscipline(Int aiStrict, Int aiKind)
         endif
         loc_i += 1
     endwhile
-    ; Inflation needs the belt's built-in plugs; without the belt the shocks still land.
-    if loc_inflate && loc_belt
-        loc_belt.SetPlugInflation(Utility.RandomInt(1, 3))
+    ; Inflation needs a worn Abadon plug; without one the shocks still land.
+    if loc_inflate
+        InflateAbadonPlugs(Utility.RandomInt(1, 3), True)
     endif
     if loc_player
         Debug.Notification("The Abadon Master disciplines you.")
@@ -1778,9 +1864,12 @@ Function StopAllEffects()
     if !loc_player
         return
     endif
+    StorageUtil.SetIntValue(loc_player, K("TeaseStrength"), 0)
+    VibrateAbadonDevices(0)
+    InflateAbadonPlugs(0)
     GooBelt_AbadonBeltRenderScript loc_belt = WornBelt()
     if loc_belt
-        loc_belt.StopPlugEffects()
+        loc_belt.StopBeltShock()
     endif
     GooBelt_ImplantRenderScript loc_implant = WornImplant()
     if loc_implant

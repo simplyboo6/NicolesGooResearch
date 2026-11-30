@@ -6,11 +6,13 @@ environment commands: `BUILDING.md`; live MO2 path and sibling-repo facts: `WORK
 
 ## Status
 
-Last packaged build 0.3.188 (`goo-vibrating-implant`): verifier PASS 10426, 85 PEX, ESP sha256
-`28ce749d0022dd7fb3dfa01519312be62226938cd6c2724e8a0c3305649edf21`, ZIP sha256
-`d319b055795e38f46d7eee08d514e0cdd9849d5b72948868425d358d13a703c4`; the version history and package gates are in
+Last packaged build 0.3.189 (`goo-vibrating-implant`): verifier PASS 10451, 87 PEX, ESP sha256
+`de17bf36fab09502f51dca402c8624ebf6711e60485c442d86a5a5615624b562`, ZIP sha256
+`ffef40f32692aac6f4678fd046e5f527af80ddbe33d561b07357856c1cf42c5d`; the version history and package gates are in
 `CHANGELOG.md`. Only part of the mod has been play-tested: the open in-game checks are listed in "Open work" below, with
 their steps in `docs/testplan-full.txt` and the shipped smoke run `packaging/TESTPLAN.txt`.
+
+0.3.189 (`goo-vibrating-implant`, 2026-11-30): the Abadon plugs and piercings are real UD vibrator devices (`GooBelt_AbadonPlugRenderScript`, `GooBelt_AbadonPiercingRenderScript`) driven only by the Master; the belt is only a belt; the shared `unlockRestrain` gate moved into `GooBelt_Utils`; verifier PASS 10451, 87 PEX, ESP sha256 `de17bf36fab09502f51dca402c8624ebf6711e60485c442d86a5a5615624b562`, ZIP sha256 `ffef40f32692aac6f4678fd046e5f527af80ddbe33d561b07357856c1cf42c5d`. Unverified in game (TESTPLAN AS11-AS16).
 
 0.3.188 (`goo-vibrating-implant`, 2026-11-30): removed pre-branch backward-compatibility work (MCM page-version rebuild, old-save MCM test, old-save menu-index workaround); saves made on `main` (0.3.179) load without migration; verifier PASS 10426, 85 PEX, ESP sha256 `28ce749d0022dd7fb3dfa01519312be62226938cd6c2724e8a0c3305649edf21`, ZIP sha256 `d319b055795e38f46d7eee08d514e0cdd9849d5b72948868425d358d13a703c4`. Unverified in game (TESTPLAN AM/AS/IM/MC).
 
@@ -1664,3 +1666,13 @@ conditions and fragment code: `docs/nicoles-ring-probes.md`. HearthFires/Dawngua
 - The Quest Item flag (`0x400`) applies to existing non-Nicole records, so a `main` save sees it on items already held; the main-save test plan checks enchanting, tempering, selling, dropping and jail before that behavior is trusted.
 - The MCM removal queue discriminates the implant through the `ImplantInventory` property; the MCM quest does not exist on `main`, so no `main` save has an unfilled instance.
 - Docs and TESTPLAN headings now say 0.3.188+/0.3.188.
+
+### UD-driven Abadon plugs and piercings (0.3.189; reasoned from the pinned UD sources, unverified in game)
+
+- UD only shows a vibrator's icon in `InitPostPost` when `canVibrate()` is true (`UD_CustomVibratorBase_RenderScript.psc:205-215`), and the same `canVibrate()` gates every autonomous start, so our scripts return False and show the icon themselves (`VibrationEffectSlot` is derived from `UD_DeviceKeyword`, `:84-97`).
+- Vibration durations are seconds: `VibrateUpdate` subtracts `Round(UDG_NPCOrgasmUpT)` seconds per update (`:846-884`; `UD_OrgasmUpdater.psc:24-29`). `stopVibrating()` only zeroes the counter (`:495-497`); `VibLoopOn` stays true until the next tick's `_VibrateEnd`, a `vibrate()` before then returns silently (`:764-766`) and the tick wipes the forced values (`:918-920`). So `GooBelt_Utils.AbadonVibrateDevice` does nothing while the loop winds down and the Master's per-tick `ServiceTease` retries.
+- `ForceDuration` adds to a running vibrator and only stores for a stopped one (`:580-598`); `ForceStrength` restarts the sound each call (`:539`), so it is called only when the strength changes. A -1 duration is never used: `TurnOffAllVibrators` skips forever vibrators (`UD_CustomDevice_NPCSlot.psc:1663-1678`) and the -1 init path bypasses `canVibrate` (`:208-210`).
+- UD's debug "Unlock all" loops on `unlockRestrain` until the slot is empty (`UD_CustomDevice_NPCSlot.psc:988-1002`), so the gate (`GooBelt_Utils.UnlockPermitted`) must always let a forced removal reach UD. UD sets `_IsUnlocked`/`UpdatePaused` before it matches quest keywords (`UD_CustomDevice_RenderScript.psc:1435`, `:1456-1463`), hence the removal token is injected first (`PrepareRemovalToken`).
+- The inflatable plug drifts down only in `onUpdatePost` through `UD_DeflateRate` (`UD_CustomInflatablePlug_RenderScript.psc:506-518`), so the records set it to 0. Its pump, the vibrator buttons and the key route are removed in the menu hooks; `UD_CustomPlug_RenderScript.psc:73-85` prints "forced out" even when the minigame is refused, so `struggleMinigame` is refused silently.
+- `zad_PermitAnal` is KYWD `0x00FACA` in `Devious Devices - Assets.esm` (EDID read from the pinned checkout); the verifier asserts the Abadon belt does not carry it.
+- Inflation rate stacking (answered from the sources): Every `inflatePlug` call adds a `MakeUniqueKey` orgasm change with flags `0x6000C` (`OrgasmSystem.psc:55-58`: 0x4 timed, 0x8 linear decay, bits 16-31 = 6 s duration) at rate 13.5*level or 7.5*level (`UD_CustomInflatablePlug_RenderScript.psc:352-424`), so each change expires after 6 s but every step 0 to L adds one and every re-roll adds more. Decision: tease and discipline re-rolls are raise-only (`SetInflationLevel(level, abRaiseOnly)` / `InflateAbadonPlugs(level, True)` do nothing when the target is below the current level); only `StopTease`, `StopAllEffects` and removal deflate (to 0).

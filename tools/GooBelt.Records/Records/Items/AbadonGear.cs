@@ -35,13 +35,16 @@ internal static partial class Items
     private static readonly DeviceKind AbadonSteelLegCuffs = AbadonKind(
         "GooBelt_DeviceRenderScript", GameForms.ZadDeviousLegCuffs);
     private static readonly DeviceKind AbadonGenitalPiercing = AbadonKind(
-        "GooBelt_DeviceRenderScript", GameForms.ZadPiercingsVaginal);
+        "GooBelt_AbadonPiercingRenderScript", GameForms.ZadPiercingsVaginal);
     private static readonly DeviceKind AbadonNipplePiercing = AbadonKind(
-        "GooBelt_DeviceRenderScript", GameForms.ZadPiercingsNipple);
+        "GooBelt_AbadonPiercingRenderScript", GameForms.ZadPiercingsNipple);
     private static readonly DeviceKind AbadonPlugVaginal = AbadonKind(
-        "GooBelt_DeviceRenderScript", GameForms.ZadPlugVaginal);
+        "GooBelt_AbadonPlugRenderScript", GameForms.ZadPlugVaginal);
     private static readonly DeviceKind AbadonPlugAnal = AbadonKind(
-        "GooBelt_DeviceRenderScript", GameForms.ZadPlugAnal);
+        "GooBelt_AbadonPlugRenderScript", GameForms.ZadPlugAnal);
+
+    // The strength every Abadon plug and piercing vibrates at before the Master forces its own (UD_VibStrength is UD's base value).
+    internal const int AbadonVibStrength = 40;
 
     private static DeviceSpec AbadonSpec(
         string prefix, string name, FormKey inventory, FormKey rendered, DeviceKind kind) => new(
@@ -75,22 +78,23 @@ internal static partial class Items
 
         BuildAbadonSteelPart(mod, sources, AbadonGenitalPiercing, FormIds.AbadonGenitalPiercingInventory,
             FormIds.AbadonGenitalPiercingRendered, "GooBelt_AbadonGenitalPiercing", "Abadon Master's Genital Piercing",
-            GameForms.GenitalPiercingInventory, GameForms.GenitalPiercingRendered);
+            GameForms.GenitalPiercingInventory, GameForms.GenitalPiercingRendered, vibrates: true);
         BuildAbadonSteelPart(mod, sources, AbadonNipplePiercing, FormIds.AbadonNipplePiercingInventory,
             FormIds.AbadonNipplePiercingRendered, "GooBelt_AbadonNipplePiercing", "Abadon Master's Nipple Piercings",
-            GameForms.NipplePiercingInventory, GameForms.NipplePiercingRendered);
+            GameForms.NipplePiercingInventory, GameForms.NipplePiercingRendered, vibrates: true);
 
         BuildAbadonSteelPart(mod, sources, AbadonPlugVaginal, FormIds.AbadonPlugVaginalInventory,
             FormIds.AbadonPlugVaginalRendered, "GooBelt_AbadonPlugVaginal", "Abadon Master's Vaginal Plug",
-            GameForms.IronPlugVaginal, GameForms.IronPlugVaginal);
+            GameForms.IronPlugVaginal, GameForms.IronPlugVaginal, vibrates: true, inflates: true);
         BuildAbadonSteelPart(mod, sources, AbadonPlugAnal, FormIds.AbadonPlugAnalInventory,
             FormIds.AbadonPlugAnalRendered, "GooBelt_AbadonPlugAnal", "Abadon Master's Anal Plug",
-            GameForms.IronPlugAnal, GameForms.IronPlugAnal);
+            GameForms.IronPlugAnal, GameForms.IronPlugAnal, vibrates: true, inflates: true);
     }
 
     private static void BuildAbadonSteelPart(
         SkyrimMod mod, SourceMods sources, DeviceKind kind, FormKey inventoryKey, FormKey renderedKey,
-        string editorPrefix, string name, FormKey sourceInventory, FormKey sourceRendered)
+        string editorPrefix, string name, FormKey sourceInventory, FormKey sourceRendered, bool vibrates = false,
+        bool inflates = false)
     {
         var spec = AbadonSpec(editorPrefix, name, inventoryKey, renderedKey, kind);
         var inventorySource = sourceInventory.ModKey == GameForms.DeviousAssets
@@ -102,6 +106,20 @@ internal static partial class Items
         foreach (var armature in rendered.Armature)
         {
             device.Rendered.Armature.Add(new FormLink<IArmorAddonGetter>(armature.FormKey));
+        }
+
+        if (vibrates)
+        {
+            // The Master drives these as UD vibrators. UD_VibDuration stays unbound (UD's positive default): -1 would make UD start
+            // a forever vibrator that ignores canVibrate. Edging mode 0 and no UD_Shocking keep the denial latch in the Master's hands.
+            var script = device.Rendered.VirtualMachineAdapter!.Scripts.Single();
+            script.Properties.Add(BuildHelpers.IntProperty("UD_VibStrength", AbadonVibStrength));
+            script.Properties.Add(BuildHelpers.IntProperty("UD_EdgingMode", 0));
+            if (inflates)
+            {
+                // No drift: UD's deflate tick would otherwise undo the level the Master sets.
+                script.Properties.Add(BuildHelpers.FloatProperty("UD_DeflateRate", 0f));
+            }
         }
     }
 }

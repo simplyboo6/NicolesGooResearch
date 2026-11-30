@@ -3,9 +3,9 @@
 A text-only, player-only contract mode for the slotless Goo Vibrating Implant
 ([implant](implant.md)). The Abadon Master does not add a quest or a recipe: the
 contract is entered from the implant's Special menu. It summons a mandatory
-Steel belt with built-in invisible plugs, sets tasks and denial sessions, holds its own Steel set in place, and rewards the player when it deactivates.
+Steel belt, vaginal/anal plugs and a genital piercing, sets tasks and denial sessions, holds its own Steel set in place, and rewards the player when it deactivates.
 
-**Status:** implemented in 0.3.183; review fixes through 0.3.188. Play-test tracking lives in `PLAN.md`.
+**Status:** implemented in 0.3.183; review fixes through 0.3.188; plugs and piercings driven by UD's own vibrator scripts in 0.3.189. Play-test tracking lives in `PLAN.md`.
 
 ## Entry and contract options
 
@@ -147,8 +147,7 @@ starts in danger; an active one pauses there. There is no Edge directive.
 | Attention | after the call, remain still within a 30 s window | 10 s | reactive stillness, no button |
 | Pet | reach the placed mark within 180 s | within ~150 units of the mark | see below |
 
-Success grants the strictness Favor value and a short tease pulse (the belt's
-built-in plugs).
+Success grants the strictness Favor value and a short tease pulse (the worn plugs and piercings).
 Failure adds a demerit, its sentence extension, and the strictness discipline
 effect. No task deals health damage.
 
@@ -205,9 +204,8 @@ The suit can coexist with the rest of the Abadon Master's set unless a real body
 
 - Between tasks, the Master may start a denial session (randomly every
   ~4–8 minutes of safe active play, or after a task). It sets its own
-  `eOfPreventOrgasm` bit, uses the belt's built-in plugs or the implant's
-  vibration, brings the player near the edge, and stops without release.
-  Inflation is used as an additional tease.
+  `eOfPreventOrgasm` bit, vibrates the worn plugs and piercings (or the implant, when none is worn),
+  brings the player near the edge, and stops without release. Plug inflation is used as an additional tease.
 - The prevent-orgasm bit is re-asserted each tick and on load, cleared on
   deactivation, and cleared only if the Master set it.
 - **Earned releases:** each successful directive counts toward a release credit
@@ -341,14 +339,16 @@ Scripts:
 - `GooBelt_AbadonMasterScript.psc` — contract, options, strictness, confinement, tasks,
   denial/release credits, Pet, reward and StorageUtil state. It is a `Quest Conditional` script
   because the implant's Set strength MESG reads its `ActiveState`.
-- `GooBelt_AbadonBeltRenderScript.psc` — belt removal guard, built-in plug vibration/inflation/shock,
-  UD rate formulas/sound and UD widget calls; no autonomous effects.
+- `GooBelt_AbadonBeltRenderScript.psc` — the belt: removal guard and the discipline shock (`PlugShock`); it vibrates and inflates nothing.
+- `GooBelt_AbadonPlugRenderScript.psc` — extends UD's inflatable plug; vibrated and inflated only by the Master.
+- `GooBelt_AbadonPiercingRenderScript.psc` — extends UD's piercing; vibrated only by the Master.
 - `GooBelt_AbadonPetSuitRenderScript.psc` — unremovable temp suit; it adds no speed effect and
   relies on the source enchantment.
 - `GooBelt_DeviceRenderScript.psc` — the `ObeysAbadonLock` hold while the contract is active.
 - `GooBelt_ImplantRenderScript.psc` — AB entry/status, early-release carve-out and exit. The AB
   controller is driven only by the one-second ticker alias, not by UD's device update.
-- `GooBelt_Utils.psc` — `AbadonMaster()` and shared keys.
+- `GooBelt_Utils.psc` — `AbadonMaster()`, shared keys, the shared `unlockRestrain` gate (`UnlockPermitted`,
+  `PrepareRemovalToken`, `BeginTrackedRemoval`/`EndTrackedRemoval`) and the vibration lease helpers.
 - `GooBelt_MCMConfigScript.psc` — the AB MCM page.
 
 Verifier work: `AbadonMasterVerifier` (records, MESGs/buttons, belt, pet suit/mark, source contract,
@@ -371,6 +371,7 @@ message counts; `SuitDevicesVerifier` no-UD_LockList list; `BondageVerifier` (47
   (and no duplicate); success, timeout, cell change, safety abort, force
   removal, 3-minute linger and the MCM value; save/reload during Pet and linger.
 - Separate Abadon Master's plug and piercing models/inventory copies; mandatory slot checks.
+- All four plugs/piercings show their UD icons and blink during a tease; both plugs inflate and deflate; nothing vibrates or inflates outside the contract.
 - Optional Abadon Master's Steel gear cost/Favor, kept-gear popup and individual removal/destruction.
 - Inflation/release-credit/denial cycle, denial-until-blocked and the Master holding credits.
 - Reward automatic on completion/early release, scaled; no reward on debug or abort.
@@ -426,3 +427,28 @@ message counts; `SuitDevicesVerifier` no-UD_LockList list; `BondageVerifier` (47
 | `0x000B1B` | next free |
 
 All player-facing names use **Abadon Master's X** to distinguish them from DD/UD's existing Abadon devices.
+
+## UD-driven plugs and piercings (0.3.189)
+
+Replaces the belt's earlier built-in invisible plugs (a faked widget, orgasm change, DD sound and inflation globals).
+
+- The four devices (vaginal plug, anal plug, genital piercing, nipple piercings) are real UD devices:
+  `GooBelt_AbadonPlugRenderScript` extends `UD_CustomInflatablePlug_RenderScript` and `GooBelt_AbadonPiercingRenderScript`
+  extends `UD_CustomPiercing_RenderScript`. UD owns the widget icon, blink, sound and rates. The belt is only a belt.
+- **All four vibrate and both plugs inflate**, for teases, denial and release. The Master calls `AbadonVibrate(strength)`,
+  `AbadonStopVibration()` and, on the plugs, `SetInflationLevel(0-5)`. Records carry `UD_VibStrength` 40, `UD_EdgingMode` 0
+  and, on the plugs, `UD_DeflateRate` 0 (no drift); `UD_VibDuration` stays at UD's positive default, never -1.
+- **`canVibrate()` and `canBeActivated()` are permanently False**, which blocks every UD autonomous start (startVibFunction, the
+  activatable-vibrator lists, `zadlibs_UDPatch.VibrateEffect`, the inflatable plug's random `activateDevice`, the vibrator menu
+  buttons). UD shows the vibration icon only when `canVibrate()` is true, so `InitPostPost` shows it explicitly. The pump,
+  deflate, struggle and forced-out entries are refused or hidden, and `patchDevice` is a no-op so UD's patcher does not
+  randomize the records.
+- **Inflation is raise-only during a tease.** Every `inflatePlug` call adds a `MakeUniqueKey` orgasm change with flags `0x6000C` (`OrgasmSystem.psc:55-58`: 0x4 timed, 0x8 linear decay, bits 16-31 = 6 s duration) at rate 13.5*level or 7.5*level (`UD_CustomInflatablePlug_RenderScript.psc:352-424`), so each change expires after 6 s but every step 0 to L adds one and every re-roll adds more. Decision: tease and discipline re-rolls are raise-only (`SetInflationLevel(level, abRaiseOnly)` / `InflateAbadonPlugs(level, True)` do nothing when the target is below the current level); only `StopTease`, `StopAllEffects` and removal deflate (to 0).
+- **Lease model.** UD durations are seconds (UD subtracts `Round(UDG_NPCOrgasmUpT)` seconds per update, `UD_OrgasmUpdater.psc:24-29`), and a loop only ends on an update. The Master keeps each device on a short lease
+  (three ticks of UD's orgasm updater) and renews it every tick while a tease, denial or release runs, restarting a device whose
+  loop was winding down or that a jail re-fit replaced. Never a forever vibrator and never `stopVibratingAndWait`.
+- **Passive arousal accepted.** UD's plug adds a passive "arousing movement" orgasm change while worn
+  (`UD_CustomPlug_RenderScript.psc:36-38`). It stays; the Master's prevent-orgasm flag, unchanged, stops the orgasm unless a
+  release is granted.
+- **Removal.** Only our scripted removal or UD's own "Unlock all" takes the devices off (the shared gate in `GooBelt_Utils`; no key
+  route). A plug deflates and resets the DD inflation globals and event before it leaves.

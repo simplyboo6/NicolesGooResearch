@@ -179,6 +179,9 @@ internal static class GameForms
     public static readonly FormKey ZadDeviousHarness = Key(DeviousAssets, 0x00017C43);
     public static readonly FormKey ZadDeviousCorset = Key(DeviousAssets, 0x00027F28);
     public static readonly FormKey ZadPermitOral = Key(DeviousAssets, 0x0000FAC9);
+    // zad_PermitAnal (KYWD in Devious Devices - Assets.esm, EDID read from the pinned checkout): a belt carrying it leaves the anal hole
+    // reachable. The Abadon belt must not carry it.
+    public static readonly FormKey ZadPermitAnal = Key(DeviousAssets, 0x0000FACA);
     public static readonly FormKey ZadDeviousGag = Key(DeviousAssets, 0x00007EB8);
     // Gag speak (docs/spec/npcs-and-places.md "Gag speak"): Integration's faction that makes Devious Interests skip an NPC,
     // DD's gag quest (its ::canTalk_var gates the gag branches) and the keyword on a gag that blocks even a follower's help.

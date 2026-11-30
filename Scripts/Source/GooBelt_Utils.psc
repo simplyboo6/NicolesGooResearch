@@ -819,6 +819,144 @@ String Function UdBlockSlotUpdateKey() Global
     return "UD_blockSlotUpdate"
 EndFunction
 
+; True while UD's own "Unlock all" runs on the wearer, which forces the removal unless the device is Nicole's.
+Bool Function IsUdForcedRemoval(Actor akWearer, Bool abNicoleOnly) Global
+    return !abNicoleOnly && akWearer && StorageUtil.GetIntValue(akWearer, UdBlockSlotUpdateKey()) == 1
+EndFunction
+
+; The shared unlockRestrain gate of our rendered devices (GooBelt_DeviceRenderScript and the Abadon plug and piercing scripts).
+; abScripted is one of our authorized removals, abKeyAllowed a UD key unlock on a device with a key route, abForced UD's "Unlock all"
+; and abSealed an active lockout. UD's own maintenance (abForced) and our scripted removals stay allowed while sealed.
+Bool Function UnlockPermitted(UD_CustomDevice_RenderScript akDevice, Bool abScripted, Bool abKeyAllowed, Bool abForced, \
+    Bool abSealed) Global
+    if !abScripted && !abKeyAllowed && !abForced
+        Debug.Trace("GooBelt: blocked unauthorized unlockRestrain of " + akDevice.getDeviceName() + " (not a key unlock)")
+        return False
+    endif
+    if !abScripted && abSealed && !abForced
+        Debug.Trace("GooBelt: refused unlockRestrain of " + akDevice.getDeviceName() \
+            + " while a lockout or the Goo Evolution quest lock is active")
+        return False
+    endif
+    return True
+EndFunction
+
+; UD sets _IsUnlocked/UpdatePaused before it matches quest keywords (UD_CustomDevice_RenderScript.psc:1435 and :1456-1463), so the
+; removal token must already be in UD_QuestKeywords when the parent runs. False means the removal must not reach the parent. UD's
+; "Unlock all" loops on unlockRestrain until the slot is empty, so a forced removal always reaches it (a failed injection is only
+; traced).
+Bool Function PrepareRemovalToken(UD_CustomDevice_RenderScript akDevice, Keyword akToken, Bool abForced) Global
+    Bool loc_tokenReady = akToken && akDevice.UDCDmain && akDevice.UDCDmain.UD_QuestKeywords
+    if loc_tokenReady && !akDevice.UDCDmain.UD_QuestKeywords.HasForm(akToken)
+        Keyword[] loc_tokens = new Keyword[1]
+        loc_tokens[0] = akToken
+        akDevice.UDCDmain.InjectQuestKeywords(loc_tokens)
+        Debug.Trace("GooBelt: injected removal token on demand for " + akDevice.getDeviceName())
+        loc_tokenReady = akDevice.UDCDmain.UD_QuestKeywords.HasForm(akToken)
+    endif
+
+    if !loc_tokenReady
+        Debug.Trace("GooBelt: removal token missing for unlock of " + akDevice.getDeviceName())
+        return abForced
+    endif
+    return True
+EndFunction
+
+; Marks an authorized removal on the player before UD's unlockRestrain runs. The repair skips a device with the mark, so it cannot
+; re-lock one that is being taken off on purpose; the lock record is forgotten for the duration too, in case a path ignores the mark.
+; True when the removal is tracked, to pass to EndTrackedRemoval.
+Bool Function BeginTrackedRemoval(UD_CustomDevice_RenderScript akDevice, Actor akWearer) Global
+    Debug.Trace("GooBelt: authorized unlock of " + akDevice.getDeviceName())
+    Bool loc_tracked = akWearer && akDevice.deviceInventory
+    if loc_tracked
+        SetDeviceRemovalInProgress(akWearer, akDevice.deviceInventory)
+        ForgetLockedDevice(akWearer, akDevice.deviceInventory)
+    endif
+    return loc_tracked
+EndFunction
+
+; Closes BeginTrackedRemoval. A removal UD aborted keeps its record, so the repair can still see the worn device. The rendered copy is
+; the device's presence; the inventory item may deliberately outlive a non-destroy removal for the quest to clear.
+Function EndTrackedRemoval(UD_CustomDevice_RenderScript akDevice, Actor akWearer, Bool abTracked) Global
+    if !abTracked
+        return
+    endif
+    ClearDeviceRemovalInProgress(akWearer, akDevice.deviceInventory)
+    Bool loc_gone
+    if akDevice.deviceRendered
+        loc_gone = akWearer.GetItemCount(akDevice.deviceRendered) == 0
+    else
+        loc_gone = akWearer.GetItemCount(akDevice.deviceInventory) == 0
+    endif
+    if loc_gone
+        ; The temper record goes with a key unlock. Not on UDEvent_DeviceUnlocked: the jail repair's stale-entry cleanup sends it too.
+        StorageUtil.UnsetFloatValue(akWearer, TemperRecordKey(akDevice.deviceInventory))
+    else
+        RecordLockedDevice(akWearer, akDevice.deviceInventory)
+        Debug.Trace("GooBelt: unlock of " + akDevice.getDeviceName() + " did not remove it; lock record kept")
+    endif
+EndFunction
+
+; Abadon plug and piercing vibration lease. UD vibration durations are seconds, and its orgasm updater subtracts Round(UDG_NPCOrgasmUpT)
+; seconds per update (UD_OrgasmUpdater.psc:24-29, UD_CustomVibratorBase_RenderScript.psc:846-884); the MCM can change that interval and a
+; loop only ends on an update. Each device is leased AbadonLeaseTicks updates' worth of seconds at a time, and the Master tops it up while a tease runs, so a Master that stops ticking leaves nothing vibrating for long. Never a forever
+; vibrator (-1): UD skips those when it turns vibrators off, and starting one bypasses canVibrate (UD_CustomVibratorBase_RenderScript.psc:208-210).
+Int Function AbadonLeaseTicks() Global
+    return 3
+EndFunction
+
+Int Function AbadonTickSeconds(UD_CustomVibratorBase_RenderScript akVib) Global
+    Int loc_interval = 1
+    if akVib.UDmain && akVib.UDmain.UDGV && akVib.UDmain.UDGV.UDG_NPCOrgasmUpT
+        ; Rounded like UD does, not truncated.
+        loc_interval = Math.Floor(akVib.UDmain.UDGV.UDG_NPCOrgasmUpT.Value + 0.5) as Int
+    endif
+    if loc_interval < 1
+        loc_interval = 1
+    endif
+    return loc_interval
+EndFunction
+
+; Keeps one Abadon plug or piercing vibrating at aiStrength; safe to call every tick. A running vibrator only has its strength changed
+; when it differs (ForceStrength restarts the sound, UD_CustomVibratorBase_RenderScript.psc:539) and its lease topped up when low
+; (ForceDuration adds, :580-598). A stopped vibrator is started with a fresh lease, unless its loop is still winding down:
+; stopVibrating only zeroes the counter and the loop ends on its next tick (:495-497), a vibrate() before that returns silently
+; (:764-766) and the tick then wipes the forced values (:918-920), so the next call retries.
+Function AbadonVibrateDevice(UD_CustomVibratorBase_RenderScript akVib, Int aiStrength) Global
+    if !akVib
+        return
+    endif
+    if aiStrength <= 0
+        AbadonStopDevice(akVib)
+        return
+    endif
+    ; UD never registers or ticks the loop without a wearer slot (UD_CustomVibratorBase_RenderScript.psc:807-811); the next Master tick retries.
+    if !akVib.UD_WearerSlot
+        return
+    endif
+    Int loc_tick = AbadonTickSeconds(akVib)
+    Int loc_lease = AbadonLeaseTicks() * loc_tick
+    if akVib.isVibrating()
+        if akVib.getCurrentVibStrenth() != aiStrength
+            akVib.ForceStrength(aiStrength)
+        endif
+        if akVib.getRemainingVibrationDuration() <= loc_lease - loc_tick
+            akVib.ForceDuration(loc_lease)
+        endif
+    elseif !akVib.VibLoopOn
+        akVib.ForceStrength(aiStrength)
+        akVib.ForceDuration(loc_lease)
+        akVib.vibrate()
+    endif
+EndFunction
+
+; Never stopVibratingAndWait: it blocks until the loop's next tick.
+Function AbadonStopDevice(UD_CustomVibratorBase_RenderScript akVib) Global
+    if akVib && akVib.isVibrating()
+        akVib.stopVibrating()
+    endif
+EndFunction
+
 ; UD's per-item flag that makes its OnUnequipped return at once (UD_CustomDevice_EquipScript.psc:292-300); without it
 ; DD re-equips a quest item that is unequipped.
 Function SetIgnoreUnequip(Actor akActor, Armor akInventory) Global

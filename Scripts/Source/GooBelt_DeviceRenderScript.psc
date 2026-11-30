@@ -166,7 +166,7 @@ EndFunction
 
 ; True while UD's own "Unlock all" runs on the wearer, which forces the removal unless the device is Nicole's.
 Bool Function IsUdForcedRemoval(Actor akWearer)
-    return !NicoleOnly && akWearer && StorageUtil.GetIntValue(akWearer, GooBelt_Utils.UdBlockSlotUpdateKey()) == 1
+    return GooBelt_Utils.IsUdForcedRemoval(akWearer, NicoleOnly)
 EndFunction
 
 Function SealMenu()
@@ -373,67 +373,19 @@ Function unlockRestrain(bool abForceDestroy = false, bool abWaitForRemove = True
     ; UD sets this wearer flag around its own debug "Unlock all".
     Bool loc_force = IsUdForcedRemoval(loc_wearer)
 
-    ; A device without a key route (KeyUnlockable false) ignores _keyUnlockActive.
-    Bool loc_keyAllowed = _keyUnlockActive && KeyUnlockable
-
-    if !loc_scripted && !loc_keyAllowed && !loc_force
-        Debug.Trace("GooBelt: blocked unauthorized unlockRestrain of " + getDeviceName() + " (not a key unlock)")
+    ; A device without a key route (KeyUnlockable false) ignores _keyUnlockActive. Refused even during a key unlock while
+    ; sealed (Warded lockout or the Goo Evolution quest lock); UD's own maintenance and our scripted removals stay allowed.
+    if !GooBelt_Utils.UnlockPermitted(self, loc_scripted, _keyUnlockActive && KeyUnlockable, loc_force, \
+        loc_wearer && IsLockoutSealed())
+        return
+    endif
+    if !GooBelt_Utils.PrepareRemovalToken(self, RemovalToken, loc_force)
         return
     endif
 
-    ; Refuse even during a key unlock while sealed (Warded lockout or the Goo Evolution quest lock).
-    ; UD's own maintenance (UD_blockSlotUpdate) and our scripted removals stay allowed.
-    if !loc_scripted && loc_wearer && IsLockoutSealed() && !loc_force
-        Debug.Trace("GooBelt: refused unlockRestrain of " + getDeviceName() \
-            + " while a lockout or the Goo Evolution quest lock is active")
-        return
-    endif
-
-    ; UD's "Unlock all" loops on unlockRestrain until the slot is empty, so with UD_blockSlotUpdate set this
-    ; must always reach the parent; a failed token injection is only traced.
-    Bool loc_tokenReady = RemovalToken && UDCDmain && UDCDmain.UD_QuestKeywords
-    if loc_tokenReady && !UDCDmain.UD_QuestKeywords.HasForm(RemovalToken)
-        Keyword[] loc_tokens = new Keyword[1]
-        loc_tokens[0] = RemovalToken
-        UDCDmain.InjectQuestKeywords(loc_tokens)
-        Debug.Trace("GooBelt: injected removal token on demand for " + getDeviceName())
-        loc_tokenReady = UDCDmain.UD_QuestKeywords.HasForm(RemovalToken)
-    endif
-
-    if !loc_tokenReady
-        Debug.Trace("GooBelt: removal token missing for unlock of " + getDeviceName())
-        if !loc_force
-            return
-        endif
-    endif
-
-    Debug.Trace("GooBelt: authorized unlock of " + getDeviceName())
-    Bool loc_tracked = loc_wearer && deviceInventory
-    if loc_tracked
-        ; The repair skips a device with this set, so it cannot re-lock one that is being taken off on purpose. The
-        ; record is forgotten for the duration too, in case a path ignores the flag.
-        GooBelt_Utils.SetDeviceRemovalInProgress(loc_wearer, deviceInventory)
-        GooBelt_Utils.ForgetLockedDevice(loc_wearer, deviceInventory)
-    endif
+    Bool loc_tracked = GooBelt_Utils.BeginTrackedRemoval(self, loc_wearer)
     parent.unlockRestrain(abForceDestroy, abWaitForRemove, bEvolution)
-    if loc_tracked
-        GooBelt_Utils.ClearDeviceRemovalInProgress(loc_wearer, deviceInventory)
-        ; A removal UD aborted keeps its record, so the repair can still see the worn device. The rendered copy is the
-        ; device's presence; the inventory item may deliberately outlive a non-destroy removal for the quest to clear.
-        Bool loc_gone
-        if deviceRendered
-            loc_gone = loc_wearer.GetItemCount(deviceRendered) == 0
-        else
-            loc_gone = loc_wearer.GetItemCount(deviceInventory) == 0
-        endif
-        if loc_gone
-            ; The temper record goes with a key unlock. Not on UDEvent_DeviceUnlocked: the jail repair's stale-entry cleanup sends it too.
-            StorageUtil.UnsetFloatValue(loc_wearer, GooBelt_Utils.TemperRecordKey(deviceInventory))
-        else
-            GooBelt_Utils.RecordLockedDevice(loc_wearer, deviceInventory)
-            Debug.Trace("GooBelt: unlock of " + getDeviceName() + " did not remove it; lock record kept")
-        endif
-    endif
+    GooBelt_Utils.EndTrackedRemoval(self, loc_wearer, loc_tracked)
 EndFunction
 
 ; Only UD's key minigame/NPC key path reaches here. The flag covers its synchronous unlockRestrain call.

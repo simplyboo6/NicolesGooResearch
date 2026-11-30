@@ -30,10 +30,10 @@ internal static class AbadonMasterVerifier
         ("collar", FormIds.AbadonCollarInventory, FormIds.AbadonCollarRendered, "GooBelt_DeviceRenderScript", GameForms.ZadDeviousCollar, (BipedObjectFlag)0x8000),
         ("arm cuffs", FormIds.AbadonArmCuffsInventory, FormIds.AbadonArmCuffsRendered, "GooBelt_DeviceRenderScript", GameForms.ZadDeviousArmCuffs, (BipedObjectFlag)0x20000000),
         ("leg cuffs", FormIds.AbadonLegCuffsInventory, FormIds.AbadonLegCuffsRendered, "GooBelt_DeviceRenderScript", GameForms.ZadDeviousLegCuffs, (BipedObjectFlag)0x00800000),
-        ("genital piercing", FormIds.AbadonGenitalPiercingInventory, FormIds.AbadonGenitalPiercingRendered, "GooBelt_DeviceRenderScript", GameForms.ZadPiercingsVaginal, (BipedObjectFlag)0x00100000),
-        ("nipple piercings", FormIds.AbadonNipplePiercingInventory, FormIds.AbadonNipplePiercingRendered, "GooBelt_DeviceRenderScript", GameForms.ZadPiercingsNipple, (BipedObjectFlag)0x00200000),
-        ("vaginal plug", FormIds.AbadonPlugVaginalInventory, FormIds.AbadonPlugVaginalRendered, "GooBelt_DeviceRenderScript", GameForms.ZadPlugVaginal, (BipedObjectFlag)0x08000000),
-        ("anal plug", FormIds.AbadonPlugAnalInventory, FormIds.AbadonPlugAnalRendered, "GooBelt_DeviceRenderScript", GameForms.ZadPlugAnal, (BipedObjectFlag)0x00040000),
+        ("genital piercing", FormIds.AbadonGenitalPiercingInventory, FormIds.AbadonGenitalPiercingRendered, "GooBelt_AbadonPiercingRenderScript", GameForms.ZadPiercingsVaginal, (BipedObjectFlag)0x00100000),
+        ("nipple piercings", FormIds.AbadonNipplePiercingInventory, FormIds.AbadonNipplePiercingRendered, "GooBelt_AbadonPiercingRenderScript", GameForms.ZadPiercingsNipple, (BipedObjectFlag)0x00200000),
+        ("vaginal plug", FormIds.AbadonPlugVaginalInventory, FormIds.AbadonPlugVaginalRendered, "GooBelt_AbadonPlugRenderScript", GameForms.ZadPlugVaginal, (BipedObjectFlag)0x08000000),
+        ("anal plug", FormIds.AbadonPlugAnalInventory, FormIds.AbadonPlugAnalRendered, "GooBelt_AbadonPlugRenderScript", GameForms.ZadPlugAnal, (BipedObjectFlag)0x00040000),
     ];
 
     public static void Verify(VerificationContext context, string repoRoot)
@@ -122,6 +122,21 @@ internal static class AbadonMasterVerifier
                 equip is not null && render is not null);
             context.Check($"the Abadon {label} is sealed with ObeysAbadonLock",
                 render is not null && context.BoolProperty(render, "ObeysAbadonLock") == true);
+            if (render is not null && renderScriptName is "GooBelt_AbadonPlugRenderScript" or "GooBelt_AbadonPiercingRenderScript")
+            {
+                // UD drives these as vibrators: a positive strength, never a forever duration (-1 starts a vibrator that ignores
+                // canVibrate and that UD never turns off), edging mode 0 and, on a plug, no deflate drift.
+                context.Check($"the Abadon {label} is a UD vibrator with strength {Items.AbadonVibStrength}, a positive or default duration and edging mode 0",
+                    context.IntProperty(render, "UD_VibStrength") == Items.AbadonVibStrength
+                    && context.IntProperty(render, "UD_EdgingMode") == 0
+                    && (!render.Properties.Any(property => property.Name == "UD_VibDuration")
+                        || context.IntProperty(render, "UD_VibDuration") > 0));
+                if (renderScriptName == "GooBelt_AbadonPlugRenderScript")
+                {
+                    context.Check($"the Abadon {label} has no deflate drift (UD_DeflateRate 0)",
+                        render.Properties.OfType<ScriptFloatProperty>().Any(property => property.Name == "UD_DeflateRate" && property.Data == 0f));
+                }
+            }
             context.Check($"the Abadon {label} renders in the expected body slot",
                 rendered.BodyTemplate?.FirstPersonFlags == slot);
             foreach (var keyword in new[]
@@ -168,6 +183,8 @@ internal static class AbadonMasterVerifier
                 or "WardedLockoutKeywords" or "ObeysWardedLockout" or "HasWardedMenu"))
             && context.BoolProperty(render, "KeyUnlockable") == false
             && context.BoolProperty(render, "ObeysAbadonLock") == true);
+        context.Check("the Abadon belt rendered record does not carry zad_PermitAnal (the anal plug is a separate device)",
+            !context.HasKeyword(rendered, GameForms.ZadPermitAnal));
         context.Check("the Abadon belt records carry the engine Quest Item flag",
             (inventory.MajorRecordFlagsRaw & Items.QuestItemFlag) != 0 && (rendered.MajorRecordFlagsRaw & Items.QuestItemFlag) != 0);
     }
@@ -256,16 +273,13 @@ internal static class AbadonMasterVerifier
         context.Check("the controller's state keys are under GooBelt.Abadon",
             source.Contains("GooBelt_Utils.AbadonKey", StringComparison.Ordinal));
         var beltSource = File.ReadAllText(belt);
-        context.Check("the belt script uses UD's plug icons, inflation globals and no autonomous update",
-            beltSource.Contains("dd-plug-vaginal", StringComparison.Ordinal)
-            && beltSource.Contains("dd-plug-vag-inflation", StringComparison.Ordinal)
-            && beltSource.Contains("zadInflatablePlugStateVaginal", StringComparison.Ordinal)
-            && beltSource.Contains("SendInflationEvent", StringComparison.Ordinal)
-            && beltSource.Contains("Function SetPlugVibration", StringComparison.Ordinal)
-            && beltSource.Contains("OrgasmSystem", StringComparison.Ordinal)
-            && beltSource.Contains("VibrateStandardSound", StringComparison.Ordinal)
-            && beltSource.Contains("StopPlugVibrationAndInflation", StringComparison.Ordinal)
-            && beltSource.Contains("Function StopPlugEffects", StringComparison.Ordinal));
+        context.Check("the belt script is only a belt: it keeps the shock and none of the old built-in plug emulation",
+            beltSource.Contains("Function PlugShock", StringComparison.Ordinal)
+            && beltSource.Contains("String Function ShockKey", StringComparison.Ordinal)
+            && !beltSource.Contains("dd-plug-", StringComparison.Ordinal)
+            && !beltSource.Contains("SetPlugVibration", StringComparison.Ordinal)
+            && !beltSource.Contains("SetPlugInflation", StringComparison.Ordinal));
+        VerifyDriverSource(context, repoRoot);
         context.Check("the pet suit script preserves the source slow effect by not adding a speed effect",
             !File.ReadAllText(pet).Contains("SpeedMult", StringComparison.Ordinal));
         context.Check("the controller uses the Abadon Steel gear path and no No-belt state",
@@ -288,5 +302,55 @@ internal static class AbadonMasterVerifier
             && source.Contains("loc_realDelta > 10.0", StringComparison.Ordinal));
         context.Check("the Pet suit fit re-checks completion, including a completing menu thread",
             source.Contains("if loc_fit && (!IsActive() || _completing)", StringComparison.Ordinal));
+    }
+
+    // The plug and piercing scripts are the only thing between UD's vibrator and the contract: UD must never start them itself, and the
+    // Master must never use a call that blocks or leaves a forever vibrator.
+    private static void VerifyDriverSource(VerificationContext context, string repoRoot)
+    {
+        var plug = Path.Combine(repoRoot, "Scripts", "Source", "GooBelt_AbadonPlugRenderScript.psc");
+        var piercing = Path.Combine(repoRoot, "Scripts", "Source", "GooBelt_AbadonPiercingRenderScript.psc");
+        var utils = Path.Combine(repoRoot, "Scripts", "Source", "GooBelt_Utils.psc");
+        context.Check("the Abadon plug and piercing script sources exist", File.Exists(plug) && File.Exists(piercing) && File.Exists(utils));
+        if (!File.Exists(plug) || !File.Exists(piercing) || !File.Exists(utils))
+        {
+            return;
+        }
+
+        var plugSource = File.ReadAllText(plug);
+        var piercingSource = File.ReadAllText(piercing);
+        foreach (var (name, source) in new[] { ("plug", plugSource), ("piercing", piercingSource) })
+        {
+            context.Check($"the Abadon {name} script never lets UD start it: canVibrate and canBeActivated return False, the icon is shown in InitPostPost",
+                ReturnsFalse(source, "Bool Function canVibrate()")
+                && ReturnsFalse(source, "Bool Function canBeActivated()")
+                && source.Contains("Function InitPostPost()", StringComparison.Ordinal)
+                && source.Contains("StatusEffect_SetVisible(VibrationEffectSlot)", StringComparison.Ordinal));
+            context.Check($"the Abadon {name} script never uses a forever duration or a blocking stop",
+                !source.Contains("ForceDuration(-1)", StringComparison.Ordinal)
+                && !source.Contains("stopVibratingAndWait", StringComparison.Ordinal)
+                && !File.ReadAllText(utils).Contains("stopVibratingAndWait(", StringComparison.Ordinal));
+        }
+
+        context.Check("the Abadon plug script steps its inflation level and resets it on removal",
+            plugSource.Contains("Function SetInflationLevel", StringComparison.Ordinal)
+            && plugSource.Contains("Function OnRemoveDevicePre", StringComparison.Ordinal));
+        context.Check("the Abadon plug's SetInflationLevel has the raise-only parameter",
+            plugSource.Contains("Function SetInflationLevel(Int aiTarget, Bool abRaiseOnly = False)", StringComparison.Ordinal));
+        context.Check("both Abadon device scripts hide the struggle button",
+            plugSource.Contains("currentDeviceMenu_allowstruggling = False", StringComparison.Ordinal)
+            && piercingSource.Contains("currentDeviceMenu_allowstruggling = False", StringComparison.Ordinal));
+    }
+
+    private static bool ReturnsFalse(string source, string signature)
+    {
+        var start = source.IndexOf(signature, StringComparison.Ordinal);
+        if (start < 0)
+        {
+            return false;
+        }
+
+        var end = source.IndexOf("EndFunction", start, StringComparison.Ordinal);
+        return end > start && source[start..end].Contains("return False", StringComparison.Ordinal);
     }
 }
