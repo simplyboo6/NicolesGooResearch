@@ -20,7 +20,7 @@ sources.
 | [devices/soul-goo.md](devices/soul-goo.md) | The Soul-Goo set: armored sets, enchanting, mechanics, monitor and covered devices. |
 | [devices/bondage-mode.md](devices/bondage-mode.md) | The Soul-Goo large ball gag and bondage mode. |
 | [devices/implant.md](devices/implant.md) | The slotless Dwemer Implant: console-only, manual and auto pleasure, auto shock, high-arousal mode, belt-sealed controls. |
-| [devices/abadon-master.md](devices/abadon-master.md) | The Abadon Master: a text-only implant contract with an optional belt and built-in invisible plugs, strictness and confinement options, tasks, denial and rewards. |
+| [devices/abadon-master.md](devices/abadon-master.md) | The Abadon Master: a text-only implant contract with a mandatory belt and built-in invisible plugs, strictness and confinement options, tasks, denial and rewards. |
 | [quests/goo-protection.md](quests/goo-protection.md) | The Goo Protection quest: decisions, stages, dialogue style, journal, key sale, contract and acceptance. |
 | [quests/goo-evolution.md](quests/goo-evolution.md) | The Goo Evolution quest. |
 | [quests/trapped-in-wards.md](quests/trapped-in-wards.md) | The Trapped in Wards quest. |
@@ -44,8 +44,8 @@ sources.
    auto-pleasure, auto-shock and high-arousal modes; a worn chastity belt seals its removal and
    controls.
 7. **Abadon Master:** a text-only implant contract with start-time options, strictness and
-   confinement, six tasks, denial and earned orgasms, an optional belt with built-in invisible
-   plugs, Warded-set integration and a deactivation reward.
+   confinement, six tasks, denial and earned orgasms, a mandatory belt with built-in invisible
+   plugs, Steel-set integration and a deactivation reward.
 
 ## Dependencies and compatibility
 

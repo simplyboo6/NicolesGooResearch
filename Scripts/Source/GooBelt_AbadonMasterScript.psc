@@ -84,8 +84,8 @@ Bool Function IsCompleted()
     return StorageUtil.GetIntValue(Game.GetPlayer(), K("Completed"), 0) == 1
 EndFunction
 
-; The optional Steel pieces and dependencies are resolved at runtime so an older controller instance does not need new
-; Auto properties filled (saves before this batch are not supported, but the test save predates the implant records).
+; The Steel pieces and dependencies are resolved at runtime as a style choice: it keeps the controller VMAD small and
+; avoids a long property list. The Abadon controller does not exist on main saves, so this is not a compatibility path.
 Armor Function AbadonBeltInventory() Global
     return Game.GetFormFromFile(GooBelt_FormIds.AbadonBeltInventoryId(), GooBelt_FormIds.GooBeltPlugin()) as Armor
 EndFunction

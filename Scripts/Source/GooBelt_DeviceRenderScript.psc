@@ -153,7 +153,7 @@ Bool Function IsLockoutSealed()
     if ObeysPureGooSuitLock && GooBelt_PureGooSuitQuestScript.IsLocked(loc_wearer)
         return True
     endif
-    ; The player's Abadon Master holds the five Warded pieces while its contract runs. Gate it like the Warded seal so
+    ; The player's Abadon Master holds the nine Abadon Steel pieces while its contract runs. Gate it like the Warded seal so
     ; a follower's Warded piece is not affected, and leave the AB belt/pet suit alone (they do not obey the Warded lockout).
     if ObeysAbadonLock
         GooBelt_AbadonMasterScript loc_ab = GooBelt_Utils.AbadonMaster()

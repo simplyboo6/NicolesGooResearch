@@ -79,11 +79,8 @@ internal static class McmVerifier
 
         var source = File.ReadAllText(path);
         var tick = File.ReadAllText(ticker);
-        context.Check("the MCM declares a version and rebuilds Pages on update",
-            source.Contains("Int Function GetVersion()", StringComparison.Ordinal)
-            && source.Contains("Event OnVersionUpdate(Int a_version)", StringComparison.Ordinal)
-            && source.Contains("Function InitPages()", StringComparison.Ordinal)
-            && source.Contains("ForcePageReset()", StringComparison.Ordinal));
+        context.Check("the MCM initializes its four pages in OnConfigInit",
+            source.Contains("Event OnConfigInit()\n    ModName = \"Nicole's Goo Research\"\n    InitPages()", StringComparison.Ordinal));
         context.Check("the MCM has the Implant, Abadon Master, Quests and Debug pages",
             source.Contains("Pages[0] = \"Implant\"", StringComparison.Ordinal)
             && source.Contains("Pages[1] = \"Abadon Master\"", StringComparison.Ordinal)

@@ -22,15 +22,9 @@ Int Property MenuAutoShock = 3 AutoReadOnly
 Int Property MenuDenial = 4 AutoReadOnly
 Int Property MenuStrength = 5 AutoReadOnly
 
-; The implant is permanent, so the Abadon Master entry sits after Set strength and Back follows it. These are functions,
-; not properties: an existing save's implant instance must not depend on a newly added property being filled.
-Int Function MenuAbadonIndex() Global
-    return 6
-EndFunction
-
-Int Function MenuBackIndex() Global
-    return 7
-EndFunction
+; The implant is permanent, so the Abadon Master entry sits after Set strength and Back follows it.
+Int Property MenuAbadonIndex = 6 AutoReadOnly
+Int Property MenuBackIndex = 7 AutoReadOnly
 
 Int Property StrengthCount = 5 AutoReadOnly
 Float Property ReliefThreshold = 50.0 AutoReadOnly
@@ -434,7 +428,7 @@ Bool Function ProcessImplantChoice(Int msgChoice)
         return False
     endif
     if IsBeltWorn(loc_wearer)
-        if msgChoice == MenuAbadonIndex()
+        if msgChoice == MenuAbadonIndex
             if OpenAbadon()
                 return True
             endif
@@ -444,12 +438,12 @@ Bool Function ProcessImplantChoice(Int msgChoice)
         return False
     endif
 
-    if msgChoice == MenuAbadonIndex()
+    if msgChoice == MenuAbadonIndex
         if OpenAbadon()
             return True
         endif
         return RunSpecialMenuLoop()
-    elseif msgChoice == MenuBackIndex()
+    elseif msgChoice == MenuBackIndex
         return False
     elseif IsAbadonActive()
         ; The Master owns the implant and picks its strength while the contract runs; no mode or strength entry applies.
@@ -519,10 +513,10 @@ Bool Function RunSpecialMenuLoop()
         String loc_text = _GetSpecialActionsMenuText()
         Int loc_choice = UDMain.UDMMM.ShowMessageBoxMenu(UD_SpecialMenuInteraction, UDMain.UDMMM.NoValues, \
             loc_text, UDMain.UDMMM.NoButtons, UDMTF.HasHtmlMarkup(), False)
-        if loc_choice == MenuBackIndex()
+        if loc_choice == MenuBackIndex
             return False
         endif
-        if loc_choice == MenuAbadonIndex()
+        if loc_choice == MenuAbadonIndex
             if OpenAbadon()
                 return True
             endif

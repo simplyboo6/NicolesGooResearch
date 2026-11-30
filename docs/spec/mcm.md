@@ -1,7 +1,7 @@
 # MCM
 
 SkyUI MCM for Nicole's Goo Research. Settings are **per save**, stored in `StorageUtil` on the player under
-`GooBelt_Config_*`; defaults preserve the documented behavior, so an old save without any MCM values behaves as before. The
+`GooBelt_Config_*`; defaults preserve the documented behavior, so a save without any MCM values behaves as before. The
 MCM itself needs SkyUI; without it the MCM quest logs a missing-script error and the rest of the mod still runs.
 
 ## Pages
@@ -96,7 +96,7 @@ The ring actions detect “not worn” and “already worn” and notify instead
 ## Verification
 
 `McmVerifier` checks the quest, SGE flag, script and linked properties, the ticker alias and its script, both confirmation
-MESGs, and the source's pages, `GetVersion`/`OnVersionUpdate` page rebuild, options, waits and Debug actions; it
+MESGs, and the source's pages, options, waits and Debug actions; it
 also checks the Abadon Master page and its linger setting. `tools/compile-papyrus.sh` compiles the MCM against the pinned SkyUI source; the package
 derives its PEX list from `Scripts/Source`.
 

@@ -54,21 +54,6 @@ Int _oidAbadonComplete
 Event OnConfigInit()
     ModName = "Nicole's Goo Research"
     InitPages()
-    CurrentVersion = GetVersion()
-EndEvent
-
-; SkyUI only runs OnConfigInit once and persists the page list in the save. A save made before the Abadon Master page
-; needs the version bump to rebuild Pages.
-Int Function GetVersion()
-    return 1
-EndFunction
-
-Event OnVersionUpdate(Int a_version)
-    if a_version > CurrentVersion
-        InitPages()
-        CurrentVersion = a_version
-        ForcePageReset()
-    endif
 EndEvent
 
 Function InitPages()
@@ -202,23 +187,23 @@ Event OnOptionSelect(Int a_option)
         endif
         ForcePageReset()
     elseif a_option == _oidAbadonRemoveBelt
-        RemoveAbadonGear("belt", GooBelt_AbadonMasterScript.AbadonBeltInventory(), GooBelt_AbadonMasterScript.AbadonBeltRendered())
+        RemoveAbadonGear(GooBelt_AbadonMasterScript.AbadonBeltInventory(), GooBelt_AbadonMasterScript.AbadonBeltRendered())
     elseif a_option == _oidAbadonRemoveBra
-        RemoveAbadonGear("bra", GooBelt_AbadonMasterScript.AbadonBraInventory(), GooBelt_AbadonMasterScript.AbadonBraRendered())
+        RemoveAbadonGear(GooBelt_AbadonMasterScript.AbadonBraInventory(), GooBelt_AbadonMasterScript.AbadonBraRendered())
     elseif a_option == _oidAbadonRemoveCollar
-        RemoveAbadonGear("collar", GooBelt_AbadonMasterScript.AbadonCollarInventory(), GooBelt_AbadonMasterScript.AbadonCollarRendered())
+        RemoveAbadonGear(GooBelt_AbadonMasterScript.AbadonCollarInventory(), GooBelt_AbadonMasterScript.AbadonCollarRendered())
     elseif a_option == _oidAbadonRemoveArmCuffs
-        RemoveAbadonGear("arm cuffs", GooBelt_AbadonMasterScript.AbadonArmCuffsInventory(), GooBelt_AbadonMasterScript.AbadonArmCuffsRendered())
+        RemoveAbadonGear(GooBelt_AbadonMasterScript.AbadonArmCuffsInventory(), GooBelt_AbadonMasterScript.AbadonArmCuffsRendered())
     elseif a_option == _oidAbadonRemoveLegCuffs
-        RemoveAbadonGear("leg cuffs", GooBelt_AbadonMasterScript.AbadonLegCuffsInventory(), GooBelt_AbadonMasterScript.AbadonLegCuffsRendered())
+        RemoveAbadonGear(GooBelt_AbadonMasterScript.AbadonLegCuffsInventory(), GooBelt_AbadonMasterScript.AbadonLegCuffsRendered())
     elseif a_option == _oidAbadonRemoveGenital
-        RemoveAbadonGear("genital piercing", GooBelt_AbadonMasterScript.AbadonGenitalPiercingInventory(), GooBelt_AbadonMasterScript.AbadonGenitalPiercingRendered())
+        RemoveAbadonGear(GooBelt_AbadonMasterScript.AbadonGenitalPiercingInventory(), GooBelt_AbadonMasterScript.AbadonGenitalPiercingRendered())
     elseif a_option == _oidAbadonRemoveNipples
-        RemoveAbadonGear("nipple piercings", GooBelt_AbadonMasterScript.AbadonNipplePiercingInventory(), GooBelt_AbadonMasterScript.AbadonNipplePiercingRendered())
+        RemoveAbadonGear(GooBelt_AbadonMasterScript.AbadonNipplePiercingInventory(), GooBelt_AbadonMasterScript.AbadonNipplePiercingRendered())
     elseif a_option == _oidAbadonRemovePlugVaginal
-        RemoveAbadonGear("vaginal plug", GooBelt_AbadonMasterScript.AbadonPlugVaginalInventory(), GooBelt_AbadonMasterScript.AbadonPlugVaginalRendered())
+        RemoveAbadonGear(GooBelt_AbadonMasterScript.AbadonPlugVaginalInventory(), GooBelt_AbadonMasterScript.AbadonPlugVaginalRendered())
     elseif a_option == _oidAbadonRemovePlugAnal
-        RemoveAbadonGear("anal plug", GooBelt_AbadonMasterScript.AbadonPlugAnalInventory(), GooBelt_AbadonMasterScript.AbadonPlugAnalRendered())
+        RemoveAbadonGear(GooBelt_AbadonMasterScript.AbadonPlugAnalInventory(), GooBelt_AbadonMasterScript.AbadonPlugAnalRendered())
     elseif a_option == _oidAbadonEnd
         GooBelt_AbadonMasterScript loc_ab = Abadon()
         if loc_ab
@@ -552,7 +537,7 @@ String Function ImplantActionText(GooBelt_ImplantRenderScript akImplant, String 
     return asAbsent
 EndFunction
 
-Function RemoveAbadonGear(String asName, Armor akInventory, Armor akRendered)
+Function RemoveAbadonGear(Armor akInventory, Armor akRendered)
     if !akInventory || !akRendered
         return
     endif
@@ -634,7 +619,7 @@ Function ProcessPendingRemovals()
             return
         endif
         if loc_ab2
-            loc_ab2.RemoveAbadonGear(loc_inventory as Armor, loc_rendered as Armor, "The Master's " + loc_inventory.GetName())
+            loc_ab2.RemoveAbadonGear(loc_inventory as Armor, loc_rendered as Armor, loc_inventory.GetName())
         endif
     endif
 EndFunction

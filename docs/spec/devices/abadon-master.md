@@ -5,7 +5,7 @@ A text-only, player-only contract mode for the slotless Goo Vibrating Implant
 contract is entered from the implant's Special menu. It summons a mandatory
 Steel belt with built-in invisible plugs, sets tasks and denial sessions, holds its own Steel set in place, and rewards the player when it deactivates.
 
-**Status:** implemented in 0.3.183; review fixes through 0.3.186. Play-test tracking lives in `PLAN.md`.
+**Status:** implemented in 0.3.183; review fixes through 0.3.188. Play-test tracking lives in `PLAN.md`.
 
 ## Entry and contract options
 
@@ -349,7 +349,7 @@ Scripts:
 - `GooBelt_ImplantRenderScript.psc` — AB entry/status, early-release carve-out and exit. The AB
   controller is driven only by the one-second ticker alias, not by UD's device update.
 - `GooBelt_Utils.psc` — `AbadonMaster()` and shared keys.
-- `GooBelt_MCMConfigScript.psc` — the AB MCM page and its `GetVersion`/`OnVersionUpdate` page rebuild.
+- `GooBelt_MCMConfigScript.psc` — the AB MCM page.
 
 Verifier work: `AbadonMasterVerifier` (records, MESGs/buttons, belt, pet suit/mark, source contract,
 safety gate, confinement, strictness, StorageUtil keys, denial/release credits, reward, no health

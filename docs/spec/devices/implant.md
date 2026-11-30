@@ -139,7 +139,7 @@ it. No health damage and no tears.
 
 The implant is also the host for the **Abadon Master** contract: a text-only,
 player-only mode with start-time options, strictness, confinement, six tasks,
-denial and earned orgasms, an optional belt with built-in invisible plugs, and a
+denial and earned orgasms, a mandatory belt with built-in invisible plugs, and a
 deactivation reward. While a contract is active the implant is non-removable and
 its usual controls are locked; the contract's own status and early-release
 entry are described in [Abadon Master](abadon-master.md). Completion returns the

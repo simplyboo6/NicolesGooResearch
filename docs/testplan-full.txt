@@ -80,6 +80,15 @@ Devices
 Goo-Steel Chastity Belt (T1-T13; docs/spec/devices/goo-steel.md)
 ----------------------------------------------------------------
 
+MAIN1 — Main-save load (0.3.179)
+  Do: load a save made on `main` (0.3.179) wearing a tempered/enchanted armored Soul-Goo piece,
+      Nicole's Ring if owned, and one Goo-Steel/Warded piece. Open the MCM once.
+  Expect: no missing master/script errors; the MCM initializes its four pages with defaults; the
+      enchanter lists the armored piece; the grindstone/workbench still improve it; selling and
+      dropping still work; a jail sentence does not crash. The worn ring no longer carries
+      zad_Lockable, so check the Pure Goo/Evolution restraint refusals and record the change.
+  If it fails: stop and report the exact load/log error before other tests.
+
 T1 — Load and init
   Do: load the save; check Papyrus.0.log.
   Expect: no "missing master" / "script not found" errors; GooBelt_InitQuest runs.
@@ -2347,9 +2356,8 @@ The MCM needs SkyUI. Settings are per save. Open it under "Nicole's Goo Research
        and active modes resume with correct timers and sound.
   MC12 Without SkyUI installed: the MCM quest logs a missing-script error, but the rest of
        the mod (devices, quests, implant) still works.
-  MC13 Load a save made on 0.3.181/0.3.182, open the MCM: the Abadon Master page is
-       present after the version update, with the linger slider and its actions. A
-       fresh save shows the same four pages.
+  MC13 Open the MCM: the Implant, Abadon Master, Quests and Debug pages are present,
+       with the linger slider and its actions.
   MC14 Open the Abadon Master page during an active contract and click early release,
        Remove Abadon Master's belt (after completion), End and Complete. Removals are queued and
        run after the MCM closes; the MCM must not hang on its internal waits. Confirm the

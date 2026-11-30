@@ -6,11 +6,13 @@ environment commands: `BUILDING.md`; live MO2 path and sibling-repo facts: `WORK
 
 ## Status
 
-Last packaged build 0.3.187 (`goo-vibrating-implant`): verifier PASS 10426, 85 PEX, ESP sha256
+Last packaged build 0.3.188 (`goo-vibrating-implant`): verifier PASS 10426, 85 PEX, ESP sha256
 `28ce749d0022dd7fb3dfa01519312be62226938cd6c2724e8a0c3305649edf21`, ZIP sha256
-`bedf94709eb7c0bc88e64d2387bf5e003f09a336c76bd203dfedef7378184781`; the version history and package gates are in
+`d319b055795e38f46d7eee08d514e0cdd9849d5b72948868425d358d13a703c4`; the version history and package gates are in
 `CHANGELOG.md`. Only part of the mod has been play-tested: the open in-game checks are listed in "Open work" below, with
 their steps in `docs/testplan-full.txt` and the shipped smoke run `packaging/TESTPLAN.txt`.
+
+0.3.188 (`goo-vibrating-implant`, 2026-11-30): removed pre-branch backward-compatibility work (MCM page-version rebuild, old-save MCM test, old-save menu-index workaround); saves made on `main` (0.3.179) load without migration; verifier PASS 10426, 85 PEX, ESP sha256 `28ce749d0022dd7fb3dfa01519312be62226938cd6c2724e8a0c3305649edf21`, ZIP sha256 `d319b055795e38f46d7eee08d514e0cdd9849d5b72948868425d358d13a703c4`. Unverified in game (TESTPLAN AM/AS/IM/MC).
 
 0.3.187 (`goo-vibrating-implant`, 2026-11-30): review-3 fixes: the shock cooldown now runs after the real delta is computed, the Pet completion race checks `_completing`, MCM removals use parallel lists instead of one slot, the nine Abadon gear slots are pinned in the verifier, and the implant/Abadon docs and packaged test plan are current; verifier PASS 10426, 85 PEX, ESP sha256 `28ce749d0022dd7fb3dfa01519312be62226938cd6c2724e8a0c3305649edf21`, ZIP sha256 `bedf94709eb7c0bc88e64d2387bf5e003f09a336c76bd203dfedef7378184781`. Unverified in game (TESTPLAN AM/AS/IM/MC).
 
@@ -272,10 +274,10 @@ in `packaging/TESTPLAN.txt`. One reviewer pass run (2026-11-25), findings applie
   - [x] Implant page (strength, sound, relief/shock/denial tunables), Quests page (Warded lockout min/max/cap, Goo
     Protection return 3 d, The Pure Goo Suit research 4 d, Evolution/Pure Goo overrides), Debug page (install/stop implant,
     remove/install Nicole's Ring).
-  - [x] Per-save `StorageUtil` settings read through `GooBelt_Utils`; the MCM compiles against the pinned `SRC_SKYUI` source.
+  - [x] Per-save `StorageUtil` settings read through `GooBelt_Utils`; the MCM compiles against the pinned `SRC_SKYUI` source. Saves made on `main` load without migration; earlier branch builds are unsupported.
   - [ ] In-game acceptance (TESTPLAN MC1-MC14), including without SkyUI.
 - [x] **Abadon Master (`docs/spec/devices/abadon-master.md`):** implemented in 0.3.183 with review fixes in 0.3.184; the implant's Special menu entry (index 6,
-  Back 7) opens the text-only contract, the optional belt and its built-in UD-widget plugs, the six directives, denial/release
+  Back 7) opens the text-only contract, the mandatory belt and its built-in UD-widget plugs, the six directives, denial/release
   credits, Warded holds and bonuses, the Pet suit/mark, and the deactivation reward. The MCM page is part of the same batch.
   - [x] Records: belt pair (`0x000AFA`/`0x000AFB`), controller (`0x000AFC`), six MESGs (`0x000AFD`-`0x000B02`), pet suit
     pair (`0x000B03`/`0x000B04`), pet mark activator (`0x000B05`).
@@ -1631,7 +1633,7 @@ conditions and fragment code: `docs/nicoles-ring-probes.md`. HearthFires/Dawngua
 ### MCM and implant review fixes (0.3.181)
 
 - **SkyUI MCM:** the quest is `GooBelt_MCM` (`0x000AF7`), Start Game Enabled, Type None, script `GooBelt_MCMConfigScript extends SKI_ConfigBase`. The MCM compiles against the pinned `SRC_SKYUI` source (`tools/deps/PAPYRUS/SRC_SKYUI/SKI_ConfigBase.psc`); SkyUI supplies the runtime PEX. The package's PEX list comes from `Scripts/Source`, so the MCM PEX ships automatically.
-- **Settings:** each option is `StorageUtil` on the player under `GooBelt_Config_<name>`, read through `GooBelt_Utils.ConfigFloat/ConfigInt/ConfigBool` with the old constants as defaults. This keeps old saves unchanged and avoids new properties on existing script instances. The two threshold overrides write the existing `GooBelt_EvolutionThresholdOverride` and `GooBelt_PureGooThresholdOverride` globals.
+- **Settings:** each option is `StorageUtil` on the player under `GooBelt_Config_<name>`, read through `GooBelt_Utils.ConfigFloat/ConfigInt/ConfigBool` with the old constants as defaults. Saves made on `main` (0.3.179) load without migration; earlier branch builds are unsupported. The two threshold overrides write the existing `GooBelt_EvolutionThresholdOverride` and `GooBelt_PureGooThresholdOverride` globals.
 - **Two Nicole waits:** Goo Protection's return is `GooBelt_QuestController.NicoleReturnTime` set to `GooBelt_Utils.NicoleReturnDays()` (default 3.0; `Scripts/Source/GooBelt_QuestController.psc:239`). The Pure Goo Suit research is `GooBelt_Utils.PureGooResearchDays()` (default 4.0; `Scripts/Source/GooBelt_PureGooSuitQuestScript.psc:374`, originally `ResearchDays = 4.0`). Both are on the MCM Quests page.
 - **One-second implant ticker:** UD's device update defaults to `UD_UpdateTime = 5.0` (`tools/deps/UnforgivingDevices/Scripts/Source/UD_Config.psc:136`), so the implant's 3 s shock/denial timers were not real. The MCM's forced player alias runs `GooBelt_ImplantTickerScript` every second and calls `GooBelt_ImplantRenderScript.FastTick()`; `FastTick` is also called from UD's `OnUpdatePost`. The Abadon Master is driven only by the ticker alias, so its Pet fit/completion waits cannot be re-entered by UD's device update; the ticker also ticks AB when the implant has been forced off, so the contract can end and lift its holds.
 - **Review fixes:** the implant no longer calls `libs.SetVibrating`/`libs.StopVibrating`, so it cannot stop other UD vibrators; `ResetAfterLoad` detects `Utility.GetCurrentRealTime()` restarting and resets deadlines and the sound instance; `ApplyShock` uses a fixed 35-arousal drop rather than `_strength`; the belt menu disables Struggle/Cut/Escape and a refused removal calls `ResetHealth()`; Back returns false so UD's device menu stays open.
@@ -1653,4 +1655,12 @@ conditions and fragment code: `docs/nicoles-ring-probes.md`. HearthFires/Dawngua
 - **MCM removal queue:** the Debug removals use parallel StorageUtil form lists (`GooBelt_MCM_RemovalInventory`/`Rendered`) and pop one entry per tick after the menu closes; the old single-slot keys overwrote a second request.
 - **Pet completion:** `FitPetSuit` checks `(!IsActive() || _completing)` after the fit; `TickDirective` owns the danger abort and `UpdatePet` no longer duplicates it.
 - **Verifier:** pins the nine Abadon gear slots (belt `0x80000`, bra `0x04000000`, collar `0x8000`, arm cuffs `0x20000000`, leg cuffs `0x00800000`, genital `0x00100000`, nipple `0x00200000`, vaginal plug `0x08000000`, anal plug `0x00040000`).
-- **Docs/test plan:** the implant spec now says `GooBelt_EquipScript`, the jail move-back, `GooBelt_DeviceKeyword` (Soul-Goo exempt, not a Warded cover), and the MCM removal; `packaging/TESTPLAN.txt` is 0.3.186+ with AS1–AS10; the Abadon header/status/banner are current.
+- **Docs/test plan:** the implant spec now says `GooBelt_EquipScript`, the jail move-back, `GooBelt_DeviceKeyword` (Soul-Goo exempt, not a Warded cover), and the MCM removal; `packaging/TESTPLAN.txt` is 0.3.187+ with AS1–AS10; the Abadon header/status/banner are current.
+
+### Main-save compatibility (0.3.188)
+
+- Saves made on `main` (0.3.179) load without migration; saves from earlier builds of this branch are unsupported. A `main` save has no MCM quest/Abadon controller, so the branch-only page-version and menu-index workarounds are removed.
+- A `main` save without MCM values uses the defaults from `ConfigFloat`/`ConfigInt`/`ConfigBool`, which match the old constants.
+- The Quest Item flag (`0x400`) applies to existing non-Nicole records, so a `main` save sees it on items already held; the main-save test plan checks enchanting, tempering, selling, dropping and jail before that behavior is trusted.
+- The MCM removal queue discriminates the implant through the `ImplantInventory` property; the MCM quest does not exist on `main`, so no `main` save has an unfilled instance.
+- Docs and TESTPLAN headings now say 0.3.188+/0.3.188.

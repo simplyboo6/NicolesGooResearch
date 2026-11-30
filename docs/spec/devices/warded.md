@@ -118,12 +118,9 @@ The Warded belt and bra also put back a plug or piercing removed from under them
 
 ## Abadon Master contract
 
-While an [Abadon Master](abadon-master.md) contract is active, all five Warded pieces are held:
-key, lockpick, repair and UD-menu removal are refused until the contract ends (scripted and
-UD-debug removals keep their existing exemptions). The Warded lockout, charm and put-back rules are
-otherwise unchanged. First wear of a Warded piece during the contract grants a one-time Favor bonus;
-the Master's own belt can substitute for the Warded belt in the contract's one-time belt piece and
-full-set bonuses.
+The Warded pieces remain under their normal rules during an Abadon Master contract; they are not held by it. The hold
+covers only the nine Abadon Master's pieces (belt, bra, collar, arm and leg cuffs, genital and nipple piercings, vaginal
+and anal plugs), which carry `ObeysAbadonLock`.
 
 ## Covered devices are put back
 

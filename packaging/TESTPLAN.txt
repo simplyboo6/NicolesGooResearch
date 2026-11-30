@@ -83,6 +83,18 @@ Contents
 Play-through
 ============
 
+MAIN0 — 0.3.179 save load (~4 min)  (do this before any other test)
+  Do: load a save made on `main` (0.3.179) wearing a tempered/enchanted armored Soul-Goo piece,
+      Nicole's Ring if owned, and one Goo-Steel/Warded piece.
+  Check:
+    [ ] No missing master/script errors; the MCM appears with its default values on first open.
+    [ ] The enchanter still lists the armored piece; the grindstone/workbench still improve it;
+        selling and dropping still work; a jail sentence does not crash.
+    [ ] The worn ring no longer counts as a lockable/restraint for the Pure Goo/Evolution refusal
+        checks (it no longer carries zad_Lockable); note whether that main-save behavior change is
+        acceptable.
+  If it fails: docs/testplan-full.txt MAIN1.
+
 Start: load and Goo Protection (~8 min)
 ---------------------------------------
 
@@ -623,13 +635,13 @@ SM16 — Load recovery and removal bookkeeping (0.3.176, ~5 min)  (save first)
       "already in inventory. Aborting" warning for the re-equipped piece.
   If it fails: docs/testplan-full.txt RL8-RL15, E9.
 
-Implant, MCM and Abadon Master (IM/MC/AM/AS) — 0.3.186+
+Implant, MCM and Abadon Master (IM/MC/AM/AS) — 0.3.188+
   Do: `cqf GooBelt_InitQuest InstallImplant`, open the implant's Special menu.
   Expect: eight buttons, including Abadon Master at index 6; no Remove. Set strength is
       hidden while a contract runs. The strength picker, toast and status header use
       text levels only. A jail sentence leaves the implant on (IM14).
-  Do: open the MCM on a fresh save and on a 0.3.181/0.3.182 save.
-  Expect: Implant, Abadon Master, Quests and Debug pages appear on both (MC13).
+  Do: open the MCM on a fresh save.
+  Expect: Implant, Abadon Master, Quests and Debug pages appear (MC13).
   Do: while the MCM is open, click Remove Dwemer Implant and Remove Abadon Master's
       bra/collar; close the MCM.
   Expect: the MCM does not hang; the queued removals run after the menu closes (MC9/MC14).

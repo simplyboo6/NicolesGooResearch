@@ -263,11 +263,11 @@ internal static class ImplantVerifier
             && source.Contains("Float Property DenialResumeProgress = 0.50", StringComparison.Ordinal)
             && source.Contains("Float Property DenialCooldownSeconds = 3.0", StringComparison.Ordinal));
         context.Check("Back leaves UD's device menu open",
-            source.Contains("elseif msgChoice == MenuBackIndex()\n        return False", StringComparison.Ordinal));
+            source.Contains("elseif msgChoice == MenuBackIndex\n        return False", StringComparison.Ordinal));
         context.Check("the implant blocks every mode and strength entry while the Master owns it",
             source.Contains("elseif IsAbadonActive()\n        ; The Master owns the implant", StringComparison.Ordinal));
         context.Check("the Abadon Master entry exists and delegates to the controller, with the belt-seal early-release carve-out",
-            source.Contains("MenuAbadonIndex()", StringComparison.Ordinal)
+            source.Contains("MenuAbadonIndex", StringComparison.Ordinal)
             && source.Contains("OpenAbadon()", StringComparison.Ordinal)
             && source.Contains("return loc_ab.IsActive()", StringComparison.Ordinal)
             && source.Contains("AbadonVibrate", StringComparison.Ordinal)
