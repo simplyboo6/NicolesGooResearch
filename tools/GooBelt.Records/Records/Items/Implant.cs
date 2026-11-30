@@ -6,7 +6,7 @@ using Mutagen.Bethesda.Skyrim;
 namespace GooBelt.Records;
 
 // The slotless Goo Vibrating Implant (docs/spec/devices/implant.md): a permanent UD device with no Soul Lock, no Warded seal
-// and no key route, removed only by an authorized script (no MCM removal action exists yet). Its render script refuses option changes while
+// and no key route, removed by the MCM Debug page or an authorized script. Its render script refuses option changes while
 // a chastity belt is worn. Both records carry the engine Quest Item flag so the vanilla jail does not strip it.
 internal static partial class Items
 {
@@ -78,7 +78,7 @@ internal static partial class Items
         renderScript.Properties.Add(BuildHelpers.ObjectProperty("UD_SpecialMenuInteraction", FormIds.ImplantSpecialMsg));
         renderScript.Properties.Add(BuildHelpers.ObjectProperty("UD_SpecialMenuInteractionWH", FormIds.ImplantSpecialMsg));
         renderScript.Properties.Add(BuildHelpers.ObjectProperty("StrengthMenu", FormIds.ImplantStrengthMsg));
-        // Permanent: only an authorized removal (no MCM removal action exists yet) can take it off, so the key route is refused.
+        // Permanent: only the MCM Debug removal or an authorized script can take it off, so the key route is refused.
         renderScript.Properties.Add(BuildHelpers.ObjectProperty("RemovalToken", FormIds.RemovalToken));
         renderScript.Properties.Add(BuildHelpers.BoolProperty("KeyUnlockable", false));
         rendered.VirtualMachineAdapter = BuildHelpers.Adapter(renderScript);

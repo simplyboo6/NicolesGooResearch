@@ -18,6 +18,7 @@ internal static class Mcm
         script.Properties.Add(ObjectProperty("PureGooThresholdOverride", FormIds.PureGooThresholdOverride));
         script.Properties.Add(ObjectProperty("InitQuest", FormIds.InitQuest));
         script.Properties.Add(ObjectProperty("ImplantRendered", FormIds.ImplantRendered));
+        script.Properties.Add(ObjectProperty("ImplantInventory", FormIds.ImplantInventory));
         script.Properties.Add(ObjectProperty("Marriage", FormIds.NicoleMarriageQuest));
         script.Properties.Add(ObjectProperty("ConfirmRemoveRing", FormIds.McmRemoveRingMsg));
         script.Properties.Add(ObjectProperty("ConfirmInstallRing", FormIds.McmInstallRingMsg));

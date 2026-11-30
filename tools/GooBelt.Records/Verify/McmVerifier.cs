@@ -32,6 +32,7 @@ internal static class McmVerifier
                 && context.ObjectProperty(script, "PureGooThresholdOverride") == FormIds.PureGooThresholdOverride
                 && context.ObjectProperty(script, "InitQuest") == FormIds.InitQuest
                 && context.ObjectProperty(script, "ImplantRendered") == FormIds.ImplantRendered
+                && context.ObjectProperty(script, "ImplantInventory") == FormIds.ImplantInventory
                 && context.ObjectProperty(script, "Marriage") == FormIds.NicoleMarriageQuest
                 && context.ObjectProperty(script, "ConfirmRemoveRing") == RemoveRing
                 && context.ObjectProperty(script, "ConfirmInstallRing") == InstallRing);

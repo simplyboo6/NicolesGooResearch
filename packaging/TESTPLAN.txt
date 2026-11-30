@@ -623,24 +623,33 @@ SM16 — Load recovery and removal bookkeeping (0.3.176, ~5 min)  (save first)
       "already in inventory. Aborting" warning for the re-equipped piece.
   If it fails: docs/testplan-full.txt RL8-RL15, E9.
 
-Implant, MCM and Abadon Master (IM/MC/AM) — 0.3.185+
+Implant, MCM and Abadon Master (IM/MC/AM/AS) — 0.3.186+
   Do: `cqf GooBelt_InitQuest InstallImplant`, open the implant's Special menu.
   Expect: eight buttons, including Abadon Master at index 6; no Remove. Set strength is
-      hidden while a contract runs. A jail sentence leaves the implant on (IM14).
+      hidden while a contract runs. The strength picker, toast and status header use
+      text levels only. A jail sentence leaves the implant on (IM14).
   Do: open the MCM on a fresh save and on a 0.3.181/0.3.182 save.
   Expect: Implant, Abadon Master, Quests and Debug pages appear on both (MC13).
-  Do: while the MCM is open, use the Abadon Master early release, Remove Abadon Master's belt, End and Complete actions.
-  Expect: the MCM does not hang; after closing it, the reward/cleanup happens once (MC14).
-  Do: start an Abadon Master contract with No belt, fail one directive, let a Pet
-      timeout leave the suit, then reach the mark on a second Pet.
-  Expect: the metronome/denial effects do not stutter or re-fire every second; the
-      Pet suit lingers for the MCM setting and is removed at expiry; success removes
-      the suit and mark and grants Favor.
-  Do: repeat with the Abadon Master's belt, then complete or early-release the contract and
-      remove the belt from the MCM.
-  Expect: the belt adds its plug vibration/inflation/shock and its widget icons; the
-      reward fires once; the keyless belt is destroyed on removal; no Warded piece is
-      held after completion.
+  Do: while the MCM is open, click Remove Dwemer Implant and Remove Abadon Master's
+      bra/collar; close the MCM.
+  Expect: the MCM does not hang; the queued removals run after the menu closes (MC9/MC14).
+  Do: start an Abadon Master contract with the Master's belt already worn; then one with
+      an empty gear set. Fail one directive; let a Pet timeout leave the suit, then reach
+      the mark on a second Pet.
+  Expect: the pre-existing belt pays +12 kept Favor and survives a failed start; the
+      script-fitted belt does not pay kept Favor. Denial re-rolls its pulse instead of
+      sticking; the metronome/denial effects do not re-fire every second. The Pet suit
+      lingers for the MCM setting and is removed at expiry; success removes the suit and
+      mark and grants Favor. A danger abort removes it immediately.
+  Do: use the optional gear menu for the bra, collar and cuffs; wear the Steel set during
+      the contract.
+  Expect: the mandatory belt/plugs/piercing are fitted; optional pieces cost 100 Septims
+      once unless already worn, nipple piercings are free with the bra, and kept/full-set
+      Favor is paid. All nine Abadon pieces refuse key/lockpick/repair/UD-menu removal
+      while the contract is active (AS1-AS10).
+  Do: complete or early-release the contract and remove the belt from the MCM.
+  Expect: the reward fires once; the keyless belt is destroyed after the MCM closes; no
+      Warded piece is held after completion and nothing is auto-removed.
 
 Report
 ------

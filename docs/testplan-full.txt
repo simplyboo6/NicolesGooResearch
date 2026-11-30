@@ -2351,7 +2351,7 @@ The MCM needs SkyUI. Settings are per save. Open it under "Nicole's Goo Research
        present after the version update, with the linger slider and its actions. A
        fresh save shows the same four pages.
   MC14 Open the Abadon Master page during an active contract and click early release,
-       Remove Master's belt (after completion), End and Complete. Removals are queued and
+       Remove Abadon Master's belt (after completion), End and Complete. Removals are queued and
        run after the MCM closes; the MCM must not hang on its internal waits. Confirm the
        reward/cleanup happened once.
 
@@ -2390,7 +2390,7 @@ Install the implant with the console (IM1). All AM checks are player-only.
        served, sets the implant Off and removes the Pet devices. The MCM debug End gives no
        reward; Complete gives the normal reward.
   AM11 After completion the AB entry remains for status, the Abadon hold is gone, and the MCM's
-       Remove Master's belt queues the keyless destruction; close the MCM and confirm the belt
+       Remove Abadon Master's belt queues the keyless destruction; close the MCM and confirm the belt
        is gone with no Soul Key needed or given.
   AM12 Save and reload mid-start, mid-Pet, during a linger and during a denial. Partial
        starts clean up, the Pet mark/suit state resumes or aborts safely, and the denial

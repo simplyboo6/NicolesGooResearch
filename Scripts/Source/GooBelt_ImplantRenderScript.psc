@@ -1,5 +1,5 @@
 Scriptname GooBelt_ImplantRenderScript extends GooBelt_DeviceRenderScript
-{A slotless, permanent goo implant; only an authorized removal (no MCM removal action exists yet) takes it off. Manual mode vibrates; Auto
+{A slotless, permanent goo implant; only the MCM Debug removal or an authorized script takes it off. Manual mode vibrates; Auto
 relief forces a climax only when arousal is high; Auto shock punishes arousal and orgasm progress; Denial keeps the wearer
 at the edge and prevents every orgasm. A worn chastity belt seals its controls; the current mode keeps running.}
 

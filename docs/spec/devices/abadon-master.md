@@ -2,10 +2,10 @@
 
 A text-only, player-only contract mode for the slotless Goo Vibrating Implant
 ([implant](implant.md)). The Abadon Master does not add a quest or a recipe: the
-contract is entered from the implant's Special menu. It can summon an optional
-belt with built-in invisible plugs, sets tasks and denial sessions, holds its own Steel set in place, and rewards the player when it deactivates.
+contract is entered from the implant's Special menu. It summons a mandatory
+Steel belt with built-in invisible plugs, sets tasks and denial sessions, holds its own Steel set in place, and rewards the player when it deactivates.
 
-**Status:** implemented in 0.3.183; review fixes in 0.3.184. Play-test tracking lives in `PLAN.md`.
+**Status:** implemented in 0.3.183; review fixes through 0.3.186. Play-test tracking lives in `PLAN.md`.
 
 ## Entry and contract options
 

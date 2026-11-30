@@ -12,15 +12,15 @@ other device. It is **console/debug-only** for now: there is no recipe and no qu
   route. It is removed by the MCM Debug-page **Remove Dwemer Implant** action through the authorized removal path; UD's debug
   'Unlock all' (`UD_blockSlotUpdate`) can still force it off, as it can for every non-`NicoleOnly`
   device. The engine Quest Item record flag is expected to make the vanilla jail leave it on; the
-  behavior is play-tested in IM14, and a move-back/alias fallback is added only if IM14 fails.
-  `zad_QuestItem` and the removal token are for UD's authorized removal. The implant uses stock
-  `UD_CustomDevice_EquipScript`, so the `GooBelt_EquipScript` jail move-back and the Warded repair do
-  not cover it; the engine flag is its jail protection. It has no `zad_Lockable`, no `zad_BlockGeneric`,
-  no `GooBelt_DeviceKeyword`, no Soul Lock and no Warded/Evolution/Pure-Goo seal. Its device type is
-  `GooBelt_DeviousImplant`, which is only the equip script's `zad_DeviousDevice` and the render
-  script's `UD_DeviceKeyword`, never a keyword on the armor, so it neither blocks nor swaps other
-  devices. It extends our `GooBelt_DeviceRenderScript`, so only an authorized removal bypasses the
-  guard.
+  behavior is play-tested in IM14. `zad_QuestItem` and the removal token are for UD's authorized
+  removal. The implant uses our `GooBelt_EquipScript`, so the jail move-back covers it as a second
+  layer; it carries `GooBelt_DeviceKeyword` on both records, so the Soul-Goo monitor exempts it.
+  It is not in the Warded cover list and the Warded repair does not put it back. It has no
+  `zad_Lockable`, no `zad_BlockGeneric`, no Soul Lock and no Warded/Evolution/Pure-Goo seal. Its
+  device type is `GooBelt_DeviousImplant`, which is only the equip script's `zad_DeviousDevice` and
+  the render script's `UD_DeviceKeyword`, never a type keyword on the armor, so it neither blocks
+  nor swaps other devices. It extends our `GooBelt_DeviceRenderScript`, so only an authorized
+  removal bypasses the guard.
 - **A worn chastity belt seals its controls.** While any worn device carries `zad_DeviousBelt`:
   - its controls cannot be changed (no mode or strength change; removal is already impossible);
   - the current mode keeps running (including Auto relief and Denial);

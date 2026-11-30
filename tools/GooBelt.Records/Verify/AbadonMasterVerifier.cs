@@ -23,17 +23,17 @@ internal static class AbadonMasterVerifier
     private static readonly FormKey McmRemoveGear = new(GameForms.GooBelt, 0xB19);
 
     private static readonly (string Label, FormKey Inventory, FormKey Rendered, string RenderScript,
-        FormKey DeviceKeyword, bool IsBelt)[] Gear =
+        FormKey DeviceKeyword, BipedObjectFlag Slot)[] Gear =
     [
-        ("belt", FormIds.AbadonBeltInventory, FormIds.AbadonBeltRendered, "GooBelt_AbadonBeltRenderScript", GameForms.ZadDeviousBelt, true),
-        ("bra", FormIds.AbadonBraInventory, FormIds.AbadonBraRendered, "GooBelt_DeviceRenderScript", GameForms.ZadDeviousBra, false),
-        ("collar", FormIds.AbadonCollarInventory, FormIds.AbadonCollarRendered, "GooBelt_DeviceRenderScript", GameForms.ZadDeviousCollar, false),
-        ("arm cuffs", FormIds.AbadonArmCuffsInventory, FormIds.AbadonArmCuffsRendered, "GooBelt_DeviceRenderScript", GameForms.ZadDeviousArmCuffs, false),
-        ("leg cuffs", FormIds.AbadonLegCuffsInventory, FormIds.AbadonLegCuffsRendered, "GooBelt_DeviceRenderScript", GameForms.ZadDeviousLegCuffs, false),
-        ("genital piercing", FormIds.AbadonGenitalPiercingInventory, FormIds.AbadonGenitalPiercingRendered, "GooBelt_DeviceRenderScript", GameForms.ZadPiercingsVaginal, false),
-        ("nipple piercings", FormIds.AbadonNipplePiercingInventory, FormIds.AbadonNipplePiercingRendered, "GooBelt_DeviceRenderScript", GameForms.ZadPiercingsNipple, false),
-        ("vaginal plug", FormIds.AbadonPlugVaginalInventory, FormIds.AbadonPlugVaginalRendered, "GooBelt_DeviceRenderScript", GameForms.ZadPlugVaginal, false),
-        ("anal plug", FormIds.AbadonPlugAnalInventory, FormIds.AbadonPlugAnalRendered, "GooBelt_DeviceRenderScript", GameForms.ZadPlugAnal, false),
+        ("belt", FormIds.AbadonBeltInventory, FormIds.AbadonBeltRendered, "GooBelt_AbadonBeltRenderScript", GameForms.ZadDeviousBelt, (BipedObjectFlag)0x80000),
+        ("bra", FormIds.AbadonBraInventory, FormIds.AbadonBraRendered, "GooBelt_DeviceRenderScript", GameForms.ZadDeviousBra, (BipedObjectFlag)0x04000000),
+        ("collar", FormIds.AbadonCollarInventory, FormIds.AbadonCollarRendered, "GooBelt_DeviceRenderScript", GameForms.ZadDeviousCollar, (BipedObjectFlag)0x8000),
+        ("arm cuffs", FormIds.AbadonArmCuffsInventory, FormIds.AbadonArmCuffsRendered, "GooBelt_DeviceRenderScript", GameForms.ZadDeviousArmCuffs, (BipedObjectFlag)0x20000000),
+        ("leg cuffs", FormIds.AbadonLegCuffsInventory, FormIds.AbadonLegCuffsRendered, "GooBelt_DeviceRenderScript", GameForms.ZadDeviousLegCuffs, (BipedObjectFlag)0x00800000),
+        ("genital piercing", FormIds.AbadonGenitalPiercingInventory, FormIds.AbadonGenitalPiercingRendered, "GooBelt_DeviceRenderScript", GameForms.ZadPiercingsVaginal, (BipedObjectFlag)0x00100000),
+        ("nipple piercings", FormIds.AbadonNipplePiercingInventory, FormIds.AbadonNipplePiercingRendered, "GooBelt_DeviceRenderScript", GameForms.ZadPiercingsNipple, (BipedObjectFlag)0x00200000),
+        ("vaginal plug", FormIds.AbadonPlugVaginalInventory, FormIds.AbadonPlugVaginalRendered, "GooBelt_DeviceRenderScript", GameForms.ZadPlugVaginal, (BipedObjectFlag)0x08000000),
+        ("anal plug", FormIds.AbadonPlugAnalInventory, FormIds.AbadonPlugAnalRendered, "GooBelt_DeviceRenderScript", GameForms.ZadPlugAnal, (BipedObjectFlag)0x00040000),
     ];
 
     public static void Verify(VerificationContext context, string repoRoot)
@@ -105,7 +105,7 @@ internal static class AbadonMasterVerifier
 
     private static void VerifyGear(VerificationContext context, SkyrimMod mod)
     {
-        foreach (var (label, inventoryKey, renderedKey, renderScriptName, deviceKeyword, isBelt) in Gear)
+        foreach (var (label, inventoryKey, renderedKey, renderScriptName, deviceKeyword, slot) in Gear)
         {
             var inventory = mod.Armors.SingleOrDefault(armor => armor.FormKey == inventoryKey);
             var rendered = mod.Armors.SingleOrDefault(armor => armor.FormKey == renderedKey);
@@ -122,9 +122,8 @@ internal static class AbadonMasterVerifier
                 equip is not null && render is not null);
             context.Check($"the Abadon {label} is sealed with ObeysAbadonLock",
                 render is not null && context.BoolProperty(render, "ObeysAbadonLock") == true);
-            context.Check($"the Abadon {label} has a non-zero body slot" + (isBelt ? " and slot 49" : ""),
-                rendered.BodyTemplate?.FirstPersonFlags != 0
-                && (!isBelt || rendered.BodyTemplate?.FirstPersonFlags == (BipedObjectFlag)0x80000));
+            context.Check($"the Abadon {label} renders in the expected body slot",
+                rendered.BodyTemplate?.FirstPersonFlags == slot);
             foreach (var keyword in new[]
             {
                 deviceKeyword, GameForms.ZadLockable, GameForms.ZadQuestItem,
@@ -282,7 +281,12 @@ internal static class AbadonMasterVerifier
             && source.Contains("MandatoryGearRetryRemaining", StringComparison.Ordinal)
             && source.Contains("TeasePulse(akPlayer)", StringComparison.Ordinal)
             && source.Contains("loc_hadBelt", StringComparison.Ordinal));
-        context.Check("the pet suit fit re-checks the contract before leaving the suit on",
-            source.Contains("if loc_fit && !IsActive()", StringComparison.Ordinal));
+        int loc_delta = source.IndexOf("Float loc_realDelta", StringComparison.Ordinal);
+        int loc_manage = source.IndexOf("ManageOrgasmControl(loc_player, loc_realDelta)", StringComparison.Ordinal);
+        context.Check("the orgasm-control cooldown runs after the real delta is computed and guarded",
+            loc_delta >= 0 && loc_manage > loc_delta
+            && source.Contains("loc_realDelta > 10.0", StringComparison.Ordinal));
+        context.Check("the Pet suit fit re-checks completion, including a completing menu thread",
+            source.Contains("if loc_fit && (!IsActive() || _completing)", StringComparison.Ordinal));
     }
 }

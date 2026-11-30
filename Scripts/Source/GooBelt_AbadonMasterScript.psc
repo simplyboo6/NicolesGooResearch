@@ -595,7 +595,6 @@ Function TickInternal()
         return
     endif
     GooBelt_Utils.CleanupDuplicateUdDevices(loc_player, ImplantInventoryForm())
-    ManageOrgasmControl(loc_player, loc_realDelta)
 
     Float loc_nowReal = Utility.GetCurrentRealTime()
     Float loc_nowGame = Utility.GetCurrentGameTime()
@@ -623,6 +622,8 @@ Function TickInternal()
     if loc_ud && loc_ud.actorInMinigame(loc_player)
         return
     endif
+
+    ManageOrgasmControl(loc_player, loc_realDelta)
 
     Float loc_gearRetry = StorageUtil.GetFloatValue(loc_player, K("MandatoryGearRetryRemaining"), 0.0)
     if loc_gearRetry > 0.0
@@ -1292,11 +1293,7 @@ Function StartPet(Actor akPlayer)
 EndFunction
 
 Function UpdatePet(Actor akPlayer, Float afRealDelta)
-    ; Genuine danger and a force-removed suit use the no-demerit abort; losing the mark or safe cell is an ordinary failure.
-    if InDanger(akPlayer)
-        AbortPet(akPlayer, False)
-        return
-    endif
+    ; TickDirective handles danger before this function; a force-removed suit is the no-demerit abort here.
     if PetSuitRendered && akPlayer.GetItemCount(PetSuitRendered) == 0
         AbortPet(akPlayer, False)
         return
@@ -1420,7 +1417,7 @@ Bool Function FitPetSuit(Actor akPlayer)
     Bool loc_fit = GooBelt_Utils.FitDeviceAndWait(self, "GooBelt.Abadon.PetFit", akPlayer, loc_libs, \
         PetSuitInventory, PetSuitRendered, None, "", GooBelt_Utils.DeviceTimeoutSeconds(), \
         GooBelt_Utils.DevicePollSeconds(), "Abadon pet suit")
-    if loc_fit && !IsActive()
+    if loc_fit && (!IsActive() || _completing)
         RemovePetDevices()
         return False
     endif
@@ -1428,7 +1425,7 @@ Bool Function FitPetSuit(Actor akPlayer)
 EndFunction
 
 ; ---------------------------------------------------------------------------------------------------------------------
-; Warded bonuses and belt
+; Belt
 ; ---------------------------------------------------------------------------------------------------------------------
 
 

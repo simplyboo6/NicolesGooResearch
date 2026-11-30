@@ -6,6 +6,7 @@ GlobalVariable Property EvolutionThresholdOverride Auto
 GlobalVariable Property PureGooThresholdOverride Auto
 GooBelt_InitScript Property InitQuest Auto
 Armor Property ImplantRendered Auto
+Armor Property ImplantInventory Auto
 GooBelt_NicoleMarriageScript Property Marriage Auto
 Message Property ConfirmRemoveRing Auto
 Message Property ConfirmInstallRing Auto
@@ -564,7 +565,7 @@ Function RemoveAbadonGear(String asName, Armor akInventory, Armor akRendered)
         Debug.Notification("The contract must end before the Master's gear can be removed.")
         return
     endif
-    EnqueueRemoval(akInventory, akRendered, 1, "The Master's " + asName)
+    EnqueueRemoval(akInventory, akRendered)
 EndFunction
 
 Function RemoveImplant()
@@ -582,26 +583,25 @@ Function RemoveImplant()
     if loc_msg && loc_msg.Show() != 0
         return
     endif
-    EnqueueRemoval(loc_inventory, ImplantRendered, 0, "Dwemer Implant")
+    EnqueueRemoval(loc_inventory, ImplantRendered)
 EndFunction
 
-Function EnqueueRemoval(Form akInventory, Form akRendered, Int aiKind, String asLabel)
+Function EnqueueRemoval(Form akInventory, Form akRendered)
     Actor loc_player = Game.GetPlayer()
     if !loc_player || !akInventory || !akRendered
         return
     endif
-    StorageUtil.SetFormValue(loc_player, "GooBelt_MCM_RemovalInventory", akInventory)
-    StorageUtil.SetFormValue(loc_player, "GooBelt_MCM_RemovalRendered", akRendered)
-    StorageUtil.SetIntValue(loc_player, "GooBelt_MCM_RemovalKind", aiKind)
-    StorageUtil.SetStringValue(loc_player, "GooBelt_MCM_RemovalLabel", asLabel)
+    StorageUtil.FormListAdd(loc_player, RemovalInventoryKey(), akInventory, True)
+    StorageUtil.FormListAdd(loc_player, RemovalRenderedKey(), akRendered, True)
     Debug.Notification("The removal will run when the menu closes.")
 EndFunction
 
-Function ClearPendingRemoval(Actor akPlayer)
-    StorageUtil.UnsetFormValue(akPlayer, "GooBelt_MCM_RemovalInventory")
-    StorageUtil.UnsetFormValue(akPlayer, "GooBelt_MCM_RemovalRendered")
-    StorageUtil.UnsetIntValue(akPlayer, "GooBelt_MCM_RemovalKind")
-    StorageUtil.UnsetStringValue(akPlayer, "GooBelt_MCM_RemovalLabel")
+String Function RemovalInventoryKey()
+    return "GooBelt_MCM_RemovalInventory"
+EndFunction
+
+String Function RemovalRenderedKey()
+    return "GooBelt_MCM_RemovalRendered"
 EndFunction
 
 Function ProcessPendingRemovals()
@@ -609,33 +609,34 @@ Function ProcessPendingRemovals()
     if !loc_player || Utility.IsInMenuMode()
         return
     endif
-    Form loc_inventory = StorageUtil.GetFormValue(loc_player, "GooBelt_MCM_RemovalInventory", None)
-    Form loc_rendered = StorageUtil.GetFormValue(loc_player, "GooBelt_MCM_RemovalRendered", None)
+    if StorageUtil.FormListCount(loc_player, RemovalInventoryKey()) == 0
+        return
+    endif
+    Form loc_inventory = StorageUtil.FormListGet(loc_player, RemovalInventoryKey(), 0)
+    Form loc_rendered = StorageUtil.FormListGet(loc_player, RemovalRenderedKey(), 0)
+    StorageUtil.FormListRemoveAt(loc_player, RemovalInventoryKey(), 0)
+    StorageUtil.FormListRemoveAt(loc_player, RemovalRenderedKey(), 0)
     if !loc_inventory || !loc_rendered
         return
     endif
-    Int loc_kind = StorageUtil.GetIntValue(loc_player, "GooBelt_MCM_RemovalKind", 0)
-    String loc_label = StorageUtil.GetStringValue(loc_player, "GooBelt_MCM_RemovalLabel", "the device")
-    ClearPendingRemoval(loc_player)
 
-    if loc_kind == 1
+    if loc_inventory == ImplantInventory
         GooBelt_AbadonMasterScript loc_ab = Abadon()
         if loc_ab && loc_ab.IsActive()
-            Debug.Notification("The contract must end before the Master's gear can be removed.")
-            return
-        endif
-        if loc_ab
-            loc_ab.RemoveAbadonGear(loc_inventory as Armor, loc_rendered as Armor, loc_label)
-        endif
-    else
-        GooBelt_AbadonMasterScript loc_ab2 = Abadon()
-        if loc_ab2 && loc_ab2.IsActive()
             Debug.Notification("End the Abadon Master contract before removing the implant.")
             return
         endif
         RemoveImplantNow(loc_inventory as Armor)
+    else
+        GooBelt_AbadonMasterScript loc_ab2 = Abadon()
+        if loc_ab2 && loc_ab2.IsActive()
+            Debug.Notification("The contract must end before the Master's gear can be removed.")
+            return
+        endif
+        if loc_ab2
+            loc_ab2.RemoveAbadonGear(loc_inventory as Armor, loc_rendered as Armor, "The Master's " + loc_inventory.GetName())
+        endif
     endif
-    ForcePageReset()
 EndFunction
 
 Function RemoveImplantNow(Armor akInventory)
