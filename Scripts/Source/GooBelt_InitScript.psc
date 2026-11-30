@@ -12,7 +12,7 @@ Event OnUpdate()
     EnsureRegistered()
 EndEvent
 
-; Debug-only install path for the slotless Goo Vibrating Implant (docs/spec/devices/implant.md): cqf GooBelt_InitQuest InstallImplant.
+; Debug-only install path for the slotless Dwemer Implant (docs/spec/devices/implant.md): cqf GooBelt_InitQuest InstallImplant.
 Function InstallImplant()
     Actor loc_player = Game.GetPlayer()
     if !loc_player

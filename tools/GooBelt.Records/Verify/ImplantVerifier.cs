@@ -32,7 +32,7 @@ internal static class ImplantVerifier
             && !string.IsNullOrWhiteSpace(inventory.Description?.String));
         context.Check("the implant inventory and rendered records have no body slot",
             inventory.BodyTemplate?.FirstPersonFlags == 0 && rendered.BodyTemplate?.FirstPersonFlags == 0);
-        context.Check("the implant world models are the placeholder gold ring on both records",
+        context.Check("the implant world models are the unscaled Centurion Dynamo Core on both records",
             new[] { inventory, rendered }.All(armor =>
                 armor.WorldModel?.Male?.Model?.File.GivenPath == Items.ImplantModelPath
                 && armor.WorldModel?.Female?.Model?.File.GivenPath == Items.ImplantModelPath));
@@ -48,17 +48,17 @@ internal static class ImplantVerifier
         [
             GameForms.MagicDisallowEnchanting, GameForms.VendorNoSale, GameForms.SexLabNoStrip,
             GameForms.ZadInventoryDevice, GameForms.UdInventoryDevice, GameForms.ZadQuestItem,
-            FormIds.RemovalToken,
+            FormIds.DeviceKeyword, FormIds.RemovalToken,
         ];
-        context.Check("the implant inventory keywords are exactly the permanent inventory device set (quest-item and removal-token, no block or device keyword)",
+        context.Check("the implant inventory keywords are exactly the permanent inventory device set",
             inventory.Keywords?.Select(link => link.FormKey).SequenceEqual(inventoryKeywords) == true);
 
         FormKey[] renderedKeywords =
         [
             GameForms.MagicDisallowEnchanting, GameForms.VendorNoSale, GameForms.SexLabNoStrip,
-            GameForms.ZadQuestItem, GameForms.UdUnforgivingDevice,
+            GameForms.ZadQuestItem, GameForms.UdUnforgivingDevice, FormIds.DeviceKeyword,
         ];
-        context.Check("the implant rendered keywords are exactly the quest-item UD device set (no zad_Lockable, block or zad_Devious* keyword)",
+        context.Check("the implant rendered keywords are exactly the quest-item UD device set",
             rendered.Keywords?.Select(link => link.FormKey).SequenceEqual(renderedKeywords) == true);
         context.Check("the implant carries no zad_Devious type keyword",
             rendered.Keywords?.Any(link => link.FormKey == GameForms.ZadDeviousBelt) != true);
@@ -66,14 +66,14 @@ internal static class ImplantVerifier
             (inventory.MajorRecordFlagsRaw & Items.QuestItemFlag) != 0
             && (rendered.MajorRecordFlagsRaw & Items.QuestItemFlag) != 0);
 
-        var inventoryScript = context.Script(inventory, "UD_CustomDevice_EquipScript");
-        context.Check("the implant inventory carries UD_CustomDevice_EquipScript with the pair and custom device keyword linked",
+        var inventoryScript = context.Script(inventory, "GooBelt_EquipScript");
+        context.Check("the implant inventory carries the jail-aware GooBelt_EquipScript with the pair and custom device keyword linked",
             inventoryScript is not null
             && context.ObjectProperty(inventoryScript, "deviceInventory") == Inventory
             && context.ObjectProperty(inventoryScript, "deviceRendered") == Rendered
             && context.ObjectProperty(inventoryScript, "zad_DeviousDevice") == Keyword
             && context.ObjectProperty(inventoryScript, "libs") == GameForms.DdLibsQuest
-            && context.StringProperty(inventoryScript, "deviceName") == "Goo Vibrating Implant");
+            && context.StringProperty(inventoryScript, "deviceName") == "Dwemer Implant");
         context.Check("the implant inventory sets no key or sealed-device wiring",
             inventoryScript is not null && !inventoryScript.Properties.Any(property =>
                 property.Name is "deviceKey" or "GooProtectionQuest" or "WardedMonitor" or "WardedLockoutKeywords"
@@ -131,11 +131,16 @@ internal static class ImplantVerifier
         for (var index = 0; index < buttons.Length; index++)
         {
             var button = menu.MenuButtons.ElementAtOrDefault(index);
+            if (button is null)
+            {
+                context.Check($"implant Special MESG button {index} is missing", false);
+                continue;
+            }
             var (text, switchNumber) = buttons[index];
             if (switchNumber == -1)
             {
                 context.Check($"implant Special MESG button {index} is {text}, hidden while the Abadon Master owns the strength",
-                    button is not null && button.Text.String == text && button.Conditions.Count == 1
+                    button.Text?.String == text && button.Conditions.Count == 1
                     && button.Conditions[0] is ConditionFloat condition
                     && condition.CompareOperator == CompareOperator.EqualTo && condition.ComparisonValue == 0f
                     && condition.Flags == 0
@@ -147,7 +152,7 @@ internal static class ImplantVerifier
             else if (switchNumber is { } number)
             {
                 context.Check($"implant Special MESG button {index} is {text} on UD's switch{number}",
-                    button is not null && button.Text.String == text && button.Conditions.Count == 1
+                    button.Text?.String == text && button.Conditions.Count == 1
                     && button.Conditions[0] is ConditionFloat condition
                     && condition.CompareOperator == CompareOperator.EqualTo && condition.ComparisonValue == 1f
                     && condition.Flags == 0
@@ -159,7 +164,7 @@ internal static class ImplantVerifier
             else
             {
                 context.Check($"implant Special MESG button {index} is {text} with no condition",
-                    button is not null && button.Text.String == text && button.Conditions.Count == 0);
+                    button.Text?.String == text && button.Conditions.Count == 0);
             }
         }
     }
@@ -176,7 +181,7 @@ internal static class ImplantVerifier
         }
 
         context.Check("the implant strength MESG has 1-5 and (Back), all unconditioned",
-            menu.MenuButtons.Select(button => button.Text.String).SequenceEqual(["1", "2", "3", "4", "5", "(Back)"])
+            menu.MenuButtons.Select(button => button.Text?.String).SequenceEqual(["1", "2", "3", "4", "5", "(Back)"])
             && menu.MenuButtons.All(button => button.Conditions.Count == 0));
     }
 
@@ -239,10 +244,8 @@ internal static class ImplantVerifier
             source.Contains("currentDeviceMenu_allowstruggling = False", StringComparison.Ordinal)
             && source.Contains("currentDeviceMenu_allowcutting = False", StringComparison.Ordinal)
             && source.Contains("currentDeviceMenu_allowEscape = False", StringComparison.Ordinal));
-        context.Check("the implant has no removal menu entry and no removal request path (it is permanent)",
-            !source.Contains("MenuRemove", StringComparison.Ordinal)
-            && !source.Contains("_removeRequested", StringComparison.Ordinal)
-            && source.Contains("Function onRemoveDevicePost", StringComparison.Ordinal));
+        context.Check("the implant keeps its removal cleanup",
+            source.Contains("Function onRemoveDevicePost", StringComparison.Ordinal));
         context.Check("the shock drop is fixed, not scaled by the selected strength",
             !source.Contains("ShockDropBase", StringComparison.Ordinal)
             && !source.Contains("ShockDropPerStrength", StringComparison.Ordinal));
@@ -258,10 +261,12 @@ internal static class ImplantVerifier
             && source.Contains("Float Property DenialCooldownSeconds = 3.0", StringComparison.Ordinal));
         context.Check("Back leaves UD's device menu open",
             source.Contains("elseif msgChoice == MenuBackIndex()\n        return False", StringComparison.Ordinal));
+        context.Check("the implant blocks every mode and strength entry while the Master owns it",
+            source.Contains("elseif IsAbadonActive()\n        ; The Master owns the implant", StringComparison.Ordinal));
         context.Check("the Abadon Master entry exists and delegates to the controller, with the belt-seal early-release carve-out",
             source.Contains("MenuAbadonIndex()", StringComparison.Ordinal)
             && source.Contains("OpenAbadon()", StringComparison.Ordinal)
-            && source.Contains("CanShowEarlyReleaseEntry()", StringComparison.Ordinal)
+            && source.Contains("return loc_ab.IsActive()", StringComparison.Ordinal)
             && source.Contains("AbadonVibrate", StringComparison.Ordinal)
             && source.Contains("AbadonShock", StringComparison.Ordinal));
         context.Check("the implant's shock effect deals no health damage",

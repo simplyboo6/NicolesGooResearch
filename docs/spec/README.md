@@ -19,7 +19,7 @@ sources.
 | [devices/warded.md](devices/warded.md) | The Warded Goo-Steel set, warding scope, the removal lockout and put-back of covered devices. |
 | [devices/soul-goo.md](devices/soul-goo.md) | The Soul-Goo set: armored sets, enchanting, mechanics, monitor and covered devices. |
 | [devices/bondage-mode.md](devices/bondage-mode.md) | The Soul-Goo large ball gag and bondage mode. |
-| [devices/implant.md](devices/implant.md) | The slotless Goo Vibrating Implant: console-only, manual and auto pleasure, auto shock, high-arousal mode, belt-sealed controls. |
+| [devices/implant.md](devices/implant.md) | The slotless Dwemer Implant: console-only, manual and auto pleasure, auto shock, high-arousal mode, belt-sealed controls. |
 | [devices/abadon-master.md](devices/abadon-master.md) | The Abadon Master: a text-only implant contract with an optional belt and built-in invisible plugs, strictness and confinement options, tasks, denial and rewards. |
 | [quests/goo-protection.md](quests/goo-protection.md) | The Goo Protection quest: decisions, stages, dialogue style, journal, key sale, contract and acceptance. |
 | [quests/goo-evolution.md](quests/goo-evolution.md) | The Goo Evolution quest. |
@@ -40,7 +40,7 @@ sources.
 4. **Packaging and walkthrough:** FOMOD packaging, CI, and the player walkthrough.
 5. **Marriage:** Nicole's Ring: the proposal, the vanilla wedding and spouse features,
    the ring and its control of Nicole's devices.
-6. **Goo Vibrating Implant:** a slotless, console-only pleasure/shock implant with manual,
+6. **Dwemer Implant:** a slotless, console-only pleasure/shock implant with manual,
    auto-pleasure, auto-shock and high-arousal modes; a worn chastity belt seals its removal and
    controls.
 7. **Abadon Master:** a text-only implant contract with start-time options, strictness and

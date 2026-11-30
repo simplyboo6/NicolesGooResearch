@@ -34,21 +34,49 @@ Int _oidDebugInstall
 Int _oidDebugStop
 Int _oidDebugRemoveRing
 Int _oidDebugInstallRing
+Int _oidDebugRemoveImplant
+Int _oidAbadonRemoveBelt
+Int _oidAbadonRemoveBra
+Int _oidAbadonRemoveCollar
+Int _oidAbadonRemoveArmCuffs
+Int _oidAbadonRemoveLegCuffs
+Int _oidAbadonRemoveGenital
+Int _oidAbadonRemoveNipples
+Int _oidAbadonRemovePlugVaginal
+Int _oidAbadonRemovePlugAnal
 Int _oidAbadonLinger
 Int _oidAbadonStatus
 Int _oidAbadonRelease
-Int _oidAbadonRemoveBelt
 Int _oidAbadonEnd
 Int _oidAbadonComplete
 
 Event OnConfigInit()
     ModName = "Nicole's Goo Research"
+    InitPages()
+    CurrentVersion = GetVersion()
+EndEvent
+
+; SkyUI only runs OnConfigInit once and persists the page list in the save. A save made before the Abadon Master page
+; needs the version bump to rebuild Pages.
+Int Function GetVersion()
+    return 1
+EndFunction
+
+Event OnVersionUpdate(Int a_version)
+    if a_version > CurrentVersion
+        InitPages()
+        CurrentVersion = a_version
+        ForcePageReset()
+    endif
+EndEvent
+
+Function InitPages()
     Pages = new String[4]
     Pages[0] = "Implant"
     Pages[1] = "Abadon Master"
     Pages[2] = "Quests"
     Pages[3] = "Debug"
-EndEvent
+EndFunction
 
 Event OnPageReset(String a_page)
     SetCursorFillMode(TOP_TO_BOTTOM)
@@ -83,9 +111,6 @@ Event OnPageReset(String a_page)
         _oidAbadonRemoveBelt = -1
         if loc_ab && loc_ab.CanShowEarlyReleaseEntry()
             _oidAbadonRelease = AddTextOption("Release contract (early)", "Release")
-        endif
-        if loc_ab && loc_ab.IsCompleted() && loc_ab.BeltRendered && Game.GetPlayer().GetItemCount(loc_ab.BeltRendered) > 0
-            _oidAbadonRemoveBelt = AddTextOption("Remove Master's belt", "Remove")
         endif
         AddHeaderOption("Debug")
         _oidAbadonEnd = -1
@@ -128,12 +153,24 @@ Event OnPageReset(String a_page)
         endif
         _oidPureValue = AddSliderOption("Exposure threshold", ClampMax(PureGooValue(), 4000.0), "{0}", loc_pureFlags)
     elseif a_page == "Debug"
-        AddHeaderOption("Goo Vibrating Implant")
-        _oidDebugInstall = AddTextOption("Install Goo Implant", "Install")
-        _oidDebugStop = AddTextOption("Stop Goo Implant", "Stop")
+        AddHeaderOption("Dwemer Implant")
+        GooBelt_ImplantRenderScript loc_implant = WornImplant()
+        _oidDebugInstall = AddTextOption("Install Dwemer Implant", ImplantActionText(loc_implant, "Install", "Installed"))
+        _oidDebugStop = AddTextOption("Stop Dwemer Implant", ImplantActionText(loc_implant, "Not installed", "Stop"))
+        _oidDebugRemoveImplant = AddTextOption("Remove Dwemer Implant", ImplantActionText(loc_implant, "Not installed", "Remove"))
         AddHeaderOption("Nicole's Ring")
         _oidDebugRemoveRing = AddTextOption("Remove Nicole's Ring", "Remove")
         _oidDebugInstallRing = AddTextOption("Install Nicole's Ring", "Install")
+        AddHeaderOption("Abadon Master's Gear")
+        _oidAbadonRemoveBelt = AddTextOption("Remove Abadon Master's belt", "Remove")
+        _oidAbadonRemoveBra = AddTextOption("Remove Abadon Master's bra", "Remove")
+        _oidAbadonRemoveCollar = AddTextOption("Remove Abadon Master's collar", "Remove")
+        _oidAbadonRemoveArmCuffs = AddTextOption("Remove Abadon Master's arm cuffs", "Remove")
+        _oidAbadonRemoveLegCuffs = AddTextOption("Remove Abadon Master's leg cuffs", "Remove")
+        _oidAbadonRemoveGenital = AddTextOption("Remove Abadon Master's genital piercing", "Remove")
+        _oidAbadonRemoveNipples = AddTextOption("Remove Abadon Master's nipple piercings", "Remove")
+        _oidAbadonRemovePlugVaginal = AddTextOption("Remove Abadon Master's vaginal plug", "Remove")
+        _oidAbadonRemovePlugAnal = AddTextOption("Remove Abadon Master's anal plug", "Remove")
     endif
 EndEvent
 
@@ -164,10 +201,31 @@ Event OnOptionSelect(Int a_option)
         endif
         ForcePageReset()
     elseif a_option == _oidAbadonRemoveBelt
-        GooBelt_AbadonMasterScript loc_ab = Abadon()
-        if loc_ab
-            loc_ab.RemoveMasterBelt()
-        endif
+        RemoveAbadonGear("belt", GooBelt_AbadonMasterScript.AbadonBeltInventory(), GooBelt_AbadonMasterScript.AbadonBeltRendered())
+        ForcePageReset()
+    elseif a_option == _oidAbadonRemoveBra
+        RemoveAbadonGear("bra", GooBelt_AbadonMasterScript.AbadonBraInventory(), GooBelt_AbadonMasterScript.AbadonBraRendered())
+        ForcePageReset()
+    elseif a_option == _oidAbadonRemoveCollar
+        RemoveAbadonGear("collar", GooBelt_AbadonMasterScript.AbadonCollarInventory(), GooBelt_AbadonMasterScript.AbadonCollarRendered())
+        ForcePageReset()
+    elseif a_option == _oidAbadonRemoveArmCuffs
+        RemoveAbadonGear("arm cuffs", GooBelt_AbadonMasterScript.AbadonArmCuffsInventory(), GooBelt_AbadonMasterScript.AbadonArmCuffsRendered())
+        ForcePageReset()
+    elseif a_option == _oidAbadonRemoveLegCuffs
+        RemoveAbadonGear("leg cuffs", GooBelt_AbadonMasterScript.AbadonLegCuffsInventory(), GooBelt_AbadonMasterScript.AbadonLegCuffsRendered())
+        ForcePageReset()
+    elseif a_option == _oidAbadonRemoveGenital
+        RemoveAbadonGear("genital piercing", GooBelt_AbadonMasterScript.AbadonGenitalPiercingInventory(), GooBelt_AbadonMasterScript.AbadonGenitalPiercingRendered())
+        ForcePageReset()
+    elseif a_option == _oidAbadonRemoveNipples
+        RemoveAbadonGear("nipple piercings", GooBelt_AbadonMasterScript.AbadonNipplePiercingInventory(), GooBelt_AbadonMasterScript.AbadonNipplePiercingRendered())
+        ForcePageReset()
+    elseif a_option == _oidAbadonRemovePlugVaginal
+        RemoveAbadonGear("vaginal plug", GooBelt_AbadonMasterScript.AbadonPlugVaginalInventory(), GooBelt_AbadonMasterScript.AbadonPlugVaginalRendered())
+        ForcePageReset()
+    elseif a_option == _oidAbadonRemovePlugAnal
+        RemoveAbadonGear("anal plug", GooBelt_AbadonMasterScript.AbadonPlugAnalInventory(), GooBelt_AbadonMasterScript.AbadonPlugAnalRendered())
         ForcePageReset()
     elseif a_option == _oidAbadonEnd
         GooBelt_AbadonMasterScript loc_ab = Abadon()
@@ -182,15 +240,20 @@ Event OnOptionSelect(Int a_option)
         endif
         ForcePageReset()
     elseif a_option == _oidDebugInstall
+        SetTextOptionValue(_oidDebugInstall, "Installing...")
         if InitQuest
             InitQuest.InstallImplant()
         endif
+        SetTextOptionValue(_oidDebugInstall, ImplantActionText(WornImplant(), "Install", "Installed"))
+    elseif a_option == _oidDebugRemoveImplant
+        RemoveImplant()
     elseif a_option == _oidDebugStop
         GooBelt_ImplantRenderScript loc_implant = WornImplant()
         if loc_implant
             loc_implant.SafeStop()
+            SetTextOptionValue(_oidDebugStop, "Stopped")
         else
-            Debug.Notification("The Goo Implant is not worn.")
+            Debug.Notification("The Dwemer Implant is not worn.")
         endif
     elseif a_option == _oidDebugRemoveRing
         RemoveRing()
@@ -316,6 +379,11 @@ Event OnOptionSliderAccept(Int a_option, Float a_value)
         SetSliderOptionValue(a_option, a_value, "{0} s")
     elseif a_option == _oidDenialEdge
         GooBelt_Utils.SetConfigFloat("ImplantDenialEdgeProgress", a_value / 100.0)
+        if a_value < GooBelt_Utils.ConfigFloat("ImplantDenialResumeProgress", 0.50) * 100.0
+            GooBelt_Utils.SetConfigFloat("ImplantDenialResumeProgress", a_value / 100.0)
+            ForcePageReset()
+            return
+        endif
         SetSliderOptionValue(a_option, a_value, "{0}%")
     elseif a_option == _oidDenialResume
         GooBelt_Utils.SetConfigFloat("ImplantDenialResumeProgress", a_value / 100.0)
@@ -482,7 +550,61 @@ GooBelt_ImplantRenderScript Function WornImplant()
     if Game.GetPlayer().GetItemCount(ImplantRendered) == 0
         return None
     endif
-    return loc_main.getDeviceScriptByRender(Game.GetPlayer(), ImplantRendered) as GooBelt_ImplantRenderScript
+    return loc_main.getDeviceByRender(Game.GetPlayer(), ImplantRendered) as GooBelt_ImplantRenderScript
+EndFunction
+
+String Function ImplantActionText(GooBelt_ImplantRenderScript akImplant, String asAbsent, String asPresent)
+    if akImplant
+        return asPresent
+    endif
+    return asAbsent
+EndFunction
+
+Function RemoveAbadonGear(String asName, Armor akInventory, Armor akRendered)
+    if !akInventory || !akRendered
+        return
+    endif
+    Message loc_msg = Game.GetFormFromFile(GooBelt_FormIds.McmRemoveAbadonGearMsgId(), GooBelt_FormIds.GooBeltPlugin()) as Message
+    if loc_msg && loc_msg.Show() != 0
+        return
+    endif
+    GooBelt_AbadonMasterScript loc_ab = Abadon()
+    if loc_ab && loc_ab.IsActive()
+        Debug.Notification("The contract must end before the Master's gear can be removed.")
+        return
+    endif
+    if loc_ab
+        loc_ab.RemoveAbadonGear(akInventory, akRendered, "The Master's " + asName)
+    endif
+EndFunction
+
+Function RemoveImplant()
+    Armor loc_inventory = Game.GetFormFromFile(GooBelt_FormIds.ImplantInventoryId(), GooBelt_FormIds.GooBeltPlugin()) as Armor
+    if !ImplantRendered || !loc_inventory || Game.GetPlayer().GetItemCount(ImplantRendered) == 0
+        Debug.Notification("The Dwemer Implant is not worn.")
+        return
+    endif
+    GooBelt_AbadonMasterScript loc_ab = Abadon()
+    if loc_ab && loc_ab.IsActive()
+        Debug.Notification("End the Abadon Master contract before removing the implant.")
+        return
+    endif
+    Message loc_msg = Game.GetFormFromFile(GooBelt_FormIds.McmRemoveImplantMsgId(), GooBelt_FormIds.GooBeltPlugin()) as Message
+    if loc_msg && loc_msg.Show() != 0
+        return
+    endif
+    GooBelt_ImplantRenderScript loc_implant = WornImplant()
+    if loc_implant
+        loc_implant.SafeStop()
+    endif
+    if GooBelt_Utils.RemoveDeviceWithRetries(Game.GetPlayer(), GooBelt_Utils.UdMain(), loc_inventory, ImplantRendered, \
+        None, True, True, GooBelt_Utils.MaxRemoveAttempts(), GooBelt_Utils.DeviceTimeoutSeconds(), \
+        GooBelt_Utils.DevicePollSeconds(), GooBelt_Utils.RemoveSettleSeconds(), "Dwemer Implant removal", True)
+        Debug.Notification("The Dwemer Implant is removed.")
+        ForcePageReset()
+    else
+        Debug.Notification("The Dwemer Implant would not come out.")
+    endif
 EndFunction
 
 Function RemoveRing()

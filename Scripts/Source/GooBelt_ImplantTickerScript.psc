@@ -1,5 +1,5 @@
 Scriptname GooBelt_ImplantTickerScript extends ReferenceAlias
-{Runs the worn Goo Implant's FastTick every second, so its 3 s shock/denial timers are real even though UD's default device
+{Runs the worn Dwemer Implant's FastTick every second, so its 3 s shock/denial timers are real even though UD's default device
  update is 5 s. Lives on the MCM quest's player alias, which is start-game enabled and re-registers after every load.}
 
 Armor Property ImplantRendered Auto
@@ -11,17 +11,24 @@ EndEvent
 Event OnPlayerLoadGame()
     GooBelt_AbadonMasterScript loc_ab = GooBelt_Utils.AbadonMaster()
     if loc_ab
-        loc_ab.OnLoadReset(Utility.GetCurrentRealTime(), Utility.GetCurrentGameTime())
+        loc_ab.OnLoadReset()
     endif
     RegisterForSingleUpdate(1.0)
 EndEvent
 
 Event OnUpdate()
+    ; The Abadon Master owns this one driver even when the implant has just been forced off; it can then end the
+    ; contract and lift the Warded/belt holds.
+    GooBelt_AbadonMasterScript loc_ab = GooBelt_Utils.AbadonMaster()
+    if loc_ab
+        loc_ab.Tick()
+    endif
+
     UDCustomDeviceMain loc_main = GooBelt_Utils.UdMain()
     Actor loc_actor = GetActorRef()
     if loc_main && loc_actor && ImplantRendered && loc_actor.GetItemCount(ImplantRendered) > 0
         GooBelt_ImplantRenderScript loc_implant = \
-            loc_main.getDeviceScriptByRender(loc_actor, ImplantRendered) as GooBelt_ImplantRenderScript
+            loc_main.getDeviceByRender(loc_actor, ImplantRendered) as GooBelt_ImplantRenderScript
         if loc_implant
             loc_implant.FastTick()
         endif

@@ -205,6 +205,11 @@ Armor Function WardedInventory(Int aiPiece) Global
     return GooBeltArmor(GooBelt_FormIds.WardedLegCuffsInventoryId())
 EndFunction
 
+; The rendered copy UD keeps in the inventory exactly while the piece is worn; use this for first-wear checks.
+Armor Function WardedRendered(Int aiPiece) Global
+    return zadNativeFunctions.GetRenderDevice(WardedInventory(aiPiece))
+EndFunction
+
 ; Skyrim.esm ArmorCuirass: Devious Interests unequips an item that carries it at its naked time.
 Keyword Function ArmorCuirassKeyword() Global
     return Game.GetFormFromFile(GooBelt_FormIds.ArmorCuirassId(), GooBelt_FormIds.SkyrimPlugin()) as Keyword
@@ -673,6 +678,12 @@ String Function RepairingKey() Global
     return "GooBelt_LockRepairing"
 EndFunction
 
+; Keyword on every Abadon Master's summoned Steel piece, plug and piercing. It lets their equip script tell our own set
+; apart from foreign devices while leaving the stock DD/UD slot checks in place for everyone else.
+Keyword Function AbadonGearKeyword() Global
+    return Game.GetFormFromFile(GooBelt_FormIds.AbadonGearKeywordId(), GooBelt_FormIds.GooBeltPlugin()) as Keyword
+EndFunction
+
 ; Player float: Utility.GetCurrentRealTime() when GooBelt_EquipScript.OnContainerChanged last moved a locked device back (a
 ; device taken into a chest, as the jail does). Real time restarts with the game, so a stamp ahead of the clock is from an earlier session and does not
 ; count; GooBelt_WardedMonitorScript.ResetRepairFailures also clears it on every load.
@@ -762,6 +773,37 @@ EndFunction
 ; A counter on Nicole: above zero means a belt recovery or a set equip is in progress on some thread.
 String Function NicoleBeltRecoveryKey() Global
     return "GooBelt_NicoleBeltRecovery"
+EndFunction
+
+; Remove duplicate UD entries for one inventory device after a jail race. Dropping the extra inventory copy does not
+; unregister the old script, so both entries keep opening menus. Keep the first live entry.
+Function CleanupDuplicateUdDevices(Actor akActor, Armor akInventory) Global
+    if !akActor || !akInventory
+        return
+    endif
+    UDCustomDeviceMain loc_main = UdMain()
+    if !loc_main || !loc_main.isRegistered(akActor)
+        return
+    endif
+    UD_CustomDevice_NPCSlot loc_slot = loc_main.getNPCSlot(akActor)
+    if !loc_slot
+        return
+    endif
+    UD_CustomDevice_RenderScript loc_keep = None
+    Int loc_index = 0
+    while loc_index < loc_slot.UD_equipedCustomDevices.Length && loc_slot.UD_equipedCustomDevices[loc_index]
+        UD_CustomDevice_RenderScript loc_device = loc_slot.UD_equipedCustomDevices[loc_index]
+        if loc_device && loc_device.deviceInventory == akInventory
+            if !loc_keep
+                loc_keep = loc_device
+            elseif loc_device != loc_keep
+                Debug.Trace("GooBelt: removing duplicate UD entry for " + akInventory)
+                loc_device.removeDevice(akActor)
+                loc_slot.unregisterDevice(loc_device)
+            endif
+        endif
+        loc_index += 1
+    endwhile
 EndFunction
 
 ; UD's own flag: while set on an actor, UD's slot maintenance (removeLostRenderDevices etc.) does not run. UD sets it

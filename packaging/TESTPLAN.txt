@@ -623,6 +623,25 @@ SM16 — Load recovery and removal bookkeeping (0.3.176, ~5 min)  (save first)
       "already in inventory. Aborting" warning for the re-equipped piece.
   If it fails: docs/testplan-full.txt RL8-RL15, E9.
 
+Implant, MCM and Abadon Master (IM/MC/AM) — 0.3.185+
+  Do: `cqf GooBelt_InitQuest InstallImplant`, open the implant's Special menu.
+  Expect: eight buttons, including Abadon Master at index 6; no Remove. Set strength is
+      hidden while a contract runs. A jail sentence leaves the implant on (IM14).
+  Do: open the MCM on a fresh save and on a 0.3.181/0.3.182 save.
+  Expect: Implant, Abadon Master, Quests and Debug pages appear on both (MC13).
+  Do: while the MCM is open, use the Abadon Master early release, Remove Abadon Master's belt, End and Complete actions.
+  Expect: the MCM does not hang; after closing it, the reward/cleanup happens once (MC14).
+  Do: start an Abadon Master contract with No belt, fail one directive, let a Pet
+      timeout leave the suit, then reach the mark on a second Pet.
+  Expect: the metronome/denial effects do not stutter or re-fire every second; the
+      Pet suit lingers for the MCM setting and is removed at expiry; success removes
+      the suit and mark and grants Favor.
+  Do: repeat with the Abadon Master's belt, then complete or early-release the contract and
+      remove the belt from the MCM.
+  Expect: the belt adds its plug vibration/inflation/shock and its widget icons; the
+      reward fires once; the keyless belt is destroyed on removal; no Warded piece is
+      held after completion.
+
 Report
 ------
 Send back: the build version (the title line above), the SM steps that failed (number, the exact

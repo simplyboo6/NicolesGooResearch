@@ -11,6 +11,8 @@ internal sealed class BuildOptions
 {
     public required string SkyrimSource { get; init; }
     public required string DeviousExpansionSource { get; init; }
+    public required string DeviousIntegrationSource { get; init; }
+    public required string DeviousAssetsSource { get; init; }
     public required string CkSource { get; init; }
 
     public static BuildOptions FromEnvironment()
@@ -20,6 +22,8 @@ internal sealed class BuildOptions
         {
             SkyrimSource = Path.GetFullPath(GameForms.SkyrimSource),
             DeviousExpansionSource = Path.GetFullPath(GameForms.DeviousExpansionSource),
+            DeviousIntegrationSource = Path.GetFullPath(GameForms.DeviousIntegrationSource),
+            DeviousAssetsSource = Path.GetFullPath(GameForms.DeviousAssetsSource),
             CkSource = Path.GetFullPath(string.IsNullOrWhiteSpace(ckSource)
                 ? Path.Combine("assets", "ck", "GooBelt.esp")
                 : ckSource),
@@ -40,9 +44,15 @@ internal sealed class SourceMods
             options.DeviousExpansionSource,
             "DD Expansion source not found: {0}. " +
             "Run tools/bootstrap-deps.sh to fetch the pinned DeviousDevicesNG checkout.");
+        _integration = Load(options.DeviousIntegrationSource,
+            "DD Integration source not found: {0}. Run tools/bootstrap-deps.sh --refresh.");
+        _assets = Load(options.DeviousAssetsSource,
+            "DD Assets source not found: {0}. Run tools/bootstrap-deps.sh --refresh.");
     }
 
     private readonly SkyrimMod _expansion;
+    private readonly SkyrimMod _integration;
+    private readonly SkyrimMod _assets;
 
     public SkyrimMod Skyrim { get; }
 
@@ -50,6 +60,8 @@ internal sealed class SourceMods
     public Armor ExpansionArmor(FormKey key) => _expansion.Armors.Single(armor => armor.FormKey == key);
     // An ArmorAddon of DD Expansion, read at build time to be copied; never linked.
     public ArmorAddon ExpansionArmature(FormKey key) => _expansion.ArmorAddons.Single(addon => addon.FormKey == key);
+    public Armor IntegrationArmor(FormKey key) => _integration.Armors.Single(armor => armor.FormKey == key);
+    public Armor AssetsArmor(FormKey key) => _assets.Armors.Single(armor => armor.FormKey == key);
 
     private static SkyrimMod Load(string path, string errorFormat)
     {

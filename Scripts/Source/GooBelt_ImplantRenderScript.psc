@@ -1,5 +1,5 @@
 Scriptname GooBelt_ImplantRenderScript extends GooBelt_DeviceRenderScript
-{A slotless, permanent goo implant; only an authorized removal (a future MCM) takes it off. Manual mode vibrates; Auto
+{A slotless, permanent goo implant; only an authorized removal (no MCM removal action exists yet) takes it off. Manual mode vibrates; Auto
 relief forces a climax only when arousal is high; Auto shock punishes arousal and orgasm progress; Denial keeps the wearer
 at the edge and prevents every orgasm. A worn chastity belt seals its controls; the current mode keeps running.}
 
@@ -103,6 +103,8 @@ Function InitPostPost()
         if !_denied
             ApplyVibe()
         endif
+    elseif _mode == ModeAutoShock
+        SetPreventOrgasm()
     endif
 EndFunction
 
@@ -128,7 +130,8 @@ Bool Function ShowsAbadonEntry(Actor akWearer)
         return False
     endif
     if IsBeltWorn(akWearer)
-        return loc_ab.IsActive() && loc_ab.CanShowEarlyReleaseEntry()
+        ; Gear management and status stay reachable for the whole contract, even when early release is forbidden.
+        return loc_ab.IsActive()
     endif
     return True
 EndFunction
@@ -143,7 +146,7 @@ Function AbadonVibrate(Int aiStrength)
     endif
     RemoveVibe()
     Float loc_arousal = aiStrength * UDCDmain.UD_ArousalMultiplier * UD_ArousalMult
-    Float loc_orgasm = aiStrength * UDCDmain.UD_VibrationMultiplier * UD_OrgasmMult
+    Float loc_orgasm = aiStrength * UDCDmain.UD_VibrationMultiplier * UD_OrgasmMult * 2.0
     OrgasmSystem.AddOrgasmChange(loc_wearer, VibeKey(), 0, 0x200, loc_orgasm, 0.0, 1.0)
     OrgasmSystem.UpdateOrgasmChangeVar(loc_wearer, VibeKey(), 9, loc_arousal, 1)
     StartVibSoundForStrength(aiStrength)
@@ -253,7 +256,7 @@ Function ApplyVibe()
 
     Int loc_strength = MappedVibStrength()
     Float loc_arousal = loc_strength * UDCDmain.UD_ArousalMultiplier * UD_ArousalMult
-    Float loc_orgasm = loc_strength * UDCDmain.UD_VibrationMultiplier * UD_OrgasmMult
+    Float loc_orgasm = loc_strength * UDCDmain.UD_VibrationMultiplier * UD_OrgasmMult * 2.0
 
     OrgasmSystem.AddOrgasmChange(loc_wearer, VibeKey(), 0, 0x200, loc_orgasm, 0.0, 1.0)
     OrgasmSystem.UpdateOrgasmChangeVar(loc_wearer, VibeKey(), 9, loc_arousal, 1)
@@ -268,7 +271,7 @@ Function StartRelief()
     endif
     RemoveVibe()
 
-    Float loc_orgasm = 85.0 * UDCDmain.UD_VibrationMultiplier * UD_OrgasmMult
+    Float loc_orgasm = 85.0 * UDCDmain.UD_VibrationMultiplier * UD_OrgasmMult * 2.0
     OrgasmSystem.AddOrgasmChange(loc_wearer, VibeKey(), 0, 0x200, loc_orgasm, 0.0, 1.0)
     _reliefActive = True
     _reliefOrgasmCount = OrgasmSystem.GetOrgasmingCount(loc_wearer)
@@ -304,6 +307,9 @@ Function ApplyShock()
     if !OrgasmSystem.HaveOrgasmChange(loc_wearer, ShockKey())
         ; 0x80000 is the 8 second duration and 0x04 makes it timed; no 0x20 (mMakeKey), so the key is reused.
         OrgasmSystem.AddOrgasmChange(loc_wearer, ShockKey(), 0x80004, 0x200, -2.0)
+    else
+        OrgasmSystem.UpdateOrgasmChangeVar(loc_wearer, ShockKey(), 1, -2.0, 1)
+        OrgasmSystem.UpdateOrgasmChangeVar(loc_wearer, ShockKey(), 7, 0.0, 1)
     endif
     OrgasmSystem.UpdateOrgasmChangeVar(loc_wearer, ShockKey(), 9, -(ShockArousalDrop / 8.0), 1)
 EndFunction
@@ -389,7 +395,7 @@ EndFunction
 String Function _GetSpecialActionsMenuText()
     Actor loc_wearer = GetWearer()
     String loc_res = ""
-    loc_res += UDMTF.Header("Goo Vibrating Implant", UDMTF.FontSize + 4)
+    loc_res += UDMTF.Header("Dwemer Implant", UDMTF.FontSize + 4)
     loc_res += UDMTF.FontBegin(aiFontSize = UDMTF.FontSize, asColor = UDMTF.TextColorDefault)
     loc_res += UDMTF.ParagraphBegin(asAlign = "center")
     loc_res += UDMTF.LineGap()
@@ -431,20 +437,24 @@ Bool Function ProcessImplantChoice(Int msgChoice)
     endif
     if IsBeltWorn(loc_wearer)
         if msgChoice == MenuAbadonIndex()
-            OpenAbadon()
-            return True
+            if OpenAbadon()
+                return True
+            endif
+            return RunSpecialMenuLoop()
         endif
-        Debug.Notification("Implant: " + ModeName() + " (sealed by belt).")
+        Debug.Notification("Dwemer Implant: " + ModeName() + " (sealed by belt).")
         return False
     endif
 
     if msgChoice == MenuAbadonIndex()
-        OpenAbadon()
-        return True
+        if OpenAbadon()
+            return True
+        endif
+        return RunSpecialMenuLoop()
     elseif msgChoice == MenuBackIndex()
         return False
-    elseif IsAbadonActive() && msgChoice != MenuStrength
-        ; The Master owns the implant while its contract runs; only the strength picker remains available.
+    elseif IsAbadonActive()
+        ; The Master owns the implant and picks its strength while the contract runs; no mode or strength entry applies.
         return False
     elseif msgChoice == MenuOff
         _mode = ModeOff
@@ -463,6 +473,7 @@ Bool Function ProcessImplantChoice(Int msgChoice)
     elseif msgChoice == MenuAutoShock
         _mode = ModeAutoShock
         StopVibeAndShock()
+        SetPreventOrgasm()
         _shockBandNotified = False
         _nextShockAt = 0.0
         Debug.Notification("The implant waits to shock your arousal down.")
@@ -492,15 +503,35 @@ Bool Function ProcessImplantChoice(Int msgChoice)
     return True
 EndFunction
 
-Function OpenAbadon()
+Bool Function OpenAbadon()
     GooBelt_AbadonMasterScript loc_ab = AbadonMaster()
     if !loc_ab
         Debug.Notification("The Abadon Master is not ready.")
     elseif loc_ab.IsActive()
-        loc_ab.OpenStatus()
+        return loc_ab.OpenStatus()
     else
         loc_ab.BeginContractFlow()
     endif
+    return True
+EndFunction
+
+; The active-contract status offers Manage gear. Back from that status returns to this Special menu, not the main UD menu.
+Bool Function RunSpecialMenuLoop()
+    while True
+        String loc_text = _GetSpecialActionsMenuText()
+        Int loc_choice = UDMain.UDMMM.ShowMessageBoxMenu(UD_SpecialMenuInteraction, UDMain.UDMMM.NoValues, \
+            loc_text, UDMain.UDMMM.NoButtons, UDMTF.HasHtmlMarkup(), False)
+        if loc_choice == MenuBackIndex()
+            return False
+        endif
+        if loc_choice == MenuAbadonIndex()
+            if OpenAbadon()
+                return True
+            endif
+        elseif ProcessImplantChoice(loc_choice)
+            return True
+        endif
+    endwhile
 EndFunction
 
 Bool Function proccesSpecialMenu(Int msgChoice)
@@ -549,7 +580,7 @@ Function UpdateImplantMenu()
         return
     endif
 
-    ; During a contract the Master owns the modes; only Set strength, the Abadon Master entry and Back stay.
+    ; During a contract the Master owns the modes and the strength; only the Abadon Master entry and Back stay.
     UDCDmain.currentDeviceMenu_switch1 = !loc_abActive && _mode != ModeOff
     UDCDmain.currentDeviceMenu_switch2 = !loc_abActive && _mode != ModeManual
     UDCDmain.currentDeviceMenu_switch3 = !loc_abActive && _mode != ModeAutoRelief
@@ -586,7 +617,8 @@ Function OnUpdatePost(Float timePassed)
 EndFunction
 
 ; Runs from UD's device update and from the one-second ticker alias, so the 3 s shock and denial timers are real even
-; though UD's default device update is 5 s. Every action is guarded by its state, so running twice is harmless.
+; though UD's default device update is 5 s. The Abadon Master is driven by the ticker alias alone; this function must
+; not call its Tick(), or the contract's Pet fit and completion waits can be re-entered.
 Function FastTick()
     Actor loc_wearer = GetWearer()
     if !loc_wearer || !libs
@@ -598,11 +630,6 @@ Function FastTick()
         ResetAfterLoad(loc_now)
     endif
     _lastRealTime = loc_now
-
-    GooBelt_AbadonMasterScript loc_ab = AbadonMaster()
-    if loc_ab
-        loc_ab.Tick()
-    endif
 
     if _mode == ModeOff
         return
@@ -619,6 +646,7 @@ Function FastTick()
     elseif _mode == ModeAutoRelief
         UpdateAutoRelief(loc_wearer, loc_arousal, loc_now)
     elseif _mode == ModeAutoShock
+        SetPreventOrgasm()
         Float loc_threshold = GooBelt_Utils.ConfigFloat("ImplantShockThreshold", ShockThreshold)
         Float loc_progressThreshold = GooBelt_Utils.ConfigFloat("ImplantShockOrgasmProgress", ShockOrgasmProgress)
         Float loc_interval = GooBelt_Utils.ConfigFloat("ImplantShockVisibleSeconds", ShockVisibleSeconds)
@@ -661,6 +689,8 @@ Function ResetAfterLoad(Float afNow)
         if !_denied
             ApplyVibe()
         endif
+    elseif _mode == ModeAutoShock
+        SetPreventOrgasm()
     endif
 EndFunction
 

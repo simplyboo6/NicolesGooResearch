@@ -12,17 +12,16 @@ internal static partial class Items
     internal static readonly DeviceKind AbadonBeltKind = new(
         "GooBelt_AbadonBeltRenderScript",
         GameForms.ZadDeviousBelt,
-        (BipedObjectFlag)0x4000,
+        (BipedObjectFlag)0x80000,
         [
             GameForms.ZadDeviousBelt,
-            GameForms.ZadPlugAnal,
-            GameForms.ZadPlugVaginal,
-            GameForms.ZadPiercingsVaginal,
             GameForms.ZadLockable,
             GameForms.ZadQuestItem,
             GameForms.UdUnforgivingDevice,
+            FormIds.AbadonGearKeyword,
         ],
-        []);
+        [],
+        "GooBelt_AbadonEquipScript");
 
     internal static readonly DeviceSpec AbadonBeltSpec = new(
         EditorIdPrefix: "GooBelt_AbadonBelt",
@@ -31,19 +30,26 @@ internal static partial class Items
         InventoryKey: FormIds.AbadonBeltInventory,
         RenderedKey: FormIds.AbadonBeltRendered,
         Kind: AbadonBeltKind,
-        TextureSetKey: FormIds.WardedBeltTextureSet,
+        TextureSetKey: null,
         HasGooProtectionQuest: false,
         ObeysWardedLockout: false,
         NoLocks: true,
         DestroyOnRemove: true,
-        KeyUnlockable: false);
+        KeyUnlockable: false,
+        ObeysAbadonLock: true);
 
     // The belt is built through the normal factory so it gets the shared keywords, the removal token and the engine
     // Quest Item flag; it reuses the Warded belt's texture and ArmorAddon rather than shipping a second one.
     public static void BuildAbadonBelt(SkyrimMod mod, SourceMods sources)
     {
-        var device = BuildDevice(mod, AbadonBeltSpec, sources.ExpansionArmor(GameForms.BeltLatexBlackInventory));
-        device.Rendered.Armature.Add(new FormLink<IArmorAddonGetter>(FormIds.WardedBeltArmature));
+        var device = BuildDevice(mod, AbadonBeltSpec, sources.IntegrationArmor(GameForms.SteelBeltInventory));
+        var sourceRendered = sources.AssetsArmor(GameForms.SteelBeltRendered);
+        device.Rendered.BodyTemplate = sourceRendered.BodyTemplate?.DeepCopy() ?? device.Rendered.BodyTemplate;
+        foreach (var armature in sourceRendered.Armature)
+        {
+            device.Rendered.Armature.Add(new FormLink<IArmorAddonGetter>(armature.FormKey));
+        }
+        BuildAbadonGear(mod, sources);
     }
 
     // A deep copy of DD Expansion's Black Leather Pet Suit: the records keep the source look, slots, keywords,
@@ -81,9 +87,9 @@ internal static partial class Items
     {
         var mark = mod.Activators.AddNew().WithFormKey(FormIds.AbadonPetMark);
         mark.EditorID = "GooBelt_AbadonPetMark";
-        mark.Name = "The Master's mark";
+        mark.Name = "Abadon Master's Mark";
         // A vanilla glow, so the mark is visible without adding art to the package.
-        mark.Model = new Model { File = "Effects\\FXGlowFill02.nif" };
+        mark.Model = new Model { File = "Effects\\FXGlowFillRoundMid.nif" };
         mark.ObjectBounds = new ObjectBounds();
     }
 

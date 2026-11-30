@@ -19,6 +19,10 @@ Bool Property KeyUnlockable = True Auto
 ; minigames are removed. Expiry changes nothing else: the Soul Key is still needed afterward.
 Bool Property ObeysWardedLockout = False Auto
 
+; Set on the Abadon Master's summoned gear: no UD/DD removal while its contract is active. The MCM's scripted removal
+; authorizes the unlock, so it still works after the contract ends.
+Bool Property ObeysAbadonLock = False Auto
+
 ; Set only on the Warded devices: the Special menu offers to extend the lockout, with the duration picker
 ; WardedLockoutMsg. The monitor is looked up at runtime (GooBelt_Utils), never linked: the Goo-Steel items
 ; carry no monitor property.
@@ -149,10 +153,15 @@ Bool Function IsLockoutSealed()
     if ObeysPureGooSuitLock && GooBelt_PureGooSuitQuestScript.IsLocked(loc_wearer)
         return True
     endif
-    ; The Abadon Master holds the five Warded pieces while its contract runs. Its own belt and pet suit are not Warded
-    ; inventory forms, so this check does not affect them.
-    GooBelt_AbadonMasterScript loc_ab = GooBelt_Utils.AbadonMaster()
-    return loc_ab && loc_ab.HoldsWardedPiece(deviceInventory)
+    ; The player's Abadon Master holds the five Warded pieces while its contract runs. Gate it like the Warded seal so
+    ; a follower's Warded piece is not affected, and leave the AB belt/pet suit alone (they do not obey the Warded lockout).
+    if ObeysAbadonLock
+        GooBelt_AbadonMasterScript loc_ab = GooBelt_Utils.AbadonMaster()
+        if loc_ab && loc_ab.IsActive() && loc_wearer == Game.GetPlayer()
+            return True
+        endif
+    endif
+    return False
 EndFunction
 
 ; True while UD's own "Unlock all" runs on the wearer, which forces the removal unless the device is Nicole's.

@@ -324,6 +324,21 @@ internal static class GameForms
     public static readonly FormKey SteelArmCuffsInventory = Key(DeviousIntegration, 0x0001775B);
     public static readonly FormKey SteelCollarInventory = Key(DeviousIntegration, 0x0001775C);
     public static readonly FormKey SteelLegCuffsInventory = Key(DeviousIntegration, 0x0001775D);
+    public static readonly FormKey SteelCollarPostureInventory = Key(DeviousIntegration, 0x00017759);
+    public static readonly FormKey SteelBeltRendered = Key(DeviousAssets, 0x00000D62);
+    public static readonly FormKey SteelBraRendered = Key(DeviousAssets, 0x000012D4);
+    public static readonly FormKey SteelCollarPostureRendered = Key(DeviousAssets, 0x000012D2);
+    public static readonly FormKey SteelArmCuffsRendered = Key(DeviousAssets, 0x000012D3);
+    public static readonly FormKey SteelLegCuffsRendered = Key(DeviousAssets, 0x000012D5);
+    public static readonly FormKey GenitalPiercingInventory = Key(DeviousIntegration, 0x00047566);
+    public static readonly FormKey GenitalPiercingRendered = Key(DeviousAssets, 0x000243D5);
+    public static readonly FormKey NipplePiercingInventory = Key(DeviousIntegration, 0x000409A2);
+    public static readonly FormKey NipplePiercingRendered = Key(DeviousAssets, 0x00023E6F);
+    public static readonly FormKey IronPlugVaginalInventory = Key(DeviousAssets, 0x00018711);
+    public static readonly FormKey IronPlugAnalInventory = Key(DeviousAssets, 0x00018712);
+    // The inventory records above are also the rendered DD records' source look; the build links their own ARMAs directly.
+    public static readonly FormKey DwarvenCenturionCoreModel = Key(Skyrim, 0x000F4983);
+    public const string DwarvenCenturionCoreModelPath = @"Clutter\Dwemer\CenturionDynamoCore01.nif";
 
     public static readonly FormKey UdInventoryDevice = Key(UnforgivingDevices, 0x001553DD);
     public static readonly FormKey UdUnforgivingDevice = Key(UnforgivingDevices, 0x0011A352);
@@ -359,7 +374,7 @@ internal static class GameForms
         }
     }
 
-    // GOOBELT_DD_SOURCE first, then the pinned tools/deps checkout (tools/bootstrap-deps.sh).
+    // GOOBELT_DD_SOURCE first, then the sibling DD NG checkout, then the pinned tools/deps checkout.
     public static string DeviousExpansionSource
     {
         get
@@ -371,6 +386,27 @@ internal static class GameForms
             }
             return Path.Combine("tools", "deps", "DeviousDevicesNG", "Devious Devices - Expansion.esm");
         }
+    }
+
+    // Devious Devices Integration/Assets are read for the Steel set, Iron Plugs and piercings. They live beside the
+    // Expansion source in both the sibling checkout and the pinned deps checkout.
+    public static string DeviousIntegrationSource => SiblingDdSource("Devious Devices - Integration.esm");
+    public static string DeviousAssetsSource => SiblingDdSource("Devious Devices - Assets.esm");
+
+    private static string SiblingDdSource(string fileName)
+    {
+        var expansion = DeviousExpansionSource;
+        var beside = Path.Combine(Path.GetDirectoryName(expansion) ?? string.Empty, fileName);
+        if (File.Exists(beside))
+        {
+            return beside;
+        }
+        var sibling = Path.Combine("..", "DeviousDevicesNG", fileName);
+        if (File.Exists(sibling))
+        {
+            return sibling;
+        }
+        return Path.Combine("tools", "deps", "DeviousDevicesNG", fileName);
     }
     public const string SoulKeyModel = @"Clutter\Key01.nif";
     public const string JournalModel = @"Clutter\Books\JournalLowPoly01.nif";

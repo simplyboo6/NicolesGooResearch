@@ -41,7 +41,7 @@ internal static class AbadonMaster
             "Lenient", "Standard", "Strict", "Merciless", "(Back)");
         AddMessage(mod, FormIds.AbadonConfinementMsg, "GooBelt_AbadonConfinementMsg",
             "Where will you serve?",
-            "None", "Fence", "Hold", "Cell", "(Back)");
+            "Anywhere", "Fence", "Hold", "Cell", "(Back)");
         AddMessage(mod, FormIds.AbadonBeltChoiceMsg, "GooBelt_AbadonBeltChoiceMsg",
             "Will you wear the Master's belt?",
             "Wear the belt", "No belt", "(Back)");
@@ -50,7 +50,20 @@ internal static class AbadonMaster
             "Seal", "(Back)", "Cancel");
         AddMessage(mod, FormIds.AbadonStatusMsg, "GooBelt_AbadonStatusMsg",
             "The Master's terms hold you.",
-            "End contract (early release)", "(Back)");
+            "End contract (early release)", "Manage the Master's gear", "(Back)");
+        AddMessage(mod, FormIds.AbadonStatusBackMsg, "GooBelt_AbadonStatusBackMsg",
+            "The Master's terms hold you.",
+            "Manage the Master's gear", "(Back)");
+        AddMessage(mod, FormIds.AbadonGearMsg, "GooBelt_AbadonGearMsg",
+            "The Abadon Master offers more of its steel.",
+            "Equip bra (100 Septims)", "Equip posture collar (100 Septims)",
+            "Equip arm cuffs (100 Septims)", "Equip leg cuffs (100 Septims)", "(Back)");
+        AddMessage(mod, FormIds.McmRemoveImplantMsg, "GooBelt_McmRemoveImplantMsg",
+            "Remove the Dwemer Implant? It will be destroyed.",
+            "Remove", "(Back)");
+        AddMessage(mod, FormIds.McmRemoveAbadonGearMsg, "GooBelt_McmRemoveAbadonGearMsg",
+            "Remove this Abadon Master's item? It will be destroyed.",
+            "Remove", "(Back)");
     }
 
     private static void AddMessage(SkyrimMod mod, Mutagen.Bethesda.Plugins.FormKey key, string editorId,

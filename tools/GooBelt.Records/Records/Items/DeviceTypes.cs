@@ -55,6 +55,9 @@ internal sealed record DeviceSpec(
     bool RequiresBondageMode = false,
     // Set on the arm restraints: the device type the render script reports (Armbinder, Boxbinder, Butterfly, Binding).
     string? BondageType = null,
+    // Set on the Abadon Master's summoned gear: UD/DD removal is refused while its contract is active; our MCM
+    // removal authorizes the scripted path.
+    bool ObeysAbadonLock = false,
     // The invisible binding has no name on either record, so it stays out of the inventory list; the render script
     // reports this name to UD's menus instead.
     bool Nameless = false,
@@ -85,7 +88,10 @@ internal sealed record DeviceKind(
     FormKey DeviousKeyword,
     BipedObjectFlag RenderedSlot,
     FormKey[] RenderedKeywords,
-    FormKey[] WardedLockoutKeywords);
+    FormKey[] WardedLockoutKeywords,
+    // The inventory equip script. The Abadon set overrides CheckConflict so its own belt/bra can coexist with the
+    // separate plugs and piercings; every other device uses the shared GooBelt_EquipScript.
+    string EquipScript = "GooBelt_EquipScript");
 
 /// <summary>
 /// The pieces Nicole wears, in FormID order; each has its own inventory and rendered armor so that no player-facing

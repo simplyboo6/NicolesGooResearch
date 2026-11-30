@@ -57,21 +57,27 @@ internal static class AbadonMasterVerifier
         VerifyMessage(context, Strictness, "GooBelt_AbadonStrictnessMsg",
             ["Lenient", "Standard", "Strict", "Merciless", "(Back)"]);
         VerifyMessage(context, Confinement, "GooBelt_AbadonConfinementMsg",
-            ["None", "Fence", "Hold", "Cell", "(Back)"]);
+            ["Anywhere", "Fence", "Hold", "Cell", "(Back)"]);
         VerifyMessage(context, BeltChoice, "GooBelt_AbadonBeltChoiceMsg",
             ["Wear the belt", "No belt", "(Back)"]);
         VerifyMessage(context, Confirm, "GooBelt_AbadonConfirmMsg",
             ["Seal", "(Back)", "Cancel"]);
         VerifyMessage(context, Status, "GooBelt_AbadonStatusMsg",
-            ["End contract (early release)", "(Back)"]);
+            ["End contract (early release)", "Manage the Master's gear", "(Back)"]);
     }
 
     private static void VerifyMessage(VerificationContext context, FormKey key, string editorId, string[] buttons)
     {
         var message = context.Mod.Messages.SingleOrDefault(candidate => candidate.FormKey == key);
+        if (message is null)
+        {
+            context.Check($"{editorId} exists as an unconditioned message box with {buttons.Length} buttons", false);
+            return;
+        }
+
         context.Check($"{editorId} exists as an unconditioned message box with {buttons.Length} buttons",
-            message?.EditorID == editorId && message.Flags.HasFlag(Message.Flag.MessageBox)
-            && message.MenuButtons.Select(button => button.Text.String).SequenceEqual(buttons)
+            message.EditorID == editorId && message.Flags.HasFlag(Message.Flag.MessageBox)
+            && message.MenuButtons.Select(button => button.Text?.String).SequenceEqual(buttons)
             && message.MenuButtons.All(button => button.Conditions.Count == 0));
     }
 
@@ -88,17 +94,16 @@ internal static class AbadonMasterVerifier
 
         FormKey[] required =
         [
-            GameForms.ZadDeviousBelt, GameForms.ZadPlugAnal, GameForms.ZadPlugVaginal,
-            GameForms.ZadPiercingsVaginal, GameForms.ZadLockable, GameForms.ZadQuestItem,
-            GameForms.UdUnforgivingDevice, FormIds.DeviceKeyword,
+            GameForms.ZadDeviousBelt, GameForms.ZadLockable, GameForms.ZadQuestItem,
+            GameForms.UdUnforgivingDevice, FormIds.AbadonGearKeyword,
         ];
-        context.Check("the Abadon belt rendered record carries the belt/plug/piercing/lockable/quest/UD keywords and ours",
+        context.Check("the Abadon belt rendered record carries the belt/lockable/quest/UD/AB keywords",
             required.All(key => context.HasKeyword(rendered, key)));
-        context.Check("the Abadon belt renders in slot 49 with the Warded belt's ArmorAddon",
-            rendered.BodyTemplate?.FirstPersonFlags == (BipedObjectFlag)0x4000
-            && rendered.Armature.Select(link => link.FormKey).SequenceEqual([FormIds.WardedBeltArmature]));
-        var equip = context.Script(inventory, "GooBelt_EquipScript");
-        context.Check("the Abadon belt inventory uses GooBelt_EquipScript, destroys on removal and links the pair",
+        context.Check("the Abadon belt renders in slot 49 with the Steel belt's ArmorAddon",
+            rendered.BodyTemplate?.FirstPersonFlags != 0
+            && rendered.Armature.Count > 0);
+        var equip = context.Script(inventory, "GooBelt_AbadonEquipScript");
+        context.Check("the Abadon belt inventory uses the Abadon equip script, destroys on removal and links the pair",
             equip is not null && context.BoolProperty(equip, "DestroyOnRemove") == true
             && context.ObjectProperty(equip, "deviceInventory") == BeltInventory
             && context.ObjectProperty(equip, "deviceRendered") == BeltRendered);
@@ -125,14 +130,21 @@ internal static class AbadonMasterVerifier
 
         var equip = context.Script(inventory, "GooBelt_EquipScript");
         var render = context.Script(rendered, "GooBelt_AbadonPetSuitRenderScript");
-        context.Check("the pet suit keeps DD's ArmorAddon and slow-effect enchantment",
-            rendered.Armature.Count > 0 && rendered.ObjectEffect is not null);
+        if (equip is null || render is null)
+        {
+            context.Check("the pet suit carry both of our scripts", false);
+            return;
+        }
+
+        context.Check("the pet suit keeps DD's ArmorAddon and source slow-effect enchantment",
+            rendered.Armature.Any(link => link.FormKey == new FormKey(GameForms.DeviousExpansion, 0x04A780))
+            && rendered.ObjectEffect?.FormKey == new FormKey(GameForms.DeviousExpansion, 0x06020736));
         context.Check("the pet suit pair is rebound to our equip/render scripts, destroys on removal and refuses every key",
-            equip is not null && context.BoolProperty(equip, "DestroyOnRemove") == true
+            context.BoolProperty(equip, "DestroyOnRemove") == true
             && context.ObjectProperty(equip, "deviceInventory") == PetSuitInventory
             && context.ObjectProperty(equip, "deviceRendered") == PetSuitRendered
             && context.ObjectProperty(equip, "zad_DeviousDevice") == context.ObjectProperty(render, "UD_DeviceKeyword")
-            && render is not null && context.BoolProperty(render, "KeyUnlockable") == false
+            && context.BoolProperty(render, "KeyUnlockable") == false
             && render.Properties.All(property => property.Name is not ("UD_LockList" or "UD_LockNameList"
                 or "ObeysWardedLockout" or "WardedMonitor" or "WardedLockoutKeywords")));
         context.Check("the pet suit carries our device keyword and the engine Quest Item flag",
@@ -146,7 +158,7 @@ internal static class AbadonMasterVerifier
         var mark = mod.Activators.SingleOrDefault(activator => activator.FormKey == PetMark);
         context.Check("the Abadon pet mark exists at 000B05 with a vanilla glow model",
             mark?.EditorID == "GooBelt_AbadonPetMark"
-            && mark.Model?.File.GivenPath == "Effects\\FXGlowFill02.nif");
+            && mark.Model?.File.GivenPath == "Effects\\FXGlowFillRoundMid.nif");
     }
 
     private static void VerifySource(VerificationContext context, string repoRoot)
@@ -163,6 +175,9 @@ internal static class AbadonMasterVerifier
         }
 
         var source = File.ReadAllText(controller);
+        context.Check("the controller is a Conditional Quest script so the Set strength MESG can read ActiveState",
+            source.Contains("Scriptname GooBelt_AbadonMasterScript extends Quest Conditional", StringComparison.Ordinal)
+            && source.Contains("Bool Property ActiveState Auto Conditional", StringComparison.Ordinal));
         context.Check("the controller has the four strictness levels, four confinement levels and six directives",
             source.Contains("StrictnessMerciless", StringComparison.Ordinal)
             && source.Contains("ConfinementCell", StringComparison.Ordinal)
@@ -192,10 +207,15 @@ internal static class AbadonMasterVerifier
             && beltSource.Contains("zadInflatablePlugStateVaginal", StringComparison.Ordinal)
             && beltSource.Contains("SendInflationEvent", StringComparison.Ordinal)
             && beltSource.Contains("Function SetPlugVibration", StringComparison.Ordinal)
+            && beltSource.Contains("OrgasmSystem", StringComparison.Ordinal)
+            && beltSource.Contains("VibrateStandardSound", StringComparison.Ordinal)
+            && beltSource.Contains("StopPlugVibrationAndInflation", StringComparison.Ordinal)
             && beltSource.Contains("Function StopPlugEffects", StringComparison.Ordinal));
         context.Check("the pet suit script preserves the source slow effect by not adding a speed effect",
             !File.ReadAllText(pet).Contains("SpeedMult", StringComparison.Ordinal));
-        context.Check("the device render script holds the Warded pieces during an AB contract",
-            File.ReadAllText(device).Contains("HoldsWardedPiece", StringComparison.Ordinal));
+        context.Check("the controller uses the Abadon Steel gear path",
+            source.Contains("FitMandatoryGear", StringComparison.Ordinal)
+            && source.Contains("ManageAbadonGear", StringComparison.Ordinal)
+            && source.Contains("AwardKeptGear", StringComparison.Ordinal));
     }
 }

@@ -662,6 +662,28 @@ internal static class FormIds
     public static readonly FormKey AbadonPetSuitInventory = Id(0x000B03);
     public static readonly FormKey AbadonPetSuitRendered = Id(0x000B04);
     public static readonly FormKey AbadonPetMark = Id(0x000B05);
+    // Abadon Master's Steel set, separate piercings and plugs (docs/spec/devices/abadon-master.md).
+    public static readonly FormKey AbadonBraInventory = Id(0x000B06);
+    public static readonly FormKey AbadonBraRendered = Id(0x000B07);
+    public static readonly FormKey AbadonCollarInventory = Id(0x000B08);
+    public static readonly FormKey AbadonCollarRendered = Id(0x000B09);
+    public static readonly FormKey AbadonArmCuffsInventory = Id(0x000B0A);
+    public static readonly FormKey AbadonArmCuffsRendered = Id(0x000B0B);
+    public static readonly FormKey AbadonLegCuffsInventory = Id(0x000B0C);
+    public static readonly FormKey AbadonLegCuffsRendered = Id(0x000B0D);
+    public static readonly FormKey AbadonGenitalPiercingInventory = Id(0x000B0E);
+    public static readonly FormKey AbadonGenitalPiercingRendered = Id(0x000B0F);
+    public static readonly FormKey AbadonNipplePiercingInventory = Id(0x000B10);
+    public static readonly FormKey AbadonNipplePiercingRendered = Id(0x000B11);
+    public static readonly FormKey AbadonPlugVaginalInventory = Id(0x000B12);
+    public static readonly FormKey AbadonPlugVaginalRendered = Id(0x000B13);
+    public static readonly FormKey AbadonPlugAnalInventory = Id(0x000B14);
+    public static readonly FormKey AbadonPlugAnalRendered = Id(0x000B15);
+    public static readonly FormKey AbadonGearMsg = Id(0x000B16);
+    public static readonly FormKey AbadonStatusBackMsg = Id(0x000B17);
+    public static readonly FormKey McmRemoveImplantMsg = Id(0x000B18);
+    public static readonly FormKey McmRemoveAbadonGearMsg = Id(0x000B19);
+    public static readonly FormKey AbadonGearKeyword = Id(0x000B1A);
 
     // 0x000AEF was the GooBelt_TemperProbe debug global (T-probe 2), removed in 0.3.158 with the tempering feature; it stays retired, never reuse it.
 

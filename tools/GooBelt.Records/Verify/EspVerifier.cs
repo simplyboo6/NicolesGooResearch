@@ -133,12 +133,12 @@ internal static class EspVerifier
     private static void VerifyRecordCounts(VerificationContext context)
     {
         var mod = context.Mod;
-        context.Check("174 armor records (96, plus the four spare suit pairs, Nicole's twenty-six pairs, the three shared gag pairs, the Red and White Soul-Goo belt pairs, Nicole's ring pair, the implant pair, the Abadon belt pair and the Abadon pet suit pair)", mod.Armors.Count == 174);
+        context.Check("190 armor records (96, plus the four spare suit pairs, Nicole's twenty-six pairs, the three shared gag pairs, the Red and White Soul-Goo belt pairs, Nicole's ring pair, the implant pair, the Abadon belt pair and the Abadon pet suit pair)", mod.Armors.Count == 190);
         context.Check("nine form lists (four rendered-piece lists, two catsuit color lists, the restraint list, the gag list, the armored catsuit inventories)", mod.FormLists.Count == 9);
         context.Check("fifteen armor addon records (seven, plus six Soul-Goo hood copies, the ring's empty one and the implant's empty one)", mod.ArmorAddons.Count == 15);
         context.Check("seven texture set records", mod.TextureSets.Count == 7);
         context.Check("no DD 000D62 override", mod.TextureSets.All(textureSet => textureSet.FormKey != GameForms.DdBeltTextureSetOverride));
-        context.Check("four keyword records (the removal token, the device keyword, the ring's device type and the implant's device type)", mod.Keywords.Count == 4);
+        context.Check("five keyword records (the removal token, the device keyword, the ring's device type and the implant's device type)", mod.Keywords.Count == 5);
         context.Check("one key record", mod.Keys.Count == 1);
         context.Check("seventeen quest records (ten, plus the three commentary quests, Nicole's follower quest, the marriage quest, the MCM and the Abadon Master controller)", mod.Quests.Count == 17);
         context.Check("thirty-four constructible object records (eight, plus the 24 armored Soul-Goo recipes and the Red and White Soul-Goo belt recipes)", mod.ConstructibleObjects.Count == 34);

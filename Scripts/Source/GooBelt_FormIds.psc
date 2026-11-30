@@ -191,6 +191,111 @@ Int Function AbadonPetMarkId() Global
     return 0xB05
 EndFunction
 
+; The Abadon Master's Steel Bra inventory item. [GooBelt.esp]
+Int Function AbadonBraInventoryId() Global
+    return 0xB06
+EndFunction
+
+; The Abadon Master's Steel Bra rendered device. [GooBelt.esp]
+Int Function AbadonBraRenderedId() Global
+    return 0xB07
+EndFunction
+
+; The Abadon Master's posture collar inventory item. [GooBelt.esp]
+Int Function AbadonCollarInventoryId() Global
+    return 0xB08
+EndFunction
+
+; The Abadon Master's posture collar rendered device. [GooBelt.esp]
+Int Function AbadonCollarRenderedId() Global
+    return 0xB09
+EndFunction
+
+; The Abadon Master's arm cuffs inventory item. [GooBelt.esp]
+Int Function AbadonArmCuffsInventoryId() Global
+    return 0xB0A
+EndFunction
+
+; The Abadon Master's arm cuffs rendered device. [GooBelt.esp]
+Int Function AbadonArmCuffsRenderedId() Global
+    return 0xB0B
+EndFunction
+
+; The Abadon Master's leg cuffs inventory item. [GooBelt.esp]
+Int Function AbadonLegCuffsInventoryId() Global
+    return 0xB0C
+EndFunction
+
+; The Abadon Master's leg cuffs rendered device. [GooBelt.esp]
+Int Function AbadonLegCuffsRenderedId() Global
+    return 0xB0D
+EndFunction
+
+; The Abadon Master's genital piercing inventory item. [GooBelt.esp]
+Int Function AbadonGenitalPiercingInventoryId() Global
+    return 0xB0E
+EndFunction
+
+; The Abadon Master's genital piercing rendered device. [GooBelt.esp]
+Int Function AbadonGenitalPiercingRenderedId() Global
+    return 0xB0F
+EndFunction
+
+; The Abadon Master's nipple piercings inventory item. [GooBelt.esp]
+Int Function AbadonNipplePiercingInventoryId() Global
+    return 0xB10
+EndFunction
+
+; The Abadon Master's nipple piercings rendered device. [GooBelt.esp]
+Int Function AbadonNipplePiercingRenderedId() Global
+    return 0xB11
+EndFunction
+
+; The Abadon Master's vaginal plug inventory item. [GooBelt.esp]
+Int Function AbadonPlugVaginalInventoryId() Global
+    return 0xB12
+EndFunction
+
+; The Abadon Master's vaginal plug rendered device. [GooBelt.esp]
+Int Function AbadonPlugVaginalRenderedId() Global
+    return 0xB13
+EndFunction
+
+; The Abadon Master's anal plug inventory item. [GooBelt.esp]
+Int Function AbadonPlugAnalInventoryId() Global
+    return 0xB14
+EndFunction
+
+; The Abadon Master's anal plug rendered device. [GooBelt.esp]
+Int Function AbadonPlugAnalRenderedId() Global
+    return 0xB15
+EndFunction
+
+; Marks the Abadon Master's summoned gear. [GooBelt.esp]
+Int Function AbadonGearKeywordId() Global
+    return 0xB1A
+EndFunction
+
+; The Abadon Master optional gear menu. [GooBelt.esp]
+Int Function AbadonGearMsgId() Global
+    return 0xB16
+EndFunction
+
+; The active-contract status with only Back. [GooBelt.esp]
+Int Function AbadonStatusBackMsgId() Global
+    return 0xB17
+EndFunction
+
+; The MCM Dwemer Implant removal confirmation. [GooBelt.esp]
+Int Function McmRemoveImplantMsgId() Global
+    return 0xB18
+EndFunction
+
+; The MCM Abadon gear removal confirmation. [GooBelt.esp]
+Int Function McmRemoveAbadonGearMsgId() Global
+    return 0xB19
+EndFunction
+
 ; The arm restraints of bondage mode by kind: 0 armbinder, 1 boxbinder, 2 butterfly, 3 the invisible binding.
 Int Function BondageRestraintCount() Global
     return 4

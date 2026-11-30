@@ -233,7 +233,7 @@ internal static partial class Items
                 FormIds.DeviceKeyword,
             ]);
 
-        var script = BuildHelpers.Script("GooBelt_EquipScript");
+        var script = BuildHelpers.Script(kind.EquipScript);
         script.Properties.Add(BuildHelpers.ObjectProperty("deviceInventory", inventory.FormKey));
         script.Properties.Add(BuildHelpers.ObjectProperty("deviceRendered", rendered.FormKey));
         script.Properties.Add(BuildHelpers.ObjectProperty("zad_DeviousDevice", kind.DeviousKeyword));

@@ -54,10 +54,15 @@ internal static class McmVerifier
     private static void VerifyConfirmation(VerificationContext context, FormKey key, string editorId)
     {
         var message = context.Mod.Messages.SingleOrDefault(candidate => candidate.FormKey == key);
+        if (message is null)
+        {
+            context.Check($"the MCM confirmation {editorId} exists as a two-button message box", false);
+            return;
+        }
+
         context.Check($"the MCM confirmation {editorId} exists as a two-button message box",
-            message?.EditorID == editorId && message.Flags.HasFlag(Message.Flag.MessageBox)
-            && message.MenuButtons.Count == 2
-            && message.MenuButtons[0].Text.String == "Yes" && message.MenuButtons[1].Text.String == "No");
+            message.EditorID == editorId && message.Flags.HasFlag(Message.Flag.MessageBox)
+            && message.MenuButtons.Select(button => button.Text?.String).SequenceEqual(["Yes", "No"]));
     }
 
     private static void VerifySource(VerificationContext context, string repoRoot)
@@ -73,6 +78,11 @@ internal static class McmVerifier
 
         var source = File.ReadAllText(path);
         var tick = File.ReadAllText(ticker);
+        context.Check("the MCM declares a version and rebuilds Pages on update",
+            source.Contains("Int Function GetVersion()", StringComparison.Ordinal)
+            && source.Contains("Event OnVersionUpdate(Int a_version)", StringComparison.Ordinal)
+            && source.Contains("Function InitPages()", StringComparison.Ordinal)
+            && source.Contains("ForcePageReset()", StringComparison.Ordinal));
         context.Check("the MCM has the Implant, Abadon Master, Quests and Debug pages",
             source.Contains("Pages[0] = \"Implant\"", StringComparison.Ordinal)
             && source.Contains("Pages[1] = \"Abadon Master\"", StringComparison.Ordinal)
@@ -81,7 +91,7 @@ internal static class McmVerifier
         context.Check("the Abadon Master page has the linger setting, status, early release, belt removal and both debug actions",
             source.Contains("AbadonPetLingerMinutes", StringComparison.Ordinal)
             && source.Contains("Release contract (early)", StringComparison.Ordinal)
-            && source.Contains("Remove Master's belt", StringComparison.Ordinal)
+            && source.Contains("Remove Abadon Master's belt", StringComparison.Ordinal)
             && source.Contains("End contract (debug)", StringComparison.Ordinal)
             && source.Contains("Complete contract (debug)", StringComparison.Ordinal)
             && source.Contains("Abadon()", StringComparison.Ordinal));
@@ -91,11 +101,12 @@ internal static class McmVerifier
             && source.Contains("WardedLockoutMinDays", StringComparison.Ordinal)
             && source.Contains("WardedLockoutMaxDays", StringComparison.Ordinal)
             && source.Contains("WardedLockoutCapDays", StringComparison.Ordinal));
-        context.Check("the Debug page has both ring actions and the implant install/stop",
+        context.Check("the Debug page has both ring actions and the Dwemer Implant install/stop/remove",
             source.Contains("Remove Nicole's Ring", StringComparison.Ordinal)
             && source.Contains("Install Nicole's Ring", StringComparison.Ordinal)
-            && source.Contains("Install Goo Implant", StringComparison.Ordinal)
-            && source.Contains("Stop Goo Implant", StringComparison.Ordinal));
+            && source.Contains("Install Dwemer Implant", StringComparison.Ordinal)
+            && source.Contains("Stop Dwemer Implant", StringComparison.Ordinal)
+            && source.Contains("Remove Dwemer Implant", StringComparison.Ordinal));
         context.Check("the ticker calls the implant's FastTick every second and re-registers on load",
             tick.Contains("FastTick()", StringComparison.Ordinal)
             && tick.Contains("RegisterForSingleUpdate(1.0)", StringComparison.Ordinal)

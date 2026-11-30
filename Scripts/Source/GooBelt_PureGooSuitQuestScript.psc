@@ -45,7 +45,6 @@ Int Property WaitObjective = 20 AutoReadOnly
 ; Game-time limits. Hours for the two short ones, days for the research.
 Float Property WaitTimeoutHours = 72.0 AutoReadOnly
 Float Property BackstopHours = 24.0 AutoReadOnly
-Float Property ResearchDays = 4.0 AutoReadOnly
 
 ; How long to wait for the dialogue menu to close before showing a notification, in real seconds.
 Float Property NotificationFirstDelaySeconds = 1.0 AutoReadOnly

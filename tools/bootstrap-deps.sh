@@ -66,7 +66,7 @@ required_paths() {
             printf '%s\n' Scripts/Source
             ;;
         DeviousDevicesNG)
-            printf '%s\n' 'Devious Devices - Expansion.esm'
+            printf '%s\n' 'Devious Devices - Expansion.esm' 'Devious Devices - Integration.esm' 'Devious Devices - Assets.esm'
             ;;
         *)
             return 1

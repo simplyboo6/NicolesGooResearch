@@ -65,8 +65,8 @@ to 0. Threshold changes affect the next quest start, not one already running.
 
 | Option | Behavior |
 | --- | --- |
-| Install Goo Implant | Runs `GooBelt_InitScript.InstallImplant`. |
-| Stop Goo Implant | Safe word: stops vibration, shock, relief and denial and sets the implant to Off; the device stays worn, even under a belt. |
+| Install Dwemer Implant | Runs `GooBelt_InitScript.InstallImplant`. |
+| Stop Dwemer Implant | Safe word: stops vibration, shock, relief and denial and sets the implant to Off; the device stays worn, even under a belt. |
 | Remove Nicole's Ring | Confirmation → `GooBelt_NicoleMarriageScript.RemoveRing()`. Authorized removal; the ring is destroyed and the marriage state and ring-controls flag are unchanged. |
 | Install Nicole's Ring | Confirmation → `GooBelt_NicoleMarriageScript.LockRing()`. Re-locks the ring; this is the post-wedding path and may re-hire Nicole. |
 
@@ -96,5 +96,9 @@ The ring actions detect “not worn” and “already worn” and notify instead
 ## Verification
 
 `McmVerifier` checks the quest, SGE flag, script and linked properties, the ticker alias and its script, both confirmation
-MESGs, and the source's pages, options, waits and Debug actions; it also checks the Abadon Master page and its linger setting. `tools/compile-papyrus.sh` compiles the MCM against the pinned SkyUI source; the package
+MESGs, and the source's pages, `GetVersion`/`OnVersionUpdate` page rebuild, options, waits and Debug actions; it
+also checks the Abadon Master page and its linger setting. `tools/compile-papyrus.sh` compiles the MCM against the pinned SkyUI source; the package
 derives its PEX list from `Scripts/Source`.
+
+- Debug page: install, stop and remove the Dwemer Implant. Removal is authorized and destroys the implant; it is blocked while an Abadon Master contract is active.
+- Debug page: individual Remove actions for every Abadon Master’s gear piece after the contract ends. Each removal destroys that piece.

@@ -150,7 +150,11 @@ internal static class SuitDevicesVerifier
                 .Order()
                 .SequenceEqual(SpareRenderedEditorIds.Concat(NicolePieceRenderedEditorIds)
                     .Append("GooBelt_NicoleRing_Rendered").Append("GooBelt_Implant_Rendered")
-                    .Append("GooBelt_AbadonBelt_Rendered").Append("GooBelt_AbadonPetSuit_Rendered").Order()));
+                    .Append("GooBelt_AbadonBelt_Rendered").Append("GooBelt_AbadonPetSuit_Rendered")
+                    .Append("GooBelt_AbadonBra_Rendered").Append("GooBelt_AbadonCollar_Rendered")
+                    .Append("GooBelt_AbadonArmCuffs_Rendered").Append("GooBelt_AbadonLegCuffs_Rendered")
+                    .Append("GooBelt_AbadonGenitalPiercing_Rendered").Append("GooBelt_AbadonNipplePiercing_Rendered")
+                    .Append("GooBelt_AbadonPlugVaginal_Rendered").Append("GooBelt_AbadonPlugAnal_Rendered").Order()));
 
         // The spare piece is in the four rendered lists exactly like the Black piece of its type (the list order is in SoulGooVerifier).
         foreach (var (editorId, index) in new[] { ("GooBelt_SoulGooCatsuitsRendered", 0), ("GooBelt_SoulGooGlovesRendered", 1), ("GooBelt_SoulGooBootsRendered", 2), ("GooBelt_SoulGooHoodsRendered", 3) })

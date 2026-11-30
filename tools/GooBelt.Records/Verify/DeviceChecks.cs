@@ -296,9 +296,9 @@ internal static class DeviceChecks
         GameForms.UdUnforgivingDevice,
     ];
 
-    // The vanilla jail keeps engine quest-flagged items (its RemoveAllItems call uses the default
-    // abRemoveQuestItems=false), so every player device pair must carry the flag; DD's zad_QuestItem keyword
-    // alone does not stop the strip. Nicole's dedicated pairs are deliberately left unflagged.
+    // Every player device pair is expected to carry the base-record Quest Item flag. This check only proves the bit is
+    // present; the vanilla jail behavior (RemoveAllItems with the default abRemoveQuestItems=false) is a play-test
+    // claim in IM14, not something this verifier can prove. Nicole's dedicated pairs are deliberately left unflagged.
     internal static void VerifyQuestItemFlags(VerificationContext context)
     {
         var armors = context.Mod.Armors.ToList();

@@ -1,4 +1,4 @@
-# Goo Vibrating Implant
+# Dwemer Implant
 
 A slotless goo implant worn by the player. It occupies no body slot, hides nothing, and blocks no
 other device. It is **console/debug-only** for now: there is no recipe and no quest.
@@ -6,12 +6,13 @@ other device. It is **console/debug-only** for now: there is no recipe and no qu
 ## Design
 
 - **Slotless.** The inventory and rendered armors and the ArmorAddon all have empty biped flags.
-  The worn model is invisible; the inventory/ground model is a placeholder gold ring.
+  The worn model is invisible; the inventory/ground and rendered world model is the vanilla Centurion Dynamo Core (`Clutter\Dwemer\CenturionDynamoCore01.nif`), unscaled.
 - **Any gender.** It uses `OrgasmSystem`'s default ero zone (`0x200`); no gender check.
 - **Permanent.** It has no ordinary removal route: no menu entry, key, lockpick, repair or jail
-  route. It is normally removed only by an authorized script (an MCM action is planned); UD's debug
+  route. It is removed by the MCM Debug-page **Remove Dwemer Implant** action through the authorized removal path; UD's debug
   'Unlock all' (`UD_blockSlotUpdate`) can still force it off, as it can for every non-`NicoleOnly`
-  device. The engine Quest Item record flag is what makes the vanilla jail leave it on;
+  device. The engine Quest Item record flag is expected to make the vanilla jail leave it on; the
+  behavior is play-tested in IM14, and a move-back/alias fallback is added only if IM14 fails.
   `zad_QuestItem` and the removal token are for UD's authorized removal. The implant uses stock
   `UD_CustomDevice_EquipScript`, so the `GooBelt_EquipScript` jail move-back and the Warded repair do
   not cover it; the engine flag is its jail protection. It has no `zad_Lockable`, no `zad_BlockGeneric`,
@@ -60,7 +61,7 @@ Eight buttons, in fixed order (the script resolves absolute indices):
 | 6 | Abadon Master | always when no belt is worn; while belted only for an active contract that allowed early release |
 | 7 | `(Back)` | always |
 
-There is no Remove entry: the implant is permanent. The [Abadon
+There is no Remove entry in the implant menu: the implant is permanent in play, but the MCM Debug page can remove it. The [Abadon
 Master](abadon-master.md) entry opens its contract flow, or its status/early-release entry when a contract is active.
 
 Selecting a mode turns it on. "Set strength" only changes the stored strength; it does not change

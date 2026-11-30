@@ -2257,16 +2257,17 @@ For each failure: test number, exact console/MCM step, what happened, and the
 matching Papyrus.0.log lines. Include the mod list/load order and whether a control
 run (no belt) produced the expected devices.
 
-Goo Vibrating Implant (IM1-IM12)
+Dwemer Implant (IM1-IM14)
 --------------------------------
 Console-only device (no recipe). Use a current save; the implant records are
-GooBelt_Implant_Inventory/Rendered (help "Goo Vibrating Implant").
+GooBelt_Implant_Inventory/Rendered (help "Dwemer Implant").
   IM1  cqf GooBelt_InitQuest InstallImplant. The notification shows, and the
        implant appears as a worn device in UD's device menu.
-  IM2  The Special menu has seven buttons: Off, Manual, Auto relief, Auto shock,
-       Denial, Set strength, (Back). There is no Remove implant entry. The
-       header shows the current mode, state, strength, arousal and orgasm
-       progress.
+  IM2  The Special menu has eight buttons: Off, Manual, Auto relief, Auto shock,
+       Denial, Set strength, Abadon Master (index 6), (Back) (index 7). Set
+       strength is hidden while an Abadon Master contract runs. There is no
+       Remove implant entry. The header shows the current mode, state, strength,
+       arousal and orgasm progress.
   IM3  Manual: the implant vibrates, plays DD's vibration sound and raises
        arousal. Strength 3 should feel like a standard vibrating genital
        piercing (about 2.0 arousal/s, 4.0 orgasm/s); strength 5 is stronger
@@ -2292,9 +2293,9 @@ GooBelt_Implant_Inventory/Rendered (help "Goo Vibrating Implant").
        belt on: the controls are hidden; remove the belt: the controls return
        and the mode is unchanged.
   IM10 The implant is permanent: no menu, key, lockpick, repair or jail route
-       removes it. UD's debug 'Unlock all' can still force it off. Only an
-       authorized scripted removal (the planned MCM action) may clear the
-       vibration, orgasm change, shock change and prevent-orgasm flag.
+       removes it. UD's debug 'Unlock all' can still force it off. The MCM has
+       no implant removal action yet; if a future action is added it must clear
+       the vibration, orgasm change, shock change and prevent-orgasm flag.
   IM11 Save and reload in each mode. The mode and strength survive; Manual and
        Denial vibration, active Auto relief and Denial's prevent flag re-apply.
        The one-second ticker restarts and sound returns; timers are not stuck.
@@ -2308,8 +2309,11 @@ GooBelt_Implant_Inventory/Rendered (help "Goo Vibrating Implant").
        ring, then serve a jail sentence. Nothing is stripped: every device stays
        worn, the evidence chest has no copy of ours, and no repair runs on
        release. This is the engine Quest Item flag (0x400) on both records.
+       This is the behavior test for the flag; the record check only proves the
+       bit is present. If it fails, the implant still needs a move-back/alias
+       fallback.
 
-MCM (MC1-MC12)
+MCM (MC1-MC14)
 --------------
 The MCM needs SkyUI. Settings are per save. Open it under "Nicole's Goo Research".
   MC1  The MCM lists the Implant, Abadon Master, Quests and Debug pages, and every default
@@ -2329,7 +2333,7 @@ The MCM needs SkyUI. Settings are per save. Open it under "Nicole's Goo Research
   MC8  Turn the Goo Evolution override on, set a threshold, and start Goo Evolution on a
        fresh run; the quest uses the override. The same for the Pure Goo Belt. Turning an
        override off writes 0 and restores the default formula for the next start.
-  MC9  Debug > Install Goo Implant installs the implant. Debug > Stop Goo Implant stops all
+  MC9  Debug > Install Dwemer Implant installs the implant. Debug > Stop Dwemer Implant stops all
        effects and sets Off, including while a belt is worn.
   MC10 Debug > Remove Nicole's Ring shows the confirmation, removes the ring, and leaves
        the marriage state and ring-controls flag unchanged. Debug > Install Nicole's Ring
@@ -2338,6 +2342,12 @@ The MCM needs SkyUI. Settings are per save. Open it under "Nicole's Goo Research
        and active modes resume with correct timers and sound.
   MC12 Without SkyUI installed: the MCM quest logs a missing-script error, but the rest of
        the mod (devices, quests, implant) still works.
+  MC13 Load a save made on 0.3.181/0.3.182, open the MCM: the Abadon Master page is
+       present after the version update, with the linger slider and its actions. A
+       fresh save shows the same four pages.
+  MC14 Open the Abadon Master page during an active contract and click early release,
+       Remove Master's belt (after completion), End and Complete. The MCM must not hang
+       on its internal waits; close the MCM and confirm the reward/cleanup happened once.
 
 
 Abadon Master (AM1-AM12)

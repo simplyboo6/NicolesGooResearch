@@ -6,11 +6,15 @@ environment commands: `BUILDING.md`; live MO2 path and sibling-repo facts: `WORK
 
 ## Status
 
-Last packaged build 0.3.183 (`goo-vibrating-implant`): verifier PASS 10031, 84 PEX, ESP sha256
-`5cc4cb60bff8e8fa53e05271edabcaea05cbb448f2c926902cf5b65b34434052`, ZIP sha256
-`f4a876810286da1e25e3bd9a1c18cc0ab77eed2e2350ec06bd92b81f0aa07bd7`; the version history and package gates are in
+Last packaged build 0.3.185 (`goo-vibrating-implant`): verifier PASS 10328, 85 PEX, ESP sha256
+`77956c63a4bf762f26eb458257c068a422db8402a34d89f83ec1c7f815dcf12c`, ZIP sha256
+`c49cbd7a2c2e42abb6fd1fd24cb6fdcd23ab20a3a6a4369738fa3a8224bf8459`; the version history and package gates are in
 `CHANGELOG.md`. Only part of the mod has been play-tested: the open in-game checks are listed in "Open work" below, with
 their steps in `docs/testplan-full.txt` and the shipped smoke run `packaging/TESTPLAN.txt`.
+
+0.3.185 (`goo-vibrating-implant`, 2026-11-30): Dwemer Implant rename/Centurion Core model; Abadon Master's Steel set, separate plugs/genital and nipple piercings; mandatory belt/plugs/piercing, optional 100-Septim gear with belt/bra/full-set Favor; always-on contract prevention and Auto-shock; denial-until-blocked, task popup/grace, Status Back; MCM implant and individual gear removal; jail/duplicate cleanup. Verifier PASS 10328, 85 PEX, ESP sha256 `77956c63a4bf762f26eb458257c068a422db8402a34d89f83ec1c7f815dcf12c`, ZIP sha256 `c49cbd7a2c2e42abb6fd1fd24cb6fdcd23ab20a3a6a4369738fa3a8224bf8459`. Unverified in game (TESTPLAN AM/IM/MC).
+
+0.3.184 (`goo-vibrating-implant`, 2026-11-29): Abadon Master review fixes (real Pet mark mesh, one-driver re-entrancy-safe tick, load ownership, Conditional script, player-only Warded hold, Set strength/belt vibration/tease pacing, MCM versioning, verifier/docs/test-plan corrections); verifier PASS 10034, 84 PEX, ESP sha256 `d4e6a52da8278dc69020bca990d220a4b27a128a997f22010b07df18a70827dc`, ZIP sha256 `5553adec6518825e9451f1ff67efdde2395c0a7d5f693b2a34e1d8b6dfc6bc7e`. Unverified in game (TESTPLAN AM1-AM12, IM1-IM14, MC1-MC14).
 
 0.3.183 (`goo-vibrating-implant`, 2026-11-29): the Abadon Master contract (options, strictness, confinement, six directives, denial/release credits, the optional belt with UD-widget plugs, Warded holds and bonuses, the Pet suit/mark, the reward and the MCM page); verifier PASS 10031, 84 PEX, ESP sha256 `5cc4cb60bff8e8fa53e05271edabcaea05cbb448f2c926902cf5b65b34434052`, ZIP sha256 `f4a876810286da1e25e3bd9a1c18cc0ab77eed2e2350ec06bd92b81f0aa07bd7`. Unverified in game (TESTPLAN AM1-AM12).
 
@@ -256,7 +260,7 @@ in `packaging/TESTPLAN.txt`. One reviewer pass run (2026-11-25), findings applie
     The Special menu header shows mode, state, strength, arousal and progress.
   - [x] Console install: `player.additem` + `player.equipitem`, or
     `cqf GooBelt_InitQuest InstallImplant`.
-  - [ ] In-game acceptance (TESTPLAN IM1-IM12): registration/menu reachability, the four modes,
+  - [ ] In-game acceptance (TESTPLAN IM1-IM14): registration/menu reachability, the four modes,
     Auto relief, the denial prevent-flag and edge cycle, the belt seal and save/reload.
 - [ ] **MCM (`docs/spec/mcm.md`):** implemented in 0.3.181.
   - [x] Hidden SGE `GooBelt_MCM` with `GooBelt_MCMConfigScript`, a one-second `GooBelt_ImplantTickerScript` player alias, and
@@ -265,8 +269,8 @@ in `packaging/TESTPLAN.txt`. One reviewer pass run (2026-11-25), findings applie
     Protection return 3 d, The Pure Goo Suit research 4 d, Evolution/Pure Goo overrides), Debug page (install/stop implant,
     remove/install Nicole's Ring).
   - [x] Per-save `StorageUtil` settings read through `GooBelt_Utils`; the MCM compiles against the pinned `SRC_SKYUI` source.
-  - [ ] In-game acceptance (TESTPLAN MC1-MC12), including without SkyUI.
-- [x] **Abadon Master (`docs/spec/devices/abadon-master.md`):** implemented in 0.3.183; the implant's Special menu entry (index 6,
+  - [ ] In-game acceptance (TESTPLAN MC1-MC14), including without SkyUI.
+- [x] **Abadon Master (`docs/spec/devices/abadon-master.md`):** implemented in 0.3.183 with review fixes in 0.3.184; the implant's Special menu entry (index 6,
   Back 7) opens the text-only contract, the optional belt and its built-in UD-widget plugs, the six directives, denial/release
   credits, Warded holds and bonuses, the Pet suit/mark, and the deactivation reward. The MCM page is part of the same batch.
   - [x] Records: belt pair (`0x000AFA`/`0x000AFB`), controller (`0x000AFC`), six MESGs (`0x000AFD`-`0x000B02`), pet suit
@@ -521,10 +525,10 @@ Test labels (T, P, B, W, G, R, L, TW, E, S, WS, BG, BM, BC, AR, EN, RS, RL) are 
 **[code]** Papyrus/Mutagen/verifier work. **[CK]** Creation Kit or manual-source work. **[test]**
 requires an in-game check.
 
-- [ ] **[test]** MCM (0.3.181; TESTPLAN MC1-MC12): the three pages load, defaults match, each Implant/Quests slider changes the
+- [ ] **[test]** MCM (0.3.181; TESTPLAN MC1-MC14): the four pages load, defaults match, each Implant/Quests slider changes the
   live behavior or the next wait, the Debug install/stop and ring remove/install work, settings persist per save, and the mod
   still works without SkyUI. In-game unverified: SkyUI registration, the ticker alias, and the ring re-hire side effect.
-- [ ] **[test]** Goo Vibrating Implant (0.3.180; TESTPLAN IM1-IM12): install from the console, the UD menu registers and shows
+- [ ] **[test]** Goo Vibrating Implant (0.3.180; TESTPLAN IM1-IM14): install from the console, the UD menu registers and shows
   the Special button, Manual, Auto relief, Auto shock, Denial, the dynamic status header, the belt seal and removal block, the
   denial prevent-orgasm flag and edge cycle, and save/reload. In-game unverified: Auto relief's orgasm detection, the 3 s shock
   cadence, the prevent flag's interaction with other mods, and whether UD registers a slotless non-quest device (the same open
@@ -1437,7 +1441,7 @@ The rule: `docs/spec/devices/warded.md` "Covered devices are put back". Source e
   a_noInit)` (null when not initialized and a_noInit, `TESObjectREFR.cpp:506-515`), `RE/I/InventoryChanges.h:100` `entryList`,
   `RE/I/InventoryEntryData.h:64` `extraLists`, `RE/I/IVirtualMachine.h:147` `RegisterFunction(..., a_callableFromTasklets = false)`,
   `SKSE/Interfaces.h:226-245` `PapyrusInterface::Register`.
-- **Vanilla jail keeps our devices (2026-11-29):** the engine Quest Item record flag is `0x00000400` (UESP record flags; `SkyrimMajorRecordFlag` in Mutagen 0.54.4 does not name it, so it is set through `MajorRecordFlagsRaw`). The vanilla jail's `RemoveAllItems` call uses the default `abRemoveQuestItems=false` (UESP/CK and community reports), so it leaves quest-flagged items on the player and stores no copy in the evidence chest; a modded jail that passes `abRemoveQuestItems=true` or calls `RemoveItem` directly is not covered by the flag. `DeviceFactory.BuildDevice` sets the flag on both the inventory and rendered records of every non-`NicoleOnly` spec (`Records/Items/DeviceFactory.cs`); `Items.Implant.cs` sets it on the implant pair. `DeviceChecks.VerifyQuestItemFlags` asserts the split (player devices flagged, Nicole's dedicated pairs not). The `GooBelt_EquipScript.OnContainerChanged` move-back and the Warded repair remain the fallback for modded jails that call `RemoveItem` directly, but they cover only the devices that use `GooBelt_EquipScript`; the implant uses stock `UD_CustomDevice_EquipScript`, so its jail protection is the engine flag only. Play-test: TESTPLAN IM14.
+- **Vanilla jail and the engine Quest Item flag (2026-11-29; behavior unverified in game):** the base-record Quest Item flag is `0x00000400` (UESP record flags; `SkyrimMajorRecordFlag` in Mutagen 0.54.4 does not name it, so it is set through `MajorRecordFlagsRaw`). This is **not** the CK "Quest Object" reference-alias flag described in AGENTS.md. The expected jail behavior is that `RemoveAllItems` with the default `abRemoveQuestItems=false` leaves quest-flagged items on the player and stores no copy in the evidence chest; a modded jail that passes `abRemoveQuestItems=true` or calls `RemoveItem` directly is not covered. `DeviceFactory.BuildDevice` sets the flag on both records of every non-`NicoleOnly` spec; `Items.Implant.cs` sets it on the implant pair. `DeviceChecks.VerifyQuestItemFlags` only proves the bit is present. `GooBelt_EquipScript.OnContainerChanged` is the move-back fallback for devices that use it; the implant uses stock `UD_CustomDevice_EquipScript`, so IM14 must verify whether the flag alone is enough. If IM14 fails, add the implant move-back/alias fallback rather than claiming the flag works.
 - **Dropping `zad_Lockable` (2026-11-29):** the ring and implant rendered records no longer carry `zad_Lockable`; UD still locks and manages them through `UnforgivingDevice` (`UD_CustomDevice_EquipScript.psc:730` requires only that keyword) and the ring/implant stay non-removable through `zad_QuestItem` plus our render guard. Side effects: UD's `ShowUndressArmorMenu`/`UndressAllArmor` (`UDCustomDeviceMain.psc:1657`, `1765`) and `PlayerIsRestrained`-style `WornHasKeyword(zad_Lockable)` checks no longer see them, and our own Pure-Goo/Evolution "Okay" restraint conditions (`Dialogue.cs:692-700`) stop counting them. Both are slotless and carry `SexLabNoStrip`. UD's `UnlockDevice`/`RemoveQuestDevice` warn and locally null the rendered argument for a non-`zad_Lockable` device (`zadlibs_UDPatch.psc:233`, `:360`) but fall back to `libs.GetRenderedDevice(inventory)`; the ring divorce removal must be play-tested.
 - Jail temper loss (play test 2026-11-27, reasoned from source): when the jail strips a locked quest device, DD NG `zadEquipScript.psc` OnUnequipped
   (~270-290, "Caught and prevented unauthorized removal attempt!") calls `akActor.EquipItem(deviceInventory, false, true)` when the inventory item is
@@ -1603,10 +1607,10 @@ conditions and fragment code: `docs/nicoles-ring-probes.md`. HearthFires/Dawngua
 - `zadLibs.LockDevice` (`DeviousDevicesNG/dist/scripts/source/zadLibs.psc:383-396`, pinned commit `f521932`) does `if akActor.GetItemCount(deviceInventory) <= 0: akActor.AddItem(deviceInventory, 1, true)` (`:391-393`) then `EquipItemEx` (`:394`); with UD the call goes to `LockDevicePatched` (`zadlibs_UDPatch.psc:40`), which does the same (`:121-123`, `:125`)
   and returns false if the device is none, not a `zad_InventoryDevice`, the actor invalid, or the rendered device already equipped (`:51-71`). `GooBelt_Utils.LockDeviceAndWait` calls it (`Scripts/Source/GooBelt_Utils.psc:422`).
 
-### Abadon Master (0.3.183)
+### Abadon Master (0.3.183; review fixes 0.3.184)
 
 - **Records:** the belt pair `0x000AFA`/`0x000AFB`, the SGE controller `0x000AFC`, the option/status MESGs `0x000AFD`-`0x000B02`, the DD Expansion Black Leather Pet Suit deep copy `0x000B03`/`0x000B04` and the visible mark activator `0x000B05`. The belt reuses the Warded belt texture/ArmA; the pet suit keeps DD's ArmA and `ObjectEffect` (the source slow effect) and adds no SpeedMult record.
-- **Controller:** `GooBelt_AbadonMasterScript` stores state under `GooBelt.Abadon.*` in `StorageUtil`; duration timers are remaining seconds, not absolute real time. The implant's one-second ticker calls `Tick()`; `Set strength` is hidden while `ActiveState` is true and the Master picks the strength randomly. The source declares the contract flow, strictness/confinement, six directives, denial/release credits, Warded hold/first-wear/full-set, Pet/linger/abort, belt removal and the reward.
+- **Controller:** `GooBelt_AbadonMasterScript` is a `Quest Conditional` script and stores state under `GooBelt.Abadon.*` in `StorageUtil`; duration timers are remaining seconds, not absolute real time. The one-second ticker alias is the only driver of `Tick()` (not UD's implant update), with a re-entrancy guard and a completion guard; it also ticks when the implant has been forced off so the contract can end. `Set strength` is hidden and blocked while `ActiveState` is true, and the Master picks the strength randomly. The source declares the contract flow, strictness/confinement, six directives, denial/release credits, Warded hold/first-wear/full-set, Pet/linger/abort, belt removal and the reward.
 - **Belt and Pet:** the belt's built-in plugs use UD's `dd-plug-*` status-effect slots, inflation globals and fixed orgasm keys; it is keyless, `NoLocks`, destroyed on removal and has no `ObeysWardedLockout`. The pet suit is unremovable, `DestroyOnRemove`, and its mark is a persistent Activator with a vanilla glow mesh. The Pet task uses `PetTaskSafe` (danger/safe location/stored cell) so the heavy-bondage suit does not abort itself.
 - **Counts:** 174 armors, 20 messages, 17 quests, 14 globals, 15 ARMAs, 4 keywords, 7 textures, 34 recipes, 2 spells, 2 MGEF; `BondageVerifier` 47, `WardedLockoutVerifier` 57. The MCM has four pages (Implant, Abadon Master, Quests, Debug).
 
@@ -1625,6 +1629,6 @@ conditions and fragment code: `docs/nicoles-ring-probes.md`. HearthFires/Dawngua
 - **SkyUI MCM:** the quest is `GooBelt_MCM` (`0x000AF7`), Start Game Enabled, Type None, script `GooBelt_MCMConfigScript extends SKI_ConfigBase`. The MCM compiles against the pinned `SRC_SKYUI` source (`tools/deps/PAPYRUS/SRC_SKYUI/SKI_ConfigBase.psc`); SkyUI supplies the runtime PEX. The package's PEX list comes from `Scripts/Source`, so the MCM PEX ships automatically.
 - **Settings:** each option is `StorageUtil` on the player under `GooBelt_Config_<name>`, read through `GooBelt_Utils.ConfigFloat/ConfigInt/ConfigBool` with the old constants as defaults. This keeps old saves unchanged and avoids new properties on existing script instances. The two threshold overrides write the existing `GooBelt_EvolutionThresholdOverride` and `GooBelt_PureGooThresholdOverride` globals.
 - **Two Nicole waits:** Goo Protection's return is `GooBelt_QuestController.NicoleReturnTime` set to `GooBelt_Utils.NicoleReturnDays()` (default 3.0; `Scripts/Source/GooBelt_QuestController.psc:239`). The Pure Goo Suit research is `GooBelt_Utils.PureGooResearchDays()` (default 4.0; `Scripts/Source/GooBelt_PureGooSuitQuestScript.psc:374`, originally `ResearchDays = 4.0`). Both are on the MCM Quests page.
-- **One-second implant ticker:** UD's device update defaults to `UD_UpdateTime = 5.0` (`tools/deps/UnforgivingDevices/Scripts/Source/UD_Config.psc:136`), so the implant's 3 s shock/denial timers were not real. The MCM's forced player alias runs `GooBelt_ImplantTickerScript` every second and calls `GooBelt_ImplantRenderScript.FastTick()`; `FastTick` is also called from UD's `OnUpdatePost`. Both paths are state-guarded, so repeated calls are harmless.
+- **One-second implant ticker:** UD's device update defaults to `UD_UpdateTime = 5.0` (`tools/deps/UnforgivingDevices/Scripts/Source/UD_Config.psc:136`), so the implant's 3 s shock/denial timers were not real. The MCM's forced player alias runs `GooBelt_ImplantTickerScript` every second and calls `GooBelt_ImplantRenderScript.FastTick()`; `FastTick` is also called from UD's `OnUpdatePost`. The Abadon Master is driven only by the ticker alias, so its Pet fit/completion waits cannot be re-entered by UD's device update; the ticker also ticks AB when the implant has been forced off, so the contract can end and lift its holds.
 - **Review fixes:** the implant no longer calls `libs.SetVibrating`/`libs.StopVibrating`, so it cannot stop other UD vibrators; `ResetAfterLoad` detects `Utility.GetCurrentRealTime()` restarting and resets deadlines and the sound instance; `ApplyShock` uses a fixed 35-arousal drop rather than `_strength`; the belt menu disables Struggle/Cut/Escape and a refused removal calls `ResetHealth()`; Back returns false so UD's device menu stays open.
 - **Debug ring actions:** Remove uses `GooBelt_NicoleMarriageScript.RemoveRing()` (authorized, destroy, leaves marriage state and ring controls) and Install uses `LockRing()` (post-wedding path, may re-hire Nicole). Both are behind confirmation MESGs.

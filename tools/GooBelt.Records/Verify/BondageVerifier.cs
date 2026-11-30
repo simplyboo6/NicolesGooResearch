@@ -86,9 +86,13 @@ internal static class BondageVerifier
                 .SequenceEqual(RestraintPrefixes.Select(prefix => $"{prefix}_Rendered")
                     .Concat(SuitDevicesVerifier.SpareRenderedEditorIds).Concat(SuitDevicesVerifier.NicoleRenderedEditorIds)
                     .Append("GooBelt_NicoleRing_Rendered").Append("GooBelt_Implant_Rendered")
-                    .Append("GooBelt_AbadonBelt_Rendered").Append("GooBelt_AbadonPetSuit_Rendered").Order()));
-        context.Check("KeyUnlockable is declared on exactly those 47 records",
-            mod.Armors.Count(armor => armor.VirtualMachineAdapter?.Scripts.Any(script => script.Properties.Any(property => property.Name == "KeyUnlockable")) == true) == 47);
+                    .Append("GooBelt_AbadonBelt_Rendered").Append("GooBelt_AbadonPetSuit_Rendered")
+                    .Append("GooBelt_AbadonBra_Rendered").Append("GooBelt_AbadonCollar_Rendered")
+                    .Append("GooBelt_AbadonArmCuffs_Rendered").Append("GooBelt_AbadonLegCuffs_Rendered")
+                    .Append("GooBelt_AbadonGenitalPiercing_Rendered").Append("GooBelt_AbadonNipplePiercing_Rendered")
+                    .Append("GooBelt_AbadonPlugVaginal_Rendered").Append("GooBelt_AbadonPlugAnal_Rendered").Order()));
+        context.Check("KeyUnlockable is declared on exactly those 55 records",
+            mod.Armors.Count(armor => armor.VirtualMachineAdapter?.Scripts.Any(script => script.Properties.Any(property => property.Name == "KeyUnlockable")) == true) == 55);
 
         VerifyBondageGags(context);
         VerifyMonitor(context);
