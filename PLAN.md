@@ -6,11 +6,13 @@ environment commands: `BUILDING.md`; live MO2 path and sibling-repo facts: `WORK
 
 ## Status
 
-Last packaged build 0.3.190 (`goo-vibrating-implant`): verifier PASS 10451, 87 PEX, ESP sha256
-`4db23ef8c5b9c62007971c423e713c1fc336bfcea8883234851a98f1b41f77ae`, ZIP sha256
-`3e07de1924614eef3c2dbc3203d6538c18bf549e095d9b7ced8dda86cd100539`; the version history and package gates are in
+Last packaged build 0.3.191 (`goo-vibrating-implant`): verifier PASS 10494, 87 PEX, ESP sha256
+`778c6e80e0b18369db52636ebe24dbc16fe9426504db9b588154d5d7143ef0a2`, ZIP sha256
+`424e5cbc4496ad764cdb93f8c6bdba47035ba69a0134275ba0d1760c98609b5a`; the version history and package gates are in
 `CHANGELOG.md`. Only part of the mod has been play-tested: the open in-game checks are listed in "Open work" below, with
 their steps in `docs/testplan-full.txt` and the shipped smoke run `packaging/TESTPLAN.txt`.
+
+0.3.191 (`goo-vibrating-implant`, 2026-11-30): Autonomous Master play-test fixes (UD locked-event fits, `RegisteredDevice`, NG nipple mesh, hiding gear menu, contract-only Favor with Spend Favor, MCM casing, no goo wording on the set); unverified in game (TESTPLAN AM/AS 0.3.191 block).
 
 0.3.190 (`goo-vibrating-implant`, 2026-11-30): renamed our Abadon Master feature to the Autonomous Master (scripts, EditorIDs, StorageUtil keys `GooBelt.Autonomous.*`, MCM page, item names, verifier, spec `docs/spec/devices/autonomous-master.md`); FormIDs unchanged; Unforgiving Devices' own Abadon content keeps its name.
 
@@ -1678,3 +1680,11 @@ conditions and fragment code: `docs/nicoles-ring-probes.md`. HearthFires/Dawngua
 - The inflatable plug drifts down only in `onUpdatePost` through `UD_DeflateRate` (`UD_CustomInflatablePlug_RenderScript.psc:506-518`), so the records set it to 0. Its pump, the vibrator buttons and the key route are removed in the menu hooks; `UD_CustomPlug_RenderScript.psc:73-85` prints "forced out" even when the minigame is refused, so `struggleMinigame` is refused silently.
 - `zad_PermitAnal` is KYWD `0x00FACA` in `Devious Devices - Assets.esm` (EDID read from the pinned checkout); the verifier asserts the Autonomous belt does not carry it.
 - Inflation rate stacking (answered from the sources): Every `inflatePlug` call adds a `MakeUniqueKey` orgasm change with flags `0x6000C` (`OrgasmSystem.psc:55-58`: 0x4 timed, 0x8 linear decay, bits 16-31 = 6 s duration) at rate 13.5*level or 7.5*level (`UD_CustomInflatablePlug_RenderScript.psc:352-424`), so each change expires after 6 s but every step 0 to L adds one and every re-roll adds more. Decision: tease and discipline re-rolls are raise-only (`SetInflationLevel(level, abRaiseOnly)` / `InflateAutonomousPlugs(level, True)` do nothing when the target is below the current level); only `StopTease`, `StopAllEffects` and removal deflate (to 0).
+
+### Autonomous Master play-test fixes (0.3.191)
+
+- Fit waits: `GooBelt_AutonomousMasterScript` fed `GooBelt.Autonomous.PetFit/BeltFit/GearFit` through `FitDeviceAndWait` but nothing ever added to those lists (no `OnUDDeviceLocked`/`RegisterForModEvent` in the script before 0.3.191), so each fit hit `DeviceTimeoutSeconds` (15 s, seen in Papyrus.0.log). The same pattern is used by `GooBelt_PureGooBeltQuestScript.psc:69-80` and `GooBelt_BondageMonitorScript.psc:238,323`; the controller now registers in `OnInit` and `OnLoadReset` (mod event registrations do not survive a load).
+- UD error: `UDCustomDeviceMain.getDeviceByRender` (`UDCustomDeviceMain.psc:2444-2454`) falls back to `getDeviceScriptByRender` when the NPC slot lacks the device; that native lookup logs an error while UD is still setting up a just-locked device. `GooBelt_Utils.RegisteredDevice` uses `isRegistered` (`:716`), `getNPCSlot` (`:733`) and `UD_CustomDevice_NPCSlot.getDeviceByRender` (`UD_CustomDevice_NPCSlot.psc:1403`) only. The removal path (`GooBelt_Utils.FindUdDevice`) is unchanged.
+- DD NG nipple mesh: `zadNG_PiercingNippleNewAA` is `Devious Devices - Expansion.esm` `0xA00024` (`devious\AudHol\piercingNSoul_1.nif`, fits under bras); the old Assets `zad_piercingNSoulAA` (`0x023E6E`, `devious\devices\piercingNSoul_1.nif`) showed through. DD NG ships no new genital piercing mesh. The mesh paths are as reported from the DD NG plugin by the maintainer's spec; reasoned, unverified in game.
+- Papyrus has no `Math.Min`: the compiler rejects it (`GooBelt_AutonomousMasterScript.psc` `GearFavorCap` uses an `if`).
+- Reasoned, unverified in game: hidden message buttons keep their `Show` index (the gear menu relies on it); `Message.Show(float...)` fills `%.1f`/`%.0f` in the status and spend texts.

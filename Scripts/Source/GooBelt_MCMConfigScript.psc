@@ -73,12 +73,12 @@ Event OnPageReset(String a_page)
         _oidDefaultStrength = AddMenuOption("Default strength", StrengthLabel(GooBelt_Utils.ConfigInt("ImplantDefaultStrength", 3)))
         _oidSound = AddToggleOption("Vibration sound", GooBelt_Utils.ConfigBool("ImplantSound", True))
 
-        AddHeaderOption("Auto relief")
+        AddHeaderOption("Auto Relief")
         _oidReliefThreshold = AddSliderOption("Arousal threshold", GooBelt_Utils.ConfigFloat("ImplantReliefThreshold", 50.0), "{0}")
         _oidReliefResume = AddSliderOption("Resume below", GooBelt_Utils.ConfigFloat("ImplantReliefResume", 40.0), "{0}")
         _oidReliefCooldown = AddSliderOption("Cooldown", GooBelt_Utils.ConfigFloat("ImplantReliefCooldownSeconds", 30.0), "{0} s")
 
-        AddHeaderOption("Auto shock")
+        AddHeaderOption("Auto Shock")
         _oidShockThreshold = AddSliderOption("Arousal threshold", GooBelt_Utils.ConfigFloat("ImplantShockThreshold", 30.0), "{0}")
         _oidShockProgress = AddSliderOption("Orgasm progress", GooBelt_Utils.ConfigFloat("ImplantShockOrgasmProgress", 0.30) * 100.0, "{0}%")
         _oidShockInterval = AddSliderOption("Visible shock interval", GooBelt_Utils.ConfigFloat("ImplantShockVisibleSeconds", 3.0), "{0} s")
@@ -106,16 +106,16 @@ Event OnPageReset(String a_page)
             _oidAutonomousComplete = AddTextOption("Complete contract (debug)", "Complete")
         endif
     elseif a_page == "Quests"
-        AddHeaderOption("Warded lockout")
+        AddHeaderOption("Warded Lockout")
         _oidLockoutMin = AddSliderOption("Min days per device", GooBelt_Utils.ConfigFloat("WardedLockoutMinDays", 1.0), "{0} d")
         _oidLockoutMax = AddSliderOption("Max days per device", GooBelt_Utils.ConfigFloat("WardedLockoutMaxDays", 3.5), "{0} d")
         _oidLockoutCap = AddSliderOption("Total cap", GooBelt_Utils.ConfigFloat("WardedLockoutCapDays", 30.0), "{0} d")
 
-        AddHeaderOption("Nicole waits")
+        AddHeaderOption("Nicole Waits")
         _oidNicoleReturn = AddSliderOption("Goo Protection return", GooBelt_Utils.NicoleReturnDays(), "{0} d")
         _oidResearchDays = AddSliderOption("Pure Goo Suit research", GooBelt_Utils.PureGooResearchDays(), "{0} d")
 
-        AddHeaderOption("Goo Evolution threshold")
+        AddHeaderOption("Goo Evolution Threshold")
         if GooBelt_Utils.ConfigBool("McmEvolutionOverride", False) \
             && EvolutionThresholdOverride && EvolutionThresholdOverride.GetValueInt() == 0
             EvolutionThresholdOverride.SetValueInt(EvolutionValue() as Int)
@@ -127,7 +127,7 @@ Event OnPageReset(String a_page)
         endif
         _oidEvolutionValue = AddSliderOption("Exposure threshold", ClampMax(EvolutionValue(), 2000.0), "{0}", loc_evoFlags)
 
-        AddHeaderOption("Pure Goo Belt threshold")
+        AddHeaderOption("Pure Goo Belt Threshold")
         if GooBelt_Utils.ConfigBool("McmPureGooOverride", False) \
             && PureGooThresholdOverride && PureGooThresholdOverride.GetValueInt() == 0
             PureGooThresholdOverride.SetValueInt(PureGooValue() as Int)
@@ -148,15 +148,15 @@ Event OnPageReset(String a_page)
         _oidDebugRemoveRing = AddTextOption("Remove Nicole's Ring", "Remove")
         _oidDebugInstallRing = AddTextOption("Install Nicole's Ring", "Install")
         AddHeaderOption("Autonomous Master's Gear")
-        _oidAutonomousRemoveBelt = AddTextOption("Remove Autonomous Master's belt", "Remove")
-        _oidAutonomousRemoveBra = AddTextOption("Remove Autonomous Master's bra", "Remove")
-        _oidAutonomousRemoveCollar = AddTextOption("Remove Autonomous Master's collar", "Remove")
-        _oidAutonomousRemoveArmCuffs = AddTextOption("Remove Autonomous Master's arm cuffs", "Remove")
-        _oidAutonomousRemoveLegCuffs = AddTextOption("Remove Autonomous Master's leg cuffs", "Remove")
-        _oidAutonomousRemoveGenital = AddTextOption("Remove Autonomous Master's genital piercing", "Remove")
-        _oidAutonomousRemoveNipples = AddTextOption("Remove Autonomous Master's nipple piercings", "Remove")
-        _oidAutonomousRemovePlugVaginal = AddTextOption("Remove Autonomous Master's vaginal plug", "Remove")
-        _oidAutonomousRemovePlugAnal = AddTextOption("Remove Autonomous Master's anal plug", "Remove")
+        _oidAutonomousRemoveBelt = AddTextOption("Remove belt", "Remove")
+        _oidAutonomousRemoveBra = AddTextOption("Remove steel bra", "Remove")
+        _oidAutonomousRemoveCollar = AddTextOption("Remove posture collar", "Remove")
+        _oidAutonomousRemoveArmCuffs = AddTextOption("Remove arm cuffs", "Remove")
+        _oidAutonomousRemoveLegCuffs = AddTextOption("Remove leg cuffs", "Remove")
+        _oidAutonomousRemoveGenital = AddTextOption("Remove genital piercing", "Remove")
+        _oidAutonomousRemoveNipples = AddTextOption("Remove nipple piercings", "Remove")
+        _oidAutonomousRemovePlugVaginal = AddTextOption("Remove vaginal plug", "Remove")
+        _oidAutonomousRemovePlugAnal = AddTextOption("Remove anal plug", "Remove")
     endif
 EndEvent
 
@@ -524,10 +524,7 @@ GooBelt_ImplantRenderScript Function WornImplant()
     if !loc_main || !ImplantRendered
         return None
     endif
-    if Game.GetPlayer().GetItemCount(ImplantRendered) == 0
-        return None
-    endif
-    return loc_main.getDeviceByRender(Game.GetPlayer(), ImplantRendered) as GooBelt_ImplantRenderScript
+    return GooBelt_Utils.RegisteredDevice(loc_main, Game.GetPlayer(), ImplantRendered) as GooBelt_ImplantRenderScript
 EndFunction
 
 String Function ImplantActionText(GooBelt_ImplantRenderScript akImplant, String asAbsent, String asPresent)

@@ -672,6 +672,27 @@ Implant, MCM and Autonomous Master (IM/MC/AM/AS) — 0.3.190+
       a contract nothing vibrates or inflates by itself, and the device menus show no inflate,
       deflate, vibrate, struggle or key buttons (AS11-AS16).
 
+Autonomous Master fixes (0.3.191)
+  Do: start a contract (belt, plugs and piercing fit), then buy the bra, collar and cuffs from the gear menu.
+  Expect: each fit finishes within about 2 s (no 15 s wait); Papyrus.0.log has no "Error getting script for
+      [Armor 0xAF3]" while the implant installs.
+  Do: open Manage the Master's gear.
+  Expect: a button hides once its piece is worn and the menu stays open for the next purchase; with all four worn it
+      closes with "You wear all of the Master's steel." The remaining buttons still buy the right piece (hidden buttons
+      keep their index).
+  Do: wear the Autonomous bra.
+  Expect: the nipple piercings are hidden under the bra.
+  Do: check the status menu with no contract, then start one.
+  Expect: Favor is 0 and not shown outside a contract; inside, the menu shows Remaining, Favor and Demerits.
+  Do: wear the whole steel set with a long sentence, then a short one.
+  Expect: total gear Favor is exactly min(50% of the rolled sentence, 3 days) worth, at 50 Favor per day; the belt pays none.
+  Do: Spend Favor, Remove a day (50 Favor), then Allow an orgasm (25 Favor) while an orgasm is prevented.
+  Expect: a day comes off; the orgasm becomes allowed once and the release credit count is unchanged; with nothing
+      preventing it the menu says "Nothing is stopping you right now." and charges nothing.
+  Do: look at the MCM pages.
+  Expect: page names and headers in Title Case, options and values in sentence case, nothing starting lowercase;
+      the Autonomous Master's Gear header lists Remove belt, Remove steel bra, and so on.
+
 Report
 ------
 Send back: the build version (the title line above), the SM steps that failed (number, the exact

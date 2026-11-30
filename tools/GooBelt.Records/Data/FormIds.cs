@@ -683,6 +683,7 @@ internal static class FormIds
     public static readonly FormKey McmRemoveImplantMsg = Id(0x000B18);
     public static readonly FormKey McmRemoveAutonomousGearMsg = Id(0x000B19);
     public static readonly FormKey AutonomousGearKeyword = Id(0x000B1A);
+    public static readonly FormKey AutonomousSpendMsg = Id(0x000B1B);
 
     // 0x000AEF was the GooBelt_TemperProbe debug global (T-probe 2), removed in 0.3.158 with the tempering feature; it stays retired, never reuse it.
 

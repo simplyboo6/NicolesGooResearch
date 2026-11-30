@@ -79,6 +79,7 @@ internal static class PapyrusFormIds
         new("AutonomousPlugAnalRenderedId", FormIds.AutonomousPlugAnalRendered, "The Autonomous Master's anal plug rendered device."),
         new("AutonomousGearKeywordId", FormIds.AutonomousGearKeyword, "Marks the Autonomous Master's summoned gear."),
         new("AutonomousGearMsgId", FormIds.AutonomousGearMsg, "The Autonomous Master optional gear menu."),
+        new("AutonomousSpendMsgId", FormIds.AutonomousSpendMsg, "The Autonomous Master Favor spending menu."),
         new("AutonomousStatusBackMsgId", FormIds.AutonomousStatusBackMsg, "The active-contract status with only Back."),
         new("McmRemoveImplantMsgId", FormIds.McmRemoveImplantMsg, "The MCM Dwemer Implant removal confirmation."),
         new("McmRemoveAutonomousGearMsgId", FormIds.McmRemoveAutonomousGearMsg, "The MCM Autonomous gear removal confirmation."),

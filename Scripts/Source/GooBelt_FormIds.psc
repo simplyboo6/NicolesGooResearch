@@ -281,6 +281,11 @@ Int Function AutonomousGearMsgId() Global
     return 0xB16
 EndFunction
 
+; The Autonomous Master Favor spending menu. [GooBelt.esp]
+Int Function AutonomousSpendMsgId() Global
+    return 0xB1B
+EndFunction
+
 ; The active-contract status with only Back. [GooBelt.esp]
 Int Function AutonomousStatusBackMsgId() Global
     return 0xB17

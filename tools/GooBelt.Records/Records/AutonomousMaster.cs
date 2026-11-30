@@ -1,4 +1,5 @@
 using Mutagen.Bethesda;
+using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Skyrim;
 
 namespace GooBelt.Records;
@@ -44,16 +45,25 @@ internal static class AutonomousMaster
         AddMessage(mod, FormIds.AutonomousConfirmMsg, "GooBelt_AutonomousConfirmMsg",
             "Seal the contract?",
             "Seal", "(Back)", "Cancel");
-        AddMessage(mod, FormIds.AutonomousStatusMsg, "GooBelt_AutonomousStatusMsg",
-            "The Master's terms hold you.",
-            "End contract (early release)", "Manage the Master's gear", "(Back)");
-        AddMessage(mod, FormIds.AutonomousStatusBackMsg, "GooBelt_AutonomousStatusBackMsg",
-            "The Master's terms hold you.",
-            "Manage the Master's gear", "(Back)");
-        AddMessage(mod, FormIds.AutonomousGearMsg, "GooBelt_AutonomousGearMsg",
+        // The status texts take Remaining (days), Favor and Demerits through Message.Show.
+        AddMessage(mod, FormIds.AutonomousStatusMsg, "GooBelt_AutonomousStatusMsg", StatusDescription,
+            "End contract (early release)", "Spend Favor", "Manage the Master's gear", "(Back)");
+        AddMessage(mod, FormIds.AutonomousStatusBackMsg, "GooBelt_AutonomousStatusBackMsg", StatusDescription,
+            "Spend Favor", "Manage the Master's gear", "(Back)");
+        AddMessage(mod, FormIds.AutonomousSpendMsg, "GooBelt_AutonomousSpendMsg",
+            "Favor: %.0f\nRemaining: %.1f days",
+            "Remove a day (50 Favor)", "Allow an orgasm (25 Favor)", "(Back)");
+        // Each purchase button hides while its piece is worn, so the menu can stay open for several purchases. Button index 4 is
+        // (Back). Hidden buttons are assumed to keep their index in Show's result (reasoned, unverified in-game); the TESTPLAN checks it.
+        var gearMessage = AddMessage(mod, FormIds.AutonomousGearMsg, "GooBelt_AutonomousGearMsg",
             "The Autonomous Master offers more of its steel.",
             "Equip bra (100 Septims)", "Equip posture collar (100 Septims)",
             "Equip arm cuffs (100 Septims)", "Equip leg cuffs (100 Septims)", "(Back)");
+        for (var index = 0; index < GearButtonRendered.Length; index++)
+        {
+            gearMessage.MenuButtons[index].Conditions.Add(
+                Conditions.PlayerItemCountCondition(GearButtonRendered[index], CompareOperator.EqualTo, 0));
+        }
         AddMessage(mod, FormIds.McmRemoveImplantMsg, "GooBelt_McmRemoveImplantMsg",
             "Remove the Dwemer Implant? It will be destroyed.",
             "Remove", "(Back)");
@@ -62,7 +72,18 @@ internal static class AutonomousMaster
             "Remove", "(Back)");
     }
 
-    private static void AddMessage(SkyrimMod mod, Mutagen.Bethesda.Plugins.FormKey key, string editorId,
+    private const string StatusDescription = "Remaining: %.1f days\nFavor: %.0f\nDemerits: %.0f";
+
+    // The rendered armor each gear menu button buys, in button order (bra, posture collar, arm cuffs, leg cuffs).
+    internal static readonly FormKey[] GearButtonRendered =
+    [
+        FormIds.AutonomousBraRendered,
+        FormIds.AutonomousCollarRendered,
+        FormIds.AutonomousArmCuffsRendered,
+        FormIds.AutonomousLegCuffsRendered,
+    ];
+
+    private static Message AddMessage(SkyrimMod mod, Mutagen.Bethesda.Plugins.FormKey key, string editorId,
         string description, params string[] buttons)
     {
         var message = new Message(key, mod.SkyrimRelease) { EditorID = editorId, Description = description };
@@ -73,5 +94,6 @@ internal static class AutonomousMaster
         }
 
         mod.Messages.Add(message);
+        return message;
     }
 }

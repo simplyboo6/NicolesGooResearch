@@ -71,10 +71,17 @@ during the contract.
   pause there (see Safety).
 - `ServedDays` accumulates every counted service day, including time served on
   demerit and confinement extensions. It drives the deactivation reward.
-- Favor is the single economy: `50 Favor = 1 game day` removed automatically.
-  Directive successes, kept-gear Favor and the full Steel-set bonus add Favor; a demerit adds its sentence days.
-- The exact remaining days and Favor are shown in the MCM; the implant header
-  and notifications show approximations.
+- Favor is the single economy and exists only inside a contract: it starts at 0 and is reset again when the contract ends.
+  Directive successes, kept-gear Favor and gear purchases add Favor; a demerit adds its sentence days. Nothing converts Favor
+  automatically; the player spends it from the status menu's **Spend Favor** (`GooBelt_AutonomousSpendMsg`, loops until Back):
+  - **Remove a day (50 Favor):** subtracts one day from the remaining sentence (clamped at 0; the normal tick then completes
+    the contract). Refused with a notification below 50 Favor.
+  - **Allow an orgasm (25 Favor):** refused without a charge while a release is already active or when nothing is
+    preventing the orgasm. An active denial is ended first without the random credit release, then a release starts. A paid
+    release (`ReleasePaid`) never consumes a release credit, so the credit count is unchanged.
+- The status menu (`GooBelt_AutonomousStatusMsg` / `StatusBackMsg`) shows `Remaining: %.1f days`, `Favor` and `Demerits`
+  and offers End contract (early release, only when allowed), Spend Favor, Manage the Master's gear and Back. The MCM
+  status text shows the same figures; the implant header and notifications show approximations.
 
 ## Confinement
 
@@ -227,9 +234,21 @@ piercings use the DD piercing models. No DD art is copied or shipped.
 
 - Optional gear costs 100 Septims once per contract unless it is already worn. A removed piece is destroyed.
 - Nipple piercings are free with the bra and grant no Favor. Plugs and piercings grant no Favor.
-- Favor: belt +12, bra +12, collar +6, arm cuffs +6, leg cuffs +6, full Steel set +10. Full Steel set = belt, bra,
-  collar, arm cuffs and leg cuffs.
-- Gear kept at contract start grants its Favor with the kept-devices popup and is not charged again.
+- Gear Favor is capped per contract at `GearFavorCap() = 50 * min(0.5 * rolled sentence, 3 days)` (the rolled sentence is
+  stored as `SentenceDays` at contract start). Each piece pays `cap * weight / 40`: bra 12, collar 6, arm cuffs 6, leg
+  cuffs 6, full Steel set 10. The belt is mandatory and pays nothing. Full Steel set = belt, bra, collar, arm cuffs and
+  leg cuffs, so wearing everything pays exactly the cap.
+- Gear kept at contract start grants its Favor with the kept-devices popup (which reports the rounded total) and is not
+  charged again.
+- The gear menu (`GooBelt_AutonomousGearMsg`) stays open so several pieces can be bought in a row. Each of the four buttons
+  is hidden while its piece is worn (`GetItemCount(rendered) == 0` on the player); Back is button 4. When all four are
+  worn the menu closes with "You wear all of the Master's steel." The bra's squeeze text is a notification, not a message
+  box. Whether hidden buttons keep their `Show` index is reasoned, unverified in game.
+- The nipple piercings link DD NG's `zadNG_PiercingNippleNewAA` (`Devious Devices - Expansion.esm` `0xA00024`,
+  `devious\AudHol\piercingNSoul_1.nif`), which fits under a bra; the old Assets addon showed through it. DD NG ships no
+  new genital piercing mesh, so that one is unchanged.
+- No Autonomous item, description or notification mentions goo; the set is steel (the verifier checks names and
+  descriptions).
 - The belt checks belt, both plug slots and the genital-piercing slot; the bra checks the bra and nipple-pair slot. Only
   foreign conflicts block fitting. The bra fitting shows its nipple-piercing popup.
 - The Autonomous-specific equip filter lets our own belt/bra and their separate plugs/piercings coexist; foreign devices are
@@ -269,7 +288,7 @@ The MCM infrastructure is in [mcm](../mcm.md). Add an **Autonomous Master** page
 | --- | --- | --- |
 | Pet failure linger | 3 minutes | 0–10, step 0.5, `GooBelt_Config_AutonomousPetLingerMinutes` |
 | Release contract (early) | — | shown while active only when early release was allowed; scaled reward |
-| Remove Autonomous Master's belt | — | shown when the contract is completed and the belt is worn; keyless scripted removal, destroys the belt |
+| Remove belt | — | under the Autonomous Master's Gear header; keyless scripted removal, destroys the belt; the other items have Remove steel bra, Remove posture collar, Remove arm cuffs, Remove leg cuffs, Remove genital piercing, Remove nipple piercings, Remove vaginal plug and Remove anal plug |
 | End contract (debug) | — | shown while active only; ends without reward; cleans up Pet |
 | Complete contract (debug) | — | shown while active only; sets the sentence to 0 and runs the normal completion/reward |
 | Status | — | active/completed, exact remaining days, Favor, demerits, strictness, confinement, early release, release credits, Pet linger, denial state |
@@ -392,10 +411,9 @@ message counts; `SuitDevicesVerifier` no-UD_LockList list; `BondageVerifier` (47
 - The **Steel bra, posture steel collar, arm cuffs, leg cuffs and nipple-piercing pair** are optional after the contract
   starts. Each optional Steel piece costs 100 Septims, charged once per contract unless the piece is already worn.
   Nipple piercings are free with the bra and grant no Favor. Plugs and piercings grant no Favor.
-- Favor: belt +12, bra +12, posture collar +6, arm cuffs +6, leg cuffs +6, full Steel set +10. Full set = belt, bra,
-  posture collar, arm cuffs and leg cuffs.
+- Favor (superseded by 0.3.191, see "The Autonomous Master's gear"): the belt grants none; the pieces share a capped total.
 - Gear already worn at contract start grants its Favor with the popup "The Autonomous Master is pleased you kept their
-  devices and rewards you with X favor points." A belt already worn when the contract activates (including one equipped during the negotiation) grants the +12 kept-belt Favor; a belt fitted by the script does not.
+  devices and rewards you with N Favor."
 - The bra checks the bra and nipple-pair slot; the belt checks the belt, both plug slots and the genital-piercing slot.
   Only genuine conflicts with foreign devices block fitting. The bra shows the required nipple-piercing popup.
 - While the contract is active and the belt is worn, the implant keeps prevent-orgasm asserted outside a granted release
@@ -424,7 +442,8 @@ message counts; `SuitDevicesVerifier` no-UD_LockList list; `BondageVerifier` (47
 | `0x000B18` | MCM remove-implant confirmation |
 | `0x000B19` | MCM remove-gear confirmation |
 | `0x000B1A` | Autonomous gear keyword |
-| `0x000B1B` | next free |
+| `0x000B1B` | Favor spending menu (`GooBelt_AutonomousSpendMsg`, 0.3.191) |
+| `0x000B1C` | next free |
 
 All player-facing names use **Autonomous Master's X** to distinguish them from DD/UD's existing Autonomous devices.
 

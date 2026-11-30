@@ -81,7 +81,8 @@ internal static partial class Items
             GameForms.GenitalPiercingInventory, GameForms.GenitalPiercingRendered, vibrates: true);
         BuildAutonomousSteelPart(mod, sources, AutonomousNipplePiercing, FormIds.AutonomousNipplePiercingInventory,
             FormIds.AutonomousNipplePiercingRendered, "GooBelt_AutonomousNipplePiercing", "Autonomous Master's Nipple Piercings",
-            GameForms.NipplePiercingInventory, GameForms.NipplePiercingRendered, vibrates: true);
+            GameForms.NipplePiercingInventory, GameForms.NipplePiercingRendered, vibrates: true,
+            armatureOverride: GameForms.NgNipplePiercingAddon);
 
         BuildAutonomousSteelPart(mod, sources, AutonomousPlugVaginal, FormIds.AutonomousPlugVaginalInventory,
             FormIds.AutonomousPlugVaginalRendered, "GooBelt_AutonomousPlugVaginal", "Autonomous Master's Vaginal Plug",
@@ -94,7 +95,7 @@ internal static partial class Items
     private static void BuildAutonomousSteelPart(
         SkyrimMod mod, SourceMods sources, DeviceKind kind, FormKey inventoryKey, FormKey renderedKey,
         string editorPrefix, string name, FormKey sourceInventory, FormKey sourceRendered, bool vibrates = false,
-        bool inflates = false)
+        bool inflates = false, FormKey? armatureOverride = null)
     {
         var spec = AutonomousSpec(editorPrefix, name, inventoryKey, renderedKey, kind);
         var inventorySource = sourceInventory.ModKey == GameForms.DeviousAssets
@@ -103,9 +104,16 @@ internal static partial class Items
         var device = BuildDevice(mod, spec, inventorySource);
         var rendered = sources.AssetsArmor(sourceRendered);
         device.Rendered.BodyTemplate = rendered.BodyTemplate?.DeepCopy() ?? device.Rendered.BodyTemplate;
-        foreach (var armature in rendered.Armature)
+        if (armatureOverride is { } addon)
         {
-            device.Rendered.Armature.Add(new FormLink<IArmorAddonGetter>(armature.FormKey));
+            device.Rendered.Armature.Add(new FormLink<IArmorAddonGetter>(addon));
+        }
+        else
+        {
+            foreach (var armature in rendered.Armature)
+            {
+                device.Rendered.Armature.Add(new FormLink<IArmorAddonGetter>(armature.FormKey));
+            }
         }
 
         if (vibrates)

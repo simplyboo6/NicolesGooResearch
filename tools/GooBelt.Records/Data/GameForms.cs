@@ -207,6 +207,9 @@ internal static class GameForms
     public static readonly FormKey ZadPlugVaginal = Key(DeviousAssets, 0x0001DD7C);
     public static readonly FormKey ZadPiercingsVaginal = Key(DeviousAssets, 0x00023E70);
     public static readonly FormKey ZadPiercingsNipple = Key(DeviousAssets, 0x0000CA39);
+    // zadNG_PiercingNippleNewAA (devious\AudHol\piercingNSoul_1.nif): DD NG's nipple piercing mesh, which fits under a bra. The Assets
+    // armor's old zad_piercingNSoulAA (0x023E6E, devious\devices\piercingNSoul_1.nif) shows through one.
+    public static readonly FormKey NgNipplePiercingAddon = Key(DeviousExpansion, 0xA00024);
     // Source ArmorAddon for the custom texture; only read at build time, not linked by the ESP.
     public static readonly FormKey BeltLatexBlackArmature = Key(DeviousExpansion, 0x00058633);
     public static readonly FormKey BraLatexBlackArmature = Key(DeviousExpansion, 0x0012D3);

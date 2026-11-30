@@ -21,6 +21,7 @@ internal static class AutonomousMasterVerifier
     private static readonly FormKey StatusBack = new(GameForms.GooBelt, 0xB17);
     private static readonly FormKey McmRemoveImplant = new(GameForms.GooBelt, 0xB18);
     private static readonly FormKey McmRemoveGear = new(GameForms.GooBelt, 0xB19);
+    private static readonly FormKey SpendMsg = new(GameForms.GooBelt, 0xB1B);
 
     private static readonly (string Label, FormKey Inventory, FormKey Rendered, string RenderScript,
         FormKey DeviceKeyword, BipedObjectFlag Slot)[] Gear =
@@ -61,6 +62,7 @@ internal static class AutonomousMasterVerifier
 
         VerifyMessages(context);
         VerifyGear(context, mod);
+        VerifyNoGooText(context, mod);
         VerifyBelt(context, mod);
         VerifyPetSuit(context, mod);
         VerifyMark(context, mod);
@@ -77,19 +79,27 @@ internal static class AutonomousMasterVerifier
             ["Anywhere", "Fence", "Hold", "Cell", "(Back)"]);
         VerifyMessage(context, Confirm, "GooBelt_AutonomousConfirmMsg",
             ["Seal", "(Back)", "Cancel"]);
+        const string StatusText = "Remaining: %.1f days\nFavor: %.0f\nDemerits: %.0f";
         VerifyMessage(context, Status, "GooBelt_AutonomousStatusMsg",
-            ["End contract (early release)", "Manage the Master's gear", "(Back)"]);
+            ["End contract (early release)", "Spend Favor", "Manage the Master's gear", "(Back)"], StatusText);
         VerifyMessage(context, StatusBack, "GooBelt_AutonomousStatusBackMsg",
-            ["Manage the Master's gear", "(Back)"]);
+            ["Spend Favor", "Manage the Master's gear", "(Back)"], StatusText);
+        VerifyMessage(context, SpendMsg, "GooBelt_AutonomousSpendMsg",
+            ["Remove a day (50 Favor)", "Allow an orgasm (25 Favor)", "(Back)"], "Favor: %.0f\nRemaining: %.1f days");
+        // Each of the four purchase buttons hides while its piece is worn: GetItemCount(rendered) == 0 on the player. (Back) has none.
         VerifyMessage(context, GearMsg, "GooBelt_AutonomousGearMsg",
             ["Equip bra (100 Septims)", "Equip posture collar (100 Septims)",
-             "Equip arm cuffs (100 Septims)", "Equip leg cuffs (100 Septims)", "(Back)"]);
+             "Equip arm cuffs (100 Septims)", "Equip leg cuffs (100 Septims)", "(Back)"],
+            hideWhenWorn: [FormIds.AutonomousBraRendered, FormIds.AutonomousCollarRendered,
+                FormIds.AutonomousArmCuffsRendered, FormIds.AutonomousLegCuffsRendered]);
         VerifyMessage(context, McmRemoveImplant, "GooBelt_McmRemoveImplantMsg", ["Remove", "(Back)"]);
         VerifyMessage(context, McmRemoveGear, "GooBelt_McmRemoveAutonomousGearMsg", ["Remove", "(Back)"]);
     }
 
-    private static void VerifyMessage(VerificationContext context, FormKey key, string editorId, string[] buttons)
+    private static void VerifyMessage(VerificationContext context, FormKey key, string editorId, string[] buttons,
+        string? description = null, FormKey[]? hideWhenWorn = null)
     {
+        hideWhenWorn ??= [];
         var message = context.Mod.Messages.SingleOrDefault(candidate => candidate.FormKey == key);
         if (message is null)
         {
@@ -97,10 +107,27 @@ internal static class AutonomousMasterVerifier
             return;
         }
 
-        context.Check($"{editorId} exists as an unconditioned message box with {buttons.Length} buttons",
+        context.Check($"{editorId} exists as a message box with {buttons.Length} buttons" + (description is null ? "" : " and the expected text"),
             message.EditorID == editorId && message.Flags.HasFlag(Message.Flag.MessageBox)
             && message.MenuButtons.Select(button => button.Text?.String).SequenceEqual(buttons)
-            && message.MenuButtons.All(button => button.Conditions.Count == 0));
+            && (description is null || message.Description?.String == description));
+        for (var index = 0; index < buttons.Length; index++)
+        {
+            var conditions = message.MenuButtons[index].Conditions;
+            var expected = index < hideWhenWorn.Length ? hideWhenWorn[index] : (FormKey?)null;
+            if (expected is null)
+            {
+                context.Check($"{editorId} button \"{buttons[index]}\" is unconditioned", conditions.Count == 0);
+                continue;
+            }
+
+            context.Check($"{editorId} button \"{buttons[index]}\" hides while {expected.Value.ID:X6} is worn (GetItemCount == 0 on the player)",
+                conditions.Count == 1 && conditions[0] is ConditionFloat condition
+                && condition.CompareOperator == CompareOperator.EqualTo && condition.ComparisonValue == 0f
+                && condition.Data is GetItemCountConditionData data
+                && data.RunOnType == Condition.RunOnType.Reference && data.Reference.FormKey == GameForms.PlayerRef
+                && data.ItemOrList.Link.FormKey == expected.Value);
+        }
     }
 
     private static void VerifyGear(VerificationContext context, SkyrimMod mod)
@@ -139,6 +166,12 @@ internal static class AutonomousMasterVerifier
             }
             context.Check($"the Autonomous {label} renders in the expected body slot",
                 rendered.BodyTemplate?.FirstPersonFlags == slot);
+            if (renderedKey == FormIds.AutonomousNipplePiercingRendered)
+            {
+                // The Assets armor's zad_piercingNSoulAA mesh shows through a bra; DD NG's AudHol mesh fits under it.
+                context.Check("the Autonomous nipple piercings use DD NG's zadNG_PiercingNippleNewAA armature alone",
+                    rendered.Armature.Select(link => link.FormKey).SequenceEqual([GameForms.NgNipplePiercingAddon]));
+            }
             foreach (var keyword in new[]
             {
                 deviceKeyword, GameForms.ZadLockable, GameForms.ZadQuestItem,
@@ -148,6 +181,22 @@ internal static class AutonomousMasterVerifier
                 context.Check($"the Autonomous {label} carries {keyword.ID:X6}", context.HasKeyword(rendered, keyword));
             }
         }
+    }
+
+    // The Master's steel set is not goo-related: no player-facing name or description of its items may mention goo.
+    private static void VerifyNoGooText(VerificationContext context, SkyrimMod mod)
+    {
+        var keys = Gear.SelectMany(gear => new[] { gear.Inventory, gear.Rendered })
+            .Concat([BeltInventory, BeltRendered, PetSuitInventory, PetSuitRendered])
+            .ToHashSet();
+        var armors = mod.Armors.Where(armor => keys.Contains(armor.FormKey)).ToList();
+        context.Check("every Autonomous item record exists to be checked for goo wording", armors.Count == keys.Count);
+        context.Check("no Autonomous item record's name or description mentions goo",
+            armors.All(armor => armor.Name?.String?.Contains("goo", StringComparison.OrdinalIgnoreCase) != true
+                && armor.Description?.String?.Contains("goo", StringComparison.OrdinalIgnoreCase) != true));
+        var mark = mod.Activators.SingleOrDefault(activator => activator.FormKey == PetMark);
+        context.Check("the Autonomous pet mark's name does not mention goo",
+            mark is not null && mark.Name?.String?.Contains("goo", StringComparison.OrdinalIgnoreCase) != true);
     }
 
     private static void VerifyBelt(VerificationContext context, SkyrimMod mod)
@@ -300,6 +349,19 @@ internal static class AutonomousMasterVerifier
         context.Check("the orgasm-control cooldown runs after the real delta is computed and guarded",
             loc_delta >= 0 && loc_manage > loc_delta
             && source.Contains("loc_realDelta > 10.0", StringComparison.Ordinal));
+        context.Check("every fit waits on UD's device-locked event: the controller registers it on init and on every load and feeds one fit list",
+            source.Contains("RegisterForModEvent(LockedEventName, \"OnUDDeviceLocked\")", StringComparison.Ordinal)
+            && source.Contains("StorageUtil.FormListAdd(self, FitKey, akRendered, False)", StringComparison.Ordinal)
+            && !source.Contains("\"GooBelt.Autonomous.PetFit\"", StringComparison.Ordinal)
+            && !source.Contains("\"GooBelt.Autonomous.BeltFit\"", StringComparison.Ordinal)
+            && !source.Contains("\"GooBelt.Autonomous.GearFit\"", StringComparison.Ordinal));
+        context.Check("Favor is contract-only and spent manually: no automatic conversion, a gear cap, a paid release that keeps the credit count",
+            !source.Contains("ConvertFavor", StringComparison.Ordinal)
+            && source.Contains("Float Function GearFavorCap()", StringComparison.Ordinal)
+            && source.Contains("K(\"SentenceDays\")", StringComparison.Ordinal)
+            && source.Contains("Float Property OrgasmFavorCost = 25.0 AutoReadOnly", StringComparison.Ordinal)
+            && source.Contains("K(\"ReleasePaid\"), 0) == 0", StringComparison.Ordinal)
+            && source.Contains("Function SpendFavor()", StringComparison.Ordinal));
         context.Check("the Pet suit fit re-checks completion, including a completing menu thread",
             source.Contains("if loc_fit && (!IsActive() || _completing)", StringComparison.Ordinal));
     }

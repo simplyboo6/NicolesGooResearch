@@ -26,7 +26,7 @@ internal static partial class Items
     internal static readonly DeviceSpec AutonomousBeltSpec = new(
         EditorIdPrefix: "GooBelt_AutonomousBelt",
         Name: "Autonomous Master's Belt",
-        Description: "A goo-steel belt the Autonomous Master can seal on its servant.",
+        Description: "A steel belt the Autonomous Master can seal on its servant.",
         InventoryKey: FormIds.AutonomousBeltInventory,
         RenderedKey: FormIds.AutonomousBeltRendered,
         Kind: AutonomousBeltKind,

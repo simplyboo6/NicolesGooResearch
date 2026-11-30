@@ -89,7 +89,7 @@ internal static class McmVerifier
         context.Check("the Autonomous Master page has the linger setting, status, early release, belt removal and both debug actions",
             source.Contains("AutonomousPetLingerMinutes", StringComparison.Ordinal)
             && source.Contains("Release contract (early)", StringComparison.Ordinal)
-            && source.Contains("Remove Autonomous Master's belt", StringComparison.Ordinal)
+            && source.Contains("\"Remove belt\"", StringComparison.Ordinal)
             && source.Contains("End contract (debug)", StringComparison.Ordinal)
             && source.Contains("Complete contract (debug)", StringComparison.Ordinal)
             && source.Contains("Autonomous()", StringComparison.Ordinal));

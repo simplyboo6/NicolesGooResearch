@@ -38,6 +38,13 @@ Int Property DirectivePet = 6 AutoReadOnly
 
 Float Property MaxSentenceDays = 30.0 AutoReadOnly
 Float Property FavorPerDay = 50.0 AutoReadOnly
+Float Property OrgasmFavorCost = 25.0 AutoReadOnly
+; Gear Favor is worth at most this share of the contract's rolled sentence, and never more than GearFavorMaxDays.
+Float Property GearFavorSentenceShare = 0.5 AutoReadOnly
+Float Property GearFavorMaxDays = 3.0 AutoReadOnly
+; UD's device-locked event fills this list with every rendered device UD finishes setting up on the player; every fit waits on it.
+String Property FitKey = "GooBelt.Autonomous.Fit" AutoReadOnly
+String Property LockedEventName = "UDEvent_DeviceLocked" AutoReadOnly
 Float Property FenceRadius = 3000.0 AutoReadOnly
 Float Property PetDistanceMin = 800.0 AutoReadOnly
 Float Property PetDistanceMax = 1500.0 AutoReadOnly
@@ -59,6 +66,19 @@ EndFunction
 
 Event OnInit()
     ActiveState = IsActive()
+    RegisterUDEvents()
+EndEvent
+
+; Mod event registrations are not saved, so this runs on init and from OnLoadReset on every game load.
+Function RegisterUDEvents()
+    RegisterForModEvent(LockedEventName, "OnUDDeviceLocked")
+EndFunction
+
+; UD sends this once a device is fully initialized, just before InitPostPost. Every fit waits on it (FitKey).
+Event OnUDDeviceLocked(String asSource, Form akWearer, Form akInventory, Form akRendered)
+    if akWearer == Game.GetPlayer() && akRendered as Armor
+        StorageUtil.FormListAdd(self, FitKey, akRendered, False)
+    endif
 EndEvent
 
 Armor Function ImplantInventoryForm() Global
@@ -156,37 +176,25 @@ Bool Function ImplantWorn()
 EndFunction
 
 GooBelt_ImplantRenderScript Function WornImplant()
-    UDCustomDeviceMain loc_ud = GooBelt_Utils.UdMain()
-    Actor loc_player = Game.GetPlayer()
-    if !loc_ud || !loc_player || !ImplantRendered
-        return None
-    endif
-    return loc_ud.getDeviceByRender(loc_player, ImplantRendered) as GooBelt_ImplantRenderScript
+    return GooBelt_Utils.RegisteredDevice(GooBelt_Utils.UdMain(), Game.GetPlayer(), ImplantRendered) as GooBelt_ImplantRenderScript
 EndFunction
 
 GooBelt_AutonomousBeltRenderScript Function WornBelt()
-    UDCustomDeviceMain loc_ud = GooBelt_Utils.UdMain()
-    Actor loc_player = Game.GetPlayer()
-    if !loc_ud || !loc_player || !BeltRendered
-        return None
-    endif
     ; A belt left over from a completed contract must not drive a new No-belt contract.
     if !IsActive()
         return None
     endif
-    return loc_ud.getDeviceByRender(loc_player, BeltRendered) as GooBelt_AutonomousBeltRenderScript
+    return GooBelt_Utils.RegisteredDevice(GooBelt_Utils.UdMain(), Game.GetPlayer(), BeltRendered) as GooBelt_AutonomousBeltRenderScript
 EndFunction
 
-; The live UD device of one worn Autonomous plug or piercing, or None. UD logs an error for a render the wearer does not carry, hence the
-; item-count guard, and an entry UD marked unlocked or removed is a leftover that a later re-lock sits behind (see
+; The live UD device of one worn Autonomous plug or piercing, or None. RegisteredDevice avoids UD's error log for a device it has
+; not set up yet, and an entry UD marked unlocked or removed is a leftover that a later re-lock sits behind (see
 ; GooBelt_Utils.FinishUDRemoval).
 UD_CustomDevice_RenderScript Function LiveAutonomousDevice(Armor akRendered)
-    UDCustomDeviceMain loc_ud = GooBelt_Utils.UdMain()
-    Actor loc_player = Game.GetPlayer()
-    if !loc_ud || !loc_player || !akRendered || !IsActive() || loc_player.GetItemCount(akRendered) <= 0
+    if !IsActive()
         return None
     endif
-    UD_CustomDevice_RenderScript loc_device = loc_ud.getDeviceByRender(loc_player, akRendered)
+    UD_CustomDevice_RenderScript loc_device = GooBelt_Utils.RegisteredDevice(GooBelt_Utils.UdMain(), Game.GetPlayer(), akRendered)
     if !loc_device || loc_device.IsUnlocked || loc_device._isRemoved
         return None
     endif
@@ -359,28 +367,29 @@ Bool Function OpenStatus()
         Debug.MessageBox(StatusText())
         return False
     endif
-    Message loc_status = StatusMsg
-    Int loc_pick = -1
-    if StorageUtil.GetIntValue(Game.GetPlayer(), K("EarlyRelease"), 0) == 1
-        if loc_status
-            loc_pick = loc_status.Show()
-        endif
-        if loc_pick == 0
-            Complete(True, False)
-            return True
-        elseif loc_pick == 1
-            ManageAutonomousGear()
-        endif
-    else
-        Message loc_back = Game.GetFormFromFile(GooBelt_FormIds.AutonomousStatusBackMsgId(), GooBelt_FormIds.GooBeltPlugin()) as Message
-        if loc_back
-            loc_pick = loc_back.Show()
-        else
-            Debug.MessageBox(StatusText())
-        endif
-        if loc_pick == 0
-            ManageAutonomousGear()
-        endif
+    Actor loc_player = Game.GetPlayer()
+    Bool loc_early = StorageUtil.GetIntValue(loc_player, K("EarlyRelease"), 0) == 1
+    Message loc_menu = StatusMsg
+    if !loc_early
+        loc_menu = Game.GetFormFromFile(GooBelt_FormIds.AutonomousStatusBackMsgId(), GooBelt_FormIds.GooBeltPlugin()) as Message
+    endif
+    if !loc_menu
+        Debug.MessageBox(StatusText())
+        return False
+    endif
+    Int loc_pick = loc_menu.Show(StorageUtil.GetFloatValue(loc_player, K("RemainingDays"), 0.0), \
+        StorageUtil.GetFloatValue(loc_player, K("Favor"), 0.0), StorageUtil.GetIntValue(loc_player, K("Demerits"), 0) as Float)
+    ; The back variant lacks the End contract button, so its buttons are one step earlier: map both to End 0, Spend 1, Gear 2.
+    if !loc_early && loc_pick >= 0
+        loc_pick += 1
+    endif
+    if loc_pick == 0
+        Complete(True, False)
+        return True
+    elseif loc_pick == 1
+        SpendFavor()
+    elseif loc_pick == 2
+        ManageAutonomousGear()
     endif
     return False
 EndFunction
@@ -404,7 +413,7 @@ String Function StatusText()
         endif
         return "No contract is active."
     endif
-    String loc_text = "Autonomous Master contract\n"
+    String loc_text = "Autonomous Master Contract\n"
     loc_text += "Strictness: " + StrictnessName(StorageUtil.GetIntValue(loc_player, K("Strictness"), 0)) + "\n"
     loc_text += "Confinement: " + ConfinementName(StorageUtil.GetIntValue(loc_player, K("Confinement"), 0)) + "\n"
     loc_text += "Remaining: " + FormatDays(StorageUtil.GetFloatValue(loc_player, K("RemainingDays"), 0.0)) + " days\n"
@@ -421,18 +430,18 @@ EndFunction
 
 String Function LingerText(Float afSeconds)
     if afSeconds <= 0.0
-        return "none"
+        return "None"
     endif
     return FormatDays(afSeconds / 60.0) + " min"
 EndFunction
 
 String Function DenialStateText(Actor akPlayer)
     if StorageUtil.GetIntValue(akPlayer, K("ReleaseActive"), 0) == 1
-        return "release"
+        return "Release"
     elseif StorageUtil.GetIntValue(akPlayer, K("DenialActive"), 0) == 1
-        return "denied; waiting for a blocked orgasm"
+        return "Denied; waiting for a blocked orgasm"
     endif
-    return "none"
+    return "None"
 EndFunction
 
 String Function ShortStatus()
@@ -476,12 +485,16 @@ Bool Function StartContract(Int aiEarly, Int aiStrict, Int aiConfine)
     StorageUtil.SetIntValue(loc_player, K("DenialActive"), 0)
     StorageUtil.SetIntValue(loc_player, K("PreventOwned"), 0)
     StorageUtil.SetIntValue(loc_player, K("ReleaseCredits"), 0)
+    StorageUtil.SetIntValue(loc_player, K("ReleasePaid"), 0)
     StorageUtil.SetIntValue(loc_player, K("ReleaseProgress"), 0)
     StorageUtil.SetIntValue(loc_player, K("Demerits"), 0)
     StorageUtil.SetIntValue(loc_player, K("RewardPending"), 0)
     StorageUtil.SetFloatValue(loc_player, K("ServedDays"), 0.0)
     StorageUtil.SetFloatValue(loc_player, K("Favor"), 0.0)
-    StorageUtil.SetFloatValue(loc_player, K("RemainingDays"), SentenceRoll(aiStrict))
+    Float loc_sentence = SentenceRoll(aiStrict)
+    ; The rolled sentence caps what the Master's gear can pay out in Favor (GearFavorCap).
+    StorageUtil.SetFloatValue(loc_player, K("SentenceDays"), loc_sentence)
+    StorageUtil.SetFloatValue(loc_player, K("RemainingDays"), loc_sentence)
     StorageUtil.SetFloatValue(loc_player, K("NextIn"), NextDirectiveSeconds(aiStrict))
     StorageUtil.SetFloatValue(loc_player, K("NextDenial"), NextDenialSeconds())
     StorageUtil.SetFloatValue(loc_player, K("ConfinementGrace"), 0.0)
@@ -572,8 +585,11 @@ Function CompleteInternal(Bool abEarly, Bool abDebug)
     StorageUtil.SetIntValue(loc_player, K("DenialActive"), 0)
     StorageUtil.SetIntValue(loc_player, K("Directive"), DirectiveNone)
     StorageUtil.SetIntValue(loc_player, K("ReleaseCredits"), 0)
+    StorageUtil.SetIntValue(loc_player, K("ReleasePaid"), 0)
     StorageUtil.SetIntValue(loc_player, K("ReleaseProgress"), 0)
     StorageUtil.SetIntValue(loc_player, K("PreventOwned"), 0)
+    ; Favor only exists inside a contract.
+    StorageUtil.SetFloatValue(loc_player, K("Favor"), 0.0)
     StorageUtil.SetFloatValue(loc_player, K("PetRemaining"), 0.0)
     StorageUtil.SetFloatValue(loc_player, K("PetLingerRemaining"), 0.0)
     StorageUtil.SetFloatValue(loc_player, K("DenialRemaining"), 0.0)
@@ -719,7 +735,6 @@ Function TickInternal()
     ; Counted service time: only while the player is actually playing.
     StorageUtil.SetFloatValue(loc_player, K("ServedDays"), StorageUtil.GetFloatValue(loc_player, K("ServedDays"), 0.0) + loc_gameDelta)
     StorageUtil.SetFloatValue(loc_player, K("RemainingDays"), StorageUtil.GetFloatValue(loc_player, K("RemainingDays"), 0.0) - loc_gameDelta)
-    ConvertFavor(loc_player)
     if StorageUtil.GetFloatValue(loc_player, K("RemainingDays"), 0.0) <= 0.0
         Complete(False, False)
         return
@@ -779,6 +794,7 @@ Function OnLoadReset()
     if !loc_player
         return
     endif
+    RegisterUDEvents()
     TryReward()
     StorageUtil.SetFloatValue(loc_player, K("ShockCooldownRemaining"), 0.0)
     _ticking = False
@@ -791,6 +807,7 @@ Function OnLoadReset()
         Bool loc_prevention = StorageUtil.GetIntValue(loc_player, K("DenialActive"), 0) == 1 \
             || StorageUtil.GetIntValue(loc_player, K("ReleaseActive"), 0) == 1
         StorageUtil.SetIntValue(loc_player, K("ReleaseActive"), 0)
+        StorageUtil.SetIntValue(loc_player, K("ReleasePaid"), 0)
         StorageUtil.SetFloatValue(loc_player, K("ReleaseRemaining"), 0.0)
         if loc_prevention && StorageUtil.GetIntValue(loc_player, K("PreventOwned"), 0) == 1
             ReassertPrevention(loc_player)
@@ -808,20 +825,85 @@ Function OnLoadReset()
     GooBelt_Utils.CleanupDuplicateUdDevices(loc_player, ImplantInventoryForm())
 EndFunction
 
-Function ConvertFavor(Actor akPlayer)
-    Float loc_favor = StorageUtil.GetFloatValue(akPlayer, K("Favor"), 0.0)
-    Float loc_remaining = StorageUtil.GetFloatValue(akPlayer, K("RemainingDays"), 0.0)
-    while loc_favor >= FavorPerDay && loc_remaining > 0.0
-        loc_favor -= FavorPerDay
-        loc_remaining -= 1.0
-    endwhile
-    StorageUtil.SetFloatValue(akPlayer, K("Favor"), loc_favor)
-    StorageUtil.SetFloatValue(akPlayer, K("RemainingDays"), loc_remaining)
-EndFunction
-
+; Favor only accumulates; the player spends it from the status menu (SpendFavor).
 Function AddFavor(Actor akPlayer, Float afAmount)
     StorageUtil.SetFloatValue(akPlayer, K("Favor"), StorageUtil.GetFloatValue(akPlayer, K("Favor"), 0.0) + afAmount)
-    ConvertFavor(akPlayer)
+EndFunction
+
+; The most Favor the Master's gear can pay in one contract: min(half the rolled sentence, GearFavorMaxDays) days' worth.
+Float Function GearFavorCap()
+    Float loc_sentence = StorageUtil.GetFloatValue(Game.GetPlayer(), K("SentenceDays"), 0.0)
+    ; Papyrus has no Math.Min.
+    Float loc_days = GearFavorSentenceShare * loc_sentence
+    if loc_days > GearFavorMaxDays
+        loc_days = GearFavorMaxDays
+    endif
+    return FavorPerDay * loc_days
+EndFunction
+
+; A piece's share of the cap; the weights (bra 12, collar 6, arm cuffs 6, leg cuffs 6, full set 10) total 40, so every piece
+; together pays exactly the cap. The belt is mandatory and pays nothing.
+Float Function GearFavorShare(Float afWeight)
+    return GearFavorCap() * afWeight / 40.0
+EndFunction
+
+; Orgasm release: a paid one (ReleasePaid) never consumes a release credit.
+Function BuyOrgasm(Actor akPlayer)
+    if StorageUtil.GetIntValue(akPlayer, K("ReleaseActive"), 0) == 1
+        Debug.Notification("You are already allowed to finish.")
+        return
+    endif
+    if StorageUtil.GetIntValue(akPlayer, K("PreventOwned"), 0) != 1
+        Debug.Notification("Nothing is stopping you right now.")
+        return
+    endif
+    if StorageUtil.GetFloatValue(akPlayer, K("Favor"), 0.0) < OrgasmFavorCost
+        Debug.Notification("You need " + (OrgasmFavorCost as Int) + " Favor to be allowed an orgasm.")
+        return
+    endif
+    ; End a denial without EndDenial's random credit release; the player is paying for this one.
+    if StorageUtil.GetIntValue(akPlayer, K("DenialActive"), 0) == 1
+        StopTease(akPlayer)
+        StorageUtil.SetIntValue(akPlayer, K("DenialActive"), 0)
+        StorageUtil.SetFloatValue(akPlayer, K("DenialRemaining"), 0.0)
+        StorageUtil.SetFloatValue(akPlayer, K("NextDenial"), NextDenialSeconds())
+    endif
+    StartRelease(akPlayer)
+    if StorageUtil.GetIntValue(akPlayer, K("ReleaseActive"), 0) == 1
+        StorageUtil.SetIntValue(akPlayer, K("ReleasePaid"), 1)
+        StorageUtil.SetFloatValue(akPlayer, K("Favor"), StorageUtil.GetFloatValue(akPlayer, K("Favor"), 0.0) - OrgasmFavorCost)
+    endif
+EndFunction
+
+Function RemoveDayForFavor(Actor akPlayer)
+    Float loc_favor = StorageUtil.GetFloatValue(akPlayer, K("Favor"), 0.0)
+    if loc_favor < FavorPerDay
+        Debug.Notification("You need " + (FavorPerDay as Int) + " Favor to remove a day.")
+        return
+    endif
+    StorageUtil.SetFloatValue(akPlayer, K("Favor"), loc_favor - FavorPerDay)
+    ; The normal Tick completes the contract once this reaches 0.
+    StorageUtil.SetFloatValue(akPlayer, K("RemainingDays"), \
+        Clamp(StorageUtil.GetFloatValue(akPlayer, K("RemainingDays"), 0.0) - 1.0, 0.0, MaxSentenceDays))
+EndFunction
+
+Function SpendFavor()
+    Actor loc_player = Game.GetPlayer()
+    Message loc_msg = Game.GetFormFromFile(GooBelt_FormIds.AutonomousSpendMsgId(), GooBelt_FormIds.GooBeltPlugin()) as Message
+    if !loc_player || !loc_msg
+        return
+    endif
+    while IsActive()
+        Int loc_pick = loc_msg.Show(StorageUtil.GetFloatValue(loc_player, K("Favor"), 0.0), \
+            StorageUtil.GetFloatValue(loc_player, K("RemainingDays"), 0.0))
+        if loc_pick == 0
+            RemoveDayForFavor(loc_player)
+        elseif loc_pick == 1
+            BuyOrgasm(loc_player)
+        else
+            return
+        endif
+    endwhile
 EndFunction
 
 ; Demerits and confinement extend the sentence but never past MaxSentenceDays.
@@ -1136,13 +1218,18 @@ Function UpdateRelease(Actor akPlayer, Float afRealDelta)
     StorageUtil.SetFloatValue(akPlayer, K("ReleaseRemaining"), loc_left)
     Int loc_start = StorageUtil.GetIntValue(akPlayer, K("ReleaseOrgasmStart"), 0)
     if OrgasmSystem.GetOrgasmingCount(akPlayer) > loc_start
-        StorageUtil.SetIntValue(akPlayer, K("ReleaseCredits"), StorageUtil.GetIntValue(akPlayer, K("ReleaseCredits"), 0) - 1)
+        ; A release the player paid Favor for was never a credit.
+        if StorageUtil.GetIntValue(akPlayer, K("ReleasePaid"), 0) == 0
+            StorageUtil.SetIntValue(akPlayer, K("ReleaseCredits"), StorageUtil.GetIntValue(akPlayer, K("ReleaseCredits"), 0) - 1)
+        endif
         StorageUtil.SetIntValue(akPlayer, K("ReleaseActive"), 0)
+        StorageUtil.SetIntValue(akPlayer, K("ReleasePaid"), 0)
         StorageUtil.SetFloatValue(akPlayer, K("ReleaseRemaining"), 0.0)
         StopTease(akPlayer)
         ReassertPrevention(akPlayer)
     elseif loc_left <= 0.0
         StorageUtil.SetIntValue(akPlayer, K("ReleaseActive"), 0)
+        StorageUtil.SetIntValue(akPlayer, K("ReleasePaid"), 0)
         StorageUtil.SetFloatValue(akPlayer, K("ReleaseRemaining"), 0.0)
         StopTease(akPlayer)
         ReassertPrevention(akPlayer)
@@ -1500,7 +1587,7 @@ Bool Function FitPetSuit(Actor akPlayer)
     if !loc_libs || !PetSuitInventory || !PetSuitRendered
         return False
     endif
-    Bool loc_fit = GooBelt_Utils.FitDeviceAndWait(self, "GooBelt.Autonomous.PetFit", akPlayer, loc_libs, \
+    Bool loc_fit = GooBelt_Utils.FitDeviceAndWait(self, FitKey, akPlayer, loc_libs, \
         PetSuitInventory, PetSuitRendered, None, "", GooBelt_Utils.DeviceTimeoutSeconds(), \
         GooBelt_Utils.DevicePollSeconds(), "Autonomous pet suit")
     if loc_fit && (!IsActive() || _completing)
@@ -1540,7 +1627,7 @@ Bool Function FitBelt(Actor akPlayer)
     if !CanFitBelt(akPlayer) || !loc_libs
         return False
     endif
-    return GooBelt_Utils.FitDeviceAndWait(self, "GooBelt.Autonomous.BeltFit", akPlayer, loc_libs, \
+    return GooBelt_Utils.FitDeviceAndWait(self, FitKey, akPlayer, loc_libs, \
         BeltInventory, BeltRendered, None, "", GooBelt_Utils.DeviceTimeoutSeconds(), \
         GooBelt_Utils.DevicePollSeconds(), "Autonomous belt")
 EndFunction
@@ -1560,7 +1647,7 @@ Bool Function FitGear(Actor akPlayer, Armor akInventory, Armor akRendered, Strin
     if !loc_libs
         return False
     endif
-    return GooBelt_Utils.FitDeviceAndWait(self, "GooBelt.Autonomous.GearFit", akPlayer, loc_libs, \
+    return GooBelt_Utils.FitDeviceAndWait(self, FitKey, akPlayer, loc_libs, \
         akInventory, akRendered, None, "", GooBelt_Utils.DeviceTimeoutSeconds(), \
         GooBelt_Utils.DevicePollSeconds(), asLabel)
 EndFunction
@@ -1699,23 +1786,23 @@ Function FitOptionalGear(Actor akPlayer, Int aiWhich)
         if !GearWorn(AutonomousNipplePiercingRendered())
             FitGear(akPlayer, AutonomousNipplePiercingInventory(), AutonomousNipplePiercingRendered(), "Autonomous nipple piercings")
         endif
-        Debug.MessageBox("The bra squeezes tightly around your chest. You feel a sharp stinging from your nipples as they're pulled into the bra, locking them in place.")
+        Debug.Notification("The bra squeezes tightly around your chest. You feel a sharp stinging from your nipples as they're pulled into the bra, locking them in place.")
     endif
     AwardGearFavor(akPlayer, aiWhich)
 EndFunction
 
 Function AwardGearFavor(Actor akPlayer, Int aiWhich)
     if aiWhich == 0 && !GearFlagSet(akPlayer, "FavorBra")
-        AddFavor(akPlayer, 12.0)
+        AddFavor(akPlayer, GearFavorShare(12.0))
         SetGearFlag(akPlayer, "FavorBra")
     elseif aiWhich == 1 && !GearFlagSet(akPlayer, "FavorCollar")
-        AddFavor(akPlayer, 6.0)
+        AddFavor(akPlayer, GearFavorShare(6.0))
         SetGearFlag(akPlayer, "FavorCollar")
     elseif aiWhich == 2 && !GearFlagSet(akPlayer, "FavorArmCuffs")
-        AddFavor(akPlayer, 6.0)
+        AddFavor(akPlayer, GearFavorShare(6.0))
         SetGearFlag(akPlayer, "FavorArmCuffs")
     elseif aiWhich == 3 && !GearFlagSet(akPlayer, "FavorLegCuffs")
-        AddFavor(akPlayer, 6.0)
+        AddFavor(akPlayer, GearFavorShare(6.0))
         SetGearFlag(akPlayer, "FavorLegCuffs")
     endif
     CheckSteelSetFavor(akPlayer)
@@ -1727,59 +1814,59 @@ Function CheckSteelSetFavor(Actor akPlayer)
     endif
     if GearWorn(BeltRendered) && GearWorn(AutonomousBraRendered()) && GearWorn(AutonomousCollarRendered()) \
         && GearWorn(AutonomousArmCuffsRendered()) && GearWorn(AutonomousLegCuffsRendered())
-        AddFavor(akPlayer, 10.0)
+        AddFavor(akPlayer, GearFavorShare(10.0))
         SetGearFlag(akPlayer, "FavorFullSet")
         Debug.Notification("The Master rewards the full Steel set.")
     endif
 EndFunction
 
 Function AwardKeptGear(Actor akPlayer)
-    Int loc_points = 0
+    Float loc_points = 0.0
     if GearWorn(AutonomousBraRendered()) && !GearFlagSet(akPlayer, "KeptBra")
         SetGearFlag(akPlayer, "KeptBra")
         SetGearFlag(akPlayer, "FavorBra")
-        loc_points += 12
+        loc_points += GearFavorShare(12.0)
     endif
     if GearWorn(AutonomousCollarRendered()) && !GearFlagSet(akPlayer, "KeptCollar")
         SetGearFlag(akPlayer, "KeptCollar")
         SetGearFlag(akPlayer, "FavorCollar")
-        loc_points += 6
+        loc_points += GearFavorShare(6.0)
     endif
     if GearWorn(AutonomousArmCuffsRendered()) && !GearFlagSet(akPlayer, "KeptArmCuffs")
         SetGearFlag(akPlayer, "KeptArmCuffs")
         SetGearFlag(akPlayer, "FavorArmCuffs")
-        loc_points += 6
+        loc_points += GearFavorShare(6.0)
     endif
     if GearWorn(AutonomousLegCuffsRendered()) && !GearFlagSet(akPlayer, "KeptLegCuffs")
         SetGearFlag(akPlayer, "KeptLegCuffs")
         SetGearFlag(akPlayer, "FavorLegCuffs")
-        loc_points += 6
+        loc_points += GearFavorShare(6.0)
     endif
-    if GearWorn(BeltRendered) && !GearFlagSet(akPlayer, "KeptBelt")
-        SetGearFlag(akPlayer, "KeptBelt")
-        loc_points += 12
-    endif
-    if loc_points > 0
-        AddFavor(akPlayer, loc_points as Float)
-        Debug.MessageBox("The Autonomous Master is pleased you kept their devices and rewards you with " + loc_points + " favor points.")
+    if loc_points > 0.0
+        AddFavor(akPlayer, loc_points)
+        Debug.MessageBox("The Autonomous Master is pleased you kept their devices and rewards you with " + Math.Floor(loc_points + 0.5) + " Favor.")
     endif
     CheckSteelSetFavor(akPlayer)
 EndFunction
 
+; The menu stays open so several pieces can be bought in a row; each button hides while its piece is worn (the gear MESG conditions).
 Function ManageAutonomousGear()
-    if !IsActive()
-        return
-    endif
     Message loc_msg = Game.GetFormFromFile(GooBelt_FormIds.AutonomousGearMsgId(), GooBelt_FormIds.GooBeltPlugin()) as Message
     if !loc_msg
         return
     endif
-    while True
+    Actor loc_player = Game.GetPlayer()
+    while IsActive()
+        if GearWorn(AutonomousBraRendered()) && GearWorn(AutonomousCollarRendered()) && GearWorn(AutonomousArmCuffsRendered()) \
+            && GearWorn(AutonomousLegCuffsRendered())
+            Debug.Notification("You wear all of the Master's steel.")
+            return
+        endif
         Int loc_pick = loc_msg.Show()
         if loc_pick < 0 || loc_pick == 4
             return
         endif
-        FitOptionalGear(Game.GetPlayer(), loc_pick)
+        FitOptionalGear(loc_player, loc_pick)
     endwhile
 EndFunction
 
@@ -1806,7 +1893,6 @@ Function ResetGearFlags(Actor akPlayer)
     StorageUtil.UnsetIntValue(akPlayer, GearFlag("KeptCollar"))
     StorageUtil.UnsetIntValue(akPlayer, GearFlag("KeptArmCuffs"))
     StorageUtil.UnsetIntValue(akPlayer, GearFlag("KeptLegCuffs"))
-    StorageUtil.UnsetIntValue(akPlayer, GearFlag("KeptBelt"))
 EndFunction
 
 Function RemoveAutonomousGear(Armor akInventory, Armor akRendered, String asLabel)
@@ -1881,6 +1967,7 @@ Function StopAllEffects()
     OrgasmSystem.RemoveOrgasmChange(loc_player, AfterglowKey())
     StorageUtil.SetIntValue(loc_player, K("PreventOwned"), 0)
     StorageUtil.SetIntValue(loc_player, K("ReleaseActive"), 0)
+    StorageUtil.SetIntValue(loc_player, K("ReleasePaid"), 0)
     StorageUtil.SetFloatValue(loc_player, K("DenialRemaining"), 0.0)
     StorageUtil.SetFloatValue(loc_player, K("ReleaseRemaining"), 0.0)
     StorageUtil.SetFloatValue(loc_player, K("TeaseRemaining"), 0.0)
@@ -2069,9 +2156,9 @@ EndFunction
 
 String Function YesNo(Bool abValue)
     if abValue
-        return "yes"
+        return "Yes"
     endif
-    return "no"
+    return "No"
 EndFunction
 
 Float Function FormatDays(Float afDays)

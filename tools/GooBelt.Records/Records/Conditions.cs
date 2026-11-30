@@ -59,6 +59,18 @@ internal static class Conditions
         return SimpleCondition(data, op, value);
     }
 
+    // GetItemCount on the player compared with a literal.
+    public static ConditionFloat PlayerItemCountCondition(FormKey item, CompareOperator op, float value)
+    {
+        var data = new GetItemCountConditionData
+        {
+            RunOnType = Condition.RunOnType.Reference,
+            Reference = new FormLink<ISkyrimMajorRecordGetter>(GameForms.PlayerRef),
+        };
+        data.ItemOrList = new FormLinkOrIndex<IItemOrListGetter>(data, item);
+        return SimpleCondition(data, op, value);
+    }
+
     // GetItemCount >= 1 on the player.
     public static ConditionFloat PlayerHasItemCondition(FormKey item)
     {

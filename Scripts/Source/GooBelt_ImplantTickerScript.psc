@@ -33,7 +33,7 @@ Event OnUpdate()
     Actor loc_actor = GetActorRef()
     if loc_main && loc_actor && ImplantRendered && loc_actor.GetItemCount(ImplantRendered) > 0
         GooBelt_ImplantRenderScript loc_implant = \
-            loc_main.getDeviceByRender(loc_actor, ImplantRendered) as GooBelt_ImplantRenderScript
+            GooBelt_Utils.RegisteredDevice(loc_main, loc_actor, ImplantRendered) as GooBelt_ImplantRenderScript
         if loc_implant
             loc_implant.FastTick()
         endif

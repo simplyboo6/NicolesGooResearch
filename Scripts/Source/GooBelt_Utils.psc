@@ -362,6 +362,20 @@ UD_CustomDevice_RenderScript Function FindUdDevice(Actor akActor, UDCustomDevice
     return None
 EndFunction
 
+; The registered UD device for akRendered on akActor, or None. Asks only UD's NPC slot: UDCustomDeviceMain.getDeviceByRender
+; (UDCustomDeviceMain.psc:2444) falls back to a native lookup that logs an error while UD is still setting up a just-locked
+; device, which sits in the inventory a moment before the slot lists it.
+UD_CustomDevice_RenderScript Function RegisteredDevice(UDCustomDeviceMain akMain, Actor akActor, Armor akRendered) Global
+    if !akMain || !akActor || !akRendered || akActor.GetItemCount(akRendered) <= 0 || !akMain.isRegistered(akActor)
+        return None
+    endif
+    UD_CustomDevice_NPCSlot loc_slot = akMain.getNPCSlot(akActor)
+    if !loc_slot
+        return None
+    endif
+    return loc_slot.getDeviceByRender(akRendered)
+EndFunction
+
 ; UD often never runs removeDevice after scripted removals, leaving an entry marked unlocked that a later re-lock sits
 ; behind (getDeviceByInventory returns the first match). Waits for UD's own removal first: forcing removeDevice and
 ; unregisterDevice while UD's was still in flight (seen in a play-test on boots and gloves) is reasoned, unverified, to leave
