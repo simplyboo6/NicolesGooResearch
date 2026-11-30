@@ -81,18 +81,18 @@ internal static class McmVerifier
         var tick = File.ReadAllText(ticker);
         context.Check("the MCM initializes its four pages in OnConfigInit",
             source.Contains("Event OnConfigInit()\n    ModName = \"Nicole's Goo Research\"\n    InitPages()", StringComparison.Ordinal));
-        context.Check("the MCM has the Implant, Abadon Master, Quests and Debug pages",
+        context.Check("the MCM has the Implant, Autonomous Master, Quests and Debug pages",
             source.Contains("Pages[0] = \"Implant\"", StringComparison.Ordinal)
-            && source.Contains("Pages[1] = \"Abadon Master\"", StringComparison.Ordinal)
+            && source.Contains("Pages[1] = \"Autonomous Master\"", StringComparison.Ordinal)
             && source.Contains("Pages[2] = \"Quests\"", StringComparison.Ordinal)
             && source.Contains("Pages[3] = \"Debug\"", StringComparison.Ordinal));
-        context.Check("the Abadon Master page has the linger setting, status, early release, belt removal and both debug actions",
-            source.Contains("AbadonPetLingerMinutes", StringComparison.Ordinal)
+        context.Check("the Autonomous Master page has the linger setting, status, early release, belt removal and both debug actions",
+            source.Contains("AutonomousPetLingerMinutes", StringComparison.Ordinal)
             && source.Contains("Release contract (early)", StringComparison.Ordinal)
-            && source.Contains("Remove Abadon Master's belt", StringComparison.Ordinal)
+            && source.Contains("Remove Autonomous Master's belt", StringComparison.Ordinal)
             && source.Contains("End contract (debug)", StringComparison.Ordinal)
             && source.Contains("Complete contract (debug)", StringComparison.Ordinal)
-            && source.Contains("Abadon()", StringComparison.Ordinal));
+            && source.Contains("Autonomous()", StringComparison.Ordinal));
         context.Check("the MCM exposes both Nicole waits and the lockout tunables",
             source.Contains("NicoleReturnDays", StringComparison.Ordinal)
             && source.Contains("PureGooResearchDays", StringComparison.Ordinal)

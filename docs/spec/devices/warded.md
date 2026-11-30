@@ -116,11 +116,11 @@ The Warded belt and bra also put back a plug or piercing removed from under them
 - The pieces find the monitor through `GooBelt_Utils.WardedMonitor()` (the monitor quest); no ARMO
   carries a monitor property.
 
-## Abadon Master contract
+## Autonomous Master contract
 
-The Warded pieces remain under their normal rules during an Abadon Master contract; they are not held by it. The hold
-covers only the nine Abadon Master's pieces (belt, bra, collar, arm and leg cuffs, genital and nipple piercings, vaginal
-and anal plugs), which carry `ObeysAbadonLock`.
+The Warded pieces remain under their normal rules during an Autonomous Master contract; they are not held by it. The hold
+covers only the nine Autonomous Master's pieces (belt, bra, collar, arm and leg cuffs, genital and nipple piercings, vaginal
+and anal plugs), which carry `ObeysAutonomousLock`.
 
 ## Covered devices are put back
 

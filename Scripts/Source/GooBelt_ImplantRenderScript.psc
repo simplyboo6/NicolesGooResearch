@@ -22,8 +22,8 @@ Int Property MenuAutoShock = 3 AutoReadOnly
 Int Property MenuDenial = 4 AutoReadOnly
 Int Property MenuStrength = 5 AutoReadOnly
 
-; The implant is permanent, so the Abadon Master entry sits after Set strength and Back follows it.
-Int Property MenuAbadonIndex = 6 AutoReadOnly
+; The implant is permanent, so the Autonomous Master entry sits after Set strength and Back follows it.
+Int Property MenuAutonomousIndex = 6 AutoReadOnly
 Int Property MenuBackIndex = 7 AutoReadOnly
 
 Int Property StrengthCount = 5 AutoReadOnly
@@ -109,19 +109,19 @@ Bool Function IsBeltWorn(Actor akActor)
 EndFunction
 
 ; The contract controller is looked up at runtime so no new property is needed on an existing implant instance.
-GooBelt_AbadonMasterScript Function AbadonMaster()
-    return GooBelt_Utils.AbadonMaster()
+GooBelt_AutonomousMasterScript Function AutonomousMaster()
+    return GooBelt_Utils.AutonomousMaster()
 EndFunction
 
-Bool Function IsAbadonActive()
-    GooBelt_AbadonMasterScript loc_ab = AbadonMaster()
+Bool Function IsAutonomousActive()
+    GooBelt_AutonomousMasterScript loc_ab = AutonomousMaster()
     return loc_ab && loc_ab.IsActive()
 EndFunction
 
 ; The entry is available whenever no belt seals the implant; while a belt is worn it is shown only for an active
 ; contract that allowed early release, so the status/early-release entry remains reachable.
-Bool Function ShowsAbadonEntry(Actor akWearer)
-    GooBelt_AbadonMasterScript loc_ab = AbadonMaster()
+Bool Function ShowsAutonomousEntry(Actor akWearer)
+    GooBelt_AutonomousMasterScript loc_ab = AutonomousMaster()
     if !loc_ab || !akWearer
         return False
     endif
@@ -132,10 +132,10 @@ Bool Function ShowsAbadonEntry(Actor akWearer)
     return True
 EndFunction
 
-; The Abadon Master owns the implant's vibration, shock and orgasm lock while its contract runs. These wrappers use the
+; The Autonomous Master owns the implant's vibration, shock and orgasm lock while its contract runs. These wrappers use the
 ; same keys and formulas as the implant's own modes, but the contract picks the strength; the normal mode buttons are
 ; hidden meanwhile.
-Function AbadonVibrate(Int aiStrength)
+Function AutonomousVibrate(Int aiStrength)
     Actor loc_wearer = GetWearer()
     if !loc_wearer || !UDCDmain
         return
@@ -148,15 +148,15 @@ Function AbadonVibrate(Int aiStrength)
     StartVibSoundForStrength(aiStrength)
 EndFunction
 
-Function AbadonStopVibration()
+Function AutonomousStopVibration()
     RemoveVibe()
 EndFunction
 
-Function AbadonShock()
+Function AutonomousShock()
     ApplyShock()
 EndFunction
 
-Function AbadonClearPreventOrgasm()
+Function AutonomousClearPreventOrgasm()
     ClearPreventOrgasm()
 EndFunction
 
@@ -391,8 +391,8 @@ String Function _GetSpecialActionsMenuText()
     loc_res += UDMTF.FontBegin(aiFontSize = UDMTF.FontSize, asColor = UDMTF.TextColorDefault)
     loc_res += UDMTF.ParagraphBegin(asAlign = "center")
     loc_res += UDMTF.LineGap()
-    if IsAbadonActive()
-        GooBelt_AbadonMasterScript loc_ab = AbadonMaster()
+    if IsAutonomousActive()
+        GooBelt_AutonomousMasterScript loc_ab = AutonomousMaster()
         if loc_ab
             String loc_short = loc_ab.ShortStatus()
             if loc_short != ""
@@ -428,8 +428,8 @@ Bool Function ProcessImplantChoice(Int msgChoice)
         return False
     endif
     if IsBeltWorn(loc_wearer)
-        if msgChoice == MenuAbadonIndex
-            if OpenAbadon()
+        if msgChoice == MenuAutonomousIndex
+            if OpenAutonomous()
                 return True
             endif
             return RunSpecialMenuLoop()
@@ -438,14 +438,14 @@ Bool Function ProcessImplantChoice(Int msgChoice)
         return False
     endif
 
-    if msgChoice == MenuAbadonIndex
-        if OpenAbadon()
+    if msgChoice == MenuAutonomousIndex
+        if OpenAutonomous()
             return True
         endif
         return RunSpecialMenuLoop()
     elseif msgChoice == MenuBackIndex
         return False
-    elseif IsAbadonActive()
+    elseif IsAutonomousActive()
         ; The Master owns the implant and picks its strength while the contract runs; no mode or strength entry applies.
         return False
     elseif msgChoice == MenuOff
@@ -495,10 +495,10 @@ Bool Function ProcessImplantChoice(Int msgChoice)
     return True
 EndFunction
 
-Bool Function OpenAbadon()
-    GooBelt_AbadonMasterScript loc_ab = AbadonMaster()
+Bool Function OpenAutonomous()
+    GooBelt_AutonomousMasterScript loc_ab = AutonomousMaster()
     if !loc_ab
-        Debug.Notification("The Abadon Master is not ready.")
+        Debug.Notification("The Autonomous Master is not ready.")
     elseif loc_ab.IsActive()
         return loc_ab.OpenStatus()
     else
@@ -516,8 +516,8 @@ Bool Function RunSpecialMenuLoop()
         if loc_choice == MenuBackIndex
             return False
         endif
-        if loc_choice == MenuAbadonIndex
-            if OpenAbadon()
+        if loc_choice == MenuAutonomousIndex
+            if OpenAutonomous()
                 return True
             endif
         elseif ProcessImplantChoice(loc_choice)
@@ -549,8 +549,8 @@ Function UpdateImplantMenu()
     endif
 
     Bool loc_belt = IsBeltWorn(loc_wearer)
-    Bool loc_abEntry = ShowsAbadonEntry(loc_wearer)
-    Bool loc_abActive = IsAbadonActive()
+    Bool loc_abEntry = ShowsAutonomousEntry(loc_wearer)
+    Bool loc_abActive = IsAutonomousActive()
 
     if loc_belt
         UDCDmain.currentDeviceMenu_switch1 = False
@@ -572,7 +572,7 @@ Function UpdateImplantMenu()
         return
     endif
 
-    ; During a contract the Master owns the modes and the strength; only the Abadon Master entry and Back stay.
+    ; During a contract the Master owns the modes and the strength; only the Autonomous Master entry and Back stay.
     UDCDmain.currentDeviceMenu_switch1 = !loc_abActive && _mode != ModeOff
     UDCDmain.currentDeviceMenu_switch2 = !loc_abActive && _mode != ModeManual
     UDCDmain.currentDeviceMenu_switch3 = !loc_abActive && _mode != ModeAutoRelief
@@ -609,7 +609,7 @@ Function OnUpdatePost(Float timePassed)
 EndFunction
 
 ; Runs from UD's device update and from the one-second ticker alias, so the 3 s shock and denial timers are real even
-; though UD's default device update is 5 s. The Abadon Master is driven by the ticker alias alone; this function must
+; though UD's default device update is 5 s. The Autonomous Master is driven by the ticker alias alone; this function must
 ; not call its Tick(), or the contract's Pet fit and completion waits can be re-entered.
 Function FastTick()
     Actor loc_wearer = GetWearer()

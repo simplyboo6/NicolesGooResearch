@@ -648,41 +648,41 @@ internal static class FormIds
     public static readonly FormKey McmRemoveRingMsg = Id(0x000AF8);
     public static readonly FormKey McmInstallRingMsg = Id(0x000AF9);
 
-    // The Abadon Master contract (docs/spec/devices/abadon-master.md), after the MCM block: the mandatory belt pair, the
+    // The Autonomous Master contract (docs/spec/devices/autonomous-master.md), after the MCM block: the mandatory belt pair, the
     // controller quest, the contract messages and the early-release status message, the pet suit pair and the mark.
-    public static readonly FormKey AbadonBeltInventory = Id(0x000AFA);
-    public static readonly FormKey AbadonBeltRendered = Id(0x000AFB);
-    public static readonly FormKey AbadonMasterQuest = Id(0x000AFC);
-    public static readonly FormKey AbadonTermsMsg = Id(0x000AFD);
-    public static readonly FormKey AbadonStrictnessMsg = Id(0x000AFE);
-    public static readonly FormKey AbadonConfinementMsg = Id(0x000AFF);
-    public static readonly FormKey AbadonConfirmMsg = Id(0x000B01);
-    public static readonly FormKey AbadonStatusMsg = Id(0x000B02);
-    public static readonly FormKey AbadonPetSuitInventory = Id(0x000B03);
-    public static readonly FormKey AbadonPetSuitRendered = Id(0x000B04);
-    public static readonly FormKey AbadonPetMark = Id(0x000B05);
-    // Abadon Master's Steel set, separate piercings and plugs (docs/spec/devices/abadon-master.md).
-    public static readonly FormKey AbadonBraInventory = Id(0x000B06);
-    public static readonly FormKey AbadonBraRendered = Id(0x000B07);
-    public static readonly FormKey AbadonCollarInventory = Id(0x000B08);
-    public static readonly FormKey AbadonCollarRendered = Id(0x000B09);
-    public static readonly FormKey AbadonArmCuffsInventory = Id(0x000B0A);
-    public static readonly FormKey AbadonArmCuffsRendered = Id(0x000B0B);
-    public static readonly FormKey AbadonLegCuffsInventory = Id(0x000B0C);
-    public static readonly FormKey AbadonLegCuffsRendered = Id(0x000B0D);
-    public static readonly FormKey AbadonGenitalPiercingInventory = Id(0x000B0E);
-    public static readonly FormKey AbadonGenitalPiercingRendered = Id(0x000B0F);
-    public static readonly FormKey AbadonNipplePiercingInventory = Id(0x000B10);
-    public static readonly FormKey AbadonNipplePiercingRendered = Id(0x000B11);
-    public static readonly FormKey AbadonPlugVaginalInventory = Id(0x000B12);
-    public static readonly FormKey AbadonPlugVaginalRendered = Id(0x000B13);
-    public static readonly FormKey AbadonPlugAnalInventory = Id(0x000B14);
-    public static readonly FormKey AbadonPlugAnalRendered = Id(0x000B15);
-    public static readonly FormKey AbadonGearMsg = Id(0x000B16);
-    public static readonly FormKey AbadonStatusBackMsg = Id(0x000B17);
+    public static readonly FormKey AutonomousBeltInventory = Id(0x000AFA);
+    public static readonly FormKey AutonomousBeltRendered = Id(0x000AFB);
+    public static readonly FormKey AutonomousMasterQuest = Id(0x000AFC);
+    public static readonly FormKey AutonomousTermsMsg = Id(0x000AFD);
+    public static readonly FormKey AutonomousStrictnessMsg = Id(0x000AFE);
+    public static readonly FormKey AutonomousConfinementMsg = Id(0x000AFF);
+    public static readonly FormKey AutonomousConfirmMsg = Id(0x000B01);
+    public static readonly FormKey AutonomousStatusMsg = Id(0x000B02);
+    public static readonly FormKey AutonomousPetSuitInventory = Id(0x000B03);
+    public static readonly FormKey AutonomousPetSuitRendered = Id(0x000B04);
+    public static readonly FormKey AutonomousPetMark = Id(0x000B05);
+    // Autonomous Master's Steel set, separate piercings and plugs (docs/spec/devices/autonomous-master.md).
+    public static readonly FormKey AutonomousBraInventory = Id(0x000B06);
+    public static readonly FormKey AutonomousBraRendered = Id(0x000B07);
+    public static readonly FormKey AutonomousCollarInventory = Id(0x000B08);
+    public static readonly FormKey AutonomousCollarRendered = Id(0x000B09);
+    public static readonly FormKey AutonomousArmCuffsInventory = Id(0x000B0A);
+    public static readonly FormKey AutonomousArmCuffsRendered = Id(0x000B0B);
+    public static readonly FormKey AutonomousLegCuffsInventory = Id(0x000B0C);
+    public static readonly FormKey AutonomousLegCuffsRendered = Id(0x000B0D);
+    public static readonly FormKey AutonomousGenitalPiercingInventory = Id(0x000B0E);
+    public static readonly FormKey AutonomousGenitalPiercingRendered = Id(0x000B0F);
+    public static readonly FormKey AutonomousNipplePiercingInventory = Id(0x000B10);
+    public static readonly FormKey AutonomousNipplePiercingRendered = Id(0x000B11);
+    public static readonly FormKey AutonomousPlugVaginalInventory = Id(0x000B12);
+    public static readonly FormKey AutonomousPlugVaginalRendered = Id(0x000B13);
+    public static readonly FormKey AutonomousPlugAnalInventory = Id(0x000B14);
+    public static readonly FormKey AutonomousPlugAnalRendered = Id(0x000B15);
+    public static readonly FormKey AutonomousGearMsg = Id(0x000B16);
+    public static readonly FormKey AutonomousStatusBackMsg = Id(0x000B17);
     public static readonly FormKey McmRemoveImplantMsg = Id(0x000B18);
-    public static readonly FormKey McmRemoveAbadonGearMsg = Id(0x000B19);
-    public static readonly FormKey AbadonGearKeyword = Id(0x000B1A);
+    public static readonly FormKey McmRemoveAutonomousGearMsg = Id(0x000B19);
+    public static readonly FormKey AutonomousGearKeyword = Id(0x000B1A);
 
     // 0x000AEF was the GooBelt_TemperProbe debug global (T-probe 2), removed in 0.3.158 with the tempering feature; it stays retired, never reuse it.
 

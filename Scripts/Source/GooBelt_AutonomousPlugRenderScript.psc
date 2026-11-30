@@ -1,6 +1,6 @@
-Scriptname GooBelt_AbadonPlugRenderScript extends UD_CustomInflatablePlug_RenderScript
-{An Abadon Master plug (vaginal or anal): a real UD inflatable vibrating plug that only the contract drives. UD owns the
- widget, sound and rates; the Master calls AbadonVibrate/AbadonStopVibration and SetInflationLevel. The device never vibrates,
+Scriptname GooBelt_AutonomousPlugRenderScript extends UD_CustomInflatablePlug_RenderScript
+{An Autonomous Master plug (vaginal or anal): a real UD inflatable vibrating plug that only the contract drives. UD owns the
+ widget, sound and rates; the Master calls AutonomousVibrate/AutonomousStopVibration and SetInflationLevel. The device never vibrates,
  inflates or deflates on its own (canVibrate is permanently False, the pump and drift are off) and cannot be removed except by
  our scripted removal or UD's own "Unlock all". The passive arousing movement of UD's plug (UD_CustomPlug_RenderScript.psc:36-38)
  stays on: the Master's prevent-orgasm flag, not this script, stops the orgasm.}
@@ -8,18 +8,18 @@ Scriptname GooBelt_AbadonPlugRenderScript extends UD_CustomInflatablePlug_Render
 Keyword Property RemovalToken Auto
 ; Bound by the record. No key route exists, so only our scripted removals and UD's "Unlock all" take the plug off.
 Bool Property KeyUnlockable = False Auto
-; Bound by the record: the plug belongs to the Abadon Master's gear.
-Bool Property ObeysAbadonLock = False Auto
+; Bound by the record: the plug belongs to the Autonomous Master's gear.
+Bool Property ObeysAutonomousLock = False Auto
 
-; --- Driver API for the Abadon Master ---
+; --- Driver API for the Autonomous Master ---
 
-; Keeps the plug vibrating at aiStrength (0 stops it); safe to call every tick. See GooBelt_Utils.AbadonVibrateDevice.
-Function AbadonVibrate(Int aiStrength)
-    GooBelt_Utils.AbadonVibrateDevice(self, aiStrength)
+; Keeps the plug vibrating at aiStrength (0 stops it); safe to call every tick. See GooBelt_Utils.AutonomousVibrateDevice.
+Function AutonomousVibrate(Int aiStrength)
+    GooBelt_Utils.AutonomousVibrateDevice(self, aiStrength)
 EndFunction
 
-Function AbadonStopVibration()
-    GooBelt_Utils.AbadonStopDevice(self)
+Function AutonomousStopVibration()
+    GooBelt_Utils.AutonomousStopDevice(self)
 EndFunction
 
 ; Steps the plug to aiTarget (0-5) one level at a time with UD's own inflate and deflate, so UD keeps its widget, orgasm changes and

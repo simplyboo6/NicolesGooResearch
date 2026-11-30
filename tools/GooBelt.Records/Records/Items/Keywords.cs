@@ -28,11 +28,11 @@ internal static partial class Items
         deviousImplant.EditorID = "GooBelt_DeviousImplant";
         deviousImplant.Color = Color.Black;
 
-        // Marks the Abadon Master's summoned gear so its equip script can let our own belt/bra and their separate
+        // Marks the Autonomous Master's summoned gear so its equip script can let our own belt/bra and their separate
         // plugs/piercings coexist without letting foreign devices through.
-        var abadonGear = mod.Keywords.AddNew().WithFormKey(FormIds.AbadonGearKeyword);
-        abadonGear.EditorID = "GooBelt_AbadonGear";
-        abadonGear.Color = Color.Black;
+        var autonomousGear = mod.Keywords.AddNew().WithFormKey(FormIds.AutonomousGearKeyword);
+        autonomousGear.EditorID = "GooBelt_AutonomousGear";
+        autonomousGear.Color = Color.Black;
     }
 
     public static void BuildSoulKey(SkyrimMod mod)

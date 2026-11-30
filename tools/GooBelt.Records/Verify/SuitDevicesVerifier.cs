@@ -142,7 +142,7 @@ internal static class SuitDevicesVerifier
                 .Select(armor => armor.EditorID ?? "")
                 .Order()
                 .SequenceEqual(SpareRenderedEditorIds.Order()));
-        context.Check("UD_LockList is absent on exactly the rendered records of the spare suit, Nicole's devices, her ring, the implant, the Abadon belt and the Abadon pet suit among ours that lack it",
+        context.Check("UD_LockList is absent on exactly the rendered records of the spare suit, Nicole's devices, her ring, the implant, the Autonomous belt and the Autonomous pet suit among ours that lack it",
             mod.Armors
                 .Where(armor => armor.EditorID?.EndsWith("_Rendered", StringComparison.Ordinal) == true && armor.VirtualMachineAdapter is not null
                     && armor.VirtualMachineAdapter.Scripts.Any(script => script.Properties.Any(property => property.Name == "UD_LockList")) == false)
@@ -150,11 +150,11 @@ internal static class SuitDevicesVerifier
                 .Order()
                 .SequenceEqual(SpareRenderedEditorIds.Concat(NicolePieceRenderedEditorIds)
                     .Append("GooBelt_NicoleRing_Rendered").Append("GooBelt_Implant_Rendered")
-                    .Append("GooBelt_AbadonBelt_Rendered").Append("GooBelt_AbadonPetSuit_Rendered")
-                    .Append("GooBelt_AbadonBra_Rendered").Append("GooBelt_AbadonCollar_Rendered")
-                    .Append("GooBelt_AbadonArmCuffs_Rendered").Append("GooBelt_AbadonLegCuffs_Rendered")
-                    .Append("GooBelt_AbadonGenitalPiercing_Rendered").Append("GooBelt_AbadonNipplePiercing_Rendered")
-                    .Append("GooBelt_AbadonPlugVaginal_Rendered").Append("GooBelt_AbadonPlugAnal_Rendered").Order()));
+                    .Append("GooBelt_AutonomousBelt_Rendered").Append("GooBelt_AutonomousPetSuit_Rendered")
+                    .Append("GooBelt_AutonomousBra_Rendered").Append("GooBelt_AutonomousCollar_Rendered")
+                    .Append("GooBelt_AutonomousArmCuffs_Rendered").Append("GooBelt_AutonomousLegCuffs_Rendered")
+                    .Append("GooBelt_AutonomousGenitalPiercing_Rendered").Append("GooBelt_AutonomousNipplePiercing_Rendered")
+                    .Append("GooBelt_AutonomousPlugVaginal_Rendered").Append("GooBelt_AutonomousPlugAnal_Rendered").Order()));
 
         // The spare piece is in the four rendered lists exactly like the Black piece of its type (the list order is in SoulGooVerifier).
         foreach (var (editorId, index) in new[] { ("GooBelt_SoulGooCatsuitsRendered", 0), ("GooBelt_SoulGooGlovesRendered", 1), ("GooBelt_SoulGooBootsRendered", 2), ("GooBelt_SoulGooHoodsRendered", 3) })

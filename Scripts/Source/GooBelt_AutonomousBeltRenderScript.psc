@@ -1,10 +1,10 @@
-Scriptname GooBelt_AbadonBeltRenderScript extends GooBelt_DeviceRenderScript
-{The Abadon Master's belt, mandatory for the contract. A real DD belt that seals the wearer and gives the Master its discipline
- shock when the implant cannot. The plugs and piercings are separate UD devices (GooBelt_AbadonPlugRenderScript and
- GooBelt_AbadonPiercingRenderScript); the belt itself never vibrates or inflates anything.}
+Scriptname GooBelt_AutonomousBeltRenderScript extends GooBelt_DeviceRenderScript
+{The Autonomous Master's belt, mandatory for the contract. A real DD belt that seals the wearer and gives the Master its discipline
+ shock when the implant cannot. The plugs and piercings are separate UD devices (GooBelt_AutonomousPlugRenderScript and
+ GooBelt_AutonomousPiercingRenderScript); the belt itself never vibrates or inflates anything.}
 
 String Function ShockKey() Global
-    return "GooBelt.Abadon.BeltShock"
+    return "GooBelt.Autonomous.BeltShock"
 EndFunction
 
 Function PlugShock()

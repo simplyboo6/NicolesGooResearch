@@ -332,9 +332,9 @@ internal static partial class Items
             script.Properties.Add(BuildHelpers.BoolProperty("ObeysWardedLockout", true));
         }
 
-        if (spec.ObeysAbadonLock)
+        if (spec.ObeysAutonomousLock)
         {
-            script.Properties.Add(BuildHelpers.BoolProperty("ObeysAbadonLock", true));
+            script.Properties.Add(BuildHelpers.BoolProperty("ObeysAutonomousLock", true));
         }
 
         if (spec.IsWarded)

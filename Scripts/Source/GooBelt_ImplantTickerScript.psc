@@ -9,7 +9,7 @@ Event OnInit()
 EndEvent
 
 Event OnPlayerLoadGame()
-    GooBelt_AbadonMasterScript loc_ab = GooBelt_Utils.AbadonMaster()
+    GooBelt_AutonomousMasterScript loc_ab = GooBelt_Utils.AutonomousMaster()
     if loc_ab
         loc_ab.OnLoadReset()
     endif
@@ -17,9 +17,9 @@ Event OnPlayerLoadGame()
 EndEvent
 
 Event OnUpdate()
-    ; The Abadon Master owns this one driver even when the implant has just been forced off; it can then end the
+    ; The Autonomous Master owns this one driver even when the implant has just been forced off; it can then end the
     ; contract and lift the Warded/belt holds.
-    GooBelt_AbadonMasterScript loc_ab = GooBelt_Utils.AbadonMaster()
+    GooBelt_AutonomousMasterScript loc_ab = GooBelt_Utils.AutonomousMaster()
     if loc_ab
         loc_ab.Tick()
     endif

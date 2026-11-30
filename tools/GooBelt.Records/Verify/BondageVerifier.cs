@@ -79,18 +79,18 @@ internal static class BondageVerifier
 
         // Key unlocking is disabled on the nine colored restraints and the binding, the four spare suit pieces, Nicole's
         // twenty-nine devices (twenty-six pieces and three gags), the ring and the permanent implant, and nowhere else.
-        context.Check("KeyUnlockable is set (false) only on the nine colored restraints, the binding, the spare suit, the three large ball gags, Nicole's pieces, the ring, the implant, the Abadon belt and the Abadon pet suit (rendered records)",
+        context.Check("KeyUnlockable is set (false) only on the nine colored restraints, the binding, the spare suit, the three large ball gags, Nicole's pieces, the ring, the implant, the Autonomous belt and the Autonomous pet suit (rendered records)",
             mod.Armors.Where(armor => armor.VirtualMachineAdapter?.Scripts.Any(script => context.BoolProperty(script, "KeyUnlockable") == false) == true)
                 .Select(armor => armor.EditorID ?? "")
                 .Order()
                 .SequenceEqual(RestraintPrefixes.Select(prefix => $"{prefix}_Rendered")
                     .Concat(SuitDevicesVerifier.SpareRenderedEditorIds).Concat(SuitDevicesVerifier.NicoleRenderedEditorIds)
                     .Append("GooBelt_NicoleRing_Rendered").Append("GooBelt_Implant_Rendered")
-                    .Append("GooBelt_AbadonBelt_Rendered").Append("GooBelt_AbadonPetSuit_Rendered")
-                    .Append("GooBelt_AbadonBra_Rendered").Append("GooBelt_AbadonCollar_Rendered")
-                    .Append("GooBelt_AbadonArmCuffs_Rendered").Append("GooBelt_AbadonLegCuffs_Rendered")
-                    .Append("GooBelt_AbadonGenitalPiercing_Rendered").Append("GooBelt_AbadonNipplePiercing_Rendered")
-                    .Append("GooBelt_AbadonPlugVaginal_Rendered").Append("GooBelt_AbadonPlugAnal_Rendered").Order()));
+                    .Append("GooBelt_AutonomousBelt_Rendered").Append("GooBelt_AutonomousPetSuit_Rendered")
+                    .Append("GooBelt_AutonomousBra_Rendered").Append("GooBelt_AutonomousCollar_Rendered")
+                    .Append("GooBelt_AutonomousArmCuffs_Rendered").Append("GooBelt_AutonomousLegCuffs_Rendered")
+                    .Append("GooBelt_AutonomousGenitalPiercing_Rendered").Append("GooBelt_AutonomousNipplePiercing_Rendered")
+                    .Append("GooBelt_AutonomousPlugVaginal_Rendered").Append("GooBelt_AutonomousPlugAnal_Rendered").Order()));
         context.Check("KeyUnlockable is declared on exactly those 55 records",
             mod.Armors.Count(armor => armor.VirtualMachineAdapter?.Scripts.Any(script => script.Properties.Any(property => property.Name == "KeyUnlockable")) == true) == 55);
 

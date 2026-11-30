@@ -1,5 +1,5 @@
-Scriptname GooBelt_AbadonMasterScript extends Quest Conditional
-{The player-only Abadon Master contract (docs/spec/devices/abadon-master.md). State lives in StorageUtil on the player;
+Scriptname GooBelt_AutonomousMasterScript extends Quest Conditional
+{The player-only Autonomous Master contract (docs/spec/devices/autonomous-master.md). State lives in StorageUtil on the player;
  there are no script-level arrays. The implant's one-second ticker calls Tick().}
 
 Armor Property ImplantRendered Auto
@@ -46,7 +46,7 @@ Float Property PetTimeoutSeconds = 180.0 AutoReadOnly
 Int Property PetPlacementAttempts = 8 AutoReadOnly
 
 String Function K(String asName) Global
-    return GooBelt_Utils.AbadonKey(asName)
+    return GooBelt_Utils.AutonomousKey(asName)
 EndFunction
 
 Keyword Function LocKeyword(Int aiId) Global
@@ -85,60 +85,60 @@ Bool Function IsCompleted()
 EndFunction
 
 ; The Steel pieces and dependencies are resolved at runtime as a style choice: it keeps the controller VMAD small and
-; avoids a long property list. The Abadon controller does not exist on main saves, so this is not a compatibility path.
-Armor Function AbadonBeltInventory() Global
-    return Game.GetFormFromFile(GooBelt_FormIds.AbadonBeltInventoryId(), GooBelt_FormIds.GooBeltPlugin()) as Armor
+; avoids a long property list. The Autonomous controller does not exist on main saves, so this is not a compatibility path.
+Armor Function AutonomousBeltInventory() Global
+    return Game.GetFormFromFile(GooBelt_FormIds.AutonomousBeltInventoryId(), GooBelt_FormIds.GooBeltPlugin()) as Armor
 EndFunction
-Armor Function AbadonBeltRendered() Global
-    return Game.GetFormFromFile(GooBelt_FormIds.AbadonBeltRenderedId(), GooBelt_FormIds.GooBeltPlugin()) as Armor
+Armor Function AutonomousBeltRendered() Global
+    return Game.GetFormFromFile(GooBelt_FormIds.AutonomousBeltRenderedId(), GooBelt_FormIds.GooBeltPlugin()) as Armor
 EndFunction
-Armor Function AbadonBraInventory() Global
-    return Game.GetFormFromFile(GooBelt_FormIds.AbadonBraInventoryId(), GooBelt_FormIds.GooBeltPlugin()) as Armor
+Armor Function AutonomousBraInventory() Global
+    return Game.GetFormFromFile(GooBelt_FormIds.AutonomousBraInventoryId(), GooBelt_FormIds.GooBeltPlugin()) as Armor
 EndFunction
-Armor Function AbadonBraRendered() Global
-    return Game.GetFormFromFile(GooBelt_FormIds.AbadonBraRenderedId(), GooBelt_FormIds.GooBeltPlugin()) as Armor
+Armor Function AutonomousBraRendered() Global
+    return Game.GetFormFromFile(GooBelt_FormIds.AutonomousBraRenderedId(), GooBelt_FormIds.GooBeltPlugin()) as Armor
 EndFunction
-Armor Function AbadonCollarInventory() Global
-    return Game.GetFormFromFile(GooBelt_FormIds.AbadonCollarInventoryId(), GooBelt_FormIds.GooBeltPlugin()) as Armor
+Armor Function AutonomousCollarInventory() Global
+    return Game.GetFormFromFile(GooBelt_FormIds.AutonomousCollarInventoryId(), GooBelt_FormIds.GooBeltPlugin()) as Armor
 EndFunction
-Armor Function AbadonCollarRendered() Global
-    return Game.GetFormFromFile(GooBelt_FormIds.AbadonCollarRenderedId(), GooBelt_FormIds.GooBeltPlugin()) as Armor
+Armor Function AutonomousCollarRendered() Global
+    return Game.GetFormFromFile(GooBelt_FormIds.AutonomousCollarRenderedId(), GooBelt_FormIds.GooBeltPlugin()) as Armor
 EndFunction
-Armor Function AbadonArmCuffsInventory() Global
-    return Game.GetFormFromFile(GooBelt_FormIds.AbadonArmCuffsInventoryId(), GooBelt_FormIds.GooBeltPlugin()) as Armor
+Armor Function AutonomousArmCuffsInventory() Global
+    return Game.GetFormFromFile(GooBelt_FormIds.AutonomousArmCuffsInventoryId(), GooBelt_FormIds.GooBeltPlugin()) as Armor
 EndFunction
-Armor Function AbadonArmCuffsRendered() Global
-    return Game.GetFormFromFile(GooBelt_FormIds.AbadonArmCuffsRenderedId(), GooBelt_FormIds.GooBeltPlugin()) as Armor
+Armor Function AutonomousArmCuffsRendered() Global
+    return Game.GetFormFromFile(GooBelt_FormIds.AutonomousArmCuffsRenderedId(), GooBelt_FormIds.GooBeltPlugin()) as Armor
 EndFunction
-Armor Function AbadonLegCuffsInventory() Global
-    return Game.GetFormFromFile(GooBelt_FormIds.AbadonLegCuffsInventoryId(), GooBelt_FormIds.GooBeltPlugin()) as Armor
+Armor Function AutonomousLegCuffsInventory() Global
+    return Game.GetFormFromFile(GooBelt_FormIds.AutonomousLegCuffsInventoryId(), GooBelt_FormIds.GooBeltPlugin()) as Armor
 EndFunction
-Armor Function AbadonLegCuffsRendered() Global
-    return Game.GetFormFromFile(GooBelt_FormIds.AbadonLegCuffsRenderedId(), GooBelt_FormIds.GooBeltPlugin()) as Armor
+Armor Function AutonomousLegCuffsRendered() Global
+    return Game.GetFormFromFile(GooBelt_FormIds.AutonomousLegCuffsRenderedId(), GooBelt_FormIds.GooBeltPlugin()) as Armor
 EndFunction
-Armor Function AbadonGenitalPiercingInventory() Global
-    return Game.GetFormFromFile(GooBelt_FormIds.AbadonGenitalPiercingInventoryId(), GooBelt_FormIds.GooBeltPlugin()) as Armor
+Armor Function AutonomousGenitalPiercingInventory() Global
+    return Game.GetFormFromFile(GooBelt_FormIds.AutonomousGenitalPiercingInventoryId(), GooBelt_FormIds.GooBeltPlugin()) as Armor
 EndFunction
-Armor Function AbadonGenitalPiercingRendered() Global
-    return Game.GetFormFromFile(GooBelt_FormIds.AbadonGenitalPiercingRenderedId(), GooBelt_FormIds.GooBeltPlugin()) as Armor
+Armor Function AutonomousGenitalPiercingRendered() Global
+    return Game.GetFormFromFile(GooBelt_FormIds.AutonomousGenitalPiercingRenderedId(), GooBelt_FormIds.GooBeltPlugin()) as Armor
 EndFunction
-Armor Function AbadonNipplePiercingInventory() Global
-    return Game.GetFormFromFile(GooBelt_FormIds.AbadonNipplePiercingInventoryId(), GooBelt_FormIds.GooBeltPlugin()) as Armor
+Armor Function AutonomousNipplePiercingInventory() Global
+    return Game.GetFormFromFile(GooBelt_FormIds.AutonomousNipplePiercingInventoryId(), GooBelt_FormIds.GooBeltPlugin()) as Armor
 EndFunction
-Armor Function AbadonNipplePiercingRendered() Global
-    return Game.GetFormFromFile(GooBelt_FormIds.AbadonNipplePiercingRenderedId(), GooBelt_FormIds.GooBeltPlugin()) as Armor
+Armor Function AutonomousNipplePiercingRendered() Global
+    return Game.GetFormFromFile(GooBelt_FormIds.AutonomousNipplePiercingRenderedId(), GooBelt_FormIds.GooBeltPlugin()) as Armor
 EndFunction
-Armor Function AbadonPlugVaginalInventory() Global
-    return Game.GetFormFromFile(GooBelt_FormIds.AbadonPlugVaginalInventoryId(), GooBelt_FormIds.GooBeltPlugin()) as Armor
+Armor Function AutonomousPlugVaginalInventory() Global
+    return Game.GetFormFromFile(GooBelt_FormIds.AutonomousPlugVaginalInventoryId(), GooBelt_FormIds.GooBeltPlugin()) as Armor
 EndFunction
-Armor Function AbadonPlugVaginalRendered() Global
-    return Game.GetFormFromFile(GooBelt_FormIds.AbadonPlugVaginalRenderedId(), GooBelt_FormIds.GooBeltPlugin()) as Armor
+Armor Function AutonomousPlugVaginalRendered() Global
+    return Game.GetFormFromFile(GooBelt_FormIds.AutonomousPlugVaginalRenderedId(), GooBelt_FormIds.GooBeltPlugin()) as Armor
 EndFunction
-Armor Function AbadonPlugAnalInventory() Global
-    return Game.GetFormFromFile(GooBelt_FormIds.AbadonPlugAnalInventoryId(), GooBelt_FormIds.GooBeltPlugin()) as Armor
+Armor Function AutonomousPlugAnalInventory() Global
+    return Game.GetFormFromFile(GooBelt_FormIds.AutonomousPlugAnalInventoryId(), GooBelt_FormIds.GooBeltPlugin()) as Armor
 EndFunction
-Armor Function AbadonPlugAnalRendered() Global
-    return Game.GetFormFromFile(GooBelt_FormIds.AbadonPlugAnalRenderedId(), GooBelt_FormIds.GooBeltPlugin()) as Armor
+Armor Function AutonomousPlugAnalRendered() Global
+    return Game.GetFormFromFile(GooBelt_FormIds.AutonomousPlugAnalRenderedId(), GooBelt_FormIds.GooBeltPlugin()) as Armor
 EndFunction
 
 Bool Function CanShowEarlyReleaseEntry()
@@ -164,7 +164,7 @@ GooBelt_ImplantRenderScript Function WornImplant()
     return loc_ud.getDeviceByRender(loc_player, ImplantRendered) as GooBelt_ImplantRenderScript
 EndFunction
 
-GooBelt_AbadonBeltRenderScript Function WornBelt()
+GooBelt_AutonomousBeltRenderScript Function WornBelt()
     UDCustomDeviceMain loc_ud = GooBelt_Utils.UdMain()
     Actor loc_player = Game.GetPlayer()
     if !loc_ud || !loc_player || !BeltRendered
@@ -174,13 +174,13 @@ GooBelt_AbadonBeltRenderScript Function WornBelt()
     if !IsActive()
         return None
     endif
-    return loc_ud.getDeviceByRender(loc_player, BeltRendered) as GooBelt_AbadonBeltRenderScript
+    return loc_ud.getDeviceByRender(loc_player, BeltRendered) as GooBelt_AutonomousBeltRenderScript
 EndFunction
 
-; The live UD device of one worn Abadon plug or piercing, or None. UD logs an error for a render the wearer does not carry, hence the
+; The live UD device of one worn Autonomous plug or piercing, or None. UD logs an error for a render the wearer does not carry, hence the
 ; item-count guard, and an entry UD marked unlocked or removed is a leftover that a later re-lock sits behind (see
 ; GooBelt_Utils.FinishUDRemoval).
-UD_CustomDevice_RenderScript Function LiveAbadonDevice(Armor akRendered)
+UD_CustomDevice_RenderScript Function LiveAutonomousDevice(Armor akRendered)
     UDCustomDeviceMain loc_ud = GooBelt_Utils.UdMain()
     Actor loc_player = Game.GetPlayer()
     if !loc_ud || !loc_player || !akRendered || !IsActive() || loc_player.GetItemCount(akRendered) <= 0
@@ -193,58 +193,58 @@ UD_CustomDevice_RenderScript Function LiveAbadonDevice(Armor akRendered)
     return loc_device
 EndFunction
 
-GooBelt_AbadonPlugRenderScript Function WornVaginalPlug()
-    return LiveAbadonDevice(AbadonPlugVaginalRendered()) as GooBelt_AbadonPlugRenderScript
+GooBelt_AutonomousPlugRenderScript Function WornVaginalPlug()
+    return LiveAutonomousDevice(AutonomousPlugVaginalRendered()) as GooBelt_AutonomousPlugRenderScript
 EndFunction
 
-GooBelt_AbadonPlugRenderScript Function WornAnalPlug()
-    return LiveAbadonDevice(AbadonPlugAnalRendered()) as GooBelt_AbadonPlugRenderScript
+GooBelt_AutonomousPlugRenderScript Function WornAnalPlug()
+    return LiveAutonomousDevice(AutonomousPlugAnalRendered()) as GooBelt_AutonomousPlugRenderScript
 EndFunction
 
-GooBelt_AbadonPiercingRenderScript Function WornGenitalPiercing()
-    return LiveAbadonDevice(AbadonGenitalPiercingRendered()) as GooBelt_AbadonPiercingRenderScript
+GooBelt_AutonomousPiercingRenderScript Function WornGenitalPiercing()
+    return LiveAutonomousDevice(AutonomousGenitalPiercingRendered()) as GooBelt_AutonomousPiercingRenderScript
 EndFunction
 
-GooBelt_AbadonPiercingRenderScript Function WornNipplePiercings()
-    return LiveAbadonDevice(AbadonNipplePiercingRendered()) as GooBelt_AbadonPiercingRenderScript
+GooBelt_AutonomousPiercingRenderScript Function WornNipplePiercings()
+    return LiveAutonomousDevice(AutonomousNipplePiercingRendered()) as GooBelt_AutonomousPiercingRenderScript
 EndFunction
 
-; Keeps every worn Abadon plug and piercing vibrating at aiStrength (0 stops them). False when none is worn, so the caller can
+; Keeps every worn Autonomous plug and piercing vibrating at aiStrength (0 stops them). False when none is worn, so the caller can
 ; fall back to the implant.
-Bool Function VibrateAbadonDevices(Int aiStrength)
+Bool Function VibrateAutonomousDevices(Int aiStrength)
     Bool loc_any = False
-    GooBelt_AbadonPlugRenderScript loc_vaginal = WornVaginalPlug()
+    GooBelt_AutonomousPlugRenderScript loc_vaginal = WornVaginalPlug()
     if loc_vaginal
-        loc_vaginal.AbadonVibrate(aiStrength)
+        loc_vaginal.AutonomousVibrate(aiStrength)
         loc_any = True
     endif
-    GooBelt_AbadonPlugRenderScript loc_anal = WornAnalPlug()
+    GooBelt_AutonomousPlugRenderScript loc_anal = WornAnalPlug()
     if loc_anal
-        loc_anal.AbadonVibrate(aiStrength)
+        loc_anal.AutonomousVibrate(aiStrength)
         loc_any = True
     endif
-    GooBelt_AbadonPiercingRenderScript loc_genital = WornGenitalPiercing()
+    GooBelt_AutonomousPiercingRenderScript loc_genital = WornGenitalPiercing()
     if loc_genital
-        loc_genital.AbadonVibrate(aiStrength)
+        loc_genital.AutonomousVibrate(aiStrength)
         loc_any = True
     endif
-    GooBelt_AbadonPiercingRenderScript loc_nipples = WornNipplePiercings()
+    GooBelt_AutonomousPiercingRenderScript loc_nipples = WornNipplePiercings()
     if loc_nipples
-        loc_nipples.AbadonVibrate(aiStrength)
+        loc_nipples.AutonomousVibrate(aiStrength)
         loc_any = True
     endif
     return loc_any
 EndFunction
 
 ; Sets both worn plugs to one inflation level (0-5). False when no plug is worn. abRaiseOnly leaves a plug already above aiLevel as it is.
-Bool Function InflateAbadonPlugs(Int aiLevel, Bool abRaiseOnly = False)
+Bool Function InflateAutonomousPlugs(Int aiLevel, Bool abRaiseOnly = False)
     Bool loc_any = False
-    GooBelt_AbadonPlugRenderScript loc_vaginal = WornVaginalPlug()
+    GooBelt_AutonomousPlugRenderScript loc_vaginal = WornVaginalPlug()
     if loc_vaginal
         loc_vaginal.SetInflationLevel(aiLevel, abRaiseOnly)
         loc_any = True
     endif
-    GooBelt_AbadonPlugRenderScript loc_anal = WornAnalPlug()
+    GooBelt_AutonomousPlugRenderScript loc_anal = WornAnalPlug()
     if loc_anal
         loc_anal.SetInflationLevel(aiLevel, abRaiseOnly)
         loc_any = True
@@ -260,7 +260,7 @@ EndFunction
 Function BeginContractFlow()
     Actor loc_player = Game.GetPlayer()
     if !loc_player || !ImplantWorn()
-        Debug.Notification("The implant must be worn to contract with the Abadon Master.")
+        Debug.Notification("The implant must be worn to contract with the Autonomous Master.")
         return
     endif
     if IsActive()
@@ -369,24 +369,24 @@ Bool Function OpenStatus()
             Complete(True, False)
             return True
         elseif loc_pick == 1
-            ManageAbadonGear()
+            ManageAutonomousGear()
         endif
     else
-        Message loc_back = Game.GetFormFromFile(GooBelt_FormIds.AbadonStatusBackMsgId(), GooBelt_FormIds.GooBeltPlugin()) as Message
+        Message loc_back = Game.GetFormFromFile(GooBelt_FormIds.AutonomousStatusBackMsgId(), GooBelt_FormIds.GooBeltPlugin()) as Message
         if loc_back
             loc_pick = loc_back.Show()
         else
             Debug.MessageBox(StatusText())
         endif
         if loc_pick == 0
-            ManageAbadonGear()
+            ManageAutonomousGear()
         endif
     endif
     return False
 EndFunction
 
 String Function SummaryText(Int aiEarly, Int aiStrict, Int aiConfine)
-    String loc_text = "The Abadon Master's terms:\n"
+    String loc_text = "The Autonomous Master's terms:\n"
     loc_text += "Early release: " + YesNo(aiEarly == 1) + "\n"
     loc_text += "Strictness: " + StrictnessName(aiStrict) + "\n"
     loc_text += "Confinement: " + ConfinementName(aiConfine) + "\n"
@@ -396,15 +396,15 @@ EndFunction
 String Function StatusText()
     Actor loc_player = Game.GetPlayer()
     if !loc_player
-        return "The Abadon Master is silent."
+        return "The Autonomous Master is silent."
     endif
     if !IsActive()
         if IsCompleted()
-            return "The Abadon Master has released you."
+            return "The Autonomous Master has released you."
         endif
         return "No contract is active."
     endif
-    String loc_text = "Abadon Master contract\n"
+    String loc_text = "Autonomous Master contract\n"
     loc_text += "Strictness: " + StrictnessName(StorageUtil.GetIntValue(loc_player, K("Strictness"), 0)) + "\n"
     loc_text += "Confinement: " + ConfinementName(StorageUtil.GetIntValue(loc_player, K("Confinement"), 0)) + "\n"
     loc_text += "Remaining: " + FormatDays(StorageUtil.GetFloatValue(loc_player, K("RemainingDays"), 0.0)) + " days\n"
@@ -440,7 +440,7 @@ String Function ShortStatus()
         return ""
     endif
     Actor loc_player = Game.GetPlayer()
-    String loc_text = "AB: " + FormatDays(StorageUtil.GetFloatValue(loc_player, K("RemainingDays"), 0.0)) + " d"
+    String loc_text = "AM: " + FormatDays(StorageUtil.GetFloatValue(loc_player, K("RemainingDays"), 0.0)) + " d"
     Int loc_directive = StorageUtil.GetIntValue(loc_player, K("Directive"), 0)
     if loc_directive == DirectivePet
         loc_text += " | Pet"
@@ -516,12 +516,12 @@ Bool Function StartContract(Int aiEarly, Int aiStrict, Int aiConfine)
     StorageUtil.SetIntValue(loc_player, K("StartFittedBelt"), (!loc_hadBelt) as Int)
     if !FitBelt(loc_player)
         CleanStarting()
-        Debug.Notification("The Abadon Master's belt would not settle; the contract was not sealed.")
+        Debug.Notification("The Autonomous Master's belt would not settle; the contract was not sealed.")
         return False
     endif
     if !FitMandatoryGear(loc_player)
         CleanStarting()
-        Debug.Notification("The Abadon Master's plugs or piercing would not settle; the contract was not sealed.")
+        Debug.Notification("The Autonomous Master's plugs or piercing would not settle; the contract was not sealed.")
         return False
     endif
 
@@ -531,7 +531,7 @@ Bool Function StartContract(Int aiEarly, Int aiStrict, Int aiConfine)
     StorageUtil.SetIntValue(loc_player, K("Completed"), 0)
     StorageUtil.SetIntValue(loc_player, K("Active"), 1)
     ActiveState = True
-    Debug.Notification("The Abadon Master's terms are sealed.")
+    Debug.Notification("The Autonomous Master's terms are sealed.")
     return True
 EndFunction
 
@@ -545,7 +545,7 @@ Function CleanStarting()
     if StorageUtil.GetIntValue(loc_player, K("StartFittedBelt"), 0) == 1 && BeltInventory && BeltRendered
         GooBelt_Utils.RemoveDeviceWithRetries(loc_player, GooBelt_Utils.UdMain(), BeltInventory, BeltRendered, \
             None, True, False, GooBelt_Utils.MaxRemoveAttempts(), GooBelt_Utils.DeviceTimeoutSeconds(), \
-            GooBelt_Utils.DevicePollSeconds(), GooBelt_Utils.RemoveSettleSeconds(), "Abadon start cleanup", True)
+            GooBelt_Utils.DevicePollSeconds(), GooBelt_Utils.RemoveSettleSeconds(), "Autonomous start cleanup", True)
     endif
     StorageUtil.SetIntValue(loc_player, K("StartFittedBelt"), 0)
 EndFunction
@@ -592,15 +592,15 @@ Function CompleteInternal(Bool abEarly, Bool abDebug)
         StorageUtil.SetIntValue(loc_player, K("RewardPending"), 0)
     endif
     if abEarly
-        Debug.Notification("The Abadon Master lets you go early.")
+        Debug.Notification("The Autonomous Master lets you go early.")
     else
-        Debug.Notification("The Abadon Master's contract is complete.")
+        Debug.Notification("The Autonomous Master's contract is complete.")
     endif
 EndFunction
 
 Function EndDebug()
     if !IsActive()
-        Debug.Notification("No Abadon Master contract is active.")
+        Debug.Notification("No Autonomous Master contract is active.")
         return
     endif
     Complete(False, True)
@@ -608,7 +608,7 @@ EndFunction
 
 Function CompleteDebug()
     if !IsActive()
-        Debug.Notification("No Abadon Master contract is active.")
+        Debug.Notification("No Autonomous Master contract is active.")
         return
     endif
     StorageUtil.SetFloatValue(Game.GetPlayer(), K("RemainingDays"), 0.0)
@@ -709,8 +709,8 @@ Function TickInternal()
         endif
         StorageUtil.SetFloatValue(loc_player, K("MandatoryGearRetryRemaining"), loc_gearRetry)
     endif
-    if loc_gearRetry <= 0.0 && GearWorn(BeltRendered) && (!GearWorn(AbadonPlugVaginalRendered()) \
-        || !GearWorn(AbadonPlugAnalRendered()) || !GearWorn(AbadonGenitalPiercingRendered()))
+    if loc_gearRetry <= 0.0 && GearWorn(BeltRendered) && (!GearWorn(AutonomousPlugVaginalRendered()) \
+        || !GearWorn(AutonomousPlugAnalRendered()) || !GearWorn(AutonomousGenitalPiercingRendered()))
         if !FitMandatoryGear(loc_player)
             StorageUtil.SetFloatValue(loc_player, K("MandatoryGearRetryRemaining"), 10.0)
         endif
@@ -763,9 +763,9 @@ Function ManageOrgasmControl(Actor akPlayer, Float afRealDelta)
     if loc_progress >= 0.85 && loc_cooldown <= 0.0
         GooBelt_ImplantRenderScript loc_implant = WornImplant()
         if loc_implant
-            loc_implant.AbadonShock()
+            loc_implant.AutonomousShock()
         else
-            GooBelt_AbadonBeltRenderScript loc_belt = WornBelt()
+            GooBelt_AutonomousBeltRenderScript loc_belt = WornBelt()
             if loc_belt
                 loc_belt.PlugShock()
             endif
@@ -989,7 +989,7 @@ Function StartDirective(Actor akPlayer)
     if loc_pick == DirectivePet
         StartPet(akPlayer)
     endif
-    Debug.MessageBox("The Abadon Master: " + DirectiveInstruction(loc_pick))
+    Debug.MessageBox("The Autonomous Master: " + DirectiveInstruction(loc_pick))
     StorageUtil.SetFloatValue(akPlayer, K("DirectiveStartGrace"), 5.0)
 EndFunction
 
@@ -1074,7 +1074,7 @@ Function TickDenial(Actor akPlayer, Float afRealDelta)
         ; was already near the edge from ending it instantly.
         if loc_raw >= loc_capacity * 0.999 && loc_raw > StorageUtil.GetFloatValue(akPlayer, K("DenialStartProgress"), 0.0)
             StorageUtil.SetIntValue(akPlayer, K("DenialBlocked"), 1)
-            Debug.Notification("The Abadon Master blocks your orgasm.")
+            Debug.Notification("The Autonomous Master blocks your orgasm.")
             EndDenial(akPlayer)
         elseif !TeaseRunning(akPlayer)
             TeasePulse(akPlayer)
@@ -1105,7 +1105,7 @@ Function StartDenial(Actor akPlayer)
     StorageUtil.SetFloatValue(akPlayer, K("DenialCapacity"), OrgasmSystem.GetOrgasmVariable(akPlayer, 5))
     StorageUtil.SetFloatValue(akPlayer, K("DenialRemaining"), 0.0)
     TeasePulse(akPlayer)
-    Debug.Notification("The Abadon Master denies you.")
+    Debug.Notification("The Autonomous Master denies you.")
 EndFunction
 
 Function EndDenial(Actor akPlayer)
@@ -1171,7 +1171,7 @@ Function ClearPrevention(Actor akPlayer)
     OrgasmSystem.SetOrgasmFlags(akPlayer, Math.LogicalAnd(loc_flags, Math.LogicalNot(0x1)))
     GooBelt_ImplantRenderScript loc_implant = WornImplant()
     if loc_implant
-        loc_implant.AbadonClearPreventOrgasm()
+        loc_implant.AutonomousClearPreventOrgasm()
     endif
     StorageUtil.SetIntValue(akPlayer, K("PreventOwned"), 0)
 EndFunction
@@ -1189,12 +1189,12 @@ EndFunction
 Function TeasePulse(Actor akPlayer)
     Int loc_strength = Utility.RandomInt(10, 85)
     StorageUtil.SetIntValue(akPlayer, K("TeaseStrength"), loc_strength)
-    if VibrateAbadonDevices(loc_strength)
-        InflateAbadonPlugs(Utility.RandomInt(1, 3), True)
+    if VibrateAutonomousDevices(loc_strength)
+        InflateAutonomousPlugs(Utility.RandomInt(1, 3), True)
     else
         GooBelt_ImplantRenderScript loc_implant = WornImplant()
         if loc_implant
-            loc_implant.AbadonVibrate(loc_strength)
+            loc_implant.AutonomousVibrate(loc_strength)
         endif
     endif
     StorageUtil.SetFloatValue(akPlayer, K("TeaseRemaining"), 2.0)
@@ -1202,12 +1202,12 @@ EndFunction
 
 Function TeaseHigh(Actor akPlayer)
     StorageUtil.SetIntValue(akPlayer, K("TeaseStrength"), 85)
-    if VibrateAbadonDevices(85)
-        InflateAbadonPlugs(5, True)
+    if VibrateAutonomousDevices(85)
+        InflateAutonomousPlugs(5, True)
     else
         GooBelt_ImplantRenderScript loc_implant = WornImplant()
         if loc_implant
-            loc_implant.AbadonVibrate(85)
+            loc_implant.AutonomousVibrate(85)
         endif
     endif
     StorageUtil.SetFloatValue(akPlayer, K("TeaseRemaining"), 20.0)
@@ -1215,27 +1215,27 @@ EndFunction
 
 Function StopTease(Actor akPlayer)
     StorageUtil.SetIntValue(akPlayer, K("TeaseStrength"), 0)
-    if VibrateAbadonDevices(0)
-        InflateAbadonPlugs(0)
+    if VibrateAutonomousDevices(0)
+        InflateAutonomousPlugs(0)
     else
         GooBelt_ImplantRenderScript loc_implant = WornImplant()
         if loc_implant
-            loc_implant.AbadonStopVibration()
+            loc_implant.AutonomousStopVibration()
         endif
     endif
     StorageUtil.SetFloatValue(akPlayer, K("TeaseRemaining"), 0.0)
 EndFunction
 
-; Renews the devices' vibration lease while a tease runs (see GooBelt_Utils.AbadonVibrateDevice).
+; Renews the devices' vibration lease while a tease runs (see GooBelt_Utils.AutonomousVibrateDevice).
 Function ServiceTease(Actor akPlayer)
     Int loc_strength = StorageUtil.GetIntValue(akPlayer, K("TeaseStrength"), 0)
     if loc_strength > 0
-        VibrateAbadonDevices(loc_strength)
+        VibrateAutonomousDevices(loc_strength)
     endif
 EndFunction
 
 String Function AfterglowKey() Global
-    return "GooBelt.Abadon.Afterglow"
+    return "GooBelt.Autonomous.Afterglow"
 EndFunction
 
 Function TickTease(Actor akPlayer, Float afRealDelta)
@@ -1260,7 +1260,7 @@ EndFunction
 
 Function ApplyDiscipline(Int aiStrict, Int aiKind)
     Actor loc_player = Game.GetPlayer()
-    GooBelt_AbadonBeltRenderScript loc_belt = WornBelt()
+    GooBelt_AutonomousBeltRenderScript loc_belt = WornBelt()
     GooBelt_ImplantRenderScript loc_implant = WornImplant()
     Int loc_shocks = 0
     Bool loc_inflate = False
@@ -1287,16 +1287,16 @@ Function ApplyDiscipline(Int aiStrict, Int aiKind)
         if loc_belt
             loc_belt.PlugShock()
         elseif loc_implant
-            loc_implant.AbadonShock()
+            loc_implant.AutonomousShock()
         endif
         loc_i += 1
     endwhile
-    ; Inflation needs a worn Abadon plug; without one the shocks still land.
+    ; Inflation needs a worn Autonomous plug; without one the shocks still land.
     if loc_inflate
-        InflateAbadonPlugs(Utility.RandomInt(1, 3), True)
+        InflateAutonomousPlugs(Utility.RandomInt(1, 3), True)
     endif
     if loc_player
-        Debug.Notification("The Abadon Master disciplines you.")
+        Debug.Notification("The Autonomous Master disciplines you.")
     endif
 EndFunction
 
@@ -1375,7 +1375,7 @@ Function StartPet(Actor akPlayer)
         StorageUtil.SetFloatValue(akPlayer, K("NextIn"), 15.0)
         return
     endif
-    Debug.Notification("The Abadon Master: reach the mark within three minutes.")
+    Debug.Notification("The Autonomous Master: reach the mark within three minutes.")
 EndFunction
 
 Function UpdatePet(Actor akPlayer, Float afRealDelta)
@@ -1427,7 +1427,7 @@ Function AbortPet(Actor akPlayer, Bool abLinger)
         StorageUtil.SetIntValue(akPlayer, K("Demerits"), StorageUtil.GetIntValue(akPlayer, K("Demerits"), 0) + 1)
         AddSentenceDays(akPlayer, DemeritDays(loc_strict))
         ApplyDiscipline(loc_strict, 0)
-        Float loc_minutes = GooBelt_Utils.ConfigFloat("AbadonPetLingerMinutes", 3.0)
+        Float loc_minutes = GooBelt_Utils.ConfigFloat("AutonomousPetLingerMinutes", 3.0)
         StorageUtil.SetFloatValue(akPlayer, K("PetLingerRemaining"), loc_minutes * 60.0)
         StorageUtil.SetIntValue(akPlayer, K("Directive"), DirectiveNone)
         StorageUtil.SetFloatValue(akPlayer, K("NextIn"), NextDirectiveSeconds(loc_strict))
@@ -1451,14 +1451,14 @@ Function TickPetLinger(Actor akPlayer, Float afRealDelta)
     if InDanger(akPlayer)
         StorageUtil.SetFloatValue(akPlayer, K("PetLingerRemaining"), 0.0)
         RemovePetSuit()
-        Debug.Notification("The Abadon Master's pet suit releases you.")
+        Debug.Notification("The Autonomous Master's pet suit releases you.")
         return
     endif
     loc_left -= afRealDelta
     if loc_left <= 0.0
         StorageUtil.SetFloatValue(akPlayer, K("PetLingerRemaining"), 0.0)
         RemovePetSuit()
-        Debug.Notification("The Abadon Master's pet suit releases you.")
+        Debug.Notification("The Autonomous Master's pet suit releases you.")
     else
         StorageUtil.SetFloatValue(akPlayer, K("PetLingerRemaining"), loc_left)
     endif
@@ -1476,7 +1476,7 @@ Function RemovePetSuit()
     endif
     GooBelt_Utils.RemoveDeviceWithRetries(loc_player, GooBelt_Utils.UdMain(), PetSuitInventory, PetSuitRendered, \
         None, True, False, GooBelt_Utils.MaxRemoveAttempts(), GooBelt_Utils.DeviceTimeoutSeconds(), \
-        GooBelt_Utils.DevicePollSeconds(), GooBelt_Utils.RemoveSettleSeconds(), "Abadon pet suit", True)
+        GooBelt_Utils.DevicePollSeconds(), GooBelt_Utils.RemoveSettleSeconds(), "Autonomous pet suit", True)
 EndFunction
 
 Function RemoveMark()
@@ -1500,9 +1500,9 @@ Bool Function FitPetSuit(Actor akPlayer)
     if !loc_libs || !PetSuitInventory || !PetSuitRendered
         return False
     endif
-    Bool loc_fit = GooBelt_Utils.FitDeviceAndWait(self, "GooBelt.Abadon.PetFit", akPlayer, loc_libs, \
+    Bool loc_fit = GooBelt_Utils.FitDeviceAndWait(self, "GooBelt.Autonomous.PetFit", akPlayer, loc_libs, \
         PetSuitInventory, PetSuitRendered, None, "", GooBelt_Utils.DeviceTimeoutSeconds(), \
-        GooBelt_Utils.DevicePollSeconds(), "Abadon pet suit")
+        GooBelt_Utils.DevicePollSeconds(), "Autonomous pet suit")
     if loc_fit && (!IsActive() || _completing)
         RemovePetDevices()
         return False
@@ -1527,9 +1527,9 @@ Bool Function CanFitBelt(Actor akPlayer)
     Armor loc_vag = loc_libs.GetWornRenderedDeviceByKeyword(akPlayer, loc_libs.zad_DeviousPlugVaginal)
     Armor loc_pierce = loc_libs.GetWornRenderedDeviceByKeyword(akPlayer, loc_libs.zad_DeviousPiercingsVaginal)
     ; The player may keep the Master's own plugs/piercing between contracts; those do not block the belt.
-    return (!loc_anal || loc_anal == AbadonPlugAnalRendered()) \
-        && (!loc_vag || loc_vag == AbadonPlugVaginalRendered()) \
-        && (!loc_pierce || loc_pierce == AbadonGenitalPiercingRendered())
+    return (!loc_anal || loc_anal == AutonomousPlugAnalRendered()) \
+        && (!loc_vag || loc_vag == AutonomousPlugVaginalRendered()) \
+        && (!loc_pierce || loc_pierce == AutonomousGenitalPiercingRendered())
 EndFunction
 
 Bool Function FitBelt(Actor akPlayer)
@@ -1540,9 +1540,9 @@ Bool Function FitBelt(Actor akPlayer)
     if !CanFitBelt(akPlayer) || !loc_libs
         return False
     endif
-    return GooBelt_Utils.FitDeviceAndWait(self, "GooBelt.Abadon.BeltFit", akPlayer, loc_libs, \
+    return GooBelt_Utils.FitDeviceAndWait(self, "GooBelt.Autonomous.BeltFit", akPlayer, loc_libs, \
         BeltInventory, BeltRendered, None, "", GooBelt_Utils.DeviceTimeoutSeconds(), \
-        GooBelt_Utils.DevicePollSeconds(), "Abadon belt")
+        GooBelt_Utils.DevicePollSeconds(), "Autonomous belt")
 EndFunction
 
 Bool Function GearWorn(Armor akRendered)
@@ -1560,31 +1560,31 @@ Bool Function FitGear(Actor akPlayer, Armor akInventory, Armor akRendered, Strin
     if !loc_libs
         return False
     endif
-    return GooBelt_Utils.FitDeviceAndWait(self, "GooBelt.Abadon.GearFit", akPlayer, loc_libs, \
+    return GooBelt_Utils.FitDeviceAndWait(self, "GooBelt.Autonomous.GearFit", akPlayer, loc_libs, \
         akInventory, akRendered, None, "", GooBelt_Utils.DeviceTimeoutSeconds(), \
         GooBelt_Utils.DevicePollSeconds(), asLabel)
 EndFunction
 
-; Fits the belt's mandatory dependencies after the belt. The Abadon equip filter allows our own belt plus these pieces;
+; Fits the belt's mandatory dependencies after the belt. The Autonomous equip filter allows our own belt plus these pieces;
 ; foreign plugs or piercings are refused by CanFitBelt before the contract starts.
 Bool Function FitMandatoryGear(Actor akPlayer)
     if !GearWorn(BeltRendered)
         return False
     endif
-    if !FitGear(akPlayer, AbadonPlugVaginalInventory(), AbadonPlugVaginalRendered(), "Abadon vaginal plug")
+    if !FitGear(akPlayer, AutonomousPlugVaginalInventory(), AutonomousPlugVaginalRendered(), "Autonomous vaginal plug")
         return False
     endif
-    if !FitGear(akPlayer, AbadonPlugAnalInventory(), AbadonPlugAnalRendered(), "Abadon anal plug")
+    if !FitGear(akPlayer, AutonomousPlugAnalInventory(), AutonomousPlugAnalRendered(), "Autonomous anal plug")
         return False
     endif
-    if !FitGear(akPlayer, AbadonGenitalPiercingInventory(), AbadonGenitalPiercingRendered(), "Abadon genital piercing")
+    if !FitGear(akPlayer, AutonomousGenitalPiercingInventory(), AutonomousGenitalPiercingRendered(), "Autonomous genital piercing")
         return False
     endif
     return True
 EndFunction
 
 String Function GearFlag(String asName) Global
-    return "GooBelt.Abadon.Gear." + asName
+    return "GooBelt.Autonomous.Gear." + asName
 EndFunction
 
 Bool Function GearFlagSet(Actor akPlayer, String asName) Global
@@ -1607,7 +1607,7 @@ Bool Function PayGear(Actor akPlayer, String asName)
     if GearFlagSet(akPlayer, asName)
         return True
     elseif GoldCount(akPlayer) < 100
-        Debug.Notification("The Abadon Master's gear costs 100 Septims.")
+        Debug.Notification("The Autonomous Master's gear costs 100 Septims.")
         return False
     endif
     Form loc_gold = Game.GetFormFromFile(0x0000000F, GooBelt_FormIds.SkyrimPlugin())
@@ -1616,18 +1616,18 @@ Bool Function PayGear(Actor akPlayer, String asName)
     return True
 EndFunction
 
-Bool Function CanFitAbadonBra(Actor akPlayer)
+Bool Function CanFitAutonomousBra(Actor akPlayer)
     zadLibs loc_libs = GooBelt_Utils.DdLibs()
     if !loc_libs || !akPlayer
         return False
     endif
     Armor loc_bra = loc_libs.GetWornRenderedDeviceByKeyword(akPlayer, loc_libs.zad_DeviousBra)
     Armor loc_nipple = loc_libs.GetWornRenderedDeviceByKeyword(akPlayer, loc_libs.zad_DeviousPiercingsNipple)
-    return (!loc_bra || loc_bra == AbadonBraRendered()) \
-        && (!loc_nipple || loc_nipple == AbadonNipplePiercingRendered())
+    return (!loc_bra || loc_bra == AutonomousBraRendered()) \
+        && (!loc_nipple || loc_nipple == AutonomousNipplePiercingRendered())
 EndFunction
 
-Bool Function CanFitAbadonSimple(Actor akPlayer, Keyword akKeyword, Armor akOurs)
+Bool Function CanFitAutonomousSimple(Actor akPlayer, Keyword akKeyword, Armor akOurs)
     zadLibs loc_libs = GooBelt_Utils.DdLibs()
     if !loc_libs || !akPlayer
         return False
@@ -1646,29 +1646,29 @@ Function FitOptionalGear(Actor akPlayer, Int aiWhich)
     String loc_name = ""
     String loc_flag = ""
     if aiWhich == 0
-        loc_inventory = AbadonBraInventory()
-        loc_rendered = AbadonBraRendered()
+        loc_inventory = AutonomousBraInventory()
+        loc_rendered = AutonomousBraRendered()
         loc_name = "bra"
         loc_flag = "Bra"
-        if !CanFitAbadonBra(akPlayer)
+        if !CanFitAutonomousBra(akPlayer)
             Debug.Notification("The bra or nipple-piercing slots are occupied.")
             return
         endif
     elseif aiWhich == 1
-        loc_inventory = AbadonCollarInventory()
-        loc_rendered = AbadonCollarRendered()
+        loc_inventory = AutonomousCollarInventory()
+        loc_rendered = AutonomousCollarRendered()
         loc_keyword = GooBelt_Utils.DdLibs().zad_DeviousCollar
         loc_name = "posture collar"
         loc_flag = "Collar"
     elseif aiWhich == 2
-        loc_inventory = AbadonArmCuffsInventory()
-        loc_rendered = AbadonArmCuffsRendered()
+        loc_inventory = AutonomousArmCuffsInventory()
+        loc_rendered = AutonomousArmCuffsRendered()
         loc_keyword = GooBelt_Utils.DdLibs().zad_DeviousArmCuffs
         loc_name = "arm cuffs"
         loc_flag = "ArmCuffs"
     elseif aiWhich == 3
-        loc_inventory = AbadonLegCuffsInventory()
-        loc_rendered = AbadonLegCuffsRendered()
+        loc_inventory = AutonomousLegCuffsInventory()
+        loc_rendered = AutonomousLegCuffsRendered()
         loc_keyword = GooBelt_Utils.DdLibs().zad_DeviousLegCuffs
         loc_name = "leg cuffs"
         loc_flag = "LegCuffs"
@@ -1676,28 +1676,28 @@ Function FitOptionalGear(Actor akPlayer, Int aiWhich)
         return
     endif
     if GearWorn(loc_rendered)
-        Debug.Notification("The Abadon Master's " + loc_name + " is already worn.")
+        Debug.Notification("The Autonomous Master's " + loc_name + " is already worn.")
         return
     endif
-    if loc_keyword && !CanFitAbadonSimple(akPlayer, loc_keyword, loc_rendered)
+    if loc_keyword && !CanFitAutonomousSimple(akPlayer, loc_keyword, loc_rendered)
         Debug.Notification("That slot is occupied by another device.")
         return
     endif
     if !GearFlagSet(akPlayer, loc_flag) && GoldCount(akPlayer) < 100
-        Debug.Notification("The Abadon Master's " + loc_name + " costs 100 Septims.")
+        Debug.Notification("The Autonomous Master's " + loc_name + " costs 100 Septims.")
         return
     endif
-    Bool loc_ok = FitGear(akPlayer, loc_inventory, loc_rendered, "Abadon " + loc_name)
+    Bool loc_ok = FitGear(akPlayer, loc_inventory, loc_rendered, "Autonomous " + loc_name)
     if !loc_ok
-        Debug.Notification("The Abadon Master's " + loc_name + " would not settle.")
+        Debug.Notification("The Autonomous Master's " + loc_name + " would not settle.")
         return
     endif
     if !PayGear(akPlayer, loc_flag)
         return
     endif
     if aiWhich == 0
-        if !GearWorn(AbadonNipplePiercingRendered())
-            FitGear(akPlayer, AbadonNipplePiercingInventory(), AbadonNipplePiercingRendered(), "Abadon nipple piercings")
+        if !GearWorn(AutonomousNipplePiercingRendered())
+            FitGear(akPlayer, AutonomousNipplePiercingInventory(), AutonomousNipplePiercingRendered(), "Autonomous nipple piercings")
         endif
         Debug.MessageBox("The bra squeezes tightly around your chest. You feel a sharp stinging from your nipples as they're pulled into the bra, locking them in place.")
     endif
@@ -1725,8 +1725,8 @@ Function CheckSteelSetFavor(Actor akPlayer)
     if GearFlagSet(akPlayer, "FavorFullSet")
         return
     endif
-    if GearWorn(BeltRendered) && GearWorn(AbadonBraRendered()) && GearWorn(AbadonCollarRendered()) \
-        && GearWorn(AbadonArmCuffsRendered()) && GearWorn(AbadonLegCuffsRendered())
+    if GearWorn(BeltRendered) && GearWorn(AutonomousBraRendered()) && GearWorn(AutonomousCollarRendered()) \
+        && GearWorn(AutonomousArmCuffsRendered()) && GearWorn(AutonomousLegCuffsRendered())
         AddFavor(akPlayer, 10.0)
         SetGearFlag(akPlayer, "FavorFullSet")
         Debug.Notification("The Master rewards the full Steel set.")
@@ -1735,22 +1735,22 @@ EndFunction
 
 Function AwardKeptGear(Actor akPlayer)
     Int loc_points = 0
-    if GearWorn(AbadonBraRendered()) && !GearFlagSet(akPlayer, "KeptBra")
+    if GearWorn(AutonomousBraRendered()) && !GearFlagSet(akPlayer, "KeptBra")
         SetGearFlag(akPlayer, "KeptBra")
         SetGearFlag(akPlayer, "FavorBra")
         loc_points += 12
     endif
-    if GearWorn(AbadonCollarRendered()) && !GearFlagSet(akPlayer, "KeptCollar")
+    if GearWorn(AutonomousCollarRendered()) && !GearFlagSet(akPlayer, "KeptCollar")
         SetGearFlag(akPlayer, "KeptCollar")
         SetGearFlag(akPlayer, "FavorCollar")
         loc_points += 6
     endif
-    if GearWorn(AbadonArmCuffsRendered()) && !GearFlagSet(akPlayer, "KeptArmCuffs")
+    if GearWorn(AutonomousArmCuffsRendered()) && !GearFlagSet(akPlayer, "KeptArmCuffs")
         SetGearFlag(akPlayer, "KeptArmCuffs")
         SetGearFlag(akPlayer, "FavorArmCuffs")
         loc_points += 6
     endif
-    if GearWorn(AbadonLegCuffsRendered()) && !GearFlagSet(akPlayer, "KeptLegCuffs")
+    if GearWorn(AutonomousLegCuffsRendered()) && !GearFlagSet(akPlayer, "KeptLegCuffs")
         SetGearFlag(akPlayer, "KeptLegCuffs")
         SetGearFlag(akPlayer, "FavorLegCuffs")
         loc_points += 6
@@ -1761,16 +1761,16 @@ Function AwardKeptGear(Actor akPlayer)
     endif
     if loc_points > 0
         AddFavor(akPlayer, loc_points as Float)
-        Debug.MessageBox("The Abadon Master is pleased you kept their devices and rewards you with " + loc_points + " favor points.")
+        Debug.MessageBox("The Autonomous Master is pleased you kept their devices and rewards you with " + loc_points + " favor points.")
     endif
     CheckSteelSetFavor(akPlayer)
 EndFunction
 
-Function ManageAbadonGear()
+Function ManageAutonomousGear()
     if !IsActive()
         return
     endif
-    Message loc_msg = Game.GetFormFromFile(GooBelt_FormIds.AbadonGearMsgId(), GooBelt_FormIds.GooBeltPlugin()) as Message
+    Message loc_msg = Game.GetFormFromFile(GooBelt_FormIds.AutonomousGearMsgId(), GooBelt_FormIds.GooBeltPlugin()) as Message
     if !loc_msg
         return
     endif
@@ -1809,7 +1809,7 @@ Function ResetGearFlags(Actor akPlayer)
     StorageUtil.UnsetIntValue(akPlayer, GearFlag("KeptBelt"))
 EndFunction
 
-Function RemoveAbadonGear(Armor akInventory, Armor akRendered, String asLabel)
+Function RemoveAutonomousGear(Armor akInventory, Armor akRendered, String asLabel)
     Actor loc_player = Game.GetPlayer()
     if !loc_player || !akInventory || !akRendered
         return
@@ -1834,10 +1834,10 @@ Function RemoveMasterBelt()
     endif
     if GooBelt_Utils.RemoveDeviceWithRetries(loc_player, GooBelt_Utils.UdMain(), BeltInventory, BeltRendered, \
         None, True, False, GooBelt_Utils.MaxRemoveAttempts(), GooBelt_Utils.DeviceTimeoutSeconds(), \
-        GooBelt_Utils.DevicePollSeconds(), GooBelt_Utils.RemoveSettleSeconds(), "Abadon belt removal", True)
-        Debug.Notification("The Abadon Master's belt dissolves.")
+        GooBelt_Utils.DevicePollSeconds(), GooBelt_Utils.RemoveSettleSeconds(), "Autonomous belt removal", True)
+        Debug.Notification("The Autonomous Master's belt dissolves.")
     else
-        Debug.Notification("The Abadon Master's belt would not come off.")
+        Debug.Notification("The Autonomous Master's belt would not come off.")
     endif
 EndFunction
 
@@ -1865,15 +1865,15 @@ Function StopAllEffects()
         return
     endif
     StorageUtil.SetIntValue(loc_player, K("TeaseStrength"), 0)
-    VibrateAbadonDevices(0)
-    InflateAbadonPlugs(0)
-    GooBelt_AbadonBeltRenderScript loc_belt = WornBelt()
+    VibrateAutonomousDevices(0)
+    InflateAutonomousPlugs(0)
+    GooBelt_AutonomousBeltRenderScript loc_belt = WornBelt()
     if loc_belt
         loc_belt.StopBeltShock()
     endif
     GooBelt_ImplantRenderScript loc_implant = WornImplant()
     if loc_implant
-        loc_implant.AbadonStopVibration()
+        loc_implant.AutonomousStopVibration()
     endif
     if StorageUtil.GetIntValue(loc_player, K("PreventOwned"), 0) == 1
         ClearPrevention(loc_player)

@@ -26,16 +26,16 @@ The default strength applies to a newly installed implant; an existing device ke
 menu. The in-game and MCM strength pickers use text labels only; the 1–5 levels are internal. Thresholds, cooldowns and the sound toggle apply live. The implant runs its timers from a one-second ticker on the
 MCM quest's player alias, so the 3 s shock/denial intervals are real even when UD's device update is 5 s.
 
-### Abadon Master
+### Autonomous Master
 
-The page is part of the Abadon Master contract. The start-time choices
+The page is part of the Autonomous Master contract. The start-time choices
 (early release, strictness, confinement and belt) are made in the implant's
 contract flow, not here; the page shows the current contract and its
 settings.
 
 | Option | Default | Range / behavior |
 | --- | --- | --- |
-| Pet failure linger | 3 minutes | 0–10, step 0.5; `GooBelt_Config_AbadonPetLingerMinutes` |
+| Pet failure linger | 3 minutes | 0–10, step 0.5; `GooBelt_Config_AutonomousPetLingerMinutes` |
 | Status | — | active/completed, exact remaining days, Favor, demerits, strictness, confinement, early release and release credits |
 | Release contract (early) | — | shown while active only when early release was allowed; automatic days-served reward |
 | End contract (debug) | — | ends without reward and cleans up a Pet suit and mark |
@@ -43,7 +43,7 @@ settings.
 
 The page calls the controller's public API; it does not change a live contract
 except through early release, the linger setting and the debug actions. The
-contract rules are in [Abadon Master](devices/abadon-master.md).
+contract rules are in [Autonomous Master](devices/autonomous-master.md).
 
 ### Quests
 
@@ -88,8 +88,8 @@ The ring actions detect “not worn” and “already worn” and notify instead
   second and re-registers on `OnPlayerLoadGame`.
 - The MCM compiles against the pinned `SRC_SKYUI` source; no compatibility stub is needed.
 - Two confirmation MESGs: `GooBelt_MCMRemoveRingMsg` (`0x000AF8`) and `GooBelt_MCMInstallRingMsg` (`0x000AF9`).
-- The Abadon Master page is another page on the same quest and config script; it resolves the controller through
-  `GooBelt_Utils.AbadonMaster()` and adds no new MCM quest.
+- The Autonomous Master page is another page on the same quest and config script; it resolves the controller through
+  `GooBelt_Utils.AutonomousMaster()` and adds no new MCM quest.
 - Existing scripts read the settings through `GooBelt_Utils.ConfigFloat/ConfigInt/ConfigBool` with their old constants as
   defaults; no new properties were added to existing script instances.
 
@@ -97,8 +97,8 @@ The ring actions detect “not worn” and “already worn” and notify instead
 
 `McmVerifier` checks the quest, SGE flag, script and linked properties, the ticker alias and its script, both confirmation
 MESGs, and the source's pages, options, waits and Debug actions; it
-also checks the Abadon Master page and its linger setting. `tools/compile-papyrus.sh` compiles the MCM against the pinned SkyUI source; the package
+also checks the Autonomous Master page and its linger setting. `tools/compile-papyrus.sh` compiles the MCM against the pinned SkyUI source; the package
 derives its PEX list from `Scripts/Source`.
 
-- Debug page: install, stop and remove the Dwemer Implant. Removal is authorized and destroys the implant; it is blocked while an Abadon Master contract is active.
-- Debug page: individual Remove actions for every Abadon Master’s gear piece after the contract ends, plus the implant. Each action queues and runs after the MCM closes, then destroys that piece.
+- Debug page: install, stop and remove the Dwemer Implant. Removal is authorized and destroys the implant; it is blocked while an Autonomous Master contract is active.
+- Debug page: individual Remove actions for every Autonomous Master’s gear piece after the contract ends, plus the implant. Each action queues and runs after the MCM closes, then destroys that piece.

@@ -123,10 +123,10 @@ internal static class ImplantVerifier
             ("Auto shock", 4),
             ("Denial", 5),
             ("Set strength", -1),
-            ("Abadon Master", 6),
+            ("Autonomous Master", 6),
             ("(Back)", null),
         ];
-        context.Check("the implant Special MESG has eight buttons in the script's index order (the AB entry at 6, Back at 7)",
+        context.Check("the implant Special MESG has eight buttons in the script's index order (the AM entry at 6, Back at 7)",
             menu.MenuButtons.Count == buttons.Length);
         for (var index = 0; index < buttons.Length; index++)
         {
@@ -139,14 +139,14 @@ internal static class ImplantVerifier
             var (text, switchNumber) = buttons[index];
             if (switchNumber == -1)
             {
-                context.Check($"implant Special MESG button {index} is {text}, hidden while the Abadon Master owns the strength",
+                context.Check($"implant Special MESG button {index} is {text}, hidden while the Autonomous Master owns the strength",
                     button.Text?.String == text && button.Conditions.Count == 1
                     && button.Conditions[0] is ConditionFloat condition
                     && condition.CompareOperator == CompareOperator.EqualTo && condition.ComparisonValue == 0f
                     && condition.Flags == 0
                     && condition.Data is GetVMQuestVariableConditionData data
                     && data.RunOnType == Condition.RunOnType.Subject
-                    && data.Quest.Link.FormKey == FormIds.AbadonMasterQuest
+                    && data.Quest.Link.FormKey == FormIds.AutonomousMasterQuest
                     && data.VariableName == "::ActiveState_var");
             }
             else if (switchNumber is { } number)
@@ -196,11 +196,11 @@ internal static class ImplantVerifier
         var source = File.ReadAllText(path);
         context.Check("GooBelt_ImplantRenderScript extends GooBelt_DeviceRenderScript so it borrows the authorized-removal guard",
             source.Contains("extends GooBelt_DeviceRenderScript", StringComparison.Ordinal));
-        context.Check("the implant seals its controls while a belt is worn and leaves only the allowed AB entry",
+        context.Check("the implant seals its controls while a belt is worn and leaves only the allowed AM entry",
             source.Contains("WornHasKeyword(libs.zad_DeviousBelt)", StringComparison.Ordinal)
             && source.Contains("currentDeviceMenu_allowSpecialMenu = loc_abEntry", StringComparison.Ordinal)
             && source.Contains("currentDeviceMenu_allowkey = False", StringComparison.Ordinal)
-            && source.Contains("ShowsAbadonEntry", StringComparison.Ordinal)
+            && source.Contains("ShowsAutonomousEntry", StringComparison.Ordinal)
             && source.Contains("(sealed by belt)", StringComparison.Ordinal));
         context.Check("Auto relief runs at maximum with orgasm rate only and stops on an orgasm",
             source.Contains("Function StartRelief", StringComparison.Ordinal)
@@ -265,13 +265,13 @@ internal static class ImplantVerifier
         context.Check("Back leaves UD's device menu open",
             source.Contains("elseif msgChoice == MenuBackIndex\n        return False", StringComparison.Ordinal));
         context.Check("the implant blocks every mode and strength entry while the Master owns it",
-            source.Contains("elseif IsAbadonActive()\n        ; The Master owns the implant", StringComparison.Ordinal));
-        context.Check("the Abadon Master entry exists and delegates to the controller, with the belt-seal early-release carve-out",
-            source.Contains("MenuAbadonIndex", StringComparison.Ordinal)
-            && source.Contains("OpenAbadon()", StringComparison.Ordinal)
+            source.Contains("elseif IsAutonomousActive()\n        ; The Master owns the implant", StringComparison.Ordinal));
+        context.Check("the Autonomous Master entry exists and delegates to the controller, with the belt-seal early-release carve-out",
+            source.Contains("MenuAutonomousIndex", StringComparison.Ordinal)
+            && source.Contains("OpenAutonomous()", StringComparison.Ordinal)
             && source.Contains("return loc_ab.IsActive()", StringComparison.Ordinal)
-            && source.Contains("AbadonVibrate", StringComparison.Ordinal)
-            && source.Contains("AbadonShock", StringComparison.Ordinal));
+            && source.Contains("AutonomousVibrate", StringComparison.Ordinal)
+            && source.Contains("AutonomousShock", StringComparison.Ordinal));
         context.Check("the implant's shock effect deals no health damage",
             !source.Contains("damageAV(\"Health\"", StringComparison.OrdinalIgnoreCase));
     }

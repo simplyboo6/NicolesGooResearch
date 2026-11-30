@@ -180,7 +180,7 @@ internal static class GameForms
     public static readonly FormKey ZadDeviousCorset = Key(DeviousAssets, 0x00027F28);
     public static readonly FormKey ZadPermitOral = Key(DeviousAssets, 0x0000FAC9);
     // zad_PermitAnal (KYWD in Devious Devices - Assets.esm, EDID read from the pinned checkout): a belt carrying it leaves the anal hole
-    // reachable. The Abadon belt must not carry it.
+    // reachable. The Autonomous belt must not carry it.
     public static readonly FormKey ZadPermitAnal = Key(DeviousAssets, 0x0000FACA);
     public static readonly FormKey ZadDeviousGag = Key(DeviousAssets, 0x00007EB8);
     // Gag speak (docs/spec/npcs-and-places.md "Gag speak"): Integration's faction that makes Devious Interests skip an NPC,
@@ -231,7 +231,7 @@ internal static class GameForms
     public static readonly FormKey SoulGooGlovesInventorySource = Key(DeviousExpansion, 0x03D2C6); // zadx_catsuit_gloves_black_Inventory
     public static readonly FormKey SoulGooBootsInventorySource = Key(DeviousExpansion, 0x03D2D4); // zadx_catsuit_balletboots_black_Inventory
     public static readonly FormKey SoulGooHoodInventorySource = Key(DeviousExpansion, 0x03D859); // zadx_hood_rubber_openeyesmouth_black_Inventory
-    // The Abadon Master's temporary Pet task suit: DD Expansion's Black Leather Pet Suit.
+    // The Autonomous Master's temporary Pet task suit: DD Expansion's Black Leather Pet Suit.
     public static readonly FormKey PetSuitBlackInventory = Key(DeviousExpansion, 0x04ACE8);
     public static readonly FormKey PetSuitBlackRendered = Key(DeviousExpansion, 0x04ACE9);
     public static readonly FormKey SoulGooBeltArmature = Key(DeviousExpansion, 0xA20020);
@@ -521,7 +521,7 @@ internal static class GameForms
     public static readonly FormKey LocTypeWarlockLair = Key(Skyrim, 0x000130EC); // LocTypeWarlockLair (keyword)
     public static readonly FormKey LocTypeVampireLair = Key(Skyrim, 0x000130EB); // LocTypeVampireLair (keyword)
 
-    // The Abadon Master safety gate and Pet locations (docs/spec/devices/abadon-master.md).
+    // The Autonomous Master safety gate and Pet locations (docs/spec/devices/autonomous-master.md).
     public static readonly FormKey LocTypeDungeon = Key(Skyrim, 0x000130DB); // LocTypeDungeon (keyword)
     public static readonly FormKey LocTypeCity = Key(Skyrim, 0x00013168); // LocTypeCity (keyword)
     public static readonly FormKey LocTypeTown = Key(Skyrim, 0x00013166); // LocTypeTown (keyword)

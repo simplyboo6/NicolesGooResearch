@@ -6,11 +6,11 @@ using Noggog;
 
 namespace GooBelt.Records;
 
-// The Abadon Master's optional belt and its temporary Pet suit (docs/spec/devices/abadon-master.md).
+// The Autonomous Master's optional belt and its temporary Pet suit (docs/spec/devices/autonomous-master.md).
 internal static partial class Items
 {
-    internal static readonly DeviceKind AbadonBeltKind = new(
-        "GooBelt_AbadonBeltRenderScript",
+    internal static readonly DeviceKind AutonomousBeltKind = new(
+        "GooBelt_AutonomousBeltRenderScript",
         GameForms.ZadDeviousBelt,
         (BipedObjectFlag)0x80000,
         [
@@ -18,53 +18,53 @@ internal static partial class Items
             GameForms.ZadLockable,
             GameForms.ZadQuestItem,
             GameForms.UdUnforgivingDevice,
-            FormIds.AbadonGearKeyword,
+            FormIds.AutonomousGearKeyword,
         ],
         [],
-        "GooBelt_AbadonEquipScript");
+        "GooBelt_AutonomousEquipScript");
 
-    internal static readonly DeviceSpec AbadonBeltSpec = new(
-        EditorIdPrefix: "GooBelt_AbadonBelt",
-        Name: "Abadon Master's Belt",
-        Description: "A goo-steel belt the Abadon Master can seal on its servant.",
-        InventoryKey: FormIds.AbadonBeltInventory,
-        RenderedKey: FormIds.AbadonBeltRendered,
-        Kind: AbadonBeltKind,
+    internal static readonly DeviceSpec AutonomousBeltSpec = new(
+        EditorIdPrefix: "GooBelt_AutonomousBelt",
+        Name: "Autonomous Master's Belt",
+        Description: "A goo-steel belt the Autonomous Master can seal on its servant.",
+        InventoryKey: FormIds.AutonomousBeltInventory,
+        RenderedKey: FormIds.AutonomousBeltRendered,
+        Kind: AutonomousBeltKind,
         TextureSetKey: null,
         HasGooProtectionQuest: false,
         ObeysWardedLockout: false,
         NoLocks: true,
         DestroyOnRemove: true,
         KeyUnlockable: false,
-        ObeysAbadonLock: true);
+        ObeysAutonomousLock: true);
 
     // The belt is built through the normal factory so it gets the shared keywords, the removal token and the engine
     // Quest Item flag; it reuses the Warded belt's texture and ArmorAddon rather than shipping a second one.
-    public static void BuildAbadonBelt(SkyrimMod mod, SourceMods sources)
+    public static void BuildAutonomousBelt(SkyrimMod mod, SourceMods sources)
     {
-        var device = BuildDevice(mod, AbadonBeltSpec, sources.IntegrationArmor(GameForms.SteelBeltInventory));
+        var device = BuildDevice(mod, AutonomousBeltSpec, sources.IntegrationArmor(GameForms.SteelBeltInventory));
         var sourceRendered = sources.AssetsArmor(GameForms.SteelBeltRendered);
         device.Rendered.BodyTemplate = sourceRendered.BodyTemplate?.DeepCopy() ?? device.Rendered.BodyTemplate;
         foreach (var armature in sourceRendered.Armature)
         {
             device.Rendered.Armature.Add(new FormLink<IArmorAddonGetter>(armature.FormKey));
         }
-        BuildAbadonGear(mod, sources);
+        BuildAutonomousGear(mod, sources);
     }
 
     // A deep copy of DD Expansion's Black Leather Pet Suit: the records keep the source look, slots, keywords,
     // ArmorAddon, world model, stats and enchantment (the suit's slow effect), while the pair is rebound to our records
     // and our removal scripts. No second SpeedMult effect is added.
-    public static void BuildAbadonPetSuit(SkyrimMod mod, SourceMods sources)
+    public static void BuildAutonomousPetSuit(SkyrimMod mod, SourceMods sources)
     {
         var sourceInventory = sources.ExpansionArmor(GameForms.PetSuitBlackInventory);
         var sourceRendered = sources.ExpansionArmor(GameForms.PetSuitBlackRendered);
         var deviceKeyword = SourceDeviceKeyword(sourceInventory);
 
-        var inventory = sourceInventory.DeepCopy().WithFormKey(FormIds.AbadonPetSuitInventory);
-        inventory.EditorID = "GooBelt_AbadonPetSuit_Inventory";
-        inventory.Name = "Abadon Master's Pet Suit";
-        inventory.Description = "A pet suit the Abadon Master locks on its servant until the lesson is over.";
+        var inventory = sourceInventory.DeepCopy().WithFormKey(FormIds.AutonomousPetSuitInventory);
+        inventory.EditorID = "GooBelt_AutonomousPetSuit_Inventory";
+        inventory.Name = "Autonomous Master's Pet Suit";
+        inventory.Description = "A pet suit the Autonomous Master locks on its servant until the lesson is over.";
         AddKeyword(inventory, GameForms.ZadQuestItem);
         AddKeyword(inventory, GameForms.ZadInventoryDevice);
         AddKeyword(inventory, GameForms.UdInventoryDevice);
@@ -73,8 +73,8 @@ internal static partial class Items
         inventory.VirtualMachineAdapter = BuildHelpers.Adapter(PetSuitEquipScript(inventory, deviceKeyword));
         mod.Armors.Add(inventory);
 
-        var rendered = sourceRendered.DeepCopy().WithFormKey(FormIds.AbadonPetSuitRendered);
-        rendered.EditorID = "GooBelt_AbadonPetSuit_Rendered";
+        var rendered = sourceRendered.DeepCopy().WithFormKey(FormIds.AutonomousPetSuitRendered);
+        rendered.EditorID = "GooBelt_AutonomousPetSuit_Rendered";
         AddKeyword(rendered, GameForms.ZadQuestItem);
         AddKeyword(rendered, GameForms.UdUnforgivingDevice);
         AddKeyword(rendered, FormIds.DeviceKeyword);
@@ -83,11 +83,11 @@ internal static partial class Items
         mod.Armors.Add(rendered);
     }
 
-    public static void BuildAbadonPetMark(SkyrimMod mod)
+    public static void BuildAutonomousPetMark(SkyrimMod mod)
     {
-        var mark = mod.Activators.AddNew().WithFormKey(FormIds.AbadonPetMark);
-        mark.EditorID = "GooBelt_AbadonPetMark";
-        mark.Name = "Abadon Master's Mark";
+        var mark = mod.Activators.AddNew().WithFormKey(FormIds.AutonomousPetMark);
+        mark.EditorID = "GooBelt_AutonomousPetMark";
+        mark.Name = "Autonomous Master's Mark";
         // A vanilla glow, so the mark is visible without adding art to the package.
         mark.Model = new Model { File = "Effects\\FXGlowFillRoundMid.nif" };
         mark.ObjectBounds = new ObjectBounds();
@@ -111,10 +111,10 @@ internal static partial class Items
     {
         var script = BuildHelpers.Script("GooBelt_EquipScript");
         script.Properties.Add(BuildHelpers.ObjectProperty("deviceInventory", inventory.FormKey));
-        script.Properties.Add(BuildHelpers.ObjectProperty("deviceRendered", FormIds.AbadonPetSuitRendered));
+        script.Properties.Add(BuildHelpers.ObjectProperty("deviceRendered", FormIds.AutonomousPetSuitRendered));
         script.Properties.Add(BuildHelpers.ObjectProperty("zad_DeviousDevice", deviceKeyword));
         script.Properties.Add(BuildHelpers.ObjectProperty("libs", GameForms.DdLibsQuest));
-        script.Properties.Add(BuildHelpers.StringProperty("deviceName", "Abadon Master's Pet Suit"));
+        script.Properties.Add(BuildHelpers.StringProperty("deviceName", "Autonomous Master's Pet Suit"));
         script.Properties.Add(BuildHelpers.ObjectProperty("deviceKey", FormIds.SoulKey));
         script.Properties.Add(BuildHelpers.IntProperty("NumberOfKeysNeeded", 1));
         script.Properties.Add(BuildHelpers.BoolProperty("DestroyOnRemove", true));
@@ -127,7 +127,7 @@ internal static partial class Items
 
     private static ScriptEntry PetSuitRenderScript(Armor inventory, FormKey deviceKeyword)
     {
-        var script = BuildHelpers.Script("GooBelt_AbadonPetSuitRenderScript");
+        var script = BuildHelpers.Script("GooBelt_AutonomousPetSuitRenderScript");
         script.Properties.Add(BuildHelpers.ObjectProperty("deviceInventory", inventory.FormKey));
         script.Properties.Add(BuildHelpers.ObjectProperty("UD_DeviceKeyword", deviceKeyword));
         script.Properties.Add(BuildHelpers.ObjectProperty("RemovalToken", FormIds.RemovalToken));

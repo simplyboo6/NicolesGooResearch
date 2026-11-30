@@ -1,7 +1,7 @@
-# Abadon Master
+# Autonomous Master
 
 A text-only, player-only contract mode for the slotless Goo Vibrating Implant
-([implant](implant.md)). The Abadon Master does not add a quest or a recipe: the
+([implant](implant.md)). The Autonomous Master does not add a quest or a recipe: the
 contract is entered from the implant's Special menu. It summons a mandatory
 Steel belt, vaginal/anal plugs and a genital piercing, sets tasks and denial sessions, holds its own Steel set in place, and rewards the player when it deactivates.
 
@@ -9,12 +9,12 @@ Steel belt, vaginal/anal plugs and a genital piercing, sets tasks and denial ses
 
 ## Entry and contract options
 
-The implant's Special menu gains an **Abadon Master** button (index 6; `(Back)`
+The implant's Special menu gains an **Autonomous Master** button (index 6; `(Back)`
 moves to index 7, since the implant has no Remove entry). With no active contract it opens a short, text-only option
 flow; nothing is locked until the final confirmation.
 
 1. **Early release** — "Allow early release" or "No early release".
-   - Allowed: the player can end the contract at any time from the implant's AB
+   - Allowed: the player can end the contract at any time from the implant's AM
      status entry (or the MCM's early-release action).
    - Not allowed: only natural completion ends it in character. The MCM debug
      override remains available as a safety valve.
@@ -24,15 +24,15 @@ flow; nothing is locked until the final confirmation.
 4. **Confirm** — a dynamic summary (`Debug.MessageBox`) of the choices, then a
    confirmation MESG with Seal / Back / Cancel.
 
-The Abadon Master's Steel belt, vaginal/anal plugs and genital piercing are mandatory and fitted before the contract
+The Autonomous Master's Steel belt, vaginal/anal plugs and genital piercing are mandatory and fitted before the contract
 seals. There is no No-belt choice.
 
 All choices are stored with the contract, survive saves, and are shown in the
 MCM. They cannot be changed while the contract is active.
 
-### The Abadon Master entry while the belt is worn
+### The Autonomous Master entry while the belt is worn
 
-While a contract is active the belt still seals the implant's modes, strength and removal controls, but the Abadon Master
+While a contract is active the belt still seals the implant's modes, strength and removal controls, but the Autonomous Master
 entry stays available. It opens the contract status/gear menu; Back returns to the implant Special menu. Early release
 is offered only when the contract allows it.
 
@@ -163,12 +163,12 @@ Pet is offered only when it can be set up safely:
   player, with `Actor.HasLOS` after up to ~8 position attempts. If no valid
   point is found, Pet is skipped and another task is chosen.
 
-**The suit.** The Master locks a temporary Abadon Master's Pet Suit on the
+**The suit.** The Master locks a temporary Autonomous Master's Pet Suit on the
 player. It is a deep copy of DD Expansion's Black Leather Pet Suit
 (`zadx_PetSuit_Black_Inventory` `0x04ACE8` / `_Rendered` `0x04ACE9`, ARMA
-`0x04A780`), with new FormKeys/EditorIDs, an Abadon Master name/description,
+`0x04A780`), with new FormKeys/EditorIDs, an Autonomous Master name/description,
 `GooBelt_EquipScript` on the inventory record and
-`GooBelt_AbadonPetSuitRenderScript` on the rendered record. The copy preserves
+`GooBelt_AutonomousPetSuitRenderScript` on the rendered record. The copy preserves
 the standard petsuit's existing slow effect and Armature/model/keywords; **no
 additional speed effect or SpeedMult MGEF/SPEL is added.** Verify whether the
 standard slowdown is an enchantment or script-applied and preserve that path
@@ -193,12 +193,12 @@ linger (default 3 minutes; 0 removes it immediately). The linger is real time an
 suit remains unremovable, the Master issues no new directives or denial
 sessions, and the suit is scripted-removed at expiry. The linger is persisted
 and resumes after a load. The duration is the MCM value
-`GooBelt_Config_AbadonPetLingerMinutes` (StorageUtil, default 3).
+`GooBelt_Config_AutonomousPetLingerMinutes` (StorageUtil, default 3).
 
 **Safety abort** (combat, a dungeon/hostile location, or death): remove the suit, mark and linger immediately, with no demerit.
 If the suit is force-removed during the task, the **Pet task only** fails; the contract continues and the no-demerit path removes the mark and clears the directive without awarding Favor. Leaving the safe cell/location or losing the mark is an ordinary failure, not a safety abort.
 
-The suit can coexist with the rest of the Abadon Master's set unless a real body-slot conflict exists; if a conflicting suit/heavy bondage is already worn, Pet is skipped.
+The suit can coexist with the rest of the Autonomous Master's set unless a real body-slot conflict exists; if a conflicting suit/heavy bondage is already worn, Pet is skipped.
 
 ## Teasing, denial and earned orgasms
 
@@ -215,14 +215,14 @@ The suit can coexist with the rest of the Abadon Master's set unless a real body
   credit, otherwise the credit remains. The Master then re-arms denial.
 - The MCM shows release credits and the denial state. No health damage or tears.
 
-## The Abadon Master's gear
+## The Autonomous Master's gear
 
-The contract's mandatory gear is the **Abadon Master's Steel belt**, the **Abadon Master's vaginal/anal plugs** and the
-**Abadon Master's genital piercing**. Optional gear is the **Abadon Master's Steel bra**, **posture steel collar**, **arm
-cuffs**, **leg cuffs** and the free **nipple piercings** added with the bra. Every player-facing name uses "Abadon Master's
-X" to distinguish these records from DD/UD's existing Abadon devices.
+The contract's mandatory gear is the **Autonomous Master's Steel belt**, the **Autonomous Master's vaginal/anal plugs** and the
+**Autonomous Master's genital piercing**. Optional gear is the **Autonomous Master's Steel bra**, **posture steel collar**, **arm
+cuffs**, **leg cuffs** and the free **nipple piercings** added with the bra. Every player-facing name uses "Autonomous Master's
+X" to distinguish these records from DD/UD's existing Autonomous devices.
 
-The belt, bra, collar and cuffs are Abadon Master's variants of the DD Steel set. Plugs use the DD Iron Plug models;
+The belt, bra, collar and cuffs are Autonomous Master's variants of the DD Steel set. Plugs use the DD Iron Plug models;
 piercings use the DD piercing models. No DD art is copied or shipped.
 
 - Optional gear costs 100 Septims once per contract unless it is already worn. A removed piece is destroyed.
@@ -232,10 +232,10 @@ piercings use the DD piercing models. No DD art is copied or shipped.
 - Gear kept at contract start grants its Favor with the kept-devices popup and is not charged again.
 - The belt checks belt, both plug slots and the genital-piercing slot; the bra checks the bra and nipple-pair slot. Only
   foreign conflicts block fitting. The bra fitting shows its nipple-piercing popup.
-- The Abadon-specific equip filter lets our own belt/bra and their separate plugs/piercings coexist; foreign devices are
+- The Autonomous-specific equip filter lets our own belt/bra and their separate plugs/piercings coexist; foreign devices are
   still refused.
 - While the contract is active the gear is held against UD/DD removal. After the contract ends nothing is auto-removed:
-  the MCM offers an individual Remove action for each Abadon Master's item, and removal destroys that item.
+  the MCM offers an individual Remove action for each Autonomous Master's item, and removal destroys that item.
 - While the belt is worn the implant keeps prevent-orgasm asserted outside a granted release and auto-shocks high
   progress; there are no unauthorized-orgasm demerits.
 
@@ -243,8 +243,8 @@ piercings use the DD piercing models. No DD art is copied or shipped.
 
 - The contract completes when `RemainingDays <= 0`.
 - `Complete()` (or an allowed early release) sets the contract inactive, stops
-  all AB effects, clears the Master's prevent-orgasm bit, sets the implant back
-  to Off, removes any Pet suit/mark/linger, and notifies the player. The AB removal hold lifts; the Abadon Master's belt becomes keyless and removable.
+  all AM effects, clears the Master's prevent-orgasm bit, sets the implant back
+  to Off, removes any Pet suit/mark/linger, and notifies the player. The AM removal hold lifts; the Autonomous Master's belt becomes keyless and removable.
 - **Reward**, automatic on natural completion and on an allowed early release
   (never on the MCM debug override or an abort):
   - based on `ServedDays`, with `Mult` 0.8 / 1.0 / 1.25 / 1.5 by strictness;
@@ -263,13 +263,13 @@ piercings use the DD piercing models. No DD art is copied or shipped.
 
 ## MCM
 
-The MCM infrastructure is in [mcm](../mcm.md). Add an **Abadon Master** page:
+The MCM infrastructure is in [mcm](../mcm.md). Add an **Autonomous Master** page:
 
 | Option | Default | Range / behavior |
 | --- | --- | --- |
-| Pet failure linger | 3 minutes | 0–10, step 0.5, `GooBelt_Config_AbadonPetLingerMinutes` |
+| Pet failure linger | 3 minutes | 0–10, step 0.5, `GooBelt_Config_AutonomousPetLingerMinutes` |
 | Release contract (early) | — | shown while active only when early release was allowed; scaled reward |
-| Remove Abadon Master's belt | — | shown when the contract is completed and the belt is worn; keyless scripted removal, destroys the belt |
+| Remove Autonomous Master's belt | — | shown when the contract is completed and the belt is worn; keyless scripted removal, destroys the belt |
 | End contract (debug) | — | shown while active only; ends without reward; cleans up Pet |
 | Complete contract (debug) | — | shown while active only; sets the sentence to 0 and runs the normal completion/reward |
 | Status | — | active/completed, exact remaining days, Favor, demerits, strictness, confinement, early release, release credits, Pet linger, denial state |
@@ -279,7 +279,7 @@ controller's public API. It must not grant the reward for the debug end.
 
 ## Persistence
 
-Contract state lives in `StorageUtil` on the player under `GooBelt.Abadon.*`:
+Contract state lives in `StorageUtil` on the player under `GooBelt.Autonomous.*`:
 `Active`, `Completed`, `Starting`, `StartFittedBelt`, `RemainingDays`,
 `ServedDays`, `Favor`, `Demerits`, `Strictness`, `Confinement`, `EarlyRelease`,
 `Directive`, `DirectiveProgress`, `DirectiveDeadline`,
@@ -301,13 +301,13 @@ its keyless belt removal. A save made mid-start must clean up partial devices.
 ## Compatibility
 
 - Player only; no NPC contracts.
-- The Abadon Master's belt is a real DD belt, so DD/UD's hider and belt checks see it. The separate Abadon Master's
-  plugs and piercings carry their normal DD type keywords and are fitted through the Abadon-specific equip filter.
-- The Abadon Master's gear is held against UD/DD removal while the contract is active; the MCM removes each piece
+- The Autonomous Master's belt is a real DD belt, so DD/UD's hider and belt checks see it. The separate Autonomous Master's
+  plugs and piercings carry their normal DD type keywords and are fitted through the Autonomous-specific equip filter.
+- The Autonomous Master's gear is held against UD/DD removal while the contract is active; the MCM removes each piece
   individually after the contract and destroys it. Nothing is auto-removed.
 - The Soul-Goo monitor exempts devices carrying `GooBelt_DeviceKeyword`; the
-  Abadon Master's belt and pet suit carry it. The Warded monitor's cover list does not
-  include the Abadon Master's belt, so it does not put anything back for it.
+  Autonomous Master's belt and pet suit carry it. The Warded monitor's cover list does not
+  include the Autonomous Master's belt, so it does not put anything back for it.
 - The standard petsuit's slow effect is preserved and not duplicated.
 - Other mods' belts/plugs/piercings are never removed or modified; the belt
   option refuses instead of overwriting them.
@@ -315,19 +315,19 @@ its keyless belt removal. A save made mid-start must clean up partial devices.
 
 ## Records, scripts and verification
 
-Shipped records (`Data/FormIds.cs`; the MCM block is `0xAF7`-`0xAF9`, the Abadon block is
+Shipped records (`Data/FormIds.cs`; the MCM block is `0xAF7`-`0xAF9`, the Autonomous block is
 `0xAFA`-`0xB1A`, and the next free ID is `0xB1B`):
 
 | FormID | Record | Purpose |
 | --- | --- | --- |
-| `0x000AFA` / `0x000AFB` | `AbadonBeltInventory` / `AbadonBeltRendered` | the mandatory Steel belt (DD Steel texture/ARMA, `GooBelt_AbadonBeltRenderScript`) |
-| `0x000AFC` | `AbadonMasterQuest` | start-game-enabled controller quest, Type None, no stages/objectives |
-| `0x000AFD`-`0x000B01` | `AbadonTermsMsg`, `AbadonStrictnessMsg`, `AbadonConfinementMsg`, `AbadonConfirmMsg` | contract option MESGs |
-| `0x000B02` | `AbadonStatusMsg` | early-release status entry |
-| `0x000B03` / `0x000B04` | `AbadonPetSuitInventory` / `AbadonPetSuitRendered` | deep copy of DD Expansion's Black Leather Pet Suit |
-| `0x000B05` | `AbadonPetMark` | the visible Pet destination Activator |
+| `0x000AFA` / `0x000AFB` | `AutonomousBeltInventory` / `AutonomousBeltRendered` | the mandatory Steel belt (DD Steel texture/ARMA, `GooBelt_AutonomousBeltRenderScript`) |
+| `0x000AFC` | `AutonomousMasterQuest` | start-game-enabled controller quest, Type None, no stages/objectives |
+| `0x000AFD`-`0x000B01` | `AutonomousTermsMsg`, `AutonomousStrictnessMsg`, `AutonomousConfinementMsg`, `AutonomousConfirmMsg` | contract option MESGs |
+| `0x000B02` | `AutonomousStatusMsg` | early-release status entry |
+| `0x000B03` / `0x000B04` | `AutonomousPetSuitInventory` / `AutonomousPetSuitRendered` | deep copy of DD Expansion's Black Leather Pet Suit |
+| `0x000B05` | `AutonomousPetMark` | the visible Pet destination Activator |
 
-No new armor addons, textures, spells or magic effects. The belt reuses DD Steel's texture and ArmorAddon; the new `GooBelt_AbadonGear` keyword marks the set. The pet suit keeps DD Expansion's ArmorAddon, keywords, world model and
+No new armor addons, textures, spells or magic effects. The belt reuses DD Steel's texture and ArmorAddon; the new `GooBelt_AutonomousGear` keyword marks the set. The pet suit keeps DD Expansion's ArmorAddon, keywords, world model and
 rendered `ObjectEffect`; that source enchantment is the suit's slow effect, so no SpeedMult script or
 second effect is added. The mark uses the vanilla `Effects\FXGlowFillRoundMid.nif` mesh.
 
@@ -336,27 +336,27 @@ Expected verifier counts after the feature: **190 armors**, **15 armor addons**,
 
 Scripts:
 
-- `GooBelt_AbadonMasterScript.psc` — contract, options, strictness, confinement, tasks,
+- `GooBelt_AutonomousMasterScript.psc` — contract, options, strictness, confinement, tasks,
   denial/release credits, Pet, reward and StorageUtil state. It is a `Quest Conditional` script
   because the implant's Set strength MESG reads its `ActiveState`.
-- `GooBelt_AbadonBeltRenderScript.psc` — the belt: removal guard and the discipline shock (`PlugShock`); it vibrates and inflates nothing.
-- `GooBelt_AbadonPlugRenderScript.psc` — extends UD's inflatable plug; vibrated and inflated only by the Master.
-- `GooBelt_AbadonPiercingRenderScript.psc` — extends UD's piercing; vibrated only by the Master.
-- `GooBelt_AbadonPetSuitRenderScript.psc` — unremovable temp suit; it adds no speed effect and
+- `GooBelt_AutonomousBeltRenderScript.psc` — the belt: removal guard and the discipline shock (`PlugShock`); it vibrates and inflates nothing.
+- `GooBelt_AutonomousPlugRenderScript.psc` — extends UD's inflatable plug; vibrated and inflated only by the Master.
+- `GooBelt_AutonomousPiercingRenderScript.psc` — extends UD's piercing; vibrated only by the Master.
+- `GooBelt_AutonomousPetSuitRenderScript.psc` — unremovable temp suit; it adds no speed effect and
   relies on the source enchantment.
-- `GooBelt_DeviceRenderScript.psc` — the `ObeysAbadonLock` hold while the contract is active.
-- `GooBelt_ImplantRenderScript.psc` — AB entry/status, early-release carve-out and exit. The AB
+- `GooBelt_DeviceRenderScript.psc` — the `ObeysAutonomousLock` hold while the contract is active.
+- `GooBelt_ImplantRenderScript.psc` — AM entry/status, early-release carve-out and exit. The AM
   controller is driven only by the one-second ticker alias, not by UD's device update.
-- `GooBelt_Utils.psc` — `AbadonMaster()`, shared keys, the shared `unlockRestrain` gate (`UnlockPermitted`,
+- `GooBelt_Utils.psc` — `AutonomousMaster()`, shared keys, the shared `unlockRestrain` gate (`UnlockPermitted`,
   `PrepareRemovalToken`, `BeginTrackedRemoval`/`EndTrackedRemoval`) and the vibration lease helpers.
-- `GooBelt_MCMConfigScript.psc` — the AB MCM page.
+- `GooBelt_MCMConfigScript.psc` — the AM MCM page.
 
-Verifier work: `AbadonMasterVerifier` (records, MESGs/buttons, belt, pet suit/mark, source contract,
+Verifier work: `AutonomousMasterVerifier` (records, MESGs/buttons, belt, pet suit/mark, source contract,
 safety gate, confinement, strictness, StorageUtil keys, denial/release credits, reward, no health
-damage); `ImplantVerifier` (AB entry, early-release carve-out, mode/strength lockout); `McmVerifier`
-(AB page/version); `EspVerifier` counts; `WardedMenuVerifier`/`NicoleMarriageVerifier.Controls`
+damage); `ImplantVerifier` (AM entry, early-release carve-out, mode/strength lockout); `McmVerifier`
+(AM page/version); `EspVerifier` counts; `WardedMenuVerifier`/`NicoleMarriageVerifier.Controls`
 message counts; `SuitDevicesVerifier` no-UD_LockList list; `BondageVerifier` (47); and
-`WardedLockoutVerifier` (57, unchanged because the AB belt does not obey the Warded lockout).
+`WardedLockoutVerifier` (57, unchanged because the AM belt does not obey the Warded lockout).
 
 ## Open in-game checks
 
@@ -370,12 +370,12 @@ message counts; `SuitDevicesVerifier` no-UD_LockList list; `BondageVerifier` (47
 - Pet only in the safe locations; mark placement/LOS; standard petsuit slowdown
   (and no duplicate); success, timeout, cell change, safety abort, force
   removal, 3-minute linger and the MCM value; save/reload during Pet and linger.
-- Separate Abadon Master's plug and piercing models/inventory copies; mandatory slot checks.
+- Separate Autonomous Master's plug and piercing models/inventory copies; mandatory slot checks.
 - All four plugs/piercings show their UD icons and blink during a tease; both plugs inflate and deflate; nothing vibrates or inflates outside the contract.
-- Optional Abadon Master's Steel gear cost/Favor, kept-gear popup and individual removal/destruction.
+- Optional Autonomous Master's Steel gear cost/Favor, kept-gear popup and individual removal/destruction.
 - Inflation/release-credit/denial cycle, denial-until-blocked and the Master holding credits.
 - Reward automatic on completion/early release, scaled; no reward on debug or abort.
-- The MCM page and `GooBelt_Config_AbadonPetLingerMinutes`.
+- The MCM page and `GooBelt_Config_AutonomousPetLingerMinutes`.
 
 ## Open verification items
 
@@ -394,56 +394,56 @@ message counts; `SuitDevicesVerifier` no-UD_LockList list; `BondageVerifier` (47
   Nipple piercings are free with the bra and grant no Favor. Plugs and piercings grant no Favor.
 - Favor: belt +12, bra +12, posture collar +6, arm cuffs +6, leg cuffs +6, full Steel set +10. Full set = belt, bra,
   posture collar, arm cuffs and leg cuffs.
-- Gear already worn at contract start grants its Favor with the popup "The Abadon Master is pleased you kept their
+- Gear already worn at contract start grants its Favor with the popup "The Autonomous Master is pleased you kept their
   devices and rewards you with X favor points." A belt already worn when the contract activates (including one equipped during the negotiation) grants the +12 kept-belt Favor; a belt fitted by the script does not.
 - The bra checks the bra and nipple-pair slot; the belt checks the belt, both plug slots and the genital-piercing slot.
   Only genuine conflicts with foreign devices block fitting. The bra shows the required nipple-piercing popup.
 - While the contract is active and the belt is worn, the implant keeps prevent-orgasm asserted outside a granted release
   and auto-shocks high progress. There are no unauthorized-orgasm demerits.
-- When the contract ends, all AB gear remains worn. The MCM lists each item with its own Remove action; a removed piece is
+- When the contract ends, all AM gear remains worn. The MCM lists each item with its own Remove action; a removed piece is
   destroyed. Nothing is auto-removed.
 - Denial lasts until at least one orgasm is blocked, not a fixed timer. Status Back returns to the implant Special menu.
 - Tasks show an instruction popup and a short start grace before enforcement.
-- The AB gear uses an Abadon-specific equip filter so its own belt/bra can coexist with the separate plugs and piercings;
+- The AM gear uses an Autonomous-specific equip filter so its own belt/bra can coexist with the separate plugs and piercings;
   foreign devices are still refused. Jail/repair moves and restores the set without ending the contract.
 
 ### 0.3.185 record block
 
 | FormID | Record |
 | --- | --- |
-| `0x000B06` / `0x000B07` | Abadon Master's Steel Bra inventory/rendered |
-| `0x000B08` / `0x000B09` | Abadon Master's Posture Collar |
-| `0x000B0A` / `0x000B0B` | Abadon Master's Steel Cuffs (Arms) |
-| `0x000B0C` / `0x000B0D` | Abadon Master's Steel Cuffs (Legs) |
-| `0x000B0E` / `0x000B0F` | Abadon Master's Genital Piercing |
-| `0x000B10` / `0x000B11` | Abadon Master's Nipple Piercings |
-| `0x000B12` / `0x000B13` | Abadon Master's Vaginal Plug |
-| `0x000B14` / `0x000B15` | Abadon Master's Anal Plug |
-| `0x000B16` | Abadon Master's gear menu |
+| `0x000B06` / `0x000B07` | Autonomous Master's Steel Bra inventory/rendered |
+| `0x000B08` / `0x000B09` | Autonomous Master's Posture Collar |
+| `0x000B0A` / `0x000B0B` | Autonomous Master's Steel Cuffs (Arms) |
+| `0x000B0C` / `0x000B0D` | Autonomous Master's Steel Cuffs (Legs) |
+| `0x000B0E` / `0x000B0F` | Autonomous Master's Genital Piercing |
+| `0x000B10` / `0x000B11` | Autonomous Master's Nipple Piercings |
+| `0x000B12` / `0x000B13` | Autonomous Master's Vaginal Plug |
+| `0x000B14` / `0x000B15` | Autonomous Master's Anal Plug |
+| `0x000B16` | Autonomous Master's gear menu |
 | `0x000B17` | active-contract status/back menu |
 | `0x000B18` | MCM remove-implant confirmation |
 | `0x000B19` | MCM remove-gear confirmation |
-| `0x000B1A` | Abadon gear keyword |
+| `0x000B1A` | Autonomous gear keyword |
 | `0x000B1B` | next free |
 
-All player-facing names use **Abadon Master's X** to distinguish them from DD/UD's existing Abadon devices.
+All player-facing names use **Autonomous Master's X** to distinguish them from DD/UD's existing Autonomous devices.
 
 ## UD-driven plugs and piercings (0.3.189)
 
 Replaces the belt's earlier built-in invisible plugs (a faked widget, orgasm change, DD sound and inflation globals).
 
 - The four devices (vaginal plug, anal plug, genital piercing, nipple piercings) are real UD devices:
-  `GooBelt_AbadonPlugRenderScript` extends `UD_CustomInflatablePlug_RenderScript` and `GooBelt_AbadonPiercingRenderScript`
+  `GooBelt_AutonomousPlugRenderScript` extends `UD_CustomInflatablePlug_RenderScript` and `GooBelt_AutonomousPiercingRenderScript`
   extends `UD_CustomPiercing_RenderScript`. UD owns the widget icon, blink, sound and rates. The belt is only a belt.
-- **All four vibrate and both plugs inflate**, for teases, denial and release. The Master calls `AbadonVibrate(strength)`,
-  `AbadonStopVibration()` and, on the plugs, `SetInflationLevel(0-5)`. Records carry `UD_VibStrength` 40, `UD_EdgingMode` 0
+- **All four vibrate and both plugs inflate**, for teases, denial and release. The Master calls `AutonomousVibrate(strength)`,
+  `AutonomousStopVibration()` and, on the plugs, `SetInflationLevel(0-5)`. Records carry `UD_VibStrength` 40, `UD_EdgingMode` 0
   and, on the plugs, `UD_DeflateRate` 0 (no drift); `UD_VibDuration` stays at UD's positive default, never -1.
 - **`canVibrate()` and `canBeActivated()` are permanently False**, which blocks every UD autonomous start (startVibFunction, the
   activatable-vibrator lists, `zadlibs_UDPatch.VibrateEffect`, the inflatable plug's random `activateDevice`, the vibrator menu
   buttons). UD shows the vibration icon only when `canVibrate()` is true, so `InitPostPost` shows it explicitly. The pump,
   deflate, struggle and forced-out entries are refused or hidden, and `patchDevice` is a no-op so UD's patcher does not
   randomize the records.
-- **Inflation is raise-only during a tease.** Every `inflatePlug` call adds a `MakeUniqueKey` orgasm change with flags `0x6000C` (`OrgasmSystem.psc:55-58`: 0x4 timed, 0x8 linear decay, bits 16-31 = 6 s duration) at rate 13.5*level or 7.5*level (`UD_CustomInflatablePlug_RenderScript.psc:352-424`), so each change expires after 6 s but every step 0 to L adds one and every re-roll adds more. Decision: tease and discipline re-rolls are raise-only (`SetInflationLevel(level, abRaiseOnly)` / `InflateAbadonPlugs(level, True)` do nothing when the target is below the current level); only `StopTease`, `StopAllEffects` and removal deflate (to 0).
+- **Inflation is raise-only during a tease.** Every `inflatePlug` call adds a `MakeUniqueKey` orgasm change with flags `0x6000C` (`OrgasmSystem.psc:55-58`: 0x4 timed, 0x8 linear decay, bits 16-31 = 6 s duration) at rate 13.5*level or 7.5*level (`UD_CustomInflatablePlug_RenderScript.psc:352-424`), so each change expires after 6 s but every step 0 to L adds one and every re-roll adds more. Decision: tease and discipline re-rolls are raise-only (`SetInflationLevel(level, abRaiseOnly)` / `InflateAutonomousPlugs(level, True)` do nothing when the target is below the current level); only `StopTease`, `StopAllEffects` and removal deflate (to 0).
 - **Lease model.** UD durations are seconds (UD subtracts `Round(UDG_NPCOrgasmUpT)` seconds per update, `UD_OrgasmUpdater.psc:24-29`), and a loop only ends on an update. The Master keeps each device on a short lease
   (three ticks of UD's orgasm updater) and renews it every tick while a tease, denial or release runs, restarting a device whose
   loop was winding down or that a jail re-fit replaced. Never a forever vibrator and never `stopVibratingAndWait`.

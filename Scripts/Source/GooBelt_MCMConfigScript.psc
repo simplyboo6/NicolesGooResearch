@@ -36,20 +36,20 @@ Int _oidDebugStop
 Int _oidDebugRemoveRing
 Int _oidDebugInstallRing
 Int _oidDebugRemoveImplant
-Int _oidAbadonRemoveBelt
-Int _oidAbadonRemoveBra
-Int _oidAbadonRemoveCollar
-Int _oidAbadonRemoveArmCuffs
-Int _oidAbadonRemoveLegCuffs
-Int _oidAbadonRemoveGenital
-Int _oidAbadonRemoveNipples
-Int _oidAbadonRemovePlugVaginal
-Int _oidAbadonRemovePlugAnal
-Int _oidAbadonLinger
-Int _oidAbadonStatus
-Int _oidAbadonRelease
-Int _oidAbadonEnd
-Int _oidAbadonComplete
+Int _oidAutonomousRemoveBelt
+Int _oidAutonomousRemoveBra
+Int _oidAutonomousRemoveCollar
+Int _oidAutonomousRemoveArmCuffs
+Int _oidAutonomousRemoveLegCuffs
+Int _oidAutonomousRemoveGenital
+Int _oidAutonomousRemoveNipples
+Int _oidAutonomousRemovePlugVaginal
+Int _oidAutonomousRemovePlugAnal
+Int _oidAutonomousLinger
+Int _oidAutonomousStatus
+Int _oidAutonomousRelease
+Int _oidAutonomousEnd
+Int _oidAutonomousComplete
 
 Event OnConfigInit()
     ModName = "Nicole's Goo Research"
@@ -59,7 +59,7 @@ EndEvent
 Function InitPages()
     Pages = new String[4]
     Pages[0] = "Implant"
-    Pages[1] = "Abadon Master"
+    Pages[1] = "Autonomous Master"
     Pages[2] = "Quests"
     Pages[3] = "Debug"
 EndFunction
@@ -87,23 +87,23 @@ Event OnPageReset(String a_page)
         _oidDenialEdge = AddSliderOption("Edge progress", GooBelt_Utils.ConfigFloat("ImplantDenialEdgeProgress", 0.90) * 100.0, "{0}%")
         _oidDenialResume = AddSliderOption("Resume below", GooBelt_Utils.ConfigFloat("ImplantDenialResumeProgress", 0.50) * 100.0, "{0}%")
         _oidDenialCooldown = AddSliderOption("Cooldown", GooBelt_Utils.ConfigFloat("ImplantDenialCooldownSeconds", 3.0), "{0} s")
-    elseif a_page == "Abadon Master"
-        GooBelt_AbadonMasterScript loc_ab = Abadon()
+    elseif a_page == "Autonomous Master"
+        GooBelt_AutonomousMasterScript loc_ab = Autonomous()
         AddHeaderOption("Pet")
-        _oidAbadonLinger = AddSliderOption("Pet failure linger", GooBelt_Utils.ConfigFloat("AbadonPetLingerMinutes", 3.0), "{0} min")
+        _oidAutonomousLinger = AddSliderOption("Pet failure linger", GooBelt_Utils.ConfigFloat("AutonomousPetLingerMinutes", 3.0), "{0} min")
         AddHeaderOption("Contract")
-        _oidAbadonStatus = AddTextOption("Status", "View")
-        _oidAbadonRelease = -1
-        _oidAbadonRemoveBelt = -1
+        _oidAutonomousStatus = AddTextOption("Status", "View")
+        _oidAutonomousRelease = -1
+        _oidAutonomousRemoveBelt = -1
         if loc_ab && loc_ab.CanShowEarlyReleaseEntry()
-            _oidAbadonRelease = AddTextOption("Release contract (early)", "Release")
+            _oidAutonomousRelease = AddTextOption("Release contract (early)", "Release")
         endif
         AddHeaderOption("Debug")
-        _oidAbadonEnd = -1
-        _oidAbadonComplete = -1
+        _oidAutonomousEnd = -1
+        _oidAutonomousComplete = -1
         if loc_ab && loc_ab.IsActive()
-            _oidAbadonEnd = AddTextOption("End contract (debug)", "End")
-            _oidAbadonComplete = AddTextOption("Complete contract (debug)", "Complete")
+            _oidAutonomousEnd = AddTextOption("End contract (debug)", "End")
+            _oidAutonomousComplete = AddTextOption("Complete contract (debug)", "Complete")
         endif
     elseif a_page == "Quests"
         AddHeaderOption("Warded lockout")
@@ -147,16 +147,16 @@ Event OnPageReset(String a_page)
         AddHeaderOption("Nicole's Ring")
         _oidDebugRemoveRing = AddTextOption("Remove Nicole's Ring", "Remove")
         _oidDebugInstallRing = AddTextOption("Install Nicole's Ring", "Install")
-        AddHeaderOption("Abadon Master's Gear")
-        _oidAbadonRemoveBelt = AddTextOption("Remove Abadon Master's belt", "Remove")
-        _oidAbadonRemoveBra = AddTextOption("Remove Abadon Master's bra", "Remove")
-        _oidAbadonRemoveCollar = AddTextOption("Remove Abadon Master's collar", "Remove")
-        _oidAbadonRemoveArmCuffs = AddTextOption("Remove Abadon Master's arm cuffs", "Remove")
-        _oidAbadonRemoveLegCuffs = AddTextOption("Remove Abadon Master's leg cuffs", "Remove")
-        _oidAbadonRemoveGenital = AddTextOption("Remove Abadon Master's genital piercing", "Remove")
-        _oidAbadonRemoveNipples = AddTextOption("Remove Abadon Master's nipple piercings", "Remove")
-        _oidAbadonRemovePlugVaginal = AddTextOption("Remove Abadon Master's vaginal plug", "Remove")
-        _oidAbadonRemovePlugAnal = AddTextOption("Remove Abadon Master's anal plug", "Remove")
+        AddHeaderOption("Autonomous Master's Gear")
+        _oidAutonomousRemoveBelt = AddTextOption("Remove Autonomous Master's belt", "Remove")
+        _oidAutonomousRemoveBra = AddTextOption("Remove Autonomous Master's bra", "Remove")
+        _oidAutonomousRemoveCollar = AddTextOption("Remove Autonomous Master's collar", "Remove")
+        _oidAutonomousRemoveArmCuffs = AddTextOption("Remove Autonomous Master's arm cuffs", "Remove")
+        _oidAutonomousRemoveLegCuffs = AddTextOption("Remove Autonomous Master's leg cuffs", "Remove")
+        _oidAutonomousRemoveGenital = AddTextOption("Remove Autonomous Master's genital piercing", "Remove")
+        _oidAutonomousRemoveNipples = AddTextOption("Remove Autonomous Master's nipple piercings", "Remove")
+        _oidAutonomousRemovePlugVaginal = AddTextOption("Remove Autonomous Master's vaginal plug", "Remove")
+        _oidAutonomousRemovePlugAnal = AddTextOption("Remove Autonomous Master's anal plug", "Remove")
     endif
 EndEvent
 
@@ -175,43 +175,43 @@ Event OnOptionSelect(Int a_option)
         GooBelt_Utils.SetConfigBool("McmPureGooOverride", loc_value)
         ApplyPureGooOverride(loc_value)
         ForcePageReset()
-    elseif a_option == _oidAbadonStatus
-        GooBelt_AbadonMasterScript loc_ab = Abadon()
+    elseif a_option == _oidAutonomousStatus
+        GooBelt_AutonomousMasterScript loc_ab = Autonomous()
         if loc_ab
             Debug.MessageBox(loc_ab.StatusText())
         endif
-    elseif a_option == _oidAbadonRelease
-        GooBelt_AbadonMasterScript loc_ab = Abadon()
+    elseif a_option == _oidAutonomousRelease
+        GooBelt_AutonomousMasterScript loc_ab = Autonomous()
         if loc_ab
             loc_ab.OpenStatus()
         endif
         ForcePageReset()
-    elseif a_option == _oidAbadonRemoveBelt
-        RemoveAbadonGear(GooBelt_AbadonMasterScript.AbadonBeltInventory(), GooBelt_AbadonMasterScript.AbadonBeltRendered())
-    elseif a_option == _oidAbadonRemoveBra
-        RemoveAbadonGear(GooBelt_AbadonMasterScript.AbadonBraInventory(), GooBelt_AbadonMasterScript.AbadonBraRendered())
-    elseif a_option == _oidAbadonRemoveCollar
-        RemoveAbadonGear(GooBelt_AbadonMasterScript.AbadonCollarInventory(), GooBelt_AbadonMasterScript.AbadonCollarRendered())
-    elseif a_option == _oidAbadonRemoveArmCuffs
-        RemoveAbadonGear(GooBelt_AbadonMasterScript.AbadonArmCuffsInventory(), GooBelt_AbadonMasterScript.AbadonArmCuffsRendered())
-    elseif a_option == _oidAbadonRemoveLegCuffs
-        RemoveAbadonGear(GooBelt_AbadonMasterScript.AbadonLegCuffsInventory(), GooBelt_AbadonMasterScript.AbadonLegCuffsRendered())
-    elseif a_option == _oidAbadonRemoveGenital
-        RemoveAbadonGear(GooBelt_AbadonMasterScript.AbadonGenitalPiercingInventory(), GooBelt_AbadonMasterScript.AbadonGenitalPiercingRendered())
-    elseif a_option == _oidAbadonRemoveNipples
-        RemoveAbadonGear(GooBelt_AbadonMasterScript.AbadonNipplePiercingInventory(), GooBelt_AbadonMasterScript.AbadonNipplePiercingRendered())
-    elseif a_option == _oidAbadonRemovePlugVaginal
-        RemoveAbadonGear(GooBelt_AbadonMasterScript.AbadonPlugVaginalInventory(), GooBelt_AbadonMasterScript.AbadonPlugVaginalRendered())
-    elseif a_option == _oidAbadonRemovePlugAnal
-        RemoveAbadonGear(GooBelt_AbadonMasterScript.AbadonPlugAnalInventory(), GooBelt_AbadonMasterScript.AbadonPlugAnalRendered())
-    elseif a_option == _oidAbadonEnd
-        GooBelt_AbadonMasterScript loc_ab = Abadon()
+    elseif a_option == _oidAutonomousRemoveBelt
+        RemoveAutonomousGear(GooBelt_AutonomousMasterScript.AutonomousBeltInventory(), GooBelt_AutonomousMasterScript.AutonomousBeltRendered())
+    elseif a_option == _oidAutonomousRemoveBra
+        RemoveAutonomousGear(GooBelt_AutonomousMasterScript.AutonomousBraInventory(), GooBelt_AutonomousMasterScript.AutonomousBraRendered())
+    elseif a_option == _oidAutonomousRemoveCollar
+        RemoveAutonomousGear(GooBelt_AutonomousMasterScript.AutonomousCollarInventory(), GooBelt_AutonomousMasterScript.AutonomousCollarRendered())
+    elseif a_option == _oidAutonomousRemoveArmCuffs
+        RemoveAutonomousGear(GooBelt_AutonomousMasterScript.AutonomousArmCuffsInventory(), GooBelt_AutonomousMasterScript.AutonomousArmCuffsRendered())
+    elseif a_option == _oidAutonomousRemoveLegCuffs
+        RemoveAutonomousGear(GooBelt_AutonomousMasterScript.AutonomousLegCuffsInventory(), GooBelt_AutonomousMasterScript.AutonomousLegCuffsRendered())
+    elseif a_option == _oidAutonomousRemoveGenital
+        RemoveAutonomousGear(GooBelt_AutonomousMasterScript.AutonomousGenitalPiercingInventory(), GooBelt_AutonomousMasterScript.AutonomousGenitalPiercingRendered())
+    elseif a_option == _oidAutonomousRemoveNipples
+        RemoveAutonomousGear(GooBelt_AutonomousMasterScript.AutonomousNipplePiercingInventory(), GooBelt_AutonomousMasterScript.AutonomousNipplePiercingRendered())
+    elseif a_option == _oidAutonomousRemovePlugVaginal
+        RemoveAutonomousGear(GooBelt_AutonomousMasterScript.AutonomousPlugVaginalInventory(), GooBelt_AutonomousMasterScript.AutonomousPlugVaginalRendered())
+    elseif a_option == _oidAutonomousRemovePlugAnal
+        RemoveAutonomousGear(GooBelt_AutonomousMasterScript.AutonomousPlugAnalInventory(), GooBelt_AutonomousMasterScript.AutonomousPlugAnalRendered())
+    elseif a_option == _oidAutonomousEnd
+        GooBelt_AutonomousMasterScript loc_ab = Autonomous()
         if loc_ab
             loc_ab.EndDebug()
         endif
         ForcePageReset()
-    elseif a_option == _oidAbadonComplete
-        GooBelt_AbadonMasterScript loc_ab = Abadon()
+    elseif a_option == _oidAutonomousComplete
+        GooBelt_AutonomousMasterScript loc_ab = Autonomous()
         if loc_ab
             loc_ab.CompleteDebug()
         endif
@@ -274,8 +274,8 @@ Event OnOptionDefault(Int a_option)
         SetSliderDefault(_oidNicoleReturn, "NicoleReturnDays", 3.0, "{0} d")
     elseif a_option == _oidResearchDays
         SetSliderDefault(_oidResearchDays, "PureGooResearchDays", 4.0, "{0} d")
-    elseif a_option == _oidAbadonLinger
-        SetSliderDefault(_oidAbadonLinger, "AbadonPetLingerMinutes", 3.0, "{0} min")
+    elseif a_option == _oidAutonomousLinger
+        SetSliderDefault(_oidAutonomousLinger, "AutonomousPetLingerMinutes", 3.0, "{0} min")
     elseif a_option == _oidEvolutionOverride
         GooBelt_Utils.SetConfigBool("McmEvolutionOverride", False)
         ApplyEvolutionOverride(False)
@@ -326,8 +326,8 @@ Event OnOptionSliderOpen(Int a_option)
         SetSliderDialog(_oidNicoleReturn, GooBelt_Utils.NicoleReturnDays(), 3.0, 1.0, 14.0, 1.0)
     elseif a_option == _oidResearchDays
         SetSliderDialog(_oidResearchDays, GooBelt_Utils.PureGooResearchDays(), 4.0, 1.0, 14.0, 1.0)
-    elseif a_option == _oidAbadonLinger
-        SetSliderDialog(_oidAbadonLinger, GooBelt_Utils.ConfigFloat("AbadonPetLingerMinutes", 3.0), 3.0, 0.0, 10.0, 0.5)
+    elseif a_option == _oidAutonomousLinger
+        SetSliderDialog(_oidAutonomousLinger, GooBelt_Utils.ConfigFloat("AutonomousPetLingerMinutes", 3.0), 3.0, 0.0, 10.0, 0.5)
     elseif a_option == _oidEvolutionValue
         SetSliderDialog(_oidEvolutionValue, ClampMax(EvolutionValue(), 2000.0), ClampMax(DefaultEvolution(), 2000.0), 100.0, 2000.0, 25.0)
     elseif a_option == _oidPureValue
@@ -393,8 +393,8 @@ Event OnOptionSliderAccept(Int a_option, Float a_value)
     elseif a_option == _oidResearchDays
         GooBelt_Utils.SetConfigFloat("PureGooResearchDays", a_value)
         SetSliderOptionValue(a_option, a_value, "{0} d")
-    elseif a_option == _oidAbadonLinger
-        GooBelt_Utils.SetConfigFloat("AbadonPetLingerMinutes", a_value)
+    elseif a_option == _oidAutonomousLinger
+        GooBelt_Utils.SetConfigFloat("AutonomousPetLingerMinutes", a_value)
         SetSliderOptionValue(a_option, a_value, "{0} min")
     elseif a_option == _oidEvolutionValue
         GooBelt_Utils.SetConfigFloat("McmEvolutionThreshold", a_value)
@@ -515,8 +515,8 @@ String Function StrengthLabel(Int aiValue)
     return "Very strong"
 EndFunction
 
-GooBelt_AbadonMasterScript Function Abadon()
-    return GooBelt_Utils.AbadonMaster()
+GooBelt_AutonomousMasterScript Function Autonomous()
+    return GooBelt_Utils.AutonomousMaster()
 EndFunction
 
 GooBelt_ImplantRenderScript Function WornImplant()
@@ -537,15 +537,15 @@ String Function ImplantActionText(GooBelt_ImplantRenderScript akImplant, String 
     return asAbsent
 EndFunction
 
-Function RemoveAbadonGear(Armor akInventory, Armor akRendered)
+Function RemoveAutonomousGear(Armor akInventory, Armor akRendered)
     if !akInventory || !akRendered
         return
     endif
-    Message loc_msg = Game.GetFormFromFile(GooBelt_FormIds.McmRemoveAbadonGearMsgId(), GooBelt_FormIds.GooBeltPlugin()) as Message
+    Message loc_msg = Game.GetFormFromFile(GooBelt_FormIds.McmRemoveAutonomousGearMsgId(), GooBelt_FormIds.GooBeltPlugin()) as Message
     if loc_msg && loc_msg.Show() != 0
         return
     endif
-    GooBelt_AbadonMasterScript loc_ab = Abadon()
+    GooBelt_AutonomousMasterScript loc_ab = Autonomous()
     if loc_ab && loc_ab.IsActive()
         Debug.Notification("The contract must end before the Master's gear can be removed.")
         return
@@ -559,9 +559,9 @@ Function RemoveImplant()
         Debug.Notification("The Dwemer Implant is not worn.")
         return
     endif
-    GooBelt_AbadonMasterScript loc_ab = Abadon()
+    GooBelt_AutonomousMasterScript loc_ab = Autonomous()
     if loc_ab && loc_ab.IsActive()
-        Debug.Notification("End the Abadon Master contract before removing the implant.")
+        Debug.Notification("End the Autonomous Master contract before removing the implant.")
         return
     endif
     Message loc_msg = Game.GetFormFromFile(GooBelt_FormIds.McmRemoveImplantMsgId(), GooBelt_FormIds.GooBeltPlugin()) as Message
@@ -606,20 +606,20 @@ Function ProcessPendingRemovals()
     endif
 
     if loc_inventory == ImplantInventory
-        GooBelt_AbadonMasterScript loc_ab = Abadon()
+        GooBelt_AutonomousMasterScript loc_ab = Autonomous()
         if loc_ab && loc_ab.IsActive()
-            Debug.Notification("End the Abadon Master contract before removing the implant.")
+            Debug.Notification("End the Autonomous Master contract before removing the implant.")
             return
         endif
         RemoveImplantNow(loc_inventory as Armor)
     else
-        GooBelt_AbadonMasterScript loc_ab2 = Abadon()
+        GooBelt_AutonomousMasterScript loc_ab2 = Autonomous()
         if loc_ab2 && loc_ab2.IsActive()
             Debug.Notification("The contract must end before the Master's gear can be removed.")
             return
         endif
         if loc_ab2
-            loc_ab2.RemoveAbadonGear(loc_inventory as Armor, loc_rendered as Armor, loc_inventory.GetName())
+            loc_ab2.RemoveAutonomousGear(loc_inventory as Armor, loc_rendered as Armor, loc_inventory.GetName())
         endif
     endif
 EndFunction

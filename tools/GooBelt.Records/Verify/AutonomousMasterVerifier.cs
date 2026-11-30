@@ -3,8 +3,8 @@ using Mutagen.Bethesda.Skyrim;
 
 namespace GooBelt.Records;
 
-// The Abadon Master contract (docs/spec/devices/abadon-master.md). Expectations are written out independently of the builder.
-internal static class AbadonMasterVerifier
+// The Autonomous Master contract (docs/spec/devices/autonomous-master.md). Expectations are written out independently of the builder.
+internal static class AutonomousMasterVerifier
 {
     private static readonly FormKey BeltInventory = new(GameForms.GooBelt, 0xAFA);
     private static readonly FormKey BeltRendered = new(GameForms.GooBelt, 0xAFB);
@@ -25,27 +25,27 @@ internal static class AbadonMasterVerifier
     private static readonly (string Label, FormKey Inventory, FormKey Rendered, string RenderScript,
         FormKey DeviceKeyword, BipedObjectFlag Slot)[] Gear =
     [
-        ("belt", FormIds.AbadonBeltInventory, FormIds.AbadonBeltRendered, "GooBelt_AbadonBeltRenderScript", GameForms.ZadDeviousBelt, (BipedObjectFlag)0x80000),
-        ("bra", FormIds.AbadonBraInventory, FormIds.AbadonBraRendered, "GooBelt_DeviceRenderScript", GameForms.ZadDeviousBra, (BipedObjectFlag)0x04000000),
-        ("collar", FormIds.AbadonCollarInventory, FormIds.AbadonCollarRendered, "GooBelt_DeviceRenderScript", GameForms.ZadDeviousCollar, (BipedObjectFlag)0x8000),
-        ("arm cuffs", FormIds.AbadonArmCuffsInventory, FormIds.AbadonArmCuffsRendered, "GooBelt_DeviceRenderScript", GameForms.ZadDeviousArmCuffs, (BipedObjectFlag)0x20000000),
-        ("leg cuffs", FormIds.AbadonLegCuffsInventory, FormIds.AbadonLegCuffsRendered, "GooBelt_DeviceRenderScript", GameForms.ZadDeviousLegCuffs, (BipedObjectFlag)0x00800000),
-        ("genital piercing", FormIds.AbadonGenitalPiercingInventory, FormIds.AbadonGenitalPiercingRendered, "GooBelt_AbadonPiercingRenderScript", GameForms.ZadPiercingsVaginal, (BipedObjectFlag)0x00100000),
-        ("nipple piercings", FormIds.AbadonNipplePiercingInventory, FormIds.AbadonNipplePiercingRendered, "GooBelt_AbadonPiercingRenderScript", GameForms.ZadPiercingsNipple, (BipedObjectFlag)0x00200000),
-        ("vaginal plug", FormIds.AbadonPlugVaginalInventory, FormIds.AbadonPlugVaginalRendered, "GooBelt_AbadonPlugRenderScript", GameForms.ZadPlugVaginal, (BipedObjectFlag)0x08000000),
-        ("anal plug", FormIds.AbadonPlugAnalInventory, FormIds.AbadonPlugAnalRendered, "GooBelt_AbadonPlugRenderScript", GameForms.ZadPlugAnal, (BipedObjectFlag)0x00040000),
+        ("belt", FormIds.AutonomousBeltInventory, FormIds.AutonomousBeltRendered, "GooBelt_AutonomousBeltRenderScript", GameForms.ZadDeviousBelt, (BipedObjectFlag)0x80000),
+        ("bra", FormIds.AutonomousBraInventory, FormIds.AutonomousBraRendered, "GooBelt_DeviceRenderScript", GameForms.ZadDeviousBra, (BipedObjectFlag)0x04000000),
+        ("collar", FormIds.AutonomousCollarInventory, FormIds.AutonomousCollarRendered, "GooBelt_DeviceRenderScript", GameForms.ZadDeviousCollar, (BipedObjectFlag)0x8000),
+        ("arm cuffs", FormIds.AutonomousArmCuffsInventory, FormIds.AutonomousArmCuffsRendered, "GooBelt_DeviceRenderScript", GameForms.ZadDeviousArmCuffs, (BipedObjectFlag)0x20000000),
+        ("leg cuffs", FormIds.AutonomousLegCuffsInventory, FormIds.AutonomousLegCuffsRendered, "GooBelt_DeviceRenderScript", GameForms.ZadDeviousLegCuffs, (BipedObjectFlag)0x00800000),
+        ("genital piercing", FormIds.AutonomousGenitalPiercingInventory, FormIds.AutonomousGenitalPiercingRendered, "GooBelt_AutonomousPiercingRenderScript", GameForms.ZadPiercingsVaginal, (BipedObjectFlag)0x00100000),
+        ("nipple piercings", FormIds.AutonomousNipplePiercingInventory, FormIds.AutonomousNipplePiercingRendered, "GooBelt_AutonomousPiercingRenderScript", GameForms.ZadPiercingsNipple, (BipedObjectFlag)0x00200000),
+        ("vaginal plug", FormIds.AutonomousPlugVaginalInventory, FormIds.AutonomousPlugVaginalRendered, "GooBelt_AutonomousPlugRenderScript", GameForms.ZadPlugVaginal, (BipedObjectFlag)0x08000000),
+        ("anal plug", FormIds.AutonomousPlugAnalInventory, FormIds.AutonomousPlugAnalRendered, "GooBelt_AutonomousPlugRenderScript", GameForms.ZadPlugAnal, (BipedObjectFlag)0x00040000),
     ];
 
     public static void Verify(VerificationContext context, string repoRoot)
     {
         var mod = context.Mod;
         var quest = mod.Quests.SingleOrDefault(candidate => candidate.FormKey == QuestKey);
-        context.Check("the Abadon Master controller quest exists at 000AFC as a start-game-enabled Type None quest",
-            quest?.EditorID == "GooBelt_AbadonMasterQuest" && quest.Flags.HasFlag(Quest.Flag.StartGameEnabled)
+        context.Check("the Autonomous Master controller quest exists at 000AFC as a start-game-enabled Type None quest",
+            quest?.EditorID == "GooBelt_AutonomousMasterQuest" && quest.Flags.HasFlag(Quest.Flag.StartGameEnabled)
             && quest.Type == Quest.TypeEnum.None && quest.Stages.Count == 0 && quest.Objectives.Count == 0
             && quest.Aliases.Count == 0);
-        var script = quest?.VirtualMachineAdapter?.Scripts.SingleOrDefault(candidate => candidate.Name == "GooBelt_AbadonMasterScript");
-        context.Check("the controller carries GooBelt_AbadonMasterScript and links the belt, pet suit, mark, implant and the contract messages",
+        var script = quest?.VirtualMachineAdapter?.Scripts.SingleOrDefault(candidate => candidate.Name == "GooBelt_AutonomousMasterScript");
+        context.Check("the controller carries GooBelt_AutonomousMasterScript and links the belt, pet suit, mark, implant and the contract messages",
             script is not null
             && context.ObjectProperty(script, "ImplantRendered") == FormIds.ImplantRendered
             && context.ObjectProperty(script, "BeltInventory") == BeltInventory
@@ -69,23 +69,23 @@ internal static class AbadonMasterVerifier
 
     private static void VerifyMessages(VerificationContext context)
     {
-        VerifyMessage(context, Terms, "GooBelt_AbadonTermsMsg",
+        VerifyMessage(context, Terms, "GooBelt_AutonomousTermsMsg",
             ["Allow early release", "No early release", "(Back)"]);
-        VerifyMessage(context, Strictness, "GooBelt_AbadonStrictnessMsg",
+        VerifyMessage(context, Strictness, "GooBelt_AutonomousStrictnessMsg",
             ["Lenient", "Standard", "Strict", "Merciless", "(Back)"]);
-        VerifyMessage(context, Confinement, "GooBelt_AbadonConfinementMsg",
+        VerifyMessage(context, Confinement, "GooBelt_AutonomousConfinementMsg",
             ["Anywhere", "Fence", "Hold", "Cell", "(Back)"]);
-        VerifyMessage(context, Confirm, "GooBelt_AbadonConfirmMsg",
+        VerifyMessage(context, Confirm, "GooBelt_AutonomousConfirmMsg",
             ["Seal", "(Back)", "Cancel"]);
-        VerifyMessage(context, Status, "GooBelt_AbadonStatusMsg",
+        VerifyMessage(context, Status, "GooBelt_AutonomousStatusMsg",
             ["End contract (early release)", "Manage the Master's gear", "(Back)"]);
-        VerifyMessage(context, StatusBack, "GooBelt_AbadonStatusBackMsg",
+        VerifyMessage(context, StatusBack, "GooBelt_AutonomousStatusBackMsg",
             ["Manage the Master's gear", "(Back)"]);
-        VerifyMessage(context, GearMsg, "GooBelt_AbadonGearMsg",
+        VerifyMessage(context, GearMsg, "GooBelt_AutonomousGearMsg",
             ["Equip bra (100 Septims)", "Equip posture collar (100 Septims)",
              "Equip arm cuffs (100 Septims)", "Equip leg cuffs (100 Septims)", "(Back)"]);
         VerifyMessage(context, McmRemoveImplant, "GooBelt_McmRemoveImplantMsg", ["Remove", "(Back)"]);
-        VerifyMessage(context, McmRemoveGear, "GooBelt_McmRemoveAbadonGearMsg", ["Remove", "(Back)"]);
+        VerifyMessage(context, McmRemoveGear, "GooBelt_McmRemoveAutonomousGearMsg", ["Remove", "(Back)"]);
     }
 
     private static void VerifyMessage(VerificationContext context, FormKey key, string editorId, string[] buttons)
@@ -109,43 +109,43 @@ internal static class AbadonMasterVerifier
         {
             var inventory = mod.Armors.SingleOrDefault(armor => armor.FormKey == inventoryKey);
             var rendered = mod.Armors.SingleOrDefault(armor => armor.FormKey == renderedKey);
-            context.Check($"the Abadon {label} pair exists at {inventoryKey.ID:X6}/{renderedKey.ID:X6}",
+            context.Check($"the Autonomous {label} pair exists at {inventoryKey.ID:X6}/{renderedKey.ID:X6}",
                 inventory is not null && rendered is not null);
             if (inventory is null || rendered is null)
             {
                 continue;
             }
 
-            var equip = context.Script(inventory, "GooBelt_AbadonEquipScript");
+            var equip = context.Script(inventory, "GooBelt_AutonomousEquipScript");
             var render = context.Script(rendered, renderScriptName);
-            context.Check($"the Abadon {label} uses the Abadon equip script and {renderScriptName}",
+            context.Check($"the Autonomous {label} uses the Autonomous equip script and {renderScriptName}",
                 equip is not null && render is not null);
-            context.Check($"the Abadon {label} is sealed with ObeysAbadonLock",
-                render is not null && context.BoolProperty(render, "ObeysAbadonLock") == true);
-            if (render is not null && renderScriptName is "GooBelt_AbadonPlugRenderScript" or "GooBelt_AbadonPiercingRenderScript")
+            context.Check($"the Autonomous {label} is sealed with ObeysAutonomousLock",
+                render is not null && context.BoolProperty(render, "ObeysAutonomousLock") == true);
+            if (render is not null && renderScriptName is "GooBelt_AutonomousPlugRenderScript" or "GooBelt_AutonomousPiercingRenderScript")
             {
                 // UD drives these as vibrators: a positive strength, never a forever duration (-1 starts a vibrator that ignores
                 // canVibrate and that UD never turns off), edging mode 0 and, on a plug, no deflate drift.
-                context.Check($"the Abadon {label} is a UD vibrator with strength {Items.AbadonVibStrength}, a positive or default duration and edging mode 0",
-                    context.IntProperty(render, "UD_VibStrength") == Items.AbadonVibStrength
+                context.Check($"the Autonomous {label} is a UD vibrator with strength {Items.AutonomousVibStrength}, a positive or default duration and edging mode 0",
+                    context.IntProperty(render, "UD_VibStrength") == Items.AutonomousVibStrength
                     && context.IntProperty(render, "UD_EdgingMode") == 0
                     && (!render.Properties.Any(property => property.Name == "UD_VibDuration")
                         || context.IntProperty(render, "UD_VibDuration") > 0));
-                if (renderScriptName == "GooBelt_AbadonPlugRenderScript")
+                if (renderScriptName == "GooBelt_AutonomousPlugRenderScript")
                 {
-                    context.Check($"the Abadon {label} has no deflate drift (UD_DeflateRate 0)",
+                    context.Check($"the Autonomous {label} has no deflate drift (UD_DeflateRate 0)",
                         render.Properties.OfType<ScriptFloatProperty>().Any(property => property.Name == "UD_DeflateRate" && property.Data == 0f));
                 }
             }
-            context.Check($"the Abadon {label} renders in the expected body slot",
+            context.Check($"the Autonomous {label} renders in the expected body slot",
                 rendered.BodyTemplate?.FirstPersonFlags == slot);
             foreach (var keyword in new[]
             {
                 deviceKeyword, GameForms.ZadLockable, GameForms.ZadQuestItem,
-                GameForms.UdUnforgivingDevice, FormIds.AbadonGearKeyword,
+                GameForms.UdUnforgivingDevice, FormIds.AutonomousGearKeyword,
             })
             {
-                context.Check($"the Abadon {label} carries {keyword.ID:X6}", context.HasKeyword(rendered, keyword));
+                context.Check($"the Autonomous {label} carries {keyword.ID:X6}", context.HasKeyword(rendered, keyword));
             }
         }
     }
@@ -154,8 +154,8 @@ internal static class AbadonMasterVerifier
     {
         var inventory = mod.Armors.SingleOrDefault(armor => armor.FormKey == BeltInventory);
         var rendered = mod.Armors.SingleOrDefault(armor => armor.FormKey == BeltRendered);
-        context.Check("the Abadon belt records exist at 000AFA and 000AFB",
-            inventory?.EditorID == "GooBelt_AbadonBelt_Inventory" && rendered?.EditorID == "GooBelt_AbadonBelt_Rendered");
+        context.Check("the Autonomous belt records exist at 000AFA and 000AFB",
+            inventory?.EditorID == "GooBelt_AutonomousBelt_Inventory" && rendered?.EditorID == "GooBelt_AutonomousBelt_Rendered");
         if (inventory is null || rendered is null)
         {
             return;
@@ -164,28 +164,28 @@ internal static class AbadonMasterVerifier
         FormKey[] required =
         [
             GameForms.ZadDeviousBelt, GameForms.ZadLockable, GameForms.ZadQuestItem,
-            GameForms.UdUnforgivingDevice, FormIds.AbadonGearKeyword,
+            GameForms.UdUnforgivingDevice, FormIds.AutonomousGearKeyword,
         ];
-        context.Check("the Abadon belt rendered record carries the belt/lockable/quest/UD/AB keywords",
+        context.Check("the Autonomous belt rendered record carries the belt/lockable/quest/UD/AM keywords",
             required.All(key => context.HasKeyword(rendered, key)));
-        context.Check("the Abadon belt renders in slot 49 with the Steel belt's ArmorAddon",
+        context.Check("the Autonomous belt renders in slot 49 with the Steel belt's ArmorAddon",
             rendered.BodyTemplate?.FirstPersonFlags == (BipedObjectFlag)0x80000
             && rendered.Armature.Count > 0);
-        var equip = context.Script(inventory, "GooBelt_AbadonEquipScript");
-        context.Check("the Abadon belt inventory uses the Abadon equip script, destroys on removal and links the pair",
+        var equip = context.Script(inventory, "GooBelt_AutonomousEquipScript");
+        context.Check("the Autonomous belt inventory uses the Autonomous equip script, destroys on removal and links the pair",
             equip is not null && context.BoolProperty(equip, "DestroyOnRemove") == true
             && context.ObjectProperty(equip, "deviceInventory") == BeltInventory
             && context.ObjectProperty(equip, "deviceRendered") == BeltRendered);
-        var render = context.Script(rendered, "GooBelt_AbadonBeltRenderScript");
-        context.Check("the Abadon belt rendered uses the AB belt script, has no UD locks, no Warded wiring and refuses every key",
+        var render = context.Script(rendered, "GooBelt_AutonomousBeltRenderScript");
+        context.Check("the Autonomous belt rendered uses the AM belt script, has no UD locks, no Warded wiring and refuses every key",
             render is not null
             && render.Properties.All(property => property.Name is not ("UD_LockList" or "UD_LockNameList" or "WardedMonitor"
                 or "WardedLockoutKeywords" or "ObeysWardedLockout" or "HasWardedMenu"))
             && context.BoolProperty(render, "KeyUnlockable") == false
-            && context.BoolProperty(render, "ObeysAbadonLock") == true);
-        context.Check("the Abadon belt rendered record does not carry zad_PermitAnal (the anal plug is a separate device)",
+            && context.BoolProperty(render, "ObeysAutonomousLock") == true);
+        context.Check("the Autonomous belt rendered record does not carry zad_PermitAnal (the anal plug is a separate device)",
             !context.HasKeyword(rendered, GameForms.ZadPermitAnal));
-        context.Check("the Abadon belt records carry the engine Quest Item flag",
+        context.Check("the Autonomous belt records carry the engine Quest Item flag",
             (inventory.MajorRecordFlagsRaw & Items.QuestItemFlag) != 0 && (rendered.MajorRecordFlagsRaw & Items.QuestItemFlag) != 0);
     }
 
@@ -193,15 +193,15 @@ internal static class AbadonMasterVerifier
     {
         var inventory = mod.Armors.SingleOrDefault(armor => armor.FormKey == PetSuitInventory);
         var rendered = mod.Armors.SingleOrDefault(armor => armor.FormKey == PetSuitRendered);
-        context.Check("the Abadon pet suit records exist at 000B03 and 000B04",
-            inventory?.EditorID == "GooBelt_AbadonPetSuit_Inventory" && rendered?.EditorID == "GooBelt_AbadonPetSuit_Rendered");
+        context.Check("the Autonomous pet suit records exist at 000B03 and 000B04",
+            inventory?.EditorID == "GooBelt_AutonomousPetSuit_Inventory" && rendered?.EditorID == "GooBelt_AutonomousPetSuit_Rendered");
         if (inventory is null || rendered is null)
         {
             return;
         }
 
         var equip = context.Script(inventory, "GooBelt_EquipScript");
-        var render = context.Script(rendered, "GooBelt_AbadonPetSuitRenderScript");
+        var render = context.Script(rendered, "GooBelt_AutonomousPetSuitRenderScript");
         if (equip is null || render is null)
         {
             context.Check("the pet suit carry both of our scripts", false);
@@ -228,18 +228,18 @@ internal static class AbadonMasterVerifier
     private static void VerifyMark(VerificationContext context, SkyrimMod mod)
     {
         var mark = mod.Activators.SingleOrDefault(activator => activator.FormKey == PetMark);
-        context.Check("the Abadon pet mark exists at 000B05 with a vanilla glow model",
-            mark?.EditorID == "GooBelt_AbadonPetMark"
+        context.Check("the Autonomous pet mark exists at 000B05 with a vanilla glow model",
+            mark?.EditorID == "GooBelt_AutonomousPetMark"
             && mark.Model?.File.GivenPath == "Effects\\FXGlowFillRoundMid.nif");
     }
 
     private static void VerifySource(VerificationContext context, string repoRoot)
     {
-        var controller = Path.Combine(repoRoot, "Scripts", "Source", "GooBelt_AbadonMasterScript.psc");
-        var belt = Path.Combine(repoRoot, "Scripts", "Source", "GooBelt_AbadonBeltRenderScript.psc");
-        var pet = Path.Combine(repoRoot, "Scripts", "Source", "GooBelt_AbadonPetSuitRenderScript.psc");
+        var controller = Path.Combine(repoRoot, "Scripts", "Source", "GooBelt_AutonomousMasterScript.psc");
+        var belt = Path.Combine(repoRoot, "Scripts", "Source", "GooBelt_AutonomousBeltRenderScript.psc");
+        var pet = Path.Combine(repoRoot, "Scripts", "Source", "GooBelt_AutonomousPetSuitRenderScript.psc");
         var device = Path.Combine(repoRoot, "Scripts", "Source", "GooBelt_DeviceRenderScript.psc");
-        context.Check("the Abadon Master script sources exist",
+        context.Check("the Autonomous Master script sources exist",
             File.Exists(controller) && File.Exists(belt) && File.Exists(pet));
         if (!File.Exists(controller) || !File.Exists(belt) || !File.Exists(pet))
         {
@@ -248,7 +248,7 @@ internal static class AbadonMasterVerifier
 
         var source = File.ReadAllText(controller);
         context.Check("the controller is a Conditional Quest script so the Set strength MESG can read ActiveState",
-            source.Contains("Scriptname GooBelt_AbadonMasterScript extends Quest Conditional", StringComparison.Ordinal)
+            source.Contains("Scriptname GooBelt_AutonomousMasterScript extends Quest Conditional", StringComparison.Ordinal)
             && source.Contains("Bool Property ActiveState Auto Conditional", StringComparison.Ordinal));
         context.Check("the controller has the four strictness levels, four confinement levels and six directives",
             source.Contains("StrictnessMerciless", StringComparison.Ordinal)
@@ -267,11 +267,11 @@ internal static class AbadonMasterVerifier
             && source.Contains("ReleaseCredits", StringComparison.Ordinal));
         context.Check("the controller implements Pet, its linger, the reward and no health damage",
             source.Contains("Function StartPet", StringComparison.Ordinal)
-            && source.Contains("AbadonPetLingerMinutes", StringComparison.Ordinal)
+            && source.Contains("AutonomousPetLingerMinutes", StringComparison.Ordinal)
             && source.Contains("ForceOrgasm", StringComparison.Ordinal)
             && !source.Contains("damageAV(\"Health\"", StringComparison.OrdinalIgnoreCase));
-        context.Check("the controller's state keys are under GooBelt.Abadon",
-            source.Contains("GooBelt_Utils.AbadonKey", StringComparison.Ordinal));
+        context.Check("the controller's state keys are under GooBelt.Autonomous",
+            source.Contains("GooBelt_Utils.AutonomousKey", StringComparison.Ordinal));
         var beltSource = File.ReadAllText(belt);
         context.Check("the belt script is only a belt: it keeps the shock and none of the old built-in plug emulation",
             beltSource.Contains("Function PlugShock", StringComparison.Ordinal)
@@ -282,9 +282,9 @@ internal static class AbadonMasterVerifier
         VerifyDriverSource(context, repoRoot);
         context.Check("the pet suit script preserves the source slow effect by not adding a speed effect",
             !File.ReadAllText(pet).Contains("SpeedMult", StringComparison.Ordinal));
-        context.Check("the controller uses the Abadon Steel gear path and no No-belt state",
+        context.Check("the controller uses the Autonomous Steel gear path and no No-belt state",
             source.Contains("FitMandatoryGear", StringComparison.Ordinal)
-            && source.Contains("ManageAbadonGear", StringComparison.Ordinal)
+            && source.Contains("ManageAutonomousGear", StringComparison.Ordinal)
             && source.Contains("AwardKeptGear", StringComparison.Ordinal)
             && !source.Contains("BeltChoiceMsg", StringComparison.Ordinal)
             && !source.Contains("BeltOption", StringComparison.Ordinal));
@@ -308,10 +308,10 @@ internal static class AbadonMasterVerifier
     // Master must never use a call that blocks or leaves a forever vibrator.
     private static void VerifyDriverSource(VerificationContext context, string repoRoot)
     {
-        var plug = Path.Combine(repoRoot, "Scripts", "Source", "GooBelt_AbadonPlugRenderScript.psc");
-        var piercing = Path.Combine(repoRoot, "Scripts", "Source", "GooBelt_AbadonPiercingRenderScript.psc");
+        var plug = Path.Combine(repoRoot, "Scripts", "Source", "GooBelt_AutonomousPlugRenderScript.psc");
+        var piercing = Path.Combine(repoRoot, "Scripts", "Source", "GooBelt_AutonomousPiercingRenderScript.psc");
         var utils = Path.Combine(repoRoot, "Scripts", "Source", "GooBelt_Utils.psc");
-        context.Check("the Abadon plug and piercing script sources exist", File.Exists(plug) && File.Exists(piercing) && File.Exists(utils));
+        context.Check("the Autonomous plug and piercing script sources exist", File.Exists(plug) && File.Exists(piercing) && File.Exists(utils));
         if (!File.Exists(plug) || !File.Exists(piercing) || !File.Exists(utils))
         {
             return;
@@ -321,23 +321,23 @@ internal static class AbadonMasterVerifier
         var piercingSource = File.ReadAllText(piercing);
         foreach (var (name, source) in new[] { ("plug", plugSource), ("piercing", piercingSource) })
         {
-            context.Check($"the Abadon {name} script never lets UD start it: canVibrate and canBeActivated return False, the icon is shown in InitPostPost",
+            context.Check($"the Autonomous {name} script never lets UD start it: canVibrate and canBeActivated return False, the icon is shown in InitPostPost",
                 ReturnsFalse(source, "Bool Function canVibrate()")
                 && ReturnsFalse(source, "Bool Function canBeActivated()")
                 && source.Contains("Function InitPostPost()", StringComparison.Ordinal)
                 && source.Contains("StatusEffect_SetVisible(VibrationEffectSlot)", StringComparison.Ordinal));
-            context.Check($"the Abadon {name} script never uses a forever duration or a blocking stop",
+            context.Check($"the Autonomous {name} script never uses a forever duration or a blocking stop",
                 !source.Contains("ForceDuration(-1)", StringComparison.Ordinal)
                 && !source.Contains("stopVibratingAndWait", StringComparison.Ordinal)
                 && !File.ReadAllText(utils).Contains("stopVibratingAndWait(", StringComparison.Ordinal));
         }
 
-        context.Check("the Abadon plug script steps its inflation level and resets it on removal",
+        context.Check("the Autonomous plug script steps its inflation level and resets it on removal",
             plugSource.Contains("Function SetInflationLevel", StringComparison.Ordinal)
             && plugSource.Contains("Function OnRemoveDevicePre", StringComparison.Ordinal));
-        context.Check("the Abadon plug's SetInflationLevel has the raise-only parameter",
+        context.Check("the Autonomous plug's SetInflationLevel has the raise-only parameter",
             plugSource.Contains("Function SetInflationLevel(Int aiTarget, Bool abRaiseOnly = False)", StringComparison.Ordinal));
-        context.Check("both Abadon device scripts hide the struggle button",
+        context.Check("both Autonomous device scripts hide the struggle button",
             plugSource.Contains("currentDeviceMenu_allowstruggling = False", StringComparison.Ordinal)
             && piercingSource.Contains("currentDeviceMenu_allowstruggling = False", StringComparison.Ordinal));
     }

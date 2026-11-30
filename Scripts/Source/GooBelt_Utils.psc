@@ -23,10 +23,10 @@ GooBelt_BondageMonitorScript Function BondageMonitor() Global
         as GooBelt_BondageMonitorScript
 EndFunction
 
-; The Abadon Master contract controller. It is start-game enabled, so the lookup is valid before the implant is worn.
-GooBelt_AbadonMasterScript Function AbadonMaster() Global
-    return Game.GetFormFromFile(GooBelt_FormIds.AbadonMasterId(), GooBelt_FormIds.GooBeltPlugin()) \
-        as GooBelt_AbadonMasterScript
+; The Autonomous Master contract controller. It is start-game enabled, so the lookup is valid before the implant is worn.
+GooBelt_AutonomousMasterScript Function AutonomousMaster() Global
+    return Game.GetFormFromFile(GooBelt_FormIds.AutonomousMasterId(), GooBelt_FormIds.GooBeltPlugin()) \
+        as GooBelt_AutonomousMasterScript
 EndFunction
 
 ; The hidden ability the bondage monitor adds to the player to learn when combat starts and ends.
@@ -622,9 +622,9 @@ String Function BondageActiveKey() Global
     return "GooBelt_BondageActive"
 EndFunction
 
-; The Abadon Master's per-save state keys, all on the player. The full key is GooBelt.Abadon.<name>.
-String Function AbadonKey(String asName) Global
-    return "GooBelt.Abadon." + asName
+; The Autonomous Master's per-save state keys, all on the player. The full key is GooBelt.Autonomous.<name>.
+String Function AutonomousKey(String asName) Global
+    return "GooBelt.Autonomous." + asName
 EndFunction
 
 ; Set on the player (1) around the bondage monitor's own LockDevice calls; GooBelt_EquipScript refuses the bondage items
@@ -678,10 +678,10 @@ String Function RepairingKey() Global
     return "GooBelt_LockRepairing"
 EndFunction
 
-; Keyword on every Abadon Master's summoned Steel piece, plug and piercing. It lets their equip script tell our own set
+; Keyword on every Autonomous Master's summoned Steel piece, plug and piercing. It lets their equip script tell our own set
 ; apart from foreign devices while leaving the stock DD/UD slot checks in place for everyone else.
-Keyword Function AbadonGearKeyword() Global
-    return Game.GetFormFromFile(GooBelt_FormIds.AbadonGearKeywordId(), GooBelt_FormIds.GooBeltPlugin()) as Keyword
+Keyword Function AutonomousGearKeyword() Global
+    return Game.GetFormFromFile(GooBelt_FormIds.AutonomousGearKeywordId(), GooBelt_FormIds.GooBeltPlugin()) as Keyword
 EndFunction
 
 ; Player float: Utility.GetCurrentRealTime() when GooBelt_EquipScript.OnContainerChanged last moved a locked device back (a
@@ -824,7 +824,7 @@ Bool Function IsUdForcedRemoval(Actor akWearer, Bool abNicoleOnly) Global
     return !abNicoleOnly && akWearer && StorageUtil.GetIntValue(akWearer, UdBlockSlotUpdateKey()) == 1
 EndFunction
 
-; The shared unlockRestrain gate of our rendered devices (GooBelt_DeviceRenderScript and the Abadon plug and piercing scripts).
+; The shared unlockRestrain gate of our rendered devices (GooBelt_DeviceRenderScript and the Autonomous plug and piercing scripts).
 ; abScripted is one of our authorized removals, abKeyAllowed a UD key unlock on a device with a key route, abForced UD's "Unlock all"
 ; and abSealed an active lockout. UD's own maintenance (abForced) and our scripted removals stay allowed while sealed.
 Bool Function UnlockPermitted(UD_CustomDevice_RenderScript akDevice, Bool abScripted, Bool abKeyAllowed, Bool abForced, \
@@ -897,15 +897,15 @@ Function EndTrackedRemoval(UD_CustomDevice_RenderScript akDevice, Actor akWearer
     endif
 EndFunction
 
-; Abadon plug and piercing vibration lease. UD vibration durations are seconds, and its orgasm updater subtracts Round(UDG_NPCOrgasmUpT)
+; Autonomous plug and piercing vibration lease. UD vibration durations are seconds, and its orgasm updater subtracts Round(UDG_NPCOrgasmUpT)
 ; seconds per update (UD_OrgasmUpdater.psc:24-29, UD_CustomVibratorBase_RenderScript.psc:846-884); the MCM can change that interval and a
-; loop only ends on an update. Each device is leased AbadonLeaseTicks updates' worth of seconds at a time, and the Master tops it up while a tease runs, so a Master that stops ticking leaves nothing vibrating for long. Never a forever
+; loop only ends on an update. Each device is leased AutonomousLeaseTicks updates' worth of seconds at a time, and the Master tops it up while a tease runs, so a Master that stops ticking leaves nothing vibrating for long. Never a forever
 ; vibrator (-1): UD skips those when it turns vibrators off, and starting one bypasses canVibrate (UD_CustomVibratorBase_RenderScript.psc:208-210).
-Int Function AbadonLeaseTicks() Global
+Int Function AutonomousLeaseTicks() Global
     return 3
 EndFunction
 
-Int Function AbadonTickSeconds(UD_CustomVibratorBase_RenderScript akVib) Global
+Int Function AutonomousTickSeconds(UD_CustomVibratorBase_RenderScript akVib) Global
     Int loc_interval = 1
     if akVib.UDmain && akVib.UDmain.UDGV && akVib.UDmain.UDGV.UDG_NPCOrgasmUpT
         ; Rounded like UD does, not truncated.
@@ -917,25 +917,25 @@ Int Function AbadonTickSeconds(UD_CustomVibratorBase_RenderScript akVib) Global
     return loc_interval
 EndFunction
 
-; Keeps one Abadon plug or piercing vibrating at aiStrength; safe to call every tick. A running vibrator only has its strength changed
+; Keeps one Autonomous plug or piercing vibrating at aiStrength; safe to call every tick. A running vibrator only has its strength changed
 ; when it differs (ForceStrength restarts the sound, UD_CustomVibratorBase_RenderScript.psc:539) and its lease topped up when low
 ; (ForceDuration adds, :580-598). A stopped vibrator is started with a fresh lease, unless its loop is still winding down:
 ; stopVibrating only zeroes the counter and the loop ends on its next tick (:495-497), a vibrate() before that returns silently
 ; (:764-766) and the tick then wipes the forced values (:918-920), so the next call retries.
-Function AbadonVibrateDevice(UD_CustomVibratorBase_RenderScript akVib, Int aiStrength) Global
+Function AutonomousVibrateDevice(UD_CustomVibratorBase_RenderScript akVib, Int aiStrength) Global
     if !akVib
         return
     endif
     if aiStrength <= 0
-        AbadonStopDevice(akVib)
+        AutonomousStopDevice(akVib)
         return
     endif
     ; UD never registers or ticks the loop without a wearer slot (UD_CustomVibratorBase_RenderScript.psc:807-811); the next Master tick retries.
     if !akVib.UD_WearerSlot
         return
     endif
-    Int loc_tick = AbadonTickSeconds(akVib)
-    Int loc_lease = AbadonLeaseTicks() * loc_tick
+    Int loc_tick = AutonomousTickSeconds(akVib)
+    Int loc_lease = AutonomousLeaseTicks() * loc_tick
     if akVib.isVibrating()
         if akVib.getCurrentVibStrenth() != aiStrength
             akVib.ForceStrength(aiStrength)
@@ -951,7 +951,7 @@ Function AbadonVibrateDevice(UD_CustomVibratorBase_RenderScript akVib, Int aiStr
 EndFunction
 
 ; Never stopVibratingAndWait: it blocks until the loop's next tick.
-Function AbadonStopDevice(UD_CustomVibratorBase_RenderScript akVib) Global
+Function AutonomousStopDevice(UD_CustomVibratorBase_RenderScript akVib) Global
     if akVib && akVib.isVibrating()
         akVib.stopVibrating()
     endif

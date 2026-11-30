@@ -161,128 +161,128 @@ Int Function ImplantRenderedId() Global
     return 0xAF3
 EndFunction
 
-; The Abadon Master controller quest. [GooBelt.esp]
-Int Function AbadonMasterId() Global
+; The Autonomous Master controller quest. [GooBelt.esp]
+Int Function AutonomousMasterId() Global
     return 0xAFC
 EndFunction
 
-; The Abadon Master's belt inventory item. [GooBelt.esp]
-Int Function AbadonBeltInventoryId() Global
+; The Autonomous Master's belt inventory item. [GooBelt.esp]
+Int Function AutonomousBeltInventoryId() Global
     return 0xAFA
 EndFunction
 
-; The Abadon Master's belt rendered device. [GooBelt.esp]
-Int Function AbadonBeltRenderedId() Global
+; The Autonomous Master's belt rendered device. [GooBelt.esp]
+Int Function AutonomousBeltRenderedId() Global
     return 0xAFB
 EndFunction
 
-; The Abadon Master's Pet suit inventory item. [GooBelt.esp]
-Int Function AbadonPetSuitInventoryId() Global
+; The Autonomous Master's Pet suit inventory item. [GooBelt.esp]
+Int Function AutonomousPetSuitInventoryId() Global
     return 0xB03
 EndFunction
 
-; The Abadon Master's Pet suit rendered device. [GooBelt.esp]
-Int Function AbadonPetSuitRenderedId() Global
+; The Autonomous Master's Pet suit rendered device. [GooBelt.esp]
+Int Function AutonomousPetSuitRenderedId() Global
     return 0xB04
 EndFunction
 
-; The Abadon Master's Pet destination mark. [GooBelt.esp]
-Int Function AbadonPetMarkId() Global
+; The Autonomous Master's Pet destination mark. [GooBelt.esp]
+Int Function AutonomousPetMarkId() Global
     return 0xB05
 EndFunction
 
-; The Abadon Master's Steel Bra inventory item. [GooBelt.esp]
-Int Function AbadonBraInventoryId() Global
+; The Autonomous Master's Steel Bra inventory item. [GooBelt.esp]
+Int Function AutonomousBraInventoryId() Global
     return 0xB06
 EndFunction
 
-; The Abadon Master's Steel Bra rendered device. [GooBelt.esp]
-Int Function AbadonBraRenderedId() Global
+; The Autonomous Master's Steel Bra rendered device. [GooBelt.esp]
+Int Function AutonomousBraRenderedId() Global
     return 0xB07
 EndFunction
 
-; The Abadon Master's posture collar inventory item. [GooBelt.esp]
-Int Function AbadonCollarInventoryId() Global
+; The Autonomous Master's posture collar inventory item. [GooBelt.esp]
+Int Function AutonomousCollarInventoryId() Global
     return 0xB08
 EndFunction
 
-; The Abadon Master's posture collar rendered device. [GooBelt.esp]
-Int Function AbadonCollarRenderedId() Global
+; The Autonomous Master's posture collar rendered device. [GooBelt.esp]
+Int Function AutonomousCollarRenderedId() Global
     return 0xB09
 EndFunction
 
-; The Abadon Master's arm cuffs inventory item. [GooBelt.esp]
-Int Function AbadonArmCuffsInventoryId() Global
+; The Autonomous Master's arm cuffs inventory item. [GooBelt.esp]
+Int Function AutonomousArmCuffsInventoryId() Global
     return 0xB0A
 EndFunction
 
-; The Abadon Master's arm cuffs rendered device. [GooBelt.esp]
-Int Function AbadonArmCuffsRenderedId() Global
+; The Autonomous Master's arm cuffs rendered device. [GooBelt.esp]
+Int Function AutonomousArmCuffsRenderedId() Global
     return 0xB0B
 EndFunction
 
-; The Abadon Master's leg cuffs inventory item. [GooBelt.esp]
-Int Function AbadonLegCuffsInventoryId() Global
+; The Autonomous Master's leg cuffs inventory item. [GooBelt.esp]
+Int Function AutonomousLegCuffsInventoryId() Global
     return 0xB0C
 EndFunction
 
-; The Abadon Master's leg cuffs rendered device. [GooBelt.esp]
-Int Function AbadonLegCuffsRenderedId() Global
+; The Autonomous Master's leg cuffs rendered device. [GooBelt.esp]
+Int Function AutonomousLegCuffsRenderedId() Global
     return 0xB0D
 EndFunction
 
-; The Abadon Master's genital piercing inventory item. [GooBelt.esp]
-Int Function AbadonGenitalPiercingInventoryId() Global
+; The Autonomous Master's genital piercing inventory item. [GooBelt.esp]
+Int Function AutonomousGenitalPiercingInventoryId() Global
     return 0xB0E
 EndFunction
 
-; The Abadon Master's genital piercing rendered device. [GooBelt.esp]
-Int Function AbadonGenitalPiercingRenderedId() Global
+; The Autonomous Master's genital piercing rendered device. [GooBelt.esp]
+Int Function AutonomousGenitalPiercingRenderedId() Global
     return 0xB0F
 EndFunction
 
-; The Abadon Master's nipple piercings inventory item. [GooBelt.esp]
-Int Function AbadonNipplePiercingInventoryId() Global
+; The Autonomous Master's nipple piercings inventory item. [GooBelt.esp]
+Int Function AutonomousNipplePiercingInventoryId() Global
     return 0xB10
 EndFunction
 
-; The Abadon Master's nipple piercings rendered device. [GooBelt.esp]
-Int Function AbadonNipplePiercingRenderedId() Global
+; The Autonomous Master's nipple piercings rendered device. [GooBelt.esp]
+Int Function AutonomousNipplePiercingRenderedId() Global
     return 0xB11
 EndFunction
 
-; The Abadon Master's vaginal plug inventory item. [GooBelt.esp]
-Int Function AbadonPlugVaginalInventoryId() Global
+; The Autonomous Master's vaginal plug inventory item. [GooBelt.esp]
+Int Function AutonomousPlugVaginalInventoryId() Global
     return 0xB12
 EndFunction
 
-; The Abadon Master's vaginal plug rendered device. [GooBelt.esp]
-Int Function AbadonPlugVaginalRenderedId() Global
+; The Autonomous Master's vaginal plug rendered device. [GooBelt.esp]
+Int Function AutonomousPlugVaginalRenderedId() Global
     return 0xB13
 EndFunction
 
-; The Abadon Master's anal plug inventory item. [GooBelt.esp]
-Int Function AbadonPlugAnalInventoryId() Global
+; The Autonomous Master's anal plug inventory item. [GooBelt.esp]
+Int Function AutonomousPlugAnalInventoryId() Global
     return 0xB14
 EndFunction
 
-; The Abadon Master's anal plug rendered device. [GooBelt.esp]
-Int Function AbadonPlugAnalRenderedId() Global
+; The Autonomous Master's anal plug rendered device. [GooBelt.esp]
+Int Function AutonomousPlugAnalRenderedId() Global
     return 0xB15
 EndFunction
 
-; Marks the Abadon Master's summoned gear. [GooBelt.esp]
-Int Function AbadonGearKeywordId() Global
+; Marks the Autonomous Master's summoned gear. [GooBelt.esp]
+Int Function AutonomousGearKeywordId() Global
     return 0xB1A
 EndFunction
 
-; The Abadon Master optional gear menu. [GooBelt.esp]
-Int Function AbadonGearMsgId() Global
+; The Autonomous Master optional gear menu. [GooBelt.esp]
+Int Function AutonomousGearMsgId() Global
     return 0xB16
 EndFunction
 
 ; The active-contract status with only Back. [GooBelt.esp]
-Int Function AbadonStatusBackMsgId() Global
+Int Function AutonomousStatusBackMsgId() Global
     return 0xB17
 EndFunction
 
@@ -291,8 +291,8 @@ Int Function McmRemoveImplantMsgId() Global
     return 0xB18
 EndFunction
 
-; The MCM Abadon gear removal confirmation. [GooBelt.esp]
-Int Function McmRemoveAbadonGearMsgId() Global
+; The MCM Autonomous gear removal confirmation. [GooBelt.esp]
+Int Function McmRemoveAutonomousGearMsgId() Global
     return 0xB19
 EndFunction
 

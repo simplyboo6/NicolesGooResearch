@@ -2273,8 +2273,8 @@ GooBelt_Implant_Inventory/Rendered (help "Dwemer Implant").
   IM1  cqf GooBelt_InitQuest InstallImplant. The notification shows, and the
        implant appears as a worn device in UD's device menu.
   IM2  The Special menu has eight buttons: Off, Manual, Auto relief, Auto shock,
-       Denial, Set strength, Abadon Master (index 6), (Back) (index 7). Set
-       strength is hidden while an Abadon Master contract runs. There is no
+       Denial, Set strength, Autonomous Master (index 6), (Back) (index 7). Set
+       strength is hidden while an Autonomous Master contract runs. There is no
        Remove implant entry. The header shows the current mode, state, strength,
        arousal and orgasm progress.
   IM3  Manual: the implant vibrates, plays DD's vibration sound and raises
@@ -2329,7 +2329,7 @@ GooBelt_Implant_Inventory/Rendered (help "Dwemer Implant").
 MCM (MC1-MC14)
 --------------
 The MCM needs SkyUI. Settings are per save. Open it under "Nicole's Goo Research".
-  MC1  The MCM lists the Implant, Abadon Master, Quests and Debug pages, and every default
+  MC1  The MCM lists the Implant, Autonomous Master, Quests and Debug pages, and every default
        matches the current behavior (strength 3, sound on, relief 50/40/30, shock 30/30%/3 s,
        denial 90%/50%/3 s; Pet linger 3 minutes).
   MC2  On the Implant page, change Auto relief threshold to 70, resume to 50 and cooldown
@@ -2356,22 +2356,22 @@ The MCM needs SkyUI. Settings are per save. Open it under "Nicole's Goo Research
        and active modes resume with correct timers and sound.
   MC12 Without SkyUI installed: the MCM quest logs a missing-script error, but the rest of
        the mod (devices, quests, implant) still works.
-  MC13 Open the MCM: the Implant, Abadon Master, Quests and Debug pages are present,
+  MC13 Open the MCM: the Implant, Autonomous Master, Quests and Debug pages are present,
        with the linger slider and its actions.
-  MC14 Open the Abadon Master page during an active contract and click early release,
-       Remove Abadon Master's belt (after completion), End and Complete. Removals are queued and
+  MC14 Open the Autonomous Master page during an active contract and click early release,
+       Remove Autonomous Master's belt (after completion), End and Complete. Removals are queued and
        run after the MCM closes; the MCM must not hang on its internal waits. Confirm the
        reward/cleanup happened once.
 
 
-Abadon Master (AM1-AM12)
+Autonomous Master (AM1-AM12)
 ------------------------
 Install the implant with the console (IM1). All AM checks are player-only.
-  AM1  Open the implant's Special menu without a belt: the Abadon Master entry is index 6,
+  AM1  Open the implant's Special menu without a belt: the Autonomous Master entry is index 6,
        Back is 7. Open it and check the four steps (early release, strictness, confinement,
        confirm); Back returns a step and Cancel leaves nothing locked. There is no belt step.
   AM2  Seal a Standard contract. The implant's mode buttons and Set strength are hidden;
-       the AB entry opens the status. Save and reload: the status and remaining days return,
+       the AM entry opens the status. Save and reload: the status and remaining days return,
        and an early-release contract's status entry stays reachable while belted.
   AM3  Let a directive run and fail it. Check the demerit, the strictness discipline
        (shock/inflation), and that a success grants the strictness Favor and a release credit
@@ -2397,18 +2397,18 @@ Install the implant with the console (IM1). All AM checks are player-only.
   AM10 Reach completion or an allowed early release: the reward fires once, scales with days
        served, sets the implant Off and removes the Pet devices. The MCM debug End gives no
        reward; Complete gives the normal reward.
-  AM11 After completion the AB entry remains for status, the Abadon hold is gone, and the MCM's
-       Remove Abadon Master's belt queues the keyless destruction; close the MCM and confirm the belt
+  AM11 After completion the AM entry remains for status, the Autonomous hold is gone, and the MCM's
+       Remove Autonomous Master's belt queues the keyless destruction; close the MCM and confirm the belt
        is gone with no Soul Key needed or given.
   AM12 Save and reload mid-start, mid-Pet, during a linger and during a denial. Partial
        starts clean up, the Pet mark/suit state resumes or aborts safely, and the denial
        prevent-orgasm bit is restored or cleared correctly.
 
 
-Abadon Master's Steel set (AS1-AS16)
+Autonomous Master's Steel set (AS1-AS16)
 ------------------------------------
 Use a contract-ready save. These cover the gear records and the contract gear loop.
-  AS1  The MCM Debug page lists the Dwemer Implant and one Remove action for each Abadon
+  AS1  The MCM Debug page lists the Dwemer Implant and one Remove action for each Autonomous
        piece (belt, bra, collar, arm cuffs, leg cuffs, genital piercing, nipple piercings,
        vaginal plug, anal plug). Each removal queues and runs after the MCM closes.
   AS2  Start an empty contract: the mandatory belt, vaginal/anal plugs and genital piercing
@@ -2421,7 +2421,7 @@ Use a contract-ready save. These cover the gear records and the contract gear lo
   AS5  Favor: bra +12, collar +6, arm cuffs +6, leg cuffs +6, full Steel set +10. Plugs and
        piercings grant none. The popup uses "favor", not "favour".
   AS6  While the contract is active, every Steel piece refuses key, lockpick, repair and
-       UD-menu removal; the gate has ObeysAbadonLock on all nine rendered records.
+       UD-menu removal; the gate has ObeysAutonomousLock on all nine rendered records.
   AS7  The belt checks belt/plug/plug/genital slots and the bra checks bra/nipple slots. A
        foreign belt, plug or piercing refuses the contract; our own set coexists.
   AS8  After completion the MCM removes and destroys each piece individually. The gear is
@@ -2437,7 +2437,7 @@ Use a contract-ready save. These cover the gear records and the contract gear lo
        flat when the tease stops. There is no vibration or inflation message spam.
   AS13 Get jailed in the middle of a denial. The devices are re-fitted and the tease resumes on the
        new devices (icons and vibration return within a few seconds).
-  AS14 UD debug "Unlock all" on the player completes without hanging and removes every Abadon piece.
+  AS14 UD debug "Unlock all" on the player completes without hanging and removes every Autonomous piece.
   AS15 After completion, the MCM removal of the plugs and piercings succeeds, the plugs deflate and
        the inflation globals read 0 afterward.
   AS16 Save and reload in the middle of a denial: the tease stops cleanly and a new pulse starts

@@ -25,8 +25,8 @@ other device. It is **console/debug-only** for now: there is no recipe and no qu
   - its controls cannot be changed (no mode or strength change; removal is already impossible);
   - the current mode keeps running (including Auto relief and Denial);
   - the Special menu is hidden and the device menu's lock controls are disabled, except that while
-    an Abadon Master contract is active and early release was allowed, that contract's status/early
-    release entry stays reachable ([Abadon Master](abadon-master.md));
+    an Autonomous Master contract is active and early release was allowed, that contract's status/early
+    release entry stays reachable ([Autonomous Master](autonomous-master.md));
   - opening the device menu shows a notice with the current mode, e.g.
     "Implant: Auto relief (sealed by belt)."
   Removing the belt restores the controls. The menu's Struggle, Cut and Escape entries are also
@@ -57,12 +57,12 @@ Eight buttons, in fixed order (the script resolves absolute indices):
 | 2 | Auto relief | mode is not Auto relief |
 | 3 | Auto shock | mode is not Auto shock |
 | 4 | Denial | mode is not Denial |
-| 5 | Set strength | no Abadon Master contract is active |
-| 6 | Abadon Master | always when no belt is worn; while belted only for an active contract that allowed early release |
+| 5 | Set strength | no Autonomous Master contract is active |
+| 6 | Autonomous Master | always when no belt is worn; while belted only for an active contract that allowed early release |
 | 7 | `(Back)` | always |
 
-There is no Remove entry in the implant menu: the implant is permanent in play, but the MCM Debug page can remove it. The [Abadon
-Master](abadon-master.md) entry opens its contract flow, or its status/early-release entry when a contract is active.
+There is no Remove entry in the implant menu: the implant is permanent in play, but the MCM Debug page can remove it. The [Autonomous
+Master](autonomous-master.md) entry opens its contract flow, or its status/early-release entry when a contract is active.
 
 Selecting a mode turns it on. "Set strength" only changes the stored strength; it does not change
 the mode. It refreshes Manual or Denial if either is active.
@@ -135,14 +135,14 @@ fixed -35/8 arousal rate and `-2.0` orgasm rate. It lowers arousal and orgasm pr
 not scale with the selected vibration strength. The fixed key refreshes the change instead of stacking
 it. No health damage and no tears.
 
-## Abadon Master contract
+## Autonomous Master contract
 
-The implant is also the host for the **Abadon Master** contract: a text-only,
+The implant is also the host for the **Autonomous Master** contract: a text-only,
 player-only mode with start-time options, strictness, confinement, six tasks,
 denial and earned orgasms, a mandatory belt with built-in invisible plugs, and a
 deactivation reward. While a contract is active the implant is non-removable and
 its usual controls are locked; the contract's own status and early-release
-entry are described in [Abadon Master](abadon-master.md). Completion returns the
+entry are described in [Autonomous Master](autonomous-master.md). Completion returns the
 implant to Off.
 
 ## Compatibility

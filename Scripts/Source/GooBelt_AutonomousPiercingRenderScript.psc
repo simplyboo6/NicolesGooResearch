@@ -1,23 +1,23 @@
-Scriptname GooBelt_AbadonPiercingRenderScript extends UD_CustomPiercing_RenderScript
-{An Abadon Master piercing (genital or nipple): a real UD vibrating piercing that only the contract drives. UD owns the
- widget, sound and rates; the Master calls AbadonVibrate/AbadonStopVibration. The device never vibrates on its own
+Scriptname GooBelt_AutonomousPiercingRenderScript extends UD_CustomPiercing_RenderScript
+{An Autonomous Master piercing (genital or nipple): a real UD vibrating piercing that only the contract drives. UD owns the
+ widget, sound and rates; the Master calls AutonomousVibrate/AutonomousStopVibration. The device never vibrates on its own
  (canVibrate is permanently False) and cannot be removed except by our scripted removal or UD's own "Unlock all".}
 
 Keyword Property RemovalToken Auto
 ; Bound by the record. No key route exists, so only our scripted removals and UD's "Unlock all" take the piercing off.
 Bool Property KeyUnlockable = False Auto
-; Bound by the record: the piercing belongs to the Abadon Master's gear.
-Bool Property ObeysAbadonLock = False Auto
+; Bound by the record: the piercing belongs to the Autonomous Master's gear.
+Bool Property ObeysAutonomousLock = False Auto
 
-; --- Driver API for the Abadon Master ---
+; --- Driver API for the Autonomous Master ---
 
-; Keeps the piercing vibrating at aiStrength (0 stops it); safe to call every tick. See GooBelt_Utils.AbadonVibrateDevice.
-Function AbadonVibrate(Int aiStrength)
-    GooBelt_Utils.AbadonVibrateDevice(self, aiStrength)
+; Keeps the piercing vibrating at aiStrength (0 stops it); safe to call every tick. See GooBelt_Utils.AutonomousVibrateDevice.
+Function AutonomousVibrate(Int aiStrength)
+    GooBelt_Utils.AutonomousVibrateDevice(self, aiStrength)
 EndFunction
 
-Function AbadonStopVibration()
-    GooBelt_Utils.AbadonStopDevice(self)
+Function AutonomousStopVibration()
+    GooBelt_Utils.AutonomousStopDevice(self)
 EndFunction
 
 ; --- Never vibrates on its own ---
