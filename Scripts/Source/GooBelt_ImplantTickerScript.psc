@@ -24,6 +24,11 @@ Event OnUpdate()
         loc_ab.Tick()
     endif
 
+    GooBelt_MCMConfigScript loc_mcm = GetOwningQuest() as GooBelt_MCMConfigScript
+    if loc_mcm
+        loc_mcm.ProcessPendingRemovals()
+    endif
+
     UDCustomDeviceMain loc_main = GooBelt_Utils.UdMain()
     Actor loc_actor = GetActorRef()
     if loc_main && loc_actor && ImplantRendered && loc_actor.GetItemCount(ImplantRendered) > 0

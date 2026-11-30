@@ -59,7 +59,7 @@ internal static class ImplantMenu
         strength.EditorID = "GooBelt_ImplantStrengthMsg";
         strength.Description = "How strongly should the implant hum?";
         strength.Flags = Message.Flag.MessageBox;
-        foreach (var text in new[] { "1", "2", "3", "4", "5", "(Back)" })
+        foreach (var text in new[] { "Very weak", "Weak", "Vibrating", "Strong", "Very strong", "(Back)" })
         {
             strength.MenuButtons.Add(WardedMenu.Button(text, null));
         }

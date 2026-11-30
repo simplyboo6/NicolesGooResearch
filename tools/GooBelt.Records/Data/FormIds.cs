@@ -648,15 +648,14 @@ internal static class FormIds
     public static readonly FormKey McmRemoveRingMsg = Id(0x000AF8);
     public static readonly FormKey McmInstallRingMsg = Id(0x000AF9);
 
-    // The Abadon Master contract (docs/spec/devices/abadon-master.md), after the MCM block: the optional belt pair, the
-    // controller quest, the five option messages and the early-release status message, the pet suit pair and the mark.
+    // The Abadon Master contract (docs/spec/devices/abadon-master.md), after the MCM block: the mandatory belt pair, the
+    // controller quest, the contract messages and the early-release status message, the pet suit pair and the mark.
     public static readonly FormKey AbadonBeltInventory = Id(0x000AFA);
     public static readonly FormKey AbadonBeltRendered = Id(0x000AFB);
     public static readonly FormKey AbadonMasterQuest = Id(0x000AFC);
     public static readonly FormKey AbadonTermsMsg = Id(0x000AFD);
     public static readonly FormKey AbadonStrictnessMsg = Id(0x000AFE);
     public static readonly FormKey AbadonConfinementMsg = Id(0x000AFF);
-    public static readonly FormKey AbadonBeltChoiceMsg = Id(0x000B00);
     public static readonly FormKey AbadonConfirmMsg = Id(0x000B01);
     public static readonly FormKey AbadonStatusMsg = Id(0x000B02);
     public static readonly FormKey AbadonPetSuitInventory = Id(0x000B03);
@@ -695,7 +694,7 @@ internal static class FormIds
     internal static IReadOnlySet<uint> RetiredIds { get; } = new HashSet<uint>(
         new uint[] { 0x000855, 0x000880, 0x000881, 0x000949, 0x000A2A, 0x000A48, 0x000A80, 0x000A84, 0x000A85, 0x000A8E }
             .Concat(Enumerable.Range(0x000A8F, 3).Select(id => (uint)id))
-            .Concat(new uint[] { 0x000A93, 0x000AA0, 0x000AA1, 0x000AEE, 0x000AEF, 0x0008AB, 0x0008AC })
+            .Concat(new uint[] { 0x000A93, 0x000AA0, 0x000AA1, 0x000AEE, 0x000AEF, 0x0008AB, 0x0008AC, 0x000B00 })
             .Concat(Enumerable.Range(0x0009ED, 0x000A04 - 0x0009ED + 1).Select(id => (uint)id)));
 
     internal static IReadOnlyList<FormKey> All { get; } = BuildAll();

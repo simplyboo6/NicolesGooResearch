@@ -16,32 +16,32 @@ internal static partial class Items
         FormIds.AbadonGearKeyword,
     ];
 
-    private static DeviceKind AbadonKind(string script, FormKey device, FormKey slotKeyword) => new(
+    private static DeviceKind AbadonKind(string script, FormKey device) => new(
         script,
         device,
         (BipedObjectFlag)0,
-        [device, .. AbadonGearKeywords(), slotKeyword],
+        [device, .. AbadonGearKeywords()],
         [],
         "GooBelt_AbadonEquipScript");
 
     private static readonly DeviceKind AbadonSteelBelt = AbadonKind(
-        "GooBelt_AbadonBeltRenderScript", GameForms.ZadDeviousBelt, GameForms.ZadDeviousBelt);
+        "GooBelt_AbadonBeltRenderScript", GameForms.ZadDeviousBelt);
     private static readonly DeviceKind AbadonSteelBra = AbadonKind(
-        "GooBelt_DeviceRenderScript", GameForms.ZadDeviousBra, GameForms.ZadDeviousBra);
+        "GooBelt_DeviceRenderScript", GameForms.ZadDeviousBra);
     private static readonly DeviceKind AbadonSteelCollar = AbadonKind(
-        "GooBelt_DeviceRenderScript", GameForms.ZadDeviousCollar, GameForms.ZadDeviousCollar);
+        "GooBelt_DeviceRenderScript", GameForms.ZadDeviousCollar);
     private static readonly DeviceKind AbadonSteelArmCuffs = AbadonKind(
-        "GooBelt_DeviceRenderScript", GameForms.ZadDeviousArmCuffs, GameForms.ZadDeviousArmCuffs);
+        "GooBelt_DeviceRenderScript", GameForms.ZadDeviousArmCuffs);
     private static readonly DeviceKind AbadonSteelLegCuffs = AbadonKind(
-        "GooBelt_DeviceRenderScript", GameForms.ZadDeviousLegCuffs, GameForms.ZadDeviousLegCuffs);
+        "GooBelt_DeviceRenderScript", GameForms.ZadDeviousLegCuffs);
     private static readonly DeviceKind AbadonGenitalPiercing = AbadonKind(
-        "GooBelt_DeviceRenderScript", GameForms.ZadPiercingsVaginal, GameForms.ZadPiercingsVaginal);
+        "GooBelt_DeviceRenderScript", GameForms.ZadPiercingsVaginal);
     private static readonly DeviceKind AbadonNipplePiercing = AbadonKind(
-        "GooBelt_DeviceRenderScript", GameForms.ZadPiercingsNipple, GameForms.ZadPiercingsNipple);
+        "GooBelt_DeviceRenderScript", GameForms.ZadPiercingsNipple);
     private static readonly DeviceKind AbadonPlugVaginal = AbadonKind(
-        "GooBelt_DeviceRenderScript", GameForms.ZadPlugVaginal, GameForms.ZadPlugVaginal);
+        "GooBelt_DeviceRenderScript", GameForms.ZadPlugVaginal);
     private static readonly DeviceKind AbadonPlugAnal = AbadonKind(
-        "GooBelt_DeviceRenderScript", GameForms.ZadPlugAnal, GameForms.ZadPlugAnal);
+        "GooBelt_DeviceRenderScript", GameForms.ZadPlugAnal);
 
     private static DeviceSpec AbadonSpec(
         string prefix, string name, FormKey inventory, FormKey rendered, DeviceKind kind) => new(
@@ -82,10 +82,10 @@ internal static partial class Items
 
         BuildAbadonSteelPart(mod, sources, AbadonPlugVaginal, FormIds.AbadonPlugVaginalInventory,
             FormIds.AbadonPlugVaginalRendered, "GooBelt_AbadonPlugVaginal", "Abadon Master's Vaginal Plug",
-            GameForms.IronPlugVaginalInventory, GameForms.IronPlugVaginalInventory);
+            GameForms.IronPlugVaginal, GameForms.IronPlugVaginal);
         BuildAbadonSteelPart(mod, sources, AbadonPlugAnal, FormIds.AbadonPlugAnalInventory,
             FormIds.AbadonPlugAnalRendered, "GooBelt_AbadonPlugAnal", "Abadon Master's Anal Plug",
-            GameForms.IronPlugAnalInventory, GameForms.IronPlugAnalInventory);
+            GameForms.IronPlugAnal, GameForms.IronPlugAnal);
     }
 
     private static void BuildAbadonSteelPart(

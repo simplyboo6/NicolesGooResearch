@@ -107,6 +107,10 @@ internal static class McmVerifier
             && source.Contains("Install Dwemer Implant", StringComparison.Ordinal)
             && source.Contains("Stop Dwemer Implant", StringComparison.Ordinal)
             && source.Contains("Remove Dwemer Implant", StringComparison.Ordinal));
+        context.Check("MCM removals are queued and processed after the menu closes",
+            source.Contains("EnqueueRemoval", StringComparison.Ordinal)
+            && source.Contains("ProcessPendingRemovals", StringComparison.Ordinal)
+            && source.Contains("Utility.IsInMenuMode()", StringComparison.Ordinal));
         context.Check("the ticker calls the implant's FastTick every second and re-registers on load",
             tick.Contains("FastTick()", StringComparison.Ordinal)
             && tick.Contains("RegisterForSingleUpdate(1.0)", StringComparison.Ordinal)

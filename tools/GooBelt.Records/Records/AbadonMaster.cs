@@ -28,7 +28,6 @@ internal static class AbadonMaster
         script.Properties.Add(BuildHelpers.ObjectProperty("TermsMsg", FormIds.AbadonTermsMsg));
         script.Properties.Add(BuildHelpers.ObjectProperty("StrictnessMsg", FormIds.AbadonStrictnessMsg));
         script.Properties.Add(BuildHelpers.ObjectProperty("ConfinementMsg", FormIds.AbadonConfinementMsg));
-        script.Properties.Add(BuildHelpers.ObjectProperty("BeltChoiceMsg", FormIds.AbadonBeltChoiceMsg));
         script.Properties.Add(BuildHelpers.ObjectProperty("ConfirmMsg", FormIds.AbadonConfirmMsg));
         script.Properties.Add(BuildHelpers.ObjectProperty("StatusMsg", FormIds.AbadonStatusMsg));
         quest.VirtualMachineAdapter = BuildHelpers.QuestAdapter(script);
@@ -42,9 +41,6 @@ internal static class AbadonMaster
         AddMessage(mod, FormIds.AbadonConfinementMsg, "GooBelt_AbadonConfinementMsg",
             "Where will you serve?",
             "Anywhere", "Fence", "Hold", "Cell", "(Back)");
-        AddMessage(mod, FormIds.AbadonBeltChoiceMsg, "GooBelt_AbadonBeltChoiceMsg",
-            "Will you wear the Master's belt?",
-            "Wear the belt", "No belt", "(Back)");
         AddMessage(mod, FormIds.AbadonConfirmMsg, "GooBelt_AbadonConfirmMsg",
             "Seal the contract?",
             "Seal", "(Back)", "Cancel");

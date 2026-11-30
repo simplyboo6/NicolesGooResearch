@@ -332,6 +332,11 @@ internal static partial class Items
             script.Properties.Add(BuildHelpers.BoolProperty("ObeysWardedLockout", true));
         }
 
+        if (spec.ObeysAbadonLock)
+        {
+            script.Properties.Add(BuildHelpers.BoolProperty("ObeysAbadonLock", true));
+        }
+
         if (spec.IsWarded)
         {
             // The Special menu and its duration picker; the monitor is looked up at runtime, so no link to it.

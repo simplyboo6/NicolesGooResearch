@@ -10,7 +10,7 @@ MCM itself needs SkyUI; without it the MCM quest logs a missing-script error and
 
 | Option | Default | Range |
 | --- | --- | --- |
-| Default strength | 3 (Vibrating) | 1–5 |
+| Default strength | Vibrating (level 3) | Very weak–Very strong |
 | Vibration sound | On | toggle |
 | Auto relief threshold | 50 arousal | 10–100, step 5 |
 | Auto relief resume | 40 arousal | 0–90, step 5 |
@@ -23,7 +23,7 @@ MCM itself needs SkyUI; without it the MCM quest logs a missing-script error and
 | Denial cooldown | 3 s | 1–10, step 1 |
 
 The default strength applies to a newly installed implant; an existing device keeps the strength set through the device
-menu. Thresholds, cooldowns and the sound toggle apply live. The implant runs its timers from a one-second ticker on the
+menu. The in-game and MCM strength pickers use text labels only; the 1–5 levels are internal. Thresholds, cooldowns and the sound toggle apply live. The implant runs its timers from a one-second ticker on the
 MCM quest's player alias, so the 3 s shock/denial intervals are real even when UD's device update is 5 s.
 
 ### Abadon Master
@@ -36,7 +36,7 @@ settings.
 | Option | Default | Range / behavior |
 | --- | --- | --- |
 | Pet failure linger | 3 minutes | 0–10, step 0.5; `GooBelt_Config_AbadonPetLingerMinutes` |
-| Status | — | active/completed, exact remaining days, Favor, demerits, strictness, confinement, early release, Warded credits and release credits |
+| Status | — | active/completed, exact remaining days, Favor, demerits, strictness, confinement, early release and release credits |
 | Release contract (early) | — | shown while active only when early release was allowed; automatic days-served reward |
 | End contract (debug) | — | ends without reward and cleans up a Pet suit and mark |
 | Complete contract (debug) | — | sets the sentence to 0 and runs the normal completion and reward |
@@ -101,4 +101,4 @@ also checks the Abadon Master page and its linger setting. `tools/compile-papyru
 derives its PEX list from `Scripts/Source`.
 
 - Debug page: install, stop and remove the Dwemer Implant. Removal is authorized and destroys the implant; it is blocked while an Abadon Master contract is active.
-- Debug page: individual Remove actions for every Abadon Master’s gear piece after the contract ends. Each removal destroys that piece.
+- Debug page: individual Remove actions for every Abadon Master’s gear piece after the contract ends, plus the implant. Each action queues and runs after the MCM closes, then destroys that piece.

@@ -798,11 +798,18 @@ Function CleanupDuplicateUdDevices(Actor akActor, Armor akInventory) Global
                 loc_keep = loc_device
             elseif loc_device != loc_keep
                 Debug.Trace("GooBelt: removing duplicate UD entry for " + akInventory)
-                loc_device.removeDevice(akActor)
+                ; Unregister only: removeDevice fires onRemoveDevicePost and a fake DeviceUnlocked, which would clear the
+                ; shared orgasm keys the kept implant is using. sortSlots moves the next entry into this index.
                 loc_slot.unregisterDevice(loc_device)
+                if loc_slot.UD_equipedCustomDevices[loc_index] == loc_device
+                    loc_index += 1
+                endif
+            else
+                loc_index += 1
             endif
+        else
+            loc_index += 1
         endif
-        loc_index += 1
     endwhile
 EndFunction
 

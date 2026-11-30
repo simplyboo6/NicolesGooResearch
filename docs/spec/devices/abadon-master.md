@@ -3,8 +3,7 @@
 A text-only, player-only contract mode for the slotless Goo Vibrating Implant
 ([implant](implant.md)). The Abadon Master does not add a quest or a recipe: the
 contract is entered from the implant's Special menu. It can summon an optional
-belt with built-in invisible plugs, sets tasks and denial sessions, locks worn
-Warded pieces in place, and rewards the player when it deactivates.
+belt with built-in invisible plugs, sets tasks and denial sessions, holds its own Steel set in place, and rewards the player when it deactivates.
 
 **Status:** implemented in 0.3.183; review fixes in 0.3.184. Play-test tracking lives in `PLAN.md`.
 
@@ -55,8 +54,7 @@ during the contract.
   its roll up to the cap.
 - Earned-release cadence: Lenient 2, Standard 3, Strict 4, Merciless 5
   successful directives per release credit (see Denial below).
-- Warded one-time bonuses are fixed (`+8` per piece, `+10` full set), so gear
-  is equally valuable at every strictness.
+- Steel-set Favor is fixed by piece and full-set bonus, so gear is equally valuable at every strictness.
 
 ## Sentence, Favor and time
 
@@ -74,8 +72,7 @@ during the contract.
 - `ServedDays` accumulates every counted service day, including time served on
   demerit and confinement extensions. It drives the deactivation reward.
 - Favor is the single economy: `50 Favor = 1 game day` removed automatically.
-  Directive successes, the Warded first-wear bonuses and a full Warded set add
-  Favor; a demerit adds its sentence days.
+  Directive successes, kept-gear Favor and the full Steel-set bonus add Favor; a demerit adds its sentence days.
 - The exact remaining days and Favor are shown in the MCM; the implant header
   and notifications show approximations.
 
@@ -151,7 +148,7 @@ starts in danger; an active one pauses there. There is no Edge directive.
 | Pet | reach the placed mark within 180 s | within ~150 units of the mark | see below |
 
 Success grants the strictness Favor value and a short tease pulse (the belt's
-built-in plugs, or the implant when no belt is worn).
+built-in plugs).
 Failure adds a demerit, its sentence extension, and the strictness discipline
 effect. No task deals health damage.
 
@@ -202,9 +199,7 @@ and resumes after a load. The duration is the MCM value
 **Safety abort** (combat, a dungeon/hostile location, or death): remove the suit, mark and linger immediately, with no demerit.
 If the suit is force-removed during the task, the **Pet task only** fails; the contract continues and the no-demerit path removes the mark and clears the directive without awarding Favor. Leaving the safe cell/location or losing the mark is an ordinary failure, not a safety abort.
 
-The suit can coexist with the Abadon Master's belt and worn Warded pieces unless a real
-body-slot conflict exists; if a conflicting suit/heavy bondage is already worn,
-Pet is skipped.
+The suit can coexist with the rest of the Abadon Master's set unless a real body-slot conflict exists; if a conflicting suit/heavy bondage is already worn, Pet is skipped.
 
 ## Teasing, denial and earned orgasms
 
@@ -251,8 +246,7 @@ piercings use the DD piercing models. No DD art is copied or shipped.
 - The contract completes when `RemainingDays <= 0`.
 - `Complete()` (or an allowed early release) sets the contract inactive, stops
   all AB effects, clears the Master's prevent-orgasm bit, sets the implant back
-  to Off, removes any Pet suit/mark/linger, and notifies the player. The Warded
-  and AB removal holds lift; the Abadon Master's belt becomes keyless and removable.
+  to Off, removes any Pet suit/mark/linger, and notifies the player. The AB removal hold lifts; the Abadon Master's belt becomes keyless and removable.
 - **Reward**, automatic on natural completion and on an allowed early release
   (never on the MCM debug override or an abort):
   - based on `ServedDays`, with `Mult` 0.8 / 1.0 / 1.25 / 1.5 by strictness;
@@ -280,7 +274,7 @@ The MCM infrastructure is in [mcm](../mcm.md). Add an **Abadon Master** page:
 | Remove Abadon Master's belt | — | shown when the contract is completed and the belt is worn; keyless scripted removal, destroys the belt |
 | End contract (debug) | — | shown while active only; ends without reward; cleans up Pet |
 | Complete contract (debug) | — | shown while active only; sets the sentence to 0 and runs the normal completion/reward |
-| Status | — | active/completed, exact remaining days, Favor, demerits, strictness, confinement, belt choice, early release, Warded credits, release credits, Pet linger, denial state |
+| Status | — | active/completed, exact remaining days, Favor, demerits, strictness, confinement, early release, release credits, Pet linger, denial state |
 
 The page is added to the existing MCM quest and config script; it calls the
 controller's public API. It must not grant the reward for the debug end.
@@ -290,9 +284,9 @@ controller's public API. It must not grant the reward for the debug end.
 Contract state lives in `StorageUtil` on the player under `GooBelt.Abadon.*`:
 `Active`, `Completed`, `Starting`, `StartFittedBelt`, `RemainingDays`,
 `ServedDays`, `Favor`, `Demerits`, `Strictness`, `Confinement`, `EarlyRelease`,
-`BeltOption`, `Directive`, `DirectiveProgress`, `DirectiveDeadline`,
+`Directive`, `DirectiveProgress`, `DirectiveDeadline`,
 `DirectiveCell`, `DirectiveX/Y/Z`, `NextIn`, `NextDenial`, `LastTickReal`,
-`LastTickGame`, `WardedMask`, `WardedSetGranted`, `PreventOwned`,
+`LastTickGame`, `PreventOwned`, `ShockCooldownRemaining`, `MandatoryGearRetryRemaining`,
 `ReleaseCredits`, `ReleaseProgress`, `ReleaseActive`, `ReleaseOrgasmStart`,
 `DenialActive`, `DenialRemaining`, `ReleaseRemaining`, `TeaseRemaining`,
 `PetMark`, `PetCell`, `PetRemaining`, `PetLingerRemaining`,
@@ -324,26 +318,23 @@ its keyless belt removal. A save made mid-start must clean up partial devices.
 ## Records, scripts and verification
 
 Shipped records (`Data/FormIds.cs`; the MCM block is `0xAF7`-`0xAF9`, the Abadon block is
-`0xAFA`-`0xB05`, and the next free ID is `0xB06`):
+`0xAFA`-`0xB1A`, and the next free ID is `0xB1B`):
 
 | FormID | Record | Purpose |
 | --- | --- | --- |
-| `0x000AFA` / `0x000AFB` | `AbadonBeltInventory` / `AbadonBeltRendered` | the optional belt (Warded texture/ARMA, `GooBelt_AbadonBeltRenderScript`) |
+| `0x000AFA` / `0x000AFB` | `AbadonBeltInventory` / `AbadonBeltRendered` | the mandatory Steel belt (DD Steel texture/ARMA, `GooBelt_AbadonBeltRenderScript`) |
 | `0x000AFC` | `AbadonMasterQuest` | start-game-enabled controller quest, Type None, no stages/objectives |
-| `0x000AFD`-`0x000B01` | `AbadonTermsMsg`, `AbadonStrictnessMsg`, `AbadonConfinementMsg`, `AbadonBeltChoiceMsg`, `AbadonConfirmMsg` | contract option MESGs |
+| `0x000AFD`-`0x000B01` | `AbadonTermsMsg`, `AbadonStrictnessMsg`, `AbadonConfinementMsg`, `AbadonConfirmMsg` | contract option MESGs |
 | `0x000B02` | `AbadonStatusMsg` | early-release status entry |
 | `0x000B03` / `0x000B04` | `AbadonPetSuitInventory` / `AbadonPetSuitRendered` | deep copy of DD Expansion's Black Leather Pet Suit |
 | `0x000B05` | `AbadonPetMark` | the visible Pet destination Activator |
 
-No new armor addons, keywords, textures, spells or magic effects. The belt reuses the Warded belt's
-texture and ArmorAddon. The pet suit keeps DD Expansion's ArmorAddon, keywords, world model and
+No new armor addons, textures, spells or magic effects. The belt reuses DD Steel's texture and ArmorAddon; the new `GooBelt_AbadonGear` keyword marks the set. The pet suit keeps DD Expansion's ArmorAddon, keywords, world model and
 rendered `ObjectEffect`; that source enchantment is the suit's slow effect, so no SpeedMult script or
 second effect is added. The mark uses the vanilla `Effects\FXGlowFillRoundMid.nif` mesh.
 
-Expected verifier counts after the feature: **174 armors** (170 + two pairs), **15 armor addons**,
-**4 keywords**, **20 messages** (14 + six AB MESGs), **17 quests** (16 + the controller; the MCM
-already counted), **14 globals** (the linger setting is a per-save MCM value), 7 textures and 34
-constructible objects.
+Expected verifier counts after the feature: **190 armors**, **15 armor addons**, **5 keywords**,
+**23 messages**, **17 quests**, **14 globals**, 7 textures and 34 constructible objects.
 
 Scripts:
 
@@ -354,10 +345,10 @@ Scripts:
   UD rate formulas/sound and UD widget calls; no autonomous effects.
 - `GooBelt_AbadonPetSuitRenderScript.psc` — unremovable temp suit; it adds no speed effect and
   relies on the source enchantment.
-- `GooBelt_DeviceRenderScript.psc` — the player-only Warded removal hold while AB is active.
+- `GooBelt_DeviceRenderScript.psc` — the `ObeysAbadonLock` hold while the contract is active.
 - `GooBelt_ImplantRenderScript.psc` — AB entry/status, early-release carve-out and exit. The AB
   controller is driven only by the one-second ticker alias, not by UD's device update.
-- `GooBelt_Utils.psc` — `AbadonMaster()`, `WardedRendered()` and shared keys.
+- `GooBelt_Utils.psc` — `AbadonMaster()` and shared keys.
 - `GooBelt_MCMConfigScript.psc` — the AB MCM page and its `GetVersion`/`OnVersionUpdate` page rebuild.
 
 Verifier work: `AbadonMasterVerifier` (records, MESGs/buttons, belt, pet suit/mark, source contract,
@@ -396,15 +387,14 @@ message counts; `SuitDevicesVerifier` no-UD_LockList list; `BondageVerifier` (47
 ## As built in 0.3.185
 
 - The implant is now the **Dwemer Implant**, using the unscaled Centurion Dynamo Core model.
-- The contract's mandatory gear is the **Steel belt, vaginal/anal plugs and genital piercing**. The belt is always fitted;
-  the No-belt option is removed.
+- The contract's mandatory gear is the **Steel belt, vaginal/anal plugs and genital piercing**. The belt is always fitted; there is no No-belt option.
 - The **Steel bra, posture steel collar, arm cuffs, leg cuffs and nipple-piercing pair** are optional after the contract
   starts. Each optional Steel piece costs 100 Septims, charged once per contract unless the piece is already worn.
   Nipple piercings are free with the bra and grant no Favor. Plugs and piercings grant no Favor.
 - Favor: belt +12, bra +12, posture collar +6, arm cuffs +6, leg cuffs +6, full Steel set +10. Full set = belt, bra,
   posture collar, arm cuffs and leg cuffs.
 - Gear already worn at contract start grants its Favor with the popup "The Abadon Master is pleased you kept their
-  devices and rewards you with X favour points." A belt fitted by the script at start does not grant that kept-gear Favor.
+  devices and rewards you with X favor points." A belt already worn when the contract activates (including one equipped during the negotiation) grants the +12 kept-belt Favor; a belt fitted by the script does not.
 - The bra checks the bra and nipple-pair slot; the belt checks the belt, both plug slots and the genital-piercing slot.
   Only genuine conflicts with foreign devices block fitting. The bra shows the required nipple-piercing popup.
 - While the contract is active and the belt is worn, the implant keeps prevent-orgasm asserted outside a granted release

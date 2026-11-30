@@ -202,31 +202,22 @@ Event OnOptionSelect(Int a_option)
         ForcePageReset()
     elseif a_option == _oidAbadonRemoveBelt
         RemoveAbadonGear("belt", GooBelt_AbadonMasterScript.AbadonBeltInventory(), GooBelt_AbadonMasterScript.AbadonBeltRendered())
-        ForcePageReset()
     elseif a_option == _oidAbadonRemoveBra
         RemoveAbadonGear("bra", GooBelt_AbadonMasterScript.AbadonBraInventory(), GooBelt_AbadonMasterScript.AbadonBraRendered())
-        ForcePageReset()
     elseif a_option == _oidAbadonRemoveCollar
         RemoveAbadonGear("collar", GooBelt_AbadonMasterScript.AbadonCollarInventory(), GooBelt_AbadonMasterScript.AbadonCollarRendered())
-        ForcePageReset()
     elseif a_option == _oidAbadonRemoveArmCuffs
         RemoveAbadonGear("arm cuffs", GooBelt_AbadonMasterScript.AbadonArmCuffsInventory(), GooBelt_AbadonMasterScript.AbadonArmCuffsRendered())
-        ForcePageReset()
     elseif a_option == _oidAbadonRemoveLegCuffs
         RemoveAbadonGear("leg cuffs", GooBelt_AbadonMasterScript.AbadonLegCuffsInventory(), GooBelt_AbadonMasterScript.AbadonLegCuffsRendered())
-        ForcePageReset()
     elseif a_option == _oidAbadonRemoveGenital
         RemoveAbadonGear("genital piercing", GooBelt_AbadonMasterScript.AbadonGenitalPiercingInventory(), GooBelt_AbadonMasterScript.AbadonGenitalPiercingRendered())
-        ForcePageReset()
     elseif a_option == _oidAbadonRemoveNipples
         RemoveAbadonGear("nipple piercings", GooBelt_AbadonMasterScript.AbadonNipplePiercingInventory(), GooBelt_AbadonMasterScript.AbadonNipplePiercingRendered())
-        ForcePageReset()
     elseif a_option == _oidAbadonRemovePlugVaginal
         RemoveAbadonGear("vaginal plug", GooBelt_AbadonMasterScript.AbadonPlugVaginalInventory(), GooBelt_AbadonMasterScript.AbadonPlugVaginalRendered())
-        ForcePageReset()
     elseif a_option == _oidAbadonRemovePlugAnal
         RemoveAbadonGear("anal plug", GooBelt_AbadonMasterScript.AbadonPlugAnalInventory(), GooBelt_AbadonMasterScript.AbadonPlugAnalRendered())
-        ForcePageReset()
     elseif a_option == _oidAbadonEnd
         GooBelt_AbadonMasterScript loc_ab = Abadon()
         if loc_ab
@@ -517,25 +508,25 @@ EndFunction
 
 String[] Function StrengthOptions()
     String[] loc_options = new String[5]
-    loc_options[0] = "1 - Very weak"
-    loc_options[1] = "2 - Weak"
-    loc_options[2] = "3 - Vibrating"
-    loc_options[3] = "4 - Strong"
-    loc_options[4] = "5 - Very strong"
+    loc_options[0] = "Very weak"
+    loc_options[1] = "Weak"
+    loc_options[2] = "Vibrating"
+    loc_options[3] = "Strong"
+    loc_options[4] = "Very strong"
     return loc_options
 EndFunction
 
 String Function StrengthLabel(Int aiValue)
     if aiValue <= 1
-        return "1 - Very weak"
+        return "Very weak"
     elseif aiValue == 2
-        return "2 - Weak"
+        return "Weak"
     elseif aiValue == 3
-        return "3 - Vibrating"
+        return "Vibrating"
     elseif aiValue == 4
-        return "4 - Strong"
+        return "Strong"
     endif
-    return "5 - Very strong"
+    return "Very strong"
 EndFunction
 
 GooBelt_AbadonMasterScript Function Abadon()
@@ -573,9 +564,7 @@ Function RemoveAbadonGear(String asName, Armor akInventory, Armor akRendered)
         Debug.Notification("The contract must end before the Master's gear can be removed.")
         return
     endif
-    if loc_ab
-        loc_ab.RemoveAbadonGear(akInventory, akRendered, "The Master's " + asName)
-    endif
+    EnqueueRemoval(akInventory, akRendered, 1, "The Master's " + asName)
 EndFunction
 
 Function RemoveImplant()
@@ -593,15 +582,74 @@ Function RemoveImplant()
     if loc_msg && loc_msg.Show() != 0
         return
     endif
+    EnqueueRemoval(loc_inventory, ImplantRendered, 0, "Dwemer Implant")
+EndFunction
+
+Function EnqueueRemoval(Form akInventory, Form akRendered, Int aiKind, String asLabel)
+    Actor loc_player = Game.GetPlayer()
+    if !loc_player || !akInventory || !akRendered
+        return
+    endif
+    StorageUtil.SetFormValue(loc_player, "GooBelt_MCM_RemovalInventory", akInventory)
+    StorageUtil.SetFormValue(loc_player, "GooBelt_MCM_RemovalRendered", akRendered)
+    StorageUtil.SetIntValue(loc_player, "GooBelt_MCM_RemovalKind", aiKind)
+    StorageUtil.SetStringValue(loc_player, "GooBelt_MCM_RemovalLabel", asLabel)
+    Debug.Notification("The removal will run when the menu closes.")
+EndFunction
+
+Function ClearPendingRemoval(Actor akPlayer)
+    StorageUtil.UnsetFormValue(akPlayer, "GooBelt_MCM_RemovalInventory")
+    StorageUtil.UnsetFormValue(akPlayer, "GooBelt_MCM_RemovalRendered")
+    StorageUtil.UnsetIntValue(akPlayer, "GooBelt_MCM_RemovalKind")
+    StorageUtil.UnsetStringValue(akPlayer, "GooBelt_MCM_RemovalLabel")
+EndFunction
+
+Function ProcessPendingRemovals()
+    Actor loc_player = Game.GetPlayer()
+    if !loc_player || Utility.IsInMenuMode()
+        return
+    endif
+    Form loc_inventory = StorageUtil.GetFormValue(loc_player, "GooBelt_MCM_RemovalInventory", None)
+    Form loc_rendered = StorageUtil.GetFormValue(loc_player, "GooBelt_MCM_RemovalRendered", None)
+    if !loc_inventory || !loc_rendered
+        return
+    endif
+    Int loc_kind = StorageUtil.GetIntValue(loc_player, "GooBelt_MCM_RemovalKind", 0)
+    String loc_label = StorageUtil.GetStringValue(loc_player, "GooBelt_MCM_RemovalLabel", "the device")
+    ClearPendingRemoval(loc_player)
+
+    if loc_kind == 1
+        GooBelt_AbadonMasterScript loc_ab = Abadon()
+        if loc_ab && loc_ab.IsActive()
+            Debug.Notification("The contract must end before the Master's gear can be removed.")
+            return
+        endif
+        if loc_ab
+            loc_ab.RemoveAbadonGear(loc_inventory as Armor, loc_rendered as Armor, loc_label)
+        endif
+    else
+        GooBelt_AbadonMasterScript loc_ab2 = Abadon()
+        if loc_ab2 && loc_ab2.IsActive()
+            Debug.Notification("End the Abadon Master contract before removing the implant.")
+            return
+        endif
+        RemoveImplantNow(loc_inventory as Armor)
+    endif
+    ForcePageReset()
+EndFunction
+
+Function RemoveImplantNow(Armor akInventory)
+    if !akInventory || !ImplantRendered
+        return
+    endif
     GooBelt_ImplantRenderScript loc_implant = WornImplant()
     if loc_implant
         loc_implant.SafeStop()
     endif
-    if GooBelt_Utils.RemoveDeviceWithRetries(Game.GetPlayer(), GooBelt_Utils.UdMain(), loc_inventory, ImplantRendered, \
+    if GooBelt_Utils.RemoveDeviceWithRetries(Game.GetPlayer(), GooBelt_Utils.UdMain(), akInventory, ImplantRendered, \
         None, True, True, GooBelt_Utils.MaxRemoveAttempts(), GooBelt_Utils.DeviceTimeoutSeconds(), \
         GooBelt_Utils.DevicePollSeconds(), GooBelt_Utils.RemoveSettleSeconds(), "Dwemer Implant removal", True)
         Debug.Notification("The Dwemer Implant is removed.")
-        ForcePageReset()
     else
         Debug.Notification("The Dwemer Implant would not come out.")
     endif

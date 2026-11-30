@@ -48,6 +48,8 @@ Float Property ShockArousalDrop = 35.0 AutoReadOnly
 ; mappedStrength * 0.05 arousal and mappedStrength * 0.10 orgasm.
 Float Property UD_ArousalMult = 1.0 Auto
 Float Property UD_OrgasmMult = 1.0 Auto
+; Deliberate tuning: the Dwemer Implant is stronger than a standard UD genital piercing at the same strength.
+Float Property ImplantOrgasmBoost = 2.0 AutoReadOnly
 
 Int _mode = 0
 Int _strength = 3
@@ -146,7 +148,7 @@ Function AbadonVibrate(Int aiStrength)
     endif
     RemoveVibe()
     Float loc_arousal = aiStrength * UDCDmain.UD_ArousalMultiplier * UD_ArousalMult
-    Float loc_orgasm = aiStrength * UDCDmain.UD_VibrationMultiplier * UD_OrgasmMult * 2.0
+    Float loc_orgasm = aiStrength * UDCDmain.UD_VibrationMultiplier * UD_OrgasmMult * ImplantOrgasmBoost
     OrgasmSystem.AddOrgasmChange(loc_wearer, VibeKey(), 0, 0x200, loc_orgasm, 0.0, 1.0)
     OrgasmSystem.UpdateOrgasmChangeVar(loc_wearer, VibeKey(), 9, loc_arousal, 1)
     StartVibSoundForStrength(aiStrength)
@@ -158,10 +160,6 @@ EndFunction
 
 Function AbadonShock()
     ApplyShock()
-EndFunction
-
-Function AbadonPreventOrgasm()
-    SetPreventOrgasm()
 EndFunction
 
 Function AbadonClearPreventOrgasm()
@@ -256,7 +254,7 @@ Function ApplyVibe()
 
     Int loc_strength = MappedVibStrength()
     Float loc_arousal = loc_strength * UDCDmain.UD_ArousalMultiplier * UD_ArousalMult
-    Float loc_orgasm = loc_strength * UDCDmain.UD_VibrationMultiplier * UD_OrgasmMult * 2.0
+    Float loc_orgasm = loc_strength * UDCDmain.UD_VibrationMultiplier * UD_OrgasmMult * ImplantOrgasmBoost
 
     OrgasmSystem.AddOrgasmChange(loc_wearer, VibeKey(), 0, 0x200, loc_orgasm, 0.0, 1.0)
     OrgasmSystem.UpdateOrgasmChangeVar(loc_wearer, VibeKey(), 9, loc_arousal, 1)
@@ -271,7 +269,7 @@ Function StartRelief()
     endif
     RemoveVibe()
 
-    Float loc_orgasm = 85.0 * UDCDmain.UD_VibrationMultiplier * UD_OrgasmMult * 2.0
+    Float loc_orgasm = 85.0 * UDCDmain.UD_VibrationMultiplier * UD_OrgasmMult * ImplantOrgasmBoost
     OrgasmSystem.AddOrgasmChange(loc_wearer, VibeKey(), 0, 0x200, loc_orgasm, 0.0, 1.0)
     _reliefActive = True
     _reliefOrgasmCount = OrgasmSystem.GetOrgasmingCount(loc_wearer)
@@ -414,7 +412,7 @@ String Function _GetSpecialActionsMenuText()
     loc_res += UDMTF.LineBreak()
     loc_res += UDMTF.Text("State: " + ModeState())
     loc_res += UDMTF.LineBreak()
-    loc_res += UDMTF.Text("Strength: " + _strength + " (" + StrengthName() + ")")
+    loc_res += UDMTF.Text("Strength: " + StrengthName())
     if loc_wearer
         loc_res += UDMTF.LineBreak()
         loc_res += UDMTF.Text("Arousal: " + Round(OrgasmSystem.GetOrgasmVariable(loc_wearer, 8)) \
@@ -493,7 +491,7 @@ Bool Function ProcessImplantChoice(Int msgChoice)
                 if _mode == ModeManual || _mode == ModeDenial
                     ApplyVibe()
                 endif
-                Debug.Notification("The implant's vibration strength is now " + _strength + " (" + StrengthName() + ").")
+                Debug.Notification("The implant's vibration level is now " + StrengthName() + ".")
             endif
         endif
     else
@@ -576,7 +574,7 @@ Function UpdateImplantMenu()
         UDCDmain.currentDeviceMenu_allowUselessStruggling = False
         UDCDmain.currentDeviceMenu_allowcutting = False
         UDCDmain.currentDeviceMenu_allowEscape = False
-        Debug.Notification("Implant: " + ModeName() + " (sealed by belt).")
+        Debug.Notification("Dwemer Implant: " + ModeName() + " (sealed by belt).")
         return
     endif
 

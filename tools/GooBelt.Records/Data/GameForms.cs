@@ -334,8 +334,8 @@ internal static class GameForms
     public static readonly FormKey GenitalPiercingRendered = Key(DeviousAssets, 0x000243D5);
     public static readonly FormKey NipplePiercingInventory = Key(DeviousIntegration, 0x000409A2);
     public static readonly FormKey NipplePiercingRendered = Key(DeviousAssets, 0x00023E6F);
-    public static readonly FormKey IronPlugVaginalInventory = Key(DeviousAssets, 0x00018711);
-    public static readonly FormKey IronPlugAnalInventory = Key(DeviousAssets, 0x00018712);
+    public static readonly FormKey IronPlugVaginal = Key(DeviousAssets, 0x00018711);
+    public static readonly FormKey IronPlugAnal = Key(DeviousAssets, 0x00018712);
     // The inventory records above are also the rendered DD records' source look; the build links their own ARMAs directly.
     public static readonly FormKey DwarvenCenturionCoreModel = Key(Skyrim, 0x000F4983);
     public const string DwarvenCenturionCoreModelPath = @"Clutter\Dwemer\CenturionDynamoCore01.nif";

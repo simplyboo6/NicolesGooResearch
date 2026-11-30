@@ -180,8 +180,8 @@ internal static class ImplantVerifier
             return;
         }
 
-        context.Check("the implant strength MESG has 1-5 and (Back), all unconditioned",
-            menu.MenuButtons.Select(button => button.Text?.String).SequenceEqual(["1", "2", "3", "4", "5", "(Back)"])
+        context.Check("the implant strength MESG has the text-only strength levels and (Back), all unconditioned",
+            menu.MenuButtons.Select(button => button.Text?.String).SequenceEqual(["Very weak", "Weak", "Vibrating", "Strong", "Very strong", "(Back)"])
             && menu.MenuButtons.All(button => button.Conditions.Count == 0));
     }
 
@@ -240,6 +240,9 @@ internal static class ImplantVerifier
         context.Check("the implant does not stop or overwrite other UD vibrators",
             !source.Contains("libs.SetVibrating", StringComparison.Ordinal)
             && !source.Contains("libs.StopVibrating", StringComparison.Ordinal));
+        context.Check("the deliberate implant orgasm boost is a named constant",
+            source.Contains("Float Property ImplantOrgasmBoost = 2.0", StringComparison.Ordinal)
+            && source.Contains("ImplantOrgasmBoost", StringComparison.Ordinal));
         context.Check("the belt seal hides struggle, cut and escape",
             source.Contains("currentDeviceMenu_allowstruggling = False", StringComparison.Ordinal)
             && source.Contains("currentDeviceMenu_allowcutting = False", StringComparison.Ordinal)

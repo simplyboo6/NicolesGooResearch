@@ -15,7 +15,6 @@ Activator Property PetMarkBase Auto
 Message Property TermsMsg Auto
 Message Property StrictnessMsg Auto
 Message Property ConfinementMsg Auto
-Message Property BeltChoiceMsg Auto
 Message Property ConfirmMsg Auto
 Message Property StatusMsg Auto
 
@@ -172,17 +171,12 @@ GooBelt_AbadonBeltRenderScript Function WornBelt()
         return None
     endif
     ; A belt left over from a completed contract must not drive a new No-belt contract.
-    if !IsActive() || StorageUtil.GetIntValue(loc_player, K("BeltOption"), 0) != 1
+    if !IsActive()
         return None
     endif
     return loc_ud.getDeviceByRender(loc_player, BeltRendered) as GooBelt_AbadonBeltRenderScript
 EndFunction
 
-Bool Function HoldsWardedPiece(Actor akWearer, Form akInventory)
-    ; The contract now uses its own Steel set. Warded pieces remain under their normal rules so a player can free a
-    ; slot for the Master's optional gear.
-    return False
-EndFunction
 
 ; ---------------------------------------------------------------------------------------------------------------------
 ; Entry and options
@@ -198,7 +192,7 @@ Function BeginContractFlow()
         OpenStatus()
         return
     endif
-    if BeltRendered && loc_player.GetItemCount(BeltRendered) > 0
+    if BeltRendered && loc_player.GetItemCount(BeltRendered) > 0 && !GearWorn(BeltRendered)
         Debug.Notification("Remove the Master's old belt before starting a new contract.")
         return
     endif
@@ -210,7 +204,6 @@ Function BeginContractFlow()
     Int loc_early = -1
     Int loc_strict = -1
     Int loc_confine = -1
-    Int loc_belt = 1
     Int loc_step = 0
     Bool loc_cancel = False
     Bool loc_sealed = False
@@ -238,16 +231,13 @@ Function BeginContractFlow()
             Int loc_pick = ConfinementMsg.Show()
             if loc_pick == 0
                 loc_confine = ConfinementNone
-                loc_belt = 1
                 loc_step = 4
             elseif loc_pick == 1
                 loc_confine = ConfinementFence
-                loc_belt = 1
                 loc_step = 4
             elseif loc_pick == 2
                 if loc_player.GetCurrentLocation()
                     loc_confine = ConfinementHold
-                    loc_belt = 1
                     loc_step = 4
                 else
                     Debug.Notification("The Master needs a named hold for that confinement.")
@@ -256,7 +246,6 @@ Function BeginContractFlow()
                 Cell loc_cell = loc_player.GetParentCell()
                 if loc_cell && loc_cell.IsInterior()
                     loc_confine = ConfinementCell
-                    loc_belt = 1
                     loc_step = 4
                 else
                     Debug.Notification("Cell confinement needs an interior cell.")
@@ -264,31 +253,16 @@ Function BeginContractFlow()
             else
                 loc_step = 1
             endif
-        elseif loc_step == 3
-            Int loc_pick = BeltChoiceMsg.Show()
-            if loc_pick == 0
-                if CanFitBelt(loc_player)
-                    loc_belt = 1
-                    loc_step = 4
-                else
-                    Debug.Notification("The Abadon Master's belt cannot be fitted while another belt, plug, piercing or combat holds you.")
-                endif
-            elseif loc_pick == 1
-                loc_belt = 0
-                loc_step = 4
-            else
-                loc_step = 2
-            endif
         elseif loc_step == 4
-            Debug.MessageBox(SummaryText(loc_early, loc_strict, loc_confine, loc_belt))
+            Debug.MessageBox(SummaryText(loc_early, loc_strict, loc_confine))
             Int loc_pick = ConfirmMsg.Show()
             if loc_pick == 0
-                loc_sealed = StartContract(loc_early, loc_strict, loc_confine, loc_belt)
+                loc_sealed = StartContract(loc_early, loc_strict, loc_confine)
                 if !loc_sealed
-                    loc_step = 3
+                    loc_step = 2
                 endif
             elseif loc_pick == 1
-                loc_step = 3
+                loc_step = 2
             else
                 loc_cancel = True
             endif
@@ -336,12 +310,11 @@ Bool Function OpenStatus()
     return False
 EndFunction
 
-String Function SummaryText(Int aiEarly, Int aiStrict, Int aiConfine, Int aiBelt)
+String Function SummaryText(Int aiEarly, Int aiStrict, Int aiConfine)
     String loc_text = "The Abadon Master's terms:\n"
     loc_text += "Early release: " + YesNo(aiEarly == 1) + "\n"
     loc_text += "Strictness: " + StrictnessName(aiStrict) + "\n"
     loc_text += "Confinement: " + ConfinementName(aiConfine) + "\n"
-    loc_text += "Belt: " + YesNo(aiBelt == 1)
     return loc_text
 EndFunction
 
@@ -359,30 +332,17 @@ String Function StatusText()
     String loc_text = "Abadon Master contract\n"
     loc_text += "Strictness: " + StrictnessName(StorageUtil.GetIntValue(loc_player, K("Strictness"), 0)) + "\n"
     loc_text += "Confinement: " + ConfinementName(StorageUtil.GetIntValue(loc_player, K("Confinement"), 0)) + "\n"
-    loc_text += "Belt: " + YesNo(StorageUtil.GetIntValue(loc_player, K("BeltOption"), 0) == 1) + "\n"
     loc_text += "Remaining: " + FormatDays(StorageUtil.GetFloatValue(loc_player, K("RemainingDays"), 0.0)) + " days\n"
     loc_text += "Served: " + FormatDays(StorageUtil.GetFloatValue(loc_player, K("ServedDays"), 0.0)) + " days\n"
     loc_text += "Favor: " + Math.Floor(StorageUtil.GetFloatValue(loc_player, K("Favor"), 0.0)) + "\n"
     loc_text += "Demerits: " + StorageUtil.GetIntValue(loc_player, K("Demerits"), 0) + "\n"
     loc_text += "Release credits: " + StorageUtil.GetIntValue(loc_player, K("ReleaseCredits"), 0) + "\n"
-    loc_text += "Warded credits: " + WardedCount(StorageUtil.GetIntValue(loc_player, K("WardedMask"), 0)) + "/5\n"
     loc_text += "Pet linger: " + LingerText(StorageUtil.GetFloatValue(loc_player, K("PetLingerRemaining"), 0.0)) + "\n"
     loc_text += "Denial: " + DenialStateText(loc_player) + "\n"
     loc_text += "Early release: " + YesNo(StorageUtil.GetIntValue(loc_player, K("EarlyRelease"), 0) == 1)
     return loc_text
 EndFunction
 
-Int Function WardedCount(Int aiMask)
-    Int loc_count = 0
-    Int loc_piece = 0
-    while loc_piece < 5
-        if Math.LogicalAnd(aiMask, Math.Pow(2.0, loc_piece) as Int) != 0
-            loc_count += 1
-        endif
-        loc_piece += 1
-    endwhile
-    return loc_count
-EndFunction
 
 String Function LingerText(Float afSeconds)
     if afSeconds <= 0.0
@@ -422,7 +382,7 @@ EndFunction
 ; Starting, completion and the reward
 ; ---------------------------------------------------------------------------------------------------------------------
 
-Bool Function StartContract(Int aiEarly, Int aiStrict, Int aiConfine, Int aiBelt)
+Bool Function StartContract(Int aiEarly, Int aiStrict, Int aiConfine)
     Actor loc_player = Game.GetPlayer()
     if !loc_player || !ImplantWorn()
         Debug.Notification("The implant is not worn.")
@@ -437,11 +397,8 @@ Bool Function StartContract(Int aiEarly, Int aiStrict, Int aiConfine, Int aiBelt
     StorageUtil.SetIntValue(loc_player, K("EarlyRelease"), aiEarly)
     StorageUtil.SetIntValue(loc_player, K("Strictness"), aiStrict)
     StorageUtil.SetIntValue(loc_player, K("Confinement"), aiConfine)
-    StorageUtil.SetIntValue(loc_player, K("BeltOption"), aiBelt)
     StorageUtil.SetIntValue(loc_player, K("Directive"), DirectiveNone)
     StorageUtil.SetIntValue(loc_player, K("DenialActive"), 0)
-    StorageUtil.SetIntValue(loc_player, K("WardedMask"), 0)
-    StorageUtil.SetIntValue(loc_player, K("WardedSetGranted"), 0)
     StorageUtil.SetIntValue(loc_player, K("PreventOwned"), 0)
     StorageUtil.SetIntValue(loc_player, K("ReleaseCredits"), 0)
     StorageUtil.SetIntValue(loc_player, K("ReleaseProgress"), 0)
@@ -459,6 +416,8 @@ Bool Function StartContract(Int aiEarly, Int aiStrict, Int aiConfine, Int aiBelt
     StorageUtil.SetFloatValue(loc_player, K("DenialRemaining"), 0.0)
     StorageUtil.SetFloatValue(loc_player, K("ReleaseRemaining"), 0.0)
     StorageUtil.SetFloatValue(loc_player, K("TeaseRemaining"), 0.0)
+    StorageUtil.SetFloatValue(loc_player, K("ShockCooldownRemaining"), 0.0)
+    StorageUtil.SetFloatValue(loc_player, K("MandatoryGearRetryRemaining"), 0.0)
     StorageUtil.SetFloatValue(loc_player, K("LastTickReal"), Utility.GetCurrentRealTime())
     StorageUtil.SetFloatValue(loc_player, K("LastTickGame"), Utility.GetCurrentGameTime())
     StorageUtil.SetFloatValue(loc_player, K("StartX"), loc_player.GetPositionX())
@@ -474,9 +433,11 @@ Bool Function StartContract(Int aiEarly, Int aiStrict, Int aiConfine, Int aiBelt
         loc_implant.SafeStop()
     endif
 
+    Bool loc_hadBelt = GearWorn(BeltRendered)
     ResetGearFlags(loc_player)
     AwardKeptGear(loc_player)
-    StorageUtil.SetIntValue(loc_player, K("StartFittedBelt"), 1)
+    ; A pre-existing belt must survive a failed start; only a belt this start fitted is cleaned up.
+    StorageUtil.SetIntValue(loc_player, K("StartFittedBelt"), (!loc_hadBelt) as Int)
     if !FitBelt(loc_player)
         CleanStarting()
         Debug.Notification("The Abadon Master's belt would not settle; the contract was not sealed.")
@@ -536,7 +497,6 @@ Function CompleteInternal(Bool abEarly, Bool abDebug)
     StorageUtil.SetIntValue(loc_player, K("Directive"), DirectiveNone)
     StorageUtil.SetIntValue(loc_player, K("ReleaseCredits"), 0)
     StorageUtil.SetIntValue(loc_player, K("ReleaseProgress"), 0)
-    StorageUtil.SetIntValue(loc_player, K("WardedMask"), 0)
     StorageUtil.SetIntValue(loc_player, K("PreventOwned"), 0)
     StorageUtil.SetFloatValue(loc_player, K("PetRemaining"), 0.0)
     StorageUtil.SetFloatValue(loc_player, K("PetLingerRemaining"), 0.0)
@@ -635,11 +595,7 @@ Function TickInternal()
         return
     endif
     GooBelt_Utils.CleanupDuplicateUdDevices(loc_player, ImplantInventoryForm())
-    ManageOrgasmControl(loc_player)
-    if GearWorn(BeltRendered) && (!GearWorn(AbadonPlugVaginalRendered()) \
-        || !GearWorn(AbadonPlugAnalRendered()) || !GearWorn(AbadonGenitalPiercingRendered()))
-        FitMandatoryGear(loc_player)
-    endif
+    ManageOrgasmControl(loc_player, loc_realDelta)
 
     Float loc_nowReal = Utility.GetCurrentRealTime()
     Float loc_nowGame = Utility.GetCurrentGameTime()
@@ -668,6 +624,21 @@ Function TickInternal()
         return
     endif
 
+    Float loc_gearRetry = StorageUtil.GetFloatValue(loc_player, K("MandatoryGearRetryRemaining"), 0.0)
+    if loc_gearRetry > 0.0
+        loc_gearRetry -= loc_realDelta
+        if loc_gearRetry < 0.0
+            loc_gearRetry = 0.0
+        endif
+        StorageUtil.SetFloatValue(loc_player, K("MandatoryGearRetryRemaining"), loc_gearRetry)
+    endif
+    if loc_gearRetry <= 0.0 && GearWorn(BeltRendered) && (!GearWorn(AbadonPlugVaginalRendered()) \
+        || !GearWorn(AbadonPlugAnalRendered()) || !GearWorn(AbadonGenitalPiercingRendered()))
+        if !FitMandatoryGear(loc_player)
+            StorageUtil.SetFloatValue(loc_player, K("MandatoryGearRetryRemaining"), 10.0)
+        endif
+    endif
+
     ; Counted service time: only while the player is actually playing.
     StorageUtil.SetFloatValue(loc_player, K("ServedDays"), StorageUtil.GetFloatValue(loc_player, K("ServedDays"), 0.0) + loc_gameDelta)
     StorageUtil.SetFloatValue(loc_player, K("RemainingDays"), StorageUtil.GetFloatValue(loc_player, K("RemainingDays"), 0.0) - loc_gameDelta)
@@ -691,22 +662,28 @@ EndFunction
 
 ; While the belt is worn the contract owns the orgasm lock: prevention stays on outside a granted release and the
 ; Master shocks high progress instead of recording demerits. OSL Aroused and foreign vibrators therefore cannot finish.
-Function ManageOrgasmControl(Actor akPlayer)
+Function ManageOrgasmControl(Actor akPlayer, Float afRealDelta)
     if !akPlayer || !IsActive()
         return
     endif
     Bool loc_release = StorageUtil.GetIntValue(akPlayer, K("ReleaseActive"), 0) == 1
-    if loc_release || StorageUtil.GetIntValue(akPlayer, K("AfterglowActive"), 0) == 1
+    if loc_release
         return
     endif
     if !GearWorn(BeltRendered)
         return
     endif
     ReassertPrevention(akPlayer)
+    Float loc_cooldown = StorageUtil.GetFloatValue(akPlayer, K("ShockCooldownRemaining"), 0.0)
+    if loc_cooldown > 0.0
+        loc_cooldown -= afRealDelta
+        if loc_cooldown < 0.0
+            loc_cooldown = 0.0
+        endif
+        StorageUtil.SetFloatValue(akPlayer, K("ShockCooldownRemaining"), loc_cooldown)
+    endif
     Float loc_progress = OrgasmSystem.GetOrgasmProgress(akPlayer, 1)
-    Float loc_now = Utility.GetCurrentRealTime()
-    Float loc_next = StorageUtil.GetFloatValue(akPlayer, K("ShockNext"), 0.0)
-    if loc_progress >= 0.85 && loc_now >= loc_next
+    if loc_progress >= 0.85 && loc_cooldown <= 0.0
         GooBelt_ImplantRenderScript loc_implant = WornImplant()
         if loc_implant
             loc_implant.AbadonShock()
@@ -716,7 +693,7 @@ Function ManageOrgasmControl(Actor akPlayer)
                 loc_belt.PlugShock()
             endif
         endif
-        StorageUtil.SetFloatValue(akPlayer, K("ShockNext"), loc_now + 3.0)
+        StorageUtil.SetFloatValue(akPlayer, K("ShockCooldownRemaining"), 3.0)
     endif
 EndFunction
 
@@ -726,6 +703,7 @@ Function OnLoadReset()
         return
     endif
     TryReward()
+    StorageUtil.SetFloatValue(loc_player, K("ShockCooldownRemaining"), 0.0)
     _ticking = False
     _completing = False
     ; Real time restarts each session, so drop any running tease/release and keep only the remaining durations.
@@ -850,6 +828,10 @@ Function TickDirective(Actor akPlayer, Float afRealDelta)
             return
         endif
         StartDirective(akPlayer)
+        return
+    endif
+    if loc_directive == DirectivePet && InDanger(akPlayer)
+        AbortPet(akPlayer, False)
         return
     endif
     if InDanger(akPlayer)
@@ -1177,9 +1159,11 @@ Function TickTease(Actor akPlayer, Float afRealDelta)
     endif
     loc_left -= afRealDelta
     if loc_left <= 0.0
-        ; A denial session stays active with prevention held until the blocked-orgasm latch; the next tick restarts the
-        ; pulse. Other callers still stop when their own timer expires.
-        if StorageUtil.GetIntValue(akPlayer, K("DenialActive"), 0) != 1
+        ; A denial session stays active with prevention held until the blocked-orgasm latch. Re-roll the pulse so the
+        ; wearer does not keep one random strength for the whole session.
+        if StorageUtil.GetIntValue(akPlayer, K("DenialActive"), 0) == 1
+            TeasePulse(akPlayer)
+        else
             StopTease(akPlayer)
         endif
     else
@@ -1436,8 +1420,10 @@ Bool Function FitPetSuit(Actor akPlayer)
     Bool loc_fit = GooBelt_Utils.FitDeviceAndWait(self, "GooBelt.Abadon.PetFit", akPlayer, loc_libs, \
         PetSuitInventory, PetSuitRendered, None, "", GooBelt_Utils.DeviceTimeoutSeconds(), \
         GooBelt_Utils.DevicePollSeconds(), "Abadon pet suit")
-    if loc_fit
-        endif
+    if loc_fit && !IsActive()
+        RemovePetDevices()
+        return False
+    endif
     return loc_fit
 EndFunction
 
@@ -1445,34 +1431,6 @@ EndFunction
 ; Warded bonuses and belt
 ; ---------------------------------------------------------------------------------------------------------------------
 
-Function UpdateWardedBonuses(Actor akPlayer)
-    Int loc_mask = StorageUtil.GetIntValue(akPlayer, K("WardedMask"), 0)
-    Int loc_piece = 0
-    while loc_piece < 5
-        Bool loc_worn = False
-        if loc_piece == 0 && StorageUtil.GetIntValue(akPlayer, K("BeltOption"), 0) == 1
-            loc_worn = BeltRendered && akPlayer.GetItemCount(BeltRendered) > 0
-        else
-            Armor loc_rendered = GooBelt_Utils.WardedRendered(loc_piece)
-            loc_worn = loc_rendered && akPlayer.GetItemCount(loc_rendered) > 0
-        endif
-        if loc_worn
-            Int loc_bit = Math.Pow(2.0, loc_piece) as Int
-            if Math.LogicalAnd(loc_mask, loc_bit) == 0
-                loc_mask = Math.LogicalOr(loc_mask, loc_bit)
-                AddFavor(akPlayer, 8.0)
-                Debug.Notification("The Master credits a Warded piece.")
-            endif
-        endif
-        loc_piece += 1
-    endwhile
-    StorageUtil.SetIntValue(akPlayer, K("WardedMask"), loc_mask)
-    if loc_mask == 31 && StorageUtil.GetIntValue(akPlayer, K("WardedSetGranted"), 0) == 0
-        StorageUtil.SetIntValue(akPlayer, K("WardedSetGranted"), 1)
-        AddFavor(akPlayer, 10.0)
-        Debug.Notification("The Master credits the full Warded set.")
-    endif
-EndFunction
 
 Bool Function CanFitBelt(Actor akPlayer)
     zadLibs loc_libs = GooBelt_Utils.DdLibs()
@@ -1720,7 +1678,7 @@ Function AwardKeptGear(Actor akPlayer)
     endif
     if loc_points > 0
         AddFavor(akPlayer, loc_points as Float)
-        Debug.MessageBox("The Abadon Master is pleased you kept their devices and rewards you with " + loc_points + " favour points.")
+        Debug.MessageBox("The Abadon Master is pleased you kept their devices and rewards you with " + loc_points + " favor points.")
     endif
     CheckSteelSetFavor(akPlayer)
 EndFunction

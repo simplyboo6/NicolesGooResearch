@@ -2270,8 +2270,9 @@ GooBelt_Implant_Inventory/Rendered (help "Dwemer Implant").
        arousal and orgasm progress.
   IM3  Manual: the implant vibrates, plays DD's vibration sound and raises
        arousal. Strength 3 should feel like a standard vibrating genital
-       piercing (about 2.0 arousal/s, 4.0 orgasm/s); strength 5 is stronger
-       (about 4.25 arousal/s, 8.5 orgasm/s) and uses the VeryStrong sound.
+       piercing (about 2.0 arousal/s and 8.0 orgasm/s; the implant
+       deliberately doubles UD's orgasm rate); strength 5 is stronger
+       (about 4.25 arousal/s and 17.0 orgasm/s) and uses the VeryStrong sound.
   IM4  Auto relief: below 50 nothing happens. Above 50 the implant starts at
        maximum with orgasm rate only and the VeryStrong sound, forces an orgasm,
        and stops. It does not fire again until arousal is below 40 and 30 s pass.
@@ -2282,9 +2283,11 @@ GooBelt_Implant_Inventory/Rendered (help "Dwemer Implant").
        device/scene. The implant vibrates; at 90% orgasm progress it stops,
        shocks once and denies. It resumes below 50% after at least 3 s.
        Repeat the edge cycle and confirm no orgasm.
-  IM7  Set strength changes the stored strength without changing the mode. In
-       Manual or Denial it updates the running vibration; in Off, Auto relief
-       or Auto shock it only stores the value.
+  IM7  Set strength changes the stored strength without changing the mode. Its
+       picker shows only Very weak, Weak, Vibrating, Strong and Very strong;
+       no number appears in the picker, toast or status header. In Manual or
+       Denial it updates the running vibration; in Off, Auto relief or Auto
+       shock it only stores the value.
   IM8  Put on any chastity belt while a mode is active. The mode keeps running,
        but the Special button is gone, Set strength/Struggle/Cut/Escape cannot
        be used, and the lock/struggle controls are hidden. Opening the device
@@ -2292,10 +2295,11 @@ GooBelt_Implant_Inventory/Rendered (help "Dwemer Implant").
   IM9  Try to remove the implant (any route, belted or not). It stays on. Put a
        belt on: the controls are hidden; remove the belt: the controls return
        and the mode is unchanged.
-  IM10 The implant is permanent: no menu, key, lockpick, repair or jail route
-       removes it. UD's debug 'Unlock all' can still force it off. The MCM has
-       no implant removal action yet; if a future action is added it must clear
-       the vibration, orgasm change, shock change and prevent-orgasm flag.
+  IM10 The implant is permanent in play: no menu, key, lockpick, repair or jail
+       route removes it. UD's debug 'Unlock all' can still force it off. The MCM
+       Debug page removes it through the deferred queue; close the MCM and
+       confirm the vibration, orgasm change, shock change and prevent-orgasm
+       flag are cleared.
   IM11 Save and reload in each mode. The mode and strength survive; Manual and
        Denial vibration, active Auto relief and Denial's prevent flag re-apply.
        The one-second ticker restarts and sound returns; timers are not stuck.
@@ -2323,8 +2327,8 @@ The MCM needs SkyUI. Settings are per save. Open it under "Nicole's Goo Research
        to 10 s. Auto relief now fires only above 70 and re-arms as configured.
   MC3  Change Auto shock to 50 arousal / 50% progress / 5 s; the behavior follows. Change
        Denial to 80%/40%/5 s; the edge cycle follows.
-  MC4  Change the default strength to 5. A freshly installed implant starts at 5; an
-       already-worn implant keeps its current strength.
+  MC4  Change the default strength to 5 (the menu shows text labels only). A freshly
+       installed implant starts at 5; an already-worn implant keeps its current strength.
   MC5  Turn the vibration sound off and on; the implant sound follows.
   MC6  Quests page: set the Warded lockout min to 2 and max to 1; the MCM clamps the
        values. A new lockout roll uses the configured range and the configured cap.
@@ -2334,7 +2338,8 @@ The MCM needs SkyUI. Settings are per save. Open it under "Nicole's Goo Research
        fresh run; the quest uses the override. The same for the Pure Goo Belt. Turning an
        override off writes 0 and restores the default formula for the next start.
   MC9  Debug > Install Dwemer Implant installs the implant. Debug > Stop Dwemer Implant stops all
-       effects and sets Off, including while a belt is worn.
+       effects and sets Off, including while a belt is worn. Debug > Remove Dwemer Implant
+       queues the removal; close the MCM and confirm it is gone, with no menu hang.
   MC10 Debug > Remove Nicole's Ring shows the confirmation, removes the ring, and leaves
        the marriage state and ring-controls flag unchanged. Debug > Install Nicole's Ring
        puts it back and may re-hire Nicole.
@@ -2346,43 +2351,74 @@ The MCM needs SkyUI. Settings are per save. Open it under "Nicole's Goo Research
        present after the version update, with the linger slider and its actions. A
        fresh save shows the same four pages.
   MC14 Open the Abadon Master page during an active contract and click early release,
-       Remove Master's belt (after completion), End and Complete. The MCM must not hang
-       on its internal waits; close the MCM and confirm the reward/cleanup happened once.
+       Remove Master's belt (after completion), End and Complete. Removals are queued and
+       run after the MCM closes; the MCM must not hang on its internal waits. Confirm the
+       reward/cleanup happened once.
 
 
 Abadon Master (AM1-AM12)
 ------------------------
 Install the implant with the console (IM1). All AM checks are player-only.
   AM1  Open the implant's Special menu without a belt: the Abadon Master entry is index 6,
-       Back is 7. Open it and check the five steps (early release, strictness, confinement,
-       belt, confirm); Back returns a step and Cancel leaves nothing locked.
-  AM2  Seal a Standard/No belt contract. The implant's mode buttons and Set strength are
-       hidden; the AB entry opens the status. Save and reload: the status and remaining days
-       return, and an early-release contract's status entry stays reachable while belted.
+       Back is 7. Open it and check the four steps (early release, strictness, confinement,
+       confirm); Back returns a step and Cancel leaves nothing locked. There is no belt step.
+  AM2  Seal a Standard contract. The implant's mode buttons and Set strength are hidden;
+       the AB entry opens the status. Save and reload: the status and remaining days return,
+       and an early-release contract's status entry stays reachable while belted.
   AM3  Let a directive run and fail it. Check the demerit, the strictness discipline
        (shock/inflation), and that a success grants the strictness Favor and a release credit
        at the right cadence.
-  AM4  Try Confinement None, Fence, Hold and Cell. Leaving warns, waits out the grace period,
+  AM4  Try Confinement Anywhere, Fence, Hold and Cell. Leaving warns, waits out the grace period,
        extends the sentence and applies the strictness discipline; returning stops it. Hold
        and Cell are unavailable when the location/cell is not valid.
   AM5  Enter combat or a dungeon/hostile lair while a directive runs: it pauses, the sentence
        clock continues, and it resumes safely. No directive or denial starts there.
-  AM6  Start a contract with the Master's belt in a safe location. The belt fits, the UD widget
-       shows both plug icons and the inflation icons, and vibration/inflation/shock come from
-       the belt. With No belt, the same effects come from the implant.
+  AM6  Start a contract in a safe location. The mandatory belt, plugs and genital piercing fit;
+       the UD widget shows both plug icons and the inflation icons, and
+       vibration/inflation/shock come from the belt. A foreign belt/plug/piercing refuses the
+       contract instead of being overwritten.
   AM7  Use Pet in a city/inn/home. The mark is visible and reachable within three minutes at
        the standard pet-suit slowdown. Success removes the suit and mark and grants Favor.
   AM8  Fail Pet by timing out: the suit stays for the MCM linger (default 3 minutes; set 0
        to remove immediately), no new directive starts during the linger, and it removes at
        expiry. A danger abort removes it at once with no demerit.
-  AM9  Wear Warded pieces during a contract: key/lockpick/repair/UD-menu removal is refused.
-       The first wear of each piece grants +8, the full set adds +10, and with the Master's
-       belt the four non-belt pieces complete the set.
+  AM9  Wear the rest of the Steel set during a contract: key/lockpick/repair/UD-menu removal
+       is refused. Worn gear grants kept-gear Favor (belt +12, bra +12, collar/cuffs +6),
+       and the full Steel set adds +10. The belt already worn when the contract activates
+       pays +12; a belt fitted by the script does not.
   AM10 Reach completion or an allowed early release: the reward fires once, scales with days
        served, sets the implant Off and removes the Pet devices. The MCM debug End gives no
        reward; Complete gives the normal reward.
-  AM11 After completion the implant's AB entry and Warded hold are gone. The MCM's Remove
-       Master's belt removes and destroys the keyless belt; no Soul Key is needed or given.
+  AM11 After completion the AB entry remains for status, the Abadon hold is gone, and the MCM's
+       Remove Master's belt queues the keyless destruction; close the MCM and confirm the belt
+       is gone with no Soul Key needed or given.
   AM12 Save and reload mid-start, mid-Pet, during a linger and during a denial. Partial
        starts clean up, the Pet mark/suit state resumes or aborts safely, and the denial
        prevent-orgasm bit is restored or cleared correctly.
+
+
+Abadon Master's Steel set (AS1-AS10)
+------------------------------------
+Use a contract-ready save. These cover the gear records and the contract gear loop.
+  AS1  The MCM Debug page lists the Dwemer Implant and one Remove action for each Abadon
+       piece (belt, bra, collar, arm cuffs, leg cuffs, genital piercing, nipple piercings,
+       vaginal plug, anal plug). Each removal queues and runs after the MCM closes.
+  AS2  Start an empty contract: the mandatory belt, vaginal/anal plugs and genital piercing
+       fit. The bra/collar/cuffs remain optional; no No-belt state exists.
+  AS3  Start a contract while already wearing the Master's belt. The contract starts, grants
+       the +12 kept-belt Favor once, and does not refit or double-charge the belt.
+  AS4  The optional gear menu charges 100 Septims per piece once per contract unless the piece
+       is already worn; nipple piercings are free with the bra. Removed pieces are destroyed,
+       not recharged as kept gear.
+  AS5  Favor: bra +12, collar +6, arm cuffs +6, leg cuffs +6, full Steel set +10. Plugs and
+       piercings grant none. The popup uses "favor", not "favour".
+  AS6  While the contract is active, every Steel piece refuses key, lockpick, repair and
+       UD-menu removal; the gate has ObeysAbadonLock on all nine rendered records.
+  AS7  The belt checks belt/plug/plug/genital slots and the bra checks bra/nipple slots. A
+       foreign belt, plug or piercing refuses the contract; our own set coexists.
+  AS8  After completion the MCM removes and destroys each piece individually. The gear is
+       not auto-removed by completion.
+  AS9  Denial: a long session re-rolls its vibration strength every pulse and ends only on the
+       blocked-orgasm latch; the prevent-orgasm bit stays set throughout.
+  AS10 Start with the belt already worn during the negotiation (before Confirm) and confirm it
+       still pays +12; a belt fitted by the script after an empty start does not.

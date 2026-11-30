@@ -81,19 +81,21 @@ While the Special menu is hidden, the belt notice names the current mode but doe
 
 ### Strength
 
-The 1-5 levels use UD's own vibrator scale, so strength 3 exactly matches a standard vibrating
-genital piercing:
+The five levels use UD's vibrator scale. The in-game picker labels them by name (`Very weak`, `Weak`,
+`Vibrating`, `Strong`, `Very strong`); the numbers 1-5 are internal. Strength 3 matches a standard
+vibrating genital piercing's arousal rate; the implant deliberately doubles the orgasm rate with
+`ImplantOrgasmBoost = 2.0`.
 
-| Menu | Keyword | Strength | Arousal/s | Orgasm/s |
+| Level | Keyword | Strength | Arousal/s | Orgasm/s |
 | --- | --- | --- | --- | --- |
-| 1 | VeryWeak | 10 | 0.50 | 1.00 |
-| 2 | Weak | 25 | 1.25 | 2.50 |
-| 3 (default) | Vibrating | 40 | 2.00 | 4.00 |
-| 4 | Strong | 65 | 3.25 | 6.50 |
-| 5 | VeryStrong | 85 | 4.25 | 8.50 |
+| Very weak | VeryWeak | 10 | 0.50 | 2.00 |
+| Weak | Weak | 25 | 1.25 | 5.00 |
+| Vibrating (default) | Vibrating | 40 | 2.00 | 8.00 |
+| Strong | Strong | 65 | 3.25 | 13.00 |
+| Very strong | VeryStrong | 85 | 4.25 | 17.00 |
 
-The rates are UD's own formulas: `arousal = strength × UDCDmain.UD_ArousalMultiplier` and
-`orgasm = strength × UDCDmain.UD_VibrationMultiplier`. Manual and Denial vibrate with both rates and
+The rates are UD's formulas: `arousal = strength × UDCDmain.UD_ArousalMultiplier` and
+`orgasm = strength × UDCDmain.UD_VibrationMultiplier × ImplantOrgasmBoost`. Manual and Denial vibrate with both rates and
 play DD's matching vibration sound. Auto relief plays the VeryStrong sound while it runs; Auto shock
 plays only DD's shock effect.
 

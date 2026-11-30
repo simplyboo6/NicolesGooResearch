@@ -6,11 +6,13 @@ environment commands: `BUILDING.md`; live MO2 path and sibling-repo facts: `WORK
 
 ## Status
 
-Last packaged build 0.3.185 (`goo-vibrating-implant`): verifier PASS 10328, 85 PEX, ESP sha256
-`77956c63a4bf762f26eb458257c068a422db8402a34d89f83ec1c7f815dcf12c`, ZIP sha256
-`c49cbd7a2c2e42abb6fd1fd24cb6fdcd23ab20a3a6a4369738fa3a8224bf8459`; the version history and package gates are in
+Last packaged build 0.3.186 (`goo-vibrating-implant`): verifier PASS 10424, 85 PEX, ESP sha256
+`39f309f9f114bc36c7ffbda6459e5a008a5327906cb0defe5b64235cfda2f81d`, ZIP sha256
+`7c5c4dbed22253732ab9ae194109a1eed6670264710f93a31659407aa60979d4`; the version history and package gates are in
 `CHANGELOG.md`. Only part of the mod has been play-tested: the open in-game checks are listed in "Open work" below, with
 their steps in `docs/testplan-full.txt` and the shipped smoke run `packaging/TESTPLAN.txt`.
+
+0.3.186 (`goo-vibrating-implant`, 2026-11-30): review-2 fixes for the Abadon Master and Dwemer Implant, text-only strength labels, deferred MCM removals, read-safe cooldown, Pet safety abort, gear timing/backoff, denial re-roll, kept-belt Favor at activation, and the 2x orgasm constant; verifier PASS 10424, 85 PEX, ESP sha256 `39f309f9f114bc36c7ffbda6459e5a008a5327906cb0defe5b64235cfda2f81d`, ZIP sha256 `7c5c4dbed22253732ab9ae194109a1eed6670264710f93a31659407aa60979d4`. Unverified in game (TESTPLAN AM/AS/IM/MC).
 
 0.3.185 (`goo-vibrating-implant`, 2026-11-30): Dwemer Implant rename/Centurion Core model; Abadon Master's Steel set, separate plugs/genital and nipple piercings; mandatory belt/plugs/piercing, optional 100-Septim gear with belt/bra/full-set Favor; always-on contract prevention and Auto-shock; denial-until-blocked, task popup/grace, Status Back; MCM implant and individual gear removal; jail/duplicate cleanup. Verifier PASS 10328, 85 PEX, ESP sha256 `77956c63a4bf762f26eb458257c068a422db8402a34d89f83ec1c7f815dcf12c`, ZIP sha256 `c49cbd7a2c2e42abb6fd1fd24cb6fdcd23ab20a3a6a4369738fa3a8224bf8459`. Unverified in game (TESTPLAN AM/IM/MC).
 
@@ -1612,7 +1614,7 @@ conditions and fragment code: `docs/nicoles-ring-probes.md`. HearthFires/Dawngua
 - **Records:** the belt pair `0x000AFA`/`0x000AFB`, the SGE controller `0x000AFC`, the option/status MESGs `0x000AFD`-`0x000B02`, the DD Expansion Black Leather Pet Suit deep copy `0x000B03`/`0x000B04` and the visible mark activator `0x000B05`. The belt reuses the Warded belt texture/ArmA; the pet suit keeps DD's ArmA and `ObjectEffect` (the source slow effect) and adds no SpeedMult record.
 - **Controller:** `GooBelt_AbadonMasterScript` is a `Quest Conditional` script and stores state under `GooBelt.Abadon.*` in `StorageUtil`; duration timers are remaining seconds, not absolute real time. The one-second ticker alias is the only driver of `Tick()` (not UD's implant update), with a re-entrancy guard and a completion guard; it also ticks when the implant has been forced off so the contract can end. `Set strength` is hidden and blocked while `ActiveState` is true, and the Master picks the strength randomly. The source declares the contract flow, strictness/confinement, six directives, denial/release credits, Warded hold/first-wear/full-set, Pet/linger/abort, belt removal and the reward.
 - **Belt and Pet:** the belt's built-in plugs use UD's `dd-plug-*` status-effect slots, inflation globals and fixed orgasm keys; it is keyless, `NoLocks`, destroyed on removal and has no `ObeysWardedLockout`. The pet suit is unremovable, `DestroyOnRemove`, and its mark is a persistent Activator with a vanilla glow mesh. The Pet task uses `PetTaskSafe` (danger/safe location/stored cell) so the heavy-bondage suit does not abort itself.
-- **Counts:** 174 armors, 20 messages, 17 quests, 14 globals, 15 ARMAs, 4 keywords, 7 textures, 34 recipes, 2 spells, 2 MGEF; `BondageVerifier` 47, `WardedLockoutVerifier` 57. The MCM has four pages (Implant, Abadon Master, Quests, Debug).
+- **Counts:** 190 armors, 23 messages, 17 quests, 14 globals, 15 ARMAs, 5 keywords, 7 textures, 34 recipes, 2 spells, 2 MGEF; `BondageVerifier` 47, `WardedLockoutVerifier` 57. The MCM has four pages (Implant, Abadon Master, Quests, Debug).
 
 ### Goo Vibrating Implant (0.3.180)
 
@@ -1632,3 +1634,13 @@ conditions and fragment code: `docs/nicoles-ring-probes.md`. HearthFires/Dawngua
 - **One-second implant ticker:** UD's device update defaults to `UD_UpdateTime = 5.0` (`tools/deps/UnforgivingDevices/Scripts/Source/UD_Config.psc:136`), so the implant's 3 s shock/denial timers were not real. The MCM's forced player alias runs `GooBelt_ImplantTickerScript` every second and calls `GooBelt_ImplantRenderScript.FastTick()`; `FastTick` is also called from UD's `OnUpdatePost`. The Abadon Master is driven only by the ticker alias, so its Pet fit/completion waits cannot be re-entered by UD's device update; the ticker also ticks AB when the implant has been forced off, so the contract can end and lift its holds.
 - **Review fixes:** the implant no longer calls `libs.SetVibrating`/`libs.StopVibrating`, so it cannot stop other UD vibrators; `ResetAfterLoad` detects `Utility.GetCurrentRealTime()` restarting and resets deadlines and the sound instance; `ApplyShock` uses a fixed 35-arousal drop rather than `_strength`; the belt menu disables Struggle/Cut/Escape and a refused removal calls `ResetHealth()`; Back returns false so UD's device menu stays open.
 - **Debug ring actions:** Remove uses `GooBelt_NicoleMarriageScript.RemoveRing()` (authorized, destroy, leaves marriage state and ring controls) and Install uses `LockRing()` (post-wedding path, may re-hire Nicole). Both are behind confirmation MESGs.
+
+### Abadon Master review 2 and strength labels (0.3.186)
+
+- **ObeysAbadonLock:** `DeviceFactory.BuildRendered` now writes the bool for every Abadon rendered record; `AbadonMasterVerifier` checks the nine-piece table and the property. Before this the Steel hold was inert in the ESP.
+- **No-belt removal:** `BeginContractFlow` now has four steps; the belt option record (`0xB00`, retired), `BeltOption` key and `WornBelt` gate are gone. A worn Master's belt is allowed at activation and paid +12 kept Favor by `AwardKeptGear` before `FitBelt`; a script-fitted belt is not seen there.
+- **Cooldown and denial:** the belt's shock cooldown is `ShockCooldownRemaining` (remaining seconds) instead of an absolute real-time deadline; denial's expired tease calls `TeasePulse` again, so the strength re-rolls rather than sticking. `ImplantOrgasmBoost = 2.0` names the implant's deliberate double orgasm rate; strength 3 is 2.0 arousal/s and 8.0 orgasm/s.
+- **Contract safety:** the Pet danger abort runs before the generic danger pause; `FitMandatoryGear` runs only after the play-state guards and backs off 10 s after a failure; a Pet suit that finishes fitting after `Complete` is removed; duplicate UD entries are unregistered without `removeDevice`, preserving the kept implant's shared orgasm keys.
+- **MCM removals:** the Debug page queues the implant and Abadon gear removal in StorageUtil; the one-second ticker calls `ProcessPendingRemovals` after the menu closes.
+- **Strength UI:** the in-game strength MESG, toast and status header use text labels only (`Very weak`/`Weak`/`Vibrating`/`Strong`/`Very strong`); the MCM default-strength menu uses the same labels. The 1–5 mapping is internal.
+- **Docs/verifier:** next free ID `0xB1B`; counts 190 armors, 23 messages, 17 quests, 5 keywords; AS1–AS10 test steps added; the verifier covers the nine gear pairs, the four MESGs and the deferred removal/ticker.
