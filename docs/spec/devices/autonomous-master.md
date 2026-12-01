@@ -161,6 +161,10 @@ starts in danger; an active one pauses there. There is no Edge directive.
 | Attention | after the call, remain still within a 30 s window | 10 s | reactive stillness, no button |
 | Pet | reach the placed mark within 180 s | within ~150 units of the mark | see below |
 
+Pet is announced only once it has really started (mark placed and suit fitted). If it is cancelled (a pre-start conflict, no visible mark, or a failed suit fit) nothing is shown, the reason goes to `Papyrus.0.log` and the next task is tried after 15 s. Placement waits up to 1 s for each candidate mark's 3D before the line-of-sight test.
+
+Every directive is announced by one popup, "The Autonomous Master: <instruction>" (Pet: "crawl to the glowing mark within three minutes."); Pet shows no separate notification.
+
 Success grants the strictness Favor value and a short tease pulse (the worn plugs and piercings).
 Failure takes the strictness Failure Favor (no sentence extension) and applies the strictness discipline
 effect; each discipline shock also costs 15% of max Health down to a 10% floor (see the strictness table).

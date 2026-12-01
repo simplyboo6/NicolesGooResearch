@@ -1115,8 +1115,9 @@ Function StartDirective(Actor akPlayer)
         loc_deadline = 30.0
     endif
     StorageUtil.SetFloatValue(akPlayer, K("DirectiveDeadline"), loc_deadline)
-    if loc_pick == DirectivePet
-        StartPet(akPlayer)
+    if loc_pick == DirectivePet && !StartPet(akPlayer)
+        ; StartPet already reset the directive and the retry delay; announcing a cancelled task would mislead the player.
+        return
     endif
     Debug.MessageBox("The Autonomous Master: " + DirectiveInstruction(loc_pick))
     StorageUtil.SetFloatValue(akPlayer, K("DirectiveStartGrace"), 5.0)
@@ -1523,11 +1524,13 @@ Bool Function CanStartPet(Actor akPlayer)
         && !akPlayer.WornHasKeyword(loc_libs.zad_DeviousSuit))
 EndFunction
 
-Function StartPet(Actor akPlayer)
+; True only when the mark is placed and the suit is fitted; every False path has already reset the directive and logged why.
+Bool Function StartPet(Actor akPlayer)
     if !CanStartPet(akPlayer)
+        Debug.Trace("GooBelt Autonomous Master: Pet cancelled, CanStartPet is false")
         StorageUtil.SetIntValue(akPlayer, K("Directive"), DirectiveNone)
         StorageUtil.SetFloatValue(akPlayer, K("NextIn"), 15.0)
-        return
+        return False
     endif
     ObjectReference loc_mark = None
     Int loc_attempt = 0
@@ -1539,6 +1542,13 @@ Function StartPet(Actor akPlayer)
         ObjectReference loc_candidate = akPlayer.PlaceAtMe(PetMarkBase, 1, True, False)
         if loc_candidate
             loc_candidate.SetPosition(loc_x, loc_y, akPlayer.GetPositionZ())
+            ; HasLOS needs the candidate's 3D, which a freshly placed reference may not have yet (reasoned, unverified),
+            ; so wait up to 1 s. SetPosition is kept: MoveTo would also need the 3D, and the mark is placed at the player's Z.
+            Int loc_wait = 0
+            while !loc_candidate.Is3DLoaded() && loc_wait < 10
+                Utility.Wait(0.1)
+                loc_wait += 1
+            endwhile
             if akPlayer.HasLOS(loc_candidate)
                 loc_mark = loc_candidate
             else
@@ -1549,21 +1559,23 @@ Function StartPet(Actor akPlayer)
         loc_attempt += 1
     endwhile
     if !loc_mark
+        Debug.Trace("GooBelt Autonomous Master: Pet cancelled, no mark placed in " + PetPlacementAttempts + " attempts")
         StorageUtil.SetIntValue(akPlayer, K("Directive"), DirectiveNone)
         StorageUtil.SetFloatValue(akPlayer, K("NextIn"), 15.0)
-        return
+        return False
     endif
 
     StorageUtil.SetFormValue(akPlayer, K("PetMark"), loc_mark)
     StorageUtil.SetFormValue(akPlayer, K("PetCell"), akPlayer.GetParentCell())
     StorageUtil.SetFloatValue(akPlayer, K("PetRemaining"), PetTimeoutSeconds)
     if !FitPetSuit(akPlayer)
+        Debug.Trace("GooBelt Autonomous Master: Pet cancelled, the pet suit could not be fitted")
         CleanPet(akPlayer)
         StorageUtil.SetIntValue(akPlayer, K("Directive"), DirectiveNone)
         StorageUtil.SetFloatValue(akPlayer, K("NextIn"), 15.0)
-        return
+        return False
     endif
-    Debug.Notification("The Autonomous Master: reach the mark within three minutes.")
+    return True
 EndFunction
 
 Function UpdatePet(Actor akPlayer, Float afRealDelta)
@@ -2378,8 +2390,14 @@ String Function DirectiveInstruction(Int aiDirective)
         return "stay in this room."
     elseif aiDirective == DirectiveAttention
         return "stand still and attend."
+    elseif aiDirective == DirectivePet
+        ; StartDirective shows this as the only instruction, so the time limit comes from the same constant that enforces it.
+        Int loc_minutes = (PetTimeoutSeconds / 60.0) as Int
+        return "crawl to the glowing mark within " + loc_minutes + " minutes."
     endif
-    return "obey."
+    ; DirectiveNone is never shown; any other value means a new directive lacks a case above (the verifier guards this).
+    Debug.Trace("GooBelt Autonomous Master: no instruction text for directive " + aiDirective)
+    return "heed the Master's command."
 EndFunction
 
 String Function StrictnessName(Int aiStrict)

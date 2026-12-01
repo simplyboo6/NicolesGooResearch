@@ -375,6 +375,26 @@ internal static class AutonomousMasterVerifier
             FunctionBody(source, "Function CompleteInternal(Bool abEarly, Bool abDebug)").Contains("ClearGearFitState(", StringComparison.Ordinal)
             && FunctionBody(source, "Function OnLoadReset()").Contains("ClearGearFitState(", StringComparison.Ordinal)
             && FunctionBody(source, "Bool Function StartContract(Int aiEarly, Int aiStrict, Int aiConfine)").Contains("ClearGearFitState(", StringComparison.Ordinal));
+        var instructionBody = FunctionBody(source, "String Function DirectiveInstruction(Int aiDirective)");
+        var directiveNames = System.Text.RegularExpressions.Regex
+            .Matches(source, @"^Int Property (Directive\w+) = \d+ AutoReadOnly", System.Text.RegularExpressions.RegexOptions.Multiline)
+            .Select(match => match.Groups[1].Value)
+            .Where(name => name != "DirectiveNone")
+            .ToList();
+        context.Check("DirectiveInstruction has an explicit case for every Directive* constant (DirectiveNone excepted), traces the fallback and Pet is the only place that states the time limit",
+            directiveNames.Count >= 6
+            && directiveNames.All(name => instructionBody.Contains($"aiDirective == {name}", StringComparison.Ordinal))
+            && instructionBody.Contains("Debug.Trace(", StringComparison.Ordinal)
+            && !instructionBody.Contains("return \"obey.\"", StringComparison.Ordinal)
+            && !FunctionBody(source, "Bool Function StartPet(").Contains("Notification(", StringComparison.Ordinal));
+        var petBody = FunctionBody(source, "Bool Function StartPet(");
+        context.Check("StartPet returns a Bool, traces each of its three bail-outs, waits for the mark's 3D before HasLOS, and StartDirective shows no popup when it returns False",
+            petBody.Split("Debug.Trace(").Length - 1 == 3
+            && petBody.Split("return False").Length - 1 == 3
+            && petBody.Contains("return True", StringComparison.Ordinal)
+            && petBody.IndexOf("Is3DLoaded()", StringComparison.Ordinal) is var loaded && loaded > 0
+            && loaded < petBody.IndexOf("HasLOS(", StringComparison.Ordinal)
+            && source.Contains("loc_pick == DirectivePet && !StartPet(akPlayer)", StringComparison.Ordinal));
         context.Check("the bra text is a popup (AutonomousBraFittedMsgId), not a notification",
             source.Contains("AutonomousBraFittedMsgId()", StringComparison.Ordinal)
             && !source.Contains("Notification(\"The bra squeezes", StringComparison.Ordinal));

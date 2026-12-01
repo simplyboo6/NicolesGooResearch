@@ -693,6 +693,18 @@ Autonomous Master fixes (0.3.191)
   Expect: page names and headers in Title Case, options and values in sentence case, nothing starting lowercase;
       the Autonomous Master's Gear header lists Remove belt, Remove steel bra, and so on.
 
+Pet start and cancel (0.3.196)
+  Do: in a town or home with open floor, wait for a Pet task.
+  Expect: the pet suit locks on, a visible mark appears within sight, and only then the popup shows.
+  Do: in a safe location with no room for a mark (a very small room), wait for a Pet task.
+  Expect: no popup and no suit; Papyrus.0.log has "GooBelt Autonomous Master: Pet cancelled, ..." and another task is
+      tried about 15 s later.
+
+Pet instruction popup (0.3.196)
+  Do: wait for a Pet task (or start one from the debug menu).
+  Expect: a popup reading "The Autonomous Master: crawl to the glowing mark within three minutes." and no corner
+      notification repeating it; no directive ever shows only "obey.".
+
 Failure Favor penalty and health-damaging punishment (0.3.195)
   Do: at full health, fail a directive (for example sprint during Composure) and note Favor, Remaining and Health.
   Expect: Favor drops by 5/12.5/25/50 (Lenient/Standard/Strict/Merciless) and may go below 0; Remaining is unchanged;

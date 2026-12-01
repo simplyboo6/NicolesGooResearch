@@ -6,11 +6,13 @@ environment commands: `BUILDING.md`; live MO2 path and sibling-repo facts: `WORK
 
 ## Status
 
-Last packaged build 0.3.195 (`goo-vibrating-implant`): verifier PASS 10524, 87 PEX, ESP sha256
+Last packaged build 0.3.196 (`goo-vibrating-implant`): verifier PASS 10526, 87 PEX, ESP sha256
 `5424fe11d0fc421b77aebdc4c779ee2d359e8813c6486f581bd6b40614cc8c93`, ZIP sha256
-`428da60ae633ae51f53c309ab5dc851e989011f0f7545c2ed24055c9367c7d2a`; the version history and package gates are in
+`c8491a31e49d35d98a13bbe61c80f43e84743f812cf4a95444804c78b6a6e6dd`; the version history and package gates are in
 `CHANGELOG.md`. Only part of the mod has been play-tested: the open in-game checks are listed in "Open work" below, with
 their steps in `docs/testplan-full.txt` and the shipped smoke run `packaging/TESTPLAN.txt`.
+
+0.3.196 (`goo-vibrating-implant`, 2026-12-01): Pet popup says "crawl to the glowing mark within three minutes." (`DirectiveInstruction`, with a traced full-sentence fallback); `StartPet` returns Bool, the popup is skipped when Pet is cancelled, each bail-out traces, and mark placement waits up to 1 s for `Is3DLoaded()` before `HasLOS` (reasoned, unverified that this was the cause); verifier PASS 10526, 87 PEX, ESP sha256 `5424fe11d0fc421b77aebdc4c779ee2d359e8813c6486f581bd6b40614cc8c93`, ZIP sha256 `c8491a31e49d35d98a13bbe61c80f43e84743f812cf4a95444804c78b6a6e6dd`. Unverified in game (TESTPLAN 0.3.196 steps).
 
 0.3.195 (`goo-vibrating-implant`, 2026-12-01): Autonomous menus stay open (status, Spend Favor and gear menus re-show until Back; End contract closes all); gear fits queue to a background mod-event fitter with `GooBelt_Autonomous*Pending` globals (`0x000B1E`-`0x000B21`) hiding picked buttons; Demerits replaced by a Favor penalty that may go negative; punishment shocks damage 15% max Health down to a 10% floor; verifier PASS 10524, 87 PEX, ESP sha256 `5424fe11d0fc421b77aebdc4c779ee2d359e8813c6486f581bd6b40614cc8c93`, ZIP sha256 `428da60ae633ae51f53c309ab5dc851e989011f0f7545c2ed24055c9367c7d2a`. Unverified in game (TESTPLAN 0.3.195 steps).
 
