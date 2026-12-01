@@ -1872,7 +1872,11 @@ Function FitOptionalGear(Actor akPlayer, Int aiWhich)
         if !GearWorn(AutonomousNipplePiercingRendered())
             FitGear(akPlayer, AutonomousNipplePiercingInventory(), AutonomousNipplePiercingRendered(), "Autonomous nipple piercings")
         endif
-        Debug.Notification("The bra squeezes tightly around your chest. You feel a sharp stinging from your nipples as they're pulled into the bra, locking them in place.")
+        ; A blocking popup, so it cannot stack under the menu that follows.
+        Message loc_fitted = Game.GetFormFromFile(GooBelt_FormIds.AutonomousBraFittedMsgId(), GooBelt_FormIds.GooBeltPlugin()) as Message
+        if loc_fitted
+            loc_fitted.Show()
+        endif
     endif
     AwardGearFavor(akPlayer, aiWhich)
 EndFunction

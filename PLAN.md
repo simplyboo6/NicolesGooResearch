@@ -6,11 +6,13 @@ environment commands: `BUILDING.md`; live MO2 path and sibling-repo facts: `WORK
 
 ## Status
 
-Last packaged build 0.3.193 (`goo-vibrating-implant`): verifier PASS 10509, 87 PEX, ESP sha256
-`76af3b78ff003ae41ce7ca167911a4637a2102a4c65270fa08f8fc5edc6c40ff`, ZIP sha256
-`3f48caccf051203f02419ec9716062ff24b6799fa221166562afd19c92b5521d`; the version history and package gates are in
+Last packaged build 0.3.194 (`goo-vibrating-implant`): verifier PASS 10513, 87 PEX, ESP sha256
+`bb122cbcdc988d7563725618d87619ff04605892415e3c06e4778714000ab81f`, ZIP sha256
+`8842748be7e9d677779c96f007fc636e2e0fdbd402285a897d27f307955bbd3d`; the version history and package gates are in
 `CHANGELOG.md`. Only part of the mod has been play-tested: the open in-game checks are listed in "Open work" below, with
 their steps in `docs/testplan-full.txt` and the shipped smoke run `packaging/TESTPLAN.txt`.
+
+0.3.194 (`goo-vibrating-implant`, 2026-12-01): the Autonomous bra squeeze text is a blocking popup (`GooBelt_AutonomousBraFittedMsg` `0x000B1D`, `Message.Show` in `FitOptionalGear`); verifier PASS 10513, 87 PEX, ESP sha256 `bb122cbcdc988d7563725618d87619ff04605892415e3c06e4778714000ab81f`, ZIP sha256 `8842748be7e9d677779c96f007fc636e2e0fdbd402285a897d27f307955bbd3d`. Unverified in game (TESTPLAN 0.3.194 step).
 
 0.3.193 (`goo-vibrating-implant`, 2026-12-01): the Autonomous gear pick closes the whole menu chain (`ManageAutonomousGear`/`OpenStatus` return True); the MCM implant removal works during a contract and the contract then ends on the Master's next tick (`GooBelt_AutonomousMasterScript.psc` `TickInternal`, `!ImplantWorn()` -> `Complete(False, True)`); verifier PASS 10509, 87 PEX, ESP sha256 `76af3b78ff003ae41ce7ca167911a4637a2102a4c65270fa08f8fc5edc6c40ff`, ZIP sha256 `3f48caccf051203f02419ec9716062ff24b6799fa221166562afd19c92b5521d`. Unverified in game (TESTPLAN 0.3.193 steps).
 

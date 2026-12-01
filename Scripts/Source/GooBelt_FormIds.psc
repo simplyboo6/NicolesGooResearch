@@ -291,6 +291,11 @@ Int Function AutonomousStatusBackMsgId() Global
     return 0xB17
 EndFunction
 
+; The popup shown when the Autonomous Master's bra is fitted. [GooBelt.esp]
+Int Function AutonomousBraFittedMsgId() Global
+    return 0xB1D
+EndFunction
+
 ; The MCM Dwemer Implant removal confirmation. [GooBelt.esp]
 Int Function McmRemoveImplantMsgId() Global
     return 0xB18

@@ -686,6 +686,7 @@ internal static class FormIds
     public static readonly FormKey AutonomousSpendMsg = Id(0x000B1B);
     // The Autonomous bra's own copy of DD's Steel bra ArmorAddon, with slot 51 added so it covers the nipple piercings.
     public static readonly FormKey AutonomousBraArmature = Id(0x000B1C);
+    public static readonly FormKey AutonomousBraFittedMsg = Id(0x000B1D);
 
     // 0x000AEF was the GooBelt_TemperProbe debug global (T-probe 2), removed in 0.3.158 with the tempering feature; it stays retired, never reuse it.
 

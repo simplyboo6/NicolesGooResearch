@@ -81,6 +81,7 @@ internal static class PapyrusFormIds
         new("AutonomousGearMsgId", FormIds.AutonomousGearMsg, "The Autonomous Master optional gear menu."),
         new("AutonomousSpendMsgId", FormIds.AutonomousSpendMsg, "The Autonomous Master Favor spending menu."),
         new("AutonomousStatusBackMsgId", FormIds.AutonomousStatusBackMsg, "The active-contract status with only Back."),
+        new("AutonomousBraFittedMsgId", FormIds.AutonomousBraFittedMsg, "The popup shown when the Autonomous Master's bra is fitted."),
         new("McmRemoveImplantMsgId", FormIds.McmRemoveImplantMsg, "The MCM Dwemer Implant removal confirmation."),
         new("McmRemoveAutonomousGearMsgId", FormIds.McmRemoveAutonomousGearMsg, "The MCM Autonomous gear removal confirmation."),
     ];

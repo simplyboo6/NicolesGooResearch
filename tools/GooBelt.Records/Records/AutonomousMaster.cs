@@ -64,6 +64,8 @@ internal static class AutonomousMaster
             gearMessage.MenuButtons[index].Conditions.Add(
                 Conditions.PlayerItemCountCondition(GearButtonRendered[index], CompareOperator.EqualTo, 0));
         }
+        // A blocking popup shown with Message.Show after the bra is fitted, so it cannot stack under a menu.
+        AddMessage(mod, FormIds.AutonomousBraFittedMsg, "GooBelt_AutonomousBraFittedMsg", BraFittedText, "OK");
         AddMessage(mod, FormIds.McmRemoveImplantMsg, "GooBelt_McmRemoveImplantMsg",
             "Remove the Dwemer Implant? It will be destroyed.",
             "Remove", "(Back)");
@@ -71,6 +73,8 @@ internal static class AutonomousMaster
             "Remove this item from the Autonomous Master's set? It will be destroyed.",
             "Remove", "(Back)");
     }
+
+    internal const string BraFittedText = "The bra squeezes tightly around your chest. You feel a sharp stinging from your nipples as they're pulled into the bra, locking them in place.";
 
     private const string StatusDescription = "Remaining: %.1f days\nFavor: %.0f\nDemerits: %.0f";
 

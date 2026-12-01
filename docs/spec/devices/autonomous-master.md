@@ -244,8 +244,8 @@ piercings use the DD piercing models. No DD art is copied or shipped.
   charged again.
 - The gear menu (`GooBelt_AutonomousGearMsg`) shows once and closes after the pick (one piece per opening). Each of the
   four buttons is hidden while its piece is worn (`GetItemCount(rendered) == 0` on the player); Back is button 4. When all
-  four are worn it does not open and shows "You wear all of the Master's steel." The bra's squeeze text is a notification, not a message
-  box. Whether hidden buttons keep their `Show` index is reasoned, unverified in game.
+  four are worn it does not open and shows "You wear all of the Master's steel." Fitting the bra shows its squeeze text ("The bra squeezes tightly around your chest. ...") as a blocking
+  popup (`GooBelt_AutonomousBraFittedMsg`, one OK button, `Message.Show`), not a notification, so it cannot stack under a menu. Whether hidden buttons keep their `Show` index is reasoned, unverified in game.
 - The nipple piercings are DD NG's Jeweled Rings (Nipples) (Soulgem) (`Devious Devices - Expansion.esm`: inventory
   `zadNG_RingsNsoulInventory` `0xA10076`, rendered `zadNG_ringsNSoul_scriptInstance` `0xA10077`, slot 51, addon
   `zadNG_RingsNSoulAA` `0xA10075`, slot 51, `devious\devices\ringsNSoul_1.nif`); the item name stays "Autonomous Master's
@@ -457,7 +457,9 @@ message counts; `SuitDevicesVerifier` no-UD_LockList list; `BondageVerifier` (47
 | `0x000B19` | MCM remove-gear confirmation |
 | `0x000B1A` | Autonomous gear keyword |
 | `0x000B1B` | Favor spending menu (`GooBelt_AutonomousSpendMsg`, 0.3.191) |
-| `0x000B1C` | next free |
+| `0x000B1C` | Autonomous bra ArmorAddon copy (slots 51 and 56) |
+| `0x000B1D` | bra-fitted popup (`GooBelt_AutonomousBraFittedMsg`, 0.3.194) |
+| `0x000B1E` | next free |
 
 All player-facing names use **Autonomous Master's X** to distinguish them from DD/UD's existing Autonomous devices.
 

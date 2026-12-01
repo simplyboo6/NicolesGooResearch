@@ -22,6 +22,7 @@ internal static class AutonomousMasterVerifier
     private static readonly FormKey McmRemoveImplant = new(GameForms.GooBelt, 0xB18);
     private static readonly FormKey McmRemoveGear = new(GameForms.GooBelt, 0xB19);
     private static readonly FormKey SpendMsg = new(GameForms.GooBelt, 0xB1B);
+    private static readonly FormKey BraFittedMsg = new(GameForms.GooBelt, 0xB1D);
 
     private static readonly (string Label, FormKey Inventory, FormKey Rendered, string RenderScript,
         FormKey DeviceKeyword, BipedObjectFlag Slot)[] Gear =
@@ -92,6 +93,8 @@ internal static class AutonomousMasterVerifier
              "Equip arm cuffs (100 Septims)", "Equip leg cuffs (100 Septims)", "(Back)"],
             hideWhenWorn: [FormIds.AutonomousBraRendered, FormIds.AutonomousCollarRendered,
                 FormIds.AutonomousArmCuffsRendered, FormIds.AutonomousLegCuffsRendered]);
+        VerifyMessage(context, BraFittedMsg, "GooBelt_AutonomousBraFittedMsg", ["OK"],
+            "The bra squeezes tightly around your chest. You feel a sharp stinging from your nipples as they're pulled into the bra, locking them in place.");
         VerifyMessage(context, McmRemoveImplant, "GooBelt_McmRemoveImplantMsg", ["Remove", "(Back)"]);
         VerifyMessage(context, McmRemoveGear, "GooBelt_McmRemoveAutonomousGearMsg", ["Remove", "(Back)"]);
     }
@@ -312,6 +315,9 @@ internal static class AutonomousMasterVerifier
             gearMenuBody.Length > 0 && !gearMenuBody.Contains("while", StringComparison.OrdinalIgnoreCase)
             && gearMenuBody.Contains("loc_pick >= 0 && loc_pick < 4", StringComparison.Ordinal)
             && gearMenuBody.Contains("You wear all of the Master's steel.", StringComparison.Ordinal));
+        context.Check("the bra text is a popup (AutonomousBraFittedMsgId), not a notification",
+            source.Contains("AutonomousBraFittedMsgId()", StringComparison.Ordinal)
+            && !source.Contains("Notification(\"The bra squeezes", StringComparison.Ordinal));
         context.Check("Composure fails on SprintStart (registered with the directive and again on load) and on a sprint seen by the tick",
             source.Contains("RegisterForAnimationEvent(akPlayer, \"SprintStart\")", StringComparison.Ordinal)
             && source.Contains("Event OnAnimationEvent(ObjectReference akSource, String asEventName)", StringComparison.Ordinal)
