@@ -32,9 +32,11 @@ MCM. They cannot be changed while the contract is active.
 
 ### The Autonomous Master entry while the belt is worn
 
-While a contract is active the belt still seals the implant's modes, strength and removal controls, but the Autonomous Master
-entry stays available. It opens the contract status/gear menu; Back returns to the implant Special menu. Early release
-is offered only when the contract allows it.
+A worn belt still seals the implant's modes, strength and removal controls, but the Autonomous Master entry is always
+available, belt or not. With no contract it starts the contract flow: the Master's own belt (left from a past contract) is
+kept and the contract starts; any other chastity belt (Goo-Steel, Warded, another DD belt) makes the Master refuse before the
+terms with "Take off your chastity belt first; the Autonomous Master fits its own." While a contract is active it opens the
+status/gear menu; Back returns to the implant Special menu. Early release is offered only when the contract allows it.
 
 ## Strictness
 
@@ -149,7 +151,7 @@ starts in danger; an active one pauses there. There is no Edge directive.
 | --- | --- | --- | --- |
 | Stillness | position delta under ~40 units and not sprinting | 20 s | |
 | Kneel | `IsSneaking()` | 15 s | |
-| Composure | `!IsSprinting()` | 60 s | |
+| Composure | `!IsSprinting()` | 60 s | Fails at once on the sprint: the controller listens for the player's `SprintStart` behavior event while Composure runs (registered with the directive and again in `OnLoadReset`; the event name is reasoned, unverified in game), and the tick fails it too when it sees a sprint. Stillness only resets its progress. |
 | Confine | `GetParentCell()` equals the recorded cell | 90 s | offered only in an interior |
 | Attention | after the call, remain still within a 30 s window | 10 s | reactive stillness, no button |
 | Pet | reach the placed mark within 180 s | within ~150 units of the mark | see below |
@@ -240,13 +242,19 @@ piercings use the DD piercing models. No DD art is copied or shipped.
   leg cuffs, so wearing everything pays exactly the cap.
 - Gear kept at contract start grants its Favor with the kept-devices popup (which reports the rounded total) and is not
   charged again.
-- The gear menu (`GooBelt_AutonomousGearMsg`) stays open so several pieces can be bought in a row. Each of the four buttons
-  is hidden while its piece is worn (`GetItemCount(rendered) == 0` on the player); Back is button 4. When all four are
-  worn the menu closes with "You wear all of the Master's steel." The bra's squeeze text is a notification, not a message
+- The gear menu (`GooBelt_AutonomousGearMsg`) shows once and closes after the pick (one piece per opening). Each of the
+  four buttons is hidden while its piece is worn (`GetItemCount(rendered) == 0` on the player); Back is button 4. When all
+  four are worn it does not open and shows "You wear all of the Master's steel." The bra's squeeze text is a notification, not a message
   box. Whether hidden buttons keep their `Show` index is reasoned, unverified in game.
-- The nipple piercings link DD NG's `zadNG_PiercingNippleNewAA` (`Devious Devices - Expansion.esm` `0xA00024`,
-  `devious\AudHol\piercingNSoul_1.nif`), which fits under a bra; the old Assets addon showed through it. DD NG ships no
-  new genital piercing mesh, so that one is unchanged.
+- The nipple piercings are DD NG's Jeweled Rings (Nipples) (Soulgem) (`Devious Devices - Expansion.esm`: inventory
+  `zadNG_RingsNsoulInventory` `0xA10076`, rendered `zadNG_ringsNSoul_scriptInstance` `0xA10077`, slot 51, addon
+  `zadNG_RingsNSoulAA` `0xA10075`, slot 51, `devious\devices\ringsNSoul_1.nif`); the item name stays "Autonomous Master's
+  Nipple Piercings". DD NG ships no new genital piercing mesh, so that one is unchanged.
+- The Autonomous bra hides the nipple piercings because its rendered record links its own copy of DD's Steel bra addon
+  `zad_braPaddedAA` (Assets `0x0012C7`, slot 56 only) with slot 51 added (`GooBelt_AutonomousBraAA`, `0x000B1C`): DD's Black
+  Lustrous bra addon (Expansion `0x0012D3`, mesh `Devious\Devices\braPadded_1.nif`) claims slots 51 and 56, and an addon on
+  slot 51 masks the piercing addon there. The bra ARMO keeps slot 56 only, as ARMO slots drive equip conflicts and would
+  unequip the piercings.
 - No Autonomous item, description or notification mentions goo; the set is steel (the verifier checks names and
   descriptions).
 - The belt checks belt, both plug slots and the genital-piercing slot; the bra checks the bra and nipple-pair slot. Only
@@ -254,7 +262,13 @@ piercings use the DD piercing models. No DD art is copied or shipped.
 - The Autonomous-specific equip filter lets our own belt/bra and their separate plugs/piercings coexist; foreign devices are
   still refused.
 - While the contract is active the gear is held against UD/DD removal. After the contract ends nothing is auto-removed:
-  the MCM offers an individual Remove action for each Autonomous Master's item, and removal destroys that item.
+  the MCM offers an individual Remove action for each Autonomous Master's item, and removal destroys that item. With no
+  contract active, clicking a worn piece's inventory item (belt, bra, collar, both cuffs, both piercings, both plugs) shows
+  the same "Remove this item from the Autonomous Master's set?" confirmation (`GooBelt_McmRemoveAutonomousGearMsg`) and,
+  on Remove, queues the same deferred destroy-removal as the MCM; Back opens UD's normal device menu. During a contract
+  the item behaves as before (`GooBelt_AutonomousEquipScript.DeviceMenu`).
+- The MCM's Remove actions are debug options and also work during a contract (scripted removals pass the seal); the Master
+  re-fits a removed mandatory piece (belt, plugs, genital piercing) on its next retry while the contract runs.
 - While the belt is worn the implant keeps prevent-orgasm asserted outside a granted release and auto-shocks high
   progress; there are no unauthorized-orgasm demerits.
 

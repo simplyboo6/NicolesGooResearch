@@ -47,6 +47,9 @@ TEXTURE_SOURCE=${TEXTURE_SOURCE:-"$ROOT/assets/textures"}
 MESH_SOURCE=${MESH_SOURCE:-"$ROOT/assets/meshes"}
 SOUND_SOURCE=${SOUND_SOURCE:-"$ROOT/assets/sound"}
 VOICE_PACKS_SOURCE=${VOICE_PACKS_SOURCE:-"$ROOT/assets/voice-packs"}
+# SkyUI reads Interface/Translations/<name>_ENGLISH.txt as UTF-16 LE with a BOM and CRLF; the repo keeps UTF-8.
+TRANSLATION_SOURCE="$ROOT/assets/interface/translations/GooBelt_ENGLISH.txt"
+TRANSLATION_ENTRY="Interface/Translations/GooBelt_ENGLISH.txt"
 FACE_GEOM="meshes/actors/character/facegendata/facegeom/GooBelt.esp/00000811.nif"
 FACE_TINT="textures/actors/character/facegendata/facetint/GooBelt.esp/00000811.dds"
 TEMPLATE_DIR="$ROOT/packaging"
@@ -114,6 +117,7 @@ if [[ "${NO_PACKAGE:-0}" != "1" ]]; then
     for file in "$TEMPLATE_DIR/README.txt" "$TEMPLATE_DIR/TESTPLAN.txt" "$FOMOD_TEMPLATE_DIR/info.xml" "$FOMOD_TEMPLATE_DIR/ModuleConfig.xml"; do
         [[ -f "$file" ]] || fail "missing packaging template: $file"
     done
+    [[ -f "$TRANSLATION_SOURCE" ]] || fail "missing MCM translation source: $TRANSLATION_SOURCE"
     for file in "${WARDED_TEXTURES[@]}"; do
         [[ -f "$TEXTURE_SOURCE/$file" ]] || fail "missing texture: $TEXTURE_SOURCE/$file"
     done
@@ -235,6 +239,8 @@ done
 [[ -f "$ROOT/build/seq/GooBelt.seq" ]] || fail "generator did not write build/seq/GooBelt.seq"
 mkdir -p "$CORE/seq"
 cp "$ROOT/build/seq/GooBelt.seq" "$CORE/seq/"
+mkdir -p "$CORE/Interface/Translations"
+{ printf '\xff\xfe'; sed 's/$/\r/' "$TRANSLATION_SOURCE" | iconv -f UTF-8 -t UTF-16LE; } > "$CORE/$TRANSLATION_ENTRY"
 cp -R "$MESH_SOURCE/." "$CORE/meshes/"
 cp -R "$TEXTURE_SOURCE/." "$CORE/textures/"
 cp -R "$SOUND_SOURCE/." "$CORE/Sound/"
@@ -287,6 +293,7 @@ EXPECTED_ENTRIES=(
     "$CORE_DIR/$FACE_GEOM"
     "$CORE_DIR/$FACE_TINT"
     "$CORE_DIR/seq/GooBelt.seq"
+    "$CORE_DIR/$TRANSLATION_ENTRY"
     "$KS_DIR/$KS_ESP_NAME"
     "$KS_DIR/$FACE_GEOM"
     "$KS_DIR/$FACE_TINT"

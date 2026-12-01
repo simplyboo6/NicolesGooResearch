@@ -634,7 +634,7 @@ internal static class FormIds
     // gag pairs 0x000AD6-0x000ADB (NicoleGagBase), shared with the player.
     public static readonly FormKey BondageGagsList = Id(0x000AF0);
 
-    // The slotless Goo Vibrating Implant (docs/spec/devices/implant.md), after the bondage gag list: its custom device keyword, the
+    // The slotless Dwemer Implant (docs/spec/devices/implant.md), after the bondage gag list: its custom device keyword, the
     // inventory and rendered armors, the invisible armature, and the two menus (the Special menu and the strength picker).
     public static readonly FormKey DeviousImplant = Id(0x000AF1);
     public static readonly FormKey ImplantInventory = Id(0x000AF2);
@@ -684,6 +684,8 @@ internal static class FormIds
     public static readonly FormKey McmRemoveAutonomousGearMsg = Id(0x000B19);
     public static readonly FormKey AutonomousGearKeyword = Id(0x000B1A);
     public static readonly FormKey AutonomousSpendMsg = Id(0x000B1B);
+    // The Autonomous bra's own copy of DD's Steel bra ArmorAddon, with slot 51 added so it covers the nipple piercings.
+    public static readonly FormKey AutonomousBraArmature = Id(0x000B1C);
 
     // 0x000AEF was the GooBelt_TemperProbe debug global (T-probe 2), removed in 0.3.158 with the tempering feature; it stays retired, never reuse it.
 

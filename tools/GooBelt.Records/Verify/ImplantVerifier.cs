@@ -3,7 +3,7 @@ using Mutagen.Bethesda.Skyrim;
 
 namespace GooBelt.Records;
 
-// The slotless Goo Vibrating Implant (docs/spec/devices/implant.md). Expectations are written out independently of the builder.
+// The slotless Dwemer Implant (docs/spec/devices/implant.md). Expectations are written out independently of the builder.
 internal static class ImplantVerifier
 {
     private static readonly FormKey Inventory = new(GameForms.GooBelt, 0xAF2);
@@ -201,7 +201,9 @@ internal static class ImplantVerifier
             && source.Contains("currentDeviceMenu_allowSpecialMenu = loc_abEntry", StringComparison.Ordinal)
             && source.Contains("currentDeviceMenu_allowkey = False", StringComparison.Ordinal)
             && source.Contains("ShowsAutonomousEntry", StringComparison.Ordinal)
-            && source.Contains("(sealed by belt)", StringComparison.Ordinal));
+            && source.Contains("(sealed by belt)", StringComparison.Ordinal)
+            && source.Contains("return AutonomousMaster() && akWearer", StringComparison.Ordinal)
+            && !source.Contains("return loc_ab.IsActive()", StringComparison.Ordinal));
         context.Check("Auto relief runs at maximum with orgasm rate only and stops on an orgasm",
             source.Contains("Function StartRelief", StringComparison.Ordinal)
             && source.Contains("StartVibSoundForStrength(85)", StringComparison.Ordinal)
@@ -266,10 +268,9 @@ internal static class ImplantVerifier
             source.Contains("elseif msgChoice == MenuBackIndex\n        return False", StringComparison.Ordinal));
         context.Check("the implant blocks every mode and strength entry while the Master owns it",
             source.Contains("elseif IsAutonomousActive()\n        ; The Master owns the implant", StringComparison.Ordinal));
-        context.Check("the Autonomous Master entry exists and delegates to the controller, with the belt-seal early-release carve-out",
+        context.Check("the Autonomous Master entry exists and delegates to the controller, and stays available under any belt",
             source.Contains("MenuAutonomousIndex", StringComparison.Ordinal)
             && source.Contains("OpenAutonomous()", StringComparison.Ordinal)
-            && source.Contains("return loc_ab.IsActive()", StringComparison.Ordinal)
             && source.Contains("AutonomousVibrate", StringComparison.Ordinal)
             && source.Contains("AutonomousShock", StringComparison.Ordinal));
         context.Check("the implant's shock effect deals no health damage",

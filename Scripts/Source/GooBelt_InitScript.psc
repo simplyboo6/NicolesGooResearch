@@ -22,11 +22,11 @@ Function InstallImplant()
     Armor loc_inventory = Game.GetFormFromFile(GooBelt_FormIds.ImplantInventoryId(), GooBelt_FormIds.GooBeltPlugin()) as Armor
     Armor loc_rendered = Game.GetFormFromFile(GooBelt_FormIds.ImplantRenderedId(), GooBelt_FormIds.GooBeltPlugin()) as Armor
     if !loc_inventory
-        Debug.Notification("The goo implant records are missing.")
+        Debug.Notification("The Dwemer Implant records are missing.")
         return
     endif
     if loc_rendered && loc_player.GetItemCount(loc_rendered) > 0
-        Debug.Notification("The goo implant is already installed.")
+        Debug.Notification("The Dwemer Implant is already installed.")
         return
     endif
 
@@ -36,7 +36,7 @@ Function InstallImplant()
         return
     endif
     loc_libs.LockDevice(loc_player, loc_inventory)
-    Debug.Notification("The goo implant settles into place.")
+    Debug.Notification("The Dwemer Implant settles into place.")
 EndFunction
 
 Function EnsureRegistered()

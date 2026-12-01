@@ -677,9 +677,9 @@ Autonomous Master fixes (0.3.191)
   Expect: each fit finishes within about 2 s (no 15 s wait); Papyrus.0.log has no "Error getting script for
       [Armor 0xAF3]" while the implant installs.
   Do: open Manage the Master's gear.
-  Expect: a button hides once its piece is worn and the menu stays open for the next purchase; with all four worn it
-      closes with "You wear all of the Master's steel." The remaining buttons still buy the right piece (hidden buttons
-      keep their index).
+  Expect: a button hides once its piece is worn and the menu closes after one purchase and does not reappear (open it
+      again for the next piece); with all four worn it does not open and shows "You wear all of the Master's
+      steel." The remaining buttons still buy the right piece (hidden buttons keep their index).
   Do: wear the Autonomous bra.
   Expect: the nipple piercings are hidden under the bra.
   Do: check the status menu with no contract, then start one.
@@ -692,6 +692,58 @@ Autonomous Master fixes (0.3.191)
   Do: look at the MCM pages.
   Expect: page names and headers in Title Case, options and values in sentence case, nothing starting lowercase;
       the Autonomous Master's Gear header lists Remove belt, Remove steel bra, and so on.
+
+MCM text, Dwemer Implant wording and denial notices (0.3.192)
+  Do: open the MCM and visit all four pages.
+  Expect: the page names (Implant, Autonomous Master, Quests, Debug), every header and every label render with the
+      capitalization in the translation file, in particular the Pet header, the Status option and the two options
+      named Relief cooldown and Denial cooldown; slider values read like "30 s", "50%" and "3 d". No "$GooBelt_..."
+      key text is visible anywhere. The file Data/Interface/Translations/GooBelt_ENGLISH.txt is present.
+  Do: on the Autonomous Master page, click Status during a contract.
+  Expect: the message box reads "Strictness:", "Confinement:", "Early release:", "Pet linger:" and "Denial:" with a
+      capitalized value (for example Yes, None, Release, Lenient), and the implant's menu header shows "Mode:",
+      "State:" and "Strength:" with capitalized values.
+  Do: run `cqf GooBelt_InitQuest InstallImplant` twice.
+  Expect: "The Dwemer Implant settles into place." the first time and "The Dwemer Implant is already installed."
+      the second; no notice says "goo implant".
+  Do: set the implant to Denial mode and let arousal climb through several edge cycles.
+  Expect: only the mode-select notice appears ("The implant holds you at the edge; orgasm is prevented."); no
+      notification appears when the implant stops short of the climax or when it begins again.
+  Do: during a contract, open Manage the Master's gear and buy one piece.
+  Expect: the piece is fitted and the menu closes; it does not reopen by itself. Choosing Back, or closing the menu,
+      buys nothing.
+  Do: during an Autonomous Master contract with Composure active (after its start grace), sprint for a moment, even
+      for under a second; then repeat with a Stillness directive.
+  Expect: Composure fails at once ("The Master is displeased.", a demerit) and does not restart its 60 s; Stillness
+      only resets its progress. (The SprintStart event name is reasoned, unverified in game: if a short sprint is
+      still missed, the tick still fails Composure within a second.)
+  Do: with a contract running, open the MCM Debug page and remove the belt, a plug and the genital piercing.
+  Expect: each removal is confirmed and runs after the MCM closes even during the contract; the Master re-fits the
+      removed mandatory pieces on its next retry.
+  Do: with no contract active and Autonomous gear worn, click the worn piece in the inventory (try the belt, a cuff and
+      a plug), choose Remove, then repeat and choose Back.
+  Expect: Remove asks "Remove this item from the Autonomous Master's set? It will be destroyed.", the piece dissolves
+      after the menu closes; Back opens UD's normal device menu. During an active contract, clicking the same item opens
+      only UD's normal menu (no removal confirmation).
+  Do: wear the Autonomous bra and the Autonomous nipple piercings, then take the bra off.
+  Expect: the nipple piercings (jeweled rings) are hidden while the Autonomous bra is worn and visible again once it
+      is removed.
+  Do: wear a foreign chastity belt (a Goo-Steel, Warded or other DD belt), open the implant's Special menu and choose
+      Autonomous Master with no contract active.
+  Expect: the entry is there under the belt (the implant's own mode buttons stay sealed); choosing it shows "Take off
+      your chastity belt first; the Autonomous Master fits its own." and no terms menu.
+  Do: wear only the Autonomous Master's own belt (left over from a past contract, no contract active) and choose
+      Autonomous Master.
+  Expect: the terms menus open and the contract starts with the belt already worn.
+  Do: with the Autonomous belt worn and no contract, remove the belt in the MCM (Debug page), close the MCM at once and
+      start a contract before the removal finishes (open the implant's Special menu, Autonomous Master).
+  Expect: either "The Master's gear is still being removed." and no contract, or (once the removal is done) a contract
+      with a fitted belt that stays on; Papyrus.0.log shows no "retry 2/3 removing" of the new belt. One MCM click
+      produces one "authorized unlock" removal.
+  Do: remove the Autonomous nipple piercings in the MCM, close it, then at once equip a DD nipple piercing of your own
+      (for example Jeweled Rings (Nipples) (Soulgem)).
+  Expect: your own piercing stays equipped. If it is unequipped, send Papyrus.0.log from the removal (the cause of that
+      case is not pinned yet).
 
 Report
 ------

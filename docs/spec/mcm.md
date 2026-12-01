@@ -4,6 +4,18 @@ SkyUI MCM for Nicole's Goo Research. Settings are **per save**, stored in `Stora
 `GooBelt_Config_*`; defaults preserve the documented behavior, so a save without any MCM values behaves as before. The
 MCM itself needs SkyUI; without it the MCM quest logs a missing-script error and the rest of the mod still runs.
 
+## Text and translation keys
+
+Every string the MCM shows (page names, headers, option labels, constant option values, slider formats and the
+strength names) is a `$GooBelt_` translation key. The UTF-8 source is `assets/interface/translations/GooBelt_ENGLISH.txt`
+(`$KEY<TAB>Text`, `;` comments); `tools/build-package.sh` writes it as `Interface/Translations/GooBelt_ENGLISH.txt`
+in UTF-16 LE with a BOM and CRLF, which SkyUI reads. Papyrus interns strings case-insensitively across scripts, so a
+one-word literal such as "Status" can display in another script's casing; keys and any literal containing a space or
+punctuation are immune. `OnPageReset` compares `a_page` with the page key. Text built at runtime (status message
+boxes, notifications) is plain Papyrus text and each literal must contain a space or punctuation. The verifier
+(`McmTextVerifier`) rejects untranslated MCM strings, undefined or dead keys, lowercase starts and single-word Papyrus
+display literals.
+
 ## Pages
 
 ### Implant

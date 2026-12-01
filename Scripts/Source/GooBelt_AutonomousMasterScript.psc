@@ -275,8 +275,13 @@ Function BeginContractFlow()
         OpenStatus()
         return
     endif
-    if BeltRendered && loc_player.GetItemCount(BeltRendered) > 0 && !GearWorn(BeltRendered)
-        Debug.Notification("Remove the Master's old belt before starting a new contract.")
+    if GearRemovalPending(loc_player)
+        Debug.Notification("The Master's gear is still being removed.")
+        return
+    endif
+    if IsBeltWorn(loc_player) && !GearWorn(BeltRendered)
+        ; The Master seals its own belt; it cannot fit over another one. The Master's own belt left from a past contract is fine.
+        Debug.Notification("Take off your chastity belt first; the Autonomous Master fits its own.")
         return
     endif
     if StorageUtil.GetIntValue(loc_player, K("Starting"), 0) == 1
@@ -396,9 +401,9 @@ EndFunction
 
 String Function SummaryText(Int aiEarly, Int aiStrict, Int aiConfine)
     String loc_text = "The Autonomous Master's terms:\n"
-    loc_text += "Early release: " + YesNo(aiEarly == 1) + "\n"
-    loc_text += "Strictness: " + StrictnessName(aiStrict) + "\n"
-    loc_text += "Confinement: " + ConfinementName(aiConfine) + "\n"
+    loc_text += "Early release:" + YesNo(aiEarly == 1) + "\n"
+    loc_text += "Strictness:" + StrictnessName(aiStrict) + "\n"
+    loc_text += "Confinement:" + ConfinementName(aiConfine) + "\n"
     return loc_text
 EndFunction
 
@@ -414,34 +419,37 @@ String Function StatusText()
         return "No contract is active."
     endif
     String loc_text = "Autonomous Master Contract\n"
-    loc_text += "Strictness: " + StrictnessName(StorageUtil.GetIntValue(loc_player, K("Strictness"), 0)) + "\n"
-    loc_text += "Confinement: " + ConfinementName(StorageUtil.GetIntValue(loc_player, K("Confinement"), 0)) + "\n"
+    loc_text += "Strictness:" + StrictnessName(StorageUtil.GetIntValue(loc_player, K("Strictness"), 0)) + "\n"
+    loc_text += "Confinement:" + ConfinementName(StorageUtil.GetIntValue(loc_player, K("Confinement"), 0)) + "\n"
     loc_text += "Remaining: " + FormatDays(StorageUtil.GetFloatValue(loc_player, K("RemainingDays"), 0.0)) + " days\n"
     loc_text += "Served: " + FormatDays(StorageUtil.GetFloatValue(loc_player, K("ServedDays"), 0.0)) + " days\n"
     loc_text += "Favor: " + Math.Floor(StorageUtil.GetFloatValue(loc_player, K("Favor"), 0.0)) + "\n"
     loc_text += "Demerits: " + StorageUtil.GetIntValue(loc_player, K("Demerits"), 0) + "\n"
     loc_text += "Release credits: " + StorageUtil.GetIntValue(loc_player, K("ReleaseCredits"), 0) + "\n"
-    loc_text += "Pet linger: " + LingerText(StorageUtil.GetFloatValue(loc_player, K("PetLingerRemaining"), 0.0)) + "\n"
-    loc_text += "Denial: " + DenialStateText(loc_player) + "\n"
-    loc_text += "Early release: " + YesNo(StorageUtil.GetIntValue(loc_player, K("EarlyRelease"), 0) == 1)
+    loc_text += "Pet linger:" + LingerText(StorageUtil.GetFloatValue(loc_player, K("PetLingerRemaining"), 0.0)) + "\n"
+    loc_text += "Denial:" + DenialStateText(loc_player) + "\n"
+    loc_text += "Early release:" + YesNo(StorageUtil.GetIntValue(loc_player, K("EarlyRelease"), 0) == 1)
     return loc_text
 EndFunction
 
 
+; Display helpers: every literal a helper returns for the player starts with a space (the caller writes the
+; label without a trailing space), so it can never equal a script identifier. Papyrus interns strings
+; case-insensitively across scripts, so a bare "None" could show in another script's casing (AGENTS.md).
 String Function LingerText(Float afSeconds)
     if afSeconds <= 0.0
-        return "None"
+        return " None"
     endif
-    return FormatDays(afSeconds / 60.0) + " min"
+    return " " + FormatDays(afSeconds / 60.0) + " min"
 EndFunction
 
 String Function DenialStateText(Actor akPlayer)
     if StorageUtil.GetIntValue(akPlayer, K("ReleaseActive"), 0) == 1
-        return "Release"
+        return " Release"
     elseif StorageUtil.GetIntValue(akPlayer, K("DenialActive"), 0) == 1
-        return "Denied; waiting for a blocked orgasm"
+        return " Denied; waiting for a blocked orgasm"
     endif
-    return "None"
+    return " None"
 EndFunction
 
 String Function ShortStatus()
@@ -454,7 +462,7 @@ String Function ShortStatus()
     if loc_directive == DirectivePet
         loc_text += " | Pet"
     elseif loc_directive > 0
-        loc_text += " | " + DirectiveName(loc_directive)
+        loc_text += " |" + DirectiveName(loc_directive)
     endif
     if StorageUtil.GetIntValue(loc_player, K("DenialActive"), 0) == 1
         loc_text += " | Denied"
@@ -473,6 +481,7 @@ Bool Function StartContract(Int aiEarly, Int aiStrict, Int aiConfine)
         return False
     endif
     if !CanFitBelt(loc_player) && !GearWorn(BeltRendered)
+        Debug.Notification("The Autonomous Master cannot fit its belt now; leave combat and remove other belts, plugs and piercings.")
         return False
     endif
 
@@ -584,6 +593,7 @@ Function CompleteInternal(Bool abEarly, Bool abDebug)
     StorageUtil.SetIntValue(loc_player, K("Completed"), 1)
     StorageUtil.SetIntValue(loc_player, K("DenialActive"), 0)
     StorageUtil.SetIntValue(loc_player, K("Directive"), DirectiveNone)
+    UnwatchSprint(loc_player)
     StorageUtil.SetIntValue(loc_player, K("ReleaseCredits"), 0)
     StorageUtil.SetIntValue(loc_player, K("ReleasePaid"), 0)
     StorageUtil.SetIntValue(loc_player, K("ReleaseProgress"), 0)
@@ -814,6 +824,9 @@ Function OnLoadReset()
         endif
     endif
     ActiveState = IsActive()
+    if IsActive() && StorageUtil.GetIntValue(loc_player, K("Directive"), DirectiveNone) == DirectiveComposure
+        WatchSprint(loc_player)
+    endif
     if StorageUtil.GetIntValue(loc_player, K("Starting"), 0) == 1
         CleanStarting()
     endif
@@ -1015,6 +1028,10 @@ Function TickDirective(Actor akPlayer, Float afRealDelta)
         return
     endif
 
+    if loc_directive == DirectiveComposure && akPlayer.IsSprinting()
+        FailDirective(akPlayer)
+        return
+    endif
     Bool loc_held = DirectiveHeld(akPlayer, loc_directive)
     Float loc_progress = StorageUtil.GetFloatValue(akPlayer, K("DirectiveProgress"), 0.0)
     if loc_held
@@ -1073,6 +1090,9 @@ Function StartDirective(Actor akPlayer)
     endif
     Debug.MessageBox("The Autonomous Master: " + DirectiveInstruction(loc_pick))
     StorageUtil.SetFloatValue(akPlayer, K("DirectiveStartGrace"), 5.0)
+    if loc_pick == DirectiveComposure
+        WatchSprint(akPlayer)
+    endif
 EndFunction
 
 Bool Function DirectiveHeld(Actor akPlayer, Int aiDirective)
@@ -1103,6 +1123,7 @@ Function SucceedDirective(Actor akPlayer)
     endif
     StorageUtil.SetIntValue(akPlayer, K("ReleaseProgress"), loc_progress)
     StorageUtil.SetIntValue(akPlayer, K("Directive"), DirectiveNone)
+    UnwatchSprint(akPlayer)
     StorageUtil.SetFloatValue(akPlayer, K("NextIn"), NextDirectiveSeconds(loc_strict))
     TeasePulse(akPlayer)
     Debug.Notification("The Master is pleased.")
@@ -1114,9 +1135,37 @@ Function FailDirective(Actor akPlayer)
     AddSentenceDays(akPlayer, DemeritDays(loc_strict))
     ApplyDiscipline(loc_strict, 0)
     StorageUtil.SetIntValue(akPlayer, K("Directive"), DirectiveNone)
+    UnwatchSprint(akPlayer)
     StorageUtil.SetFloatValue(akPlayer, K("NextIn"), NextDirectiveSeconds(loc_strict))
     Debug.Notification("The Master is displeased.")
 EndFunction
+
+; Composure fails on the sprint itself: the one-second tick can miss a sprint between samples, so the directive listens for
+; the player's SprintStart behavior event while it runs (the event name is the vanilla behavior event; reasoned, unverified
+; in game). Animation-event registrations do not survive a load, so OnLoadReset registers again.
+Function WatchSprint(Actor akPlayer)
+    RegisterForAnimationEvent(akPlayer, "SprintStart")
+EndFunction
+
+Function UnwatchSprint(Actor akPlayer)
+    UnregisterForAnimationEvent(akPlayer, "SprintStart")
+EndFunction
+
+Event OnAnimationEvent(ObjectReference akSource, String asEventName)
+    Actor loc_player = Game.GetPlayer()
+    if akSource != loc_player || asEventName != "SprintStart"
+        return
+    endif
+    if !IsActive() || StorageUtil.GetIntValue(loc_player, K("Directive"), DirectiveNone) != DirectiveComposure
+        ; The directive ended some other way (abort, danger pause, contract end): stop listening.
+        UnwatchSprint(loc_player)
+        return
+    endif
+    if StorageUtil.GetFloatValue(loc_player, K("DirectiveStartGrace"), 0.0) > 0.0 || InDanger(loc_player)
+        return
+    endif
+    FailDirective(loc_player)
+EndEvent
 
 ; ---------------------------------------------------------------------------------------------------------------------
 ; Denial and earned releases
@@ -1619,9 +1668,40 @@ Bool Function CanFitBelt(Actor akPlayer)
         && (!loc_pierce || loc_pierce == AutonomousGenitalPiercingRendered())
 EndFunction
 
+; True while an Autonomous piece is queued for removal (the MCM and inventory-item queue), being removed (the per-item mark) or
+; any scripted removal holds the player's authorization. A fit then would be taken off again by the removal that still runs
+; (play-test: the belt fitted by a new contract was removed by the previous belt's retry pass).
+Bool Function GearRemovalPending(Actor akPlayer)
+    if StorageUtil.FormListCount(akPlayer, GooBelt_Utils.RemovalInventoryKey()) > 0 || GooBelt_Utils.IsRemovalAuthorized(akPlayer)
+        return True
+    endif
+    Armor[] loc_inventory = new Armor[9]
+    loc_inventory[0] = AutonomousBeltInventory()
+    loc_inventory[1] = AutonomousBraInventory()
+    loc_inventory[2] = AutonomousCollarInventory()
+    loc_inventory[3] = AutonomousArmCuffsInventory()
+    loc_inventory[4] = AutonomousLegCuffsInventory()
+    loc_inventory[5] = AutonomousGenitalPiercingInventory()
+    loc_inventory[6] = AutonomousNipplePiercingInventory()
+    loc_inventory[7] = AutonomousPlugVaginalInventory()
+    loc_inventory[8] = AutonomousPlugAnalInventory()
+    Int loc_index = 0
+    while loc_index < loc_inventory.Length
+        if GooBelt_Utils.IsDeviceRemovalInProgress(akPlayer, loc_inventory[loc_index])
+            return True
+        endif
+        loc_index += 1
+    endwhile
+    return False
+EndFunction
+
 Bool Function FitBelt(Actor akPlayer)
     if GearWorn(BeltRendered)
         return True
+    endif
+    if GearRemovalPending(akPlayer)
+        Debug.Trace("GooBelt: Autonomous belt fit skipped: a removal is still running")
+        return False
     endif
     zadLibs loc_libs = GooBelt_Utils.DdLibs()
     if !CanFitBelt(akPlayer) || !loc_libs
@@ -1642,6 +1722,11 @@ Bool Function FitGear(Actor akPlayer, Armor akInventory, Armor akRendered, Strin
     endif
     if GearWorn(akRendered)
         return True
+    endif
+    if GearRemovalPending(akPlayer)
+        ; The background retry tries again on its next pass.
+        Debug.Trace("GooBelt: " + asLabel + " fit skipped: a removal is still running")
+        return False
     endif
     zadLibs loc_libs = GooBelt_Utils.DdLibs()
     if !loc_libs
@@ -1855,19 +1940,19 @@ Function ManageAutonomousGear()
     if !loc_msg
         return
     endif
-    Actor loc_player = Game.GetPlayer()
-    while IsActive()
-        if GearWorn(AutonomousBraRendered()) && GearWorn(AutonomousCollarRendered()) && GearWorn(AutonomousArmCuffsRendered()) \
-            && GearWorn(AutonomousLegCuffsRendered())
-            Debug.Notification("You wear all of the Master's steel.")
-            return
-        endif
-        Int loc_pick = loc_msg.Show()
-        if loc_pick < 0 || loc_pick == 4
-            return
-        endif
-        FitOptionalGear(loc_player, loc_pick)
-    endwhile
+    if !IsActive()
+        return
+    endif
+    if GearWorn(AutonomousBraRendered()) && GearWorn(AutonomousCollarRendered()) && GearWorn(AutonomousArmCuffsRendered()) \
+        && GearWorn(AutonomousLegCuffsRendered())
+        Debug.Notification("You wear all of the Master's steel.")
+        return
+    endif
+    ; One purchase per opening: the menu closes after the pick (button 4 and a negative pick are Back).
+    Int loc_pick = loc_msg.Show()
+    if loc_pick >= 0 && loc_pick < 4
+        FitOptionalGear(Game.GetPlayer(), loc_pick)
+    endif
 EndFunction
 
 Function ResetGearFlags(Actor akPlayer)
@@ -2100,21 +2185,22 @@ Float Function DirectiveGraceSeconds(Int aiDirective)
     return 30.0
 EndFunction
 
+; Display helper: leading-space literals, see the note above LingerText.
 String Function DirectiveName(Int aiDirective)
     if aiDirective == DirectiveStillness
-        return "Stillness"
+        return " Stillness"
     elseif aiDirective == DirectiveKneel
-        return "Kneel"
+        return " Kneel"
     elseif aiDirective == DirectiveComposure
-        return "Composure"
+        return " Composure"
     elseif aiDirective == DirectiveConfine
-        return "Confine"
+        return " Confine"
     elseif aiDirective == DirectiveAttention
-        return "Attention"
+        return " Attention"
     elseif aiDirective == DirectivePet
-        return "Pet"
+        return " Pet"
     endif
-    return "None"
+    return " None"
 EndFunction
 
 String Function DirectiveInstruction(Int aiDirective)
@@ -2134,31 +2220,31 @@ EndFunction
 
 String Function StrictnessName(Int aiStrict)
     if aiStrict == StrictnessLenient
-        return "Lenient"
+        return " Lenient"
     elseif aiStrict == StrictnessStandard
-        return "Standard"
+        return " Standard"
     elseif aiStrict == StrictnessStrict
-        return "Strict"
+        return " Strict"
     endif
-    return "Merciless"
+    return " Merciless"
 EndFunction
 
 String Function ConfinementName(Int aiConfinement)
     if aiConfinement == ConfinementNone
-        return "Anywhere"
+        return " Anywhere"
     elseif aiConfinement == ConfinementFence
-        return "Fence"
+        return " Fence"
     elseif aiConfinement == ConfinementHold
-        return "Hold"
+        return " Hold"
     endif
-    return "Cell"
+    return " Cell"
 EndFunction
 
 String Function YesNo(Bool abValue)
     if abValue
-        return "Yes"
+        return " Yes"
     endif
-    return "No"
+    return " No"
 EndFunction
 
 Float Function FormatDays(Float afDays)

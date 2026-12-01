@@ -4,7 +4,7 @@ using Mutagen.Bethesda.Skyrim;
 
 namespace GooBelt.Records;
 
-// The Goo Vibrating Implant's Special menu and its strength picker (docs/spec/devices/implant.md "Controls").
+// The Dwemer Implant's Special menu and its strength picker (docs/spec/devices/implant.md "Controls").
 internal static class ImplantMenu
 {
     // UD shows a conditional button while the matching UDCustomDeviceMain.currentDeviceMenu_switchN flag is true; the

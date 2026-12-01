@@ -58,105 +58,105 @@ EndEvent
 
 Function InitPages()
     Pages = new String[4]
-    Pages[0] = "Implant"
-    Pages[1] = "Autonomous Master"
-    Pages[2] = "Quests"
-    Pages[3] = "Debug"
+    Pages[0] = "$GooBelt_Page_Implant"
+    Pages[1] = "$GooBelt_Page_AutonomousMaster"
+    Pages[2] = "$GooBelt_Page_Quests"
+    Pages[3] = "$GooBelt_Page_Debug"
 EndFunction
 
 Event OnPageReset(String a_page)
     SetCursorFillMode(TOP_TO_BOTTOM)
     SetCursorPosition(0)
 
-    if a_page == "Implant"
-        AddHeaderOption("Vibration")
-        _oidDefaultStrength = AddMenuOption("Default strength", StrengthLabel(GooBelt_Utils.ConfigInt("ImplantDefaultStrength", 3)))
-        _oidSound = AddToggleOption("Vibration sound", GooBelt_Utils.ConfigBool("ImplantSound", True))
+    if a_page == "$GooBelt_Page_Implant"
+        AddHeaderOption("$GooBelt_Header_Vibration")
+        _oidDefaultStrength = AddMenuOption("$GooBelt_Label_DefaultStrength", StrengthLabel(GooBelt_Utils.ConfigInt("ImplantDefaultStrength", 3)))
+        _oidSound = AddToggleOption("$GooBelt_Label_VibrationSound", GooBelt_Utils.ConfigBool("ImplantSound", True))
 
-        AddHeaderOption("Auto Relief")
-        _oidReliefThreshold = AddSliderOption("Arousal threshold", GooBelt_Utils.ConfigFloat("ImplantReliefThreshold", 50.0), "{0}")
-        _oidReliefResume = AddSliderOption("Resume below", GooBelt_Utils.ConfigFloat("ImplantReliefResume", 40.0), "{0}")
-        _oidReliefCooldown = AddSliderOption("Cooldown", GooBelt_Utils.ConfigFloat("ImplantReliefCooldownSeconds", 30.0), "{0} s")
+        AddHeaderOption("$GooBelt_Header_AutoRelief")
+        _oidReliefThreshold = AddSliderOption("$GooBelt_Label_ArousalThreshold", GooBelt_Utils.ConfigFloat("ImplantReliefThreshold", 50.0), "${0}")
+        _oidReliefResume = AddSliderOption("$GooBelt_Label_ResumeBelow", GooBelt_Utils.ConfigFloat("ImplantReliefResume", 40.0), "${0}")
+        _oidReliefCooldown = AddSliderOption("$GooBelt_Label_ReliefCooldown", GooBelt_Utils.ConfigFloat("ImplantReliefCooldownSeconds", 30.0), "${0} s")
 
-        AddHeaderOption("Auto Shock")
-        _oidShockThreshold = AddSliderOption("Arousal threshold", GooBelt_Utils.ConfigFloat("ImplantShockThreshold", 30.0), "{0}")
-        _oidShockProgress = AddSliderOption("Orgasm progress", GooBelt_Utils.ConfigFloat("ImplantShockOrgasmProgress", 0.30) * 100.0, "{0}%")
-        _oidShockInterval = AddSliderOption("Visible shock interval", GooBelt_Utils.ConfigFloat("ImplantShockVisibleSeconds", 3.0), "{0} s")
+        AddHeaderOption("$GooBelt_Header_AutoShock")
+        _oidShockThreshold = AddSliderOption("$GooBelt_Label_ArousalThreshold", GooBelt_Utils.ConfigFloat("ImplantShockThreshold", 30.0), "${0}")
+        _oidShockProgress = AddSliderOption("$GooBelt_Label_OrgasmProgress", GooBelt_Utils.ConfigFloat("ImplantShockOrgasmProgress", 0.30) * 100.0, "${0}%")
+        _oidShockInterval = AddSliderOption("$GooBelt_Label_VisibleShockInterval", GooBelt_Utils.ConfigFloat("ImplantShockVisibleSeconds", 3.0), "${0} s")
 
-        AddHeaderOption("Denial")
-        _oidDenialEdge = AddSliderOption("Edge progress", GooBelt_Utils.ConfigFloat("ImplantDenialEdgeProgress", 0.90) * 100.0, "{0}%")
-        _oidDenialResume = AddSliderOption("Resume below", GooBelt_Utils.ConfigFloat("ImplantDenialResumeProgress", 0.50) * 100.0, "{0}%")
-        _oidDenialCooldown = AddSliderOption("Cooldown", GooBelt_Utils.ConfigFloat("ImplantDenialCooldownSeconds", 3.0), "{0} s")
-    elseif a_page == "Autonomous Master"
+        AddHeaderOption("$GooBelt_Header_Denial")
+        _oidDenialEdge = AddSliderOption("$GooBelt_Label_EdgeProgress", GooBelt_Utils.ConfigFloat("ImplantDenialEdgeProgress", 0.90) * 100.0, "${0}%")
+        _oidDenialResume = AddSliderOption("$GooBelt_Label_ResumeBelow", GooBelt_Utils.ConfigFloat("ImplantDenialResumeProgress", 0.50) * 100.0, "${0}%")
+        _oidDenialCooldown = AddSliderOption("$GooBelt_Label_DenialCooldown", GooBelt_Utils.ConfigFloat("ImplantDenialCooldownSeconds", 3.0), "${0} s")
+    elseif a_page == "$GooBelt_Page_AutonomousMaster"
         GooBelt_AutonomousMasterScript loc_ab = Autonomous()
-        AddHeaderOption("Pet")
-        _oidAutonomousLinger = AddSliderOption("Pet failure linger", GooBelt_Utils.ConfigFloat("AutonomousPetLingerMinutes", 3.0), "{0} min")
-        AddHeaderOption("Contract")
-        _oidAutonomousStatus = AddTextOption("Status", "View")
+        AddHeaderOption("$GooBelt_Header_Pet")
+        _oidAutonomousLinger = AddSliderOption("$GooBelt_Label_PetFailureLinger", GooBelt_Utils.ConfigFloat("AutonomousPetLingerMinutes", 3.0), "${0} min")
+        AddHeaderOption("$GooBelt_Header_Contract")
+        _oidAutonomousStatus = AddTextOption("$GooBelt_Label_Status", "$GooBelt_Value_View")
         _oidAutonomousRelease = -1
         _oidAutonomousRemoveBelt = -1
         if loc_ab && loc_ab.CanShowEarlyReleaseEntry()
-            _oidAutonomousRelease = AddTextOption("Release contract (early)", "Release")
+            _oidAutonomousRelease = AddTextOption("$GooBelt_Label_ReleaseContractEarly", "$GooBelt_Value_Release")
         endif
-        AddHeaderOption("Debug")
+        AddHeaderOption("$GooBelt_Header_Debug")
         _oidAutonomousEnd = -1
         _oidAutonomousComplete = -1
         if loc_ab && loc_ab.IsActive()
-            _oidAutonomousEnd = AddTextOption("End contract (debug)", "End")
-            _oidAutonomousComplete = AddTextOption("Complete contract (debug)", "Complete")
+            _oidAutonomousEnd = AddTextOption("$GooBelt_Label_EndContractDebug", "$GooBelt_Value_End")
+            _oidAutonomousComplete = AddTextOption("$GooBelt_Label_CompleteContractDebug", "$GooBelt_Value_Complete")
         endif
-    elseif a_page == "Quests"
-        AddHeaderOption("Warded Lockout")
-        _oidLockoutMin = AddSliderOption("Min days per device", GooBelt_Utils.ConfigFloat("WardedLockoutMinDays", 1.0), "{0} d")
-        _oidLockoutMax = AddSliderOption("Max days per device", GooBelt_Utils.ConfigFloat("WardedLockoutMaxDays", 3.5), "{0} d")
-        _oidLockoutCap = AddSliderOption("Total cap", GooBelt_Utils.ConfigFloat("WardedLockoutCapDays", 30.0), "{0} d")
+    elseif a_page == "$GooBelt_Page_Quests"
+        AddHeaderOption("$GooBelt_Header_WardedLockout")
+        _oidLockoutMin = AddSliderOption("$GooBelt_Label_MinDaysPerDevice", GooBelt_Utils.ConfigFloat("WardedLockoutMinDays", 1.0), "${0} d")
+        _oidLockoutMax = AddSliderOption("$GooBelt_Label_MaxDaysPerDevice", GooBelt_Utils.ConfigFloat("WardedLockoutMaxDays", 3.5), "${0} d")
+        _oidLockoutCap = AddSliderOption("$GooBelt_Label_TotalCap", GooBelt_Utils.ConfigFloat("WardedLockoutCapDays", 30.0), "${0} d")
 
-        AddHeaderOption("Nicole Waits")
-        _oidNicoleReturn = AddSliderOption("Goo Protection return", GooBelt_Utils.NicoleReturnDays(), "{0} d")
-        _oidResearchDays = AddSliderOption("Pure Goo Suit research", GooBelt_Utils.PureGooResearchDays(), "{0} d")
+        AddHeaderOption("$GooBelt_Header_NicoleWaits")
+        _oidNicoleReturn = AddSliderOption("$GooBelt_Label_GooProtectionReturn", GooBelt_Utils.NicoleReturnDays(), "${0} d")
+        _oidResearchDays = AddSliderOption("$GooBelt_Label_PureGooSuitResearch", GooBelt_Utils.PureGooResearchDays(), "${0} d")
 
-        AddHeaderOption("Goo Evolution Threshold")
+        AddHeaderOption("$GooBelt_Header_GooEvolutionThreshold")
         if GooBelt_Utils.ConfigBool("McmEvolutionOverride", False) \
             && EvolutionThresholdOverride && EvolutionThresholdOverride.GetValueInt() == 0
             EvolutionThresholdOverride.SetValueInt(EvolutionValue() as Int)
         endif
-        _oidEvolutionOverride = AddToggleOption("Override default", GooBelt_Utils.ConfigBool("McmEvolutionOverride", False))
+        _oidEvolutionOverride = AddToggleOption("$GooBelt_Label_OverrideDefault", GooBelt_Utils.ConfigBool("McmEvolutionOverride", False))
         Int loc_evoFlags = 0
         if !GooBelt_Utils.ConfigBool("McmEvolutionOverride", False)
             loc_evoFlags = OPTION_FLAG_DISABLED
         endif
-        _oidEvolutionValue = AddSliderOption("Exposure threshold", ClampMax(EvolutionValue(), 2000.0), "{0}", loc_evoFlags)
+        _oidEvolutionValue = AddSliderOption("$GooBelt_Label_ExposureThreshold", ClampMax(EvolutionValue(), 2000.0), "${0}", loc_evoFlags)
 
-        AddHeaderOption("Pure Goo Belt Threshold")
+        AddHeaderOption("$GooBelt_Header_PureGooBeltThreshold")
         if GooBelt_Utils.ConfigBool("McmPureGooOverride", False) \
             && PureGooThresholdOverride && PureGooThresholdOverride.GetValueInt() == 0
             PureGooThresholdOverride.SetValueInt(PureGooValue() as Int)
         endif
-        _oidPureOverride = AddToggleOption("Override default", GooBelt_Utils.ConfigBool("McmPureGooOverride", False))
+        _oidPureOverride = AddToggleOption("$GooBelt_Label_OverrideDefault", GooBelt_Utils.ConfigBool("McmPureGooOverride", False))
         Int loc_pureFlags = 0
         if !GooBelt_Utils.ConfigBool("McmPureGooOverride", False)
             loc_pureFlags = OPTION_FLAG_DISABLED
         endif
-        _oidPureValue = AddSliderOption("Exposure threshold", ClampMax(PureGooValue(), 4000.0), "{0}", loc_pureFlags)
-    elseif a_page == "Debug"
-        AddHeaderOption("Dwemer Implant")
+        _oidPureValue = AddSliderOption("$GooBelt_Label_ExposureThreshold", ClampMax(PureGooValue(), 4000.0), "${0}", loc_pureFlags)
+    elseif a_page == "$GooBelt_Page_Debug"
+        AddHeaderOption("$GooBelt_Header_DwemerImplant")
         GooBelt_ImplantRenderScript loc_implant = WornImplant()
-        _oidDebugInstall = AddTextOption("Install Dwemer Implant", ImplantActionText(loc_implant, "Install", "Installed"))
-        _oidDebugStop = AddTextOption("Stop Dwemer Implant", ImplantActionText(loc_implant, "Not installed", "Stop"))
-        _oidDebugRemoveImplant = AddTextOption("Remove Dwemer Implant", ImplantActionText(loc_implant, "Not installed", "Remove"))
-        AddHeaderOption("Nicole's Ring")
-        _oidDebugRemoveRing = AddTextOption("Remove Nicole's Ring", "Remove")
-        _oidDebugInstallRing = AddTextOption("Install Nicole's Ring", "Install")
-        AddHeaderOption("Autonomous Master's Gear")
-        _oidAutonomousRemoveBelt = AddTextOption("Remove belt", "Remove")
-        _oidAutonomousRemoveBra = AddTextOption("Remove steel bra", "Remove")
-        _oidAutonomousRemoveCollar = AddTextOption("Remove posture collar", "Remove")
-        _oidAutonomousRemoveArmCuffs = AddTextOption("Remove arm cuffs", "Remove")
-        _oidAutonomousRemoveLegCuffs = AddTextOption("Remove leg cuffs", "Remove")
-        _oidAutonomousRemoveGenital = AddTextOption("Remove genital piercing", "Remove")
-        _oidAutonomousRemoveNipples = AddTextOption("Remove nipple piercings", "Remove")
-        _oidAutonomousRemovePlugVaginal = AddTextOption("Remove vaginal plug", "Remove")
-        _oidAutonomousRemovePlugAnal = AddTextOption("Remove anal plug", "Remove")
+        _oidDebugInstall = AddTextOption("$GooBelt_Label_InstallDwemerImplant", ImplantActionText(loc_implant, "$GooBelt_Value_Install", "$GooBelt_Value_Installed"))
+        _oidDebugStop = AddTextOption("$GooBelt_Label_StopDwemerImplant", ImplantActionText(loc_implant, "$GooBelt_Value_NotInstalled", "$GooBelt_Value_Stop"))
+        _oidDebugRemoveImplant = AddTextOption("$GooBelt_Label_RemoveDwemerImplant", ImplantActionText(loc_implant, "$GooBelt_Value_NotInstalled", "$GooBelt_Value_Remove"))
+        AddHeaderOption("$GooBelt_Header_NicolesRing")
+        _oidDebugRemoveRing = AddTextOption("$GooBelt_Label_RemoveNicolesRing", "$GooBelt_Value_Remove")
+        _oidDebugInstallRing = AddTextOption("$GooBelt_Label_InstallNicolesRing", "$GooBelt_Value_Install")
+        AddHeaderOption("$GooBelt_Header_AutonomousMastersGear")
+        _oidAutonomousRemoveBelt = AddTextOption("$GooBelt_Label_RemoveBelt", "$GooBelt_Value_Remove")
+        _oidAutonomousRemoveBra = AddTextOption("$GooBelt_Label_RemoveSteelBra", "$GooBelt_Value_Remove")
+        _oidAutonomousRemoveCollar = AddTextOption("$GooBelt_Label_RemovePostureCollar", "$GooBelt_Value_Remove")
+        _oidAutonomousRemoveArmCuffs = AddTextOption("$GooBelt_Label_RemoveArmCuffs", "$GooBelt_Value_Remove")
+        _oidAutonomousRemoveLegCuffs = AddTextOption("$GooBelt_Label_RemoveLegCuffs", "$GooBelt_Value_Remove")
+        _oidAutonomousRemoveGenital = AddTextOption("$GooBelt_Label_RemoveGenitalPiercing", "$GooBelt_Value_Remove")
+        _oidAutonomousRemoveNipples = AddTextOption("$GooBelt_Label_RemoveNipplePiercings", "$GooBelt_Value_Remove")
+        _oidAutonomousRemovePlugVaginal = AddTextOption("$GooBelt_Label_RemoveVaginalPlug", "$GooBelt_Value_Remove")
+        _oidAutonomousRemovePlugAnal = AddTextOption("$GooBelt_Label_RemoveAnalPlug", "$GooBelt_Value_Remove")
     endif
 EndEvent
 
@@ -217,18 +217,18 @@ Event OnOptionSelect(Int a_option)
         endif
         ForcePageReset()
     elseif a_option == _oidDebugInstall
-        SetTextOptionValue(_oidDebugInstall, "Installing...")
+        SetTextOptionValue(_oidDebugInstall, "$GooBelt_Value_Installing")
         if InitQuest
             InitQuest.InstallImplant()
         endif
-        SetTextOptionValue(_oidDebugInstall, ImplantActionText(WornImplant(), "Install", "Installed"))
+        SetTextOptionValue(_oidDebugInstall, ImplantActionText(WornImplant(), "$GooBelt_Value_Install", "$GooBelt_Value_Installed"))
     elseif a_option == _oidDebugRemoveImplant
         RemoveImplant()
     elseif a_option == _oidDebugStop
         GooBelt_ImplantRenderScript loc_implant = WornImplant()
         if loc_implant
             loc_implant.SafeStop()
-            SetTextOptionValue(_oidDebugStop, "Stopped")
+            SetTextOptionValue(_oidDebugStop, "$GooBelt_Value_Stopped")
         else
             Debug.Notification("The Dwemer Implant is not worn.")
         endif
@@ -247,41 +247,41 @@ Event OnOptionDefault(Int a_option)
         GooBelt_Utils.SetConfigBool("ImplantSound", True)
         SetToggleOptionValue(_oidSound, True)
     elseif a_option == _oidReliefThreshold
-        SetSliderDefault(_oidReliefThreshold, "ImplantReliefThreshold", 50.0, "{0}")
+        SetSliderDefault(_oidReliefThreshold, "ImplantReliefThreshold", 50.0, "${0}")
     elseif a_option == _oidReliefResume
-        SetSliderDefault(_oidReliefResume, "ImplantReliefResume", 40.0, "{0}")
+        SetSliderDefault(_oidReliefResume, "ImplantReliefResume", 40.0, "${0}")
     elseif a_option == _oidReliefCooldown
-        SetSliderDefault(_oidReliefCooldown, "ImplantReliefCooldownSeconds", 30.0, "{0} s")
+        SetSliderDefault(_oidReliefCooldown, "ImplantReliefCooldownSeconds", 30.0, "${0} s")
     elseif a_option == _oidShockThreshold
-        SetSliderDefault(_oidShockThreshold, "ImplantShockThreshold", 30.0, "{0}")
+        SetSliderDefault(_oidShockThreshold, "ImplantShockThreshold", 30.0, "${0}")
     elseif a_option == _oidShockProgress
-        SetSliderDefault(_oidShockProgress, "ImplantShockOrgasmProgress", 0.30, "{0}%", 100.0)
+        SetSliderDefault(_oidShockProgress, "ImplantShockOrgasmProgress", 0.30, "${0}%", 100.0)
     elseif a_option == _oidShockInterval
-        SetSliderDefault(_oidShockInterval, "ImplantShockVisibleSeconds", 3.0, "{0} s")
+        SetSliderDefault(_oidShockInterval, "ImplantShockVisibleSeconds", 3.0, "${0} s")
     elseif a_option == _oidDenialEdge
-        SetSliderDefault(_oidDenialEdge, "ImplantDenialEdgeProgress", 0.90, "{0}%", 100.0)
+        SetSliderDefault(_oidDenialEdge, "ImplantDenialEdgeProgress", 0.90, "${0}%", 100.0)
     elseif a_option == _oidDenialResume
-        SetSliderDefault(_oidDenialResume, "ImplantDenialResumeProgress", 0.50, "{0}%", 100.0)
+        SetSliderDefault(_oidDenialResume, "ImplantDenialResumeProgress", 0.50, "${0}%", 100.0)
     elseif a_option == _oidDenialCooldown
-        SetSliderDefault(_oidDenialCooldown, "ImplantDenialCooldownSeconds", 3.0, "{0} s")
+        SetSliderDefault(_oidDenialCooldown, "ImplantDenialCooldownSeconds", 3.0, "${0} s")
     elseif a_option == _oidLockoutMin
-        SetSliderDefault(_oidLockoutMin, "WardedLockoutMinDays", 1.0, "{0} d")
+        SetSliderDefault(_oidLockoutMin, "WardedLockoutMinDays", 1.0, "${0} d")
     elseif a_option == _oidLockoutMax
-        SetSliderDefault(_oidLockoutMax, "WardedLockoutMaxDays", 3.5, "{0} d")
+        SetSliderDefault(_oidLockoutMax, "WardedLockoutMaxDays", 3.5, "${0} d")
     elseif a_option == _oidLockoutCap
-        SetSliderDefault(_oidLockoutCap, "WardedLockoutCapDays", 30.0, "{0} d")
+        SetSliderDefault(_oidLockoutCap, "WardedLockoutCapDays", 30.0, "${0} d")
     elseif a_option == _oidNicoleReturn
-        SetSliderDefault(_oidNicoleReturn, "NicoleReturnDays", 3.0, "{0} d")
+        SetSliderDefault(_oidNicoleReturn, "NicoleReturnDays", 3.0, "${0} d")
     elseif a_option == _oidResearchDays
-        SetSliderDefault(_oidResearchDays, "PureGooResearchDays", 4.0, "{0} d")
+        SetSliderDefault(_oidResearchDays, "PureGooResearchDays", 4.0, "${0} d")
     elseif a_option == _oidAutonomousLinger
-        SetSliderDefault(_oidAutonomousLinger, "AutonomousPetLingerMinutes", 3.0, "{0} min")
+        SetSliderDefault(_oidAutonomousLinger, "AutonomousPetLingerMinutes", 3.0, "${0} min")
     elseif a_option == _oidEvolutionOverride
         GooBelt_Utils.SetConfigBool("McmEvolutionOverride", False)
         ApplyEvolutionOverride(False)
         ForcePageReset()
     elseif a_option == _oidEvolutionValue
-        SetSliderDefault(_oidEvolutionValue, "McmEvolutionThreshold", DefaultEvolution(), "{0}")
+        SetSliderDefault(_oidEvolutionValue, "McmEvolutionThreshold", DefaultEvolution(), "${0}")
         if GooBelt_Utils.ConfigBool("McmEvolutionOverride", False)
             EvolutionThresholdOverride.SetValueInt(EvolutionValue() as Int)
         endif
@@ -290,7 +290,7 @@ Event OnOptionDefault(Int a_option)
         ApplyPureGooOverride(False)
         ForcePageReset()
     elseif a_option == _oidPureValue
-        SetSliderDefault(_oidPureValue, "McmPureGooThreshold", DefaultPureGoo(), "{0}")
+        SetSliderDefault(_oidPureValue, "McmPureGooThreshold", DefaultPureGoo(), "${0}")
         if GooBelt_Utils.ConfigBool("McmPureGooOverride", False)
             PureGooThresholdOverride.SetValueInt(PureGooValue() as Int)
         endif
@@ -338,22 +338,22 @@ EndEvent
 Event OnOptionSliderAccept(Int a_option, Float a_value)
     if a_option == _oidReliefThreshold
         GooBelt_Utils.SetConfigFloat("ImplantReliefThreshold", a_value)
-        SetSliderOptionValue(a_option, a_value, "{0}")
+        SetSliderOptionValue(a_option, a_value, "${0}")
     elseif a_option == _oidReliefResume
         GooBelt_Utils.SetConfigFloat("ImplantReliefResume", a_value)
-        SetSliderOptionValue(a_option, a_value, "{0}")
+        SetSliderOptionValue(a_option, a_value, "${0}")
     elseif a_option == _oidReliefCooldown
         GooBelt_Utils.SetConfigFloat("ImplantReliefCooldownSeconds", a_value)
-        SetSliderOptionValue(a_option, a_value, "{0} s")
+        SetSliderOptionValue(a_option, a_value, "${0} s")
     elseif a_option == _oidShockThreshold
         GooBelt_Utils.SetConfigFloat("ImplantShockThreshold", a_value)
-        SetSliderOptionValue(a_option, a_value, "{0}")
+        SetSliderOptionValue(a_option, a_value, "${0}")
     elseif a_option == _oidShockProgress
         GooBelt_Utils.SetConfigFloat("ImplantShockOrgasmProgress", a_value / 100.0)
-        SetSliderOptionValue(a_option, a_value, "{0}%")
+        SetSliderOptionValue(a_option, a_value, "${0}%")
     elseif a_option == _oidShockInterval
         GooBelt_Utils.SetConfigFloat("ImplantShockVisibleSeconds", a_value)
-        SetSliderOptionValue(a_option, a_value, "{0} s")
+        SetSliderOptionValue(a_option, a_value, "${0} s")
     elseif a_option == _oidDenialEdge
         GooBelt_Utils.SetConfigFloat("ImplantDenialEdgeProgress", a_value / 100.0)
         if a_value < GooBelt_Utils.ConfigFloat("ImplantDenialResumeProgress", 0.50) * 100.0
@@ -361,20 +361,20 @@ Event OnOptionSliderAccept(Int a_option, Float a_value)
             ForcePageReset()
             return
         endif
-        SetSliderOptionValue(a_option, a_value, "{0}%")
+        SetSliderOptionValue(a_option, a_value, "${0}%")
     elseif a_option == _oidDenialResume
         GooBelt_Utils.SetConfigFloat("ImplantDenialResumeProgress", a_value / 100.0)
-        SetSliderOptionValue(a_option, a_value, "{0}%")
+        SetSliderOptionValue(a_option, a_value, "${0}%")
     elseif a_option == _oidDenialCooldown
         GooBelt_Utils.SetConfigFloat("ImplantDenialCooldownSeconds", a_value)
-        SetSliderOptionValue(a_option, a_value, "{0} s")
+        SetSliderOptionValue(a_option, a_value, "${0} s")
     elseif a_option == _oidLockoutMin
         GooBelt_Utils.SetConfigFloat("WardedLockoutMinDays", a_value)
         if a_value > GooBelt_Utils.ConfigFloat("WardedLockoutMaxDays", 3.5)
             GooBelt_Utils.SetConfigFloat("WardedLockoutMaxDays", a_value)
             ForcePageReset()
         else
-            SetSliderOptionValue(a_option, a_value, "{0} d")
+            SetSliderOptionValue(a_option, a_value, "${0} d")
         endif
     elseif a_option == _oidLockoutMax
         GooBelt_Utils.SetConfigFloat("WardedLockoutMaxDays", a_value)
@@ -382,32 +382,32 @@ Event OnOptionSliderAccept(Int a_option, Float a_value)
             GooBelt_Utils.SetConfigFloat("WardedLockoutMinDays", a_value)
             ForcePageReset()
         else
-            SetSliderOptionValue(a_option, a_value, "{0} d")
+            SetSliderOptionValue(a_option, a_value, "${0} d")
         endif
     elseif a_option == _oidLockoutCap
         GooBelt_Utils.SetConfigFloat("WardedLockoutCapDays", a_value)
-        SetSliderOptionValue(a_option, a_value, "{0} d")
+        SetSliderOptionValue(a_option, a_value, "${0} d")
     elseif a_option == _oidNicoleReturn
         GooBelt_Utils.SetConfigFloat("NicoleReturnDays", a_value)
-        SetSliderOptionValue(a_option, a_value, "{0} d")
+        SetSliderOptionValue(a_option, a_value, "${0} d")
     elseif a_option == _oidResearchDays
         GooBelt_Utils.SetConfigFloat("PureGooResearchDays", a_value)
-        SetSliderOptionValue(a_option, a_value, "{0} d")
+        SetSliderOptionValue(a_option, a_value, "${0} d")
     elseif a_option == _oidAutonomousLinger
         GooBelt_Utils.SetConfigFloat("AutonomousPetLingerMinutes", a_value)
-        SetSliderOptionValue(a_option, a_value, "{0} min")
+        SetSliderOptionValue(a_option, a_value, "${0} min")
     elseif a_option == _oidEvolutionValue
         GooBelt_Utils.SetConfigFloat("McmEvolutionThreshold", a_value)
         if GooBelt_Utils.ConfigBool("McmEvolutionOverride", False)
             EvolutionThresholdOverride.SetValueInt(a_value as Int)
         endif
-        SetSliderOptionValue(a_option, a_value, "{0}")
+        SetSliderOptionValue(a_option, a_value, "${0}")
     elseif a_option == _oidPureValue
         GooBelt_Utils.SetConfigFloat("McmPureGooThreshold", a_value)
         if GooBelt_Utils.ConfigBool("McmPureGooOverride", False)
             PureGooThresholdOverride.SetValueInt(a_value as Int)
         endif
-        SetSliderOptionValue(a_option, a_value, "{0}")
+        SetSliderOptionValue(a_option, a_value, "${0}")
     endif
 EndEvent
 
@@ -492,27 +492,28 @@ Function ApplyPureGooOverride(Bool abEnabled)
     endif
 EndFunction
 
+; The strength names are translation keys; SkyUI translates them for the menu and its value.
 String[] Function StrengthOptions()
     String[] loc_options = new String[5]
-    loc_options[0] = "Very weak"
-    loc_options[1] = "Weak"
-    loc_options[2] = "Vibrating"
-    loc_options[3] = "Strong"
-    loc_options[4] = "Very strong"
+    loc_options[0] = "$GooBelt_Strength_1"
+    loc_options[1] = "$GooBelt_Strength_2"
+    loc_options[2] = "$GooBelt_Strength_3"
+    loc_options[3] = "$GooBelt_Strength_4"
+    loc_options[4] = "$GooBelt_Strength_5"
     return loc_options
 EndFunction
 
 String Function StrengthLabel(Int aiValue)
     if aiValue <= 1
-        return "Very weak"
+        return "$GooBelt_Strength_1"
     elseif aiValue == 2
-        return "Weak"
+        return "$GooBelt_Strength_2"
     elseif aiValue == 3
-        return "Vibrating"
+        return "$GooBelt_Strength_3"
     elseif aiValue == 4
-        return "Strong"
+        return "$GooBelt_Strength_4"
     endif
-    return "Very strong"
+    return "$GooBelt_Strength_5"
 EndFunction
 
 GooBelt_AutonomousMasterScript Function Autonomous()
@@ -542,12 +543,9 @@ Function RemoveAutonomousGear(Armor akInventory, Armor akRendered)
     if loc_msg && loc_msg.Show() != 0
         return
     endif
-    GooBelt_AutonomousMasterScript loc_ab = Autonomous()
-    if loc_ab && loc_ab.IsActive()
-        Debug.Notification("The contract must end before the Master's gear can be removed.")
-        return
-    endif
-    EnqueueRemoval(akInventory, akRendered)
+    ; A debug option: allowed during a contract too. Scripted removals pass the Autonomous seal, and the Master re-fits a
+    ; removed mandatory piece on its next retry.
+    GooBelt_Utils.EnqueueRemoval(akInventory, akRendered)
 EndFunction
 
 Function RemoveImplant()
@@ -565,25 +563,7 @@ Function RemoveImplant()
     if loc_msg && loc_msg.Show() != 0
         return
     endif
-    EnqueueRemoval(loc_inventory, ImplantRendered)
-EndFunction
-
-Function EnqueueRemoval(Form akInventory, Form akRendered)
-    Actor loc_player = Game.GetPlayer()
-    if !loc_player || !akInventory || !akRendered
-        return
-    endif
-    StorageUtil.FormListAdd(loc_player, RemovalInventoryKey(), akInventory, True)
-    StorageUtil.FormListAdd(loc_player, RemovalRenderedKey(), akRendered, True)
-    Debug.Notification("The removal will run when the menu closes.")
-EndFunction
-
-String Function RemovalInventoryKey()
-    return "GooBelt_MCM_RemovalInventory"
-EndFunction
-
-String Function RemovalRenderedKey()
-    return "GooBelt_MCM_RemovalRendered"
+    GooBelt_Utils.EnqueueRemoval(loc_inventory, ImplantRendered)
 EndFunction
 
 Function ProcessPendingRemovals()
@@ -591,13 +571,13 @@ Function ProcessPendingRemovals()
     if !loc_player || Utility.IsInMenuMode()
         return
     endif
-    if StorageUtil.FormListCount(loc_player, RemovalInventoryKey()) == 0
+    if StorageUtil.FormListCount(loc_player, GooBelt_Utils.RemovalInventoryKey()) == 0
         return
     endif
-    Form loc_inventory = StorageUtil.FormListGet(loc_player, RemovalInventoryKey(), 0)
-    Form loc_rendered = StorageUtil.FormListGet(loc_player, RemovalRenderedKey(), 0)
-    StorageUtil.FormListRemoveAt(loc_player, RemovalInventoryKey(), 0)
-    StorageUtil.FormListRemoveAt(loc_player, RemovalRenderedKey(), 0)
+    Form loc_inventory = StorageUtil.FormListGet(loc_player, GooBelt_Utils.RemovalInventoryKey(), 0)
+    Form loc_rendered = StorageUtil.FormListGet(loc_player, GooBelt_Utils.RemovalRenderedKey(), 0)
+    StorageUtil.FormListRemoveAt(loc_player, GooBelt_Utils.RemovalInventoryKey(), 0)
+    StorageUtil.FormListRemoveAt(loc_player, GooBelt_Utils.RemovalRenderedKey(), 0)
     if !loc_inventory || !loc_rendered
         return
     endif
@@ -611,10 +591,6 @@ Function ProcessPendingRemovals()
         RemoveImplantNow(loc_inventory as Armor)
     else
         GooBelt_AutonomousMasterScript loc_ab2 = Autonomous()
-        if loc_ab2 && loc_ab2.IsActive()
-            Debug.Notification("The contract must end before the Master's gear can be removed.")
-            return
-        endif
         if loc_ab2
             loc_ab2.RemoveAutonomousGear(loc_inventory as Armor, loc_rendered as Armor, loc_inventory.GetName())
         endif

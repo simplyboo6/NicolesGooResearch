@@ -62,6 +62,8 @@ internal sealed class SourceMods
     public ArmorAddon ExpansionArmature(FormKey key) => _expansion.ArmorAddons.Single(addon => addon.FormKey == key);
     public Armor IntegrationArmor(FormKey key) => _integration.Armors.Single(armor => armor.FormKey == key);
     public Armor AssetsArmor(FormKey key) => _assets.Armors.Single(armor => armor.FormKey == key);
+    // An ArmorAddon of DD Assets, read at build time to be copied; never linked.
+    public ArmorAddon AssetsArmature(FormKey key) => _assets.ArmorAddons.Single(addon => addon.FormKey == key);
 
     private static SkyrimMod Load(string path, string errorFormat)
     {

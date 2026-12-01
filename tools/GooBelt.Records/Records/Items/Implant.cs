@@ -5,7 +5,7 @@ using Mutagen.Bethesda.Skyrim;
 
 namespace GooBelt.Records;
 
-// The slotless Goo Vibrating Implant (docs/spec/devices/implant.md): a permanent UD device with no Soul Lock, no Warded seal
+// The slotless Dwemer Implant (docs/spec/devices/implant.md): a permanent UD device with no Soul Lock, no Warded seal
 // and no key route, removed by the MCM Debug page or an authorized script. Its render script refuses option changes while
 // a chastity belt is worn. Both records carry the engine Quest Item flag so the vanilla jail does not strip it.
 internal static partial class Items

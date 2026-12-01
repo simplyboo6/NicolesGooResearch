@@ -94,6 +94,11 @@ These are the maintainer's iteration rules for this repo; follow them by default
   state is tracked explicitly and charm references are never deleted; the Goo-Steel items obey a
   Warded lockout (sealed, like the collar and cuffs) but must never start or extend one: no
   `WardedMonitor` or lockout-keyword properties and no charm. Details: `PLAN.md` verified facts.
+- Papyrus interns strings case-insensitively across all loaded scripts, so a one-word literal can display in another
+  script's casing (`"Status"` showed as "status" in the MCM). MCM text uses `$GooBelt_` translation keys
+  (`Interface/Translations/GooBelt_ENGLISH.txt`, generated as UTF-16 LE by `build-package.sh` from
+  `assets/interface/translations/GooBelt_ENGLISH.txt`); every other player-visible Papyrus literal must contain a
+  space or punctuation. The verifier enforces both.
 - **Before any public release:** DD's readme forbids bundling or posting its files or derived works
   without permission. Do not add DD files to the package. Git history before 0.3.55 contains DD
   textures and meshes, so publish a clean history. Warded textures are made to fit DD's UV

@@ -81,17 +81,17 @@ internal static class McmVerifier
         var tick = File.ReadAllText(ticker);
         context.Check("the MCM initializes its four pages in OnConfigInit",
             source.Contains("Event OnConfigInit()\n    ModName = \"Nicole's Goo Research\"\n    InitPages()", StringComparison.Ordinal));
-        context.Check("the MCM has the Implant, Autonomous Master, Quests and Debug pages",
-            source.Contains("Pages[0] = \"Implant\"", StringComparison.Ordinal)
-            && source.Contains("Pages[1] = \"Autonomous Master\"", StringComparison.Ordinal)
-            && source.Contains("Pages[2] = \"Quests\"", StringComparison.Ordinal)
-            && source.Contains("Pages[3] = \"Debug\"", StringComparison.Ordinal));
+        context.Check("the MCM has the Implant, Autonomous Master, Quests and Debug pages as translation keys",
+            source.Contains("Pages[0] = \"$GooBelt_Page_Implant\"", StringComparison.Ordinal)
+            && source.Contains("Pages[1] = \"$GooBelt_Page_AutonomousMaster\"", StringComparison.Ordinal)
+            && source.Contains("Pages[2] = \"$GooBelt_Page_Quests\"", StringComparison.Ordinal)
+            && source.Contains("Pages[3] = \"$GooBelt_Page_Debug\"", StringComparison.Ordinal));
         context.Check("the Autonomous Master page has the linger setting, status, early release, belt removal and both debug actions",
             source.Contains("AutonomousPetLingerMinutes", StringComparison.Ordinal)
-            && source.Contains("Release contract (early)", StringComparison.Ordinal)
-            && source.Contains("\"Remove belt\"", StringComparison.Ordinal)
-            && source.Contains("End contract (debug)", StringComparison.Ordinal)
-            && source.Contains("Complete contract (debug)", StringComparison.Ordinal)
+            && source.Contains("$GooBelt_Label_ReleaseContractEarly", StringComparison.Ordinal)
+            && source.Contains("$GooBelt_Label_RemoveBelt", StringComparison.Ordinal)
+            && source.Contains("$GooBelt_Label_EndContractDebug", StringComparison.Ordinal)
+            && source.Contains("$GooBelt_Label_CompleteContractDebug", StringComparison.Ordinal)
             && source.Contains("Autonomous()", StringComparison.Ordinal));
         context.Check("the MCM exposes both Nicole waits and the lockout tunables",
             source.Contains("NicoleReturnDays", StringComparison.Ordinal)
@@ -100,11 +100,11 @@ internal static class McmVerifier
             && source.Contains("WardedLockoutMaxDays", StringComparison.Ordinal)
             && source.Contains("WardedLockoutCapDays", StringComparison.Ordinal));
         context.Check("the Debug page has both ring actions and the Dwemer Implant install/stop/remove",
-            source.Contains("Remove Nicole's Ring", StringComparison.Ordinal)
-            && source.Contains("Install Nicole's Ring", StringComparison.Ordinal)
-            && source.Contains("Install Dwemer Implant", StringComparison.Ordinal)
-            && source.Contains("Stop Dwemer Implant", StringComparison.Ordinal)
-            && source.Contains("Remove Dwemer Implant", StringComparison.Ordinal));
+            source.Contains("$GooBelt_Label_RemoveNicolesRing", StringComparison.Ordinal)
+            && source.Contains("$GooBelt_Label_InstallNicolesRing", StringComparison.Ordinal)
+            && source.Contains("$GooBelt_Label_InstallDwemerImplant", StringComparison.Ordinal)
+            && source.Contains("$GooBelt_Label_StopDwemerImplant", StringComparison.Ordinal)
+            && source.Contains("$GooBelt_Label_RemoveDwemerImplant", StringComparison.Ordinal));
         context.Check("MCM removals are queued and processed after the menu closes",
             source.Contains("EnqueueRemoval", StringComparison.Ordinal)
             && source.Contains("ProcessPendingRemovals", StringComparison.Ordinal)

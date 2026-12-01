@@ -207,9 +207,15 @@ internal static class GameForms
     public static readonly FormKey ZadPlugVaginal = Key(DeviousAssets, 0x0001DD7C);
     public static readonly FormKey ZadPiercingsVaginal = Key(DeviousAssets, 0x00023E70);
     public static readonly FormKey ZadPiercingsNipple = Key(DeviousAssets, 0x0000CA39);
-    // zadNG_PiercingNippleNewAA (devious\AudHol\piercingNSoul_1.nif): DD NG's nipple piercing mesh, which fits under a bra. The Assets
-    // armor's old zad_piercingNSoulAA (0x023E6E, devious\devices\piercingNSoul_1.nif) shows through one.
-    public static readonly FormKey NgNipplePiercingAddon = Key(DeviousExpansion, 0xA00024);
+    // DD NG's Jeweled Rings (Nipples) (Soulgem) in Devious Devices - Expansion.esm, the Autonomous nipple piercings' look: the
+    // inventory zadNG_RingsNsoulInventory, the rendered zadNG_ringsNSoul_scriptInstance (slot 51) and its ArmorAddon zadNG_RingsNSoulAA
+    // (slot 51, devious\devices\ringsNSoul_1.nif).
+    public static readonly FormKey RingsNipplePiercingInventory = Key(DeviousExpansion, 0xA10076);
+    public static readonly FormKey RingsNipplePiercingRendered = Key(DeviousExpansion, 0xA10077);
+    public static readonly FormKey RingsNipplePiercingAddon = Key(DeviousExpansion, 0xA10075);
+    // The Assets Steel bra's ArmorAddon zad_braPaddedAA (slot 56 only): the Autonomous bra copies it and adds slot 51, as DD's Black
+    // Lustrous bra addon (Expansion 0x0012D3) has both, so a piercing addon on slot 51 stays hidden under the bra.
+    public static readonly FormKey SteelBraAddon = Key(DeviousAssets, 0x000012C7);
     // Source ArmorAddon for the custom texture; only read at build time, not linked by the ESP.
     public static readonly FormKey BeltLatexBlackArmature = Key(DeviousExpansion, 0x00058633);
     public static readonly FormKey BraLatexBlackArmature = Key(DeviousExpansion, 0x0012D3);

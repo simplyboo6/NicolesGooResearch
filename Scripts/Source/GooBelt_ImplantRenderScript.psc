@@ -1,5 +1,5 @@
 Scriptname GooBelt_ImplantRenderScript extends GooBelt_DeviceRenderScript
-{A slotless, permanent goo implant; only the MCM Debug removal or an authorized script takes it off. Manual mode vibrates; Auto
+{A slotless, permanent Dwemer Implant; only the MCM Debug removal or an authorized script takes it off. Manual mode vibrates; Auto
 relief forces a climax only when arousal is high; Auto shock punishes arousal and orgasm progress; Denial keeps the wearer
 at the edge and prevents every orgasm. A worn chastity belt seals its controls; the current mode keeps running.}
 
@@ -118,18 +118,11 @@ Bool Function IsAutonomousActive()
     return loc_ab && loc_ab.IsActive()
 EndFunction
 
-; The entry is available whenever no belt seals the implant; while a belt is worn it is shown only for an active
-; contract that allowed early release, so the status/early-release entry remains reachable.
+; The entry is always available when the Master exists, belt or not: it starts a contract (BeginContractFlow refuses with a
+; notice when a foreign belt is worn) or opens the status and gear menu of an active one. A belt still seals the implant's
+; own mode and strength buttons.
 Bool Function ShowsAutonomousEntry(Actor akWearer)
-    GooBelt_AutonomousMasterScript loc_ab = AutonomousMaster()
-    if !loc_ab || !akWearer
-        return False
-    endif
-    if IsBeltWorn(akWearer)
-        ; Gear management and status stay reachable for the whole contract, even when early release is forbidden.
-        return loc_ab.IsActive()
-    endif
-    return True
+    return AutonomousMaster() && akWearer
 EndFunction
 
 ; The Autonomous Master owns the implant's vibration, shock and orgasm lock while its contract runs. These wrappers use the
@@ -174,18 +167,21 @@ Int Function MappedVibStrength()
     return 85
 EndFunction
 
+; Display helpers (StrengthName, ModeName, ModeState): every returned literal starts with a space and the
+; caller writes its label without a trailing space, so no literal can equal a script identifier. Papyrus
+; interns strings case-insensitively across scripts (AGENTS.md).
 String Function StrengthName()
     Int loc_strength = MappedVibStrength()
     if loc_strength >= 80
-        return "Very strong"
+        return " Very strong"
     elseif loc_strength >= 60
-        return "Strong"
+        return " Strong"
     elseif loc_strength >= 40
-        return "Vibrating"
+        return " Vibrating"
     elseif loc_strength >= 20
-        return "Weak"
+        return " Weak"
     endif
-    return "Very weak"
+    return " Very weak"
 EndFunction
 
 Sound Function VibrationSoundForStrength(Int aiStrength)
@@ -350,38 +346,38 @@ EndFunction
 
 String Function ModeName()
     if _mode == ModeManual
-        return "Manual"
+        return " Manual"
     elseif _mode == ModeAutoRelief
-        return "Auto relief"
+        return " Auto relief"
     elseif _mode == ModeAutoShock
-        return "Auto shock"
+        return " Auto shock"
     elseif _mode == ModeDenial
-        return "Denial"
+        return " Denial"
     endif
-    return "Off"
+    return " Off"
 EndFunction
 
 String Function ModeState()
     if _mode == ModeManual
-        return "Vibrating"
+        return " Vibrating"
     elseif _mode == ModeAutoRelief
         if _reliefActive
-            return "Relieving at maximum"
+            return " Relieving at maximum"
         elseif _reliefArmed
-            return "Armed: fires at arousal " + Round(GooBelt_Utils.ConfigFloat("ImplantReliefThreshold", ReliefThreshold))
+            return " Armed: fires at arousal " + Round(GooBelt_Utils.ConfigFloat("ImplantReliefThreshold", ReliefThreshold))
         endif
-        return "Cooling down"
+        return " Cooling down"
     elseif _mode == ModeAutoShock
-        return "Watching: arousal > " + Round(GooBelt_Utils.ConfigFloat("ImplantShockThreshold", ShockThreshold)) \
+        return " Watching: arousal > " + Round(GooBelt_Utils.ConfigFloat("ImplantShockThreshold", ShockThreshold)) \
             + " or progress > " + Round(GooBelt_Utils.ConfigFloat("ImplantShockOrgasmProgress", ShockOrgasmProgress) * 100.0) + "%"
     elseif _mode == ModeDenial
         if _denied
-            return "Denied; orgasm prevented; resumes below " \
+            return " Denied; orgasm prevented; resumes below " \
                 + Round(GooBelt_Utils.ConfigFloat("ImplantDenialResumeProgress", DenialResumeProgress) * 100.0) + "%"
         endif
-        return "Vibrating; orgasm prevented"
+        return " Vibrating; orgasm prevented"
     endif
-    return "Inactive"
+    return " Inactive"
 EndFunction
 
 String Function _GetSpecialActionsMenuText()
@@ -402,11 +398,11 @@ String Function _GetSpecialActionsMenuText()
             endif
         endif
     endif
-    loc_res += UDMTF.Text("Mode: " + ModeName())
+    loc_res += UDMTF.Text("Mode:" + ModeName())
     loc_res += UDMTF.LineBreak()
-    loc_res += UDMTF.Text("State: " + ModeState())
+    loc_res += UDMTF.Text("State:" + ModeState())
     loc_res += UDMTF.LineBreak()
-    loc_res += UDMTF.Text("Strength: " + StrengthName())
+    loc_res += UDMTF.Text("Strength:" + StrengthName())
     if loc_wearer
         loc_res += UDMTF.LineBreak()
         loc_res += UDMTF.Text("Arousal: " + Round(OrgasmSystem.GetOrgasmVariable(loc_wearer, 8)) \
@@ -434,7 +430,7 @@ Bool Function ProcessImplantChoice(Int msgChoice)
             endif
             return RunSpecialMenuLoop()
         endif
-        Debug.Notification("Dwemer Implant: " + ModeName() + " (sealed by belt).")
+        Debug.Notification("Dwemer Implant:" + ModeName() + " (sealed by belt).")
         return False
     endif
 
@@ -485,7 +481,7 @@ Bool Function ProcessImplantChoice(Int msgChoice)
                 if _mode == ModeManual || _mode == ModeDenial
                     ApplyVibe()
                 endif
-                Debug.Notification("The implant's vibration level is now " + StrengthName() + ".")
+                Debug.Notification("The implant's vibration level is now" + StrengthName() + ".")
             endif
         endif
     else
@@ -568,7 +564,7 @@ Function UpdateImplantMenu()
         UDCDmain.currentDeviceMenu_allowUselessStruggling = False
         UDCDmain.currentDeviceMenu_allowcutting = False
         UDCDmain.currentDeviceMenu_allowEscape = False
-        Debug.Notification("Dwemer Implant: " + ModeName() + " (sealed by belt).")
+        Debug.Notification("Dwemer Implant:" + ModeName() + " (sealed by belt).")
         return
     endif
 
@@ -727,9 +723,6 @@ Function UpdateDenial(Actor akWearer, Float afProgress, Float afNow)
             _denied = False
             OrgasmSystem.RemoveOrgasmChange(akWearer, ShockKey())
             ApplyVibe()
-            if akWearer == Game.GetPlayer()
-                Debug.Notification("The implant begins again.")
-            endif
         endif
         return
     endif
@@ -739,9 +732,6 @@ Function UpdateDenial(Actor akWearer, Float afProgress, Float afNow)
         _denyResumeAt = afNow + loc_cooldown
         RemoveVibe()
         ApplyShock()
-        if akWearer == Game.GetPlayer()
-            Debug.Notification("The implant stops just short of your climax.")
-        endif
     else
         StartVibSound()
     endif

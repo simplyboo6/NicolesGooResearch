@@ -24,9 +24,8 @@ other device. It is **console/debug-only** for now: there is no recipe and no qu
 - **A worn chastity belt seals its controls.** While any worn device carries `zad_DeviousBelt`:
   - its controls cannot be changed (no mode or strength change; removal is already impossible);
   - the current mode keeps running (including Auto relief and Denial);
-  - the Special menu is hidden and the device menu's lock controls are disabled, except that while
-    an Autonomous Master contract is active and early release was allowed, that contract's status/early
-    release entry stays reachable ([Autonomous Master](autonomous-master.md));
+  - the device menu's lock controls are disabled, but the Special menu and its Autonomous Master entry stay available
+    (starting a contract, or an active contract's status and gear menu; see [Autonomous Master](autonomous-master.md));
   - opening the device menu shows a notice with the current mode, e.g.
     "Implant: Auto relief (sealed by belt)."
   Removing the belt restores the controls. The menu's Struggle, Cut and Escape entries are also
@@ -58,7 +57,7 @@ Eight buttons, in fixed order (the script resolves absolute indices):
 | 3 | Auto shock | mode is not Auto shock |
 | 4 | Denial | mode is not Denial |
 | 5 | Set strength | no Autonomous Master contract is active |
-| 6 | Autonomous Master | always when no belt is worn; while belted only for an active contract that allowed early release |
+| 6 | Autonomous Master | always (a worn belt does not hide it) |
 | 7 | `(Back)` | always |
 
 There is no Remove entry in the implant menu: the implant is permanent in play, but the MCM Debug page can remove it. The [Autonomous
@@ -77,7 +76,7 @@ progress. Examples:
 - `Mode: Auto shock` / `State: Watching: arousal > 30 or progress > 30%`
 - `Mode: Denial` / `State: Vibrating; orgasm prevented`
 
-While the Special menu is hidden, the belt notice names the current mode but does not show the full status.
+Under a belt the notice names the current mode; the Special menu still shows the full status.
 
 ### Strength
 

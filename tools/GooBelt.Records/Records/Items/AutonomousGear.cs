@@ -65,7 +65,8 @@ internal static partial class Items
     public static void BuildAutonomousGear(SkyrimMod mod, SourceMods sources)
     {
         BuildAutonomousSteelPart(mod, sources, AutonomousSteelBra, FormIds.AutonomousBraInventory, FormIds.AutonomousBraRendered,
-            "GooBelt_AutonomousBra", "Autonomous Master's Steel Bra", GameForms.SteelBraInventory, GameForms.SteelBraRendered);
+            "GooBelt_AutonomousBra", "Autonomous Master's Steel Bra", GameForms.SteelBraInventory, GameForms.SteelBraRendered,
+            ownArmature: FormIds.AutonomousBraArmature);
         BuildAutonomousSteelPart(mod, sources, AutonomousSteelCollar, FormIds.AutonomousCollarInventory, FormIds.AutonomousCollarRendered,
             "GooBelt_AutonomousCollar", "Autonomous Master's Posture Collar", GameForms.SteelCollarPostureInventory,
             GameForms.SteelCollarPostureRendered);
@@ -81,8 +82,8 @@ internal static partial class Items
             GameForms.GenitalPiercingInventory, GameForms.GenitalPiercingRendered, vibrates: true);
         BuildAutonomousSteelPart(mod, sources, AutonomousNipplePiercing, FormIds.AutonomousNipplePiercingInventory,
             FormIds.AutonomousNipplePiercingRendered, "GooBelt_AutonomousNipplePiercing", "Autonomous Master's Nipple Piercings",
-            GameForms.NipplePiercingInventory, GameForms.NipplePiercingRendered, vibrates: true,
-            armatureOverride: GameForms.NgNipplePiercingAddon);
+            GameForms.RingsNipplePiercingInventory, GameForms.RingsNipplePiercingRendered, vibrates: true,
+            armatureOverride: GameForms.RingsNipplePiercingAddon);
 
         BuildAutonomousSteelPart(mod, sources, AutonomousPlugVaginal, FormIds.AutonomousPlugVaginalInventory,
             FormIds.AutonomousPlugVaginalRendered, "GooBelt_AutonomousPlugVaginal", "Autonomous Master's Vaginal Plug",
@@ -92,19 +93,42 @@ internal static partial class Items
             GameForms.IronPlugAnal, GameForms.IronPlugAnal, vibrates: true, inflates: true);
     }
 
+    // The DD record a part is modeled on: Assets, Integration or Expansion.
+    private static Armor SourceArmor(SourceMods sources, FormKey key)
+    {
+        if (key.ModKey == GameForms.DeviousAssets)
+        {
+            return sources.AssetsArmor(key);
+        }
+
+        return key.ModKey == GameForms.DeviousExpansion ? sources.ExpansionArmor(key) : sources.IntegrationArmor(key);
+    }
+
     private static void BuildAutonomousSteelPart(
         SkyrimMod mod, SourceMods sources, DeviceKind kind, FormKey inventoryKey, FormKey renderedKey,
         string editorPrefix, string name, FormKey sourceInventory, FormKey sourceRendered, bool vibrates = false,
-        bool inflates = false, FormKey? armatureOverride = null)
+        bool inflates = false, FormKey? armatureOverride = null, FormKey? ownArmature = null)
     {
         var spec = AutonomousSpec(editorPrefix, name, inventoryKey, renderedKey, kind);
-        var inventorySource = sourceInventory.ModKey == GameForms.DeviousAssets
-            ? sources.AssetsArmor(sourceInventory)
-            : sources.IntegrationArmor(sourceInventory);
+        var inventorySource = SourceArmor(sources, sourceInventory);
         var device = BuildDevice(mod, spec, inventorySource);
-        var rendered = sources.AssetsArmor(sourceRendered);
+        var rendered = SourceArmor(sources, sourceRendered);
+        // The ARMO keeps DD's own slot mask: it drives equip conflicts, while the addon's slots only affect rendering.
         device.Rendered.BodyTemplate = rendered.BodyTemplate?.DeepCopy() ?? device.Rendered.BodyTemplate;
-        if (armatureOverride is { } addon)
+        if (ownArmature is { } armatureKey)
+        {
+            // A copy of DD's addon with slot 51 added (0x200000): an addon that also claims slot 51 masks the nipple piercing
+            // addon there, as DD's Black Lustrous bra addon (Expansion 0x0012D3, slots 51 and 56) does.
+            var source = sources.AssetsArmature(rendered.Armature.Single().FormKey);
+            if (source.FormKey != GameForms.SteelBraAddon)
+            {
+                throw new InvalidOperationException($"the Steel bra links {source.FormKey}, expected {GameForms.SteelBraAddon}");
+            }
+
+            var copy = CopyArmature(mod, source, armatureKey, editorPrefix + "AA", (BipedObjectFlag)0x200000, (BipedObjectFlag)0);
+            device.Rendered.Armature.Add(new FormLink<IArmorAddonGetter>(copy.FormKey));
+        }
+        else if (armatureOverride is { } addon)
         {
             device.Rendered.Armature.Add(new FormLink<IArmorAddonGetter>(addon));
         }

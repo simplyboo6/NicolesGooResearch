@@ -168,9 +168,19 @@ internal static class AutonomousMasterVerifier
                 rendered.BodyTemplate?.FirstPersonFlags == slot);
             if (renderedKey == FormIds.AutonomousNipplePiercingRendered)
             {
-                // The Assets armor's zad_piercingNSoulAA mesh shows through a bra; DD NG's AudHol mesh fits under it.
-                context.Check("the Autonomous nipple piercings use DD NG's zadNG_PiercingNippleNewAA armature alone",
-                    rendered.Armature.Select(link => link.FormKey).SequenceEqual([GameForms.NgNipplePiercingAddon]));
+                // DD NG's Jeweled Rings (Nipples) (Soulgem): the inventory model, the rendered slot and the addon all come from it.
+                context.Check("the Autonomous nipple piercings use DD NG's zadNG_RingsNSoulAA armature (Expansion 0xA10075) alone",
+                    rendered.Armature.Select(link => link.FormKey).SequenceEqual([GameForms.RingsNipplePiercingAddon]));
+            }
+
+            if (renderedKey == FormIds.AutonomousBraRendered)
+            {
+                // The addon claims slots 51 and 56 so it covers the nipple piercings (slot 51); the ARMO keeps only 56 (checked above), as
+                // ARMO slots drive equip conflicts and would unequip the piercings.
+                var addon = mod.ArmorAddons.SingleOrDefault(candidate => candidate.FormKey == FormIds.AutonomousBraArmature);
+                context.Check("the Autonomous bra links only its own ArmorAddon copy, which claims exactly slots 51 and 56",
+                    addon is not null && rendered.Armature.Select(link => link.FormKey).SequenceEqual([FormIds.AutonomousBraArmature])
+                    && addon.BodyTemplate?.FirstPersonFlags == (BipedObjectFlag)0x04200000);
             }
             foreach (var keyword in new[]
             {
@@ -296,6 +306,44 @@ internal static class AutonomousMasterVerifier
         }
 
         var source = File.ReadAllText(controller);
+        var gearMenu = source.IndexOf("Function ManageAutonomousGear()", StringComparison.Ordinal);
+        var gearMenuBody = gearMenu < 0 ? "" : source[gearMenu..source.IndexOf("EndFunction", gearMenu, StringComparison.Ordinal)];
+        context.Check("the gear menu shows once per opening (no loop) and acts only on the four purchase buttons",
+            gearMenuBody.Length > 0 && !gearMenuBody.Contains("while", StringComparison.OrdinalIgnoreCase)
+            && gearMenuBody.Contains("loc_pick >= 0 && loc_pick < 4", StringComparison.Ordinal)
+            && gearMenuBody.Contains("You wear all of the Master's steel.", StringComparison.Ordinal));
+        context.Check("Composure fails on SprintStart (registered with the directive and again on load) and on a sprint seen by the tick",
+            source.Contains("RegisterForAnimationEvent(akPlayer, \"SprintStart\")", StringComparison.Ordinal)
+            && source.Contains("Event OnAnimationEvent(ObjectReference akSource, String asEventName)", StringComparison.Ordinal)
+            && source.Contains("UnregisterForAnimationEvent(akPlayer, \"SprintStart\")", StringComparison.Ordinal)
+            && source.Contains("loc_directive == DirectiveComposure && akPlayer.IsSprinting()", StringComparison.Ordinal)
+            && source.Contains("WatchSprint(loc_player)", StringComparison.Ordinal));
+        var equipScriptPath = Path.Combine(repoRoot, "Scripts", "Source", "GooBelt_AutonomousEquipScript.psc");
+        var equipSource = File.Exists(equipScriptPath) ? File.ReadAllText(equipScriptPath) : "";
+        context.Check("the Autonomous equip script offers the confirmed removal only outside a contract and otherwise uses UD's menu",
+            equipSource.Contains("Function DeviceMenu(Int msgChoice = 0)", StringComparison.Ordinal)
+            && equipSource.Contains("!(loc_ab && loc_ab.IsActive())", StringComparison.Ordinal)
+            && equipSource.Contains("deviceRendered.HasKeyword(GooBelt_Utils.AutonomousGearKeyword())", StringComparison.Ordinal)
+            && equipSource.Contains("McmRemoveAutonomousGearMsgId()", StringComparison.Ordinal)
+            && equipSource.Contains("GooBelt_Utils.EnqueueRemoval(deviceInventory, deviceRendered)", StringComparison.Ordinal)
+            && equipSource.Contains("parent.DeviceMenu(msgChoice)", StringComparison.Ordinal));
+        var utilsSource = File.ReadAllText(Path.Combine(repoRoot, "Scripts", "Source", "GooBelt_Utils.psc"));
+        context.Check("a scripted removal stops when a newer copy of the device was locked, and one MCM click queues one removal",
+            utilsSource.Contains("UD_CustomDevice_RenderScript Function LiveUdDevice(", StringComparison.Ordinal)
+            && utilsSource.Contains("loc_replaced = loc_original && loc_live && loc_live != loc_original", StringComparison.Ordinal)
+            && utilsSource.Contains("FormListAdd(loc_player, RemovalInventoryKey(), akInventory, False)", StringComparison.Ordinal)
+            && utilsSource.Contains("FormListAdd(loc_player, RemovalRenderedKey(), akRendered, False)", StringComparison.Ordinal));
+        context.Check("the Master refuses to start a contract or fit a piece while an Autonomous removal is queued or running",
+            source.Contains("Bool Function GearRemovalPending(Actor akPlayer)", StringComparison.Ordinal)
+            && source.Contains("The Master's gear is still being removed.", StringComparison.Ordinal)
+            && source.Contains("GooBelt_Utils.IsDeviceRemovalInProgress(akPlayer, loc_inventory[loc_index])", StringComparison.Ordinal)
+            && source.Split("GearRemovalPending(").Length - 1 >= 4);
+        var mcmSource = File.ReadAllText(Path.Combine(repoRoot, "Scripts", "Source", "GooBelt_MCMConfigScript.psc"));
+        var mcmGear = mcmSource.IndexOf("Function RemoveAutonomousGear(", StringComparison.Ordinal);
+        context.Check("the MCM queues an Autonomous gear removal without refusing during a contract",
+            mcmGear >= 0
+            && !mcmSource[mcmGear..mcmSource.IndexOf("EndFunction", mcmGear, StringComparison.Ordinal)].Contains("IsActive()", StringComparison.Ordinal)
+            && !mcmSource.Contains("The contract must end before the Master's gear", StringComparison.Ordinal));
         context.Check("the controller is a Conditional Quest script so the Set strength MESG can read ActiveState",
             source.Contains("Scriptname GooBelt_AutonomousMasterScript extends Quest Conditional", StringComparison.Ordinal)
             && source.Contains("Bool Property ActiveState Auto Conditional", StringComparison.Ordinal));

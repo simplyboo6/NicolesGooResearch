@@ -151,12 +151,12 @@ Int Function DcWardCharmId() Global
     return 0x845
 EndFunction
 
-; The Goo Vibrating Implant's inventory item. [GooBelt.esp]
+; The Dwemer Implant's inventory item. [GooBelt.esp]
 Int Function ImplantInventoryId() Global
     return 0xAF2
 EndFunction
 
-; The Goo Vibrating Implant's rendered device. [GooBelt.esp]
+; The Dwemer Implant's rendered device. [GooBelt.esp]
 Int Function ImplantRenderedId() Global
     return 0xAF3
 EndFunction

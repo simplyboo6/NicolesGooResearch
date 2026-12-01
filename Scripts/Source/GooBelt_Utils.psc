@@ -403,12 +403,37 @@ Function FinishUDRemoval(Actor akActor, UDCustomDeviceMain akMain, UD_CustomDevi
         return
     endif
 
+    ; Acts only on this UD instance (removeDevice and unregisterDevice take the script, not a keyword). Play-test evidence for the
+    ; scope: after the MCM removal of the Autonomous nipple piercings, the player's own Jeweled Rings (Nipples) (Soulgem) were
+    ; unequipped by DD ("Starting unequip operation for zad_DeviousPiercingsNipple") 15 s after being equipped, while this
+    ; forced cleanup of the stale entry was still pending (cause not pinned; see PLAN.md).
     Debug.Trace("GooBelt: " + asLabel + " forced UD's cleanup of " + akDevice.deviceInventory + " after the " \
         + UDRemovalWaitSeconds() + " s timeout")
     akDevice.removeDevice(akActor)
     if akMain.isRegistered(akActor)
         akMain.getNPCSlot(akActor).unregisterDevice(akDevice)
     endif
+EndFunction
+
+; The registered UD device of akInventory on akActor that is still live (not unlocked, not removed), or None. UD can keep an old
+; unlocked entry in the slot ahead of a re-fitted copy of the same item, which getDeviceByInventory then returns first.
+UD_CustomDevice_RenderScript Function LiveUdDevice(Actor akActor, UDCustomDeviceMain akMain, Armor akInventory) Global
+    if !akMain || !akActor || !akInventory || !akMain.isRegistered(akActor)
+        return None
+    endif
+    UD_CustomDevice_NPCSlot loc_slot = akMain.getNPCSlot(akActor)
+    if !loc_slot || !loc_slot.UD_equipedCustomDevices
+        return None
+    endif
+    Int loc_index = 0
+    while loc_index < loc_slot.UD_equipedCustomDevices.Length
+        UD_CustomDevice_RenderScript loc_device = loc_slot.UD_equipedCustomDevices[loc_index]
+        if loc_device && loc_device.deviceInventory == akInventory && !loc_device.IsUnlocked && !loc_device._isRemoved
+            return loc_device
+        endif
+        loc_index += 1
+    endwhile
+    return None
 EndFunction
 
 ; One removal pass: unlocks a worn device through UD (so the render script runs its own removal) and waits until it is
@@ -594,23 +619,43 @@ Bool Function RemoveDeviceWithRetries(Actor akActor, UDCustomDeviceMain akMain, 
         return True
     endif
 
+    ; The device is identified by its base forms, so a copy locked while this removal still runs (play-test: the belt re-fitted
+    ; by a new contract 15 s into the removal of the old one, then taken off by retry 2/3) would be removed too. Remember the
+    ; UD instance this removal started with and stop as soon as a different live instance of the same inventory item exists.
+    UD_CustomDevice_RenderScript loc_original = LiveUdDevice(akActor, akMain, akInventory)
+    if !loc_original
+        loc_original = FindUdDevice(akActor, akMain, akInventory, akRendered)
+    endif
+
     if abAuthorize
         AuthorizeRemoval(akActor)
     endif
     Int loc_attempt = 0
-    while loc_attempt < aiAttempts && IsDevicePresent(akActor, akInventory, akRendered, akKeyword, abCountInventory)
-        loc_attempt += 1
-        if loc_attempt > 1
-            Debug.Trace("GooBelt: " + asLabel + " retry " + loc_attempt + "/" + aiAttempts + " removing " \
-                + akInventory)
+    Bool loc_replaced = False
+    while !loc_replaced && loc_attempt < aiAttempts \
+        && IsDevicePresent(akActor, akInventory, akRendered, akKeyword, abCountInventory)
+        UD_CustomDevice_RenderScript loc_live = LiveUdDevice(akActor, akMain, akInventory)
+        loc_replaced = loc_original && loc_live && loc_live != loc_original
+        if loc_replaced
+            ; The target of this removal is gone and the newer copy is not ours to touch.
+            Debug.Trace("GooBelt: " + asLabel + " stops removing " + akInventory + ": a newer copy was locked since it started")
+        else
+            loc_attempt += 1
+            if loc_attempt > 1
+                Debug.Trace("GooBelt: " + asLabel + " retry " + loc_attempt + "/" + aiAttempts + " removing " \
+                    + akInventory)
+            endif
+            RemoveDeviceOnce(akActor, akMain, akInventory, akRendered, akKeyword, abDestroy, afTimeoutSeconds, \
+                afPollSeconds, afSettleSeconds, asLabel)
         endif
-        RemoveDeviceOnce(akActor, akMain, akInventory, akRendered, akKeyword, abDestroy, afTimeoutSeconds, \
-            afPollSeconds, afSettleSeconds, asLabel)
     endwhile
     if abAuthorize
         RevokeRemoval(akActor)
     endif
 
+    if loc_replaced
+        return True
+    endif
     if IsDevicePresent(akActor, akInventory, akRendered, akKeyword, abCountInventory)
         Debug.Trace("GooBelt: " + asLabel + " could not remove " + akInventory + " after " + aiAttempts \
             + " attempt(s)")
@@ -690,6 +735,27 @@ EndFunction
 ; GooBelt_WardedMonitorScript.ExtendLockout read it so a repair never starts or extends the Warded lockout.
 String Function RepairingKey() Global
     return "GooBelt_LockRepairing"
+EndFunction
+
+; The deferred-removal queue shared by the MCM and the Autonomous inventory items: the one-second implant ticker runs
+; GooBelt_MCMConfigScript.ProcessPendingRemovals once no menu is open, so a removal never runs inside a menu.
+Function EnqueueRemoval(Form akInventory, Form akRendered) Global
+    Actor loc_player = Game.GetPlayer()
+    if !loc_player || !akInventory || !akRendered
+        return
+    endif
+    ; No duplicates: one click queues one removal, and a second pass over an already removed device would only race a refit.
+    StorageUtil.FormListAdd(loc_player, RemovalInventoryKey(), akInventory, False)
+    StorageUtil.FormListAdd(loc_player, RemovalRenderedKey(), akRendered, False)
+    Debug.Notification("The removal will run when the menu closes.")
+EndFunction
+
+String Function RemovalInventoryKey() Global
+    return "GooBelt_MCM_RemovalInventory"
+EndFunction
+
+String Function RemovalRenderedKey() Global
+    return "GooBelt_MCM_RemovalRendered"
 EndFunction
 
 ; Keyword on every Autonomous Master's summoned Steel piece, plug and piercing. It lets their equip script tell our own set
