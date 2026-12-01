@@ -693,6 +693,13 @@ Autonomous Master fixes (0.3.191)
   Expect: page names and headers in Title Case, options and values in sentence case, nothing starting lowercase;
       the Autonomous Master's Gear header lists Remove belt, Remove steel bra, and so on.
 
+Fast MCM removal of the Autonomous Master's items (0.3.197)
+  Do: with the Autonomous Master's items worn, remove four of them in a row through the MCM.
+  Expect: each one finishes in about 3-5 s (no 15-20 s per item); Papyrus.0.log "forced UD's cleanup ... after" now
+      shows about 2 s instead of 10 s.
+  Do: after removing a glove or boot device, equip a weapon in each hand.
+  Expect: weapons can still be equipped (a forced cleanup while UD's removal was in flight once blocked this).
+
 Pet start and cancel (0.3.196)
   Do: in a town or home with open floor, wait for a Pet task.
   Expect: the pet suit locks on, a visible mark appears within sight, and only then the popup shows.

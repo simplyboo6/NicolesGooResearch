@@ -285,6 +285,13 @@ Float Function UDRemovalWaitSeconds() Global
     return 10.0
 EndFunction
 
+; How long FinishUDRemoval keeps waiting once the rendered armor is already off the actor. The visible removal has then
+; finished (play-test: the device is off about 1 s after the unlock), and UD never marks our scripted removals done, so
+; waiting the full UDRemovalWaitSeconds() only added about 10 s per item. A short settle still lets a late UD callback run.
+Float Function UDRemovalGoneWaitSeconds() Global
+    return 2.0
+EndFunction
+
 ; How long to wait for a device to appear or vanish before carrying on, in real seconds, and how often to look.
 Float Function DeviceTimeoutSeconds() Global
     return 15.0
@@ -379,8 +386,10 @@ EndFunction
 ; UD often never runs removeDevice after scripted removals, leaving an entry marked unlocked that a later re-lock sits
 ; behind (getDeviceByInventory returns the first match). Waits for UD's own removal first: forcing removeDevice and
 ; unregisterDevice while UD's was still in flight (seen in a play-test on boots and gloves) is reasoned, unverified, to leave
-; the player unable to equip weapons until the next animation. Only a removal UD has not finished after the timeout is
-; forced. No-op when UD already finished.
+; the player unable to equip weapons until the next animation. While the rendered armor is still on the actor UD's removal
+; is genuinely in flight, so the full UDRemovalWaitSeconds() applies. A render that is already gone means the visible
+; removal finished, so only UDRemovalGoneWaitSeconds() is waited before forcing. Only a removal UD has not finished after
+; that is forced. No-op when UD already finished.
 Function FinishUDRemoval(Actor akActor, UDCustomDeviceMain akMain, UD_CustomDevice_RenderScript akDevice, \
     String asLabel) Global
     if !akMain || !akDevice.IsUnlocked || akDevice._isRemoved
@@ -389,9 +398,14 @@ Function FinishUDRemoval(Actor akActor, UDCustomDeviceMain akMain, UD_CustomDevi
 
     ; Finished means UD marked the device removed or dropped its entry from the actor's slot.
     Float loc_waited = 0.0
+    Float loc_limit = UDRemovalWaitSeconds()
     while !akDevice._isRemoved && FindUdDevice(akActor, akMain, akDevice.deviceInventory, \
         akDevice.deviceRendered) == akDevice \
-        && loc_waited < UDRemovalWaitSeconds()
+        && loc_waited < loc_limit
+        ; Rechecked each step: the render can come off while UD's removal runs. Devices without a rendered armor keep the full wait.
+        if akDevice.deviceRendered && akActor.GetItemCount(akDevice.deviceRendered) == 0
+            loc_limit = UDRemovalGoneWaitSeconds()
+        endif
         Utility.Wait(0.2)
         loc_waited += 0.2
     endwhile
@@ -407,8 +421,8 @@ Function FinishUDRemoval(Actor akActor, UDCustomDeviceMain akMain, UD_CustomDevi
     ; scope: after the MCM removal of the Autonomous nipple piercings, the player's own Jeweled Rings (Nipples) (Soulgem) were
     ; unequipped by DD ("Starting unequip operation for zad_DeviousPiercingsNipple") 15 s after being equipped, while this
     ; forced cleanup of the stale entry was still pending (cause not pinned; see PLAN.md).
-    Debug.Trace("GooBelt: " + asLabel + " forced UD's cleanup of " + akDevice.deviceInventory + " after the " \
-        + UDRemovalWaitSeconds() + " s timeout")
+    Debug.Trace("GooBelt: " + asLabel + " forced UD's cleanup of " + akDevice.deviceInventory + " after " \
+        + loc_waited + " s (limit " + loc_limit + " s)")
     akDevice.removeDevice(akActor)
     if akMain.isRegistered(akActor)
         akMain.getNPCSlot(akActor).unregisterDevice(akDevice)
