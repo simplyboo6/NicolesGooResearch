@@ -677,13 +677,13 @@ Autonomous Master fixes (0.3.191)
   Expect: each fit finishes within about 2 s (no 15 s wait); Papyrus.0.log has no "Error getting script for
       [Armor 0xAF3]" while the implant installs.
   Do: open Manage the Master's gear.
-  Expect: a button hides once its piece is worn and the menu closes after one purchase and does not reappear (open it
-      again for the next piece); with all four worn it does not open and shows "You wear all of the Master's
-      steel." The remaining buttons still buy the right piece (hidden buttons keep their index).
+  Expect: a button hides once its piece is worn or being fitted (superseded in 0.3.195: the menu stays up after each
+      purchase; see "Menus stay open"). The remaining buttons still buy the right piece (hidden buttons keep their
+      index).
   Do: wear the Autonomous bra.
   Expect: the nipple piercings are hidden under the bra.
   Do: check the status menu with no contract, then start one.
-  Expect: Favor is 0 and not shown outside a contract; inside, the menu shows Remaining, Favor and Demerits.
+  Expect: Favor is 0 and not shown outside a contract; inside, the menu shows Remaining and Favor.
   Do: wear the whole steel set with a long sentence, then a short one.
   Expect: total gear Favor is exactly min(50% of the rolled sentence, 3 days) worth, at 50 Favor per day; the belt pays none.
   Do: Spend Favor, Remove a day (50 Favor), then Allow an orgasm (25 Favor) while an orgasm is prevented.
@@ -693,16 +693,41 @@ Autonomous Master fixes (0.3.191)
   Expect: page names and headers in Title Case, options and values in sentence case, nothing starting lowercase;
       the Autonomous Master's Gear header lists Remove belt, Remove steel bra, and so on.
 
+Failure Favor penalty and health-damaging punishment (0.3.195)
+  Do: at full health, fail a directive (for example sprint during Composure) and note Favor, Remaining and Health.
+  Expect: Favor drops by 5/12.5/25/50 (Lenient/Standard/Strict/Merciless) and may go below 0; Remaining is unchanged;
+      each discipline shock also takes about 15% of max Health.
+  Do: with Favor below 50, open Spend Favor and try Remove a day.
+  Expect: "You need 50 Favor to remove a day." and nothing is charged; the status shows the negative Favor with its sign.
+  Do: repeat failures at low health (use a Merciless contract for two shocks per failure).
+  Expect: Health stops at about 10% of max and the player never dies; no damage while bleeding out.
+
+Menus stay open, background gear fit (0.3.195)
+  Do: open the implant's Special menu, Autonomous Master, Manage the Master's gear, and buy the bra.
+  Expect: the bra popup, then the gear menu returns at once without the bra button; the bra and nipple piercings
+      lock about a second later. (This also checks that hidden buttons keep their index and that the menu reads the
+      pending globals.)
+  Do: buy the collar and then the arm cuffs in quick succession.
+  Expect: both fit, one after the other, and each button disappears the moment it is picked.
+  Do: put a foreign collar on (or otherwise block the slot) just after picking the collar.
+  Expect: "The Autonomous Master's posture collar would not settle." (or the slot refusal); nothing is charged and the
+      collar button returns.
+  Do: pick a piece and load a save immediately.
+  Expect: no stuck hidden button after the load (the button is back unless the piece was already worn).
+  Do: open Spend Favor and spend twice.
+  Expect: the menu stays up after each spend with Favor and Remaining updated; Back returns to the status menu.
+  Do: from the status menu open the gear menu or Spend Favor, then press Back.
+  Expect: the status menu returns (with current numbers); Back from the status menu returns to the Special menu.
+  Do: choose End contract (early release).
+  Expect: the contract ends and every menu closes.
+
 Bra fitted popup (0.3.194)
   Do: open the implant's Special menu, Autonomous Master, Manage the Master's gear, and equip the bra.
   Expect: a blocking popup "The bra squeezes tightly around your chest. You feel a sharp stinging from your nipples as
-      they're pulled into the bra, locking them in place." with one OK button (not a corner notification); the
-      chain closes after OK, as in 0.3.193.
+      they're pulled into the bra, locking them in place." with one OK button (not a corner notification); after OK
+      the gear menu shows again without the bra button (0.3.195).
 
-Gear menu closes the whole chain, implant removal in a contract (0.3.193)
-  Do: open the implant's Special menu, Autonomous Master, Manage the Master's gear, and equip the bra.
-  Expect: the bra is fitted and no menu re-appears (neither the status menu nor the Special menu). Choosing Back
-      from the gear menu still returns to the Special menu.
+Implant removal in a contract (0.3.193; its gear-menu step is superseded by "Menus stay open" in 0.3.195)
   Do: during a contract, open the MCM Debug page and remove the Dwemer Implant (confirm it).
   Expect: no "End the contract" refusal; the implant is removed after the MCM closes, and the contract ends on the
       Master's next tick (no implant left to wear).
@@ -723,12 +748,9 @@ MCM text, Dwemer Implant wording and denial notices (0.3.192)
   Do: set the implant to Denial mode and let arousal climb through several edge cycles.
   Expect: only the mode-select notice appears ("The implant holds you at the edge; orgasm is prevented."); no
       notification appears when the implant stops short of the climax or when it begins again.
-  Do: during a contract, open Manage the Master's gear and buy one piece.
-  Expect: the piece is fitted and the menu closes; it does not reopen by itself. Choosing Back, or closing the menu,
-      buys nothing.
   Do: during an Autonomous Master contract with Composure active (after its start grace), sprint for a moment, even
       for under a second; then repeat with a Stillness directive.
-  Expect: Composure fails at once ("The Master is displeased.", a demerit) and does not restart its 60 s; Stillness
+  Expect: Composure fails at once ("The Master is displeased.", a Favor penalty) and does not restart its 60 s; Stillness
       only resets its progress. (The SprintStart event name is reasoned, unverified in game: if a short sprint is
       still missed, the tick still fails Composure within a second.)
   Do: with a contract running, open the MCM Debug page and remove the belt, a plug and the genital piercing.

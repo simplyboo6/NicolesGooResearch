@@ -147,7 +147,7 @@ internal static class EspVerifier
         context.Check("one Autonomous Master pet mark activator", mod.Activators.Count(activator => activator.EditorID == "GooBelt_AutonomousPetMark") == 1);
         context.Check("Nicole NPC record appears once", mod.Npcs.Count(npc => npc.EditorID == "GooBelt_Nicole") == 1);
         context.Check("Nicole is the only NPC record, with no vanilla NPC overrides", mod.Npcs.Count == 1);
-        context.Check("fourteen globals (the eleven of the belt and quests and the three the marriage script mirrors)", mod.Globals.Count == 14);
+        context.Check("eighteen globals (the eleven of the belt and quests, the three the marriage script mirrors and the four Autonomous gear pending globals)", mod.Globals.Count == 18);
         context.Check("165 dialogue topics (29, plus nine for The Pure Goo Suit, the dismiss topic override, the fallback topic, the three commentary topics, the 27 of Nicole's follower quest, the four of the marriage proposal, the farmhouse choice, the kids topic the 70 marriage topic overrides and the one ring conversation topic, the six device-control barks, the Elope topic, the two divorce lines and the nine chained force-greet topics)", mod.DialogTopics.Count == 165);
         context.Check("two spell records (the analysis spell and the bondage combat ability)", mod.Spells.Count == 2);
         context.Check("two magic effect records (the analysis effect and the bondage combat effect)", mod.MagicEffects.Count == 2);

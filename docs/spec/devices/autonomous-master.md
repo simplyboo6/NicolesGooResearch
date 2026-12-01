@@ -45,14 +45,19 @@ the implant's vibration strength randomly and hides the implant's Set strength
 entry while the contract runs; strength is therefore not player-controlled
 during the contract.
 
-| Strictness | Sentence roll (days) | Directive interval | Success Favor | Demerit days | Failure effect |
+| Strictness | Sentence roll (days) | Directive interval | Success Favor | Failure Favor | Failure effect |
 | --- | --- | --- | --- | --- | --- |
-| Lenient | 1–4 | 5–8 min | 6 | 0.10 | 1 shock |
-| Standard | 1–7 | 3–6 min | 5 | 0.25 | 1 shock |
-| Strict | 2–9 | 2–4 min | 4 | 0.50 | 1 shock + 1 inflation |
-| Merciless | 3–10 | 1–2 min | 3 | 1.00 | 2 shocks + inflation |
+| Lenient | 1–4 | 5–8 min | 6 | -5 | 1 shock |
+| Standard | 1–7 | 3–6 min | 5 | -12.5 | 1 shock |
+| Strict | 2–9 | 2–4 min | 4 | -25 | 1 shock + 1 inflation |
+| Merciless | 3–10 | 1–2 min | 3 | -50 | 2 shocks + inflation |
 
-- `MaxSentenceDays = 30`; demerits and confinement can extend the sentence past
+- Each punishment shock (the Failure effect column; directive, Pet and confinement discipline only) also damages 15% of the
+  player's maximum Health, but never takes Health below 10% of the maximum, so a punishment cannot kill; nothing is damaged
+  while the player is dead or bleeding out. Denial and auto-shocks do no health damage.
+- Failure Favor is `FavorPerDay` (50) times 0.10 / 0.25 / 0.50 / 1.00 days, the worth the old sentence extension had; a failure
+  no longer extends the sentence. Favor may go below 0.
+- `MaxSentenceDays = 30`; confinement extensions can extend the sentence past
   its roll up to the cap.
 - Earned-release cadence: Lenient 2, Standard 3, Strict 4, Merciless 5
   successful directives per release credit (see Denial below).
@@ -72,17 +77,17 @@ during the contract.
 - The sentence clock continues in dungeons and combat; only tasks and denial
   pause there (see Safety).
 - `ServedDays` accumulates every counted service day, including time served on
-  demerit and confinement extensions. It drives the deactivation reward.
+  confinement extensions. It drives the deactivation reward.
 - Favor is the single economy and exists only inside a contract: it starts at 0 and is reset again when the contract ends.
-  Directive successes, kept-gear Favor and gear purchases add Favor; a demerit adds its sentence days. Nothing converts Favor
+  Directive successes, kept-gear Favor and gear purchases add Favor; a directive or Pet failure takes its Failure Favor, and the balance may go negative (new Favor adds on top, and while it is below a price both purchases are refused). Nothing converts Favor
   automatically; the player spends it from the status menu's **Spend Favor** (`GooBelt_AutonomousSpendMsg`, loops until Back):
   - **Remove a day (50 Favor):** subtracts one day from the remaining sentence (clamped at 0; the normal tick then completes
     the contract). Refused with a notification below 50 Favor.
   - **Allow an orgasm (25 Favor):** refused without a charge while a release is already active or when nothing is
     preventing the orgasm. An active denial is ended first without the random credit release, then a release starts. A paid
     release (`ReleasePaid`) never consumes a release credit, so the credit count is unchanged.
-- The status menu (`GooBelt_AutonomousStatusMsg` / `StatusBackMsg`) shows `Remaining: %.1f days`, `Favor` and `Demerits`
-  and offers End contract (early release, only when allowed), Spend Favor, Manage the Master's gear and Back. Fitting a piece from the gear menu closes the whole menu chain (status and Special menus); Back from the gear menu returns as before. The MCM
+- The status menu (`GooBelt_AutonomousStatusMsg` / `StatusBackMsg`) shows `Remaining: %.1f days` and `Favor` (rounded to the nearest whole number, halves away from zero, so negatives show their sign)
+  and offers End contract (early release, only when allowed), Spend Favor, Manage the Master's gear and Back. A Message box closes on every click, so "staying open" means the menu is shown again at once after each choice: the status menu (with fresh Remaining, and Favor), Spend Favor and the gear menu all re-show until Back, and Back goes up one level (gear menu to status menu to the implant Special menu). Only End contract closes the whole chain. The MCM
   status text shows the same figures; the implant header and notifications show approximations.
 
 ## Confinement
@@ -157,8 +162,8 @@ starts in danger; an active one pauses there. There is no Edge directive.
 | Pet | reach the placed mark within 180 s | within ~150 units of the mark | see below |
 
 Success grants the strictness Favor value and a short tease pulse (the worn plugs and piercings).
-Failure adds a demerit, its sentence extension, and the strictness discipline
-effect. No task deals health damage.
+Failure takes the strictness Failure Favor (no sentence extension) and applies the strictness discipline
+effect; each discipline shock also costs 15% of max Health down to a 10% floor (see the strictness table).
 
 ### Pet
 
@@ -196,7 +201,7 @@ safety abort and contract end.
 still in effect. Remove the suit and mark; grant `+8 Favor`; count a directive
 success for release credits.
 
-**Ordinary failure** (timeout, leaving the safe cell, mark lost): add a demerit,
+**Ordinary failure** (timeout, leaving the safe cell, mark lost): take the Failure Favor,
 apply the discipline effect, and leave the suit on for the MCM's Pet failure
 linger (default 3 minutes; 0 removes it immediately). The linger is real time and pauses in menus/sleep. During it the
 suit remains unremovable, the Master issues no new directives or denial
@@ -204,8 +209,8 @@ sessions, and the suit is scripted-removed at expiry. The linger is persisted
 and resumes after a load. The duration is the MCM value
 `GooBelt_Config_AutonomousPetLingerMinutes` (StorageUtil, default 3).
 
-**Safety abort** (combat, a dungeon/hostile location, or death): remove the suit, mark and linger immediately, with no demerit.
-If the suit is force-removed during the task, the **Pet task only** fails; the contract continues and the no-demerit path removes the mark and clears the directive without awarding Favor. Leaving the safe cell/location or losing the mark is an ordinary failure, not a safety abort.
+**Safety abort** (combat, a dungeon/hostile location, or death): remove the suit, mark and linger immediately, with no Favor penalty.
+If the suit is force-removed during the task, the **Pet task only** fails; the contract continues and the no-penalty path removes the mark and clears the directive without awarding Favor. Leaving the safe cell/location or losing the mark is an ordinary failure, not a safety abort.
 
 The suit can coexist with the rest of the Autonomous Master's set unless a real body-slot conflict exists; if a conflicting suit/heavy bondage is already worn, Pet is skipped.
 
@@ -242,9 +247,17 @@ piercings use the DD piercing models. No DD art is copied or shipped.
   leg cuffs, so wearing everything pays exactly the cap.
 - Gear kept at contract start grants its Favor with the kept-devices popup (which reports the rounded total) and is not
   charged again.
-- The gear menu (`GooBelt_AutonomousGearMsg`) shows once and closes after the pick (one piece per opening). Each of the
-  four buttons is hidden while its piece is worn (`GetItemCount(rendered) == 0` on the player); Back is button 4. When all
-  four are worn it does not open and shows "You wear all of the Master's steel." Fitting the bra shows its squeeze text ("The bra squeezes tightly around your chest. ...") as a blocking
+- The gear menu (`GooBelt_AutonomousGearMsg`) is shown again immediately after each pick, until Back (button 4). Each of the
+  four buttons has two ANDed conditions: its piece is not worn (`GetItemCount(rendered) == 0` on the player) and its pending
+  global is 0 (`GetGlobalValue`, `GooBelt_Autonomous{Bra,Collar,ArmCuffs,LegCuffs}Pending`, 0.3.195). A pick validates
+  synchronously (contract active, slot free, not worn, 100 Septims unless already paid; a refusal notifies and re-shows the menu),
+  sets the pending global (the button disappears at once), shows the bra popup for the bra, queues the piece (StorageUtil int
+  list) and wakes a background fitter (mod event `GooBelt_AutonomousFitGear`, `OnFitGearEvent`). The fitter fits one piece at a
+  time (the shared fit-wait list is cleared per lock), then pays, fits the nipple piercings for the bra and awards Favor; it then
+  clears the pending global (the worn check now hides the button). A failed fit clears the pending global and notifies "The
+  Autonomous Master's <piece> would not settle." with nothing charged. The queue, busy flag and pending globals are cleared at
+  contract start, at contract end and on every load (a load loses the in-flight thread; nothing is re-queued). When all four are
+  worn or pending only Back remains and the menu is still shown until the player leaves it (no early exit). Fitting the bra shows its squeeze text ("The bra squeezes tightly around your chest. ...") as a blocking
   popup (`GooBelt_AutonomousBraFittedMsg`, one OK button, `Message.Show`), not a notification, so it cannot stack under a menu. Whether hidden buttons keep their `Show` index is reasoned, unverified in game.
 - The nipple piercings are DD NG's Jeweled Rings (Nipples) (Soulgem) (`Devious Devices - Expansion.esm`: inventory
   `zadNG_RingsNsoulInventory` `0xA10076`, rendered `zadNG_ringsNSoul_scriptInstance` `0xA10077`, slot 51, addon
@@ -270,7 +283,7 @@ piercings use the DD piercing models. No DD art is copied or shipped.
 - The MCM's Remove actions (including the implant's) are debug options and also work during a contract (scripted removals pass the seal); removing the implant ends the contract on the Master's next tick. The Master
   re-fits a removed mandatory piece (belt, plugs, genital piercing) on its next retry while the contract runs.
 - While the belt is worn the implant keeps prevent-orgasm asserted outside a granted release and auto-shocks high
-  progress; there are no unauthorized-orgasm demerits.
+  progress; there are no unauthorized-orgasm penalties.
 
 ## Completion, deactivation and reward
 
@@ -305,7 +318,7 @@ The MCM infrastructure is in [mcm](../mcm.md). Add an **Autonomous Master** page
 | Remove belt | — | under the Autonomous Master's Gear header; keyless scripted removal, destroys the belt; the other items have Remove steel bra, Remove posture collar, Remove arm cuffs, Remove leg cuffs, Remove genital piercing, Remove nipple piercings, Remove vaginal plug and Remove anal plug |
 | End contract (debug) | — | shown while active only; ends without reward; cleans up Pet |
 | Complete contract (debug) | — | shown while active only; sets the sentence to 0 and runs the normal completion/reward |
-| Status | — | active/completed, exact remaining days, Favor, demerits, strictness, confinement, early release, release credits, Pet linger, denial state |
+| Status | — | active/completed, exact remaining days, Favor, strictness, confinement, early release, release credits, Pet linger, denial state |
 
 The page is added to the existing MCM quest and config script; it calls the
 controller's public API. It must not grant the reward for the debug end.
@@ -314,7 +327,7 @@ controller's public API. It must not grant the reward for the debug end.
 
 Contract state lives in `StorageUtil` on the player under `GooBelt.Autonomous.*`:
 `Active`, `Completed`, `Starting`, `StartFittedBelt`, `RemainingDays`,
-`ServedDays`, `Favor`, `Demerits`, `Strictness`, `Confinement`, `EarlyRelease`,
+`ServedDays`, `Favor`, `Strictness`, `Confinement`, `EarlyRelease`,
 `Directive`, `DirectiveProgress`, `DirectiveDeadline`,
 `DirectiveCell`, `DirectiveX/Y/Z`, `NextIn`, `NextDenial`, `LastTickReal`,
 `LastTickGame`, `PreventOwned`, `ShockCooldownRemaining`, `MandatoryGearRetryRemaining`,
@@ -396,7 +409,7 @@ message counts; `SuitDevicesVerifier` no-UD_LockList list; `BondageVerifier` (47
 - The options flow, Back/Cancel, and the confirmed choices surviving a save.
 - Early release from the implant while belted; reward scaled by days served;
   debug end with no reward.
-- Strictness ranges, directive intervals, demerits and failure effects.
+- Strictness ranges, directive intervals, Failure Favor and failure effects.
 - Confinement warnings/grace/extensions for Anywhere/Fence/Hold/Cell; no teleport.
 - No directive/denial starts in a dungeon, hostile lair or combat; an active
   task pauses and resumes safely.
@@ -431,7 +444,7 @@ message counts; `SuitDevicesVerifier` no-UD_LockList list; `BondageVerifier` (47
 - The bra checks the bra and nipple-pair slot; the belt checks the belt, both plug slots and the genital-piercing slot.
   Only genuine conflicts with foreign devices block fitting. The bra shows the required nipple-piercing popup.
 - While the contract is active and the belt is worn, the implant keeps prevent-orgasm asserted outside a granted release
-  and auto-shocks high progress. There are no unauthorized-orgasm demerits.
+  and auto-shocks high progress. There are no unauthorized-orgasm penalties.
 - When the contract ends, all AM gear remains worn. The MCM lists each item with its own Remove action; a removed piece is
   destroyed. Nothing is auto-removed.
 - Denial lasts until at least one orgasm is blocked, not a fixed timer. Status Back returns to the implant Special menu.
@@ -459,7 +472,9 @@ message counts; `SuitDevicesVerifier` no-UD_LockList list; `BondageVerifier` (47
 | `0x000B1B` | Favor spending menu (`GooBelt_AutonomousSpendMsg`, 0.3.191) |
 | `0x000B1C` | Autonomous bra ArmorAddon copy (slots 51 and 56) |
 | `0x000B1D` | bra-fitted popup (`GooBelt_AutonomousBraFittedMsg`, 0.3.194) |
-| `0x000B1E` | next free |
+| `0x000B1E` / `0x000B1F` | bra / posture collar fit-pending globals (short, 0; `GooBelt_Autonomous{Bra,Collar}Pending`, 0.3.195) |
+| `0x000B20` / `0x000B21` | arm cuffs / leg cuffs fit-pending globals (`GooBelt_AutonomousArmCuffsPending`, `GooBelt_AutonomousLegCuffsPending`) |
+| `0x000B22` | next free |
 
 All player-facing names use **Autonomous Master's X** to distinguish them from DD/UD's existing Autonomous devices.
 

@@ -80,19 +80,23 @@ internal static class AutonomousMasterVerifier
             ["Anywhere", "Fence", "Hold", "Cell", "(Back)"]);
         VerifyMessage(context, Confirm, "GooBelt_AutonomousConfirmMsg",
             ["Seal", "(Back)", "Cancel"]);
-        const string StatusText = "Remaining: %.1f days\nFavor: %.0f\nDemerits: %.0f";
+        const string StatusText = "Remaining: %.1f days\nFavor: %.0f";
         VerifyMessage(context, Status, "GooBelt_AutonomousStatusMsg",
             ["End contract (early release)", "Spend Favor", "Manage the Master's gear", "(Back)"], StatusText);
         VerifyMessage(context, StatusBack, "GooBelt_AutonomousStatusBackMsg",
             ["Spend Favor", "Manage the Master's gear", "(Back)"], StatusText);
         VerifyMessage(context, SpendMsg, "GooBelt_AutonomousSpendMsg",
             ["Remove a day (50 Favor)", "Allow an orgasm (25 Favor)", "(Back)"], "Favor: %.0f\nRemaining: %.1f days");
-        // Each of the four purchase buttons hides while its piece is worn: GetItemCount(rendered) == 0 on the player. (Back) has none.
+        // Each of the four purchase buttons hides while its piece is worn (GetItemCount(rendered) == 0 on the player) or its fit is
+        // queued (GetGlobalValue(pending) == 0), both ANDed. (Back) has none.
         VerifyMessage(context, GearMsg, "GooBelt_AutonomousGearMsg",
             ["Equip bra (100 Septims)", "Equip posture collar (100 Septims)",
              "Equip arm cuffs (100 Septims)", "Equip leg cuffs (100 Septims)", "(Back)"],
             hideWhenWorn: [FormIds.AutonomousBraRendered, FormIds.AutonomousCollarRendered,
-                FormIds.AutonomousArmCuffsRendered, FormIds.AutonomousLegCuffsRendered]);
+                FormIds.AutonomousArmCuffsRendered, FormIds.AutonomousLegCuffsRendered],
+            hideWhenPending: [FormIds.AutonomousBraPending, FormIds.AutonomousCollarPending,
+                FormIds.AutonomousArmCuffsPending, FormIds.AutonomousLegCuffsPending]);
+        VerifyPendingGlobals(context);
         VerifyMessage(context, BraFittedMsg, "GooBelt_AutonomousBraFittedMsg", ["OK"],
             "The bra squeezes tightly around your chest. You feel a sharp stinging from your nipples as they're pulled into the bra, locking them in place.");
         VerifyMessage(context, McmRemoveImplant, "GooBelt_McmRemoveImplantMsg", ["Remove", "(Back)"]);
@@ -100,9 +104,10 @@ internal static class AutonomousMasterVerifier
     }
 
     private static void VerifyMessage(VerificationContext context, FormKey key, string editorId, string[] buttons,
-        string? description = null, FormKey[]? hideWhenWorn = null)
+        string? description = null, FormKey[]? hideWhenWorn = null, FormKey[]? hideWhenPending = null)
     {
         hideWhenWorn ??= [];
+        hideWhenPending ??= [];
         var message = context.Mod.Messages.SingleOrDefault(candidate => candidate.FormKey == key);
         if (message is null)
         {
@@ -124,13 +129,36 @@ internal static class AutonomousMasterVerifier
                 continue;
             }
 
-            context.Check($"{editorId} button \"{buttons[index]}\" hides while {expected.Value.ID:X6} is worn (GetItemCount == 0 on the player)",
-                conditions.Count == 1 && conditions[0] is ConditionFloat condition
+            var pending = index < hideWhenPending.Length ? hideWhenPending[index] : (FormKey?)null;
+            context.Check($"{editorId} button \"{buttons[index]}\" has exactly two ANDed conditions: {expected.Value.ID:X6} is not worn (GetItemCount == 0 on the player) and {pending?.ID:X6} is 0 (GetGlobalValue == 0)",
+                conditions.Count == (pending is null ? 1 : 2)
+                && conditions[0] is ConditionFloat condition
+                && !condition.Flags.HasFlag(Condition.Flag.OR)
                 && condition.CompareOperator == CompareOperator.EqualTo && condition.ComparisonValue == 0f
                 && condition.Data is GetItemCountConditionData data
                 && data.RunOnType == Condition.RunOnType.Reference && data.Reference.FormKey == GameForms.PlayerRef
-                && data.ItemOrList.Link.FormKey == expected.Value);
+                && data.ItemOrList.Link.FormKey == expected.Value
+                && (pending is null
+                    || (conditions[1] is ConditionFloat second
+                        && !second.Flags.HasFlag(Condition.Flag.OR)
+                        && second.CompareOperator == CompareOperator.EqualTo && second.ComparisonValue == 0f
+                        && second.Data is GetGlobalValueConditionData globalData
+                        && globalData.Global.Link.FormKey == pending.Value)));
         }
+    }
+
+    private static void VerifyPendingGlobals(VerificationContext context)
+    {
+        var expected = new[]
+        {
+            (FormIds.AutonomousBraPending, "GooBelt_AutonomousBraPending"),
+            (FormIds.AutonomousCollarPending, "GooBelt_AutonomousCollarPending"),
+            (FormIds.AutonomousArmCuffsPending, "GooBelt_AutonomousArmCuffsPending"),
+            (FormIds.AutonomousLegCuffsPending, "GooBelt_AutonomousLegCuffsPending"),
+        };
+        context.Check("the four Autonomous gear pending globals exist as short globals with value 0",
+            expected.All(entry => context.Mod.Globals.SingleOrDefault(global => global.FormKey == entry.Item1) is IGlobalShortGetter { Data: 0 } found
+                && found.EditorID == entry.Item2));
     }
 
     private static void VerifyGear(VerificationContext context, SkyrimMod mod)
@@ -295,6 +323,19 @@ internal static class AutonomousMasterVerifier
             && mark.Model?.File.GivenPath == "Effects\\FXGlowFillRoundMid.nif");
     }
 
+    // The text from the signature to its end keyword, or "" when the signature is missing.
+    private static string FunctionBody(string source, string signature, string end = "EndFunction")
+    {
+        var start = source.IndexOf(signature, StringComparison.Ordinal);
+        if (start < 0)
+        {
+            return "";
+        }
+
+        var stop = source.IndexOf(end, start, StringComparison.Ordinal);
+        return stop < 0 ? "" : source[start..stop];
+    }
+
     private static void VerifySource(VerificationContext context, string repoRoot)
     {
         var controller = Path.Combine(repoRoot, "Scripts", "Source", "GooBelt_AutonomousMasterScript.psc");
@@ -311,10 +352,29 @@ internal static class AutonomousMasterVerifier
         var source = File.ReadAllText(controller);
         var gearMenu = source.IndexOf("Function ManageAutonomousGear()", StringComparison.Ordinal);
         var gearMenuBody = gearMenu < 0 ? "" : source[gearMenu..source.IndexOf("EndFunction", gearMenu, StringComparison.Ordinal)];
-        context.Check("the gear menu shows once per opening (no loop) and acts only on the four purchase buttons",
-            gearMenuBody.Length > 0 && !gearMenuBody.Contains("while", StringComparison.OrdinalIgnoreCase)
+        context.Check("the gear menu loops until Back, acts only on the four purchase buttons and has no all-worn early exit",
+            gearMenuBody.Length > 0 && gearMenuBody.Contains("while IsActive()", StringComparison.Ordinal)
             && gearMenuBody.Contains("loc_pick >= 0 && loc_pick < 4", StringComparison.Ordinal)
-            && gearMenuBody.Contains("You wear all of the Master's steel.", StringComparison.Ordinal));
+            && !gearMenuBody.Contains("You wear all of the Master's steel.", StringComparison.Ordinal));
+        context.Check("the Spend Favor and status menus loop until Back",
+            FunctionBody(source, "Function SpendFavor()").Contains("while IsActive()", StringComparison.Ordinal)
+            && FunctionBody(source, "Bool Function OpenStatus()").Contains("while IsActive()", StringComparison.Ordinal));
+        var statusBody = FunctionBody(source, "Bool Function OpenStatus()");
+        context.Check("OpenStatus returns True only on the End contract branch (a gear pick no longer closes the chain)",
+            statusBody.Split("return True").Length - 1 == 1
+            && statusBody.Contains("Complete(True, False)\n            return True", StringComparison.Ordinal)
+            && statusBody.Contains("ManageAutonomousGear()\n", StringComparison.Ordinal)
+            && !statusBody.Contains("return ManageAutonomousGear()", StringComparison.Ordinal));
+        var registerBody = FunctionBody(source, "Function RegisterUDEvents()");
+        context.Check("the gear fit mod event is registered by RegisterUDEvents, which OnInit and OnLoadReset both call",
+            registerBody.Contains("RegisterForModEvent(FitGearEventName, \"OnFitGearEvent\")", StringComparison.Ordinal)
+            && FunctionBody(source, "Event OnInit()", "EndEvent").Contains("RegisterUDEvents()", StringComparison.Ordinal)
+            && FunctionBody(source, "Function OnLoadReset()").Contains("RegisterUDEvents()", StringComparison.Ordinal)
+            && source.Contains("Event OnFitGearEvent(", StringComparison.Ordinal));
+        context.Check("the gear fit state (queue, busy flag, pending globals) is cleared at contract start, contract end and load",
+            FunctionBody(source, "Function CompleteInternal(Bool abEarly, Bool abDebug)").Contains("ClearGearFitState(", StringComparison.Ordinal)
+            && FunctionBody(source, "Function OnLoadReset()").Contains("ClearGearFitState(", StringComparison.Ordinal)
+            && FunctionBody(source, "Bool Function StartContract(Int aiEarly, Int aiStrict, Int aiConfine)").Contains("ClearGearFitState(", StringComparison.Ordinal));
         context.Check("the bra text is a popup (AutonomousBraFittedMsgId), not a notification",
             source.Contains("AutonomousBraFittedMsgId()", StringComparison.Ordinal)
             && !source.Contains("Notification(\"The bra squeezes", StringComparison.Ordinal));
@@ -368,7 +428,26 @@ internal static class AutonomousMasterVerifier
             && source.Contains("AwardKeptGear", StringComparison.Ordinal)
             && source.Contains("CheckSteelSetFavor", StringComparison.Ordinal)
             && source.Contains("ReleaseCredits", StringComparison.Ordinal));
-        context.Check("the controller implements Pet, its linger, the reward and no health damage",
+        context.Check("no Demerits key remains: a failure takes Favor (RemoveFavor, which may go negative) instead of extending the sentence",
+            !source.Contains("\"Demerits\"", StringComparison.Ordinal)
+            && !source.Contains("DemeritDays", StringComparison.Ordinal)
+            && FunctionBody(source, "Function RemoveFavor(").Contains("Favor\"), 0.0) - afAmount", StringComparison.Ordinal)
+            && FunctionBody(source, "Function FailDirective(").Contains("RemoveFavor(akPlayer, FavorPerDay * FailureFavorDays(loc_strict))", StringComparison.Ordinal)
+            && !FunctionBody(source, "Function FailDirective(").Contains("AddSentenceDays", StringComparison.Ordinal)
+            && !FunctionBody(source, "Function AbortPet(").Contains("AddSentenceDays", StringComparison.Ordinal));
+        var damageBody = FunctionBody(source, "Function DamagePunishmentHealth(");
+        context.Check("a punishment shock damages 15% of max Health, clamped so Health never falls below 10% of max, and not when dead or bleeding out",
+            source.Contains("Float Property PunishmentHealthDamage = 0.15 AutoReadOnly", StringComparison.Ordinal)
+            && source.Contains("Float Property PunishmentHealthFloor = 0.10 AutoReadOnly", StringComparison.Ordinal)
+            && damageBody.Contains("akPlayer.IsDead() || akPlayer.IsBleedingOut()", StringComparison.Ordinal)
+            && damageBody.Contains("loc_current - PunishmentHealthFloor * loc_max", StringComparison.Ordinal)
+            && damageBody.Contains("loc_current / loc_percent", StringComparison.Ordinal)
+            && damageBody.Contains("if loc_room < loc_amount", StringComparison.Ordinal)
+            && damageBody.Contains("if loc_amount > 0.0", StringComparison.Ordinal)
+            && damageBody.Contains("DamageActorValue(\"Health\", loc_amount)", StringComparison.Ordinal)
+            && FunctionBody(source, "Function ApplyDiscipline(").Contains("DamagePunishmentHealth(loc_player)", StringComparison.Ordinal)
+            && source.Split("DamageActorValue(").Length - 1 == 1);
+        context.Check("the controller implements Pet, its linger and the reward; the only health damage is the clamped punishment shock",
             source.Contains("Function StartPet", StringComparison.Ordinal)
             && source.Contains("AutonomousPetLingerMinutes", StringComparison.Ordinal)
             && source.Contains("ForceOrgasm", StringComparison.Ordinal)

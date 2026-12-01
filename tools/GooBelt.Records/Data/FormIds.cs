@@ -687,6 +687,11 @@ internal static class FormIds
     // The Autonomous bra's own copy of DD's Steel bra ArmorAddon, with slot 51 added so it covers the nipple piercings.
     public static readonly FormKey AutonomousBraArmature = Id(0x000B1C);
     public static readonly FormKey AutonomousBraFittedMsg = Id(0x000B1D);
+    // Per-piece "fit queued" globals (0.3.195): 1 hides the piece's gear menu button until the background fit ends.
+    public static readonly FormKey AutonomousBraPending = Id(0x000B1E);
+    public static readonly FormKey AutonomousCollarPending = Id(0x000B1F);
+    public static readonly FormKey AutonomousArmCuffsPending = Id(0x000B20);
+    public static readonly FormKey AutonomousLegCuffsPending = Id(0x000B21);
 
     // 0x000AEF was the GooBelt_TemperProbe debug global (T-probe 2), removed in 0.3.158 with the tempering feature; it stays retired, never reuse it.
 

@@ -6,11 +6,13 @@ environment commands: `BUILDING.md`; live MO2 path and sibling-repo facts: `WORK
 
 ## Status
 
-Last packaged build 0.3.194 (`goo-vibrating-implant`): verifier PASS 10513, 87 PEX, ESP sha256
-`bb122cbcdc988d7563725618d87619ff04605892415e3c06e4778714000ab81f`, ZIP sha256
-`8842748be7e9d677779c96f007fc636e2e0fdbd402285a897d27f307955bbd3d`; the version history and package gates are in
+Last packaged build 0.3.195 (`goo-vibrating-implant`): verifier PASS 10524, 87 PEX, ESP sha256
+`5424fe11d0fc421b77aebdc4c779ee2d359e8813c6486f581bd6b40614cc8c93`, ZIP sha256
+`428da60ae633ae51f53c309ab5dc851e989011f0f7545c2ed24055c9367c7d2a`; the version history and package gates are in
 `CHANGELOG.md`. Only part of the mod has been play-tested: the open in-game checks are listed in "Open work" below, with
 their steps in `docs/testplan-full.txt` and the shipped smoke run `packaging/TESTPLAN.txt`.
+
+0.3.195 (`goo-vibrating-implant`, 2026-12-01): Autonomous menus stay open (status, Spend Favor and gear menus re-show until Back; End contract closes all); gear fits queue to a background mod-event fitter with `GooBelt_Autonomous*Pending` globals (`0x000B1E`-`0x000B21`) hiding picked buttons; Demerits replaced by a Favor penalty that may go negative; punishment shocks damage 15% max Health down to a 10% floor; verifier PASS 10524, 87 PEX, ESP sha256 `5424fe11d0fc421b77aebdc4c779ee2d359e8813c6486f581bd6b40614cc8c93`, ZIP sha256 `428da60ae633ae51f53c309ab5dc851e989011f0f7545c2ed24055c9367c7d2a`. Unverified in game (TESTPLAN 0.3.195 steps).
 
 0.3.194 (`goo-vibrating-implant`, 2026-12-01): the Autonomous bra squeeze text is a blocking popup (`GooBelt_AutonomousBraFittedMsg` `0x000B1D`, `Message.Show` in `FitOptionalGear`); verifier PASS 10513, 87 PEX, ESP sha256 `bb122cbcdc988d7563725618d87619ff04605892415e3c06e4778714000ab81f`, ZIP sha256 `8842748be7e9d677779c96f007fc636e2e0fdbd402285a897d27f307955bbd3d`. Unverified in game (TESTPLAN 0.3.194 step).
 
@@ -1702,4 +1704,4 @@ conditions and fragment code: `docs/nicoles-ring-probes.md`. HearthFires/Dawngua
 - DD NG nipple mesh (0.3.192, supersedes the 0.3.191 `zadNG_PiercingNippleNewAA` `0xA00024` link): the Autonomous nipple piercings are DD NG's Jeweled Rings (Nipples) (Soulgem) in `Devious Devices - Expansion.esm`: inventory `0xA10076`, rendered `0xA10077` (slot 51), addon `zadNG_RingsNSoulAA` `0xA10075` (slot 51, `devious\devices\ringsNSoul_1.nif`). DD NG ships no new genital piercing mesh.
 - Bra hides nipple piercings (0.3.192, verified by parsing DD's records): DD's Black Lustrous bra addon `zadx_chastitybra_Padded_LS_BlackAA` (Expansion `0x0012D3`, `Devious\Devices\braPadded_1.nif`) has BOD2 slots 51 and 56, so it masks a piercing addon on slot 51; the Assets Steel bra addon `zad_braPaddedAA` (`0x0012C7`) has slot 56 only, so piercings showed through our Autonomous bra. The Autonomous bra now links its own copy (`GooBelt_AutonomousBraAA`, `0x000B1C`, slots 51 and 56); the bra ARMO stays slot 56 (ARMO slots drive equip conflicts). The Goo-Steel and Warded bras link copies of Expansion `0x0012D3` (generator `BuildBraLatexAssets`, `BuildArmature` in `Items/Warded.cs:62`), not `0x0012C7`, so they already carry slots 51 and 56; unchanged. The mesh paths are as reported from the DD NG plugin by the maintainer's spec; reasoned, unverified in game.
 - Papyrus has no `Math.Min`: the compiler rejects it (`GooBelt_AutonomousMasterScript.psc` `GearFavorCap` uses an `if`).
-- Reasoned, unverified in game: hidden message buttons keep their `Show` index (the gear menu relies on it); `Message.Show(float...)` fills `%.1f`/`%.0f` in the status and spend texts.
+- Reasoned, unverified in game: hidden message buttons keep their `Show` index (the gear menu relies on it), a MESG button condition can read a global (`GetGlobalValue`), and a mod event handler runs on its own thread (the gear fitter relies on it); max Health for the punishment clamp is current / `GetActorValuePercentage` because SKSE-only `GetActorValueMax` does not compile against the pinned sources; `Message.Show(float...)` fills `%.1f`/`%.0f` in the status and spend texts.

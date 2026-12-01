@@ -48,7 +48,7 @@ settings.
 | Option | Default | Range / behavior |
 | --- | --- | --- |
 | Pet failure linger | 3 minutes | 0–10, step 0.5; `GooBelt_Config_AutonomousPetLingerMinutes` |
-| Status | — | active/completed, exact remaining days, Favor, demerits, strictness, confinement, early release and release credits |
+| Status | — | active/completed, exact remaining days, Favor, strictness, confinement, early release and release credits |
 | Release contract (early) | — | shown while active only when early release was allowed; automatic days-served reward |
 | End contract (debug) | — | ends without reward and cleans up a Pet suit and mark |
 | Complete contract (debug) | — | sets the sentence to 0 and runs the normal completion and reward |

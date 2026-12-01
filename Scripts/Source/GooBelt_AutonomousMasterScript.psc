@@ -45,12 +45,18 @@ Float Property GearFavorMaxDays = 3.0 AutoReadOnly
 ; UD's device-locked event fills this list with every rendered device UD finishes setting up on the player; every fit waits on it.
 String Property FitKey = "GooBelt.Autonomous.Fit" AutoReadOnly
 String Property LockedEventName = "UDEvent_DeviceLocked" AutoReadOnly
+; Wakes the background gear fitter (OnFitGearEvent). Papyrus runs a mod event handler on its own thread (reasoned, unverified in game).
+String Property FitGearEventName = "GooBelt_AutonomousFitGear" AutoReadOnly
 Float Property FenceRadius = 3000.0 AutoReadOnly
 Float Property PetDistanceMin = 800.0 AutoReadOnly
 Float Property PetDistanceMax = 1500.0 AutoReadOnly
 Float Property PetSuccessRadius = 150.0 AutoReadOnly
 Float Property PetTimeoutSeconds = 180.0 AutoReadOnly
 Int Property PetPlacementAttempts = 8 AutoReadOnly
+; Each punishment shock (ApplyDiscipline) also damages this share of the player's maximum Health, but never takes Health below
+; the floor share, so a punishment cannot kill.
+Float Property PunishmentHealthDamage = 0.15 AutoReadOnly
+Float Property PunishmentHealthFloor = 0.10 AutoReadOnly
 
 String Function K(String asName) Global
     return GooBelt_Utils.AutonomousKey(asName)
@@ -72,6 +78,7 @@ EndEvent
 ; Mod event registrations are not saved, so this runs on init and from OnLoadReset on every game load.
 Function RegisterUDEvents()
     RegisterForModEvent(LockedEventName, "OnUDDeviceLocked")
+    RegisterForModEvent(FitGearEventName, "OnFitGearEvent")
 EndFunction
 
 ; UD sends this once a device is fully initialized, just before InitPostPost. Every fit waits on it (FitKey).
@@ -367,6 +374,8 @@ Function BeginContractFlow()
     endif
 EndFunction
 
+; The status menu stays up: a Message box closes on every click, so it is shown again after each choice until Back. Returns True
+; only when the contract was ended, which closes the whole menu chain.
 Bool Function OpenStatus()
     if !IsActive()
         Debug.MessageBox(StatusText())
@@ -382,21 +391,24 @@ Bool Function OpenStatus()
         Debug.MessageBox(StatusText())
         return False
     endif
-    Int loc_pick = loc_menu.Show(StorageUtil.GetFloatValue(loc_player, K("RemainingDays"), 0.0), \
-        StorageUtil.GetFloatValue(loc_player, K("Favor"), 0.0), StorageUtil.GetIntValue(loc_player, K("Demerits"), 0) as Float)
-    ; The back variant lacks the End contract button, so its buttons are one step earlier: map both to End 0, Spend 1, Gear 2.
-    if !loc_early && loc_pick >= 0
-        loc_pick += 1
-    endif
-    if loc_pick == 0
-        Complete(True, False)
-        return True
-    elseif loc_pick == 1
-        SpendFavor()
-    elseif loc_pick == 2
-        ; True when a piece was fitted, so the whole menu chain closes instead of re-showing the Special menu.
-        return ManageAutonomousGear()
-    endif
+    while IsActive()
+        Int loc_pick = loc_menu.Show(StorageUtil.GetFloatValue(loc_player, K("RemainingDays"), 0.0), \
+            StorageUtil.GetFloatValue(loc_player, K("Favor"), 0.0))
+        ; The back variant lacks the End contract button, so its buttons are one step earlier: map both to End 0, Spend 1, Gear 2.
+        if !loc_early && loc_pick >= 0
+            loc_pick += 1
+        endif
+        if loc_pick == 0
+            Complete(True, False)
+            return True
+        elseif loc_pick == 1
+            SpendFavor()
+        elseif loc_pick == 2
+            ManageAutonomousGear()
+        else
+            return False
+        endif
+    endwhile
     return False
 EndFunction
 
@@ -424,8 +436,7 @@ String Function StatusText()
     loc_text += "Confinement:" + ConfinementName(StorageUtil.GetIntValue(loc_player, K("Confinement"), 0)) + "\n"
     loc_text += "Remaining: " + FormatDays(StorageUtil.GetFloatValue(loc_player, K("RemainingDays"), 0.0)) + " days\n"
     loc_text += "Served: " + FormatDays(StorageUtil.GetFloatValue(loc_player, K("ServedDays"), 0.0)) + " days\n"
-    loc_text += "Favor: " + Math.Floor(StorageUtil.GetFloatValue(loc_player, K("Favor"), 0.0)) + "\n"
-    loc_text += "Demerits: " + StorageUtil.GetIntValue(loc_player, K("Demerits"), 0) + "\n"
+    loc_text += "Favor: " + RoundedFavor(StorageUtil.GetFloatValue(loc_player, K("Favor"), 0.0)) + "\n"
     loc_text += "Release credits: " + StorageUtil.GetIntValue(loc_player, K("ReleaseCredits"), 0) + "\n"
     loc_text += "Pet linger:" + LingerText(StorageUtil.GetFloatValue(loc_player, K("PetLingerRemaining"), 0.0)) + "\n"
     loc_text += "Denial:" + DenialStateText(loc_player) + "\n"
@@ -497,7 +508,6 @@ Bool Function StartContract(Int aiEarly, Int aiStrict, Int aiConfine)
     StorageUtil.SetIntValue(loc_player, K("ReleaseCredits"), 0)
     StorageUtil.SetIntValue(loc_player, K("ReleasePaid"), 0)
     StorageUtil.SetIntValue(loc_player, K("ReleaseProgress"), 0)
-    StorageUtil.SetIntValue(loc_player, K("Demerits"), 0)
     StorageUtil.SetIntValue(loc_player, K("RewardPending"), 0)
     StorageUtil.SetFloatValue(loc_player, K("ServedDays"), 0.0)
     StorageUtil.SetFloatValue(loc_player, K("Favor"), 0.0)
@@ -534,6 +544,7 @@ Bool Function StartContract(Int aiEarly, Int aiStrict, Int aiConfine)
 
     Bool loc_hadBelt = GearWorn(BeltRendered)
     ResetGearFlags(loc_player)
+    ClearGearFitState(loc_player)
     AwardKeptGear(loc_player)
     ; A pre-existing belt must survive a failed start; only a belt this start fitted is cleaned up.
     StorageUtil.SetIntValue(loc_player, K("StartFittedBelt"), (!loc_hadBelt) as Int)
@@ -589,6 +600,7 @@ Function CompleteInternal(Bool abEarly, Bool abDebug)
     endif
     StopAllEffects()
     RemovePetDevices()
+    ClearGearFitState(loc_player)
     StorageUtil.SetIntValue(loc_player, K("Active"), 0)
     ActiveState = False
     StorageUtil.SetIntValue(loc_player, K("Completed"), 1)
@@ -764,7 +776,7 @@ Function TickInternal()
 EndFunction
 
 ; While the belt is worn the contract owns the orgasm lock: prevention stays on outside a granted release and the
-; Master shocks high progress instead of recording demerits. OSL Aroused and foreign vibrators therefore cannot finish.
+; Master shocks high progress instead of penalizing the player. OSL Aroused and foreign vibrators therefore cannot finish.
 Function ManageOrgasmControl(Actor akPlayer, Float afRealDelta)
     if !akPlayer || !IsActive()
         return
@@ -806,6 +818,8 @@ Function OnLoadReset()
         return
     endif
     RegisterUDEvents()
+    ; A load loses any in-flight fit thread, so drop the queue and the hidden-button state instead of resuming it.
+    ClearGearFitState(loc_player)
     TryReward()
     StorageUtil.SetFloatValue(loc_player, K("ShockCooldownRemaining"), 0.0)
     _ticking = False
@@ -842,6 +856,21 @@ EndFunction
 ; Favor only accumulates; the player spends it from the status menu (SpendFavor).
 Function AddFavor(Actor akPlayer, Float afAmount)
     StorageUtil.SetFloatValue(akPlayer, K("Favor"), StorageUtil.GetFloatValue(akPlayer, K("Favor"), 0.0) + afAmount)
+EndFunction
+
+; A failure takes Favor. It may go below 0: a negative balance blocks spending (both purchases need Favor >= their cost) and
+; later Favor adds on top of it.
+Function RemoveFavor(Actor akPlayer, Float afAmount)
+    StorageUtil.SetFloatValue(akPlayer, K("Favor"), StorageUtil.GetFloatValue(akPlayer, K("Favor"), 0.0) - afAmount)
+EndFunction
+
+; Rounds to the nearest whole number, halves away from zero, so a negative Favor shows as its true value (Math.Floor would
+; round -0.5 down to -1).
+Int Function RoundedFavor(Float afFavor)
+    if afFavor < 0.0
+        return -(Math.Floor(-afFavor + 0.5) as Int)
+    endif
+    return Math.Floor(afFavor + 0.5) as Int
 EndFunction
 
 ; The most Favor the Master's gear can pay in one contract: min(half the rolled sentence, GearFavorMaxDays) days' worth.
@@ -920,7 +949,7 @@ Function SpendFavor()
     endwhile
 EndFunction
 
-; Demerits and confinement extend the sentence but never past MaxSentenceDays.
+; Confinement extends the sentence but never past MaxSentenceDays (directive and Pet failures take Favor instead, see RemoveFavor).
 Function AddSentenceDays(Actor akPlayer, Float afDays)
     Float loc_days = StorageUtil.GetFloatValue(akPlayer, K("RemainingDays"), 0.0) + afDays
     StorageUtil.SetFloatValue(akPlayer, K("RemainingDays"), Clamp(loc_days, 0.0, MaxSentenceDays))
@@ -1132,8 +1161,7 @@ EndFunction
 
 Function FailDirective(Actor akPlayer)
     Int loc_strict = StorageUtil.GetIntValue(akPlayer, K("Strictness"), StandardStrictness())
-    StorageUtil.SetIntValue(akPlayer, K("Demerits"), StorageUtil.GetIntValue(akPlayer, K("Demerits"), 0) + 1)
-    AddSentenceDays(akPlayer, DemeritDays(loc_strict))
+    RemoveFavor(akPlayer, FavorPerDay * FailureFavorDays(loc_strict))
     ApplyDiscipline(loc_strict, 0)
     StorageUtil.SetIntValue(akPlayer, K("Directive"), DirectiveNone)
     UnwatchSprint(akPlayer)
@@ -1395,6 +1423,28 @@ Function TickTease(Actor akPlayer, Float afRealDelta)
     endif
 EndFunction
 
+; Skipped when the player is dead or bleeding out. The damage is min(15% of max Health, current Health - 10% of max Health), so
+; Health stops at the floor; the maximum is current Health divided by GetActorValuePercentage (SKSE's GetActorValueMax is not in the pinned vanilla sources).
+Function DamagePunishmentHealth(Actor akPlayer)
+    if !akPlayer || akPlayer.IsDead() || akPlayer.IsBleedingOut()
+        return
+    endif
+    Float loc_current = akPlayer.GetActorValue("Health")
+    Float loc_percent = akPlayer.GetActorValuePercentage("Health")
+    if loc_percent <= 0.0
+        return
+    endif
+    Float loc_max = loc_current / loc_percent
+    Float loc_amount = PunishmentHealthDamage * loc_max
+    Float loc_room = loc_current - PunishmentHealthFloor * loc_max
+    if loc_room < loc_amount
+        loc_amount = loc_room
+    endif
+    if loc_amount > 0.0
+        akPlayer.DamageActorValue("Health", loc_amount)
+    endif
+EndFunction
+
 Function ApplyDiscipline(Int aiStrict, Int aiKind)
     Actor loc_player = Game.GetPlayer()
     GooBelt_AutonomousBeltRenderScript loc_belt = WornBelt()
@@ -1426,6 +1476,7 @@ Function ApplyDiscipline(Int aiStrict, Int aiKind)
         elseif loc_implant
             loc_implant.AutonomousShock()
         endif
+        DamagePunishmentHealth(loc_player)
         loc_i += 1
     endwhile
     ; Inflation needs a worn Autonomous plug; without one the shocks still land.
@@ -1516,7 +1567,7 @@ Function StartPet(Actor akPlayer)
 EndFunction
 
 Function UpdatePet(Actor akPlayer, Float afRealDelta)
-    ; TickDirective handles danger before this function; a force-removed suit is the no-demerit abort here.
+    ; TickDirective handles danger before this function; a force-removed suit is the no-penalty abort here.
     if PetSuitRendered && akPlayer.GetItemCount(PetSuitRendered) == 0
         AbortPet(akPlayer, False)
         return
@@ -1561,8 +1612,7 @@ Function AbortPet(Actor akPlayer, Bool abLinger)
     RemoveMark()
     if abLinger
         Int loc_strict = StorageUtil.GetIntValue(akPlayer, K("Strictness"), StandardStrictness())
-        StorageUtil.SetIntValue(akPlayer, K("Demerits"), StorageUtil.GetIntValue(akPlayer, K("Demerits"), 0) + 1)
-        AddSentenceDays(akPlayer, DemeritDays(loc_strict))
+        RemoveFavor(akPlayer, FavorPerDay * FailureFavorDays(loc_strict))
         ApplyDiscipline(loc_strict, 0)
         Float loc_minutes = GooBelt_Utils.ConfigFloat("AutonomousPetLingerMinutes", 3.0)
         StorageUtil.SetFloatValue(akPlayer, K("PetLingerRemaining"), loc_minutes * 60.0)
@@ -1809,76 +1859,187 @@ Bool Function CanFitAutonomousSimple(Actor akPlayer, Keyword akKeyword, Armor ak
     return !loc_worn || loc_worn == akOurs
 EndFunction
 
-Function FitOptionalGear(Actor akPlayer, Int aiWhich)
-    if !akPlayer || !IsActive()
-        return
+; The optional pieces by menu button: 0 bra, 1 posture collar, 2 arm cuffs, 3 leg cuffs.
+Armor Function GearInventory(Int aiWhich) Global
+    if aiWhich == 0
+        return AutonomousBraInventory()
+    elseif aiWhich == 1
+        return AutonomousCollarInventory()
+    elseif aiWhich == 2
+        return AutonomousArmCuffsInventory()
     endif
-    Armor loc_inventory = None
-    Armor loc_rendered = None
+    return AutonomousLegCuffsInventory()
+EndFunction
+
+Armor Function GearRendered(Int aiWhich) Global
+    if aiWhich == 0
+        return AutonomousBraRendered()
+    elseif aiWhich == 1
+        return AutonomousCollarRendered()
+    elseif aiWhich == 2
+        return AutonomousArmCuffsRendered()
+    endif
+    return AutonomousLegCuffsRendered()
+EndFunction
+
+; The pending global hides a piece's gear menu button from the pick until its background fit ends (GetFormFromFile, like the other
+; Master forms). Zero and the worn check together decide whether the button shows.
+GlobalVariable Function GearPendingGlobal(Int aiWhich) Global
+    Int loc_id = GooBelt_FormIds.AutonomousLegCuffsPendingId()
+    if aiWhich == 0
+        loc_id = GooBelt_FormIds.AutonomousBraPendingId()
+    elseif aiWhich == 1
+        loc_id = GooBelt_FormIds.AutonomousCollarPendingId()
+    elseif aiWhich == 2
+        loc_id = GooBelt_FormIds.AutonomousArmCuffsPendingId()
+    endif
+    return Game.GetFormFromFile(loc_id, GooBelt_FormIds.GooBeltPlugin()) as GlobalVariable
+EndFunction
+
+Bool Function IsGearPending(Int aiWhich) Global
+    GlobalVariable loc_global = GearPendingGlobal(aiWhich)
+    return loc_global && loc_global.GetValueInt() == 1
+EndFunction
+
+Function SetGearPending(Int aiWhich, Int aiValue) Global
+    GlobalVariable loc_global = GearPendingGlobal(aiWhich)
+    if loc_global
+        loc_global.SetValueInt(aiValue)
+    endif
+EndFunction
+
+; Contract start and end and every load: no queued fit, no running fitter and no hidden button.
+Function ClearGearFitState(Actor akPlayer)
+    StorageUtil.IntListClear(akPlayer, K("FitQueue"))
+    StorageUtil.SetIntValue(akPlayer, K("FitBusy"), 0)
+    Int loc_which = 0
+    while loc_which < 4
+        SetGearPending(loc_which, 0)
+        loc_which += 1
+    endwhile
+EndFunction
+
+; Checks a menu pick against the contract, the slots and the purse. A refusal shows its notification and returns False.
+Bool Function CanQueueGear(Actor akPlayer, Int aiWhich)
+    if !akPlayer || !IsActive() || aiWhich < 0 || aiWhich > 3
+        return False
+    endif
+    zadLibs loc_libs = GooBelt_Utils.DdLibs()
+    if !loc_libs
+        return False
+    endif
+    Armor loc_rendered = GearRendered(aiWhich)
     Keyword loc_keyword = None
     String loc_name = ""
     String loc_flag = ""
     if aiWhich == 0
-        loc_inventory = AutonomousBraInventory()
-        loc_rendered = AutonomousBraRendered()
         loc_name = "bra"
         loc_flag = "Bra"
         if !CanFitAutonomousBra(akPlayer)
             Debug.Notification("The bra or nipple-piercing slots are occupied.")
-            return
+            return False
         endif
     elseif aiWhich == 1
-        loc_inventory = AutonomousCollarInventory()
-        loc_rendered = AutonomousCollarRendered()
-        loc_keyword = GooBelt_Utils.DdLibs().zad_DeviousCollar
+        loc_keyword = loc_libs.zad_DeviousCollar
         loc_name = "posture collar"
         loc_flag = "Collar"
     elseif aiWhich == 2
-        loc_inventory = AutonomousArmCuffsInventory()
-        loc_rendered = AutonomousArmCuffsRendered()
-        loc_keyword = GooBelt_Utils.DdLibs().zad_DeviousArmCuffs
+        loc_keyword = loc_libs.zad_DeviousArmCuffs
         loc_name = "arm cuffs"
         loc_flag = "ArmCuffs"
-    elseif aiWhich == 3
-        loc_inventory = AutonomousLegCuffsInventory()
-        loc_rendered = AutonomousLegCuffsRendered()
-        loc_keyword = GooBelt_Utils.DdLibs().zad_DeviousLegCuffs
+    else
+        loc_keyword = loc_libs.zad_DeviousLegCuffs
         loc_name = "leg cuffs"
         loc_flag = "LegCuffs"
-    else
-        return
+    endif
+    if IsGearPending(aiWhich)
+        return False
     endif
     if GearWorn(loc_rendered)
         Debug.Notification("The Autonomous Master's " + loc_name + " is already worn.")
-        return
+        return False
     endif
     if loc_keyword && !CanFitAutonomousSimple(akPlayer, loc_keyword, loc_rendered)
         Debug.Notification("That slot is occupied by another device.")
-        return
+        return False
     endif
+    ; Picks made while an earlier fit is still queued each pass this check, so the fit re-checks the purse before it locks.
     if !GearFlagSet(akPlayer, loc_flag) && GoldCount(akPlayer) < 100
         Debug.Notification("The Autonomous Master's " + loc_name + " costs 100 Septims.")
+        return False
+    endif
+    return True
+EndFunction
+
+; A gear menu pick: validates, hides the button (pending), shows the bra popup, then queues the fit and returns at once so the
+; menu can show again while the background fitter locks the piece. Also the entry for any other caller.
+Function FitOptionalGear(Actor akPlayer, Int aiWhich)
+    if !CanQueueGear(akPlayer, aiWhich)
         return
     endif
-    Bool loc_ok = FitGear(akPlayer, loc_inventory, loc_rendered, "Autonomous " + loc_name)
-    if !loc_ok
-        Debug.Notification("The Autonomous Master's " + loc_name + " would not settle.")
-        return
-    endif
-    if !PayGear(akPlayer, loc_flag)
-        return
-    endif
+    SetGearPending(aiWhich, 1)
     if aiWhich == 0
-        if !GearWorn(AutonomousNipplePiercingRendered())
-            FitGear(akPlayer, AutonomousNipplePiercingInventory(), AutonomousNipplePiercingRendered(), "Autonomous nipple piercings")
-        endif
-        ; A blocking popup, so it cannot stack under the menu that follows.
+        ; A blocking popup, shown here because a Show from the background thread would only appear after the menu is left.
         Message loc_fitted = Game.GetFormFromFile(GooBelt_FormIds.AutonomousBraFittedMsgId(), GooBelt_FormIds.GooBeltPlugin()) as Message
         if loc_fitted
             loc_fitted.Show()
         endif
     endif
-    AwardGearFavor(akPlayer, aiWhich)
+    StorageUtil.IntListAdd(akPlayer, K("FitQueue"), aiWhich, True)
+    SendModEvent(FitGearEventName)
+EndFunction
+
+; Runs on its own thread. One fitter at a time and one piece at a time: FitDeviceAndWait's shared FitKey list is cleared on each
+; lock, so overlapping fits would break each other.
+Event OnFitGearEvent(String asEventName, String asStrArg, Float afNumArg, Form akSender)
+    Actor loc_player = Game.GetPlayer()
+    if !loc_player || StorageUtil.GetIntValue(loc_player, K("FitBusy"), 0) == 1
+        return
+    endif
+    StorageUtil.SetIntValue(loc_player, K("FitBusy"), 1)
+    while StorageUtil.IntListCount(loc_player, K("FitQueue")) > 0
+        Int loc_which = StorageUtil.IntListGet(loc_player, K("FitQueue"), 0)
+        StorageUtil.IntListRemoveAt(loc_player, K("FitQueue"), 0)
+        FitQueuedGear(loc_player, loc_which)
+    endwhile
+    StorageUtil.SetIntValue(loc_player, K("FitBusy"), 0)
+    ; A pick queued after the last check saw the busy flag and returned, so wake the fitter again for it.
+    if StorageUtil.IntListCount(loc_player, K("FitQueue")) > 0
+        SendModEvent(FitGearEventName)
+    endif
+EndEvent
+
+; Fits and pays for one queued piece, then clears its pending global (a worn piece hides its button; a failure shows it again).
+Function FitQueuedGear(Actor akPlayer, Int aiWhich)
+    Armor loc_rendered = GearRendered(aiWhich)
+    String loc_name = ""
+    String loc_flag = ""
+    if aiWhich == 0
+        loc_name = "bra"
+        loc_flag = "Bra"
+    elseif aiWhich == 1
+        loc_name = "posture collar"
+        loc_flag = "Collar"
+    elseif aiWhich == 2
+        loc_name = "arm cuffs"
+        loc_flag = "ArmCuffs"
+    else
+        loc_name = "leg cuffs"
+        loc_flag = "LegCuffs"
+    endif
+    if IsActive() && !GearWorn(loc_rendered)
+        if !GearFlagSet(akPlayer, loc_flag) && GoldCount(akPlayer) < 100
+            Debug.Notification("The Autonomous Master's " + loc_name + " costs 100 Septims.")
+        elseif !FitGear(akPlayer, GearInventory(aiWhich), loc_rendered, "Autonomous " + loc_name)
+            Debug.Notification("The Autonomous Master's " + loc_name + " would not settle.")
+        elseif PayGear(akPlayer, loc_flag)
+            if aiWhich == 0 && !GearWorn(AutonomousNipplePiercingRendered())
+                FitGear(akPlayer, AutonomousNipplePiercingInventory(), AutonomousNipplePiercingRendered(), "Autonomous nipple piercings")
+            endif
+            AwardGearFavor(akPlayer, aiWhich)
+        endif
+    endif
+    SetGearPending(aiWhich, 0)
 EndFunction
 
 Function AwardGearFavor(Actor akPlayer, Int aiWhich)
@@ -1939,27 +2100,22 @@ Function AwardKeptGear(Actor akPlayer)
     CheckSteelSetFavor(akPlayer)
 EndFunction
 
-; Returns True when a piece was fitted (pick 0-3); each button hides while its piece is worn (the gear MESG conditions).
-Bool Function ManageAutonomousGear()
+; The gear menu stays up: after a pick (queued by FitOptionalGear) it shows again at once, with the picked button hidden by its
+; pending global, until Back (button 4) or a negative pick. When every piece is worn or pending only Back remains, and the menu
+; is still shown until the player leaves it. Back returns to the status menu.
+Function ManageAutonomousGear()
     Message loc_msg = Game.GetFormFromFile(GooBelt_FormIds.AutonomousGearMsgId(), GooBelt_FormIds.GooBeltPlugin()) as Message
     if !loc_msg
-        return False
+        return
     endif
-    if !IsActive()
-        return False
-    endif
-    if GearWorn(AutonomousBraRendered()) && GearWorn(AutonomousCollarRendered()) && GearWorn(AutonomousArmCuffsRendered()) \
-        && GearWorn(AutonomousLegCuffsRendered())
-        Debug.Notification("You wear all of the Master's steel.")
-        return False
-    endif
-    ; One purchase per opening: the menu closes after the pick (button 4 and a negative pick are Back).
-    Int loc_pick = loc_msg.Show()
-    if loc_pick >= 0 && loc_pick < 4
-        FitOptionalGear(Game.GetPlayer(), loc_pick)
-        return True
-    endif
-    return False
+    while IsActive()
+        Int loc_pick = loc_msg.Show()
+        if loc_pick >= 0 && loc_pick < 4
+            FitOptionalGear(Game.GetPlayer(), loc_pick)
+        else
+            return
+        endif
+    endwhile
 EndFunction
 
 Function ResetGearFlags(Actor akPlayer)
@@ -2102,7 +2258,8 @@ Float Function SuccessFavor(Int aiStrict)
     return 3.0
 EndFunction
 
-Float Function DemeritDays(Int aiStrict)
+; Days of Favor (at FavorPerDay each) a failed directive or Pet task takes: the same worth the old sentence extension had.
+Float Function FailureFavorDays(Int aiStrict)
     if aiStrict == StrictnessLenient
         return 0.10
     elseif aiStrict == StrictnessStandard

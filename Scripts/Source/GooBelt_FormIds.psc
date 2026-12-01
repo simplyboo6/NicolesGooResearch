@@ -296,6 +296,26 @@ Int Function AutonomousBraFittedMsgId() Global
     return 0xB1D
 EndFunction
 
+; Set while the Autonomous Master's bra fit is queued; hides its gear menu button. [GooBelt.esp]
+Int Function AutonomousBraPendingId() Global
+    return 0xB1E
+EndFunction
+
+; Set while the Autonomous Master's posture collar fit is queued; hides its gear menu button. [GooBelt.esp]
+Int Function AutonomousCollarPendingId() Global
+    return 0xB1F
+EndFunction
+
+; Set while the Autonomous Master's arm cuffs fit is queued; hides its gear menu button. [GooBelt.esp]
+Int Function AutonomousArmCuffsPendingId() Global
+    return 0xB20
+EndFunction
+
+; Set while the Autonomous Master's leg cuffs fit is queued; hides its gear menu button. [GooBelt.esp]
+Int Function AutonomousLegCuffsPendingId() Global
+    return 0xB21
+EndFunction
+
 ; The MCM Dwemer Implant removal confirmation. [GooBelt.esp]
 Int Function McmRemoveImplantMsgId() Global
     return 0xB18

@@ -2373,7 +2373,7 @@ Install the implant with the console (IM1). All AM checks are player-only.
   AM2  Seal a Standard contract. The implant's mode buttons and Set strength are hidden;
        the AM entry opens the status. Save and reload: the status and remaining days return,
        and an early-release contract's status entry stays reachable while belted.
-  AM3  Let a directive run and fail it. Check the demerit, the strictness discipline
+  AM3  Let a directive run and fail it. Check the Favor penalty (no sentence change), the strictness discipline
        (shock/inflation), and that a success grants the strictness Favor and a release credit
        at the right cadence.
   AM4  Try Confinement Anywhere, Fence, Hold and Cell. Leaving warns, waits out the grace period,
@@ -2389,7 +2389,7 @@ Install the implant with the console (IM1). All AM checks are player-only.
        the standard pet-suit slowdown. Success removes the suit and mark and grants Favor.
   AM8  Fail Pet by timing out: the suit stays for the MCM linger (default 3 minutes; set 0
        to remove immediately), no new directive starts during the linger, and it removes at
-       expiry. A danger abort removes it at once with no demerit.
+       expiry. A danger abort removes it at once with no Favor penalty.
   AM9  Wear the rest of the Steel set during a contract: key/lockpick/repair/UD-menu removal
        is refused. Worn gear grants kept-gear Favor (belt +12, bra +12, collar/cuffs +6),
        and the full Steel set adds +10. The belt already worn when the contract activates
