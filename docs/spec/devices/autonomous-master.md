@@ -82,7 +82,7 @@ during the contract.
     preventing the orgasm. An active denial is ended first without the random credit release, then a release starts. A paid
     release (`ReleasePaid`) never consumes a release credit, so the credit count is unchanged.
 - The status menu (`GooBelt_AutonomousStatusMsg` / `StatusBackMsg`) shows `Remaining: %.1f days`, `Favor` and `Demerits`
-  and offers End contract (early release, only when allowed), Spend Favor, Manage the Master's gear and Back. The MCM
+  and offers End contract (early release, only when allowed), Spend Favor, Manage the Master's gear and Back. Fitting a piece from the gear menu closes the whole menu chain (status and Special menus); Back from the gear menu returns as before. The MCM
   status text shows the same figures; the implant header and notifications show approximations.
 
 ## Confinement
@@ -267,7 +267,7 @@ piercings use the DD piercing models. No DD art is copied or shipped.
   the same "Remove this item from the Autonomous Master's set?" confirmation (`GooBelt_McmRemoveAutonomousGearMsg`) and,
   on Remove, queues the same deferred destroy-removal as the MCM; Back opens UD's normal device menu. During a contract
   the item behaves as before (`GooBelt_AutonomousEquipScript.DeviceMenu`).
-- The MCM's Remove actions are debug options and also work during a contract (scripted removals pass the seal); the Master
+- The MCM's Remove actions (including the implant's) are debug options and also work during a contract (scripted removals pass the seal); removing the implant ends the contract on the Master's next tick. The Master
   re-fits a removed mandatory piece (belt, plugs, genital piercing) on its next retry while the contract runs.
 - While the belt is worn the implant keeps prevent-orgasm asserted outside a granted release and auto-shocks high
   progress; there are no unauthorized-orgasm demerits.

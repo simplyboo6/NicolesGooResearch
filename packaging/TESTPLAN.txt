@@ -693,6 +693,14 @@ Autonomous Master fixes (0.3.191)
   Expect: page names and headers in Title Case, options and values in sentence case, nothing starting lowercase;
       the Autonomous Master's Gear header lists Remove belt, Remove steel bra, and so on.
 
+Gear menu closes the whole chain, implant removal in a contract (0.3.193)
+  Do: open the implant's Special menu, Autonomous Master, Manage the Master's gear, and equip the bra.
+  Expect: the bra is fitted and no menu re-appears (neither the status menu nor the Special menu). Choosing Back
+      from the gear menu still returns to the Special menu.
+  Do: during a contract, open the MCM Debug page and remove the Dwemer Implant (confirm it).
+  Expect: no "End the contract" refusal; the implant is removed after the MCM closes, and the contract ends on the
+      Master's next tick (no implant left to wear).
+
 MCM text, Dwemer Implant wording and denial notices (0.3.192)
   Do: open the MCM and visit all four pages.
   Expect: the page names (Implant, Autonomous Master, Quests, Debug), every header and every label render with the

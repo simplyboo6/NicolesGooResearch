@@ -112,5 +112,5 @@ MESGs, and the source's pages, options, waits and Debug actions; it
 also checks the Autonomous Master page and its linger setting. `tools/compile-papyrus.sh` compiles the MCM against the pinned SkyUI source; the package
 derives its PEX list from `Scripts/Source`.
 
-- Debug page: install, stop and remove the Dwemer Implant. Removal is authorized and destroys the implant; it is blocked while an Autonomous Master contract is active.
-- Debug page: individual Remove actions for every Autonomous Master’s gear piece after the contract ends, plus the implant. Each action queues and runs after the MCM closes, then destroys that piece.
+- Debug page: install, stop and remove the Dwemer Implant. Removal is authorized and destroys the implant; it works regardless of contract state, as the backup if something is bugged (an active contract then ends on the Master's next tick, which finds no implant).
+- Debug page: individual Remove actions for every Autonomous Master’s gear piece (also during a contract), plus the implant. Each action queues and runs after the MCM closes, then destroys that piece.

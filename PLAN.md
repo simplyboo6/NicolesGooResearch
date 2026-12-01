@@ -6,11 +6,13 @@ environment commands: `BUILDING.md`; live MO2 path and sibling-repo facts: `WORK
 
 ## Status
 
-Last packaged build 0.3.192 (`goo-vibrating-implant`): verifier PASS 10509, 87 PEX, ESP sha256
+Last packaged build 0.3.193 (`goo-vibrating-implant`): verifier PASS 10509, 87 PEX, ESP sha256
 `76af3b78ff003ae41ce7ca167911a4637a2102a4c65270fa08f8fc5edc6c40ff`, ZIP sha256
-`b8a9c7f901c91ec79fd3935048e7d5014e4468a38a1fc2c6945829a79521d99c`; the version history and package gates are in
+`3f48caccf051203f02419ec9716062ff24b6799fa221166562afd19c92b5521d`; the version history and package gates are in
 `CHANGELOG.md`. Only part of the mod has been play-tested: the open in-game checks are listed in "Open work" below, with
 their steps in `docs/testplan-full.txt` and the shipped smoke run `packaging/TESTPLAN.txt`.
+
+0.3.193 (`goo-vibrating-implant`, 2026-12-01): the Autonomous gear pick closes the whole menu chain (`ManageAutonomousGear`/`OpenStatus` return True); the MCM implant removal works during a contract and the contract then ends on the Master's next tick (`GooBelt_AutonomousMasterScript.psc` `TickInternal`, `!ImplantWorn()` -> `Complete(False, True)`); verifier PASS 10509, 87 PEX, ESP sha256 `76af3b78ff003ae41ce7ca167911a4637a2102a4c65270fa08f8fc5edc6c40ff`, ZIP sha256 `3f48caccf051203f02419ec9716062ff24b6799fa221166562afd19c92b5521d`. Unverified in game (TESTPLAN 0.3.193 steps).
 
 0.3.192 (`goo-vibrating-implant`, 2026-12-01): MCM text as `$GooBelt_` translation keys, no one-word Papyrus display literals, Dwemer Implant wording, no denial cycle notices, single-open gear menu, Composure fails on `SprintStart`, MCM/inventory removal of Autonomous gear, stale-removal guards, bra slot 51 addon and Jeweled Rings nipple piercings, Autonomous entry under any belt; verifier PASS 10509, 87 PEX, ESP sha256 `76af3b78ff003ae41ce7ca167911a4637a2102a4c65270fa08f8fc5edc6c40ff`, ZIP sha256 `b8a9c7f901c91ec79fd3935048e7d5014e4468a38a1fc2c6945829a79521d99c`. Unverified in game (TESTPLAN 0.3.192 steps).
 

@@ -554,11 +554,7 @@ Function RemoveImplant()
         Debug.Notification("The Dwemer Implant is not worn.")
         return
     endif
-    GooBelt_AutonomousMasterScript loc_ab = Autonomous()
-    if loc_ab && loc_ab.IsActive()
-        Debug.Notification("End the Autonomous Master contract before removing the implant.")
-        return
-    endif
+    ; A debug backup: allowed during a contract too. The Master's next tick finds no implant and ends the contract.
     Message loc_msg = Game.GetFormFromFile(GooBelt_FormIds.McmRemoveImplantMsgId(), GooBelt_FormIds.GooBeltPlugin()) as Message
     if loc_msg && loc_msg.Show() != 0
         return
@@ -583,11 +579,6 @@ Function ProcessPendingRemovals()
     endif
 
     if loc_inventory == ImplantInventory
-        GooBelt_AutonomousMasterScript loc_ab = Autonomous()
-        if loc_ab && loc_ab.IsActive()
-            Debug.Notification("End the Autonomous Master contract before removing the implant.")
-            return
-        endif
         RemoveImplantNow(loc_inventory as Armor)
     else
         GooBelt_AutonomousMasterScript loc_ab2 = Autonomous()

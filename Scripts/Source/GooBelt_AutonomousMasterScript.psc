@@ -394,7 +394,8 @@ Bool Function OpenStatus()
     elseif loc_pick == 1
         SpendFavor()
     elseif loc_pick == 2
-        ManageAutonomousGear()
+        ; True when a piece was fitted, so the whole menu chain closes instead of re-showing the Special menu.
+        return ManageAutonomousGear()
     endif
     return False
 EndFunction
@@ -1934,25 +1935,27 @@ Function AwardKeptGear(Actor akPlayer)
     CheckSteelSetFavor(akPlayer)
 EndFunction
 
-; The menu stays open so several pieces can be bought in a row; each button hides while its piece is worn (the gear MESG conditions).
-Function ManageAutonomousGear()
+; Returns True when a piece was fitted (pick 0-3); each button hides while its piece is worn (the gear MESG conditions).
+Bool Function ManageAutonomousGear()
     Message loc_msg = Game.GetFormFromFile(GooBelt_FormIds.AutonomousGearMsgId(), GooBelt_FormIds.GooBeltPlugin()) as Message
     if !loc_msg
-        return
+        return False
     endif
     if !IsActive()
-        return
+        return False
     endif
     if GearWorn(AutonomousBraRendered()) && GearWorn(AutonomousCollarRendered()) && GearWorn(AutonomousArmCuffsRendered()) \
         && GearWorn(AutonomousLegCuffsRendered())
         Debug.Notification("You wear all of the Master's steel.")
-        return
+        return False
     endif
     ; One purchase per opening: the menu closes after the pick (button 4 and a negative pick are Back).
     Int loc_pick = loc_msg.Show()
     if loc_pick >= 0 && loc_pick < 4
         FitOptionalGear(Game.GetPlayer(), loc_pick)
+        return True
     endif
+    return False
 EndFunction
 
 Function ResetGearFlags(Actor akPlayer)
