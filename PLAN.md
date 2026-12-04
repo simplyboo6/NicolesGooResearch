@@ -319,6 +319,13 @@ in `packaging/TESTPLAN.txt`. One reviewer pass run (2026-11-25), findings applie
   - [ ] In-game acceptance (TESTPLAN AM1-AM18): options, early release while belted, strictness/confinement, danger pause,
     Pet/linger/abort, UD plug widgets, Warded hold/bonuses, the level/days gold reward (including Favor-bought days) with
     no forced orgasm, keyless belt removal, save/reload and the debug triggers.
+- [ ] **Dwemer Control (`docs/spec/quests/dwemer-control.md`):** spec written; not built. The post-Pure-Goo-Suit
+  research question starts the visible quest; the implant is findable in the Alftand Animonculory chest from game start;
+  the found-first conversation lives on the hidden manager quest; the implant carries one **Dwemer Implant** enchantment
+  with three visible Fortify effects (+50 Health, Magicka and Stamina).
+  - [x] Spec: Alftand chest and manager quest, merged research topic, found-first/final conversation, visible stages
+    10/20/100 and aliases, wellness enchantment, verifier/doc/test-plan updates, voice plan.
+  - [ ] Implementation and in-game acceptance (DC1-DC12).
 
 ## Locked decisions
 
@@ -383,6 +390,8 @@ in `packaging/TESTPLAN.txt`. One reviewer pass run (2026-11-25), findings applie
 - Foreign devices on Nicole (0.3.165, `GooBelt_SoulGooMonitorScript.IsNicole`, the slot check in `GooBelt_QuestController.WearNicolePiece`) are untested in game (NF1-NF6). Reasoned, unverified: what DD does when a lock hits a slot a foreign device holds (refuse or displace); whether a foreign blindfold coexists with her hood; whether a foreign device on a body mesh slot without the catsuit's keyword conflicts (bounded to 3 attempts of 15 s per refresh). The protection watcher (`GooBelt_NicoleScript.JudgeDevice`) still rejects a device not handed over through the container menu while her Wards are on.
 
 In-game, unless stated. Test steps are in "Open work" below and `docs/testplan-full.txt`.
+
+- Dwemer Control wellness (not built; planned): the implant's slotless rendered armor must apply its constant **Dwemer Implant** enchantment in game, so the active magic effects list shows Fortify Health, Fortify Magicka and Fortify Stamina with the implant as their source. If a slotless armor does not apply an enchantment, the fallback is three constant abilities named **Dwemer Implant** added by the render script, and the Active Effects source needs re-checking. Reasoned, unverified; see `docs/spec/quests/dwemer-control.md`.
 
 - Optional tempering (0.3.160; reworked in 0.3.163 to Papyrus natives, `native/src/Tempering.cpp`, `GooBeltNative.psc`, the sync in
   `GooBelt_SoulGooPlayerAlias.psc`; `GooBelt - Tempering.esp`, FOMOD option "Tempering support") worked in a play test on 0.3.163

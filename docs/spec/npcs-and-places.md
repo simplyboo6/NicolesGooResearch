@@ -113,11 +113,16 @@ stage-65 topic stops playing once the quest reaches stage 70.
 This topic is retired once [The Pure Goo Suit](quests/the-pure-goo-suit.md) completes (its stage < 100), since Nicole can
 then travel with the player.
 
-**"Where do you think the research could go from here?"**
+**"Where will your research go from here?"**
 
 - **"The goo-infused belt seems to react to plugs and piercings. It gets warmer and resonates slightly."**
 - **"I'm curious to explore that and strengthen it. It could even repel other devices in the future."**
 - **"A soul gem conduit might do it, or forcing enough exposure."**
+
+The prompt was renamed from "Where do you think the research could go from here?" by the merge with
+the post-suit Dwemer research question. After The Pure Goo Suit completes, the same topic gains the
+five-line question that starts [Dwemer Control](quests/dwemer-control.md); the old three lines and
+the Goo Evolution offer remain before Goo Evolution starts.
 
 **"Why does the key need a soul gem?"**
 
@@ -128,6 +133,10 @@ then travel with the player.
 The three topics above, plus the post-evolution "Do you have any other ideas for your research?"
 topic ([Goo Evolution quest](quests/goo-evolution.md#goo-evolution-quest)), are the only post-test top-level lore topics: four in all. Do not add generic
 versions of "Why did you make the belt?" or "What happened at Yngol Barrow?"
+
+The Dwemer Control final topic **"Something dug under my skin..."** is a quest-progress topic on the
+hidden manager quest, not a Goo Protection lore topic. It is the found-first conversation and does
+not add a fifth lore topic; the merged research topic is still one of the four.
 
 The separate bra-unlock topic is available at stage 70+:
 

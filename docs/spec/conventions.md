@@ -103,7 +103,7 @@ Reused IDs: `0x000AD6-0x000ADB` were Nicole-only gag records until 0.3.170; they
 
 `0x0008AB` and `0x0008AC` (the Black Soul-Goo Panel Gag, `GooBelt_SoulGooGag_Inventory` / `_Rendered`) are retired since 0.3.171: never reuse them.
 
-The Autonomous Master block is `0x000AFA`-`0x000B21` (belt pair, controller, contract messages, pet suit pair and mark, Steel gear pairs, MCM gear messages, the gear keyword, the Favor menu, the bra addon copy, the bra-fitted popup and the four gear fit-pending globals); the next free code-owned ID is `0x000B22`.
+The Autonomous Master block is `0x000AFA`-`0x000B21` (belt pair, controller, contract messages, pet suit pair and mark, Steel gear pairs, MCM gear messages, the gear keyword, the Favor menu, the bra addon copy, the bra-fitted popup and the four gear fit-pending globals); the next free code-owned ID is `0x000B22`. The Dwemer Control spec (`docs/spec/quests/dwemer-control.md`) allocates from `0x000B22`; its named fields are added at implementation.
 
 The placed references `GooBelt_JournalRef`, `GooBelt_NicoleRef`, `GooBeltNicoleHouseInterior`,
 `GooBelt_NicoleHouseMapMarker`, `GooBelt_Forge` and `GooBelt_Smelter` are manual-source owned and keep their

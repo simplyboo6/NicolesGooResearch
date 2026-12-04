@@ -1,7 +1,9 @@
 # Dwemer Implant
 
 A slotless goo implant worn by the player. It occupies no body slot, hides nothing, and blocks no
-other device. It is **console/debug-only** for now: there is no recipe and no quest.
+other device. It is acquired from the unlocked chest in the Alftand Animonculory, which is findable
+before the [Dwemer Control](../quests/dwemer-control.md) quest starts, or through the console/debug
+path below. There is no recipe.
 
 ## Design
 
@@ -21,6 +23,12 @@ other device. It is **console/debug-only** for now: there is no recipe and no qu
   the render script's `UD_DeviceKeyword`, never a type keyword on the armor, so it neither blocks
   nor swaps other devices. It extends our `GooBelt_DeviceRenderScript`, so only an authorized
   removal bypasses the guard.
+- **Wellness.** A constant enchantment named **Dwemer Implant** on the inventory and rendered armor
+  carries three visible `ValueModifier` effects: Fortify Health +50, Fortify Magicka +50 and
+  Fortify Stamina +50. While worn, the active magic effects list shows them with the implant as their
+  source. The effects follow the worn record: the MCM Debug Remove destroys them with the implant,
+  while Stop leaves the implant worn. Console installs get the same effects. The item description
+  names the fortification.
 - **A worn chastity belt seals its controls.** While any worn device carries `zad_DeviousBelt`:
   - its controls cannot be changed (no mode or strength change; removal is already impossible);
   - the current mode keeps running (including Auto relief and Denial);
@@ -32,7 +40,13 @@ other device. It is **console/debug-only** for now: there is no recipe and no qu
   disabled. Off stays Off if a belt goes on while the implant is Off. The check uses `Actor.WornHasKeyword(zad_DeviousBelt)`, so our belts and other mods' DD
   belts behave the same.
 
-## Acquisition (console)
+## Acquisition
+
+The normal acquisition is the unlocked chest in the Alftand Animonculory's entry bedroom, placed by
+the hidden manager quest ([Dwemer Control](../quests/dwemer-control.md)). Taking it plays the three
+popups, equips and locks it, and sets `GooBelt_DwemerImplantFound`.
+
+The console/debug path remains:
 
 ```
 player.additem <GooBelt_Implant_Inventory> 1
@@ -44,6 +58,8 @@ Equipping the inventory item locks the device through UD permanently. The determ
 ```
 cqf GooBelt_InitQuest InstallImplant
 ```
+
+The debug install sets the found global but does not replay the three chest popups.
 
 ## Controls
 
@@ -155,15 +171,20 @@ implant to Off.
 ## Verification
 
 `ImplantVerifier` asserts the records, the exact keyword sets, the engine Quest Item flag, the
-scripts and their properties, the eight menu buttons, and the script source's belt control seal,
-Auto relief cycle, Denial prevent-orgasm flag, shock cadence, dynamic status header and absence of
-health damage. The focused gate is
-`tools/quick-check.sh`; the full gate is `tools/build-package.sh <version>`.
+scripts and their properties, the eight menu buttons, the **Dwemer Implant** enchantment and its
+three Fortify effects, and the script source's belt control seal, Auto relief cycle, Denial
+prevent-orgasm flag, shock cadence, dynamic status header and absence of health damage. The focused
+gate is `tools/quick-check.sh`; the full gate is `tools/build-package.sh <version>`.
 
 ## Open in-game checks
 
+- The Alftand Animonculory chest has the implant from game start and restores one copy after a chest
+  reset until it has been taken.
 - The implant equips, survives a save reload, is invisible worn, and cannot be removed by any
   player route (belted or not).
+- The three Fortify effects appear in the active magic effects list with source **Dwemer Implant**
+  while worn; the slotless armor's enchantment applies in game; the +50 is removed with the implant
+  and survives a save reload.
 - The UD device menu exposes the Special button; the dynamic header shows the mode, state, strength,
   arousal and progress.
 - Strength 3 feels like a standard vibrating genital piercing; strength 5 is stronger and uses the

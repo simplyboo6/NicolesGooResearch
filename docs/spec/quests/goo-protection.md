@@ -278,7 +278,7 @@ All GooBelt FormIDs are fixed in `tools/GooBelt.Records/Data/FormIds.cs`; the ru
 - `GooBelt_NicoleGooDoneTopic` (stage 65, Blocking: Nicole speaks first, no player prompt; [Blocking quest lines](../conventions.md#blocking-quest-lines))
 - `GooBelt_NicoleKeyTopic` (stage 70+, key sale)
 - `GooBelt_NicoleCheckInTopic` ("How are you doing? It must be lonely out here."; retired once The Pure Goo Suit reaches stage 100)
-- `GooBelt_NicoleResearchTopic` ("Where do you think the research could go from here?")
+- `GooBelt_NicoleResearchTopic` ("Where will your research go from here?"; after The Pure Goo Suit it also carries the Dwemer Control post-suit INFO)
 - `GooBelt_NicoleKeyLoreTopic` ("Why does the key need a soul gem?")
 - `GooBelt_NicoleBraTopic` (stage 70+, "Do you know how to make a goo-steel chastity bra to block piercings?")
 
@@ -351,7 +351,8 @@ Goo Protection scripts:
 - Dialogue fragments: `TIF_GooBelt_GuardComment`, `TIF_GooBelt_Wylandriah`,
   `TIF_GooBelt_Nicole` (key sale), `TIF_GooBelt_NicoleEatGoo` ("Okay (eat goo)"),
   `TIF_GooBelt_NicoleLater` ("Maybe later"), `TIF_GooBelt_NicoleGooDone` (stage-65
-  result conversation), and `TIF_GooBelt_NicoleBra` (bra recipe unlock).
+  result conversation), `TIF_GooBelt_NicoleBra` (bra recipe unlock), and
+  `TIF_GooBelt_DwemerResearch` (starts [Dwemer Control](dwemer-control.md) at stage 10).
 
 Belt evolution scripts:
 

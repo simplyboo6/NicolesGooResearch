@@ -19,13 +19,14 @@ sources.
 | [devices/warded.md](devices/warded.md) | The Warded Goo-Steel set, warding scope, the removal lockout and put-back of covered devices. |
 | [devices/soul-goo.md](devices/soul-goo.md) | The Soul-Goo set: armored sets, enchanting, mechanics, monitor and covered devices. |
 | [devices/bondage-mode.md](devices/bondage-mode.md) | The Soul-Goo large ball gag and bondage mode. |
-| [devices/implant.md](devices/implant.md) | The slotless Dwemer Implant: console-only, manual and auto pleasure, auto shock, high-arousal mode, belt-sealed controls. |
+| [devices/implant.md](devices/implant.md) | The slotless Dwemer Implant: acquired from the Alftand chest or console/debug, manual and auto pleasure, auto shock, high-arousal mode, belt-sealed controls and the three Fortify effects it carries. |
 | [devices/autonomous-master.md](devices/autonomous-master.md) | The Autonomous Master: a text-only implant contract with a mandatory belt and built-in invisible plugs, strictness and confinement options, tasks, denial and rewards. |
 | [quests/goo-protection.md](quests/goo-protection.md) | The Goo Protection quest: decisions, stages, dialogue style, journal, key sale, contract and acceptance. |
 | [quests/goo-evolution.md](quests/goo-evolution.md) | The Goo Evolution quest. |
 | [quests/trapped-in-wards.md](quests/trapped-in-wards.md) | The Trapped in Wards quest. |
 | [quests/the-pure-goo-belt.md](quests/the-pure-goo-belt.md) | The Pure Goo Belt quest: the Soul-Goo belt test, the doubled magic threshold, the Black Soul-Goo belt recipe and Nicole's Soul-Goo outfit. |
 | [quests/the-pure-goo-suit.md](quests/the-pure-goo-suit.md) | The Pure Goo Suit quest: the ruin field test with Nicole as a temporary companion, her Red Soul-Goo outfit, the 24 armored Soul-Goo recipes and Nicole as a vanilla follower. |
+| [quests/dwemer-control.md](quests/dwemer-control.md) | Dwemer Control: the post-suit research question, the Alftand Animonculory chest, the found-first implant conversation, the visible quest and the three Fortify effects carried by the Dwemer Implant. |
 | [quests/nicoles-ring.md](quests/nicoles-ring.md) | Nicole's Ring: marrying Nicole after 14 days together, the vanilla ceremony and spouse lines, her permanent ring, the player's control of her devices, and the protection watcher. |
 
 ## Scope
@@ -40,12 +41,15 @@ sources.
 4. **Packaging and walkthrough:** FOMOD packaging, CI, and the player walkthrough.
 5. **Marriage:** Nicole's Ring: the proposal, the vanilla wedding and spouse features,
    the ring and its control of Nicole's devices.
-6. **Dwemer Implant:** a slotless, console-only pleasure/shock implant with manual,
-   auto-pleasure, auto-shock and high-arousal modes; a worn chastity belt seals its removal and
-   controls.
+6. **Dwemer Implant:** a slotless implant acquired from the Alftand Animonculory chest or the
+   console/debug path, with manual, auto-pleasure, auto-shock and high-arousal modes; a worn
+   chastity belt seals its removal and controls; it carries one constant "Dwemer Implant"
+   enchantment with three visible Fortify effects (+50 Health, Magicka and Stamina).
 7. **Autonomous Master:** a text-only implant contract with start-time options, strictness and
    confinement, six tasks, denial and earned orgasms, a mandatory belt with built-in invisible
    plugs, Steel-set integration and a gold deactivation reward.
+8. **Dwemer Control:** the post-Pure-Goo-Suit research question, the Alftand chest, the
+   found-first conversation and the visible quest that completes after Nicole examines the implant.
 
 ## Dependencies and compatibility
 

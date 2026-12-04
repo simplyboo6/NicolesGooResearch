@@ -89,8 +89,8 @@ to 0. Threshold changes affect the next quest start, not one already running.
 
 | Option | Behavior |
 | --- | --- |
-| Install Dwemer Implant | Runs `GooBelt_InitScript.InstallImplant`. |
-| Stop Dwemer Implant | Safe word: stops vibration, shock, relief and denial and sets the implant to Off; the device stays worn, even under a belt. |
+| Install Dwemer Implant | Runs `GooBelt_InitScript.InstallImplant`; it also sets the Dwemer Control found global and does not replay the three chest popups. |
+| Stop Dwemer Implant | Safe word: stops vibration, shock, relief and denial and sets the implant to Off; the device stays worn, even under a belt, and the three Fortify effects stay. |
 | Remove Nicole's Ring | Confirmation → `GooBelt_NicoleMarriageScript.RemoveRing()`. Authorized removal; the ring is destroyed and the marriage state and ring-controls flag are unchanged. |
 | Install Nicole's Ring | Confirmation → `GooBelt_NicoleMarriageScript.LockRing()`. Re-locks the ring; this is the post-wedding path and may re-hire Nicole. |
 
@@ -109,7 +109,9 @@ The ring actions detect “not worn” and “already worn” and notify instead
 - Hidden Start Game Enabled quest `GooBelt_MCM` (`0x000AF7`), Type None, no stages/objectives.
 - `GooBelt_MCMConfigScript extends SKI_ConfigBase` on the quest.
 - Player alias 0 (forced `PlayerRef`) with `GooBelt_ImplantTickerScript`, which calls the worn implant's `FastTick()` every
-  second and re-registers on `OnPlayerLoadGame`.
+  second and re-registers on `OnPlayerLoadGame`. On load it also starts the hidden Dwemer Control
+  manager quest if it is missing, so older saves receive the Alftand chest and the found-first
+  conversation ([Dwemer Control](quests/dwemer-control.md)).
 - The MCM compiles against the pinned `SRC_SKYUI` source; no compatibility stub is needed.
 - Two confirmation MESGs: `GooBelt_MCMRemoveRingMsg` (`0x000AF8`) and `GooBelt_MCMInstallRingMsg` (`0x000AF9`).
 - The Autonomous Master page is another page on the same quest and config script; it resolves the controller through
@@ -121,8 +123,9 @@ The ring actions detect “not worn” and “already worn” and notify instead
 
 `McmVerifier` checks the quest, SGE flag, script and linked properties, the ticker alias and its script, both confirmation
 MESGs, and the source's pages, options, waits and Debug actions; it
-also checks the Autonomous Master page and its linger setting. `tools/compile-papyrus.sh` compiles the MCM against the pinned SkyUI source; the package
+also checks the Autonomous Master page and its linger setting and the ticker's hidden Dwemer Control
+manager start. `tools/compile-papyrus.sh` compiles the MCM against the pinned SkyUI source; the package
 derives its PEX list from `Scripts/Source`.
 
-- Debug page: install, stop and remove the Dwemer Implant. Removal is authorized and destroys the implant; it works regardless of contract state, as the backup if something is bugged (an active contract then ends on the Master's next tick, which finds no implant).
+- Debug page: install, stop and remove the Dwemer Implant. Install sets the Dwemer Control found global; Stop leaves the implant and its three Fortify effects worn. Removal is authorized and destroys the implant and the enchantment; it works regardless of contract state, as the backup if something is bugged (an active contract then ends on the Master's next tick, which finds no implant).
 - Debug page: individual Remove actions for every Autonomous Master’s gear piece (also during a contract), plus the implant. Each action queues and runs after the MCM closes, then destroys that piece.

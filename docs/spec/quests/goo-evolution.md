@@ -2,8 +2,8 @@
 
 Implementation details are in the last subsection below ("Implementation").
 
-**Start.** At Goo Protection stage 70+, the existing topic "Where do you think the research could
-go from here?" gains a final line until the quest has started: "Actually, I have an experiment I
+**Start.** At Goo Protection stage 70+, the existing topic "Where will your research go from here?"
+gains a final line until the quest has started: "Actually, I have an experiment I
 want to try if you're willing?". The player answers "Okay" or "Maybe later". Once the quest has
 started (the player said "Okay"), the topic is no longer offered, and it does not come back. Once the
 quest is complete, Nicole offers instead "Do you have any other ideas for your research?", and Nicole answers "I'm working with the idea of
