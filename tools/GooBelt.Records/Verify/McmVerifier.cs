@@ -93,14 +93,21 @@ internal static class McmVerifier
             && source.Contains("$GooBelt_Label_EndContractDebug", StringComparison.Ordinal)
             && source.Contains("$GooBelt_Label_CompleteContractDebug", StringComparison.Ordinal)
             && source.Contains("Autonomous()", StringComparison.Ordinal));
-        context.Check("the Autonomous Master page queues a selected debug task and a cancel, resolved by the controller",
+        var menuAcceptStart = source.IndexOf("Event OnOptionMenuAccept", StringComparison.Ordinal);
+        var menuAcceptEnd = menuAcceptStart < 0 ? -1 : source.IndexOf("EndEvent", menuAcceptStart, StringComparison.Ordinal);
+        var menuAccept = menuAcceptStart >= 0 && menuAcceptEnd > menuAcceptStart
+            ? source[menuAcceptStart..menuAcceptEnd] : "";
+        context.Check("the Autonomous Master page selects a debug task and queues it only from the trigger button",
             source.Contains("$GooBelt_Header_TasksDebug", StringComparison.Ordinal)
             && source.Contains("$GooBelt_Label_TaskToTrigger", StringComparison.Ordinal)
+            && source.Contains("$GooBelt_Label_TriggerTask", StringComparison.Ordinal)
             && source.Contains("$GooBelt_Label_CancelTask", StringComparison.Ordinal)
             && source.Contains("TaskOptions()", StringComparison.Ordinal)
             && source.Contains("SetConfigInt(\"AutonomousDebugTask\"", StringComparison.Ordinal)
-            && source.Contains("QueueDebugTask(", StringComparison.Ordinal)
-            && source.Contains("QueueDebugCancel(", StringComparison.Ordinal));
+            && source.Contains("_oidAutonomousTriggerTask", StringComparison.Ordinal)
+            && source.Contains("QueueDebugTask(DebugTaskIndex())", StringComparison.Ordinal)
+            && source.Contains("QueueDebugCancel(", StringComparison.Ordinal)
+            && !menuAccept.Contains("QueueDebugTask(", StringComparison.Ordinal));
         context.Check("the MCM exposes both Nicole waits and the lockout tunables",
             source.Contains("NicoleReturnDays", StringComparison.Ordinal)
             && source.Contains("PureGooResearchDays", StringComparison.Ordinal)

@@ -388,12 +388,22 @@ internal static class AutonomousMasterVerifier
             && !instructionBody.Contains("return \"obey.\"", StringComparison.Ordinal)
             && !FunctionBody(source, "Bool Function StartPet(").Contains("Notification(", StringComparison.Ordinal));
         var petBody = FunctionBody(source, "Bool Function StartPet(");
-        context.Check("StartPet returns a Bool, traces each of its three bail-outs, waits for the mark's 3D before HasLOS, and StartDirective shows no popup when it returns False",
-            petBody.Split("Debug.Trace(").Length - 1 == 3
-            && petBody.Split("return False").Length - 1 == 3
+        context.Check("StartPet returns a Bool, traces each bail-out, places a forward-arc mark 1,200-2,000 units away, snaps it to the navmesh with PO3 and never requires HasLOS",
+            petBody.Split("Debug.Trace(").Length - 1 == 4
+            && petBody.Split("return False").Length - 1 == 4
             && petBody.Contains("return True", StringComparison.Ordinal)
-            && petBody.IndexOf("Is3DLoaded()", StringComparison.Ordinal) is var loaded && loaded > 0
-            && loaded < petBody.IndexOf("HasLOS(", StringComparison.Ordinal)
+            && petBody.Contains("PetMarkBase is not set", StringComparison.Ordinal)
+            && petBody.Contains("no reachable mark placed", StringComparison.Ordinal)
+            && source.Contains("Float Property PetDistanceMin = 1200.0 AutoReadOnly", StringComparison.Ordinal)
+            && source.Contains("Float Property PetDistanceMax = 2000.0 AutoReadOnly", StringComparison.Ordinal)
+            && petBody.Contains("akPlayer.GetAngleZ() + Utility.RandomFloat(-60.0, 60.0)", StringComparison.Ordinal)
+            && petBody.Contains("Math.Sin(loc_angle) * loc_distance", StringComparison.Ordinal)
+            && petBody.Contains("Math.Cos(loc_angle) * loc_distance", StringComparison.Ordinal)
+            && petBody.Contains("zadNativeFunctions.PluginInstalled(GooBelt_Utils.Po3PluginName())", StringComparison.Ordinal)
+            && petBody.Contains("PO3_SKSEFunctions.MoveToNearestNavmeshLocation(loc_candidate)", StringComparison.Ordinal)
+            && petBody.Contains("loc_candidate.GetParentCell() == akPlayer.GetParentCell()", StringComparison.Ordinal)
+            && petBody.Contains("akPlayer.GetDistance(loc_candidate)", StringComparison.Ordinal)
+            && !petBody.Contains("HasLOS(", StringComparison.Ordinal)
             && source.Contains("aiDirective == DirectivePet && !StartPet(akPlayer)", StringComparison.Ordinal));
         context.Check("the bra text is a popup (AutonomousBraFittedMsgId), not a notification",
             source.Contains("AutonomousBraFittedMsgId()", StringComparison.Ordinal)

@@ -54,8 +54,8 @@ String Property LockedEventName = "UDEvent_DeviceLocked" AutoReadOnly
 ; Wakes the background gear fitter (OnFitGearEvent). Papyrus runs a mod event handler on its own thread (reasoned, unverified in game).
 String Property FitGearEventName = "GooBelt_AutonomousFitGear" AutoReadOnly
 Float Property FenceRadius = 3000.0 AutoReadOnly
-Float Property PetDistanceMin = 800.0 AutoReadOnly
-Float Property PetDistanceMax = 1500.0 AutoReadOnly
+Float Property PetDistanceMin = 1200.0 AutoReadOnly
+Float Property PetDistanceMax = 2000.0 AutoReadOnly
 Float Property PetSuccessRadius = 150.0 AutoReadOnly
 Float Property PetTimeoutSeconds = 180.0 AutoReadOnly
 Int Property PetPlacementAttempts = 8 AutoReadOnly
@@ -1635,6 +1635,8 @@ Bool Function CanStartPet(Actor akPlayer)
 EndFunction
 
 ; True only when the mark is placed and the suit is fitted; every False path has already reset the directive and logged why.
+; The mark does not need line of sight: the pet suit's force-walk cap (DD NG Movement.afMaxSpeed, 20 units/s) makes a
+; 1,200-2,000 unit crawl take roughly 60-100 s, inside the two-minute target and the three-minute fail window.
 Bool Function StartPet(Actor akPlayer)
     if !CanStartPet(akPlayer)
         Debug.Trace("GooBelt Autonomous Master: Pet cancelled, CanStartPet is false")
@@ -1642,26 +1644,40 @@ Bool Function StartPet(Actor akPlayer)
         StorageUtil.SetFloatValue(akPlayer, K("NextIn"), 15.0)
         return False
     endif
+    if !PetMarkBase
+        Debug.Trace("GooBelt Autonomous Master: Pet cancelled, PetMarkBase is not set")
+        StorageUtil.SetIntValue(akPlayer, K("Directive"), DirectiveNone)
+        StorageUtil.SetFloatValue(akPlayer, K("NextIn"), 15.0)
+        return False
+    endif
+    Bool loc_po3 = zadNativeFunctions.PluginInstalled(GooBelt_Utils.Po3PluginName())
     ObjectReference loc_mark = None
     Int loc_attempt = 0
+    Int loc_rejected = 0
     while loc_attempt < PetPlacementAttempts && !loc_mark
-        Float loc_angle = Utility.RandomFloat(0.0, 360.0)
+        ; A forward arc keeps the mark where the player is heading; a 1200-2000 unit crawl is a real walk, not a step.
+        Float loc_angle = akPlayer.GetAngleZ() + Utility.RandomFloat(-60.0, 60.0)
         Float loc_distance = Utility.RandomFloat(PetDistanceMin, PetDistanceMax)
-        Float loc_x = akPlayer.GetPositionX() + Math.Cos(loc_angle) * loc_distance
-        Float loc_y = akPlayer.GetPositionY() + Math.Sin(loc_angle) * loc_distance
+        Float loc_x = akPlayer.GetPositionX() + Math.Sin(loc_angle) * loc_distance
+        Float loc_y = akPlayer.GetPositionY() + Math.Cos(loc_angle) * loc_distance
         ObjectReference loc_candidate = akPlayer.PlaceAtMe(PetMarkBase, 1, True, False)
         if loc_candidate
             loc_candidate.SetPosition(loc_x, loc_y, akPlayer.GetPositionZ())
-            ; HasLOS needs the candidate's 3D, which a freshly placed reference may not have yet (reasoned, unverified),
-            ; so wait up to 1 s. SetPosition is kept: MoveTo would also need the 3D, and the mark is placed at the player's Z.
             Int loc_wait = 0
             while !loc_candidate.Is3DLoaded() && loc_wait < 10
                 Utility.Wait(0.1)
                 loc_wait += 1
             endwhile
-            if akPlayer.HasLOS(loc_candidate)
+            ; Put the mark on walkable ground when PO3 is available. Without it the forward-arc point is still used.
+            if loc_po3
+                PO3_SKSEFunctions.MoveToNearestNavmeshLocation(loc_candidate)
+                Utility.Wait(0.1)
+            endif
+            Float loc_reach = akPlayer.GetDistance(loc_candidate)
+            if loc_candidate.GetParentCell() == akPlayer.GetParentCell() && loc_reach >= 1000.0 && loc_reach <= 2400.0
                 loc_mark = loc_candidate
             else
+                loc_rejected += 1
                 loc_candidate.Disable()
                 loc_candidate.Delete()
             endif
@@ -1669,7 +1685,7 @@ Bool Function StartPet(Actor akPlayer)
         loc_attempt += 1
     endwhile
     if !loc_mark
-        Debug.Trace("GooBelt Autonomous Master: Pet cancelled, no mark placed in " + PetPlacementAttempts + " attempts")
+        Debug.Trace("GooBelt Autonomous Master: Pet cancelled, no reachable mark placed in " + PetPlacementAttempts + " attempts (" + loc_rejected + " rejected)")
         StorageUtil.SetIntValue(akPlayer, K("Directive"), DirectiveNone)
         StorageUtil.SetFloatValue(akPlayer, K("NextIn"), 15.0)
         return False

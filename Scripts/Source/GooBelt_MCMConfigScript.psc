@@ -51,6 +51,7 @@ Int _oidAutonomousRelease
 Int _oidAutonomousEnd
 Int _oidAutonomousComplete
 Int _oidAutonomousTask
+Int _oidAutonomousTriggerTask
 Int _oidAutonomousCancelTask
 
 Event OnConfigInit()
@@ -104,6 +105,7 @@ Event OnPageReset(String a_page)
         _oidAutonomousEnd = -1
         _oidAutonomousComplete = -1
         _oidAutonomousTask = -1
+        _oidAutonomousTriggerTask = -1
         _oidAutonomousCancelTask = -1
         if loc_ab && loc_ab.IsActive()
             _oidAutonomousEnd = AddTextOption("$GooBelt_Label_EndContractDebug", "$GooBelt_Value_End")
@@ -112,6 +114,7 @@ Event OnPageReset(String a_page)
             Int loc_taskIndex = DebugTaskIndex()
             String[] loc_tasks = TaskOptions()
             _oidAutonomousTask = AddMenuOption("$GooBelt_Label_TaskToTrigger", loc_tasks[loc_taskIndex])
+            _oidAutonomousTriggerTask = AddTextOption("$GooBelt_Label_TriggerTask", "$GooBelt_Value_Trigger")
             _oidAutonomousCancelTask = AddTextOption("$GooBelt_Label_CancelTask", "$GooBelt_Value_Cancel")
         endif
     elseif a_page == "$GooBelt_Page_Quests"
@@ -225,6 +228,11 @@ Event OnOptionSelect(Int a_option)
             loc_ab.CompleteDebug()
         endif
         ForcePageReset()
+    elseif a_option == _oidAutonomousTriggerTask
+        GooBelt_AutonomousMasterScript loc_ab = Autonomous()
+        if loc_ab
+            loc_ab.QueueDebugTask(DebugTaskIndex())
+        endif
     elseif a_option == _oidAutonomousCancelTask
         GooBelt_AutonomousMasterScript loc_ab = Autonomous()
         if loc_ab
@@ -453,10 +461,6 @@ Event OnOptionMenuAccept(Int a_option, Int a_index)
             loc_index = 0
         endif
         GooBelt_Utils.SetConfigInt("AutonomousDebugTask", loc_index)
-        GooBelt_AutonomousMasterScript loc_ab = Autonomous()
-        if loc_ab
-            loc_ab.QueueDebugTask(loc_index)
-        endif
         String[] loc_tasks = TaskOptions()
         SetMenuOptionValue(_oidAutonomousTask, loc_tasks[loc_index])
     endif
