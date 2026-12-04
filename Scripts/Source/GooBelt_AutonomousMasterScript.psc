@@ -36,6 +36,12 @@ Int Property DirectiveConfine = 4 AutoReadOnly
 Int Property DirectiveAttention = 5 AutoReadOnly
 Int Property DirectivePet = 6 AutoReadOnly
 
+; Debug trigger actions queued by the MCM: 1 random, 2..7 the directives, 8 denial, 9 release, 10 cancel.
+Int Property DebugActionRandom = 1 AutoReadOnly
+Int Property DebugActionDenial = 8 AutoReadOnly
+Int Property DebugActionRelease = 9 AutoReadOnly
+Int Property DebugActionCancel = 10 AutoReadOnly
+
 Float Property MaxSentenceDays = 30.0 AutoReadOnly
 Float Property FavorPerDay = 50.0 AutoReadOnly
 Float Property OrgasmFavorCost = 25.0 AutoReadOnly
@@ -764,6 +770,7 @@ Function TickInternal()
     endif
     TryReward()
 
+    ProcessDebugAction(loc_player)
     TickConfinement(loc_player, loc_realDelta)
     TickTease(loc_player, loc_realDelta)
     TickPetLinger(loc_player, loc_realDelta)
@@ -822,6 +829,8 @@ Function OnLoadReset()
     ClearGearFitState(loc_player)
     TryReward()
     StorageUtil.SetFloatValue(loc_player, K("ShockCooldownRemaining"), 0.0)
+    ; A queued debug trigger is a menu-session convenience; never replay it after a load.
+    StorageUtil.SetIntValue(loc_player, K("DebugAction"), 0)
     _ticking = False
     _completing = False
     ; Real time restarts each session, so drop any running tease/release and keep only the remaining durations.
@@ -1102,28 +1111,33 @@ Function StartDirective(Actor akPlayer)
         StorageUtil.SetFloatValue(akPlayer, K("NextIn"), 15.0)
         return
     endif
+    StartDirectiveKind(akPlayer, loc_pick)
+EndFunction
 
-    StorageUtil.SetIntValue(akPlayer, K("Directive"), loc_pick)
+; Sets up an already-chosen directive. False only for a Pet task StartPet refused; every bail-out there has already
+; reset the directive and the retry delay, and announcing a cancelled task would mislead the player.
+Bool Function StartDirectiveKind(Actor akPlayer, Int aiDirective)
+    StorageUtil.SetIntValue(akPlayer, K("Directive"), aiDirective)
     StorageUtil.SetFloatValue(akPlayer, K("DirectiveProgress"), 0.0)
     StorageUtil.SetFloatValue(akPlayer, K("DirectiveX"), akPlayer.GetPositionX())
     StorageUtil.SetFloatValue(akPlayer, K("DirectiveY"), akPlayer.GetPositionY())
     StorageUtil.SetFloatValue(akPlayer, K("DirectiveZ"), akPlayer.GetPositionZ())
     StorageUtil.SetFormValue(akPlayer, K("DirectiveCell"), akPlayer.GetParentCell())
-    Float loc_hold = DirectiveHoldSeconds(loc_pick)
-    Float loc_deadline = loc_hold + DirectiveGraceSeconds(loc_pick)
-    if loc_pick == DirectiveAttention
+    Float loc_hold = DirectiveHoldSeconds(aiDirective)
+    Float loc_deadline = loc_hold + DirectiveGraceSeconds(aiDirective)
+    if aiDirective == DirectiveAttention
         loc_deadline = 30.0
     endif
     StorageUtil.SetFloatValue(akPlayer, K("DirectiveDeadline"), loc_deadline)
-    if loc_pick == DirectivePet && !StartPet(akPlayer)
-        ; StartPet already reset the directive and the retry delay; announcing a cancelled task would mislead the player.
-        return
+    if aiDirective == DirectivePet && !StartPet(akPlayer)
+        return False
     endif
-    Debug.MessageBox("The Autonomous Master: " + DirectiveInstruction(loc_pick))
+    Debug.MessageBox("The Autonomous Master: " + DirectiveInstruction(aiDirective))
     StorageUtil.SetFloatValue(akPlayer, K("DirectiveStartGrace"), 5.0)
-    if loc_pick == DirectiveComposure
+    if aiDirective == DirectiveComposure
         WatchSprint(akPlayer)
     endif
+    return True
 EndFunction
 
 Bool Function DirectiveHeld(Actor akPlayer, Int aiDirective)
@@ -1196,6 +1210,102 @@ Event OnAnimationEvent(ObjectReference akSource, String asEventName)
     endif
     FailDirective(loc_player)
 EndEvent
+
+; ---------------------------------------------------------------------------------------------------------------------
+; Debug triggers (MCM only)
+; ---------------------------------------------------------------------------------------------------------------------
+
+; The MCM queues an action instead of starting a task itself: its menu thread must not run blocking fits or show task
+; popups. The one-second ticker runs the queued action after the MCM closes. Menu index 0..8 -> action index + 1.
+Function QueueDebugTask(Int aiMenuIndex)
+    Actor loc_player = Game.GetPlayer()
+    if !loc_player || !IsActive() || aiMenuIndex < 0 || aiMenuIndex > 8
+        return
+    endif
+    StorageUtil.SetIntValue(loc_player, K("DebugAction"), aiMenuIndex + 1)
+EndFunction
+
+Function QueueDebugCancel()
+    Actor loc_player = Game.GetPlayer()
+    if !loc_player || !IsActive()
+        return
+    endif
+    StorageUtil.SetIntValue(loc_player, K("DebugAction"), DebugActionCancel)
+EndFunction
+
+; Ends whatever the contract is currently running without a Favor penalty, a credit spend or a Pet linger. The next
+; automatic task and denial are pushed out to their normal intervals so a cancelled event does not immediately refire.
+Function DebugCancelCurrentTask(Actor akPlayer)
+    Int loc_strict = StorageUtil.GetIntValue(akPlayer, K("Strictness"), StandardStrictness())
+    if StorageUtil.GetIntValue(akPlayer, K("Directive"), DirectiveNone) == DirectivePet
+        AbortPet(akPlayer, False)
+    endif
+    if StorageUtil.GetFloatValue(akPlayer, K("PetLingerRemaining"), 0.0) > 0.0
+        CleanPet(akPlayer)
+    endif
+    UnwatchSprint(akPlayer)
+    StorageUtil.SetIntValue(akPlayer, K("Directive"), DirectiveNone)
+    StorageUtil.SetFloatValue(akPlayer, K("DirectiveProgress"), 0.0)
+    StorageUtil.SetFloatValue(akPlayer, K("DirectiveDeadline"), 0.0)
+    StorageUtil.SetFloatValue(akPlayer, K("DirectiveStartGrace"), 0.0)
+    StopTease(akPlayer)
+    StorageUtil.SetIntValue(akPlayer, K("DenialActive"), 0)
+    StorageUtil.SetIntValue(akPlayer, K("ReleaseActive"), 0)
+    StorageUtil.SetIntValue(akPlayer, K("ReleasePaid"), 0)
+    StorageUtil.SetFloatValue(akPlayer, K("DenialRemaining"), 0.0)
+    StorageUtil.SetFloatValue(akPlayer, K("ReleaseRemaining"), 0.0)
+    StorageUtil.SetFloatValue(akPlayer, K("NextIn"), NextDirectiveSeconds(loc_strict))
+    StorageUtil.SetFloatValue(akPlayer, K("NextDenial"), NextDenialSeconds())
+EndFunction
+
+; A debug release is free: ReleasePaid keeps a granted orgasm from consuming an earned release credit.
+Function StartDebugRelease(Actor akPlayer)
+    if StorageUtil.GetIntValue(akPlayer, K("DenialActive"), 0) == 1
+        StopTease(akPlayer)
+        StorageUtil.SetIntValue(akPlayer, K("DenialActive"), 0)
+        StorageUtil.SetFloatValue(akPlayer, K("DenialRemaining"), 0.0)
+        StorageUtil.SetFloatValue(akPlayer, K("NextDenial"), NextDenialSeconds())
+    endif
+    ReassertPrevention(akPlayer)
+    StartRelease(akPlayer)
+    if StorageUtil.GetIntValue(akPlayer, K("ReleaseActive"), 0) == 1
+        StorageUtil.SetIntValue(akPlayer, K("ReleasePaid"), 1)
+    endif
+EndFunction
+
+Function ProcessDebugAction(Actor akPlayer)
+    Int loc_action = StorageUtil.GetIntValue(akPlayer, K("DebugAction"), 0)
+    if loc_action == 0
+        return
+    endif
+    StorageUtil.SetIntValue(akPlayer, K("DebugAction"), 0)
+    if !akPlayer || !IsActive()
+        return
+    endif
+    if loc_action == DebugActionCancel
+        DebugCancelCurrentTask(akPlayer)
+        return
+    endif
+    ; Refuse before cancelling: a rejected trigger must leave the current event alone.
+    if InDanger(akPlayer) && loc_action != DebugActionRelease
+        if loc_action == DebugActionDenial
+            Debug.Notification("The Master cannot deny you here.")
+        else
+            Debug.Notification("The Master cannot set a task here.")
+        endif
+        return
+    endif
+    DebugCancelCurrentTask(akPlayer)
+    if loc_action == DebugActionDenial
+        StartDenial(akPlayer)
+    elseif loc_action == DebugActionRelease
+        StartDebugRelease(akPlayer)
+    elseif loc_action == DebugActionRandom
+        StartDirective(akPlayer)
+    elseif loc_action >= 2 && loc_action <= 7
+        StartDirectiveKind(akPlayer, loc_action - 1)
+    endif
+EndFunction
 
 ; ---------------------------------------------------------------------------------------------------------------------
 ; Denial and earned releases

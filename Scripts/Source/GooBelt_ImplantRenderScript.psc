@@ -430,7 +430,6 @@ Bool Function ProcessImplantChoice(Int msgChoice)
             endif
             return RunSpecialMenuLoop()
         endif
-        Debug.Notification("Dwemer Implant:" + ModeName() + " (sealed by belt).")
         return False
     endif
 
@@ -564,7 +563,6 @@ Function UpdateImplantMenu()
         UDCDmain.currentDeviceMenu_allowUselessStruggling = False
         UDCDmain.currentDeviceMenu_allowcutting = False
         UDCDmain.currentDeviceMenu_allowEscape = False
-        Debug.Notification("Dwemer Implant:" + ModeName() + " (sealed by belt).")
         return
     endif
 

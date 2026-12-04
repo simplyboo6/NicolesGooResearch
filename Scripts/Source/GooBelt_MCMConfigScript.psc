@@ -50,6 +50,8 @@ Int _oidAutonomousStatus
 Int _oidAutonomousRelease
 Int _oidAutonomousEnd
 Int _oidAutonomousComplete
+Int _oidAutonomousTask
+Int _oidAutonomousCancelTask
 
 Event OnConfigInit()
     ModName = "Nicole's Goo Research"
@@ -101,9 +103,16 @@ Event OnPageReset(String a_page)
         AddHeaderOption("$GooBelt_Header_Debug")
         _oidAutonomousEnd = -1
         _oidAutonomousComplete = -1
+        _oidAutonomousTask = -1
+        _oidAutonomousCancelTask = -1
         if loc_ab && loc_ab.IsActive()
             _oidAutonomousEnd = AddTextOption("$GooBelt_Label_EndContractDebug", "$GooBelt_Value_End")
             _oidAutonomousComplete = AddTextOption("$GooBelt_Label_CompleteContractDebug", "$GooBelt_Value_Complete")
+            AddHeaderOption("$GooBelt_Header_TasksDebug")
+            Int loc_taskIndex = DebugTaskIndex()
+            String[] loc_tasks = TaskOptions()
+            _oidAutonomousTask = AddMenuOption("$GooBelt_Label_TaskToTrigger", loc_tasks[loc_taskIndex])
+            _oidAutonomousCancelTask = AddTextOption("$GooBelt_Label_CancelTask", "$GooBelt_Value_Cancel")
         endif
     elseif a_page == "$GooBelt_Page_Quests"
         AddHeaderOption("$GooBelt_Header_WardedLockout")
@@ -216,6 +225,11 @@ Event OnOptionSelect(Int a_option)
             loc_ab.CompleteDebug()
         endif
         ForcePageReset()
+    elseif a_option == _oidAutonomousCancelTask
+        GooBelt_AutonomousMasterScript loc_ab = Autonomous()
+        if loc_ab
+            loc_ab.QueueDebugCancel()
+        endif
     elseif a_option == _oidDebugInstall
         SetTextOptionValue(_oidDebugInstall, "$GooBelt_Value_Installing")
         if InitQuest
@@ -416,6 +430,10 @@ Event OnOptionMenuOpen(Int a_option)
         SetMenuDialogStartIndex(GooBelt_Utils.ConfigInt("ImplantDefaultStrength", 3) - 1)
         SetMenuDialogDefaultIndex(2)
         SetMenuDialogOptions(StrengthOptions())
+    elseif a_option == _oidAutonomousTask
+        SetMenuDialogStartIndex(DebugTaskIndex())
+        SetMenuDialogDefaultIndex(0)
+        SetMenuDialogOptions(TaskOptions())
     endif
 EndEvent
 
@@ -429,6 +447,18 @@ Event OnOptionMenuAccept(Int a_option, Int a_index)
         endif
         GooBelt_Utils.SetConfigInt("ImplantDefaultStrength", loc_value)
         SetMenuOptionValue(_oidDefaultStrength, StrengthLabel(loc_value))
+    elseif a_option == _oidAutonomousTask
+        Int loc_index = a_index
+        if loc_index < 0 || loc_index > 8
+            loc_index = 0
+        endif
+        GooBelt_Utils.SetConfigInt("AutonomousDebugTask", loc_index)
+        GooBelt_AutonomousMasterScript loc_ab = Autonomous()
+        if loc_ab
+            loc_ab.QueueDebugTask(loc_index)
+        endif
+        String[] loc_tasks = TaskOptions()
+        SetMenuOptionValue(_oidAutonomousTask, loc_tasks[loc_index])
     endif
 EndEvent
 
@@ -514,6 +544,29 @@ String Function StrengthLabel(Int aiValue)
         return "$GooBelt_Strength_4"
     endif
     return "$GooBelt_Strength_5"
+EndFunction
+
+; The debug task menu order; the controller maps menu index + 1 to its queued action.
+String[] Function TaskOptions()
+    String[] loc_options = new String[9]
+    loc_options[0] = "$GooBelt_Task_Random"
+    loc_options[1] = "$GooBelt_Task_Stillness"
+    loc_options[2] = "$GooBelt_Task_Kneel"
+    loc_options[3] = "$GooBelt_Task_Composure"
+    loc_options[4] = "$GooBelt_Task_Confine"
+    loc_options[5] = "$GooBelt_Task_Attention"
+    loc_options[6] = "$GooBelt_Task_Pet"
+    loc_options[7] = "$GooBelt_Task_Denial"
+    loc_options[8] = "$GooBelt_Task_Release"
+    return loc_options
+EndFunction
+
+Int Function DebugTaskIndex()
+    Int loc_index = GooBelt_Utils.ConfigInt("AutonomousDebugTask", 0)
+    if loc_index < 0 || loc_index > 8
+        loc_index = 0
+    endif
+    return loc_index
 EndFunction
 
 GooBelt_AutonomousMasterScript Function Autonomous()

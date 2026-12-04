@@ -201,7 +201,8 @@ internal static class ImplantVerifier
             && source.Contains("currentDeviceMenu_allowSpecialMenu = loc_abEntry", StringComparison.Ordinal)
             && source.Contains("currentDeviceMenu_allowkey = False", StringComparison.Ordinal)
             && source.Contains("ShowsAutonomousEntry", StringComparison.Ordinal)
-            && source.Contains("(sealed by belt)", StringComparison.Ordinal)
+            && source.Contains("UDMTF.Text(\"Sealed by belt\"", StringComparison.Ordinal)
+            && !source.Contains("(sealed by belt)", StringComparison.Ordinal)
             && source.Contains("return AutonomousMaster() && akWearer", StringComparison.Ordinal)
             && !source.Contains("return loc_ab.IsActive()", StringComparison.Ordinal));
         context.Check("Auto relief runs at maximum with orgasm rate only and stops on an orgasm",

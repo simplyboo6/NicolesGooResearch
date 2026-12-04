@@ -21,6 +21,7 @@ $GooBelt_Header_PureGooBeltThreshold	Pure Goo Belt Threshold
 $GooBelt_Header_DwemerImplant	Dwemer Implant
 $GooBelt_Header_NicolesRing	Nicole's Ring
 $GooBelt_Header_AutonomousMastersGear	Autonomous Master's Gear
+$GooBelt_Header_TasksDebug	Tasks (Debug)
 ; Label
 $GooBelt_Label_DefaultStrength	Default strength
 $GooBelt_Label_VibrationSound	Vibration sound
@@ -36,6 +37,8 @@ $GooBelt_Label_Status	Status
 $GooBelt_Label_ReleaseContractEarly	Release contract (early)
 $GooBelt_Label_EndContractDebug	End contract (debug)
 $GooBelt_Label_CompleteContractDebug	Complete contract (debug)
+$GooBelt_Label_TaskToTrigger	Task to trigger
+$GooBelt_Label_CancelTask	Cancel current task
 $GooBelt_Label_MinDaysPerDevice	Min days per device
 $GooBelt_Label_MaxDaysPerDevice	Max days per device
 $GooBelt_Label_TotalCap	Total cap
@@ -69,6 +72,7 @@ $GooBelt_Value_Stop	Stop
 $GooBelt_Value_Remove	Remove
 $GooBelt_Value_Installing	Installing...
 $GooBelt_Value_Stopped	Stopped
+$GooBelt_Value_Cancel	Cancel
 ; Fmt
 ${0}	{0}
 ${0} s	{0} s
@@ -81,3 +85,13 @@ $GooBelt_Strength_2	Weak
 $GooBelt_Strength_3	Vibrating
 $GooBelt_Strength_4	Strong
 $GooBelt_Strength_5	Very strong
+; Task
+$GooBelt_Task_Random	Random task
+$GooBelt_Task_Stillness	Stillness
+$GooBelt_Task_Kneel	Kneel
+$GooBelt_Task_Composure	Composure
+$GooBelt_Task_Confine	Confine
+$GooBelt_Task_Attention	Attention
+$GooBelt_Task_Pet	Pet
+$GooBelt_Task_Denial	Denial session
+$GooBelt_Task_Release	Allow release

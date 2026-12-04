@@ -103,7 +103,7 @@ internal static partial class McmTextVerifier
                 continue;
             }
 
-            var inStrengthHelper = function is "StrengthOptions" or "StrengthLabel";
+            var inStrengthHelper = function is "StrengthOptions" or "StrengthLabel" or "TaskOptions";
             var isDisplayCall = DisplayCall().IsMatch(line) || PageAssignment().IsMatch(line) || PageCompare().IsMatch(line);
             if (!isDisplayCall && !inStrengthHelper)
             {

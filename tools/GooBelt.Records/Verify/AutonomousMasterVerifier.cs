@@ -394,7 +394,7 @@ internal static class AutonomousMasterVerifier
             && petBody.Contains("return True", StringComparison.Ordinal)
             && petBody.IndexOf("Is3DLoaded()", StringComparison.Ordinal) is var loaded && loaded > 0
             && loaded < petBody.IndexOf("HasLOS(", StringComparison.Ordinal)
-            && source.Contains("loc_pick == DirectivePet && !StartPet(akPlayer)", StringComparison.Ordinal));
+            && source.Contains("aiDirective == DirectivePet && !StartPet(akPlayer)", StringComparison.Ordinal));
         context.Check("the bra text is a popup (AutonomousBraFittedMsgId), not a notification",
             source.Contains("AutonomousBraFittedMsgId()", StringComparison.Ordinal)
             && !source.Contains("Notification(\"The bra squeezes", StringComparison.Ordinal));
@@ -517,6 +517,32 @@ internal static class AutonomousMasterVerifier
             && source.Contains("Function SpendFavor()", StringComparison.Ordinal));
         context.Check("the Pet suit fit re-checks completion, including a completing menu thread",
             source.Contains("if loc_fit && (!IsActive() || _completing)", StringComparison.Ordinal));
+        var tickBody = FunctionBody(source, "Function TickInternal(");
+        var debugBody = FunctionBody(source, "Function ProcessDebugAction(");
+        context.Check("debug task triggers are queued by the MCM and run on the ticker, never in the MCM thread",
+            source.Contains("K(\"DebugAction\")", StringComparison.Ordinal)
+            && source.Contains("Function QueueDebugTask(Int aiMenuIndex)", StringComparison.Ordinal)
+            && source.Contains("Function QueueDebugCancel()", StringComparison.Ordinal)
+            && source.Contains("Function ProcessDebugAction(Actor akPlayer)", StringComparison.Ordinal)
+            && tickBody.Contains("ProcessDebugAction(loc_player)", StringComparison.Ordinal)
+            && source.Contains("Function DebugCancelCurrentTask(Actor akPlayer)", StringComparison.Ordinal)
+            && source.Contains("Bool Function StartDirectiveKind(Actor akPlayer, Int aiDirective)", StringComparison.Ordinal)
+            && FunctionBody(source, "Function StartDirective(Actor akPlayer)").Contains("StartDirectiveKind(akPlayer, loc_pick)", StringComparison.Ordinal));
+        context.Check("a queued debug action can start any directive, a random one, denial or a credit-free release, and clears on load",
+            debugBody.Contains("DebugActionCancel", StringComparison.Ordinal)
+            && debugBody.Contains("DebugActionDenial", StringComparison.Ordinal)
+            && debugBody.Contains("DebugActionRelease", StringComparison.Ordinal)
+            && debugBody.Contains("StartDirectiveKind(akPlayer, loc_action - 1)", StringComparison.Ordinal)
+            && debugBody.Contains("StartDenial(akPlayer)", StringComparison.Ordinal)
+            && source.Contains("StorageUtil.SetIntValue(akPlayer, K(\"ReleasePaid\"), 1)", StringComparison.Ordinal)
+            && FunctionBody(source, "Function OnLoadReset(").Contains("K(\"DebugAction\"), 0", StringComparison.Ordinal));
+        context.Check("debug starts respect the danger gate for directives and denial but allow a release",
+            debugBody.Contains("if InDanger(akPlayer)", StringComparison.Ordinal)
+            && debugBody.Contains("The Master cannot set a task here.", StringComparison.Ordinal)
+            && debugBody.Contains("The Master cannot deny you here.", StringComparison.Ordinal)
+            && debugBody.IndexOf("DebugActionRelease", StringComparison.Ordinal) is var releaseAt
+            && releaseAt >= 0
+            && debugBody.IndexOf("if InDanger(akPlayer)", StringComparison.Ordinal) < releaseAt);
     }
 
     // The plug and piercing scripts are the only thing between UD's vibrator and the contract: UD must never start them itself, and the
