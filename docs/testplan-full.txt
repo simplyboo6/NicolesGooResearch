@@ -2300,7 +2300,9 @@ GooBelt_Implant_Inventory/Rendered (help "Dwemer Implant").
   IM8  Put on any chastity belt while a mode is active. The mode keeps running,
        but the Special button is gone, Set strength/Struggle/Cut/Escape cannot
        be used, and the lock/struggle controls are hidden. Opening the device
-       menu shows "Implant: <mode> (sealed by belt)."
+       menu shows the Special menu with "Sealed by belt" in red and no corner
+       notification; clicking a sealed mode choice also shows no corner
+       notification.
   IM9  Try to remove the implant (any route, belted or not). It stays on. Put a
        belt on: the controls are hidden; remove the belt: the controls return
        and the mode is unchanged.
@@ -2403,6 +2405,30 @@ Install the implant with the console (IM1). All AM checks are player-only.
   AM12 Save and reload mid-start, mid-Pet, during a linger and during a denial. Partial
        starts clean up, the Pet mark/suit state resumes or aborts safely, and the denial
        prevent-orgasm bit is restored or cleared correctly.
+
+
+Autonomous Master debug triggers (AM13-AM18)
+-------------------------------------------
+Start a contract in a safe location. The Tasks (Debug) section is on the MCM's
+Autonomous Master page while a contract is active.
+  AM13 Open the MCM, Autonomous Master page. The Tasks (Debug) header shows a Task to
+       trigger menu (Random task, Stillness, Kneel, Composure, Confine, Attention, Pet,
+       Denial session, Allow release) and Cancel current task. Both are absent with no
+       active contract.
+  AM14 Pick Stillness, then close the MCM. Within about a second the Master popup shows
+       "The Autonomous Master: remain still." Repeat for Kneel, Composure, Confine,
+       Attention and Pet; each replaces the previous task without a Favor penalty.
+  AM15 Pick Random task twice. Each queued pick starts one of the six directives using
+       the normal exclusions (Confine only indoors, Pet only when it can place its mark).
+  AM16 Pick Denial session. The "The Autonomous Master denies you." notice appears and
+       the tease runs; ReleaseActive stays off. Then pick Allow release: a release
+       starts and the release-credit count does not change.
+  AM17 Start Pet and wait for it to land, then click Cancel current task: the suit and
+       mark are removed at once with no Favor penalty, and no new task starts until the
+       normal interval. Repeat during a Pet linger.
+  AM18 Queue a directive or Denial in combat or a dungeon: after closing the MCM the
+       notice says the Master cannot set it there and nothing starts. Queue Allow
+       release there instead: it still starts.
 
 
 Autonomous Master's Steel set (AS1-AS16)

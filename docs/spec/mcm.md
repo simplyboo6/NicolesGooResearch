@@ -52,6 +52,16 @@ settings.
 | Release contract (early) | — | shown while active only when early release was allowed; automatic days-served reward |
 | End contract (debug) | — | ends without reward and cleans up a Pet suit and mark |
 | Complete contract (debug) | — | sets the sentence to 0 and runs the normal completion and reward |
+| Task to trigger (debug) | — | Random, Stillness, Kneel, Composure, Confine, Attention, Pet, Denial session or Allow release; queues the choice and runs it on the next tick after the MCM closes |
+| Cancel current task (debug) | — | queues a cancel of the current directive, Pet task/linger, denial or release without a Favor penalty or credit spend |
+
+The task triggers are queued in `GooBelt.Autonomous.DebugAction` instead of
+running in the MCM thread, so a Pet fit cannot block the menu. The controller
+processes the queue from its one-second ticker after the MCM closes; the action
+is cleared on load. A triggered directive replaces the current one without a
+penalty, and directives/denial still refuse to start in combat or a
+dungeon/hostile lair (release is allowed anywhere). A debug release never
+consumes an earned release credit.
 
 The page calls the controller's public API; it does not change a live contract
 except through early release, the linger setting and the debug actions. The

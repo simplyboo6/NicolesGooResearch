@@ -708,9 +708,23 @@ Pet start and cancel (0.3.196)
       tried about 15 s later.
 
 Pet instruction popup (0.3.196)
-  Do: wait for a Pet task (or start one from the debug menu).
+  Do: wait for a Pet task (or, during a contract, pick Pet from the MCM Autonomous Master page's Task to trigger menu
+      and close the MCM).
   Expect: a popup reading "The Autonomous Master: crawl to the glowing mark within three minutes." and no corner
       notification repeating it; no directive ever shows only "obey.".
+
+Autonomous Master debug triggers (0.3.198)
+  Do: during a contract, open the MCM, Autonomous Master page, pick Stillness from Task to trigger and close the MCM.
+      Repeat for each menu entry.
+  Expect: the Tasks (Debug) header, Task to trigger menu and Cancel current task are shown only during a contract; the
+      chosen task starts within about a second after the MCM closes, replacing the current one with no Favor penalty.
+      Random task picks any directive; Denial session and Allow release start immediately (a debug release spends no
+      release credit); Cancel current task removes a running Pet suit/mark or ends the current event without a penalty.
+  Do: queue a directive or Denial in combat, then queue Allow release there.
+  Expect: the task/denial is refused with a notice after the MCM closes; the release still starts.
+  Do: wear any chastity belt with the implant's Special menu available.
+  Expect: the menu shows "Sealed by belt" in red and there is no corner notification, whether the menu is opened or a
+      sealed mode is clicked.
 
 Failure Favor penalty and health-damaging punishment (0.3.195)
   Do: at full health, fail a directive (for example sprint during Composure) and note Favor, Remaining and Health.

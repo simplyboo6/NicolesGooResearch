@@ -26,8 +26,8 @@ other device. It is **console/debug-only** for now: there is no recipe and no qu
   - the current mode keeps running (including Auto relief and Denial);
   - the device menu's lock controls are disabled, but the Special menu and its Autonomous Master entry stay available
     (starting a contract, or an active contract's status and gear menu; see [Autonomous Master](autonomous-master.md));
-  - opening the device menu shows a notice with the current mode, e.g.
-    "Implant: Auto relief (sealed by belt)."
+  - the Special menu shows "Sealed by belt" in red. There is no corner notification when the menu opens or when a
+    sealed choice is clicked; the menu itself carries the explanation.
   Removing the belt restores the controls. The menu's Struggle, Cut and Escape entries are also
   disabled. Off stays Off if a belt goes on while the implant is Off. The check uses `Actor.WornHasKeyword(zad_DeviousBelt)`, so our belts and other mods' DD
   belts behave the same.

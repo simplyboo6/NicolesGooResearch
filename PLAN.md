@@ -6,12 +6,13 @@ environment commands: `BUILDING.md`; live MO2 path and sibling-repo facts: `WORK
 
 ## Status
 
-Last packaged build 0.3.197 (`goo-vibrating-implant`): verifier PASS 10526, 87 PEX, ESP sha256
+Last packaged build 0.3.198 (`goo-vibrating-implant`): verifier PASS 10530, 87 PEX, ESP sha256
 `5424fe11d0fc421b77aebdc4c779ee2d359e8813c6486f581bd6b40614cc8c93`, ZIP sha256
-`29074f5e743d9f08f9c114f341826acf1802b5dc2524398ea297d6fa76c9d046`; the version history and package gates are in
+`bc594ded20fbe17a1ccd064ad61888c875d340fbf695aab5ed349cdca464fb7b`; the version history and package gates are in
 `CHANGELOG.md`. Only part of the mod has been play-tested: the open in-game checks are listed in "Open work" below, with
 their steps in `docs/testplan-full.txt` and the shipped smoke run `packaging/TESTPLAN.txt`.
 
+0.3.198 (`goo-vibrating-implant`, 2026-12-04): Autonomous Master debug triggers on the MCM page (queued random/specific directive, denial and credit-free release, plus cancel-and-replace), processed by the one-second ticker after the MCM closes; the redundant "sealed by belt" corner toast is removed while the Special menu's red line stays; verifier PASS 10530, 87 PEX, ESP sha256 `5424fe11d0fc421b77aebdc4c779ee2d359e8813c6486f581bd6b40614cc8c93`, ZIP sha256 `bc594ded20fbe17a1ccd064ad61888c875d340fbf695aab5ed349cdca464fb7b`. Unverified in game (TESTPLAN AM13-AM18, IM8).
 0.3.197 (`goo-vibrating-implant`, 2026-12-01): `FinishUDRemoval` waits only `UDRemovalGoneWaitSeconds()` (2 s) once the rendered armor is off the actor (full 10 s while it is still on); MCM removals of Autonomous items drop from ~15-20 s to ~3-5 s each (Utils.psc); verifier PASS 10526, 87 PEX, ESP sha256 `5424fe11d0fc421b77aebdc4c779ee2d359e8813c6486f581bd6b40614cc8c93`, ZIP sha256 `29074f5e743d9f08f9c114f341826acf1802b5dc2524398ea297d6fa76c9d046`. Unverified in game (TESTPLAN 0.3.197 steps).
 0.3.196 (`goo-vibrating-implant`, 2026-12-01): Pet popup says "crawl to the glowing mark within three minutes." (`DirectiveInstruction`, with a traced full-sentence fallback); `StartPet` returns Bool, the popup is skipped when Pet is cancelled, each bail-out traces, and mark placement waits up to 1 s for `Is3DLoaded()` before `HasLOS` (reasoned, unverified that this was the cause); verifier PASS 10526, 87 PEX, ESP sha256 `5424fe11d0fc421b77aebdc4c779ee2d359e8813c6486f581bd6b40614cc8c93`, ZIP sha256 `c8491a31e49d35d98a13bbe61c80f43e84743f812cf4a95444804c78b6a6e6dd`. Unverified in game (TESTPLAN 0.3.196 steps).
 
@@ -302,8 +303,11 @@ in `packaging/TESTPLAN.txt`. One reviewer pass run (2026-11-25), findings applie
     release credits, Warded bonuses, belt, Pet, reward and StorageUtil state.
   - [x] `GooBelt_AutonomousBeltRenderScript` and `GooBelt_AutonomousPetSuitRenderScript`; the implant entry/status carve-out and
     tick delegation; the Warded hold in `GooBelt_DeviceRenderScript`; the MCM page.
-  - [ ] In-game acceptance (TESTPLAN AM1-AM12): options, early release while belted, strictness/confinement, danger pause,
-    Pet/linger/abort, UD plug widgets, Warded hold/bonuses, reward, keyless belt removal and save/reload.
+  - [x] MCM debug triggers (0.3.198): a queued `Task to trigger` menu (random, each directive, denial, release) and
+    `Cancel current task`, processed by the ticker after the MCM closes; cancel-and-replace without a penalty, danger gate
+    kept, debug release spends no credit.
+  - [ ] In-game acceptance (TESTPLAN AM1-AM18): options, early release while belted, strictness/confinement, danger pause,
+    Pet/linger/abort, UD plug widgets, Warded hold/bonuses, reward, keyless belt removal, save/reload and the debug triggers.
 
 ## Locked decisions
 
@@ -1634,6 +1638,7 @@ conditions and fragment code: `docs/nicoles-ring-probes.md`. HearthFires/Dawngua
 
 - **Records:** the belt pair `0x000AFA`/`0x000AFB`, the SGE controller `0x000AFC`, the option/status MESGs `0x000AFD`-`0x000B02`, the DD Expansion Black Leather Pet Suit deep copy `0x000B03`/`0x000B04` and the visible mark activator `0x000B05`. The belt reuses the Warded belt texture/ArmA; the pet suit keeps DD's ArmA and `ObjectEffect` (the source slow effect) and adds no SpeedMult record.
 - **Controller:** `GooBelt_AutonomousMasterScript` is a `Quest Conditional` script and stores state under `GooBelt.Autonomous.*` in `StorageUtil`; duration timers are remaining seconds, not absolute real time. The one-second ticker alias is the only driver of `Tick()` (not UD's implant update), with a re-entrancy guard and a completion guard; it also ticks when the implant has been forced off so the contract can end. `Set strength` is hidden and blocked while `ActiveState` is true, and the Master picks the strength randomly. The source declares the contract flow, strictness/confinement, six directives, denial/release credits, Warded hold/first-wear/full-set, Pet/linger/abort, belt removal and the reward.
+- **Debug triggers (0.3.198):** the MCM queues `GooBelt.Autonomous.DebugAction` and the one-second ticker runs it in `ProcessDebugAction` (`GooBelt_AutonomousMasterScript.psc:1276`, called from `TickInternal` `:773`), so a Pet fit or task popup never runs on the MCM thread; the action is cleared on load. `StartDirectiveKind` (`:1119`) backs both the random picker and a specific trigger, and `DebugCancelCurrentTask` (`:1238`) ends the current directive/Pet linger/denial/release without a penalty or credit spend. The MCM adds `$GooBelt_Header_TasksDebug` and `TaskOptions` (`GooBelt_MCMConfigScript.psc:111,550`) with menu indices 0-8 and a cancel action; there are no console entry points. Directives/denial still refuse in danger, while a debug release is allowed anywhere and sets `ReleasePaid` so it spends no earned credit. The redundant belt toast is gone; the Special menu's red `Sealed by belt` line remains (`GooBelt_ImplantRenderScript.psc:413`).
 - **Belt and Pet:** the belt's built-in plugs use UD's `dd-plug-*` status-effect slots, inflation globals and fixed orgasm keys; it is keyless, `NoLocks`, destroyed on removal and has no `ObeysWardedLockout`. The pet suit is unremovable, `DestroyOnRemove`, and its mark is a persistent Activator with a vanilla glow mesh. The Pet task uses `PetTaskSafe` (danger/safe location/stored cell) so the heavy-bondage suit does not abort itself.
 - **Counts:** 190 armors, 23 messages, 17 quests, 14 globals, 15 ARMAs, 5 keywords, 7 textures, 34 recipes, 2 spells, 2 MGEF; `BondageVerifier` 47, `WardedLockoutVerifier` 57. The MCM has four pages (Implant, Autonomous Master, Quests, Debug).
 

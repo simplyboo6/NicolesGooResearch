@@ -322,7 +322,15 @@ The MCM infrastructure is in [mcm](../mcm.md). Add an **Autonomous Master** page
 | Remove belt | — | under the Autonomous Master's Gear header; keyless scripted removal, destroys the belt; the other items have Remove steel bra, Remove posture collar, Remove arm cuffs, Remove leg cuffs, Remove genital piercing, Remove nipple piercings, Remove vaginal plug and Remove anal plug |
 | End contract (debug) | — | shown while active only; ends without reward; cleans up Pet |
 | Complete contract (debug) | — | shown while active only; sets the sentence to 0 and runs the normal completion/reward |
+| Task to trigger (debug) | — | shown while active only; Random, Stillness, Kneel, Composure, Confine, Attention, Pet, Denial session or Allow release |
+| Cancel current task (debug) | — | shown while active only; cancels the current directive/Pet linger/denial/release without a penalty or credit spend |
 | Status | — | active/completed, exact remaining days, Favor, strictness, confinement, early release, release credits, Pet linger, denial state |
+
+The task triggers are queued, not run in the MCM thread: the controller processes
+`GooBelt.Autonomous.DebugAction` from its one-second ticker after the MCM closes
+and clears it on load. A triggered directive replaces the current one without a
+penalty; directives and denial still refuse in danger, while a release is allowed
+and never consumes an earned release credit.
 
 The page is added to the existing MCM quest and config script; it calls the
 controller's public API. It must not grant the reward for the debug end.
@@ -339,7 +347,7 @@ Contract state lives in `StorageUtil` on the player under `GooBelt.Autonomous.*`
 `DenialActive`, `DenialRemaining`, `ReleaseRemaining`, `TeaseRemaining`,
 `PetMark`, `PetCell`, `PetRemaining`, `PetLingerRemaining`,
 `ConfinementGrace`, `ConfinementNext`, `ConfineWarned`, `StartX/Y/Z`,
-`StartLocation`, `StartCell`, `RewardPending`.
+`StartLocation`, `StartCell`, `RewardPending`, `DebugAction`.
 
 The state uses no script-level arrays (the repo's save gotcha). The denial,
 release and tease timers are remaining-duration floats, not absolute
