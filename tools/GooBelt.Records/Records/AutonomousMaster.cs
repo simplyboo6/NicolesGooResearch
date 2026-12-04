@@ -26,6 +26,7 @@ internal static class AutonomousMaster
         script.Properties.Add(BuildHelpers.ObjectProperty("PetSuitInventory", FormIds.AutonomousPetSuitInventory));
         script.Properties.Add(BuildHelpers.ObjectProperty("PetSuitRendered", FormIds.AutonomousPetSuitRendered));
         script.Properties.Add(BuildHelpers.ObjectProperty("PetMarkBase", FormIds.AutonomousPetMark));
+        script.Properties.Add(BuildHelpers.ObjectProperty("Gold", GameForms.Gold));
         script.Properties.Add(BuildHelpers.ObjectProperty("TermsMsg", FormIds.AutonomousTermsMsg));
         script.Properties.Add(BuildHelpers.ObjectProperty("StrictnessMsg", FormIds.AutonomousStrictnessMsg));
         script.Properties.Add(BuildHelpers.ObjectProperty("ConfinementMsg", FormIds.AutonomousConfinementMsg));

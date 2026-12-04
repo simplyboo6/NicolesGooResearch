@@ -687,8 +687,9 @@ Autonomous Master fixes (0.3.191)
   Do: wear the whole steel set with a long sentence, then a short one.
   Expect: total gear Favor is exactly min(50% of the rolled sentence, 3 days) worth, at 50 Favor per day; the belt pays none.
   Do: Spend Favor, Remove a day (50 Favor), then Allow an orgasm (25 Favor) while an orgasm is prevented.
-  Expect: a day comes off; the orgasm becomes allowed once and the release credit count is unchanged; with nothing
-      preventing it the menu says "Nothing is stopping you right now." and charges nothing.
+  Expect: a day comes off and Served rises by one day (bought days count toward the gold reward); the orgasm becomes
+      allowed once and the release credit count is unchanged; with nothing preventing it the menu says "Nothing is
+      stopping you right now." and charges nothing.
   Do: look at the MCM pages.
   Expect: page names and headers in Title Case, options and values in sentence case, nothing starting lowercase;
       the Autonomous Master's Gear header lists Remove belt, Remove steel bra, and so on.
@@ -728,6 +729,17 @@ Autonomous Master debug triggers (0.3.198; trigger button 0.3.199)
   Expect: the menu shows "Sealed by belt" in red and there is no corner notification, whether the menu is opened or a
       sealed mode is clicked.
 
+Completion gold reward (0.3.200)
+  Do: finish a contract normally (let the sentence run out) and note your level, strictness and Served.
+  Expect: the contract ends with no forced orgasm and a notification "The Autonomous Master pays you N Septims.";
+      N is about (75 + 15 x level + 100 x served) x 0.8/1/1.25/1.5 for Lenient/Standard/Strict/Merciless.
+  Do: open Spend Favor and buy Remove a day until the contract completes.
+  Expect: each bought day raises Served by one and lowers Remaining by one; the final gold reward includes the bought days.
+  Do: during a contract, buy Allow an orgasm (25 Favor) and let it run.
+  Expect: the release still starts (the paid orgasm is unchanged); the contract-end reward is gold only.
+  Do: end an active contract from the MCM Debug page with End contract, then repeat with Complete contract.
+  Expect: End pays no gold; Complete pays the normal gold reward once.
+
 Failure Favor penalty and health-damaging punishment (0.3.195)
   Do: at full health, fail a directive (for example sprint during Composure) and note Favor, Remaining and Health.
   Expect: Favor drops by 5/12.5/25/50 (Lenient/Standard/Strict/Merciless) and may go below 0; Remaining is unchanged;
@@ -754,7 +766,8 @@ Menus stay open, background gear fit (0.3.195)
   Do: from the status menu open the gear menu or Spend Favor, then press Back.
   Expect: the status menu returns (with current numbers); Back from the status menu returns to the Special menu.
   Do: choose End contract (early release).
-  Expect: the contract ends and every menu closes.
+  Expect: the contract ends and every menu closes, no orgasm is forced, and you receive the gold
+      reward (scaled by player level, days served and strictness).
 
 Bra fitted popup (0.3.194)
   Do: open the implant's Special menu, Autonomous Master, Manage the Master's gear, and equip the bra.

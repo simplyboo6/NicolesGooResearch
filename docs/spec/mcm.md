@@ -49,9 +49,9 @@ settings.
 | --- | --- | --- |
 | Pet failure linger | 3 minutes | 0–10, step 0.5; `GooBelt_Config_AutonomousPetLingerMinutes` |
 | Status | — | active/completed, exact remaining days, Favor, strictness, confinement, early release and release credits |
-| Release contract (early) | — | shown while active only when early release was allowed; automatic days-served reward |
+| Release contract (early) | — | shown while active only when early release was allowed; automatic days-served gold reward |
 | End contract (debug) | — | ends without reward and cleans up a Pet suit and mark |
-| Complete contract (debug) | — | sets the sentence to 0 and runs the normal completion and reward |
+| Complete contract (debug) | — | sets the sentence to 0 and runs the normal completion and gold reward |
 | Task to trigger (debug) | — | selects Random, Stillness, Kneel, Composure, Confine, Attention, Pet, Denial session or Allow release; the menu itself does not start anything |
 | Trigger selected task (debug) | — | queues the selected task and runs it on the next tick after the MCM closes |
 | Cancel current task (debug) | — | queues a cancel of the current directive, Pet task/linger, denial or release without a Favor penalty or credit spend |

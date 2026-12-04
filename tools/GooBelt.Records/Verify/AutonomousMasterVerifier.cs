@@ -55,6 +55,7 @@ internal static class AutonomousMasterVerifier
             && context.ObjectProperty(script, "PetSuitInventory") == PetSuitInventory
             && context.ObjectProperty(script, "PetSuitRendered") == PetSuitRendered
             && context.ObjectProperty(script, "PetMarkBase") == PetMark
+            && context.ObjectProperty(script, "Gold") == GameForms.Gold
             && context.ObjectProperty(script, "TermsMsg") == Terms
             && context.ObjectProperty(script, "StrictnessMsg") == Strictness
             && context.ObjectProperty(script, "ConfinementMsg") == Confinement
@@ -477,10 +478,16 @@ internal static class AutonomousMasterVerifier
             && damageBody.Contains("DamageActorValue(\"Health\", loc_amount)", StringComparison.Ordinal)
             && FunctionBody(source, "Function ApplyDiscipline(").Contains("DamagePunishmentHealth(loc_player)", StringComparison.Ordinal)
             && source.Split("DamageActorValue(").Length - 1 == 1);
-        context.Check("the controller implements Pet, its linger and the reward; the only health damage is the clamped punishment shock",
+        var rewardBody = FunctionBody(source, "Function TryReward()");
+        context.Check("the controller implements Pet, its linger and a player-level/days gold reward with no forced orgasm; the only health damage is the clamped punishment shock",
             source.Contains("Function StartPet", StringComparison.Ordinal)
             && source.Contains("AutonomousPetLingerMinutes", StringComparison.Ordinal)
-            && source.Contains("ForceOrgasm", StringComparison.Ordinal)
+            && source.Contains("Float Property RewardBaseGold = 75.0 AutoReadOnly", StringComparison.Ordinal)
+            && source.Contains("Float Property RewardGoldPerLevel = 15.0 AutoReadOnly", StringComparison.Ordinal)
+            && source.Contains("Float Property RewardGoldPerDay = 100.0 AutoReadOnly", StringComparison.Ordinal)
+            && rewardBody.Contains("loc_player.GetLevel()", StringComparison.Ordinal)
+            && rewardBody.Contains("AddItem(Gold", StringComparison.Ordinal)
+            && !source.Contains("ForceOrgasm", StringComparison.Ordinal)
             && !source.Contains("damageAV(\"Health\"", StringComparison.OrdinalIgnoreCase));
         context.Check("the controller's state keys are under GooBelt.Autonomous",
             source.Contains("GooBelt_Utils.AutonomousKey", StringComparison.Ordinal));
@@ -525,6 +532,10 @@ internal static class AutonomousMasterVerifier
             && source.Contains("Float Property OrgasmFavorCost = 25.0 AutoReadOnly", StringComparison.Ordinal)
             && source.Contains("K(\"ReleasePaid\"), 0) == 0", StringComparison.Ordinal)
             && source.Contains("Function SpendFavor()", StringComparison.Ordinal));
+        context.Check("a Favor-bought day is credited to ServedDays as well as removed from RemainingDays",
+            FunctionBody(source, "Function RemoveDayForFavor(").Contains("K(\"RemainingDays\")", StringComparison.Ordinal)
+            && FunctionBody(source, "Function RemoveDayForFavor(").Contains("K(\"ServedDays\")", StringComparison.Ordinal)
+            && FunctionBody(source, "Function RemoveDayForFavor(").Contains("loc_removed", StringComparison.Ordinal));
         context.Check("the Pet suit fit re-checks completion, including a completing menu thread",
             source.Contains("if loc_fit && (!IsActive() || _completing)", StringComparison.Ordinal));
         var tickBody = FunctionBody(source, "Function TickInternal(");

@@ -11,6 +11,7 @@ Armor Property BeltInventory Auto
 Armor Property BeltRendered Auto
 Armor Property PetSuitInventory Auto
 Armor Property PetSuitRendered Auto
+MiscObject Property Gold Auto
 Activator Property PetMarkBase Auto
 Message Property TermsMsg Auto
 Message Property StrictnessMsg Auto
@@ -45,6 +46,10 @@ Int Property DebugActionCancel = 10 AutoReadOnly
 Float Property MaxSentenceDays = 30.0 AutoReadOnly
 Float Property FavorPerDay = 50.0 AutoReadOnly
 Float Property OrgasmFavorCost = 25.0 AutoReadOnly
+; Completion gold: one full ~10-device UD set at the player's level (75 + 15 * level), plus a day rate, times RewardMult.
+Float Property RewardBaseGold = 75.0 AutoReadOnly
+Float Property RewardGoldPerLevel = 15.0 AutoReadOnly
+Float Property RewardGoldPerDay = 100.0 AutoReadOnly
 ; Gear Favor is worth at most this share of the contract's rolled sentence, and never more than GearFavorMaxDays.
 Float Property GearFavorSentenceShare = 0.5 AutoReadOnly
 Float Property GearFavorMaxDays = 3.0 AutoReadOnly
@@ -675,15 +680,14 @@ Function TryReward()
     endif
     Int loc_strict = StorageUtil.GetIntValue(loc_player, K("Strictness"), StrictnessStandard)
     Float loc_mult = RewardMult(loc_strict)
-    Float loc_seconds = Clamp(10.0 + 5.0 * loc_served * loc_mult, 10.0, 60.0)
-    Float loc_arousal = (5.0 + 2.0 * loc_served) * loc_mult
-    Float loc_orgasm = (10.0 + 4.0 * loc_served) * loc_mult
-    OrgasmSystem.ForceOrgasm(loc_player)
-    String loc_key = AfterglowKey()
-    OrgasmSystem.RemoveOrgasmChange(loc_player, loc_key)
-    Int loc_flags = 0x04 + (Math.Floor(loc_seconds) as Int) * 0x10000
-    OrgasmSystem.AddOrgasmChange(loc_player, loc_key, loc_flags, 0x200, loc_orgasm)
-    OrgasmSystem.UpdateOrgasmChangeVar(loc_player, loc_key, 9, loc_arousal, 1)
+    Float loc_level = loc_player.GetLevel() as Float
+    Float loc_reward = (RewardBaseGold + RewardGoldPerLevel * loc_level + RewardGoldPerDay * loc_served) * loc_mult
+    Int loc_gold = (Math.Floor(loc_reward + 0.5) as Int)
+    if loc_gold <= 0 || !Gold
+        return
+    endif
+    loc_player.AddItem(Gold, loc_gold, True)
+    Debug.Notification("The Autonomous Master pays you " + loc_gold + " Septims.")
 EndFunction
 
 ; ---------------------------------------------------------------------------------------------------------------------
@@ -934,9 +938,14 @@ Function RemoveDayForFavor(Actor akPlayer)
         return
     endif
     StorageUtil.SetFloatValue(akPlayer, K("Favor"), loc_favor - FavorPerDay)
-    ; The normal Tick completes the contract once this reaches 0.
-    StorageUtil.SetFloatValue(akPlayer, K("RemainingDays"), \
-        Clamp(StorageUtil.GetFloatValue(akPlayer, K("RemainingDays"), 0.0) - 1.0, 0.0, MaxSentenceDays))
+    Float loc_remaining = StorageUtil.GetFloatValue(akPlayer, K("RemainingDays"), 0.0)
+    Float loc_removed = 1.0
+    if loc_remaining < loc_removed
+        loc_removed = loc_remaining
+    endif
+    ; The normal Tick completes the contract once this reaches 0. A bought day is served time for the completion reward.
+    StorageUtil.SetFloatValue(akPlayer, K("RemainingDays"), Clamp(loc_remaining - 1.0, 0.0, MaxSentenceDays))
+    StorageUtil.SetFloatValue(akPlayer, K("ServedDays"), StorageUtil.GetFloatValue(akPlayer, K("ServedDays"), 0.0) + loc_removed)
 EndFunction
 
 Function SpendFavor()

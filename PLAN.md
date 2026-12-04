@@ -6,12 +6,13 @@ environment commands: `BUILDING.md`; live MO2 path and sibling-repo facts: `WORK
 
 ## Status
 
-Last packaged build 0.3.199 (`goo-vibrating-implant`): verifier PASS 10530, 87 PEX, ESP sha256
-`5424fe11d0fc421b77aebdc4c779ee2d359e8813c6486f581bd6b40614cc8c93`, ZIP sha256
-`60e7d50afeb46474f043082e80e310dc6f184cb3fb52ccc1f209ac31355d6ab4`; the version history and package gates are in
+Last packaged build 0.3.200 (`goo-vibrating-implant`): verifier PASS 10532, 87 PEX, ESP sha256
+`53aaaf92cc817318541229b7cf175574c9143c07bf2b66de840aa9227ae87c4b`, ZIP sha256
+`76db089820de05ba2279cc8eee87485c27b058b5b083cd67734faea57cef2200`; the version history and package gates are in
 `CHANGELOG.md`. Only part of the mod has been play-tested: the open in-game checks are listed in "Open work" below, with
 their steps in `docs/testplan-full.txt` and the shipped smoke run `packaging/TESTPLAN.txt`.
 
+0.3.200 (`goo-vibrating-implant`, 2026-12-04): the Autonomous Master's completion reward is now `Round((75 + 15 × PlayerLevel + 100 × ServedDays) × RewardMult)` gold, with no forced orgasm at any contract end (the Favor "Allow an orgasm" purchase is unchanged); `RemoveDayForFavor` credits bought days to `ServedDays`; verifier PASS 10532, 87 PEX, ESP sha256 `53aaaf92cc817318541229b7cf175574c9143c07bf2b66de840aa9227ae87c4b`, ZIP sha256 `76db089820de05ba2279cc8eee87485c27b058b5b083cd67734faea57cef2200`. Unverified in game (TESTPLAN 0.3.200 steps, AM10).
 0.3.199 (`goo-vibrating-implant`, 2026-12-04): Pet marks are placed 1,200-2,000 units ahead in a forward arc and snapped to the navmesh with PO3, with no `HasLOS` gate, so the DD NG pet-suit force-walk cap (~20 units/s) gives a 60-100 s crawl inside the 180 s timer; the MCM `Task to trigger` menu now only selects and a separate `Trigger selected task` button queues the task; verifier PASS 10530, 87 PEX, ESP sha256 `5424fe11d0fc421b77aebdc4c779ee2d359e8813c6486f581bd6b40614cc8c93`, ZIP sha256 `60e7d50afeb46474f043082e80e310dc6f184cb3fb52ccc1f209ac31355d6ab4`. Unverified in game (TESTPLAN AM13-AM18, AM7-AM8).
 0.3.198 (`goo-vibrating-implant`, 2026-12-04): Autonomous Master debug triggers on the MCM page (queued random/specific directive, denial and credit-free release, plus cancel-and-replace), processed by the one-second ticker after the MCM closes; the redundant "sealed by belt" corner toast is removed while the Special menu's red line stays; verifier PASS 10530, 87 PEX, ESP sha256 `5424fe11d0fc421b77aebdc4c779ee2d359e8813c6486f581bd6b40614cc8c93`, ZIP sha256 `bc594ded20fbe17a1ccd064ad61888c875d340fbf695aab5ed349cdca464fb7b`. Unverified in game (TESTPLAN AM13-AM18, IM8).
 0.3.197 (`goo-vibrating-implant`, 2026-12-01): `FinishUDRemoval` waits only `UDRemovalGoneWaitSeconds()` (2 s) once the rendered armor is off the actor (full 10 s while it is still on); MCM removals of Autonomous items drop from ~15-20 s to ~3-5 s each (Utils.psc); verifier PASS 10526, 87 PEX, ESP sha256 `5424fe11d0fc421b77aebdc4c779ee2d359e8813c6486f581bd6b40614cc8c93`, ZIP sha256 `29074f5e743d9f08f9c114f341826acf1802b5dc2524398ea297d6fa76c9d046`. Unverified in game (TESTPLAN 0.3.197 steps).
@@ -297,11 +298,11 @@ in `packaging/TESTPLAN.txt`. One reviewer pass run (2026-11-25), findings applie
   - [ ] In-game acceptance (TESTPLAN MC1-MC14), including without SkyUI.
 - [x] **Autonomous Master (`docs/spec/devices/autonomous-master.md`):** implemented in 0.3.183 with review fixes in 0.3.184; the implant's Special menu entry (index 6,
   Back 7) opens the text-only contract, the mandatory belt and its built-in UD-widget plugs, the six directives, denial/release
-  credits, Warded holds and bonuses, the Pet suit/mark, and the deactivation reward. The MCM page is part of the same batch.
+  credits, Warded holds and bonuses, the Pet suit/mark, and the gold deactivation reward. The MCM page is part of the same batch.
   - [x] Records: belt pair (`0x000AFA`/`0x000AFB`), controller (`0x000AFC`), six MESGs (`0x000AFD`-`0x000B02`), pet suit
     pair (`0x000B03`/`0x000B04`), pet mark activator (`0x000B05`).
   - [x] `GooBelt_AutonomousMasterScript`: options, strictness/confinement, safety gate, sentence/Favor, directives, denial,
-    release credits, Warded bonuses, belt, Pet, reward and StorageUtil state.
+    release credits, Warded bonuses, belt, Pet, gold reward and StorageUtil state.
   - [x] `GooBelt_AutonomousBeltRenderScript` and `GooBelt_AutonomousPetSuitRenderScript`; the implant entry/status carve-out and
     tick delegation; the Warded hold in `GooBelt_DeviceRenderScript`; the MCM page.
   - [x] MCM debug triggers (0.3.198; trigger button 0.3.199): a selecting `Task to trigger` menu (random, each directive,
@@ -310,8 +311,11 @@ in `packaging/TESTPLAN.txt`. One reviewer pass run (2026-11-25), findings applie
   - [x] Pet mark placement (0.3.199): 1,200-2,000 units in a forward arc, no HasLOS, PO3 navmesh snap, same-cell and
     reachable-distance checks; the pet suit's DD NG force-walk cap is ~20 units/s, so the crawl is 60-100 s inside the
     180 s timer.
+  - [x] Gold completion reward (0.3.200): `Round((75 + 15 × PlayerLevel + 100 × ServedDays) × RewardMult)` gold, no forced
+    orgasm at any contract end, and Favor-bought days credited to `ServedDays`; the Favor "Allow an orgasm" purchase stays.
   - [ ] In-game acceptance (TESTPLAN AM1-AM18): options, early release while belted, strictness/confinement, danger pause,
-    Pet/linger/abort, UD plug widgets, Warded hold/bonuses, reward, keyless belt removal, save/reload and the debug triggers.
+    Pet/linger/abort, UD plug widgets, Warded hold/bonuses, the level/days gold reward (including Favor-bought days) with
+    no forced orgasm, keyless belt removal, save/reload and the debug triggers.
 
 ## Locked decisions
 
@@ -1645,6 +1649,7 @@ conditions and fragment code: `docs/nicoles-ring-probes.md`. HearthFires/Dawngua
 - **Debug triggers (0.3.198; trigger button 0.3.199):** the MCM queues `GooBelt.Autonomous.DebugAction` and the one-second ticker runs it in `ProcessDebugAction` (`GooBelt_AutonomousMasterScript.psc:1276`, called from `TickInternal` `:773`), so a Pet fit or task popup never runs on the MCM thread; the action is cleared on load. `StartDirectiveKind` (`:1119`) backs both the random picker and a specific trigger, and `DebugCancelCurrentTask` (`:1238`) ends the current directive/Pet linger/denial/release without a penalty or credit spend. The MCM adds `$GooBelt_Header_TasksDebug`, `TaskOptions` (`GooBelt_MCMConfigScript.psc:113,554`), a `Task to trigger` menu that only selects, and a `Trigger selected task` button that queues (`:117,234`); `Cancel current task` queues the cancel. There are no console entry points. Directives/denial still refuse in danger, while a debug release is allowed anywhere and sets `ReleasePaid` so it spends no earned credit. The redundant belt toast is gone; the Special menu's red `Sealed by belt` line remains (`GooBelt_ImplantRenderScript.psc:413`).
 - **Belt and Pet:** the belt's built-in plugs use UD's `dd-plug-*` status-effect slots, inflation globals and fixed orgasm keys; it is keyless, `NoLocks`, destroyed on removal and has no `ObeysWardedLockout`. The pet suit is unremovable, `DestroyOnRemove`, and its mark is a persistent Activator with a vanilla glow mesh. The Pet task uses `PetTaskSafe` (danger/safe location/stored cell) so the heavy-bondage suit does not abort itself.
 - **Pet speed and mark placement (0.3.199):** the pet suit keeps DD Expansion's `zadx_EnchHobbleSkirt` enchantment; its `zadx_effForcedWalk` effect carries `zadNG_EffectWalk`, so DD NG's movement manager caps the player at `Movement.afMaxSpeed` (20 units/s default; input `afMaxSpeedMult` 0.15, sprint 0.4) (`DeviousDevicesNG/src/MovementManager.cpp:46-50`, `include/Hooks.h:104-113`, `dist/SKSE/Plugins/DeviousDevices.ini:61-69`). `StartPet` (`GooBelt_AutonomousMasterScript.psc:1640`) places 1,200-2,000 units ahead in a 120° arc, snaps to the navmesh with PO3, requires the same cell and a snapped distance of 1,000-2,400, and never uses `HasLOS` (camera-clipped); the 180 s timer leaves a 3-minute fail window while the mark is a 60-100 s crawl.
+- **Gold completion reward (0.3.200):** `TryReward` (`GooBelt_AutonomousMasterScript.psc:668`) grants `Round((75 + 15 × PlayerLevel + 100 × ServedDays) × RewardMult)` gold (`:50-52`, `:683-689`) and no longer calls `ForceOrgasm` or adds an afterglow; the paid release (`BuyOrgasm` `:907`, `StartRelease` `:1402`) is unchanged. `RemoveDayForFavor` (`:934`) adds the removed time to `ServedDays` (`:948`), so Favor-bought days increase the payout. The level term approximates one full ~10-device UD Abadon set: the installed UD's GOLD+ "Rewarding with gold" preset Ground tier is `5,25,1,5` (A + B × device level; `UD_ModOutcome_AddGold.psc:52`, `DataStrOffset = 7` in `UD_ModOutcome.psc:51`) and `UD_Level` tracks the wearer's level (`UD_CustomDevice_RenderScript.psc:152,963-972`), so ~5 GOLD+ devices average `75 + 15 × level`.
 - **Counts:** 190 armors, 23 messages, 17 quests, 14 globals, 15 ARMAs, 5 keywords, 7 textures, 34 recipes, 2 spells, 2 MGEF; `BondageVerifier` 47, `WardedLockoutVerifier` 57. The MCM has four pages (Implant, Autonomous Master, Quests, Debug).
 
 ### Goo Vibrating Implant (0.3.180)

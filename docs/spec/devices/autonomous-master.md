@@ -3,7 +3,7 @@
 A text-only, player-only contract mode for the slotless Goo Vibrating Implant
 ([implant](implant.md)). The Autonomous Master does not add a quest or a recipe: the
 contract is entered from the implant's Special menu. It summons a mandatory
-Steel belt, vaginal/anal plugs and a genital piercing, sets tasks and denial sessions, holds its own Steel set in place, and rewards the player when it deactivates.
+Steel belt, vaginal/anal plugs and a genital piercing, sets tasks and denial sessions, holds its own Steel set in place, and pays the player gold when it deactivates.
 
 **Status:** implemented in 0.3.183; review fixes through 0.3.188; plugs and piercings driven by UD's own vibrator scripts in 0.3.189. Play-test tracking lives in `PLAN.md`.
 
@@ -77,12 +77,14 @@ during the contract.
 - The sentence clock continues in dungeons and combat; only tasks and denial
   pause there (see Safety).
 - `ServedDays` accumulates every counted service day, including time served on
-  confinement extensions. It drives the deactivation reward.
+  confinement extensions and days bought with Favor. It drives the gold
+  completion reward.
 - Favor is the single economy and exists only inside a contract: it starts at 0 and is reset again when the contract ends.
   Directive successes, kept-gear Favor and gear purchases add Favor; a directive or Pet failure takes its Failure Favor, and the balance may go negative (new Favor adds on top, and while it is below a price both purchases are refused). Nothing converts Favor
   automatically; the player spends it from the status menu's **Spend Favor** (`GooBelt_AutonomousSpendMsg`, loops until Back):
   - **Remove a day (50 Favor):** subtracts one day from the remaining sentence (clamped at 0; the normal tick then completes
-    the contract). Refused with a notification below 50 Favor.
+    the contract) and credits the removed time to `ServedDays`, so a Favor-bought day counts toward the gold reward. Refused
+    with a notification below 50 Favor.
   - **Allow an orgasm (25 Favor):** refused without a charge while a release is already active or when nothing is
     preventing the orgasm. An active denial is ended first without the random credit release, then a release starts. A paid
     release (`ReleasePaid`) never consumes a release credit, so the credit count is unchanged.
@@ -307,14 +309,13 @@ piercings use the DD piercing models. No DD art is copied or shipped.
 - `Complete()` (or an allowed early release) sets the contract inactive, stops
   all AM effects, clears the Master's prevent-orgasm bit, sets the implant back
   to Off, removes any Pet suit/mark/linger, and notifies the player. The AM removal hold lifts; the Autonomous Master's belt becomes keyless and removable.
-- **Reward**, automatic on natural completion and on an allowed early release
-  (never on the MCM debug override or an abort):
-  - based on `ServedDays`, with `Mult` 0.8 / 1.0 / 1.25 / 1.5 by strictness;
-  - `AfterglowSeconds = Clamp(10 + 5 × ServedDays × Mult, 10, 60)`;
-  - arousal rate `(5 + 2 × ServedDays) × Mult`; orgasm rate
-    `(10 + 4 × ServedDays) × Mult`;
-  - one `OrgasmSystem.ForceOrgasm(wearer)` followed by a fixed-key timed
-    afterglow;
+- **Reward**, automatic on natural completion, on an allowed early release and
+  on the MCM debug Complete (never on the MCM debug End or an abort):
+  - a gold purse based on the player's level and `ServedDays`, with `Mult`
+    0.8 / 1.0 / 1.25 / 1.5 by strictness:
+    `Round((75 + 15 × PlayerLevel + 100 × ServedDays) × Mult)`;
+  - no orgasm and no afterglow is forced at any contract end; the Favor
+    "Allow an orgasm" purchase remains the only way to buy a release;
   - clear the Master's prevent/effects first; defer if the player is dead or
     in a menu, then retry on the next tick or load so it still pays exactly
     once;
@@ -330,10 +331,10 @@ The MCM infrastructure is in [mcm](../mcm.md). Add an **Autonomous Master** page
 | Option | Default | Range / behavior |
 | --- | --- | --- |
 | Pet failure linger | 3 minutes | 0–10, step 0.5, `GooBelt_Config_AutonomousPetLingerMinutes` |
-| Release contract (early) | — | shown while active only when early release was allowed; scaled reward |
+| Release contract (early) | — | shown while active only when early release was allowed; scaled gold reward |
 | Remove belt | — | under the Autonomous Master's Gear header; keyless scripted removal, destroys the belt; the other items have Remove steel bra, Remove posture collar, Remove arm cuffs, Remove leg cuffs, Remove genital piercing, Remove nipple piercings, Remove vaginal plug and Remove anal plug |
 | End contract (debug) | — | shown while active only; ends without reward; cleans up Pet |
-| Complete contract (debug) | — | shown while active only; sets the sentence to 0 and runs the normal completion/reward |
+| Complete contract (debug) | — | shown while active only; sets the sentence to 0 and runs the normal completion/gold reward |
 | Task to trigger (debug) | — | shown while active only; Random, Stillness, Kneel, Composure, Confine, Attention, Pet, Denial session or Allow release |
 | Cancel current task (debug) | — | shown while active only; cancels the current directive/Pet linger/denial/release without a penalty or credit spend |
 | Status | — | active/completed, exact remaining days, Favor, strictness, confinement, early release, release credits, Pet linger, denial state |
@@ -422,8 +423,8 @@ Scripts:
 - `GooBelt_MCMConfigScript.psc` — the AM MCM page.
 
 Verifier work: `AutonomousMasterVerifier` (records, MESGs/buttons, belt, pet suit/mark, source contract,
-safety gate, confinement, strictness, StorageUtil keys, denial/release credits, reward, no health
-damage); `ImplantVerifier` (AM entry, early-release carve-out, mode/strength lockout); `McmVerifier`
+safety gate, confinement, strictness, StorageUtil keys, denial/release credits, the gold reward and
+no forced orgasm at contract end); `ImplantVerifier` (AM entry, early-release carve-out, mode/strength lockout); `McmVerifier`
 (AM page/version); `EspVerifier` counts; `WardedMenuVerifier`/`NicoleMarriageVerifier.Controls`
 message counts; `SuitDevicesVerifier` no-UD_LockList list; `BondageVerifier` (47); and
 `WardedLockoutVerifier` (57, unchanged because the AM belt does not obey the Warded lockout).
@@ -431,8 +432,9 @@ message counts; `SuitDevicesVerifier` no-UD_LockList list; `BondageVerifier` (47
 ## Open in-game checks
 
 - The options flow, Back/Cancel, and the confirmed choices surviving a save.
-- Early release from the implant while belted; reward scaled by days served;
-  debug end with no reward.
+- Early release from the implant while belted; gold reward scaled by player
+  level, days served (including Favor-bought days) and strictness, with no
+  forced orgasm; debug end with no reward.
 - Strictness ranges, directive intervals, Failure Favor and failure effects.
 - Confinement warnings/grace/extensions for Anywhere/Fence/Hold/Cell; no teleport.
 - No directive/denial starts in a dungeon, hostile lair or combat; an active
@@ -444,7 +446,8 @@ message counts; `SuitDevicesVerifier` no-UD_LockList list; `BondageVerifier` (47
 - All four plugs/piercings show their UD icons and blink during a tease; both plugs inflate and deflate; nothing vibrates or inflates outside the contract.
 - Optional Autonomous Master's Steel gear cost/Favor, kept-gear popup and individual removal/destruction.
 - Inflation/release-credit/denial cycle, denial-until-blocked and the Master holding credits.
-- Reward automatic on completion/early release, scaled; no reward on debug or abort.
+- Gold reward automatic on completion/early release, scaled by level, days and
+  strictness, with no forced orgasm; no reward on debug or abort.
 - The MCM page and `GooBelt_Config_AutonomousPetLingerMinutes`.
 
 ## Open verification items

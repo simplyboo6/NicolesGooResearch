@@ -2400,9 +2400,11 @@ Install the implant with the console (IM1). All AM checks are player-only.
        is refused. Worn gear grants kept-gear Favor (belt +12, bra +12, collar/cuffs +6),
        and the full Steel set adds +10. The belt already worn when the contract activates
        pays +12; a belt fitted by the script does not.
-  AM10 Reach completion or an allowed early release: the reward fires once, scales with days
-       served, sets the implant Off and removes the Pet devices. The MCM debug End gives no
-       reward; Complete gives the normal reward.
+  AM10 Reach completion or an allowed early release: the gold reward fires once, scales with
+       your level, days served and strictness (Favor-bought days count), sets the implant Off
+       and removes the Pet devices; no orgasm is forced. The paid "Allow an orgasm" release
+       still works mid-contract. The MCM debug End gives no reward; Complete gives the normal
+       gold reward.
   AM11 After completion the AM entry remains for status, the Autonomous hold is gone, and the MCM's
        Remove belt queues the keyless destruction; close the MCM and confirm the belt
        is gone with no Soul Key needed or given.

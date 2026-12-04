@@ -45,7 +45,7 @@ sources.
    controls.
 7. **Autonomous Master:** a text-only implant contract with start-time options, strictness and
    confinement, six tasks, denial and earned orgasms, a mandatory belt with built-in invisible
-   plugs, Steel-set integration and a deactivation reward.
+   plugs, Steel-set integration and a gold deactivation reward.
 
 ## Dependencies and compatibility
 
