@@ -2387,8 +2387,12 @@ Install the implant with the console (IM1). All AM checks are player-only.
        the UD widget shows both plug icons and the inflation icons, and
        vibration/inflation/shock come from the belt. A foreign belt/plug/piercing refuses the
        contract instead of being overwritten.
-  AM7  Use Pet in a city/inn/home. The mark is visible and reachable within three minutes at
-       the standard pet-suit slowdown. Success removes the suit and mark and grants Favor.
+  AM7  Use Pet in a city/inn/home. The mark appears on walkable ground 1,200-2,000 units ahead,
+       not necessarily in view, and is reachable in about 60-100 s at the pet-suit speed
+       (DD NG caps the player at 20 units/s); the timer is three minutes. Success removes the
+       suit and mark and grants Favor. A mark whose snapped point leaves the cell or the
+       reachable window is discarded and another attempt is made; the log shows the
+       candidate count if all 8 fail.
   AM8  Fail Pet by timing out: the suit stays for the MCM linger (default 3 minutes; set 0
        to remove immediately), no new directive starts during the linger, and it removes at
        expiry. A danger abort removes it at once with no Favor penalty.
@@ -2413,16 +2417,18 @@ Start a contract in a safe location. The Tasks (Debug) section is on the MCM's
 Autonomous Master page while a contract is active.
   AM13 Open the MCM, Autonomous Master page. The Tasks (Debug) header shows a Task to
        trigger menu (Random task, Stillness, Kneel, Composure, Confine, Attention, Pet,
-       Denial session, Allow release) and Cancel current task. Both are absent with no
-       active contract.
-  AM14 Pick Stillness, then close the MCM. Within about a second the Master popup shows
-       "The Autonomous Master: remain still." Repeat for Kneel, Composure, Confine,
-       Attention and Pet; each replaces the previous task without a Favor penalty.
-  AM15 Pick Random task twice. Each queued pick starts one of the six directives using
+       Denial session, Allow release), a Trigger selected task button and Cancel current
+       task. All three are absent with no active contract. Choosing a menu entry alone
+       starts nothing.
+  AM14 Pick Stillness, click Trigger selected task, then close the MCM. Within about a second
+       the Master popup shows "The Autonomous Master: remain still." Repeat for Kneel,
+       Composure, Confine, Attention and Pet; each replaces the previous task without a Favor
+       penalty.
+  AM15 Pick Random task twice and trigger each. Each starts one of the six directives using
        the normal exclusions (Confine only indoors, Pet only when it can place its mark).
-  AM16 Pick Denial session. The "The Autonomous Master denies you." notice appears and
-       the tease runs; ReleaseActive stays off. Then pick Allow release: a release
-       starts and the release-credit count does not change.
+  AM16 Pick Denial session and trigger it. The "The Autonomous Master denies you." notice
+       appears and the tease runs; ReleaseActive stays off. Then pick Allow release and
+       trigger it: a release starts and the release-credit count does not change.
   AM17 Start Pet and wait for it to land, then click Cancel current task: the suit and
        mark are removed at once with no Favor penalty, and no new task starts until the
        normal interval. Repeat during a Pet linger.

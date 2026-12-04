@@ -177,9 +177,19 @@ Pet is offered only when it can be set up safely:
 - The current location has at least one safe social keyword: `LocTypeCity`,
   `LocTypeTown`, `LocTypeInn`, `LocTypeDwelling` (homes and farms),
   `LocTypeHouse` or `LocTypePlayerHouse`.
-- A visible mark can be placed in the same cell, 800–1500 units from the
-  player, with `Actor.HasLOS` after up to ~8 position attempts. If no valid
-  point is found, Pet is skipped and another task is chosen.
+- A mark can be placed in the same cell 1,200–2,000 units ahead of the player
+  in a 120° forward arc. There is no line-of-sight requirement: the mark only
+  has to be reachable. With powerofthree's Papyrus Extender, the mark is snapped
+  to the nearest navmesh so it sits on walkable ground; without PO3 the
+  forward-arc point is used. A candidate whose cell or snapped distance falls
+  outside the reachable window is discarded; after 8 attempts Pet is skipped and
+  another task is chosen.
+
+The pet suit's force-walk mode caps the player at DD NG's `Movement.afMaxSpeed`
+(20 units/s by default; the same enchantment's `Movement.afMaxSpeedMult` also
+truncates input to 0.15, 0.4 while sprinting). A 1,200–2,000 unit mark is
+therefore about 60–100 s of crawling on open ground, inside the two-minute target
+and the three-minute fail window.
 
 **The suit.** The Master locks a temporary Autonomous Master's Pet Suit on the
 player. It is a deep copy of DD Expansion's Black Leather Pet Suit
@@ -188,9 +198,10 @@ player. It is a deep copy of DD Expansion's Black Leather Pet Suit
 `GooBelt_EquipScript` on the inventory record and
 `GooBelt_AutonomousPetSuitRenderScript` on the rendered record. The copy preserves
 the standard petsuit's existing slow effect and Armature/model/keywords; **no
-additional speed effect or SpeedMult MGEF/SPEL is added.** Verify whether the
-standard slowdown is an enchantment or script-applied and preserve that path
-exactly.
+additional speed effect or SpeedMult MGEF/SPEL is added.** The source slow
+effect is the `zadx_EnchHobbleSkirt` enchantment; its `zadx_effForcedWalk` effect
+carries DD NG's `zadNG_EffectWalk` keyword, so DD NG's movement manager caps the
+player at `Movement.afMaxSpeed` (20 units/s by default) while the suit is worn.
 
 The suit is unremovable: `NoLocks=true`, `DestroyOnRemove=true`,
 `ObeysWardedLockout=false`, and the script overrides `unlockRestrain`,
@@ -198,8 +209,9 @@ The suit is unremovable: `NoLocks=true`, `DestroyOnRemove=true`,
 removal is refused. Only the Master's authorized scripted removal takes it off.
 
 **The mark.** A new visible Activator using a simple vanilla glow/goo mesh (no
-new art), placed in the same cell. The mark is removed on success, failure,
-safety abort and contract end.
+new art), placed in the same cell. With PO3 the mark snaps to the nearest
+navmesh; it is not required to be in line of sight. The mark is removed on
+success, failure, safety abort and contract end.
 
 **Success.** Reach the mark within 180 s with the standard petsuit slowdown
 still in effect. Remove the suit and mark; grant `+8 Favor`; count a directive
