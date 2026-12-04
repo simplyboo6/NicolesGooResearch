@@ -46,7 +46,7 @@ Int Property DebugActionCancel = 10 AutoReadOnly
 Float Property MaxSentenceDays = 30.0 AutoReadOnly
 Float Property FavorPerDay = 50.0 AutoReadOnly
 Float Property OrgasmFavorCost = 25.0 AutoReadOnly
-; Completion gold: one full ~10-device UD set at the player's level (75 + 15 * level), plus a day rate, times RewardMult.
+; Completion gold: a UD GOLD+ set at the player's level (75 + 15 * level), plus a day rate, times RewardMult.
 Float Property RewardBaseGold = 75.0 AutoReadOnly
 Float Property RewardGoldPerLevel = 15.0 AutoReadOnly
 Float Property RewardGoldPerDay = 100.0 AutoReadOnly
@@ -661,7 +661,14 @@ Function CompleteDebug()
         Debug.Notification("No Autonomous Master contract is active.")
         return
     endif
-    StorageUtil.SetFloatValue(Game.GetPlayer(), K("RemainingDays"), 0.0)
+    Actor loc_player = Game.GetPlayer()
+    if !loc_player
+        return
+    endif
+    ; Mimic a natural completion: the unserved remainder counts as served, so the debug button pays the full formula.
+    Float loc_remaining = StorageUtil.GetFloatValue(loc_player, K("RemainingDays"), 0.0)
+    StorageUtil.SetFloatValue(loc_player, K("ServedDays"), StorageUtil.GetFloatValue(loc_player, K("ServedDays"), 0.0) + loc_remaining)
+    StorageUtil.SetFloatValue(loc_player, K("RemainingDays"), 0.0)
     Complete(False, False)
 EndFunction
 
@@ -673,6 +680,15 @@ Function TryReward()
     if loc_player.IsDead() || Utility.IsInMenuMode()
         return
     endif
+    ; The gold MiscObject is a VMAD property, but a controller instance created before 0.3.200 never picked it up
+    ; (PLAN.md save gotcha), so fall back to the skyrim.esm form the same way GoldCount does.
+    Form loc_gold = Gold
+    if !loc_gold
+        loc_gold = Game.GetFormFromFile(0x0000000F, GooBelt_FormIds.SkyrimPlugin())
+    endif
+    if !loc_gold
+        return
+    endif
     StorageUtil.SetIntValue(loc_player, K("RewardPending"), 0)
     Float loc_served = StorageUtil.GetFloatValue(loc_player, K("ServedDays"), 0.0)
     if loc_served < 0.1
@@ -682,12 +698,12 @@ Function TryReward()
     Float loc_mult = RewardMult(loc_strict)
     Float loc_level = loc_player.GetLevel() as Float
     Float loc_reward = (RewardBaseGold + RewardGoldPerLevel * loc_level + RewardGoldPerDay * loc_served) * loc_mult
-    Int loc_gold = (Math.Floor(loc_reward + 0.5) as Int)
-    if loc_gold <= 0 || !Gold
+    Int loc_amount = (Math.Floor(loc_reward + 0.5) as Int)
+    if loc_amount <= 0
         return
     endif
-    loc_player.AddItem(Gold, loc_gold, True)
-    Debug.Notification("The Autonomous Master pays you " + loc_gold + " Septims.")
+    loc_player.AddItem(loc_gold, loc_amount, True)
+    Debug.Notification("The Autonomous Master pays you " + loc_amount + " Septims.")
 EndFunction
 
 ; ---------------------------------------------------------------------------------------------------------------------
@@ -1304,6 +1320,14 @@ Function ProcessDebugAction(Actor akPlayer)
         endif
         return
     endif
+    ; Confine needs an interior cell, same as the random picker; refuse before cancelling the current event.
+    if loc_action >= 2 && loc_action <= 7 && loc_action - 1 == DirectiveConfine
+        Cell loc_cell = akPlayer.GetParentCell()
+        if !loc_cell || !loc_cell.IsInterior()
+            Debug.Notification("The Master cannot confine you here.")
+            return
+        endif
+    endif
     DebugCancelCurrentTask(akPlayer)
     if loc_action == DebugActionDenial
         StartDenial(akPlayer)
@@ -1660,6 +1684,9 @@ Bool Function StartPet(Actor akPlayer)
         return False
     endif
     Bool loc_po3 = zadNativeFunctions.PluginInstalled(GooBelt_Utils.Po3PluginName())
+    if !loc_po3
+        Debug.Trace("GooBelt Autonomous Master: Pet mark not snapped to the navmesh; powerofthree's Papyrus Extender not loaded")
+    endif
     ObjectReference loc_mark = None
     Int loc_attempt = 0
     Int loc_rejected = 0

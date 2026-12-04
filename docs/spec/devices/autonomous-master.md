@@ -183,9 +183,9 @@ Pet is offered only when it can be set up safely:
   in a 120° forward arc. There is no line-of-sight requirement: the mark only
   has to be reachable. With powerofthree's Papyrus Extender, the mark is snapped
   to the nearest navmesh so it sits on walkable ground; without PO3 the
-  forward-arc point is used. A candidate whose cell or snapped distance falls
-  outside the reachable window is discarded; after 8 attempts Pet is skipped and
-  another task is chosen.
+  forward-arc point is used and the log traces that the mark was not snapped. A
+  candidate whose cell or snapped distance falls outside the reachable window is
+  discarded; after 8 attempts Pet is skipped and another task is chosen.
 
 The pet suit's force-walk mode caps the player at DD NG's `Movement.afMaxSpeed`
 (20 units/s by default; the same enchantment's `Movement.afMaxSpeedMult` also
@@ -319,6 +319,9 @@ piercings use the DD piercing models. No DD art is copied or shipped.
   - clear the Master's prevent/effects first; defer if the player is dead or
     in a menu, then retry on the next tick or load so it still pays exactly
     once;
+  - the gold form is read from the `Gold` VMAD property, with a `skyrim.esm`
+    fallback for controller instances created before 0.3.200 (their saved script
+    instance never picked the new property up);
   - no reward if `ServedDays < 0.1`.
 - The reward does not depend on removing the belt or any other device. The
   belt, if worn, is still on when the reward fires; the player removes it
@@ -334,7 +337,7 @@ The MCM infrastructure is in [mcm](../mcm.md). Add an **Autonomous Master** page
 | Release contract (early) | — | shown while active only when early release was allowed; scaled gold reward |
 | Remove belt | — | under the Autonomous Master's Gear header; keyless scripted removal, destroys the belt; the other items have Remove steel bra, Remove posture collar, Remove arm cuffs, Remove leg cuffs, Remove genital piercing, Remove nipple piercings, Remove vaginal plug and Remove anal plug |
 | End contract (debug) | — | shown while active only; ends without reward; cleans up Pet |
-| Complete contract (debug) | — | shown while active only; sets the sentence to 0 and runs the normal completion/gold reward |
+| Complete contract (debug) | — | shown while active only; credits the unserved remainder to `ServedDays`, sets the sentence to 0 and runs the normal completion/gold reward |
 | Task to trigger (debug) | — | shown while active only; Random, Stillness, Kneel, Composure, Confine, Attention, Pet, Denial session or Allow release |
 | Cancel current task (debug) | — | shown while active only; cancels the current directive/Pet linger/denial/release without a penalty or credit spend |
 | Status | — | active/completed, exact remaining days, Favor, strictness, confinement, early release, release credits, Pet linger, denial state |
@@ -342,8 +345,9 @@ The MCM infrastructure is in [mcm](../mcm.md). Add an **Autonomous Master** page
 The task triggers are queued, not run in the MCM thread: the controller processes
 `GooBelt.Autonomous.DebugAction` from its one-second ticker after the MCM closes
 and clears it on load. A triggered directive replaces the current one without a
-penalty; directives and denial still refuse in danger, while a release is allowed
-and never consumes an earned release credit.
+penalty; directives and denial still refuse in danger and a debug Confine still
+needs an interior cell, while a release is allowed and never consumes an earned
+release credit.
 
 The page is added to the existing MCM quest and config script; it calls the
 controller's public API. It must not grant the reward for the debug end.

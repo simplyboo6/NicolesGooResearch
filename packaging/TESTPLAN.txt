@@ -708,6 +708,8 @@ Pet start and cancel (0.3.196; placement 0.3.199)
   Do: in a safe location with no room for a mark (a very small room), wait for a Pet task.
   Expect: no popup and no suit; Papyrus.0.log has "GooBelt Autonomous Master: Pet cancelled, ... no reachable mark ..."
       and another task is tried about 15 s later.
+  Do: disable powerofthree's Papyrus Extender and wait for a Pet task.
+  Expect: the mark is still placed (not snapped) and the log has the "not snapped to the navmesh" line.
 
 Pet instruction popup (0.3.196)
   Do: wait for a Pet task (or, during a contract, select Pet from the MCM Autonomous Master page's Task to trigger menu,
@@ -725,6 +727,8 @@ Autonomous Master debug triggers (0.3.198; trigger button 0.3.199)
       removes a running Pet suit/mark or ends the current event without a penalty.
   Do: queue a directive or Denial in combat, then queue Allow release there.
   Expect: the task/denial is refused with a notice after the MCM closes; the release still starts.
+  Do: queue Confine outdoors, then queue it indoors.
+  Expect: outdoors it is refused with a notice and the current event keeps running; indoors it starts.
   Do: wear any chastity belt with the implant's Special menu available.
   Expect: the menu shows "Sealed by belt" in red and there is no corner notification, whether the menu is opened or a
       sealed mode is clicked.
@@ -738,7 +742,8 @@ Completion gold reward (0.3.200)
   Do: during a contract, buy Allow an orgasm (25 Favor) and let it run.
   Expect: the release still starts (the paid orgasm is unchanged); the contract-end reward is gold only.
   Do: end an active contract from the MCM Debug page with End contract, then repeat with Complete contract.
-  Expect: End pays no gold; Complete pays the normal gold reward once.
+  Expect: End pays no gold; Complete pays the normal gold reward once (it credits the unserved remainder to Served, so a
+      freshly started contract still pays).
 
 Failure Favor penalty and health-damaging punishment (0.3.195)
   Do: at full health, fail a directive (for example sprint during Composure) and note Favor, Remaining and Health.

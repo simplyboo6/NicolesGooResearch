@@ -2392,7 +2392,7 @@ Install the implant with the console (IM1). All AM checks are player-only.
        (DD NG caps the player at 20 units/s); the timer is three minutes. Success removes the
        suit and mark and grants Favor. A mark whose snapped point leaves the cell or the
        reachable window is discarded and another attempt is made; the log shows the
-       candidate count if all 8 fail.
+       candidate count if all 8 fail. Without PO3 the log notes the mark was not snapped.
   AM8  Fail Pet by timing out: the suit stays for the MCM linger (default 3 minutes; set 0
        to remove immediately), no new directive starts during the linger, and it removes at
        expiry. A danger abort removes it at once with no Favor penalty.
@@ -2403,8 +2403,8 @@ Install the implant with the console (IM1). All AM checks are player-only.
   AM10 Reach completion or an allowed early release: the gold reward fires once, scales with
        your level, days served and strictness (Favor-bought days count), sets the implant Off
        and removes the Pet devices; no orgasm is forced. The paid "Allow an orgasm" release
-       still works mid-contract. The MCM debug End gives no reward; Complete gives the normal
-       gold reward.
+       still works mid-contract. The MCM debug End gives no reward; Complete pays the normal
+       gold reward (it credits the unserved remainder to Served, so a fresh contract still pays).
   AM11 After completion the AM entry remains for status, the Autonomous hold is gone, and the MCM's
        Remove belt queues the keyless destruction; close the MCM and confirm the belt
        is gone with no Soul Key needed or given.
@@ -2424,8 +2424,8 @@ Autonomous Master page while a contract is active.
        starts nothing.
   AM14 Pick Stillness, click Trigger selected task, then close the MCM. Within about a second
        the Master popup shows "The Autonomous Master: remain still." Repeat for Kneel,
-       Composure, Confine, Attention and Pet; each replaces the previous task without a Favor
-       penalty.
+       Composure, Confine (indoors only), Attention and Pet; each replaces the previous task
+       without a Favor penalty.
   AM15 Pick Random task twice and trigger each. Each starts one of the six directives using
        the normal exclusions (Confine only indoors, Pet only when it can place its mark).
   AM16 Pick Denial session and trigger it. The "The Autonomous Master denies you." notice
@@ -2436,7 +2436,8 @@ Autonomous Master page while a contract is active.
        normal interval. Repeat during a Pet linger.
   AM18 Queue a directive or Denial in combat or a dungeon: after closing the MCM the
        notice says the Master cannot set it there and nothing starts. Queue Allow
-       release there instead: it still starts.
+       release there instead: it still starts. Queue Confine outdoors: it is refused
+       with a notice and the current task is left running.
 
 
 Autonomous Master's Steel set (AS1-AS16)

@@ -390,7 +390,7 @@ internal static class AutonomousMasterVerifier
             && !FunctionBody(source, "Bool Function StartPet(").Contains("Notification(", StringComparison.Ordinal));
         var petBody = FunctionBody(source, "Bool Function StartPet(");
         context.Check("StartPet returns a Bool, traces each bail-out, places a forward-arc mark 1,200-2,000 units away, snaps it to the navmesh with PO3 and never requires HasLOS",
-            petBody.Split("Debug.Trace(").Length - 1 == 4
+            petBody.Split("Debug.Trace(").Length - 1 == 5
             && petBody.Split("return False").Length - 1 == 4
             && petBody.Contains("return True", StringComparison.Ordinal)
             && petBody.Contains("PetMarkBase is not set", StringComparison.Ordinal)
@@ -404,6 +404,7 @@ internal static class AutonomousMasterVerifier
             && petBody.Contains("PO3_SKSEFunctions.MoveToNearestNavmeshLocation(loc_candidate)", StringComparison.Ordinal)
             && petBody.Contains("loc_candidate.GetParentCell() == akPlayer.GetParentCell()", StringComparison.Ordinal)
             && petBody.Contains("akPlayer.GetDistance(loc_candidate)", StringComparison.Ordinal)
+            && petBody.Contains("not snapped to the navmesh", StringComparison.Ordinal)
             && !petBody.Contains("HasLOS(", StringComparison.Ordinal)
             && source.Contains("aiDirective == DirectivePet && !StartPet(akPlayer)", StringComparison.Ordinal));
         context.Check("the bra text is a popup (AutonomousBraFittedMsgId), not a notification",
@@ -486,9 +487,15 @@ internal static class AutonomousMasterVerifier
             && source.Contains("Float Property RewardGoldPerLevel = 15.0 AutoReadOnly", StringComparison.Ordinal)
             && source.Contains("Float Property RewardGoldPerDay = 100.0 AutoReadOnly", StringComparison.Ordinal)
             && rewardBody.Contains("loc_player.GetLevel()", StringComparison.Ordinal)
-            && rewardBody.Contains("AddItem(Gold", StringComparison.Ordinal)
+            && rewardBody.Contains("AddItem(loc_gold", StringComparison.Ordinal)
+            && rewardBody.Contains("GetFormFromFile(0x0000000F", StringComparison.Ordinal)
             && !source.Contains("ForceOrgasm", StringComparison.Ordinal)
             && !source.Contains("damageAV(\"Health\"", StringComparison.OrdinalIgnoreCase));
+        var completeDebugBody = FunctionBody(source, "Function CompleteDebug()");
+        context.Check("the debug Complete credits the unserved remainder to ServedDays before completing",
+            completeDebugBody.Contains("K(\"RemainingDays\")", StringComparison.Ordinal)
+            && completeDebugBody.Contains("K(\"ServedDays\")", StringComparison.Ordinal)
+            && completeDebugBody.Contains("loc_remaining", StringComparison.Ordinal));
         context.Check("the controller's state keys are under GooBelt.Autonomous",
             source.Contains("GooBelt_Utils.AutonomousKey", StringComparison.Ordinal));
         var beltSource = File.ReadAllText(belt);
@@ -564,6 +571,12 @@ internal static class AutonomousMasterVerifier
             && debugBody.IndexOf("DebugActionRelease", StringComparison.Ordinal) is var releaseAt
             && releaseAt >= 0
             && debugBody.IndexOf("if InDanger(akPlayer)", StringComparison.Ordinal) < releaseAt);
+        context.Check("a debug Confine trigger needs an interior cell and is refused before the current event is cancelled",
+            debugBody.Contains("loc_action - 1 == DirectiveConfine", StringComparison.Ordinal)
+            && debugBody.Contains("The Master cannot confine you here.", StringComparison.Ordinal)
+            && debugBody.IndexOf("loc_action - 1 == DirectiveConfine", StringComparison.Ordinal) is var confineAt
+            && confineAt >= 0
+            && confineAt < debugBody.LastIndexOf("DebugCancelCurrentTask(akPlayer)", StringComparison.Ordinal));
     }
 
     // The plug and piercing scripts are the only thing between UD's vibrator and the contract: UD must never start them itself, and the
