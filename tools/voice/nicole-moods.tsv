@@ -302,3 +302,13 @@ GooBelt_NicoleElopeLine3Info	1	warm	This one is just for us.
 GooBelt_NicoleElopeLine4Info	1	warm	There. It's sealed now. There's no clasp to look for.
 GooBelt_NicoleDivorceLineOneInfo	1	warm	Then it's over. Hold out your hand.
 GooBelt_NicoleDivorceLineTwoInfo	1	clinical	The ring comes off. My collar stays, and so do my decisions about everything else.
+GooBelt_DwemerResearchInfo	1	curious	I've completed the goals I initially set out to do.
+GooBelt_DwemerResearchInfo	2	curious	There's still much unknown about the goo, such as where it came from.
+GooBelt_DwemerResearchInfo	3	curious	For now, though, I'm happy to let that mystery lie unsolved.
+GooBelt_DwemerResearchInfo	4	curious	I once found an old tome that reported the Dwemer tried different ways to get the Snow Elves to submit to them.
+GooBelt_DwemerResearchInfo	5	curious	The tome pointed to Alftand. Perhaps there's something interesting there?
+GooBelt_DwemerImplantInfo	1	wry	It seems the Dwemer did try other methods to control the Snow Elves.
+GooBelt_DwemerImplantInfo	2	wry	I'm not sure how you can remove it. If you even can.
+GooBelt_DwemerImplantInfo	3	wry	At least it doesn't seem to be hurting you.
+GooBelt_DwemerImplantInfo	4	wry	It's completely fascinating, but hard to study something I can't reach.
+GooBelt_DwemerImplantInfo	5	wry	I'm sorry I can't be more help.

@@ -1,6 +1,7 @@
 Scriptname GooBelt_InitScript extends Quest
 
 Keyword Property RemovalToken Auto
+GlobalVariable Property DwemerImplantFound Auto
 
 Bool _loggedMissingUd = False
 
@@ -36,6 +37,14 @@ Function InstallImplant()
         return
     endif
     loc_libs.LockDevice(loc_player, loc_inventory)
+    ; A property added after a save was made can be None on that save's Init quest instance; resolve it at runtime then.
+    GlobalVariable loc_found = DwemerImplantFound
+    if !loc_found
+        loc_found = GooBelt_Utils.DwemerImplantFound()
+    endif
+    if loc_found
+        loc_found.SetValue(1)
+    endif
     Debug.Notification("The Dwemer Implant settles into place.")
 EndFunction
 

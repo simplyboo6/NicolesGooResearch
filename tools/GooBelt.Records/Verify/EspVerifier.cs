@@ -97,6 +97,7 @@ internal static class EspVerifier
         ImplantVerifier.Verify(context, VerifyPaths.RepoRoot());
         AutonomousMasterVerifier.Verify(context, VerifyPaths.RepoRoot());
         McmVerifier.Verify(context, VerifyPaths.RepoRoot());
+        DwemerControlVerifier.Verify(context);
         McmTextVerifier.Verify(context, VerifyPaths.RepoRoot());
         SuitDevicesVerifier.Verify(context);
         TrappedVerifier.Verify(context);
@@ -141,16 +142,16 @@ internal static class EspVerifier
         context.Check("no DD 000D62 override", mod.TextureSets.All(textureSet => textureSet.FormKey != GameForms.DdBeltTextureSetOverride));
         context.Check("five keyword records (the removal token, the device keyword, the ring's device type and the implant's device type)", mod.Keywords.Count == 5);
         context.Check("one key record", mod.Keys.Count == 1);
-        context.Check("seventeen quest records (ten, plus the three commentary quests, Nicole's follower quest, the marriage quest, the MCM and the Autonomous Master controller)", mod.Quests.Count == 17);
+        context.Check("nineteen quest records (ten, plus the three commentary quests, Nicole's follower quest, the marriage quest, the MCM, the Autonomous Master controller, the Dwemer Control manager and the visible Dwemer Control quest)", mod.Quests.Count == 19);
         context.Check("thirty-four constructible object records (eight, plus the 24 armored Soul-Goo recipes and the Red and White Soul-Goo belt recipes)", mod.ConstructibleObjects.Count == 34);
         context.Check("one journal book", mod.Books.Count == 1);
         context.Check("one Autonomous Master pet mark activator", mod.Activators.Count(activator => activator.EditorID == "GooBelt_AutonomousPetMark") == 1);
         context.Check("Nicole NPC record appears once", mod.Npcs.Count(npc => npc.EditorID == "GooBelt_Nicole") == 1);
         context.Check("Nicole is the only NPC record, with no vanilla NPC overrides", mod.Npcs.Count == 1);
-        context.Check("eighteen globals (the eleven of the belt and quests, the three the marriage script mirrors and the four Autonomous gear pending globals)", mod.Globals.Count == 18);
-        context.Check("165 dialogue topics (29, plus nine for The Pure Goo Suit, the dismiss topic override, the fallback topic, the three commentary topics, the 27 of Nicole's follower quest, the four of the marriage proposal, the farmhouse choice, the kids topic the 70 marriage topic overrides and the one ring conversation topic, the six device-control barks, the Elope topic, the two divorce lines and the nine chained force-greet topics)", mod.DialogTopics.Count == 165);
+        context.Check("twenty globals (the eleven of the belt and quests, the three the marriage script mirrors, the four Autonomous gear pending globals and the two Dwemer Control globals)", mod.Globals.Count == 20);
+        context.Check("166 dialogue topics (the 165 before plus the found-first Dwemer Control topic)", mod.DialogTopics.Count == 166);
         context.Check("two spell records (the analysis spell and the bondage combat ability)", mod.Spells.Count == 2);
-        context.Check("two magic effect records (the analysis effect and the bondage combat effect)", mod.MagicEffects.Count == 2);
+        context.Check("five magic effect records (the analysis effect, the bondage combat effect and the three Dwemer Implant Fortify effects)", mod.MagicEffects.Count == 5);
         context.Check("seven package records (Nicole's four routines, The Pure Goo Suit's follow and wait packages and the Elope forcegreet)", mod.Packages.Count == 7);
         context.Check("one outfit record (Nicole's empty outfit)", mod.Outfits.Count == 1);
         context.Check("one worldspace override", mod.Worldspaces.Count == 1);
@@ -173,7 +174,7 @@ internal static class EspVerifier
             .Where(quest => quest.Flags.HasFlag(Quest.Flag.StartGameEnabled))
             .Select(quest => ((uint)GameForms.Masters.Count << 24) | (quest.FormKey.ID & 0x00FFFFFFu))
             .ToArray();
-        context.Check("SEQ has nine SGE quests (the five monitors, Nicole's follower quest, the marriage quest, the MCM and the Autonomous Master controller)", expected.Length == 9 && bytes.Length == expected.Length * 4);
+        context.Check("SEQ has ten SGE quests (the five monitors, Nicole's follower quest, the marriage quest, the MCM, the Autonomous Master controller and the Dwemer Control manager)", expected.Length == 10 && bytes.Length == expected.Length * 4);
         if (bytes.Length != expected.Length * 4)
         {
             return;

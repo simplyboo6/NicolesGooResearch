@@ -20,10 +20,11 @@ internal static partial class Items
             inventory,
             "GooBelt_Implant_Inventory",
             "Dwemer Implant",
-            "A Dwemer centurion core implanted under the skin. It can be set to arouse, to force a climax, or to shock.",
+            "A Dwemer centurion core implanted under the skin. It can be set to arouse, to force a climax, or to shock. It fortifies Health, Magicka and Stamina by 50.",
             value: 250,
             weight: 0f,
             firstPersonFlags: (BipedObjectFlag)0);
+        inventory.ObjectEffect = new FormLinkNullable<IObjectEffectGetter>(FormIds.DwemerImplantEnchantment);
 
         SetKeywords(
             inventory,
@@ -58,6 +59,7 @@ internal static partial class Items
             value: 275,
             weight: 0f,
             firstPersonFlags: (BipedObjectFlag)0);
+        rendered.ObjectEffect = new FormLinkNullable<IObjectEffectGetter>(FormIds.DwemerImplantEnchantment);
 
         SetKeywords(
             rendered,

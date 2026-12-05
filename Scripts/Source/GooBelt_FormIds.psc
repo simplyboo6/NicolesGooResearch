@@ -326,6 +326,21 @@ Int Function McmRemoveAutonomousGearMsgId() Global
     return 0xB19
 EndFunction
 
+; The hidden Dwemer Control manager quest. [GooBelt.esp]
+Int Function DwemerControlMonitorId() Global
+    return 0xB22
+EndFunction
+
+; The visible Dwemer Control quest. [GooBelt.esp]
+Int Function DwemerControlQuestId() Global
+    return 0xB23
+EndFunction
+
+; The Dwemer Implant found global. [GooBelt.esp]
+Int Function DwemerImplantFoundId() Global
+    return 0xB24
+EndFunction
+
 ; The arm restraints of bondage mode by kind: 0 armbinder, 1 boxbinder, 2 butterfly, 3 the invisible binding.
 Int Function BondageRestraintCount() Global
     return 4

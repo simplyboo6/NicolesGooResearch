@@ -6,9 +6,9 @@ environment commands: `BUILDING.md`; live MO2 path and sibling-repo facts: `WORK
 
 ## Status
 
-Last packaged build 0.3.203 (`goo-vibrating-implant`): verifier PASS 10539, 87 PEX, ESP sha256
-`1c33dc679e03e8311aff4cac8c6482722f2ae7ec829bf0599e314ce439330902`, ZIP sha256
-`fd1c41abdaa8a58b7339fe640a61fb01bd35664f2cfbbb637ffab8c0973685e7`; the version history and package gates are in
+Last packaged build 0.3.204 (`goo-vibrating-implant`): verifier PASS 10574, 91 PEX, ESP sha256
+`a07c1fe8a4fc0c9ddc3b7d3ccd6b981807e960387dfe21c8a10aa8b86c4df8fe`, ZIP sha256
+`05bf22da11fc6b7defc166ef12b156b7f50adb16b01b0c2262607144811eab9b`; the version history and package gates are in
 `CHANGELOG.md`. Only part of the mod has been play-tested: the open in-game checks are listed in "Open work" below, with
 their steps in `docs/testplan-full.txt` and the shipped smoke run `packaging/TESTPLAN.txt`.
 
@@ -319,12 +319,13 @@ in `packaging/TESTPLAN.txt`. One reviewer pass run (2026-11-25), findings applie
   - [ ] In-game acceptance (TESTPLAN AM1-AM18): options, early release while belted, strictness/confinement, danger pause,
     Pet/linger/abort, UD plug widgets, Warded hold/bonuses, the level/days gold reward (including Favor-bought days) with
     no forced orgasm, keyless belt removal, save/reload and the debug triggers.
-- [ ] **Dwemer Control (`docs/spec/quests/dwemer-control.md`):** spec written; not built. The visible quest
+- [ ] **Dwemer Control (`docs/spec/quests/dwemer-control.md`):** built in 0.3.204; in-game acceptance open. The visible quest
   starts from the post-Pure-Goo-Suit research question; the found-first conversation is available from Goo Protection stage 70 when the implant is worn and lives on the hidden manager quest; the implant is findable in the Alftand Animonculory chest from game start; the implant carries one **Dwemer Implant** enchantment
   with three visible Fortify effects (+50 Health, Magicka and Stamina).
   - [x] Spec: Alftand chest and manager quest, merged research topic, found-first/final conversation, visible stages
     10/20/100 and aliases, wellness enchantment, verifier/doc/test-plan updates, voice plan.
-  - [ ] Implementation and in-game acceptance (DC1-DC12).
+  - [x] Implementation (0.3.204): manager/chest/aliases/scripts, post-suit research INFO and stage-70 found-first topic, ten voiced lines, wellness enchantment on both implant records, `DwemerControlVerifier` and the existing verifier counts.
+  - [ ] In-game acceptance (DC1-DC12).
 
 ## Locked decisions
 
@@ -390,7 +391,7 @@ in `packaging/TESTPLAN.txt`. One reviewer pass run (2026-11-25), findings applie
 
 In-game, unless stated. Test steps are in "Open work" below and `docs/testplan-full.txt`.
 
-- Dwemer Control wellness (not built; planned): the implant's slotless rendered armor must apply its constant **Dwemer Implant** enchantment in game, so the active magic effects list shows Fortify Health, Fortify Magicka and Fortify Stamina with the implant as their source. If a slotless armor does not apply an enchantment, the fallback is three constant abilities named **Dwemer Implant** added by the render script, and the Active Effects source needs re-checking. Reasoned, unverified; see `docs/spec/quests/dwemer-control.md`.
+- Dwemer Control wellness (built 0.3.204; in-game unverified): the implant's slotless rendered armor must apply its constant **Dwemer Implant** enchantment in game, so the active magic effects list shows Fortify Health, Fortify Magicka and Fortify Stamina with the implant as their source. If a slotless armor does not apply an enchantment, the fallback is three constant abilities named **Dwemer Implant** added by the render script, and the Active Effects source needs re-checking. Reasoned, unverified; see `docs/spec/quests/dwemer-control.md`.
 
 - Optional tempering (0.3.160; reworked in 0.3.163 to Papyrus natives, `native/src/Tempering.cpp`, `GooBeltNative.psc`, the sync in
   `GooBelt_SoulGooPlayerAlias.psc`; `GooBelt - Tempering.esp`, FOMOD option "Tempering support") worked in a play test on 0.3.163
@@ -1681,6 +1682,15 @@ conditions and fragment code: `docs/nicoles-ring-probes.md`. HearthFires/Dawngua
 
 - **Player-caused Soul-Goo locks:** the Concentrated Black Goo (`UnforgivingDevices.esp:1553DF`) applies `UD_ConcBlackGoo_AME` → `UD_AbadonQuest.AbadonEquipSuit` → `UD_OutfitManager.LockAbadonOutfit` (`tools/deps/UnforgivingDevices/Scripts/Source/UD_ConcBlackGoo_AME.psc:10-16`, `UD_AbadonQuest_script.psc:147-154`, `UD_OutfitManager.psc:93-97`). The Soul-Goo monitor was destroying that suit (Papyrus log 2026-12-05, load order index 0x2F: `UD_AbadonFiddle` `UnforgivingDevices.esp:0150C8`, Abadon Soulgem piercings `13E4CA`/`13FFB7`, `UD_AbadonHarness` `1579C5`, Abadon Inflatable plugs `13BF09`/`15D072`). `GooBelt_SoulGooPlayerAlias.OnObjectEquipped` now stamps `ConcentratedGoo`, and `GooBelt_SoulGooMonitorScript.IsPlayerGooCaused` exempts Abadon devices (`UD_libs.AbadonDevice_KW`/`AbadonPlugkw`) for 30 real seconds; a device another actor locks on the player is still pushed off. `SoulGooVerifier` links the new `ConcentratedGoo` property (`Scripts/Source/GooBelt_SoulGooMonitorScript.psc`, `Records/Quests.cs`).
 - **Red outfit hood:** the stage-based Red outfit (`PureGooSuit >= 70`) now uses `NicoleLightRedHood*` in `GooBelt_QuestController.ApplyNicoleHood`, `EquipNicoleSet` and `IsNicoleSetPiece`; the Black hood stays the Black Soul-Goo outfit's. `NicoleMarriageVerifier.Controls` asserts the source.
+
+### Dwemer Control (0.3.204)
+
+- **Records:** the hidden manager `GooBelt_DwemerControlMonitor` (`0x000B22`, SGE/run-once, Type None) and the visible `GooBelt_DwemerControl` (`0x000B23`, side quest); the found/discussed globals `0x000B24`/`0x000B25`; the three acquisition messages `0x000B26`-`0x000B28`; the enchantment `0x000B29` and the three Fortify MGEFs `0x000B2A`-`0x000B2C`; the research INFO `0x000B2D`; the found-first topic/INFO/branch `0x000B2E`-`0x000B30`; the manager view `0x000B31`.
+- **Chest:** `GameForms.AlftandAnimonculoryChest` is `Skyrim.esm:0925B4`, the unlocked `TreasDwarvenChestSmall` in the Alftand Animonculory entry bedroom (probed 2026-12-05; `AlftandLocation` is `Skyrim.esm:018EE1`). The chest reference is temporary, so the manager's `OnLocationChange`/load update seeds it once the cell is loaded; the manager and visible quest force it into their chest aliases (optional).
+- **Flow:** the manager's player alias forwards `OnItemAdded`/`OnPlayerLoadGame`/`OnLocationChange`; the acquisition defers until the container menu closes, plays the three popups around `zadLibs.LockDevice`, sets the found global and advances the visible quest 10 → 20 with the objective swap (`GooBelt_DwemerControlMonitorScript.psc`). The implant ticker starts the manager on older saves (`GooBelt_ImplantTickerScript.OnPlayerLoadGame`). An already-worn implant sets the found global on load.
+- **Dialogue:** the post-suit research INFO (`GooBelt_DwemerResearchInfo`) is inserted first on `GooBelt_NicoleResearchTopic` (ahead of the Evolution offer) and is gated on Goo Protection 70, The Pure Goo Suit 100, the found global 0, no implant held, the quest not running and Nicole; its `OnEnd` starts the visible quest at stage 10 with the chest objective displayed. The found-first `GooBelt_DwemerImplantInfo` is a priority-70 top-level topic on the manager view, gated on Goo Protection 70, found 1, discussed 0 and the visible quest not at 100; its `OnEnd` sets discussed and completes the quest if it is running (`DialogueDwemerControl.cs`). Ten lines are voiced (`curious` research, `wry` final; `tools/voice/nicole-moods.tsv`).
+- **Wellness:** the enchantment is one constant-self `ObjectEffect` named **Dwemer Implant** with three `PeakValueModifier` +50 effects copied from the vanilla constant-self Fortify MGEFs (`0493AA`/`049504`/`049507`), attached to both implant ARMOs (`Records/DwemerControl.cs`, `Items/Implant.cs`). The slotless-armor application is the remaining in-game check.
+- **Verifier:** `DwemerControlVerifier` checks the manager/visible quests, aliases, stages/objectives, globals, messages, chest link, manager script properties, player alias script and view; `DialogueVerifier` checks both INFOs and the manager view; `ImplantVerifier` checks the enchantment and effects; the record counts and SEQ are updated (19 quests, 20 globals, 166 topics, 28 messages, 5 MGEFs, 10 SGE quests). PASS 10574 at 0.3.204.
 
 ### MCM and implant review fixes (0.3.181)
 

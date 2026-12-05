@@ -52,6 +52,14 @@ internal static class GameForms
     // SoulGemBlackFilled; the empty SoulGemBlack is 0x0002E500. SoulGem extends MiscObject, so the
     // quest controller's MiscObject property accepts it.
     public static readonly FormKey BlackSoulGemFilled = Key(Skyrim, 0x0002E504);
+    // Dwemer Control (docs/spec/quests/dwemer-control.md), probed in Skyrim.esm 2026-12-05: the unlocked
+    // TreasDwarvenChestSmall in the Alftand Animonculory entry bedroom, and the cell's location.
+    public static readonly FormKey AlftandAnimonculoryChest = Key(Skyrim, 0x000925B4);
+    public static readonly FormKey AlftandLocation = Key(Skyrim, 0x00018EE1);
+    // The vanilla constant-self Fortify effects the Dwemer Implant's enchantment is copied from.
+    public static readonly FormKey EnchFortifyHealthConstantSelf = Key(Skyrim, 0x000493AA);
+    public static readonly FormKey EnchFortifyMagickaConstantSelf = Key(Skyrim, 0x00049504);
+    public static readonly FormKey EnchFortifyStaminaConstantSelf = Key(Skyrim, 0x00049507);
     // Armored Soul-Goo recipe ingredients: Ebony Ingot (MiscItem), Red Mountain Flower and Tundra Cotton (Ingredients).
     public static readonly FormKey IngotEbony = Key(Skyrim, 0x0005AD9D);
     public static readonly FormKey MountainFlower01Red = Key(Skyrim, 0x00077E1D);

@@ -2490,3 +2490,24 @@ Soul-Goo player-caused locks and the Red hood (0.3.203)
   HD1  With Nicole in the Red outfit (The Pure Goo Suit stage 70+), start combat. Her Light Red Soul-Goo
        Hood locks on, not the Black Soul-Goo Hood; after combat and the 10 s linger it comes off unless
        the adventure still needs it. In the Black Soul-Goo outfit before stage 70, the Black hood is used.
+
+Dwemer Control (DC1-DC12, 0.3.204)
+----------------------------------
+  DC1  Post-suit (The Pure Goo Suit stage 100), ask Nicole "Where will your research go from here?". Five lines;
+       the "Dwemer Control" journal starts at stage 10 with the chest objective.
+  DC2  Take the implant from the Alftand Animonculory entry-bedroom chest. After the chest menu closes, the three
+       popups play in order, the implant locks, the three Fortify effects show with source "Dwemer Implant", and the
+       quest reaches stage 20.
+  DC3  Talk to Nicole with "Something dug under my skin...". Five lines; the quest completes.
+  DC4  Found first after Goo Protection stage 70: no visible quest, the final topic appears once, and no quest is
+       created.
+  DC5  Found first before Goo Protection stage 70: the implant works, but the final topic waits for stage 70.
+  DC6  Asked first, then found: stage 10 -> 20; the final conversation completes the quest.
+  DC7  Reset the chest before/after taking: one copy is restored before, none after.
+  DC8  Save/reload at stages 0/10/20/100 and with the implant worn.
+  DC9  MCM Install/Stop/Remove and `cqf GooBelt_InitQuest InstallImplant`: the +50 effects show and disappear with
+       the implant; Stop leaves it.
+  DC10 The merged research topic's old lines and Evolution offer still work before Goo Evolution; the research
+       lines work after The Pure Goo Suit; "Do you have any other ideas for your research?" is unchanged.
+  DC11 Console stage/global jumps (`set GooBelt_DwemerImplantFound`, `Discussed`, `setstage GooBelt_DwemerControl`).
+  DC12 Gagged/follower/away Nicole, a belted player, and a console-started visible quest before Nicole is enabled.

@@ -119,6 +119,7 @@ internal static class GooBeltBuilder
         var suitState = PureGooSuit.BuildCompanionState(mod);
         var (suitFollow, suitWait) = PureGooSuit.BuildPackages(mod, sources.Skyrim);
         var pureGooSuit = PureGooSuit.BuildQuest(mod, suitState, suitFollow, suitWait);
+        var dwemer = DwemerControl.BuildRecords(mod, sources);
         var trapped = Quests.BuildTrappedInWardsQuest(mod);
         Evolution.BuildAnalysisSpell(mod, sources.Skyrim);
         var monitor = Quests.BuildGuardMonitor(mod, globals, main);
@@ -139,12 +140,13 @@ internal static class GooBeltBuilder
         Npcs.ApplyProfile(mod, sources.Skyrim, nicole);
         Npcs.BuildEmptyOutfit(mod);
         Dialogue.Build(mod, sources.Skyrim, monitor, main, evolution, pureGoo, pureGooSuit, trapped, nicole, globals.VisibleDd, globals.BraRecipeUnlocked);
+        Dialogue.BuildDwemerControl(mod, dwemer.Manager, dwemer.Visible, nicole);
 
         VoiceMoods.Apply(mod, VerifyPaths.RepoRoot());
 
         var refs = ManualSource.ResolveRequiredRefs(mod);
         ManualSource.InjectBindings(mod, main);
-        Quests.BindShackRefs(main, evolution, pureGoo, pureGooSuit, trapped, refs.JournalRef, refs.NicoleRef);
+        Quests.BindShackRefs(main, evolution, pureGoo, pureGooSuit, trapped, dwemer.Visible, refs.JournalRef, refs.NicoleRef);
 
         // TES4's record FormID is always 0.  ModHeader.FormID is not the next
         // form ID; setting it to 0x80E made CK report a header/form-count mismatch.

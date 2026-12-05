@@ -34,6 +34,41 @@ internal static class ImplantVerifier
             inventory.BodyTemplate?.FirstPersonFlags == 0 && rendered.BodyTemplate?.FirstPersonFlags == 0);
         context.Check("the implant never adds to carry weight (both records weigh nothing)",
             inventory.Weight == 0f && rendered.Weight == 0f);
+        var enchantment = mod.ObjectEffects.SingleOrDefault(effect => effect.FormKey == FormIds.DwemerImplantEnchantment);
+        context.Check("the implant carries the constant Dwemer Implant enchantment with three +50 Fortify effects",
+            enchantment is not null
+            && enchantment.Name?.String == "Dwemer Implant"
+            && enchantment.EnchantType == ObjectEffect.EnchantTypeEnum.Enchantment
+            && enchantment.CastType == CastType.ConstantEffect
+            && enchantment.TargetType == TargetType.Self
+            && enchantment.Effects.Count == 3
+            && enchantment.Effects.All(effect => effect.Data is { Magnitude: 50f, Area: 0, Duration: 0 })
+            && enchantment.Effects.Select(effect => effect.BaseEffect.FormKeyNullable).SequenceEqual(
+                [FormIds.DwemerImplantFortifyHealth, FormIds.DwemerImplantFortifyMagicka, FormIds.DwemerImplantFortifyStamina]));
+        context.Check("the implant inventory and rendered records link the enchantment",
+            inventory.ObjectEffect.FormKeyNullable == FormIds.DwemerImplantEnchantment
+            && rendered.ObjectEffect.FormKeyNullable == FormIds.DwemerImplantEnchantment);
+        foreach (var (key, actorValue) in new[]
+                 {
+                     (FormIds.DwemerImplantFortifyHealth, ActorValue.Health),
+                     (FormIds.DwemerImplantFortifyMagicka, ActorValue.Magicka),
+                     (FormIds.DwemerImplantFortifyStamina, ActorValue.Stamina),
+                 })
+        {
+            var fortify = mod.MagicEffects.SingleOrDefault(effect => effect.FormKey == key);
+            context.Check($"the {actorValue} Fortify effect is a visible constant-self PeakValueModifier",
+                fortify is not null
+                && fortify.Name?.String is not null
+                && !fortify.Flags.HasFlag(MagicEffect.Flag.HideInUI)
+                && fortify.CastType == CastType.ConstantEffect
+                && fortify.TargetType == TargetType.Self
+                && fortify.Archetype is MagicEffectPeakValueModArchetype
+                {
+                    Type: MagicEffectArchetype.TypeEnum.PeakValueModifier,
+                    ActorValue: var found,
+                }
+                && found == actorValue);
+        }
         context.Check("the implant world models are the unscaled Centurion Dynamo Core on both records",
             new[] { inventory, rendered }.All(armor =>
                 armor.WorldModel?.Male?.Model?.File.GivenPath == Items.ImplantModelPath

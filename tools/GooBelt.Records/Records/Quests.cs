@@ -70,6 +70,7 @@ internal static class Quests
 
         var script = BuildHelpers.Script("GooBelt_InitScript");
         script.Properties.Add(BuildHelpers.ObjectProperty("RemovalToken", removalToken));
+        script.Properties.Add(BuildHelpers.ObjectProperty("DwemerImplantFound", FormIds.DwemerImplantFound));
         quest.VirtualMachineAdapter = BuildHelpers.QuestAdapter(script);
         return quest;
     }
@@ -391,12 +392,13 @@ internal static class Quests
         return quest;
     }
 
-    public static void BindShackRefs(Quest main, Quest evolution, Quest pureGoo, Quest pureGooSuit, Quest trapped, FormKey journalRef, FormKey nicoleRef)
+    public static void BindShackRefs(Quest main, Quest evolution, Quest pureGoo, Quest pureGooSuit, Quest trapped, Quest dwemerControl, FormKey journalRef, FormKey nicoleRef)
     {
         PureGooSuit.BindNicole(pureGooSuit, nicoleRef);
         trapped.Aliases.Single(alias => alias.ID == 0).ForcedReference = new FormLinkNullable<IPlacedGetter>(nicoleRef);
         evolution.Aliases.Single(alias => alias.ID == 0).ForcedReference = new FormLinkNullable<IPlacedGetter>(nicoleRef);
         pureGoo.Aliases.Single(alias => alias.ID == 0).ForcedReference = new FormLinkNullable<IPlacedGetter>(nicoleRef);
+        dwemerControl.Aliases.Single(alias => alias.ID == 0).ForcedReference = new FormLinkNullable<IPlacedGetter>(nicoleRef);
         var nicoleAlias = main.Aliases.Single(alias => alias.ID == 2);
         nicoleAlias.ForcedReference = new FormLinkNullable<IPlacedGetter>(nicoleRef);
         var journalAlias = main.Aliases.Single(alias => alias.ID == 3);

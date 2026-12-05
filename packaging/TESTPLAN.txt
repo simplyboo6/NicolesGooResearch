@@ -845,6 +845,19 @@ Soul-Goo player-caused locks and the Red hood (0.3.203)
   Expect: her Light Red Soul-Goo Hood appears, not the Black Soul-Goo Hood; it comes off after combat and
       the 10 s linger unless the adventure still needs it.
 
+Dwemer Control (0.3.204)
+  Do: with The Pure Goo Suit complete and no implant, ask Nicole "Where will your research go from here?".
+  Expect: five lines; the "Dwemer Control" journal starts with a chest objective; the Alftand Animonculory chest
+      holds one Dwemer Implant.
+  Do: take the implant.
+  Expect: the three popups, then it locks; the three Fortify Health/Magicka/Stamina effects show with source
+      "Dwemer Implant"; the journal says to talk to Nicole.
+  Do: talk to Nicole with "Something dug under my skin...".
+  Expect: five lines; the quest completes.
+  Do: on a fresh save, take/equip the implant (or console-install it) before asking the research question, then talk
+      to Nicole from Goo Protection stage 70.
+  Expect: the found-first topic appears; no visible quest starts.
+
 Report
 ------
 Send back: the build version (the title line above), the SM steps that failed (number, the exact

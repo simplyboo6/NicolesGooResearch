@@ -88,6 +88,9 @@ internal static class PapyrusFormIds
         new("AutonomousLegCuffsPendingId", FormIds.AutonomousLegCuffsPending, "Set while the Autonomous Master's leg cuffs fit is queued; hides its gear menu button."),
         new("McmRemoveImplantMsgId", FormIds.McmRemoveImplantMsg, "The MCM Dwemer Implant removal confirmation."),
         new("McmRemoveAutonomousGearMsgId", FormIds.McmRemoveAutonomousGearMsg, "The MCM Autonomous gear removal confirmation."),
+        new("DwemerControlMonitorId", FormIds.DwemerControlMonitor, "The hidden Dwemer Control manager quest."),
+        new("DwemerControlQuestId", FormIds.DwemerControlQuest, "The visible Dwemer Control quest."),
+        new("DwemerImplantFoundId", FormIds.DwemerImplantFound, "The Dwemer Implant found global."),
     ];
 
     // Nicole's own Soul-Goo renders by piece kind (0 catsuit, 1 gloves, 2 boots, 3 hood) and whether Red; she has no Red hood.

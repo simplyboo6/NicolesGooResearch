@@ -153,12 +153,12 @@ internal static class DialogueVerifier
             }
         }
         context.Check("lore topics have distinct branches", loreBranchKeys.Count == 4 && loreBranchKeys.Distinct().Count() == 4);
-        context.Check("forty-two player dialogue branches (27 top-level, 11 Blocking, and 4 with no flags: the three force-greet chains and the farmhouse choice)",
-            mod.DialogBranches.Count == 42
+        context.Check("forty-three player dialogue branches (28 top-level, 11 Blocking, and 4 with no flags: the three force-greet chains and the farmhouse choice)",
+            mod.DialogBranches.Count == 43
             && mod.DialogBranches.All(branch => branch.Category == DialogBranch.CategoryType.Player)
             // The gag branch, the follower quest's favor and gagged branches, the Elope branch and the seven quest-progress branches below are the
             // eleven Blocking branches; the rest are top level, except the four flagless ones.
-            && mod.DialogBranches.Count(branch => branch.Flags?.HasFlag(DialogBranch.Flag.TopLevel) == true) == 27
+            && mod.DialogBranches.Count(branch => branch.Flags?.HasFlag(DialogBranch.Flag.TopLevel) == true) == 28
             && mod.DialogBranches.Count(branch => branch.Flags?.HasFlag(DialogBranch.Flag.Blocking) == true) == 11
             && mod.DialogBranches.Count(branch => branch.Flags is null || branch.Flags == 0) == 4);
 
@@ -336,19 +336,54 @@ internal static class DialogueVerifier
 
         var original = research?.Responses.SingleOrDefault(info => info.EditorID == "GooBelt_NicoleResearchInfo");
         var offer = research?.Responses.SingleOrDefault(info => info.EditorID == "GooBelt_EvolutionOfferInfo");
-        context.Check("research topic has the offer and the original INFO", research?.Responses.Count == 2);
-        context.Check("the offer INFO is ordered before the original", research?.Responses.FirstOrDefault()?.FormKey == offer?.FormKey);
+        var dwemerResearch = research?.Responses.SingleOrDefault(info => info.EditorID == "GooBelt_DwemerResearchInfo");
+        var pureGooSuit = mod.Quests.SingleOrDefault(quest => quest.EditorID == "GooBelt_PureGooSuit");
+        context.Check("research topic has the Dwemer Control INFO, the offer and the original INFO", research?.Responses.Count == 3 && dwemerResearch is not null);
+        context.Check("the Dwemer Control research INFO is ordered first, then the offer, then the original",
+            research is not null && dwemerResearch is not null && offer is not null && original is not null
+            && research.Responses.ToList().IndexOf(dwemerResearch) == 0
+            && research.Responses.ToList().IndexOf(offer) < research.Responses.ToList().IndexOf(original));
         context.Check("offer INFO has four non-empty response lines", context.HasResponseLines(offer, 4));
         context.Check("offer INFO needs Goo Protection stage 70 and Goo Evolution at stage 0",
             HasStage(offer, main?.FormKey, CompareOperator.GreaterThanOrEqualTo, 70)
             && HasStage(offer, evolution?.FormKey, CompareOperator.EqualTo, 0)
             && IsSpokenBy(offer, nicole?.FormKey));
-        context.Check("every research topic INFO requires Goo Evolution stage 0 (the topic is gone once it starts)",
-            research is not null
-            && research.Responses.Count > 0
-            && research.Responses.All(info => HasStage(info, evolution?.FormKey, CompareOperator.EqualTo, 0)));
+        context.Check("the original research INFO and the Evolution offer still require Goo Evolution stage 0",
+            HasStage(original, evolution?.FormKey, CompareOperator.EqualTo, 0)
+            && HasStage(offer, evolution?.FormKey, CompareOperator.EqualTo, 0)
+            && dwemerResearch is not null
+            && !dwemerResearch.Conditions.Any(condition => condition.Data is GetStageConditionData stage && stage.Quest.Link.FormKey == evolution?.FormKey));
         context.Check("original research INFO has no other Goo Evolution stage condition",
             original?.Conditions.Count(condition => condition.Data is GetStageConditionData stage && stage.Quest.Link.FormKey == evolution?.FormKey) == 1);
+        context.Check("Dwemer Control research INFO is post-suit and has the five lines and its fragment",
+            dwemerResearch is not null
+            && HasStage(dwemerResearch, main?.FormKey, CompareOperator.GreaterThanOrEqualTo, 70)
+            && HasStage(dwemerResearch, pureGooSuit?.FormKey, CompareOperator.GreaterThanOrEqualTo, 100)
+            && HasGlobal(dwemerResearch, FormIds.DwemerImplantFound, 0)
+            && HasRunning(dwemerResearch, FormIds.DwemerControlQuest, 0)
+            && dwemerResearch.Conditions.Count(condition => condition.Data is GetItemCountConditionData) == 2
+            && IsSpokenBy(dwemerResearch, nicole?.FormKey)
+            && context.HasResponseLines(dwemerResearch, 5)
+            && dwemerResearch.VirtualMachineAdapter?.Scripts.Any(script => script.Name == "TIF_GooBelt_DwemerResearch") == true);
+        var dwemerManager = mod.Quests.SingleOrDefault(quest => quest.EditorID == "GooBelt_DwemerControlMonitor");
+        var finalTopic = mod.DialogTopics.SingleOrDefault(topic => topic.EditorID == "GooBelt_DwemerImplantTopic");
+        var finalInfo = finalTopic?.Responses.SingleOrDefault();
+        context.Check("the found-first topic is a priority-70 top-level player topic on the Dwemer Control manager",
+            finalTopic is not null && dwemerManager is not null
+            && finalTopic.Quest.FormKey == dwemerManager.FormKey
+            && finalTopic.Category == DialogTopic.CategoryEnum.Topic
+            && finalTopic.Subtype == DialogTopic.SubtypeEnum.Custom
+            && (int)finalTopic.Priority == 70
+            && finalTopic.Branch.FormKeyNullable == FormIds.DwemerImplantBranch);
+        context.Check("the found-first INFO has its stage-70/global/discussed conditions, five lines and its fragment",
+            finalInfo is not null
+            && HasStage(finalInfo, main?.FormKey, CompareOperator.GreaterThanOrEqualTo, 70)
+            && HasGlobal(finalInfo, FormIds.DwemerImplantFound, 1)
+            && HasGlobal(finalInfo, FormIds.DwemerImplantDiscussed, 0)
+            && HasStage(finalInfo, FormIds.DwemerControlQuest, CompareOperator.NotEqualTo, 100)
+            && IsSpokenBy(finalInfo, nicole?.FormKey)
+            && context.HasResponseLines(finalInfo, 5)
+            && finalInfo.VirtualMachineAdapter?.Scripts.Any(script => script.Name == "TIF_GooBelt_DwemerImplant") == true);
 
         var okay = mod.DialogTopics.SingleOrDefault(topic => topic.EditorID == "GooBelt_EvolutionOkayTopic");
         var later = mod.DialogTopics.SingleOrDefault(topic => topic.EditorID == "GooBelt_EvolutionMaybeLaterTopic");

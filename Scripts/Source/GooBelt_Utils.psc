@@ -29,6 +29,22 @@ GooBelt_AutonomousMasterScript Function AutonomousMaster() Global
         as GooBelt_AutonomousMasterScript
 EndFunction
 
+; The hidden Dwemer Control manager. Start-game enabled, but the implant ticker starts it on an older save.
+GooBelt_DwemerControlMonitorScript Function DwemerControlMonitor() Global
+    return Game.GetFormFromFile(GooBelt_FormIds.DwemerControlMonitorId(), GooBelt_FormIds.GooBeltPlugin()) \
+        as GooBelt_DwemerControlMonitorScript
+EndFunction
+
+; The visible Dwemer Control quest, which has no script of its own.
+Quest Function DwemerControlQuest() Global
+    return Game.GetFormFromFile(GooBelt_FormIds.DwemerControlQuestId(), GooBelt_FormIds.GooBeltPlugin()) as Quest
+EndFunction
+
+; The Dwemer Implant found global, for the Init script when its own property was not set on an old save.
+GlobalVariable Function DwemerImplantFound() Global
+    return Game.GetFormFromFile(GooBelt_FormIds.DwemerImplantFoundId(), GooBelt_FormIds.GooBeltPlugin()) as GlobalVariable
+EndFunction
+
 ; The hidden ability the bondage monitor adds to the player to learn when combat starts and ends.
 Spell Function BondageCombatAbility() Global
     return Game.GetFormFromFile(GooBelt_FormIds.BondageCombatAbilityId(), \

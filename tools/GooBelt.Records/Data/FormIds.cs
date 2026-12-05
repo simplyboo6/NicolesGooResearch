@@ -693,6 +693,24 @@ internal static class FormIds
     public static readonly FormKey AutonomousArmCuffsPending = Id(0x000B20);
     public static readonly FormKey AutonomousLegCuffsPending = Id(0x000B21);
 
+    // Dwemer Control (docs/spec/quests/dwemer-control.md), from 0x000B22.
+    public static readonly FormKey DwemerControlMonitor = Id(0x000B22);
+    public static readonly FormKey DwemerControlQuest = Id(0x000B23);
+    public static readonly FormKey DwemerImplantFound = Id(0x000B24);
+    public static readonly FormKey DwemerImplantDiscussed = Id(0x000B25);
+    public static readonly FormKey DwemerImplantPierceMsg = Id(0x000B26);
+    public static readonly FormKey DwemerImplantErrorMsg = Id(0x000B27);
+    public static readonly FormKey DwemerImplantWellnessMsg = Id(0x000B28);
+    public static readonly FormKey DwemerImplantEnchantment = Id(0x000B29);
+    public static readonly FormKey DwemerImplantFortifyHealth = Id(0x000B2A);
+    public static readonly FormKey DwemerImplantFortifyMagicka = Id(0x000B2B);
+    public static readonly FormKey DwemerImplantFortifyStamina = Id(0x000B2C);
+    public static readonly FormKey DwemerResearchInfo = Id(0x000B2D);
+    public static readonly FormKey DwemerImplantTopic = Id(0x000B2E);
+    public static readonly FormKey DwemerImplantInfo = Id(0x000B2F);
+    public static readonly FormKey DwemerImplantBranch = Id(0x000B30);
+    public static readonly FormKey DwemerControlView = Id(0x000B31);
+
     // 0x000AEF was the GooBelt_TemperProbe debug global (T-probe 2), removed in 0.3.158 with the tempering feature; it stays retired, never reuse it.
 
     /// <summary>Every FormKey declared above, named fields and computed tables alike.</summary>

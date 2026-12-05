@@ -13,6 +13,11 @@ Event OnPlayerLoadGame()
     if loc_ab
         loc_ab.OnLoadReset()
     endif
+    ; The Dwemer Control manager is start-game enabled; start it on saves made before it existed.
+    GooBelt_DwemerControlMonitorScript loc_dwemer = GooBelt_Utils.DwemerControlMonitor()
+    if loc_dwemer && !loc_dwemer.IsRunning()
+        loc_dwemer.Start()
+    endif
     RegisterForSingleUpdate(1.0)
 EndEvent
 

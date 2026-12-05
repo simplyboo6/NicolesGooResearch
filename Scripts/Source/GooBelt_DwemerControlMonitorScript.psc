@@ -1,0 +1,140 @@
+Scriptname GooBelt_DwemerControlMonitorScript extends Quest
+{Dwemer Control's hidden manager (docs/spec/quests/dwemer-control.md). It seeds the Alftand chest, handles the
+ acquisition sequence and the found/discussed state, and advances the visible quest; the player alias forwards the
+ item/load/location events.}
+
+Armor Property ImplantInventory Auto
+Armor Property ImplantRendered Auto
+Message Property PierceMsg Auto
+Message Property ErrorMsg Auto
+Message Property WellnessMsg Auto
+GlobalVariable Property DwemerImplantFound Auto
+Quest Property DwemerControl Auto
+zadLibs Property libs Auto
+Location Property AlftandLocation Auto
+ReferenceAlias Property ChestAlias Auto
+
+; A container menu delays the acquisition sequence; an update polls until it closes.
+Bool _acquiring = False
+
+Event OnInit()
+    ; The aliases can fill a moment after the quest starts, especially when the ticker starts it on an old save.
+    RegisterForSingleUpdate(0.5)
+EndEvent
+
+Event OnUpdate()
+    if _acquiring
+        if Utility.IsInMenuMode()
+            RegisterForSingleUpdate(0.1)
+            return
+        endif
+        _acquiring = False
+        AcquireImplant()
+        return
+    endif
+    EnsureChestItem()
+    EnsureFound()
+EndEvent
+
+; The player alias's OnPlayerLoadGame.
+Function OnLoadGame()
+    EnsureChestItem()
+    EnsureFound()
+    RegisterForSingleUpdate(1.0)
+EndFunction
+
+; The player alias's OnLocationChange.
+Function OnPlayerLocationChange(Location akNewLoc)
+    if akNewLoc == AlftandLocation
+        RegisterForSingleUpdate(0.5)
+    endif
+EndFunction
+
+; The player alias's OnItemAdded.
+Function OnPlayerItemAdded(Form akBaseObject)
+    if !akBaseObject || akBaseObject != ImplantInventory || !DwemerImplantFound || DwemerImplantFound.GetValueInt() == 1
+        return
+    endif
+    if _acquiring
+        return
+    endif
+    _acquiring = True
+    RegisterForSingleUpdate(0.1)
+EndFunction
+
+; Adds exactly one implant to the Alftand chest when it is still findable and the player holds neither copy.
+Function EnsureChestItem()
+    if !DwemerImplantFound || DwemerImplantFound.GetValueInt() == 1 || !ImplantInventory
+        return
+    endif
+    Actor loc_player = Game.GetPlayer()
+    if !loc_player
+        return
+    endif
+    if loc_player.GetItemCount(ImplantInventory) > 0 || (ImplantRendered && loc_player.GetItemCount(ImplantRendered) > 0)
+        return
+    endif
+    ObjectReference loc_chest = ChestAlias.GetReference()
+    if !loc_chest
+        return
+    endif
+    if loc_chest.GetItemCount(ImplantInventory) == 0
+        loc_chest.AddItem(ImplantInventory, 1)
+        Debug.Trace("GooBelt: placed the Dwemer Implant in the Alftand chest")
+    endif
+EndFunction
+
+; An implant already worn on a save made before this quest sets the found state on load.
+Function EnsureFound()
+    Actor loc_player = Game.GetPlayer()
+    if !loc_player || !DwemerImplantFound || !ImplantRendered
+        return
+    endif
+    if loc_player.GetItemCount(ImplantRendered) == 0
+        return
+    endif
+    if DwemerImplantFound.GetValueInt() == 0
+        DwemerImplantFound.SetValue(1)
+        Debug.Trace("GooBelt: the worn Dwemer Implant sets the found state on load")
+    endif
+    AdvanceToFound()
+EndFunction
+
+; The chest menu has closed: play the three popups around the lock, then set the found state.
+Function AcquireImplant()
+    Actor loc_player = Game.GetPlayer()
+    if !loc_player || !ImplantInventory || !libs
+        return
+    endif
+    if DwemerImplantFound && DwemerImplantFound.GetValueInt() == 1
+        return
+    endif
+    if PierceMsg
+        PierceMsg.Show()
+    endif
+    if ErrorMsg
+        ErrorMsg.Show()
+    endif
+    if !libs.LockDevice(loc_player, ImplantInventory)
+        Debug.Trace("GooBelt: the Dwemer Implant did not lock; the player can equip it by hand")
+        return
+    endif
+    if WellnessMsg
+        WellnessMsg.Show()
+    endif
+    if DwemerImplantFound
+        DwemerImplantFound.SetValue(1)
+    endif
+    AdvanceToFound()
+EndFunction
+
+; Moves the visible quest from stage 10 to 20 once the implant is found.
+Function AdvanceToFound()
+    if !DwemerControl || !DwemerControl.IsRunning() || DwemerControl.GetStage() != 10
+        return
+    endif
+    DwemerControl.SetStage(20)
+    DwemerControl.SetObjectiveCompleted(10, True)
+    DwemerControl.SetObjectiveDisplayed(10, False)
+    DwemerControl.SetObjectiveDisplayed(20, True)
+EndFunction
