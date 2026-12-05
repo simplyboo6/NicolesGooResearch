@@ -346,6 +346,11 @@ Int Function DwemerImplantFoundId() Global
     return 0xB24
 EndFunction
 
+; Alftand's map marker in Skyrim.esm. [Skyrim.esm]
+Int Function AlftandMapMarkerId() Global
+    return 0x15D4A
+EndFunction
+
 ; The arm restraints of bondage mode by kind: 0 armbinder, 1 boxbinder, 2 butterfly, 3 the invisible binding.
 Int Function BondageRestraintCount() Global
     return 4

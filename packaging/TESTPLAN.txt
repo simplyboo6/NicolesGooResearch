@@ -836,7 +836,8 @@ MCM text, Dwemer Implant wording and denial notices (0.3.192)
 
 Soul-Goo player-caused locks and the Red hood (0.3.203)
   Do: wear the Soul-Goo catsuit and eat one Concentrated Black Goo (a UD ingredient).
-  Expect: the Abadon suit locks and stays; no "The Soul-Goo pushes ... off." message; Papyrus.0.log has
+  Expect: the goo's yoke, chastity belt and plugs (and the rest of the Abadon outfit) all lock and stay
+      (nothing the goo locked is pushed off); no "The Soul-Goo pushes ... off." message; Papyrus.0.log has
       "the player used the concentrated black goo; its Abadon devices are allowed" and no "Soul-Goo blocks"
       for those devices.
   Do: still wearing the catsuit, let a trap or another actor lock a device.
@@ -847,8 +848,8 @@ Soul-Goo player-caused locks and the Red hood (0.3.203)
 
 Dwemer Control (0.3.204)
   Do: with The Pure Goo Suit complete and no implant, ask Nicole "Where will your research go from here?".
-  Expect: five lines; the "Dwemer Control" journal starts with a chest objective; the Alftand Animonculory chest
-      holds one Dwemer Implant.
+  Expect: five lines; the "Dwemer Control" journal starts with the Alftand Animonculory objective; the marker
+      points at Alftand's map marker; the Alftand Animonculory chest holds one Dwemer Implant.
   Do: take the implant.
   Expect: the three popups, then it locks; the three Fortify Health/Magicka/Stamina effects show with source
       "Dwemer Implant"; the journal says to talk to Nicole.

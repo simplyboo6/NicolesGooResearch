@@ -106,19 +106,23 @@ internal static class DwemerControl
         var quest = NewQuest(
             mod, FormIds.DwemerControlQuest, QuestEditorId, name: "Dwemer Control",
             description: "Nicole's old tome points to Alftand. Perhaps there is something there that will settle her research.",
-            type: Quest.TypeEnum.SideQuest, flags: 0, priority: 50, nextAliasId: 2);
+            type: Quest.TypeEnum.SideQuest, flags: 0, priority: 50, nextAliasId: 3);
 
         quest.Stages.Add(Stage(10, "Nicole's old tome points to Alftand. She thinks the Dwemer may have tried other things to control the Snow Elves."));
         quest.Stages.Add(Stage(20, "I found a strange Dwemer device in a chest. It's under my skin now. Nicole might know something."));
         quest.Stages.Add(Stage(100, "Nicole thinks the device was an attempt to control the Snow Elves. The device is part of me now.", complete: true));
 
-        quest.Objectives.Add(Objective(10, "Search the Alftand Animonculory for anything unusual", 1));
+        quest.Objectives.Add(Objective(10, "Search the Alftand Animonculory for anything unusual", 2));
         quest.Objectives.Add(Objective(20, "Talk to Nicole", 0));
 
         quest.Aliases.Add(NicoleAlias(0));
         var chest = ForcedReference(1, "Chest", GameForms.AlftandAnimonculoryChest);
         chest.Flags = QuestAlias.Flag.Optional;
         quest.Aliases.Add(chest);
+        // The stage-10 marker: Alftand's persistent map marker, which exists before the Animonculory cell loads.
+        var alftand = ForcedReference(2, "Alftand", GameForms.AlftandMapMarker);
+        alftand.Flags = QuestAlias.Flag.Optional;
+        quest.Aliases.Add(alftand);
         return quest;
     }
 

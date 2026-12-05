@@ -21,4 +21,7 @@ Function Fragment_0(ObjectReference akSpeakerRef)
         loc_quest.SetStage(10)
     endif
     loc_quest.SetObjectiveDisplayed(10, True)
+    if loc_monitor
+        loc_monitor.EnsureMarker()
+    endif
 EndFunction

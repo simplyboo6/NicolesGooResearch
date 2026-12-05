@@ -221,11 +221,13 @@ that locks onto an actor (the player or a follower) while that actor wears the c
   `zad_QuestItem` or `zad_BlockGeneric`, or a keyword in `UDCustomDeviceMain.UD_QuestKeywords`,
   and our own devices.
 - Leaves alone a device the player caused: a DD inventory device the player equipped from the
-  inventory or a container menu (the deliberate-equip stamp), and the UD Abadon devices the
-  Concentrated Black Goo locks on the player (the player alias stamps the goo use; the Abadon
-  keywords `AbadonDevice_KW` and `AbadonPlugkw` are exempt for the same 60 real seconds). Devices
-  another actor locks on the player are still pushed off; UD's and DD's lock events do not name the
-  locker, so the exemption is limited to the goo's Abadon set.
+  inventory or a container menu (the deliberate-equip stamp), and any device locked during the
+  player's 60 real-second goo window after eating the Concentrated Black Goo (the player alias
+  stamps the goo use). The whole window counts as the player's action: the Abadon outfit's regular
+  chastity belt, plugs and corset harness and its Abadon-specific pieces are all left, and a device
+  another actor happens to lock in the same window is left too. Outside the window devices are
+  pushed off; UD's and DD's lock events do not name the locker, so only the window bounds the
+  exemption.
 - Leaves alone a device a worn put-back cover blocks: the put-back belts (Warded, Goo Evolution, Goo-Steel, Soul-Goo,
   the prototype Pure Goo belt, and the Red and White Soul-Goo belts) cover anal and vaginal plugs and vaginal piercings,
   and the bras (Warded, Goo-Steel) cover nipple piercings

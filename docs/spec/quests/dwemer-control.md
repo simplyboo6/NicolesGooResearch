@@ -212,7 +212,7 @@ Quest description:
 
 | Stage | Trigger | Objective | Log |
 | --- | --- | --- | --- |
-| 10 | The post-suit research INFO finishes | Search the Alftand Animonculory for anything unusual (target: Chest) | Nicole's old tome points to Alftand. She thinks the Dwemer may have tried other things to control the Snow Elves. |
+| 10 | The post-suit research INFO finishes | Search the Alftand Animonculory for anything unusual (target: Alftand map marker) | Nicole's old tome points to Alftand. She thinks the Dwemer may have tried other things to control the Snow Elves. |
 | 20 | The manager acquires the implant while the quest is running | Talk to Nicole (target: Nicole) | I found a strange Dwemer device in a chest. It's under my skin now. Nicole might know something. |
 | 100 | The final conversation's `OnEnd` | none | Nicole thinks the device was an attempt to control the Snow Elves. The device is part of me now. |
 
@@ -222,10 +222,14 @@ Quest aliases:
 | --- | --- | --- |
 | 0 | Nicole | optional, forced to the placed `GooBelt_NicoleRef`, `AllowDisabled` |
 | 1 | Chest | optional, forced to `AlftandAnimonculoryChest`, no reserve |
+| 2 | Alftand | optional, forced to `AlftandMapMarker` (`Skyrim.esm:015D4A`) |
 
-The stage-10 marker points at the chest. The stage-20 marker points at Nicole. There is no Player
-alias and no location alias; the objective text names Alftand and the Animonculory directly. A
-console `setstage` changes the stage but runs no script logic.
+The stage-10 marker points at Alftand's map marker (`Skyrim.esm:015D4A`), present before the
+Animonculory cell loads; the manager re-forces it on load for a quest already at stage 10, and the
+research INFO forces it after starting the quest. The chest alias still seeds the chest. The
+stage-20 marker points at Nicole. There is no Player alias and no location alias: the stage-10
+marker is a reference alias, not a location alias, and the objective text names Alftand and the
+Animonculory directly. A console `setstage` changes the stage but runs no script logic.
 
 ## Line lengths of the new lines
 
@@ -303,7 +307,7 @@ unchanged. The manager quest is hidden; the visible quest is the only journal en
   topic completes it.
 - Found first, then asked: the research INFO is hidden by the found global; only the final
   conversation exists, and it does not create the visible quest.
-- Asked first, never found: the quest stays at stage 10 with its chest objective.
+- Asked first, never found: the quest stays at stage 10 with its Alftand map-marker objective.
 - Interrupted research lines: the quest does not start and the question can be asked again.
 - Interrupted final lines: the discussed global and stage 100 are not set; the topic can be chosen
   again.
@@ -322,8 +326,8 @@ unchanged. The manager quest is hidden; the visible quest is the only journal en
 - The player is belted or restrained: no restraint check on the research INFO; the implant is
   slotless and the final conversation is unaffected. The implant's own belt seal only disables its
   mode controls.
-- The Alftand map marker may be undiscovered; the stage-10 marker points at the chest, and the
-  player can follow the compass.
+- The Alftand map marker may be undiscovered; the stage-10 marker points at Alftand's map marker,
+  which exists before the Animonculory cell loads, and the player can follow the compass.
 - Alftand's vanilla quests and respawns: the chest is a vanilla reference and the manager restores
   the item after a reset; it does not edit Alftand's cell or navmesh.
 - Saves made before the quest was added: the manager starts on load, the chest item appears, and an
@@ -331,9 +335,11 @@ unchanged. The manager quest is hidden; the visible quest is the only journal en
 
 ## Automated verification
 
-`DwemerControlVerifier` (new) asserts the manager quest and its view, both quests, aliases,
-globals, messages, the exact stage/objective and marker targets, the chest reference, the
-enchantment and its three effects, and the script properties. Existing verifiers are updated:
+`DwemerControlVerifier` (new) asserts the manager quest and its view, both quests, aliases
+(Nicole, the chest and the optional Alftand map marker on the visible quest), globals, messages, the
+exact stage/objective and marker targets (stage 10 at the Alftand map-marker alias and stage 20 at
+Nicole), the chest reference, the enchantment and its three effects, and the script properties.
+Existing verifiers are updated:
 
 - `EspVerifier`: 17 → 19 quests, 18 → 20 globals, 165 → 166 dialogue topics, 25 → 28 messages,
   42 → 43 dialogue branches, 27 → 28 top-level branches; spells stay at 2, magic effects 2 → 5.
@@ -360,7 +366,7 @@ Test IDs will be added to `docs/testplan-full.txt`, and the shipped smoke test w
 checked step, when the feature is built. The core checks:
 
 - DC1: post-suit, ask **"Where will your research go from here?"** — five lines, quest starts,
-  marker points into the Alftand Animonculory chest.
+  marker points at Alftand's map marker; the journal still names the Alftand Animonculory.
 - DC2: take the implant — the three popups appear after the chest menu closes, the implant equips,
   the three Fortify effects show with source **Dwemer Implant**, and the quest reaches stage 20.
 - DC3: talk to Nicole with **"Something dug under my skin..."** — five lines, quest completes.

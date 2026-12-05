@@ -374,11 +374,12 @@ Function NotePlayerGoo(Form akBaseObject)
     Debug.Trace("GooBelt: the player used the concentrated black goo; its Abadon devices are allowed")
 EndFunction
 
-; True when the device is an Abadon device locked just after the player used the Concentrated Black Goo. UD's and DD's
-; lock events do not say who locked a device, so limiting the window to the Abadon keywords keeps the exemption to the
-; goo's own set; a device another actor locks on the player is still pushed off.
+; True for a device locked during the short window after the player used the Concentrated Black Goo. UD's and DD's lock
+; events do not say who locked a device, so the whole window counts as the player's action: the Abadon outfit's regular
+; chastity belt, plugs and corset harness and its Abadon-specific pieces are all left, and so is a device another actor
+; happens to lock in the same window. Outside the window devices are pushed off.
 Bool Function IsPlayerGooCaused(Actor akWearer, Armor akInventory, Armor akRendered)
-    if akWearer != Game.GetPlayer() || !akInventory || !akRendered || !UDCDmain
+    if akWearer != Game.GetPlayer() || !akInventory || !akRendered
         return False
     endif
     Float loc_stamp = StorageUtil.GetFloatValue(akWearer, GooBelt_Utils.PlayerGooCausedKey(), -1.0)
@@ -386,16 +387,8 @@ Bool Function IsPlayerGooCaused(Actor akWearer, Armor akInventory, Armor akRende
     if loc_stamp < 0.0 || loc_now < loc_stamp || loc_now - loc_stamp > DeliberateSeconds
         return False
     endif
-    UD_libs loc_libs = UDCDmain.UDlibs
-    if !loc_libs
-        return False
-    endif
-    if akInventory.HasKeyword(loc_libs.AbadonDevice_KW) || akRendered.HasKeyword(loc_libs.AbadonDevice_KW) \
-        || akInventory.HasKeyword(loc_libs.AbadonPlugkw) || akRendered.HasKeyword(loc_libs.AbadonPlugkw)
-        Debug.Trace("GooBelt: Soul-Goo allows " + akInventory + "; the player used the concentrated black goo")
-        return True
-    endif
-    return False
+    Debug.Trace("GooBelt: Soul-Goo allows " + akInventory + "; the player used the concentrated black goo")
+    return True
 EndFunction
 
 ; True when a Soul-Goo piece the actor wears blocks this rendered device's category.

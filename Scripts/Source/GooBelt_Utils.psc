@@ -46,6 +46,12 @@ Quest Function DwemerControlQuest() Global
     return Game.GetFormFromFile(GooBelt_FormIds.DwemerControlQuestId(), GooBelt_FormIds.GooBeltPlugin()) as Quest
 EndFunction
 
+; Alftand's persistent map marker in Skyrim.esm, the visible quest's stage-10 objective target.
+ObjectReference Function AlftandMapMarker() Global
+    return Game.GetFormFromFile(GooBelt_FormIds.AlftandMapMarkerId(), GooBelt_FormIds.SkyrimPlugin()) \
+        as ObjectReference
+EndFunction
+
 ; The Dwemer Implant found global, for the Init script when its own property was not set on an old save.
 GlobalVariable Function DwemerImplantFound() Global
     return Game.GetFormFromFile(GooBelt_FormIds.DwemerImplantFoundId(), GooBelt_FormIds.GooBeltPlugin()) as GlobalVariable

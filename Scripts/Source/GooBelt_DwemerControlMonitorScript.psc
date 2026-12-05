@@ -34,6 +34,7 @@ Event OnUpdate()
     endif
     EnsureChestItem()
     EnsureFound()
+    EnsureMarker()
 EndEvent
 
 ; The player alias's OnPlayerLoadGame.
@@ -41,6 +42,7 @@ Function OnLoadGame()
     EnsureChestItem()
     EnsureFound()
     RegisterForSingleUpdate(1.0)
+    EnsureMarker()
 EndFunction
 
 ; The player alias's OnLocationChange.
@@ -65,6 +67,25 @@ Function RequestAcquire()
     endif
     _acquiring = True
     RegisterForSingleUpdate(0.1)
+EndFunction
+
+; Fills the visible quest's Alftand map-marker alias (alias 2) when it is running and still empty: a quest already at
+; stage 10 on a save made before the alias existed, or one whose forced marker reference was not loaded.
+Function EnsureMarker()
+    if !DwemerControl || !DwemerControl.IsRunning()
+        return
+    endif
+    ReferenceAlias loc_alias = DwemerControl.GetAlias(2) as ReferenceAlias
+    if !loc_alias || loc_alias.GetReference()
+        return
+    endif
+    ObjectReference loc_marker = GooBelt_Utils.AlftandMapMarker()
+    if !loc_marker
+        Debug.Trace("GooBelt: Alftand's map marker is missing; the Dwemer Control marker alias stays empty")
+        return
+    endif
+    loc_alias.ForceRefTo(loc_marker)
+    Debug.Trace("GooBelt: forced Alftand's map marker into the Dwemer Control marker alias")
 EndFunction
 
 ; Adds exactly one implant to the Alftand chest when it is still findable and the player holds neither copy.

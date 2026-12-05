@@ -30,18 +30,21 @@ internal static class DwemerControlVerifier
             return;
         }
 
-        context.Check("the visible quest has stages 10, 20 and 100 and objectives 10 (chest) and 20 (Nicole)",
+        context.Check("the visible quest has stages 10, 20 and 100 and objectives 10 (Alftand map marker) and 20 (Nicole)",
             visible.Stages.Select(stage => (int)stage.Index).SequenceEqual([10, 20, 100])
             && visible.Objectives.Select(objective => (int)objective.Index).SequenceEqual([10, 20])
-            && visible.Objectives.Single(objective => objective.Index == 10).Targets.Single().AliasID == 1
+            && visible.Objectives.Single(objective => objective.Index == 10).Targets.Single().AliasID == 2
             && visible.Objectives.Single(objective => objective.Index == 20).Targets.Single().AliasID == 0);
 
-        context.Check("the visible quest aliases are optional Nicole and optional Alftand chest",
-            visible.Aliases.Count == 2
+        context.Check("the visible quest aliases are optional Nicole, optional Alftand chest and optional Alftand map marker",
+            visible.Aliases.Count == 3
             && visible.Aliases.Single(alias => alias.ID == 0).Flags == (QuestAlias.Flag.AllowDisabled | QuestAlias.Flag.Optional)
             && visible.Aliases.Single(alias => alias.ID == 0).ForcedReference.FormKeyNullable == ManualIds.NicoleRef
             && visible.Aliases.Single(alias => alias.ID == 1).Flags == QuestAlias.Flag.Optional
-            && visible.Aliases.Single(alias => alias.ID == 1).ForcedReference.FormKeyNullable == GameForms.AlftandAnimonculoryChest);
+            && visible.Aliases.Single(alias => alias.ID == 1).ForcedReference.FormKeyNullable == GameForms.AlftandAnimonculoryChest
+            && visible.Aliases.Single(alias => alias.ID == 2).Name == "Alftand"
+            && visible.Aliases.Single(alias => alias.ID == 2).Flags == QuestAlias.Flag.Optional
+            && visible.Aliases.Single(alias => alias.ID == 2).ForcedReference.FormKeyNullable == GameForms.AlftandMapMarker);
 
         context.Check("the manager aliases are an optional forced player and an optional Alftand chest",
             manager.Aliases.Count == 2

@@ -92,6 +92,7 @@ internal static class PapyrusFormIds
         new("DwemerControlMonitorId", FormIds.DwemerControlMonitor, "The hidden Dwemer Control manager quest."),
         new("DwemerControlQuestId", FormIds.DwemerControlQuest, "The visible Dwemer Control quest."),
         new("DwemerImplantFoundId", FormIds.DwemerImplantFound, "The Dwemer Implant found global."),
+        new("AlftandMapMarkerId", GameForms.AlftandMapMarker, "Alftand's map marker in Skyrim.esm."),
     ];
 
     // Nicole's own Soul-Goo renders by piece kind (0 catsuit, 1 gloves, 2 boots, 3 hood) and whether Red; she has no Red hood.

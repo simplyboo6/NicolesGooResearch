@@ -311,6 +311,14 @@ internal static class SoulGooVerifier
             var monitorSource = File.ReadAllText(monitorPath);
             context.Check("the Soul-Goo monitor resolves the goo ingredient at runtime when the property is empty",
                 monitorSource.Contains("GooBelt_Utils.ConcentratedGoo()", StringComparison.Ordinal));
+            var gooCausedStart = monitorSource.IndexOf("Bool Function IsPlayerGooCaused", StringComparison.Ordinal);
+            var gooCausedEnd = gooCausedStart < 0
+                ? -1
+                : monitorSource.IndexOf("EndFunction", gooCausedStart, StringComparison.Ordinal);
+            context.Check("IsPlayerGooCaused exempts the player's whole goo window without the Abadon keywords",
+                gooCausedStart >= 0 && gooCausedEnd > gooCausedStart
+                && !monitorSource[gooCausedStart..gooCausedEnd].Contains("AbadonDevice_KW", StringComparison.Ordinal)
+                && !monitorSource[gooCausedStart..gooCausedEnd].Contains("AbadonPlugkw", StringComparison.Ordinal));
         }
     }
 

@@ -2481,10 +2481,11 @@ Use a contract-ready save. These cover the gear records and the contract gear lo
 
 Soul-Goo player-caused locks and the Red hood (0.3.203)
 ------------------------------------------------------
-  SG1  Wear the Soul-Goo catsuit and eat one Concentrated Black Goo (a UD ingredient). The Abadon suit
-       locks and stays: no "The Soul-Goo pushes the ... off." message; Papyrus.0.log has "the player used
-       the concentrated black goo; its Abadon devices are allowed" and no "Soul-Goo blocks" for those
-       devices.
+  SG1  Wear the Soul-Goo catsuit and eat one Concentrated Black Goo (a UD ingredient). The goo's yoke,
+       chastity belt and plugs (and the rest of the Abadon outfit) all lock and stay: nothing the goo
+       locked is pushed off, so there is no "The Soul-Goo pushes the ... off." message; Papyrus.0.log has
+       "the player used the concentrated black goo; its Abadon devices are allowed" and no "Soul-Goo
+       blocks" for those devices.
   SG2  Still wearing the catsuit, let a trap or another actor lock a device (e.g. an armbinder). It is
        pushed off as before ("The Soul-Goo pushes the ... off.").
   HD1  With Nicole in the Red outfit (The Pure Goo Suit stage 70+), start combat. Her Light Red Soul-Goo
@@ -2494,7 +2495,8 @@ Soul-Goo player-caused locks and the Red hood (0.3.203)
 Dwemer Control (DC1-DC12, 0.3.204)
 ----------------------------------
   DC1  Post-suit (The Pure Goo Suit stage 100), ask Nicole "Where will your research go from here?". Five lines;
-       the "Dwemer Control" journal starts at stage 10 with the chest objective.
+       the "Dwemer Control" journal starts at stage 10; the marker points at Alftand's map marker and the
+       journal still names the Alftand Animonculory.
   DC2  Take the implant from the Alftand Animonculory entry-bedroom chest. After the chest menu closes, the three
        popups play in order, the implant locks, the three Fortify effects show with source "Dwemer Implant", and the
        quest reaches stage 20.

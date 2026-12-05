@@ -56,6 +56,9 @@ internal static class GameForms
     // TreasDwarvenChestSmall in the Alftand Animonculory entry bedroom, and the cell's location.
     public static readonly FormKey AlftandAnimonculoryChest = Key(Skyrim, 0x000925B4);
     public static readonly FormKey AlftandLocation = Key(Skyrim, 0x00018EE1);
+    // AlftandLocation's persistent map marker, "Alftand": the visible quest's stage-10 marker, present before the
+    // Animonculory cell loads (the forced chest reference is in an unloaded cell, so that alias can be empty).
+    public static readonly FormKey AlftandMapMarker = Key(Skyrim, 0x00015D4A);
     // The vanilla constant-self Fortify effects the Dwemer Implant's enchantment is copied from.
     public static readonly FormKey EnchFortifyHealthConstantSelf = Key(Skyrim, 0x000493AA);
     public static readonly FormKey EnchFortifyMagickaConstantSelf = Key(Skyrim, 0x00049504);
