@@ -6,9 +6,9 @@ environment commands: `BUILDING.md`; live MO2 path and sibling-repo facts: `WORK
 
 ## Status
 
-Last packaged build 0.3.201 (`goo-vibrating-implant`): verifier PASS 10534, 87 PEX, ESP sha256
-`53aaaf92cc817318541229b7cf175574c9143c07bf2b66de840aa9227ae87c4b`, ZIP sha256
-`e74429aa75c520b9104b246ae40c09dd267e71c8daaafecb2cb34d6c7097091f`; the version history and package gates are in
+Last packaged build 0.3.202 (`goo-vibrating-implant`): verifier PASS 10536, 87 PEX, ESP sha256
+`fb30a130cccb8a69eb25861d26782a8fc5b7fafc44bffcbcde4be2644599bb07`, ZIP sha256
+`5731d4e22f5f4eac270e67fb552226f5c8feb36316a459a195a81140a9b104f3`; the version history and package gates are in
 `CHANGELOG.md`. Only part of the mod has been play-tested: the open in-game checks are listed in "Open work" below, with
 their steps in `docs/testplan-full.txt` and the shipped smoke run `packaging/TESTPLAN.txt`.
 
