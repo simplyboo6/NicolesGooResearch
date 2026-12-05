@@ -157,6 +157,9 @@ Skyrim's dialogue editor has hard limits and vanilla dialogue is written in shor
 - Do not use a single wall of text for Wylandriah, Nicole, or any other NPC. Split the supplied
   lore into the short lines listed below.
 - The player dialogue topics in this spec are all within the 80-character limit.
+- Player lines are in **bold**.
+- All text uses American spelling.
+- There is no comma-avoidance rule and no 100-character sentence rule.
 
 Sources: [Bethesda Tutorial: Dialogue](https://ck.uesp.net/wiki/Bethesda_Tutorial_Dialogue)
 (150-character response limit), [Topic Info](https://skyrimck.uesp.net/wiki/Topic_Info)
@@ -278,7 +281,7 @@ All GooBelt FormIDs are fixed in `tools/GooBelt.Records/Data/FormIds.cs`; the ru
 - `GooBelt_NicoleGooDoneTopic` (stage 65, Blocking: Nicole speaks first, no player prompt; [Blocking quest lines](../conventions.md#blocking-quest-lines))
 - `GooBelt_NicoleKeyTopic` (stage 70+, key sale)
 - `GooBelt_NicoleCheckInTopic` ("How are you doing? It must be lonely out here."; retired once The Pure Goo Suit reaches stage 100)
-- `GooBelt_NicoleResearchTopic` ("Where will your research go from here?"; from stage 70 it also carries the Dwemer Control research INFO)
+- `GooBelt_NicoleResearchTopic` ("Where will your research go from here?"; after The Pure Goo Suit it also carries the Dwemer Control research INFO)
 - `GooBelt_NicoleKeyLoreTopic` ("Why does the key need a soul gem?")
 - `GooBelt_NicoleBraTopic` (stage 70+, "Do you know how to make a goo-steel chastity bra to block piercings?")
 

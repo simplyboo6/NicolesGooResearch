@@ -276,8 +276,9 @@ internal static partial class Items
         // The armored pieces carry their armor stats here: the game ignores the rating of the slotless inventory record
         // (verified in game), and only slotted worn armor counts. The class and slot keywords let perks that test
         // item keywords or worn keywords (Juggernaut, Agile Defender, Matching Set, Well Fitted, Custom Fit) see the piece. It
-        // keeps MagicDisallowEnchanting, so the enchanter lists only the inventory record, and weighs nothing (the inventory
-        // record carries the vanilla weight).
+        // keeps MagicDisallowEnchanting, so the enchanter lists only the inventory record. The rendered weight is 0 for
+        // an armored piece (the inventory record carries the weight) or a Weightless device (both records 0); a plain
+        // non-armored device keeps its 5-weight rendered record.
         SetArmorBase(
             rendered,
             $"{spec.EditorIdPrefix}_Rendered",

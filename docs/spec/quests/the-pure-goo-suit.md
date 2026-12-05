@@ -8,8 +8,7 @@ safe from the traps, but it has no armor, so she goes home to improve it. Four d
 wearing an armored, enchantable Red version, teaches the player the armored Soul-Goo recipes, and
 asks to keep traveling with them. From then on she is a normal follower.
 
-Dialogue rules follow [Goo Protection](goo-protection.md): each response is at most 150 characters,
-each player topic at most 80. Player lines are in **bold**. All text uses American spelling.
+Dialogue rules follow [Goo Protection](goo-protection.md#dialogue-style-and-line-lengths).
 
 ## Start
 

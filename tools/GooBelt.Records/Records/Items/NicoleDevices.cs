@@ -74,7 +74,8 @@ internal static class NicoleDevices
             RequiresBondageMode: false,
             BondageType: null,
             Nameless: false,
-            TiesArms: false);
+            TiesArms: false,
+            Weightless: false);
     }
 }
 

@@ -8,8 +8,7 @@ over cursed Abadon devices and lets it absorb twice the magic the Goo-Steel belt
 evolves the way the Goo-Steel belt did. It does not. Nicole frees the player, gives them the Black
 Soul-Goo Chastity Belt recipe, and is now wearing a Soul-Goo suit, which sets up the next quest.
 
-Dialogue rules follow [Goo Protection](goo-protection.md): each response is at most 150 characters,
-each player topic at most 80. Player lines are in **bold**.
+Dialogue rules follow [Goo Protection](goo-protection.md#dialogue-style-and-line-lengths).
 
 ## Start
 

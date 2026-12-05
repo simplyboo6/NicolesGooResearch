@@ -1,11 +1,11 @@
 # Dwemer Control quest
 
-Unlocks after the Goo-Steel belt test, when [Goo Protection](goo-protection.md) reaches stage 70 (the
-same timing as the bra-unlock topic), not after The Pure Goo Suit. The Dwemer Implant
-([implant](../devices/implant.md)) is findable in Alftand from the start of a game, whether or not
-Nicole's research has pointed the player there. Taking it installs it and grants the three Fortify
-effects it carries. The journal quest **Dwemer Control** is visible only when the player asks Nicole
-about her research after Goo Protection stage 70; the found-first path is a conversation, not a quest.
+The Dwemer Implant ([implant](../devices/implant.md)) is findable in Alftand from the start of a
+game, whether or not Nicole's research has pointed the player there. Taking it installs it and
+grants the three Fortify effects it carries. A player who finds and equips it early can raise it
+with Nicole from [Goo Protection](goo-protection.md) stage 70 (the same timing as the bra-unlock
+topic); the found-first path is a conversation, not a quest. The journal quest **Dwemer Control**
+starts only after The Pure Goo Suit, from Nicole's post-suit research question.
 
 Dialogue rules and formatting follow [Goo Protection](goo-protection.md#dialogue-style-and-line-lengths).
 
@@ -14,7 +14,7 @@ Dialogue rules and formatting follow [Goo Protection](goo-protection.md#dialogue
 | Decision | Value |
 | --- | --- |
 | Ruin | **Alftand Animonculory** (`Skyrim.esm` `0x056C1B`), the unlocked chest in the entry bedroom |
-| Quest start | Only from the research topic (Goo Protection stage 70+); the found-first conversation never starts a visible quest |
+| Quest start | Only from the post-Pure-Goo-Suit research topic; the found-first conversation never starts a visible quest |
 | Manager | Hidden Start Game Enabled `GooBelt_DwemerControlMonitor`, with the final conversation on its own dialogue view |
 | Research topic | Merged into the existing `GooBelt_NicoleResearchTopic`, prompt **"Where will your research go from here?"** |
 | Found-first timing | Available from Goo Protection stage 70 (same as the bra-unlock topic) |
@@ -128,6 +128,7 @@ A new INFO, `GooBelt_DwemerResearchInfo`, is added to the same topic, branch and
 view. It is offered only when all of the following hold:
 
 - `GooProtection` is at stage 70 or later;
+- `GooBelt_PureGooSuit` is at stage 100;
 - `GooBelt_DwemerImplantFound` is 0;
 - the player holds neither `GooBelt_Implant_Inventory` nor `GooBelt_Implant_Rendered`;
 - `GooBelt_DwemerControl` is not running;
@@ -148,8 +149,11 @@ can be asked again. There is no restraint check and no "Okay"/"Maybe later" choi
 ask while wearing devices, and the implant is slotless.
 
 The new INFO is not gated on Goo Evolution stage 0; that restriction stays on the original INFO and
-the Evolution offer only. `DialogueVerifier`'s existing "every research INFO requires Goo Evolution
-0" assertion is narrowed to those two, and the topic's INFO count becomes three.
+the Evolution offer only. It is inserted ahead of the Evolution offer, so a console jump that leaves
+Goo Evolution at 0 still offers the post-suit question; on the normal chain The Pure Goo Suit's
+completion has already gated the offer out. `DialogueVerifier`'s existing "every research INFO
+requires Goo Evolution 0" assertion is narrowed to those two, the DC INFO's position is asserted,
+and the topic's INFO count becomes three.
 
 ## The found-first conversation
 
@@ -167,6 +171,9 @@ It is offered only when all of the following hold:
 - `GooBelt_DwemerImplantDiscussed` is 0;
 - the speaker is Nicole;
 - `GooBelt_DwemerControl` is not at stage 100 (a non-running quest reads as stage 0).
+
+This path is available before The Pure Goo Suit so an implant found or equipped early can be
+discussed; it never starts the visible quest.
 
 Its five responses are:
 
@@ -205,7 +212,7 @@ Quest description:
 
 | Stage | Trigger | Objective | Log |
 | --- | --- | --- | --- |
-| 10 | The research INFO finishes | Search the Alftand Animonculory for anything unusual (target: Chest) | Nicole's old tome points to Alftand. She thinks the Dwemer may have tried other things to control the Snow Elves. |
+| 10 | The post-suit research INFO finishes | Search the Alftand Animonculory for anything unusual (target: Chest) | Nicole's old tome points to Alftand. She thinks the Dwemer may have tried other things to control the Snow Elves. |
 | 20 | The manager acquires the implant while the quest is running | Talk to Nicole (target: Nicole) | I found a strange Dwemer device in a chest. It's under my skin now. Nicole might know something. |
 | 100 | The final conversation's `OnEnd` | none | Nicole thinks the device was an attempt to control the Snow Elves. The device is part of me now. |
 
@@ -333,7 +340,8 @@ enchantment and its three effects, and the script properties. Existing verifiers
 - `WardedMenuVerifier`: messages 25 → 28.
 - `DialogueVerifier`: the research topic has three INFOs; the "every research INFO requires Goo
   Evolution stage 0" assertion is narrowed to the original INFO and the offer; the new prompt and
-  the research INFO conditions/lines/fragment are asserted; the final topic joins the
+  the research INFO conditions/lines/fragment are asserted, including its position ahead of the
+  Evolution offer; the final topic joins the
   progress-topic priority list. The Goo Protection view stays at eleven branches; the manager view
   adds the twenty-eighth top-level branch.
 - `ImplantVerifier`: asserts the Dwemer Implant enchantment, the three Fortify effects, +50
@@ -351,7 +359,7 @@ enchantment and its three effects, and the script properties. Existing verifiers
 Test IDs will be added to `docs/testplan-full.txt`, and the shipped smoke test will get a short
 checked step, when the feature is built. The core checks:
 
-- DC1: after Goo Protection stage 70, ask **"Where will your research go from here?"** — five lines, quest starts,
+- DC1: post-suit, ask **"Where will your research go from here?"** — five lines, quest starts,
   marker points into the Alftand Animonculory chest.
 - DC2: take the implant — the three popups appear after the chest menu closes, the implant equips,
   the three Fortify effects show with source **Dwemer Implant**, and the quest reaches stage 20.
@@ -364,7 +372,7 @@ checked step, when the feature is built. The core checks:
 - DC9: MCM Install, Stop and Remove; console `cqf GooBelt_InitQuest InstallImplant`; the +50 shows
   and disappears with the implant; Stop leaves it.
 - DC10: the merged research topic's old lines/Evolution offer still work before Goo Evolution; the
-  research lines work after Goo Protection stage 70; "Do you have any other ideas for your research?" is unchanged.
+  research lines work after The Pure Goo Suit; "Do you have any other ideas for your research?" is unchanged.
 - DC11: console stage/global jumps and the `Found`/`Discussed` overrides.
 - DC12: gagged/follower/away Nicole, a belted player, and a console-started visible quest before
   Nicole is enabled.

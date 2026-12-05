@@ -319,9 +319,8 @@ in `packaging/TESTPLAN.txt`. One reviewer pass run (2026-11-25), findings applie
   - [ ] In-game acceptance (TESTPLAN AM1-AM18): options, early release while belted, strictness/confinement, danger pause,
     Pet/linger/abort, UD plug widgets, Warded hold/bonuses, the level/days gold reward (including Favor-bought days) with
     no forced orgasm, keyless belt removal, save/reload and the debug triggers.
-- [ ] **Dwemer Control (`docs/spec/quests/dwemer-control.md`):** spec written; not built. The research question
-  unlocks at Goo Protection stage 70 (the bra-topic timing) and starts the visible quest; the implant is findable in the Alftand Animonculory chest from game start;
-  the found-first conversation lives on the hidden manager quest; the implant carries one **Dwemer Implant** enchantment
+- [ ] **Dwemer Control (`docs/spec/quests/dwemer-control.md`):** spec written; not built. The visible quest
+  starts from the post-Pure-Goo-Suit research question; the found-first conversation is available from Goo Protection stage 70 when the implant is worn and lives on the hidden manager quest; the implant is findable in the Alftand Animonculory chest from game start; the implant carries one **Dwemer Implant** enchantment
   with three visible Fortify effects (+50 Health, Magicka and Stamina).
   - [x] Spec: Alftand chest and manager quest, merged research topic, found-first/final conversation, visible stages
     10/20/100 and aliases, wellness enchantment, verifier/doc/test-plan updates, voice plan.

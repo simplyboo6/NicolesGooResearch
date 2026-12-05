@@ -13,10 +13,9 @@ There is no journal entry: the tracking quest is hidden, and the vanilla courtin
 quest already shows "Speak to Maramal about arranging your wedding" and "Attend your wedding
 ceremony".
 
-Dialogue rules follow [Goo Protection](goo-protection.md#dialogue-style-and-line-lengths): each
-response is at most 150 characters, each player topic at most 80. Player lines are in **bold**.
-All text uses American spelling and avoids "wife" and "husband", so it works for any player. Every
-Nicole line is voiced with `tools/generate-voice.sh`; the mood is given in parentheses.
+Dialogue rules follow [Goo Protection](goo-protection.md#dialogue-style-and-line-lengths). All text
+avoids "wife" and "husband", so it works for any player. Every Nicole line is voiced with
+`tools/generate-voice.sh`; the mood is given in parentheses.
 
 ## Locked decisions
 

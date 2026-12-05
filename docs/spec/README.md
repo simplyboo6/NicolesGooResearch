@@ -26,7 +26,7 @@ sources.
 | [quests/trapped-in-wards.md](quests/trapped-in-wards.md) | The Trapped in Wards quest. |
 | [quests/the-pure-goo-belt.md](quests/the-pure-goo-belt.md) | The Pure Goo Belt quest: the Soul-Goo belt test, the doubled magic threshold, the Black Soul-Goo belt recipe and Nicole's Soul-Goo outfit. |
 | [quests/the-pure-goo-suit.md](quests/the-pure-goo-suit.md) | The Pure Goo Suit quest: the ruin field test with Nicole as a temporary companion, her Red Soul-Goo outfit, the 24 armored Soul-Goo recipes and Nicole as a vanilla follower. |
-| [quests/dwemer-control.md](quests/dwemer-control.md) | Dwemer Control: the post-belt-test research question, the Alftand Animonculory chest, the found-first implant conversation, the visible quest and the three Fortify effects carried by the Dwemer Implant. |
+| [quests/dwemer-control.md](quests/dwemer-control.md) | Dwemer Control: the post-Pure-Goo-Suit research question and the earlier found-first implant conversation, the Alftand Animonculory chest, the visible quest and the three Fortify effects carried by the Dwemer Implant. |
 | [quests/nicoles-ring.md](quests/nicoles-ring.md) | Nicole's Ring: marrying Nicole after 14 days together, the vanilla ceremony and spouse lines, her permanent ring, the player's control of her devices, and the protection watcher. |
 
 ## Scope
@@ -48,8 +48,8 @@ sources.
 7. **Autonomous Master:** a text-only implant contract with start-time options, strictness and
    confinement, six tasks, denial and earned orgasms, a mandatory belt with built-in invisible
    plugs, Steel-set integration and a gold deactivation reward.
-8. **Dwemer Control:** the post-belt-test research question, the Alftand chest, the
-   found-first conversation and the visible quest that completes after Nicole examines the implant.
+8. **Dwemer Control:** the post-Pure-Goo-Suit research question, the Alftand chest, the
+   found-first implant conversation and the visible quest that completes after Nicole examines the implant.
 
 ## Dependencies and compatibility
 
