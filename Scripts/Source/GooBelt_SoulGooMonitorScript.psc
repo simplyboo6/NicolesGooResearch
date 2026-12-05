@@ -10,6 +10,9 @@ zadLibs Property libs Auto
 UDCustomDeviceMain Property UDCDmain Auto
 ; On every rendered and inventory record of ours, so our own devices are never blocked.
 Keyword Property GooBeltDeviceKeyword Auto
+; The UD ingredient the player eats to start the Abadon goo effect. Its Abadon devices are the player's own action, so they
+; are exempted for a short window rather than pushed off.
+Ingredient Property ConcentratedGoo Auto
 ; Every rendered Soul-Goo piece of a type: the Black piece, the armored Heavy/Light ones and the player's spare suit
 ; piece. A piece of the list is "worn" while the wearer holds it (rendered devices are in the inventory exactly while
 ; locked). Nicole's own renders are in none of them; WearsKind adds them (GooBelt_FormIds.NicoleSoulGooRendered).
@@ -301,7 +304,7 @@ EndFunction
 ; Queues the device when a Soul-Goo piece the actor wears blocks it and it is not exempt. True when it was queued.
 Bool Function QueueIfBlocked(Actor akWearer, Armor akInventory, Armor akRendered, Bool abFromDD)
     if !akInventory || !akRendered || !IsBlockedBySoulGoo(akWearer, akRendered) || IsExempt(akInventory, akRendered) \
-        || IsDeliberatePlayerEquip(akWearer, akInventory)
+        || IsDeliberatePlayerEquip(akWearer, akInventory) || IsPlayerGooCaused(akWearer, akInventory, akRendered)
         return False
     endif
     if IsHeldByWornCover(akWearer, akRendered)
@@ -354,6 +357,40 @@ Bool Function IsDeliberatePlayerEquip(Actor akWearer, Armor akInventory)
     endif
     Debug.Trace("GooBelt: Soul-Goo allows " + akInventory + "; the player equipped it")
     return True
+EndFunction
+
+; Marks the player's use of the Concentrated Black Goo. The Abadon devices its effect locks are the player's own action,
+; not another actor's lock, so IsPlayerGooCaused spares them while they lock.
+Function NotePlayerGoo(Form akBaseObject)
+    if !akBaseObject || !ConcentratedGoo || akBaseObject != ConcentratedGoo
+        return
+    endif
+    StorageUtil.SetFloatValue(Game.GetPlayer(), GooBelt_Utils.PlayerGooCausedKey(), Utility.GetCurrentRealTime())
+    Debug.Trace("GooBelt: the player used the concentrated black goo; its Abadon devices are allowed")
+EndFunction
+
+; True when the device is an Abadon device locked just after the player used the Concentrated Black Goo. UD's and DD's
+; lock events do not say who locked a device, so limiting the window to the Abadon keywords keeps the exemption to the
+; goo's own set; a device another actor locks on the player is still pushed off.
+Bool Function IsPlayerGooCaused(Actor akWearer, Armor akInventory, Armor akRendered)
+    if akWearer != Game.GetPlayer() || !akInventory || !akRendered || !UDCDmain
+        return False
+    endif
+    Float loc_stamp = StorageUtil.GetFloatValue(akWearer, GooBelt_Utils.PlayerGooCausedKey(), -1.0)
+    Float loc_now = Utility.GetCurrentRealTime()
+    if loc_stamp < 0.0 || loc_now < loc_stamp || loc_now - loc_stamp > DeliberateSeconds
+        return False
+    endif
+    UD_libs loc_libs = UDCDmain.UDlibs
+    if !loc_libs
+        return False
+    endif
+    if akInventory.HasKeyword(loc_libs.AbadonDevice_KW) || akRendered.HasKeyword(loc_libs.AbadonDevice_KW) \
+        || akInventory.HasKeyword(loc_libs.AbadonPlugkw) || akRendered.HasKeyword(loc_libs.AbadonPlugkw)
+        Debug.Trace("GooBelt: Soul-Goo allows " + akInventory + "; the player used the concentrated black goo")
+        return True
+    endif
+    return False
 EndFunction
 
 ; True when a Soul-Goo piece the actor wears blocks this rendered device's category.

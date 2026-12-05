@@ -225,6 +225,10 @@ internal static partial class NicoleMarriageVerifier
             && hoodApply.Contains("NicoleLightBlackHoodInventory, NicoleLightBlackHoodRendered, \\\n        NicoleLightRedHoodInventory, NicoleLightRedHoodRendered, NicoleLightWhiteHoodInventory, NicoleLightWhiteHoodRendered)", StringComparison.Ordinal)
             && controller.Contains("IsColorPiece(akItem, loc_color, NicoleLightBlackHoodInventory, NicoleLightBlackHoodRendered, \\\n        NicoleLightRedHoodInventory", StringComparison.Ordinal)
             && !chosenSet.Contains("GetNicoleChoice(GroupCatsuit), NicoleBlack", StringComparison.Ordinal));
+        context.Check("the stage-based Red outfit uses the Light Red hood, not the Black one, in the set, the hood apply and the set-piece test",
+            equipSet.Contains("WearNicolePiece(loc_nicole, NicoleLightRedHoodInventory, NicoleLightRedHoodRendered, IsHoodDue())", StringComparison.Ordinal)
+            && hoodApply.Contains("if IsRedOutfitDue()\n            WearNicolePiece(akNicole, NicoleBlackHoodInventory, NicoleBlackHoodRendered, False)\n            WearNicolePiece(akNicole, NicoleLightRedHoodInventory, NicoleLightRedHoodRendered, IsHoodDue())", StringComparison.Ordinal)
+            && controller.Contains("if IsRedOutfitDue()\n                if akItem == NicoleLightRedHoodInventory || akItem == NicoleLightRedHoodRendered", StringComparison.Ordinal));
         context.Check("the chosen set always wears the Warded collar and removes the alternatives of each group first",
             controller.Contains("WearNicolePiece(akNicole, NicoleWardedCollarInventory, NicoleWardedCollarRendered, True)", StringComparison.Ordinal)
             && controller.Contains("Function WearNicoleChoice(", StringComparison.Ordinal));

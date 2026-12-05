@@ -16,7 +16,7 @@ internal static partial class McmTextVerifier
         // GooBelt_Utils StorageUtil keys (per-player state, never displayed).
         "RemovalAuthorizedKey", "BondageActiveKey", "BondageEquipAuthorizedKey", "EvolutionLockedKey", "PureGooLockedKey",
         "PureGooSuitLockedKey", "SkipLockoutCountKey", "WardedLockUntilKey", "WardedLockHeldDaysKey", "LockedDevicesKey",
-        "RepairingKey", "JailStripAtKey", "NicoleWardsKey", "NicoleBeltRecoveryKey",
+        "RepairingKey", "JailStripAtKey", "NicoleWardsKey", "NicoleBeltRecoveryKey", "PlayerGooCausedKey",
         // UD's own StorageUtil flag name that UD reads to block slot updates.
         "UdBlockSlotUpdateKey",
     ];

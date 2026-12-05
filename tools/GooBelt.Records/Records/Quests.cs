@@ -350,6 +350,8 @@ internal static class Quests
         script.Properties.Add(BuildHelpers.ObjectProperty("libs", GameForms.DdLibsQuest));
         script.Properties.Add(BuildHelpers.ObjectProperty("UDCDmain", GameForms.UdCustomDeviceQuest));
         script.Properties.Add(BuildHelpers.ObjectProperty("GooBeltDeviceKeyword", FormIds.DeviceKeyword));
+        // The player-eaten UD goo: its Abadon devices are the player's own action, so the monitor spares them.
+        script.Properties.Add(BuildHelpers.ObjectProperty("ConcentratedGoo", GameForms.ConcentratedGoo));
         // Form lists of every rendered Soul-Goo piece of a type (the Black one and the armored ones).
         script.Properties.Add(BuildHelpers.ObjectProperty("SoulGooCatsuitList", FormIds.SoulGooCatsuitsRenderedList));
         script.Properties.Add(BuildHelpers.ObjectProperty("SoulGooGlovesList", FormIds.SoulGooGlovesRenderedList));

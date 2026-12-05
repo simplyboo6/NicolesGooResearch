@@ -50,6 +50,7 @@ Event OnObjectEquipped(Form akBaseObject, ObjectReference akReference)
     GooBelt_SoulGooMonitorScript loc_monitor = GetOwningQuest() as GooBelt_SoulGooMonitorScript
     if loc_monitor
         loc_monitor.NoteEquip(akBaseObject)
+        loc_monitor.NotePlayerGoo(akBaseObject)
     endif
 EndEvent
 

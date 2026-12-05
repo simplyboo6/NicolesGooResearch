@@ -483,6 +483,7 @@ internal static class SoulGooVerifier
                 ("libs", GameForms.DdLibsQuest),
                 ("UDCDmain", GameForms.UdCustomDeviceQuest),
                 ("GooBeltDeviceKeyword", FormIds.DeviceKeyword),
+                ("ConcentratedGoo", GameForms.ConcentratedGoo),
                 ("SoulGooCatsuitList", FormIds.SoulGooCatsuitsRenderedList),
                 ("SoulGooGlovesList", FormIds.SoulGooGlovesRenderedList),
                 ("SoulGooBootsList", FormIds.SoulGooBootsRenderedList),

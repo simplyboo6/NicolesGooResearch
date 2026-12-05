@@ -91,7 +91,8 @@ teammate for the adventure only (`SetPlayerTeammate(true, false)`, as the Compan
 partner in `CR12QuestScript.psc:20` does), so she fights alongside the player and travels with
 them; the teammate flag is cleared when she heads home. She is already essential. She keeps her current outfit (Black Soul-Goo
 catsuit, gloves and ballet boots; Warded collar, cuffs and belt) and puts on the Black Soul-Goo hood
-when the adventure starts. She takes the hood off again when she heads home (companion state 0),
+when the adventure starts. In the Red outfit (stage 70+) the hood is her Light Red Soul-Goo Hood
+instead; the Black hood belongs to the Black outfit. She takes the hood off again when she heads home (companion state 0),
 whichever way that happens. She also puts the hood on whenever she enters combat in the Soul-Goo or Red outfit (from
 The Pure Goo Belt stage 60) and takes it off 10 real seconds after combat ends, unless she is back in combat or the
 adventure still needs it. Each change is a UD lock or unlock, so the hood shows a moment after combat starts and goes a
@@ -171,8 +172,8 @@ I should go and check on her.", and Nicole changes outfit.
 
 She replaces the Black Soul-Goo catsuit, gloves and ballet boots with the **Light Red Soul-Goo
 Catsuit, Gloves and Ballet Boots** ([Armored sets](../devices/soul-goo.md)). She keeps the Warded
-Goo-Steel Collar, Cuffs (Arms), Cuffs (Legs) and Chastity Belt, and still does not wear the bra or
-hood. The change is permanent. `EquipNicoleSet` gains a fourth state, "Red outfit due", once this
+Goo-Steel Collar, Cuffs (Arms), Cuffs (Legs) and Chastity Belt, and still does not wear the bra;
+when the adventure or combat needs the hood it is the Light Red Soul-Goo Hood. The change is permanent. `EquipNicoleSet` gains a fourth state, "Red outfit due", once this
 quest reaches stage 70, and pickpocket recovery covers the new pieces instead of the black ones.
 
 ## The new suit
@@ -475,8 +476,9 @@ map-marker reference aliases, all forced to Yngol Barrow records and none reserv
   is set: `GooBelt_NicoleScript.OnCombatStateChanged` calls `SetNicoleInCombat`, which sets the flag and fits the
   hood when combat starts, and arms a 10 real-second `RegisterForSingleUpdate` (the controller's only `OnUpdate`) when it ends;
   `OnUpdate` clears the flag unless she is in combat again, then `SetNicoleHood` removes the hood if the adventure does not
-  need it. Only while the Soul-Goo or Red outfit is due. `ResetNicoleCombatHood` clears a stale flag when she loads. The hood
-  comes off whenever the state returns to 0 and she is out of combat.
+  need it. Only while the Soul-Goo or Red outfit is due. The Red outfit wears the Light Red Soul-Goo Hood; the Black hood is
+  the Black Soul-Goo outfit's. `ResetNicoleCombatHood` clears a stale flag when she loads. The hood comes off whenever the
+  state returns to 0 and she is out of combat.
 - **Nicole's own devices.** Thirteen quest-unique DD/UD pairs
   (`GooBelt_Nicole<Piece>_{Inventory,Rendered}`, `Records/Items/NicoleDevices.cs`): GooSteelBelt, WardedBelt, WardedBra,
   WardedCollar, WardedArmCuffs, WardedLegCuffs, BlackCatsuit, BlackGloves, BlackBoots, BlackHood, RedCatsuit, RedGloves,

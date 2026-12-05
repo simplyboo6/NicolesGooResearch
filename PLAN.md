@@ -6,9 +6,9 @@ environment commands: `BUILDING.md`; live MO2 path and sibling-repo facts: `WORK
 
 ## Status
 
-Last packaged build 0.3.202 (`goo-vibrating-implant`): verifier PASS 10536, 87 PEX, ESP sha256
-`fb30a130cccb8a69eb25861d26782a8fc5b7fafc44bffcbcde4be2644599bb07`, ZIP sha256
-`5731d4e22f5f4eac270e67fb552226f5c8feb36316a459a195a81140a9b104f3`; the version history and package gates are in
+Last packaged build 0.3.203 (`goo-vibrating-implant`): verifier PASS 10539, 87 PEX, ESP sha256
+`1c33dc679e03e8311aff4cac8c6482722f2ae7ec829bf0599e314ce439330902`, ZIP sha256
+`fd1c41abdaa8a58b7339fe640a61fb01bd35664f2cfbbb637ffab8c0973685e7`; the version history and package gates are in
 `CHANGELOG.md`. Only part of the mod has been play-tested: the open in-game checks are listed in "Open work" below, with
 their steps in `docs/testplan-full.txt` and the shipped smoke run `packaging/TESTPLAN.txt`.
 
@@ -1676,6 +1676,11 @@ conditions and fragment code: `docs/nicoles-ring-probes.md`. HearthFires/Dawngua
 ### Weightless quest devices
 
 - **Nicole's Ring and the Dwemer Implant add no carry weight:** both ARMO records weigh 0. The ring uses `DeviceSpec.Weightless` (0 on both records, `Records/Items/DeviceTypes.cs`, `Records/Items/DeviceFactory.cs`); the implant is set to 0 directly (`Records/Items/Implant.cs`). `NicoleMarriageVerifier.Ring` and `ImplantVerifier` assert it.
+
+### Soul-Goo player-caused locks and the Red hood (0.3.203)
+
+- **Player-caused Soul-Goo locks:** the Concentrated Black Goo (`UnforgivingDevices.esp:1553DF`) applies `UD_ConcBlackGoo_AME` → `UD_AbadonQuest.AbadonEquipSuit` → `UD_OutfitManager.LockAbadonOutfit` (`tools/deps/UnforgivingDevices/Scripts/Source/UD_ConcBlackGoo_AME.psc:10-16`, `UD_AbadonQuest_script.psc:147-154`, `UD_OutfitManager.psc:93-97`). The Soul-Goo monitor was destroying that suit (Papyrus log 2026-12-05, load order index 0x2F: `UD_AbadonFiddle` `UnforgivingDevices.esp:0150C8`, Abadon Soulgem piercings `13E4CA`/`13FFB7`, `UD_AbadonHarness` `1579C5`, Abadon Inflatable plugs `13BF09`/`15D072`). `GooBelt_SoulGooPlayerAlias.OnObjectEquipped` now stamps `ConcentratedGoo`, and `GooBelt_SoulGooMonitorScript.IsPlayerGooCaused` exempts Abadon devices (`UD_libs.AbadonDevice_KW`/`AbadonPlugkw`) for 30 real seconds; a device another actor locks on the player is still pushed off. `SoulGooVerifier` links the new `ConcentratedGoo` property (`Scripts/Source/GooBelt_SoulGooMonitorScript.psc`, `Records/Quests.cs`).
+- **Red outfit hood:** the stage-based Red outfit (`PureGooSuit >= 70`) now uses `NicoleLightRedHood*` in `GooBelt_QuestController.ApplyNicoleHood`, `EquipNicoleSet` and `IsNicoleSetPiece`; the Black hood stays the Black Soul-Goo outfit's. `NicoleMarriageVerifier.Controls` asserts the source.
 
 ### MCM and implant review fixes (0.3.181)
 

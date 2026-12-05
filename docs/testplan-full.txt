@@ -2478,3 +2478,15 @@ Use a contract-ready save. These cover the gear records and the contract gear lo
   AS16 Save and reload in the middle of a denial: the tease stops cleanly and a new pulse starts
        later. Outside a contract the plugs and piercings never vibrate or inflate on their own, and
        their menus show no inflate, deflate, vibrate, struggle or key buttons.
+
+Soul-Goo player-caused locks and the Red hood (0.3.203)
+------------------------------------------------------
+  SG1  Wear the Soul-Goo catsuit and eat one Concentrated Black Goo (a UD ingredient). The Abadon suit
+       locks and stays: no "The Soul-Goo pushes the ... off." message; Papyrus.0.log has "the player used
+       the concentrated black goo; its Abadon devices are allowed" and no "Soul-Goo blocks" for those
+       devices.
+  SG2  Still wearing the catsuit, let a trap or another actor lock a device (e.g. an armbinder). It is
+       pushed off as before ("The Soul-Goo pushes the ... off.").
+  HD1  With Nicole in the Red outfit (The Pure Goo Suit stage 70+), start combat. Her Light Red Soul-Goo
+       Hood locks on, not the Black Soul-Goo Hood; after combat and the 10 s linger it comes off unless
+       the adventure still needs it. In the Black Soul-Goo outfit before stage 70, the Black hood is used.

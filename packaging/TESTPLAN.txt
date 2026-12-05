@@ -834,6 +834,17 @@ MCM text, Dwemer Implant wording and denial notices (0.3.192)
   Expect: your own piercing stays equipped. If it is unequipped, send Papyrus.0.log from the removal (the cause of that
       case is not pinned yet).
 
+Soul-Goo player-caused locks and the Red hood (0.3.203)
+  Do: wear the Soul-Goo catsuit and eat one Concentrated Black Goo (a UD ingredient).
+  Expect: the Abadon suit locks and stays; no "The Soul-Goo pushes ... off." message; Papyrus.0.log has
+      "the player used the concentrated black goo; its Abadon devices are allowed" and no "Soul-Goo blocks"
+      for those devices.
+  Do: still wearing the catsuit, let a trap or another actor lock a device.
+  Expect: it is pushed off as before ("The Soul-Goo pushes the ... off.").
+  Do: with Nicole in the Red outfit (The Pure Goo Suit stage 70+), start combat.
+  Expect: her Light Red Soul-Goo Hood appears, not the Black Soul-Goo Hood; it comes off after combat and
+      the 10 s linger unless the adventure still needs it.
+
 Report
 ------
 Send back: the build version (the title line above), the SM steps that failed (number, the exact

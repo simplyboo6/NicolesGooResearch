@@ -700,6 +700,12 @@ String Function AutonomousKey(String asName) Global
     return "GooBelt.Autonomous." + asName
 EndFunction
 
+; Real time the player last used the Concentrated Black Goo. The Soul-Goo monitor treats the Abadon devices the goo
+; locks as the player's own action for a short window, instead of pushing them off.
+String Function PlayerGooCausedKey() Global
+    return "GooBelt_PlayerGooCaused"
+EndFunction
+
 ; Set on the player (1) around the bondage monitor's own LockDevice calls; GooBelt_EquipScript refuses the bondage items
 ; without it.
 String Function BondageEquipAuthorizedKey() Global

@@ -574,8 +574,14 @@ Bool Function IsNicoleSetPiece(Form akItem)
             || akItem == NicoleWardedLegCuffsInventory || akItem == NicoleWardedLegCuffsRendered
             return True
         endif
-        if IsHoodDue() && (akItem == NicoleBlackHoodInventory || akItem == NicoleBlackHoodRendered)
-            return True
+        if IsHoodDue()
+            if IsRedOutfitDue()
+                if akItem == NicoleLightRedHoodInventory || akItem == NicoleLightRedHoodRendered
+                    return True
+                endif
+            elseif akItem == NicoleBlackHoodInventory || akItem == NicoleBlackHoodRendered
+                return True
+            endif
         endif
         if IsRedOutfitDue()
             return akItem == NicoleRedCatsuitInventory || akItem == NicoleRedCatsuitRendered \
@@ -887,7 +893,12 @@ Function EquipNicoleSet()
             WearNicolePiece(loc_nicole, NicoleRedGlovesInventory, NicoleRedGlovesRendered, True)
             WearNicolePiece(loc_nicole, NicoleRedBootsInventory, NicoleRedBootsRendered, True)
         endif
-        WearNicolePiece(loc_nicole, NicoleBlackHoodInventory, NicoleBlackHoodRendered, IsHoodDue())
+        if loc_redDue
+            WearNicolePiece(loc_nicole, NicoleBlackHoodInventory, NicoleBlackHoodRendered, False)
+            WearNicolePiece(loc_nicole, NicoleLightRedHoodInventory, NicoleLightRedHoodRendered, IsHoodDue())
+        else
+            WearNicolePiece(loc_nicole, NicoleBlackHoodInventory, NicoleBlackHoodRendered, IsHoodDue())
+        endif
     elseif IsWardedSetDue()
         ; In her robes she wears the Warded belt, bra, collar and cuffs; the Goo-Steel belt and bra come off first (see above).
         WearNicolePiece(loc_nicole, NicoleGooSteelBeltInventory, NicoleGooSteelBeltRendered, False)
@@ -980,7 +991,14 @@ EndFunction
 ; Light armored hood while IsHoodDue says so, with the old Black hood and the other colors' hoods taken off first.
 Function ApplyNicoleHood(Actor akNicole)
     if !AreNicoleControlsUnlocked()
-        WearNicolePiece(akNicole, NicoleBlackHoodInventory, NicoleBlackHoodRendered, IsHoodDue())
+        ; The Red outfit wears the Light Red hood; the Black hood belongs to the Black Soul-Goo outfit only.
+        if IsRedOutfitDue()
+            WearNicolePiece(akNicole, NicoleBlackHoodInventory, NicoleBlackHoodRendered, False)
+            WearNicolePiece(akNicole, NicoleLightRedHoodInventory, NicoleLightRedHoodRendered, IsHoodDue())
+        else
+            WearNicolePiece(akNicole, NicoleLightRedHoodInventory, NicoleLightRedHoodRendered, False)
+            WearNicolePiece(akNicole, NicoleBlackHoodInventory, NicoleBlackHoodRendered, IsHoodDue())
+        endif
         return
     endif
     WearNicolePiece(akNicole, NicoleBlackHoodInventory, NicoleBlackHoodRendered, False)
@@ -999,8 +1017,9 @@ Function RemoveNicoleSoulGooBelts(Actor akNicole)
     WearNicolePiece(akNicole, NicoleSoulGooBeltWhiteInventory, NicoleSoulGooBeltWhiteRendered, False)
 EndFunction
 
-; Takes off every suit piece only the chosen set wears (the Light Black and White pieces, the Light Red hood), so a divorce hands her back to
-; the stage-based set. The Light Red catsuit, gloves and boots are the stage-based Red outfit's own pieces and stay in its branch.
+; Takes off every suit piece only the chosen set or the Red outfit wears (the Light Black and White pieces, the Light Red hood), so a divorce hands her back to
+; the stage-based set. The Red branch re-wears its own Light Red hood afterwards; the Light Red catsuit, gloves and boots are the stage-based Red
+; outfit's own pieces and stay in its branch.
 Function RemoveNicoleChosenOnlySuit(Actor akNicole)
     WearNicolePiece(akNicole, NicoleLightBlackCatsuitInventory, NicoleLightBlackCatsuitRendered, False)
     WearNicolePiece(akNicole, NicoleLightBlackGlovesInventory, NicoleLightBlackGlovesRendered, False)
