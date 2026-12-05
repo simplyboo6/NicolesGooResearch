@@ -319,8 +319,8 @@ in `packaging/TESTPLAN.txt`. One reviewer pass run (2026-11-25), findings applie
   - [ ] In-game acceptance (TESTPLAN AM1-AM18): options, early release while belted, strictness/confinement, danger pause,
     Pet/linger/abort, UD plug widgets, Warded hold/bonuses, the level/days gold reward (including Favor-bought days) with
     no forced orgasm, keyless belt removal, save/reload and the debug triggers.
-- [ ] **Dwemer Control (`docs/spec/quests/dwemer-control.md`):** spec written; not built. The post-Pure-Goo-Suit
-  research question starts the visible quest; the implant is findable in the Alftand Animonculory chest from game start;
+- [ ] **Dwemer Control (`docs/spec/quests/dwemer-control.md`):** spec written; not built. The research question
+  unlocks at Goo Protection stage 70 (the bra-topic timing) and starts the visible quest; the implant is findable in the Alftand Animonculory chest from game start;
   the found-first conversation lives on the hidden manager quest; the implant carries one **Dwemer Implant** enchantment
   with three visible Fortify effects (+50 Health, Magicka and Stamina).
   - [x] Spec: Alftand chest and manager quest, merged research topic, found-first/final conversation, visible stages
@@ -1673,6 +1673,10 @@ conditions and fragment code: `docs/nicoles-ring-probes.md`. HearthFires/Dawngua
 - **Console install:** `player.additem` + `player.equipitem` locks through UD, or `cqf GooBelt_InitQuest InstallImplant` calls `zadLibs.LockDevice` (`zadlibs_UDPatch.psc:36`, which adds the inventory item when missing at `:121-123`).
 - **Orgasm rate does not raise arousal (verified in UD's native source, 2026-11-29):** `UpdateArousal` applies only `ArousalRate * ArousalRateMult` (`UnforgivingDevicesNative/src/OrgasmSystem/OrgasmData.cpp:399-404`), while `CalculateOrgasmRate` returns a positive orgasm rate only when arousal is at least `Arousal.fOrgasmThreshold` (default 35) and feeds `CalculateOrgasmProgress`, not arousal (`:538-556`, `:513`). Auto relief deliberately adds orgasm rate only, so it does not raise arousal; Denial adds both rates and holds the prevent-orgasm bit. The implant's strength 1-5 maps to UD's vibrator keywords 10/25/40/65/85 (VeryWeak, Weak, Vibrating, Strong, VeryStrong) and uses UD's `UD_ArousalMultiplier`/`UD_VibrationMultiplier`; strength 3 equals a standard vibrating piercing (0.05/0.10 defaults give 2.0 A/s and 4.0 O/s). Auto shock triggers on `GetOrgasmProgress(actor, 1) > 0.30`; Denial uses the 0.90 edge and 0.50 resume.
 - **Denial's orgasm lock and Auto relief's stop (verified in `OrgasmSystem.psc`):** `eOfPreventOrgasm` is flag `0x1` (`OrgasmSystem.psc:91`), read/written with the `GetOrgasmFlags`/`SetOrgasmFlags` natives (`:126-127`). The implant holds that bit for the whole Denial mode, reasserts it on load and each Denial update, and clears only its own bit on exit. Auto relief records `GetOrgasmingCount` (`:120`) when it starts its max-strength orgasm-rate change and stops when the count increases or `IsOrgasming` is true. Shock drops arousal and orgasm progress through the fixed-key timed change; no health damage.
+
+### Weightless quest devices
+
+- **Nicole's Ring and the Dwemer Implant add no carry weight:** both ARMO records weigh 0. The ring uses `DeviceSpec.Weightless` (0 on both records, `Records/Items/DeviceTypes.cs`, `Records/Items/DeviceFactory.cs`); the implant is set to 0 directly (`Records/Items/Implant.cs`). `NicoleMarriageVerifier.Ring` and `ImplantVerifier` assert it.
 
 ### MCM and implant review fixes (0.3.181)
 

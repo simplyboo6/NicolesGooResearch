@@ -120,7 +120,7 @@ then travel with the player.
 - **"A soul gem conduit might do it, or forcing enough exposure."**
 
 The prompt was renamed from "Where do you think the research could go from here?" by the merge with
-the post-suit Dwemer research question. After The Pure Goo Suit completes, the same topic gains the
+the Dwemer research question. From Goo Protection stage 70, the same topic gains the
 five-line question that starts [Dwemer Control](quests/dwemer-control.md); the old three lines and
 the Goo Evolution offer remain before Goo Evolution starts.
 

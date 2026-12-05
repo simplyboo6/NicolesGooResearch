@@ -314,6 +314,7 @@ the vanilla INFO it mirrors, without the voice-type check.
   - Description: "Bound to the wards in Nicole's collar. It's impossible to remove."
   - Built through `DeviceFactory` with `NoLocks`, `KeyUnlockable` false and `zad_QuestItem`. It
     is sealed: `SealMenu` hides Locks, key, lockpick and repair.
+  - Both records weigh nothing, so the ring never adds to the player's carry weight.
 - **Device type.** A new keyword `GooBelt_DeviousRing` is the `zad_DeviousDevice` property, not a
   `zad_Devious*` type:
   - A real type would block or swap real devices, because

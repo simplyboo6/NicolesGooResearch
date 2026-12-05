@@ -9,6 +9,7 @@ path below. There is no recipe.
 
 - **Slotless.** The inventory and rendered armors and the ArmorAddon all have empty biped flags.
   The worn model is invisible; the inventory/ground and rendered world model is the vanilla Centurion Dynamo Core (`Clutter\Dwemer\CenturionDynamoCore01.nif`), unscaled.
+- **Weightless.** Both records weigh nothing, so the implant never adds to the player's carry weight.
 - **Any gender.** It uses `OrgasmSystem`'s default ero zone (`0x200`); no gender check.
 - **Permanent.** It has no ordinary removal route: no menu entry, key, lockpick, repair or jail
   route. It is removed by the MCM Debug-page **Remove Dwemer Implant** action through the authorized removal path; UD's debug

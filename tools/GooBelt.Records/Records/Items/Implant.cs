@@ -22,7 +22,7 @@ internal static partial class Items
             "Dwemer Implant",
             "A Dwemer centurion core implanted under the skin. It can be set to arouse, to force a climax, or to shock.",
             value: 250,
-            weight: 0.5f,
+            weight: 0f,
             firstPersonFlags: (BipedObjectFlag)0);
 
         SetKeywords(

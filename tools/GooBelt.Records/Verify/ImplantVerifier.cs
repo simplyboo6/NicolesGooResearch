@@ -32,6 +32,8 @@ internal static class ImplantVerifier
             && !string.IsNullOrWhiteSpace(inventory.Description?.String));
         context.Check("the implant inventory and rendered records have no body slot",
             inventory.BodyTemplate?.FirstPersonFlags == 0 && rendered.BodyTemplate?.FirstPersonFlags == 0);
+        context.Check("the implant never adds to carry weight (both records weigh nothing)",
+            inventory.Weight == 0f && rendered.Weight == 0f);
         context.Check("the implant world models are the unscaled Centurion Dynamo Core on both records",
             new[] { inventory, rendered }.All(armor =>
                 armor.WorldModel?.Male?.Model?.File.GivenPath == Items.ImplantModelPath

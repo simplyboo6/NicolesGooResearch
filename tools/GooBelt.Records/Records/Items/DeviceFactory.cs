@@ -206,7 +206,7 @@ internal static partial class Items
             // unverified).
             spec.Nameless || string.IsNullOrEmpty(spec.Description) ? null : spec.Description,
             value: 250,
-            weight: spec.Armour?.Weight ?? 1.5f,
+            weight: spec.Weightless ? 0f : (spec.Armour?.Weight ?? 1.5f),
             firstPersonFlags: (BipedObjectFlag)0,
             armorType: spec.Armour?.Type ?? ArmorType.Clothing,
             // Shown on the item card only: the game ignores the rating of a slotless record (verified in game), so it
@@ -284,7 +284,7 @@ internal static partial class Items
             name: null,
             description: null,
             value: 275,
-            weight: spec.Armour is null ? 5f : 0f,
+            weight: spec.Weightless ? 0f : (spec.Armour is null ? 5f : 0f),
             firstPersonFlags: kind.RenderedSlot,
             armorType: spec.Armour?.Type ?? ArmorType.Clothing,
             armorRating: spec.Armour?.Rating ?? 0f);

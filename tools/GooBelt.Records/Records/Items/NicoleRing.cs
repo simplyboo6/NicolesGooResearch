@@ -39,7 +39,8 @@ internal static class NicoleRing
         ObeysWardedLockout: false,
         NoLocks: true,
         KeyUnlockable: false,
-        SpecialMenu: FormIds.ControlsMainMsg);
+        SpecialMenu: FormIds.ControlsMainMsg,
+        Weightless: true);
 }
 
 internal static partial class Items

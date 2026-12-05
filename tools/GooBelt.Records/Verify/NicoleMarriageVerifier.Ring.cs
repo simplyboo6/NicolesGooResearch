@@ -59,6 +59,8 @@ internal static partial class NicoleMarriageVerifier
         context.Check("the ring rendered record is nameless like the other rendered devices", string.IsNullOrEmpty(rendered.Name?.String));
         context.Check("the ring ARMO records have no biped flags",
             inventory.BodyTemplate?.FirstPersonFlags == 0 && rendered.BodyTemplate?.FirstPersonFlags == 0);
+        context.Check("the ring never adds to carry weight (both records weigh nothing)",
+            inventory.Weight == 0f && rendered.Weight == 0f);
         context.Check($"the ring's world models are the vanilla gold ring {RingModel} on both records",
             new[] { inventory, rendered }.All(armor =>
                 armor.WorldModel?.Male?.Model?.File.GivenPath == RingModel && armor.WorldModel?.Female?.Model?.File.GivenPath == RingModel));

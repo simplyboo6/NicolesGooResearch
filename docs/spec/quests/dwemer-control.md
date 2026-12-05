@@ -1,25 +1,23 @@
 # Dwemer Control quest
 
-Follows [The Pure Goo Suit](the-pure-goo-suit.md). The Dwemer Implant
+Unlocks after the Goo-Steel belt test, when [Goo Protection](goo-protection.md) reaches stage 70 (the
+same timing as the bra-unlock topic), not after The Pure Goo Suit. The Dwemer Implant
 ([implant](../devices/implant.md)) is findable in Alftand from the start of a game, whether or not
 Nicole's research has pointed the player there. Taking it installs it and grants the three Fortify
 effects it carries. The journal quest **Dwemer Control** is visible only when the player asks Nicole
-about her research after The Pure Goo Suit; the found-first path is a conversation, not a quest.
+about her research after Goo Protection stage 70; the found-first path is a conversation, not a quest.
 
-Dialogue rules follow [Goo Protection](goo-protection.md#dialogue-style-and-line-lengths): each
-response is at most 150 characters, each player topic at most 80, and each response is one or two
-short sentences (roughly 15–30 words). There is no comma ban. Player lines are in **bold**. New
-lines use American spelling.
+Dialogue rules and formatting follow [Goo Protection](goo-protection.md#dialogue-style-and-line-lengths).
 
 ## Locked decisions
 
 | Decision | Value |
 | --- | --- |
 | Ruin | **Alftand Animonculory** (`Skyrim.esm` `0x056C1B`), the unlocked chest in the entry bedroom |
-| Quest start | Only from the post-suit research topic; the found-first conversation never starts a visible quest |
+| Quest start | Only from the research topic (Goo Protection stage 70+); the found-first conversation never starts a visible quest |
 | Manager | Hidden Start Game Enabled `GooBelt_DwemerControlMonitor`, with the final conversation on its own dialogue view |
 | Research topic | Merged into the existing `GooBelt_NicoleResearchTopic`, prompt **"Where will your research go from here?"** |
-| Found-first timing | Available after The Pure Goo Suit completes |
+| Found-first timing | Available from Goo Protection stage 70 (same as the bra-unlock topic) |
 | Wellness | One constant **Dwemer Implant** enchantment with three visible Fortify effects (+50 Health, Magicka, Stamina) |
 | Removal | The MCM Debug Remove destroys the implant and the enchantment; Stop only stops the implant's modes |
 | Voice | Ten new Nicole lines; one mood per INFO |
@@ -130,7 +128,6 @@ A new INFO, `GooBelt_DwemerResearchInfo`, is added to the same topic, branch and
 view. It is offered only when all of the following hold:
 
 - `GooProtection` is at stage 70 or later;
-- `GooBelt_PureGooSuit` is at stage 100;
 - `GooBelt_DwemerImplantFound` is 0;
 - the player holds neither `GooBelt_Implant_Inventory` nor `GooBelt_Implant_Rendered`;
 - `GooBelt_DwemerControl` is not running;
@@ -165,7 +162,7 @@ visible quest. `GooBelt_DwemerImplantTopic` is a top-level player topic on
 
 It is offered only when all of the following hold:
 
-- `GooBelt_PureGooSuit` is at stage 100 (the first quest the player does with Nicole);
+- `GooProtection` is at stage 70 or later (the same timing as the bra-unlock topic);
 - `GooBelt_DwemerImplantFound` is 1;
 - `GooBelt_DwemerImplantDiscussed` is 0;
 - the speaker is Nicole;
@@ -176,7 +173,7 @@ Its five responses are:
 - "It seems the Dwemer did try other methods to control the Snow Elves."
 - "I'm not sure how you can remove it. If you even can."
 - "At least it doesn't seem to be hurting you."
-- "It's completely fascinating, but I hoped for something more scholarly than permanent."
+- "It's completely fascinating, but hard to study something I can't reach."
 - "I'm sorry I can't be more help."
 
 The response works for both paths: it is Nicole's deduction from the device, so it does not assume
@@ -208,9 +205,9 @@ Quest description:
 
 | Stage | Trigger | Objective | Log |
 | --- | --- | --- | --- |
-| 10 | The post-suit research INFO finishes | Search the Alftand Animonculory for anything unusual (target: Chest) | Nicole's old tome points to Alftand. She thinks the Dwemer may have tried to control the Snow Elves. |
-| 20 | The manager acquires the implant while the quest is running | Talk to Nicole (target: Nicole) | I found a strange Dwemer device in a chest. It's under my skin now. I should tell Nicole. |
-| 100 | The final conversation's `OnEnd` | none | Nicole thinks the Dwemer did try to control the Snow Elves. The device is part of me now. |
+| 10 | The research INFO finishes | Search the Alftand Animonculory for anything unusual (target: Chest) | Nicole's old tome points to Alftand. She thinks the Dwemer may have tried other things to control the Snow Elves. |
+| 20 | The manager acquires the implant while the quest is running | Talk to Nicole (target: Nicole) | I found a strange Dwemer device in a chest. It's under my skin now. Nicole might know something. |
+| 100 | The final conversation's `OnEnd` | none | Nicole thinks the device was an attempt to control the Snow Elves. The device is part of me now. |
 
 Quest aliases:
 
@@ -223,13 +220,10 @@ The stage-10 marker points at the chest. The stage-20 marker points at Nicole. T
 alias and no location alias; the objective text names Alftand and the Animonculory directly. A
 console `setstage` changes the stage but runs no script logic.
 
-## Dialogue style and line lengths
+## Line lengths of the new lines
 
-The rules are the ones in [Goo Protection](goo-protection.md#dialogue-style-and-line-lengths):
-150 characters per response, 80 per player topic, one or two short sentences (roughly 15–30 words),
-split long exposition across responses. There is no 100-character sentence rule and no
-comma-avoidance rule in this repo. `DialogueVerifier` enforces the 150/80 limits
-(`Verify/DialogueVerifier.cs:245-249`). The new lines are all within them:
+`DialogueVerifier` enforces the shared limits (`Verify/DialogueVerifier.cs:245-249`). All new lines
+are within them:
 
 | Speaker | Line | Length |
 | --- | --- | --- |
@@ -241,14 +235,14 @@ comma-avoidance rule in this repo. `DialogueVerifier` enforces the 150/80 limits
 | Nicole | It seems the Dwemer did try other methods to control the Snow Elves. | 68 |
 | Nicole | I'm not sure how you can remove it. If you even can. | 52 |
 | Nicole | At least it doesn't seem to be hurting you. | 43 |
-| Nicole | It's completely fascinating, but I hoped for something more scholarly than permanent. | 85 |
+| Nicole | It's completely fascinating, but hard to study something I can't reach. | 71 |
 | Nicole | I'm sorry I can't be more help. | 31 |
 | Player | Where will your research go from here? | 38 |
 | Player | Something dug under my skin... | 30 |
 
 The three popups are `Message` records, not dialogue responses, so the 150-character rule does not
 apply to them. The voice rule still applies: all responses of one INFO share one mood. The initial
-post-suit INFO is voiced in one mood (proposed `curious`); the final INFO is voiced in one mood
+research INFO is voiced in one mood (proposed `curious`); the final INFO is voiced in one mood
 (proposed `wry`). The existing research INFO and Evolution offer keep their current moods. Any
 Papyrus display literal in the new scripts contains a space or punctuation, per `AGENTS.md`.
 
@@ -294,10 +288,10 @@ unchanged. The manager quest is hidden; the visible quest is the only journal en
 - Save/reload at every stage; the found and discussed globals, the chest item, the quest stage and
   the enchantment all persist. The manager is Start Game Enabled and the ticker restores a missing
   manager on an older save.
-- Found first after the suit: the chest item works, the popups play, the final topic appears, no
-  visible quest is created, and the conversation plays once.
-- Found first before the suit: the implant works, but the final topic waits for
-  `GooBelt_PureGooSuit` stage 100. The research INFO is hidden by the found global.
+- Found first after Goo Protection stage 70: the chest item works, the popups play, the final topic
+  appears, no visible quest is created, and the conversation plays once.
+- Found first before Goo Protection stage 70: the implant works, but the final topic waits for
+  Goo Protection stage 70. The research INFO is hidden by the found global.
 - Asked first, then found: the quest is at stage 10, the manager advances it to 20, and the final
   topic completes it.
 - Found first, then asked: the research INFO is hidden by the found global; only the final
@@ -339,7 +333,7 @@ enchantment and its three effects, and the script properties. Existing verifiers
 - `WardedMenuVerifier`: messages 25 → 28.
 - `DialogueVerifier`: the research topic has three INFOs; the "every research INFO requires Goo
   Evolution stage 0" assertion is narrowed to the original INFO and the offer; the new prompt and
-  the post-suit INFO conditions/lines/fragment are asserted; the final topic joins the
+  the research INFO conditions/lines/fragment are asserted; the final topic joins the
   progress-topic priority list. The Goo Protection view stays at eleven branches; the manager view
   adds the twenty-eighth top-level branch.
 - `ImplantVerifier`: asserts the Dwemer Implant enchantment, the three Fortify effects, +50
@@ -357,20 +351,20 @@ enchantment and its three effects, and the script properties. Existing verifiers
 Test IDs will be added to `docs/testplan-full.txt`, and the shipped smoke test will get a short
 checked step, when the feature is built. The core checks:
 
-- DC1: post-suit, ask **"Where will your research go from here?"** — five lines, quest starts,
+- DC1: after Goo Protection stage 70, ask **"Where will your research go from here?"** — five lines, quest starts,
   marker points into the Alftand Animonculory chest.
 - DC2: take the implant — the three popups appear after the chest menu closes, the implant equips,
   the three Fortify effects show with source **Dwemer Implant**, and the quest reaches stage 20.
 - DC3: talk to Nicole with **"Something dug under my skin..."** — five lines, quest completes.
-- DC4: found first after the suit — no visible quest, final topic appears once, no quest is created.
-- DC5: found first before the suit — final topic waits for stage 100.
+- DC4: found first after Goo Protection stage 70 — no visible quest, final topic appears once, no quest is created.
+- DC5: found first before Goo Protection stage 70 — final topic waits for stage 70.
 - DC6: asked first then found — stage 10 → 20, final conversation completes.
 - DC7: chest reset before/after taking — one copy is restored before, none after.
 - DC8: save/reload at stages 0/10/20/100 and with the implant worn.
 - DC9: MCM Install, Stop and Remove; console `cqf GooBelt_InitQuest InstallImplant`; the +50 shows
   and disappears with the implant; Stop leaves it.
 - DC10: the merged research topic's old lines/Evolution offer still work before Goo Evolution; the
-  post-suit lines work after the suit; "Do you have any other ideas for your research?" is unchanged.
+  research lines work after Goo Protection stage 70; "Do you have any other ideas for your research?" is unchanged.
 - DC11: console stage/global jumps and the `Found`/`Discussed` overrides.
 - DC12: gagged/follower/away Nicole, a belted player, and a console-started visible quest before
   Nicole is enabled.
@@ -390,7 +384,7 @@ player.equipitem <GooBelt_Implant_Inventory>
 
 ## Voice
 
-Ten new Nicole responses: the five post-suit research lines and the five final lines. Each INFO gets
+Ten new Nicole responses: the five research lines and the five final lines. Each INFO gets
 one mood; the proposal is `curious` for the research INFO and `wry` for the final INFO. The rows go
 in `tools/voice/nicole-moods.tsv`, the manifest is regenerated with the records tool, and the audio
 files are generated with `tools/generate-voice.sh` and committed. The existing research INFO and

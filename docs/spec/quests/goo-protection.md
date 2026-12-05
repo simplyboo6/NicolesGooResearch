@@ -278,7 +278,7 @@ All GooBelt FormIDs are fixed in `tools/GooBelt.Records/Data/FormIds.cs`; the ru
 - `GooBelt_NicoleGooDoneTopic` (stage 65, Blocking: Nicole speaks first, no player prompt; [Blocking quest lines](../conventions.md#blocking-quest-lines))
 - `GooBelt_NicoleKeyTopic` (stage 70+, key sale)
 - `GooBelt_NicoleCheckInTopic` ("How are you doing? It must be lonely out here."; retired once The Pure Goo Suit reaches stage 100)
-- `GooBelt_NicoleResearchTopic` ("Where will your research go from here?"; after The Pure Goo Suit it also carries the Dwemer Control post-suit INFO)
+- `GooBelt_NicoleResearchTopic` ("Where will your research go from here?"; from stage 70 it also carries the Dwemer Control research INFO)
 - `GooBelt_NicoleKeyLoreTopic` ("Why does the key need a soul gem?")
 - `GooBelt_NicoleBraTopic` (stage 70+, "Do you know how to make a goo-steel chastity bra to block piercings?")
 

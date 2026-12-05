@@ -62,7 +62,9 @@ internal sealed record DeviceSpec(
     // reports this name to UD's menus instead.
     bool Nameless = false,
     // Set only on the Warded arm cuffs: the piece whose Special menu offers to release the arms while the cuffs tie them.
-    bool TiesArms = false);
+    bool TiesArms = false,
+    // Set on Nicole's ring: both records weigh nothing, so it never adds to the player's carry weight.
+    bool Weightless = false);
 
 internal enum QuestLock
 {
