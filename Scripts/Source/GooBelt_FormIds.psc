@@ -31,6 +31,11 @@ Int Function UdMainId() Global
     return 0x15E73C
 EndFunction
 
+; Unforgiving Devices' Concentrated Black Goo ingredient. [UnforgivingDevices.esp]
+Int Function ConcentratedGooId() Global
+    return 0x1553DF
+EndFunction
+
 ; The Warded monitor quest. [GooBelt.esp]
 Int Function WardedMonitorId() Global
     return 0x86B

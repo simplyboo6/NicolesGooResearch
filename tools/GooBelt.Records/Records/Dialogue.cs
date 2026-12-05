@@ -302,7 +302,7 @@ internal static partial class Dialogue
             "GooBelt_NicoleResearchInfo",
             FormIds.NicoleResearchTopic,
             FormIds.NicoleResearchInfo,
-            "Where do you think the research could go from here?",
+            "Where will your research go from here?",
             "The goo-infused belt seems to react to plugs and piercings. It gets warmer and resonates slightly.",
             "I'm curious to explore that and strengthen it. It could even repel other devices in the future.",
             "A soul gem conduit might do it, or forcing enough exposure.");

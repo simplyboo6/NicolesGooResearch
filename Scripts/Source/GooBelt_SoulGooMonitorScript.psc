@@ -51,7 +51,7 @@ Float Property StaleBusySeconds = 150.0 AutoReadOnly
 ; The player's deliberate equips: a device the player equips from the inventory or a container menu is stamped with the
 ; real time (StorageUtil float on the player, one key per inventory form) and is not blocked while the stamp is recent.
 String Property DeliberateKey = "GooBelt_DeliberateEquip" AutoReadOnly
-Float Property DeliberateSeconds = 30.0 AutoReadOnly
+Float Property DeliberateSeconds = 60.0 AutoReadOnly
 
 ; True while ProcessBlocks drains the queue. A save can be made mid-drain, and loading it resumes that thread from the
 ; save, so a _blocking in a save belongs to a thread the same save resumes. Setup clears it anyway, since the resumed
@@ -362,7 +362,12 @@ EndFunction
 ; Marks the player's use of the Concentrated Black Goo. The Abadon devices its effect locks are the player's own action,
 ; not another actor's lock, so IsPlayerGooCaused spares them while they lock.
 Function NotePlayerGoo(Form akBaseObject)
-    if !akBaseObject || !ConcentratedGoo || akBaseObject != ConcentratedGoo
+    Ingredient loc_goo = ConcentratedGoo
+    if !loc_goo
+        loc_goo = GooBelt_Utils.ConcentratedGoo()
+        Debug.Trace("GooBelt: the ConcentratedGoo property was empty; resolved the goo ingredient by FormID")
+    endif
+    if !akBaseObject || !loc_goo || akBaseObject != loc_goo
         return
     endif
     StorageUtil.SetFloatValue(Game.GetPlayer(), GooBelt_Utils.PlayerGooCausedKey(), Utility.GetCurrentRealTime())

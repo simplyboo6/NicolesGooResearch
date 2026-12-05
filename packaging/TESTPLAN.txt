@@ -167,7 +167,7 @@ Goo Evolution and the Warded set (~7 min)
 -----------------------------------------
 
 SM6 — Goo Evolution (~4 min)  (save first)
-  Do: ask Nicole "Where do you think the research could go from here?" and choose "Okay" while the belt
+  Do: ask Nicole "Where will your research go from here?" and choose "Okay" while the belt
       from SM3 is still on. Then run UD MCM > Debug > "Unlock all", `set GooBelt_EvolutionThresholdOverride
       to 10`, ask again and choose "Okay". Walk to Nicole and talk to her (she speaks first; no prompt).
       Try the Soul Key on the belt. Then `tgm`, `player.placeatme 001091B9` and let the mage burn you

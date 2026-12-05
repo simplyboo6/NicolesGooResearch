@@ -1168,8 +1168,8 @@ threshold to 10), `getstage GooBelt_GooEvolution`, `setstage GooBelt_GooEvolutio
 `GooBelt:` lines in Papyrus.0.log.
 
 E1 — Offer and refusal
-  Do: with stage 70+ and Goo Evolution not started, ask Nicole "Where do you think the research could
-      go from here?".   Expect: her three original lines, then "Actually, I have an experiment I want
+  Do: with stage 70+ and Goo Evolution not started, ask Nicole "Where will your research go
+      from here?".   Expect: her three original lines, then "Actually, I have an experiment I want
       to try if you're willing?" with the replies "Okay" and "Maybe later".
   Do: choose "Okay" (unrestrained), then talk to Nicole again.   Expect: the research topic is gone for
       good (it is not offered while the quest runs, nor after it completes).
@@ -1225,8 +1225,8 @@ E8 — Completion
       and can be removed through Unforgiving Devices, no lockout or Trapped in Wards starts,
       UD's HUD icons stay correct, "Nicole's findings have unlocked the Warded Goo-Steel recipes." shows once the
       dialogue menu has closed (log: GooBelt_WardedRecipesUnlocked set to 1), the five
-      recipes appear at a forge, the quest completes with the final log entry, and "Where do you think
-      the research could go from here?" no longer appears; "Do you have any other ideas for your
+      recipes appear at a forge, the quest completes with the final log entry, and "Where will your
+      research go from here?" no longer appears; "Do you have any other ideas for your
       research?" does and answers "I'm working with the idea of shaping the heated goo using a soul
       gem without metal to make something more comfortable." The Soul Key works on Warded pieces
       again (subject to the Warded removal lockout).

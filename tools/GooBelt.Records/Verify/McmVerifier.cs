@@ -128,6 +128,8 @@ internal static class McmVerifier
             tick.Contains("FastTick()", StringComparison.Ordinal)
             && tick.Contains("RegisterForSingleUpdate(1.0)", StringComparison.Ordinal)
             && tick.Contains("OnPlayerLoadGame()", StringComparison.Ordinal)
-            && tick.Contains("GetItemCount(ImplantRendered) > 0", StringComparison.Ordinal));
+            && tick.Contains("GetItemCount(ImplantRendered) > 0", StringComparison.Ordinal)
+            && tick.Contains("DwemerControlMonitor()", StringComparison.Ordinal)
+            && tick.Contains("IsRunning()", StringComparison.Ordinal));
     }
 }

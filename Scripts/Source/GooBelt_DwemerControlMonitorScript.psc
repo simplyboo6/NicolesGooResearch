@@ -55,6 +55,11 @@ Function OnPlayerItemAdded(Form akBaseObject)
     if !akBaseObject || akBaseObject != ImplantInventory || !DwemerImplantFound || DwemerImplantFound.GetValueInt() == 1
         return
     endif
+    RequestAcquire()
+EndFunction
+
+; Starts the acquisition sequence once; OnUpdate polls until a container menu closes.
+Function RequestAcquire()
     if _acquiring
         return
     endif
@@ -65,6 +70,7 @@ EndFunction
 ; Adds exactly one implant to the Alftand chest when it is still findable and the player holds neither copy.
 Function EnsureChestItem()
     if !DwemerImplantFound || DwemerImplantFound.GetValueInt() == 1 || !ImplantInventory
+        Debug.Trace("GooBelt: not seeding the Alftand chest; the implant is already found or the record is missing")
         return
     endif
     Actor loc_player = Game.GetPlayer()
@@ -76,6 +82,7 @@ Function EnsureChestItem()
     endif
     ObjectReference loc_chest = ChestAlias.GetReference()
     if !loc_chest
+        Debug.Trace("GooBelt: not seeding the Alftand chest; the chest alias is empty")
         return
     endif
     if loc_chest.GetItemCount(ImplantInventory) == 0
@@ -90,20 +97,28 @@ Function EnsureFound()
     if !loc_player || !DwemerImplantFound || !ImplantRendered
         return
     endif
-    if loc_player.GetItemCount(ImplantRendered) == 0
+    if loc_player.GetItemCount(ImplantRendered) > 0
+        if DwemerImplantFound.GetValueInt() == 0
+            DwemerImplantFound.SetValue(1)
+            Debug.Trace("GooBelt: the worn Dwemer Implant sets the found state on load")
+        endif
+        AdvanceToFound()
         return
     endif
-    if DwemerImplantFound.GetValueInt() == 0
-        DwemerImplantFound.SetValue(1)
-        Debug.Trace("GooBelt: the worn Dwemer Implant sets the found state on load")
+    if DwemerImplantFound.GetValueInt() == 0 && ImplantInventory && loc_player.GetItemCount(ImplantInventory) > 0
+        Debug.Trace("GooBelt: the inventory-only Dwemer Implant starts the acquisition sequence on load")
+        RequestAcquire()
     endif
-    AdvanceToFound()
 EndFunction
 
 ; The chest menu has closed: play the three popups around the lock, then set the found state.
 Function AcquireImplant()
     Actor loc_player = Game.GetPlayer()
-    if !loc_player || !ImplantInventory || !libs
+    if !loc_player || !ImplantInventory
+        return
+    endif
+    if !libs
+        Debug.Trace("GooBelt: the Dwemer Implant cannot lock; zadLibs is missing")
         return
     endif
     if DwemerImplantFound && DwemerImplantFound.GetValueInt() == 1

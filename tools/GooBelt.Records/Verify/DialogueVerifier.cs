@@ -339,6 +339,8 @@ internal static class DialogueVerifier
         var dwemerResearch = research?.Responses.SingleOrDefault(info => info.EditorID == "GooBelt_DwemerResearchInfo");
         var pureGooSuit = mod.Quests.SingleOrDefault(quest => quest.EditorID == "GooBelt_PureGooSuit");
         context.Check("research topic has the Dwemer Control INFO, the offer and the original INFO", research?.Responses.Count == 3 && dwemerResearch is not null);
+        context.Check("the merged research topic prompt is the post-suit question",
+            research?.Name?.String == "Where will your research go from here?");
         context.Check("the Dwemer Control research INFO is ordered first, then the offer, then the original",
             research is not null && dwemerResearch is not null && offer is not null && original is not null
             && research.Responses.ToList().IndexOf(dwemerResearch) == 0
@@ -375,6 +377,11 @@ internal static class DialogueVerifier
             && finalTopic.Subtype == DialogTopic.SubtypeEnum.Custom
             && (int)finalTopic.Priority == 70
             && finalTopic.Branch.FormKeyNullable == FormIds.DwemerImplantBranch);
+        context.Check("the found-first topic prompt is the Dwemer implant line",
+            finalTopic?.Name?.String == "Something dug under my skin...");
+        var finalBranch = mod.DialogBranches.SingleOrDefault(branch => branch.FormKey == FormIds.DwemerImplantBranch);
+        context.Check("the found-first branch is top-level",
+            finalBranch?.Flags?.HasFlag(DialogBranch.Flag.TopLevel) == true);
         context.Check("the found-first INFO has its stage-70/global/discussed conditions, five lines and its fragment",
             finalInfo is not null
             && HasStage(finalInfo, main?.FormKey, CompareOperator.GreaterThanOrEqualTo, 70)

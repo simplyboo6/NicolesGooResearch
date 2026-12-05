@@ -236,7 +236,7 @@ internal static class SoulGooVerifier
             0f);
     }
 
-    public static void Verify(VerificationContext context)
+    public static void Verify(VerificationContext context, string repoRoot)
     {
         var mod = context.Mod;
         var sourcePath = Path.GetFullPath(GameForms.DeviousExpansionSource);
@@ -303,6 +303,15 @@ internal static class SoulGooVerifier
         VerifyNoHide(context);
         VerifyHideOnEquip(context);
         VerifyMonitor(context);
+
+        var monitorPath = Path.Combine(repoRoot, "Scripts", "Source", "GooBelt_SoulGooMonitorScript.psc");
+        context.Check("the Soul-Goo monitor source exists", File.Exists(monitorPath));
+        if (File.Exists(monitorPath))
+        {
+            var monitorSource = File.ReadAllText(monitorPath);
+            context.Check("the Soul-Goo monitor resolves the goo ingredient at runtime when the property is empty",
+                monitorSource.Contains("GooBelt_Utils.ConcentratedGoo()", StringComparison.Ordinal));
+        }
     }
 
     // Every device record outside the 24 armored pieces (their inventory records are enchantable, their rendered records carry the armor keywords) must stay un-enchantable, and the Skyrim.esm keywords the enchantability rests on must be the ones their

@@ -223,7 +223,7 @@ that locks onto an actor (the player or a follower) while that actor wears the c
 - Leaves alone a device the player caused: a DD inventory device the player equipped from the
   inventory or a container menu (the deliberate-equip stamp), and the UD Abadon devices the
   Concentrated Black Goo locks on the player (the player alias stamps the goo use; the Abadon
-  keywords `AbadonDevice_KW` and `AbadonPlugkw` are exempt for the same 30 real seconds). Devices
+  keywords `AbadonDevice_KW` and `AbadonPlugkw` are exempt for the same 60 real seconds). Devices
   another actor locks on the player are still pushed off; UD's and DD's lock events do not name the
   locker, so the exemption is limited to the goo's Abadon set.
 - Leaves alone a device a worn put-back cover blocks: the put-back belts (Warded, Goo Evolution, Goo-Steel, Soul-Goo,
@@ -238,7 +238,7 @@ that locks onto an actor (the player or a follower) while that actor wears the c
   and is one removal); gloves, mittens; boots, hobble skirts and ankle shackles; hood, gags and blindfolds. The Soul-Goo
   never blocks the removal of a plug or piercing.
 - Deliberate player equips are allowed: a DD inventory device (not ours) the player equips while the inventory or a
-  container menu is open is not removed (the player alias stamps it with `OnObjectEquipped`; the stamp counts for 30 real
+  container menu is open is not removed (the player alias stamps it with `OnObjectEquipped`; the stamp counts for 60 real
   seconds and is cleared on unlock). The equip succeeds whenever DD, UD and our own `CheckConflict` and the slots allow it
   (a plug under a belt stays refused by DD/UD itself; a pet suit is allowed). Traps, other mods' scripted locks and locks
   on other actors are still blocked, and a later scripted re-lock of the same device is blocked again.

@@ -238,5 +238,6 @@ internal static class GooSteelVerifier
         var script = quest.VirtualMachineAdapter?.Scripts.SingleOrDefault(candidate => candidate.Name == "GooBelt_InitScript");
         context.Check("init quest VMAD script", script is not null);
         context.Check("init quest RemovalToken", script is not null && context.ObjectProperty(script, "RemovalToken") == removalToken);
+        context.Check("init quest DwemerImplantFound", script is not null && context.ObjectProperty(script, "DwemerImplantFound") == FormIds.DwemerImplantFound);
     }
 }

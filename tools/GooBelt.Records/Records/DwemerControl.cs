@@ -90,6 +90,8 @@ internal static class DwemerControl
         effect.EditorID = editorId;
         effect.Name = name;
         effect.Description = description;
+        effect.MagicSkill = ActorValue.None;
+        effect.ResistValue = ActorValue.None;
         mod.MagicEffects.Add(effect);
     }
 

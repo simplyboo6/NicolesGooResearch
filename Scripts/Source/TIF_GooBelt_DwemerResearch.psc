@@ -4,6 +4,10 @@ Scriptname TIF_GooBelt_DwemerResearch extends TopicInfo
 Function Fragment_0(ObjectReference akSpeakerRef)
     GooBelt_DwemerControlMonitorScript loc_monitor = GooBelt_Utils.DwemerControlMonitor()
     if loc_monitor
+        if !loc_monitor.IsRunning()
+            loc_monitor.Start()
+            Debug.Trace("GooBelt: started the Dwemer Control manager from the research question")
+        endif
         loc_monitor.EnsureChestItem()
     endif
     Quest loc_quest = GooBelt_Utils.DwemerControlQuest()

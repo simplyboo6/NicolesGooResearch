@@ -68,6 +68,10 @@ internal static class ImplantVerifier
                     ActorValue: var found,
                 }
                 && found == actorValue);
+            context.Check($"the {actorValue} Fortify effect carries no magic skill or resist",
+                fortify is not null
+                && fortify.MagicSkill == ActorValue.None
+                && fortify.ResistValue == ActorValue.None);
         }
         context.Check("the implant world models are the unscaled Centurion Dynamo Core on both records",
             new[] { inventory, rendered }.All(armor =>

@@ -157,8 +157,8 @@ Goo Protection and the evolution quests:
   filled Black Soul Gem) but stay hidden until the Goo Evolution quest unlocks them. For
   testing, the console command `set GooBelt_WardedRecipesUnlocked to 1` unlocks them. The Warded
   belt does not advance the Goo Protection quest.
-- Goo Evolution quest (Goo Protection stage 70+): Nicole's lore topic "Where do you think the
-  research could go from here?" ends with an offer. "Okay" is refused while the player wears any
+- Goo Evolution quest (Goo Protection stage 70+): Nicole's lore topic "Where will your
+  research go from here?" ends with an offer. "Okay" is refused while the player wears any
   Devious Devices restraint ("Maybe later" changes nothing). Otherwise Nicole locks on a Cursed
   Inflatable Abadon Plug (Anal), a Cursed Inflatable Abadon Plug (Vaginal), Abadon Jeweled
   Piercings (Clitoral) and a special Goo-Steel Chastity Belt, in that order, and briefs the player
@@ -176,7 +176,7 @@ Goo Protection and the evolution quests:
   Unforgiving Devices) and unlocks the Warded recipes
   (the notification shows once the dialogue closes; the Warded belt is not handed to Nicole). A game day later Nicole wears
   the whole Warded set (belt, bra, collar, both cuffs) under her robes in place of her Goo-Steel
-  belt. After the quest, "Where do you think the research could go from here?" is replaced by "Do
+  belt. After the quest, "Where will your research go from here?" is replaced by "Do
   you have any other ideas for your research?". Test helper: `set
   GooBelt_EvolutionThresholdOverride to 10` makes the threshold 10 (0 restores the normal formula;
   it is read when the quest starts, so set it before saying "Okay").

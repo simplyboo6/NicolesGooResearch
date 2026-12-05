@@ -101,7 +101,7 @@ internal static class EspVerifier
         McmTextVerifier.Verify(context, VerifyPaths.RepoRoot());
         SuitDevicesVerifier.Verify(context);
         TrappedVerifier.Verify(context);
-        SoulGooVerifier.Verify(context);
+        SoulGooVerifier.Verify(context, VerifyPaths.RepoRoot());
         SoulGooRecipesVerifier.Verify(context);
         BondageVerifier.Verify(context);
         DeviceChecks.VerifyQuestItemFlags(context);

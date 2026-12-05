@@ -13,6 +13,12 @@ UDCustomDeviceMain Function UdMain() Global
         as UDCustomDeviceMain
 EndFunction
 
+; Unforgiving Devices' Concentrated Black Goo. Resolved at runtime for saves whose monitor script has no ConcentratedGoo
+; property filled; the property is still preferred where it exists.
+Ingredient Function ConcentratedGoo() Global
+    return Game.GetFormFromFile(GooBelt_FormIds.ConcentratedGooId(), GooBelt_FormIds.UnforgivingDevicesPlugin()) as Ingredient
+EndFunction
+
 GooBelt_WardedMonitorScript Function WardedMonitor() Global
     return Game.GetFormFromFile(GooBelt_FormIds.WardedMonitorId(), GooBelt_FormIds.GooBeltPlugin()) \
         as GooBelt_WardedMonitorScript

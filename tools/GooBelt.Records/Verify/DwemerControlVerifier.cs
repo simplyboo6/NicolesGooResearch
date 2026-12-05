@@ -16,7 +16,9 @@ internal static class DwemerControlVerifier
         context.Check("the Dwemer Control manager exists at 000B22 and is start-game enabled, run once and Type None",
             manager?.FormKey == FormIds.DwemerControlMonitor
             && manager.Flags == (Quest.Flag.StartGameEnabled | Quest.Flag.RunOnce)
-            && manager.Type == Quest.TypeEnum.None);
+            && manager.Type == Quest.TypeEnum.None
+            && manager.Stages.Count == 0
+            && manager.Objectives.Count == 0);
         context.Check("the visible Dwemer Control quest exists at 000B23 as a non-SGE side quest",
             visible?.FormKey == FormIds.DwemerControlQuest
             && visible.Name?.String == "Dwemer Control"
