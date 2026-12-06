@@ -29,7 +29,7 @@ For spoilers and additional information check [`docs/spec/README.md`](docs/spec/
   items use its Black Ebonite devices. Unforgiving Devices masters it too.
 - Unforgiving Devices.
 - Fuz Ro D-oh: silent lines for the guards and Wylandriah. Their added dialogue lines have no voice files and need it to play. Nicole's own lines are voiced.
-- Skyrim's Dawnguard, HearthFires and Dragonborn DLC (included with SE/AE): some of Nicole's spells (Dawnguard, Dragonborn) and the adoption and house topics of the marriage (HearthFires).
+- Skyrim's Dawnguard, HearthFires and Dragonborn DLC (included with SE/AE): the Dawnguard commentary, Nicole's Dragonborn spells, and the adoption and house topics of the marriage (HearthFires).
 
 **Optional**
 

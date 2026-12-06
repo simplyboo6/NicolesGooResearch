@@ -148,10 +148,11 @@ dependency (visibility and the Warded ward charm) through the compile-only
 `Scripts/Compat/DCursesLib.psc` stub and runtime form lookups; the Warded set already uses its runtime API.
 Its local archive is kept in the parent `skyrim_ae/` folder.
 
-`Dawnguard.esm`, `HearthFires.esm` and `Dragonborn.esm` are masters of the generated plugin (Nicole's DLC spells and
-the marriage topics she overrides), listed right after `Skyrim.esm` in load order (`GameForms.Masters`, which also fixes
-the SEQ master index). The generator only writes their FormKeys (the HearthFires topic headers and conditions are written
-out in `Records/NicoleMarriageOverrides.cs`) and needs none of the files on disk, so CI needs nothing extra.
+`Dawnguard.esm`, `HearthFires.esm` and `Dragonborn.esm` are masters of the generated plugin (the Dawnguard commentary,
+Nicole's Dragonborn spells and the marriage topics she overrides), listed right after `Skyrim.esm` in load order
+(`GameForms.Masters`, which also fixes the SEQ master index). The generator only writes their FormKeys (the HearthFires
+topic headers and conditions are written out in `Records/NicoleMarriageOverrides.cs`) and needs none of the files on
+disk, so CI needs nothing extra.
 
 ## Environment variables
 

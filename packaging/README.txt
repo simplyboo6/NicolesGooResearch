@@ -33,7 +33,7 @@ Page 3, "Tempering" (checkbox, selected by default):
                            DLL (nothing to install); their licenses are in SKSE/Plugins/GooBeltNative-THIRD-PARTY-NOTICES.txt.
 Then enable GooBelt.esp after its masters, in this order:
   Skyrim.esm
-  Dawnguard.esm                     (Skyrim DLC, included with SE/AE: some of Nicole's spells)
+  Dawnguard.esm                     (Skyrim DLC, included with SE/AE: the Dawnguard commentary)
   HearthFires.esm                   (Skyrim DLC, included with SE/AE: the adoption and house topics of the marriage)
   Dragonborn.esm                    (Skyrim DLC, included with SE/AE: some of Nicole's spells)
   SexLab.esm

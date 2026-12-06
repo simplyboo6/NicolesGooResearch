@@ -471,7 +471,8 @@ internal static class GameForms
     public const string WardedLegCuffsNormalPath = @"goobelt\warded1\legcuffs_ward_n.dds";
     public const string WardedLegCuffsEnvironmentMaskPath = @"goobelt\warded1\legcuffs_ward_em.dds";
 
-    // Vanilla spells and perks Nicole's profile gives her (Npcs.Spells and Npcs.Perks); the DLC ones come from Dawnguard and Dragonborn.
+    // Vanilla spells and perks Nicole's profile gives her (Npcs.Spells and Npcs.Perks); the DLC spells she carries come from
+    // Dragonborn, and the Dawnguard spell keys below are excluded from Npcs.Spells.
     // Spells:
     public static readonly FormKey SpellOakflesh = Key(Skyrim, 0x0005AD5C); // Oakflesh
     public static readonly FormKey SpellStoneflesh = Key(Skyrim, 0x0005AD5D); // Stoneflesh
@@ -494,6 +495,9 @@ internal static class GameForms
     public static readonly FormKey SpellLesserWard = Key(Skyrim, 0x00013018); // Lesser Ward
     public static readonly FormKey SpellSteadfastWard = Key(Skyrim, 0x000211F1); // Steadfast Ward
     public static readonly FormKey SpellGreaterWard = Key(Skyrim, 0x000211F0); // Greater Ward
+    // Undead-only spells Nicole deliberately does not carry: the combat AI does not target-gate their
+    // effects, so it wastes casts on living targets. Kept as named FormKeys for Npcs.UndeadOnlySpells
+    // and NicoleVerifier's exclusion check.
     public static readonly FormKey SpellTurnUndead = Key(Skyrim, 0x0005DD5D); // Turn Undead
     public static readonly FormKey SpellTurnGreaterUndead = Key(Skyrim, 0x0005DD5E); // Turn Greater Undead
     public static readonly FormKey SpellRepelUndead = Key(Skyrim, 0x0005DD60); // Repel Undead

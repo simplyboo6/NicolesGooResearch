@@ -37,11 +37,13 @@
   researcher rather than a fixed low-level NPC.
 - Her class, combat style, perks, and spell list focus on **Alteration**, **Conjuration** and
   **Restoration**: Alteration armor/utility spells (including Ash Shell), Conjuration summons
-  (including Conjure Seeker and Conjure Ash Spawn), and Restoration heals and undead damage
-  (Dawnguard Sun Fire and Vampire's Bane, Dragonborn Poison Rune). She has no Destruction spells
-  and is not a Destruction mage. Her spell list is a static tiered list: she carries all
-  tiers, and the AI uses the highest suitable spell that her magicka, skill, and combat state
-  allow. There is no runtime spell removal or swapping in the Goo Protection quest.
+  (including Conjure Seeker and Conjure Ash Spawn), and Restoration heals, wards and Poison Rune.
+  She has no Destruction spells and is not a Destruction mage. Undead-only spells (Sun Fire,
+  Vampire's Bane and the Turn Undead spells) are deliberately absent: their effects only work on
+  undead, but the combat AI does not target-gate them, so it casts them at living targets (and
+  Dwemer) where they do nothing. Her spell list is a static tiered list: she carries all tiers,
+  and the AI uses the highest suitable spell that her magicka, skill, and combat state allow.
+  There is no runtime spell removal or swapping in the Goo Protection quest.
 - Initially disabled; enabled three game days after the belt is equipped.
 - Lives and works at the farmhouse, with her journal, stations, and bed inside. Her 24-hour routine
   is four code-owned packages: `GooBelt_NicoleWorkForgePackage` (08:00-14:00, vanilla

@@ -6,9 +6,9 @@ environment commands: `BUILDING.md`; live MO2 path and sibling-repo facts: `WORK
 
 ## Status
 
-Last packaged build 0.3.207 (`dwemer-control-marker-interior`): verifier PASS 10585, 91 PEX, ESP sha256
-`e21373419923984a04b2b71f8a9c650884588b24a2bcaa5d6072701d512c68b9`, ZIP sha256
-`4ba9fa76697544410108d734c38fad8366e0799ca1b89cb8c67d6a702bfdc036`; the version history and package gates are in
+Last packaged build 0.3.208 (`dwemer-control-marker-interior`): verifier PASS 10585, 91 PEX, ESP sha256
+`827fd3fe8207dd5a32b9f85e2ffcec5a55c8e9239f4a515f1b5a2932a87693a9`, ZIP sha256
+`dacb9b9723b5ca76bdb10996fda3a2e9ac973d8df2caac4708ebf622003ac357`; the version history and package gates are in
 `CHANGELOG.md`. Only part of the mod has been play-tested: the open in-game checks are listed in "Open work" below, with
 their steps in `docs/testplan-full.txt` and the shipped smoke run `packaging/TESTPLAN.txt`.
 
@@ -517,7 +517,8 @@ In-game, unless stated. Test steps are in "Open work" below and `docs/testplan-f
   unlock, and nothing else (Magic Key, remove-all, debug unlock) is authorized by it.
 - Nicole's Warded belt pickpocket: an equipped item needs Perfect Touch to be stolen, and
   nameless rendered items are hidden from the pickpocket list (both reasoned, unverified).
-- Nicole's new spells: whether she casts Poison Rune in NPC AI is unverified.
+- Nicole's Dragonborn spells: whether she casts Poison Rune in NPC AI is unverified; so is whether Ash
+  Shell or Poison Rune has any effect on Dwemer.
 - Goo Evolution removals: why UD's `removeDevice` does not run after these scripted removals is unknown (not dialogue, destroy or `UD_blockSlotUpdate`; all three varied and it still failed). `FinishUDRemoval` finishes the cleanup and prevents the stale entry; `RecoverStaleUnlock` frees a save already affected, on the belt only. "Unlock all" on a stale belt is reasoned, not re-tested.
 
 - Black Soul-Goo set (source-read, needs in-game checks, TESTPLAN S1-S8):
@@ -728,8 +729,9 @@ requires an in-game check.
       (0.3.178, E9): the pulled inventory item is equipped again and the earlier pulled piece is still re-applied.
 - [ ] **[test]** Save immediately after a queued notice (Soul Key or bra recipe) and load (0.3.177, RL14): the
       notice shows once shortly after the load, never later from the previous session's real-time offset.
-- [ ] **[test]** Nicole's new Dawnguard/Dragonborn spells (0.3.73): she casts them without errors in
-      the log (Poison Rune in NPC AI is unverified); no Destruction spells.
+- [ ] **[test]** Nicole's Dragonborn spells (0.3.73, 0.3.208): Poison Rune and Ash Shell cast without
+      errors in the log (Poison Rune in NPC AI is unverified); no Sun Fire, Vampire's Bane, Turn
+      Undead, Turn Greater Undead or Repel Undead spells; no Destruction spells.
 - [ ] **[test]** Nicole wears the Warded belt, bra, collar and both cuffs a day after completion (the Goo-Steel pair gone) and the pickpocket
       recovery works with those pieces (E9).
 - [ ] **[test]** Nicole's robes (0.3.168): she wears the Goo-Steel belt and bra from stage 70 and the Warded belt and bra from the Warded stage, and the robes stay on with the belt and bra not drawn over them under DD's default hider settings (P5b, E9).
@@ -1002,6 +1004,19 @@ Evidence is `file:line` into `Scripts/Source` and the pinned `tools/deps` source
   `0x00000010`, persistent, flags none so it starts undiscovered, "Nicole's Farmhouse"), the location's
   `WorldLocationMarkerRef`; both cells link the location. The old code-owned house-location ID is
   retired. `--repair-house-marker` repairs the binding (`docs/ck-reference.md`).
+- **Nicole's undead-only spells removed (0.3.208):** the combat AI selects a spell by combat
+  style/cost/damage and does not evaluate MagicEffect conditions (reasoned, unverified; the engine
+  selection code is not decompiled here), so Sun Fire and Vampire's Bane (Dawnguard
+  `DLC1SunDamageFFAimed` `0x02003F50` / `DLC1SunDamageFFAimedArea` `0x0200844B`, CTDA
+  `Subject HasKeyword ActorTypeUndead` `0x00013796` == 1) are cast at any target and do nothing on
+  non-undead. The Turn Undead spells use the `TurnUndead` archetype, which is hard-coded to require
+  `ActorTypeUndead` for the effect to function (CreationKit wiki, Magic Effect), but the AI does not
+  appear to target-gate that either (reasoned, unverified); the established way to cast an
+  undead-only spell only when undead are present is a combat-override package with a Combat Target
+  condition. All five were therefore removed from `Npcs.Spells` in 0.3.208 (`Records/Npcs.cs:33`
+  `UndeadOnlySpells` lists them; `Verify/NicoleVerifier.cs:39` asserts their absence). The vanilla
+  `csHumanMagic` style has `EquipmentScoreMultMagic` 4.05, so the no-Destruction static list had
+  made the sun spells her ranged auto-attack.
 - **Play-test log (2026-11-05):** Nicole cast Revenant, Close Wounds, Oakflesh/Stoneflesh and
   Conjure Flame Atronach and no Destruction spell; the pickpocket guard logged recovery after a
   removal attempt.

@@ -27,6 +27,18 @@ internal static class Npcs
         return voiceType;
     }
 
+    // Sun Fire, Vampire's Bane and the Turn Undead spells are deliberately absent: their effects only
+    // work on undead, but the combat AI selects spells without checking that, so it casts them at living
+    // targets (and Dwemer) where they do nothing. NicoleVerifier keeps them out of Spells.
+    public static readonly FormKey[] UndeadOnlySpells =
+    [
+        GameForms.SpellTurnUndead,
+        GameForms.SpellTurnGreaterUndead,
+        GameForms.SpellRepelUndead,
+        GameForms.SpellSunFire,
+        GameForms.SpellVampiresBane,
+    ];
+
     public static readonly FormKey[] Spells =
     [
         GameForms.SpellOakflesh,
@@ -50,11 +62,6 @@ internal static class Npcs
         GameForms.SpellLesserWard,
         GameForms.SpellSteadfastWard,
         GameForms.SpellGreaterWard,
-        GameForms.SpellTurnUndead,
-        GameForms.SpellTurnGreaterUndead,
-        GameForms.SpellRepelUndead,
-        GameForms.SpellSunFire,
-        GameForms.SpellVampiresBane,
         GameForms.SpellPoisonRune,
         GameForms.SpellAshShell,
         GameForms.SpellConjureSeeker,

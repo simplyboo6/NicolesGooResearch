@@ -15,7 +15,8 @@ Setup
 -----
 0. Requires an installed Devious Devices containing textures/devious/devices/Naaitsab/lustrous/
    and meshes/devious/devices/*_go.nif (DD SE/AE 5.2; not in DD NG alone). This package ships no
-   copies of them. Also needs Skyrim's Dawnguard and Dragonborn DLC (some of Nicole's spells).
+   copies of them. Also needs Skyrim's Dawnguard and Dragonborn DLC (the Dawnguard commentary and
+   Nicole's Dragonborn spells).
 1. Install NicolesGooResearch-@VERSION@.zip in MO2. The FOMOD installer asks for Nicole's hair: Vanilla hair (selected by default unless
    KS Hairdo's.esp is active), or KS Hairdos hair (only offered when KS Hairdo's.esp, from KS Hairdos SSE, is enabled, and then selected by default). See KH1-KH4 below.
 2. Load order:

@@ -13,7 +13,8 @@ Setup
 -----
 0. Requires an installed Devious Devices containing textures/devious/devices/Naaitsab/lustrous/
    and meshes/devious/devices/*_go.nif (DD SE/AE 5.2; not in DD NG alone). This package ships no
-   copies of them. Also needs Skyrim's Dawnguard and Dragonborn DLC (some of Nicole's spells).
+   copies of them. Also needs Skyrim's Dawnguard and Dragonborn DLC (the Dawnguard commentary and
+   Nicole's Dragonborn spells).
 1. Install the current build's NicolesGooResearch zip in MO2.
 2. Load order:
      Skyrim.esm
@@ -1118,17 +1119,20 @@ P5b — Nicole wears the Goo-Steel belt and bra under her robes, and the pickpoc
   Do (optional): turn DD's hider or its NPC hiding off in its MCM.   Expect: the belt and bra then show over her robes.
   Do: observe Nicole near the farmhouse and in combat with hostile creatures.
   Expect: she works around the forge/smelter area (P5c covers the routine), levels with the player,
-      uses Alteration armor/utility, Conjuration summons/undead, and Restoration
-      heals/wards/turn-undead, and does not default to Destruction or melee.
+      uses Alteration armor/utility, Conjuration summons/undead, and Restoration heals and wards,
+      and does not default to Destruction or melee.
 
 P5d — Nicole's DLC spells
   Do: fight alongside Nicole against undead, then against living enemies, and watch her casts
       (Papyrus.0.log or a spell-list mod can confirm what she knows).
-  Expect: besides her vanilla spells she has Sun Fire and Vampire's Bane (Dawnguard), Poison Rune, Ash
-      Shell, Conjure Seeker and Conjure Ash Spawn (Dragonborn). Sun Fire / Vampire's Bane are cast at
-      undead, Ash Shell as a ward, and the Seeker or Ash Spawn summons appear in combat. Poison Rune is
-      a placed rune and AI use of it is unverified; report whether she ever lays one. The game must load
-      without the DLC masters complaining (both are in the load order above).
+  Expect: besides her vanilla spells she has Poison Rune, Ash Shell, Conjure Seeker and Conjure Ash
+      Spawn (Dragonborn). She has no Sun Fire, Vampire's Bane, Turn Undead, Turn Greater Undead or
+      Repel Undead: those only affect undead, and the vanilla combat AI does not target-gate them, so
+      she would cast them at living targets (and Dwemer) where they do nothing. Ash Shell paralyzes
+      and the Seeker or Ash Spawn summons appear in combat. Poison Rune is a placed rune and AI use of
+      it is unverified; report whether she ever lays one. Also report whether Ash Shell or Poison Rune
+      has no effect on Dwemer. The game must load without the DLC masters complaining (both are in the
+      load order above).
 
 P5c — Nicole's daily routine
   Do: wait or advance time to 08:00 and observe Nicole. Repeat at 14:00, 20:00,
