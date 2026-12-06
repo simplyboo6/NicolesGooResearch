@@ -346,7 +346,22 @@ Int Function DwemerImplantFoundId() Global
     return 0xB24
 EndFunction
 
-; Alftand's map marker in Skyrim.esm. [Skyrim.esm]
+; The Alftand Animonculory chest in Skyrim.esm. [Skyrim.esm]
+Int Function AlftandChestId() Global
+    return 0x925B4
+EndFunction
+
+; The Alftand Animonculory door back to the Glacial Ruins. [Skyrim.esm]
+Int Function AlftandAnimonculoryDoorId() Global
+    return 0x5704B
+EndFunction
+
+; Alftand's location in Skyrim.esm. [Skyrim.esm]
+Int Function AlftandLocationId() Global
+    return 0x18EE1
+EndFunction
+
+; Alftand's surface map marker in Skyrim.esm. [Skyrim.esm]
 Int Function AlftandMapMarkerId() Global
     return 0x15D4A
 EndFunction

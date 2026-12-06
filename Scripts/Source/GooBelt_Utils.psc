@@ -46,10 +46,26 @@ Quest Function DwemerControlQuest() Global
     return Game.GetFormFromFile(GooBelt_FormIds.DwemerControlQuestId(), GooBelt_FormIds.GooBeltPlugin()) as Quest
 EndFunction
 
-; Alftand's persistent map marker in Skyrim.esm, the visible quest's stage-10 objective target.
+; Alftand's persistent map marker in Skyrim.esm, the last-resort stage-10 objective fallback.
 ObjectReference Function AlftandMapMarker() Global
     return Game.GetFormFromFile(GooBelt_FormIds.AlftandMapMarkerId(), GooBelt_FormIds.SkyrimPlugin()) \
         as ObjectReference
+EndFunction
+
+; The Alftand Animonculory's persistent door back to the Glacial Ruins, the stage-10 marker until the chest loads.
+ObjectReference Function AlftandAnimonculoryDoor() Global
+    return Game.GetFormFromFile(GooBelt_FormIds.AlftandAnimonculoryDoorId(), GooBelt_FormIds.SkyrimPlugin()) \
+        as ObjectReference
+EndFunction
+
+; The Alftand Animonculory chest; its temporary reference resolves only while its cell is loaded.
+ObjectReference Function AlftandChest() Global
+    return Game.GetFormFromFile(GooBelt_FormIds.AlftandChestId(), GooBelt_FormIds.SkyrimPlugin()) as ObjectReference
+EndFunction
+
+; Alftand's location in Skyrim.esm; Alftand01 and Alftand02 share it, so location changes alone miss cell changes.
+Location Function AlftandLocation() Global
+    return Game.GetFormFromFile(GooBelt_FormIds.AlftandLocationId(), GooBelt_FormIds.SkyrimPlugin()) as Location
 EndFunction
 
 ; The Dwemer Implant found global, for the Init script when its own property was not set on an old save.

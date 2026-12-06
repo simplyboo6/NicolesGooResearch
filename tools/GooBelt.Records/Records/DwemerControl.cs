@@ -119,8 +119,9 @@ internal static class DwemerControl
         var chest = ForcedReference(1, "Chest", GameForms.AlftandAnimonculoryChest);
         chest.Flags = QuestAlias.Flag.Optional;
         quest.Aliases.Add(chest);
-        // The stage-10 marker: Alftand's persistent map marker, which exists before the Animonculory cell loads.
-        var alftand = ForcedReference(2, "Alftand", GameForms.AlftandMapMarker);
+        // The stage-10 marker: the Animonculory's persistent door back to the Glacial Ruins, which exists before the
+        // chest's temporary reference and cell load. The manager swaps the alias to the chest while inside the cell.
+        var alftand = ForcedReference(2, "Alftand", GameForms.AlftandAnimonculoryDoor);
         alftand.Flags = QuestAlias.Flag.Optional;
         quest.Aliases.Add(alftand);
         return quest;
@@ -141,7 +142,6 @@ internal static class DwemerControl
         script.Properties.Add(ObjectProperty("DwemerImplantFound", FormIds.DwemerImplantFound));
         script.Properties.Add(ObjectProperty("DwemerControl", FormIds.DwemerControlQuest));
         script.Properties.Add(ObjectProperty("libs", GameForms.DdLibsQuest));
-        script.Properties.Add(ObjectProperty("AlftandLocation", GameForms.AlftandLocation));
         script.Properties.Add(AliasProperty(FormIds.DwemerControlMonitor, "ChestAlias", 1));
         var adapter = QuestAdapter(script);
         adapter.Aliases.Add(AliasScript(FormIds.DwemerControlMonitor, "Player", 0, "GooBelt_DwemerControlPlayerAlias"));

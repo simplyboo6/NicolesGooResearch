@@ -52,12 +52,15 @@ internal static class GameForms
     // SoulGemBlackFilled; the empty SoulGemBlack is 0x0002E500. SoulGem extends MiscObject, so the
     // quest controller's MiscObject property accepts it.
     public static readonly FormKey BlackSoulGemFilled = Key(Skyrim, 0x0002E504);
-    // Dwemer Control (docs/spec/quests/dwemer-control.md), probed in Skyrim.esm 2026-12-05: the unlocked
-    // TreasDwarvenChestSmall in the Alftand Animonculory entry bedroom, and the cell's location.
+    // Dwemer Control (docs/spec/quests/dwemer-control.md), probed in Skyrim.esm 2026-12-06: the unlocked
+    // TreasDwarvenChestSmall in the Alftand Animonculory entry bedroom (Alftand02, 0x00056C1B), and the cell's
+    // persistent door back to the Glacial Ruins (Alftand01). The chest is temporary, so the door is the stage-10
+    // marker until the chest's cell loads.
     public static readonly FormKey AlftandAnimonculoryChest = Key(Skyrim, 0x000925B4);
+    public static readonly FormKey AlftandAnimonculoryDoor = Key(Skyrim, 0x0005704B);
+    // Alftand Animonculory's location; Alftand01 and Alftand02 share it, so location changes miss cell changes.
     public static readonly FormKey AlftandLocation = Key(Skyrim, 0x00018EE1);
-    // AlftandLocation's persistent map marker, "Alftand": the visible quest's stage-10 marker, present before the
-    // Animonculory cell loads (the forced chest reference is in an unloaded cell, so that alias can be empty).
+    // Alftand's persistent surface map marker: the last-resort fallback if the Animonculory doorway is missing.
     public static readonly FormKey AlftandMapMarker = Key(Skyrim, 0x00015D4A);
     // The vanilla constant-self Fortify effects the Dwemer Implant's enchantment is copied from.
     public static readonly FormKey EnchFortifyHealthConstantSelf = Key(Skyrim, 0x000493AA);

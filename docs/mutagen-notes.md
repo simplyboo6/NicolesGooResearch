@@ -61,6 +61,13 @@ Mutagen projects or reload `Skyrim.esm` for routine checks.
 - **Cell/ref inspection:** `ManualSource.AllCells(mod)` enumerates the mod's cells; the dump
   resolves base-record EditorIDs from `Skyrim.esm` only for cell output, so use
   `--dump-area cells` when you need refs and avoid it when you do not.
+- **Alftand cells and refs (probed 2026-12-06):** `Skyrim.esm:056C1B` is `Alftand02`
+  ("Alftand Animonculory", location `AlftandLocation` `018EE1`, shared with `Alftand01` `0152C3`,
+  so `OnLocationChange` does not fire between them); the chest `0925B4`
+  (`TreasDwarvenChestSmall`) is a *temporary* ref in it. The cell's persistent door back to
+  `Alftand01` is `05704B` (`Alftand02To01Ref`, base `DweDoorLarge01Load`, destination `092809` in
+  `0152C3`). `015D4A` is `AlftandMapMarker` on the surface. Temporary chests cannot keep a forced
+  alias filled before their cell loads; persistent doors can.
 
 - **MGEF defaults (0.3.98):** a `MagicEffect` added with `AddNew()` and the script-effect fields set has `HitShader`,
   `EnchantShader`, `CastingArt`, `HitEffectArt`, `HitVisuals`, `EnchantVisuals`, `EnchantArt`, `CastingLight`, `Projectile`,

@@ -2495,8 +2495,11 @@ Soul-Goo player-caused locks and the Red hood (0.3.203)
 Dwemer Control (DC1-DC12, 0.3.204)
 ----------------------------------
   DC1  Post-suit (The Pure Goo Suit stage 100), ask Nicole "Where will your research go from here?". Five lines;
-       the "Dwemer Control" journal starts at stage 10; the marker points at Alftand's map marker and the
-       journal still names the Alftand Animonculory.
+       the "Dwemer Control" journal starts at stage 10; outside Alftand the marker points at the ruin entrance,
+       in the Glacial Ruins at the door to the Animonculory, and the journal still names the Alftand Animonculory.
+  DC1a Inside the Alftand Animonculory the marker switches from the doorway to the entry-bedroom chest. Leave and
+       re-enter (doorway then chest), save/reload inside the cell, and load a pre-fix save at stage 10; each time
+       the marker corrects itself.
   DC2  Take the implant from the Alftand Animonculory entry-bedroom chest. After the chest menu closes, the three
        popups play in order, the implant locks, the three Fortify effects show with source "Dwemer Implant", and the
        quest reaches stage 20.

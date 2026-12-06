@@ -848,8 +848,12 @@ Soul-Goo player-caused locks and the Red hood (0.3.203)
 
 Dwemer Control (0.3.204)
   Do: with The Pure Goo Suit complete and no implant, ask Nicole "Where will your research go from here?".
-  Expect: five lines; the "Dwemer Control" journal starts with the Alftand Animonculory objective; the marker
-      points at Alftand's map marker; the Alftand Animonculory chest holds one Dwemer Implant.
+  Expect: five lines; the "Dwemer Control" journal starts with the Alftand Animonculory objective; outside
+      Alftand the marker points at the ruin entrance, in the Glacial Ruins at the door to the Animonculory;
+      the Alftand Animonculory chest holds one Dwemer Implant.
+  Do: enter the Alftand Animonculory, then leave and re-enter it, and save/reload inside it.
+  Expect: the marker switches to the entry-bedroom chest inside the cell and back to the doorway outside; the
+      reloaded save corrects itself.
   Do: take the implant.
   Expect: the three popups, then it locks; the three Fortify Health/Magicka/Stamina effects show with source
       "Dwemer Implant"; the journal says to talk to Nicole.

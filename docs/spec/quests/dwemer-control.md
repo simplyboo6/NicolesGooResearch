@@ -38,12 +38,15 @@ The manager quest `GooBelt_DwemerControlMonitor` is a hidden Start Game Enabled 
 | 0 Player | optional, unique player, run on the player, script `GooBelt_DwemerControlPlayerAlias` |
 | 1 Chest | optional, forced to `AlftandAnimonculoryChest`, no reserve |
 
-On `OnInit`, on every game load, and on the player entering `AlftandLocation`, the manager calls
-`EnsureChestItem()`: if `GooBelt_DwemerImplantFound` is 0 and the player holds neither the inventory
+On `OnInit`, on every game load, and on every Alftand location event or watch tick (the watch is gated
+below), the manager calls `EnsureChestItem()`: if `GooBelt_DwemerImplantFound` is 0 and the player holds neither the inventory
 nor the rendered implant, it adds exactly one `GooBelt_Implant_Inventory` to the chest when the chest
 does not already contain one. A chest reset therefore restores an untaken implant; once the player
-has taken it, the found global prevents a second copy. The manager traces rather than duplicating if
-the chest alias is empty or the record is missing.
+has taken it, the found global prevents a second copy. The manager traces the placement and otherwise
+does nothing (rather than duplicating) while the chest alias is empty or the record is missing. The
+one-second watch runs only while the player is in `AlftandLocation`, and only while the visible quest
+is at stage 10 or `GooBelt_DwemerImplantFound` is 0; this also seeds the chest for a player who
+enters the Animonculory before starting the quest (found-first path).
 
 The manager is Start Game Enabled, so a new game starts it. On an existing save, the existing
 one-second implant ticker (`GooBelt_ImplantTickerScript`) starts it if it is not running, before or
@@ -67,7 +70,9 @@ filters for `GooBelt_Implant_Inventory` and ignores a second copy once
 
 The manager never starts the visible quest. If the lock fails, it traces and leaves the inventory
 item with the player, who can equip it manually; the enchantment applies when the rendered record is
-worn. A chest item's engine Quest Item flag keeps it from being dropped. The three messages are
+worn. A failed `zadLibs.LockDevice` sets an internal failure flag so the watch does not retry and
+re-show the popups; a retry remains on load or a new item-add event, and the player can equip the
+item by hand. A chest item's engine Quest Item flag keeps it from being dropped. The three messages are
 `Message` records with the `MessageBox` flag and one "OK" button; they are not dialogue responses,
 so the 150-character dialogue limit does not apply.
 
@@ -212,7 +217,7 @@ Quest description:
 
 | Stage | Trigger | Objective | Log |
 | --- | --- | --- | --- |
-| 10 | The post-suit research INFO finishes | Search the Alftand Animonculory for anything unusual (target: Alftand map marker) | Nicole's old tome points to Alftand. She thinks the Dwemer may have tried other things to control the Snow Elves. |
+| 10 | The post-suit research INFO finishes | Search the Alftand Animonculory for anything unusual (target: Animonculory door outside, chest inside) | Nicole's old tome points to Alftand. She thinks the Dwemer may have tried other things to control the Snow Elves. |
 | 20 | The manager acquires the implant while the quest is running | Talk to Nicole (target: Nicole) | I found a strange Dwemer device in a chest. It's under my skin now. Nicole might know something. |
 | 100 | The final conversation's `OnEnd` | none | Nicole thinks the device was an attempt to control the Snow Elves. The device is part of me now. |
 
@@ -222,14 +227,23 @@ Quest aliases:
 | --- | --- | --- |
 | 0 | Nicole | optional, forced to the placed `GooBelt_NicoleRef`, `AllowDisabled` |
 | 1 | Chest | optional, forced to `AlftandAnimonculoryChest`, no reserve |
-| 2 | Alftand | optional, forced to `AlftandMapMarker` (`Skyrim.esm:015D4A`) |
+| 2 | Alftand | optional, forced to `AlftandAnimonculoryDoor` (`Skyrim.esm:05704B`); the manager swaps it to the chest inside the cell |
 
-The stage-10 marker points at Alftand's map marker (`Skyrim.esm:015D4A`), present before the
-Animonculory cell loads; the manager re-forces it on load for a quest already at stage 10, and the
-research INFO forces it after starting the quest. The chest alias still seeds the chest. The
-stage-20 marker points at Nicole. There is no Player alias and no location alias: the stage-10
-marker is a reference alias, not a location alias, and the objective text names Alftand and the
-Animonculory directly. A console `setstage` changes the stage but runs no script logic.
+The stage-10 marker starts at the Animonculory's persistent door back to the Glacial Ruins
+(`Skyrim.esm:05704B`), which exists before the chest's temporary reference and cell load. From the
+surface the compass routes to Alftand's entrance; from the Glacial Ruins it routes to the door into
+the Animonculory. Once the player is in the chest's cell, the manager force-fills alias 2 with the
+chest and re-displays the objective so the compass and map pick up the new reference. Leaving the
+cell (before the implant is taken) swaps the door back. Because `Alftand01` and `Alftand02` share
+`AlftandLocation`, `OnLocationChange` does not fire between them; while the player is in
+`AlftandLocation` the manager keeps a one-second watch (only while the visible quest is at stage 10
+or `GooBelt_DwemerImplantFound` is 0) so the swap also happens on cell changes that keep the same
+location. The same runtime swap heals a quest already
+at stage 10 on a save whose alias was forced to Alftand's surface map marker (`015D4A`), which
+remains only as a last-resort lookup fallback. The chest alias still seeds the chest. The stage-20
+marker points at Nicole. There is no Player alias and no location alias: the stage-10 marker is a
+reference alias, not a location alias, and the objective text names Alftand and the Animonculory
+directly. A console `setstage` changes the stage but runs no script logic.
 
 ## Line lengths of the new lines
 
@@ -286,9 +300,12 @@ There is no `GooBelt_DwemerControlQuestScript`: the visible quest is stage, obje
 only. There is no wellness code on `GooBelt_ImplantRenderScript`; the enchantment is on the armor
 records. `GooBelt_InitScript.InstallImplant` gains a `GooBelt_DwemerImplantFound` property and sets
 it; `GooBelt_ImplantTickerScript` gains the manager-start fallback. `GooBelt_Utils` gains
-`DwemerControlMonitor()` and `DwemerControlQuest()` lookups. `GameForms` gains
-`AlftandAnimonculoryChest`. `Papyrus/PapyrusFormIds.cs` and
-`Scripts/Source/GooBelt_FormIds.psc` are regenerated only if a script looks a new form up by ID.
+`DwemerControlMonitor()`, `DwemerControlQuest()`, `AlftandChest()`,
+`AlftandAnimonculoryDoor()` and `AlftandLocation()` lookups. `GameForms` gains
+`AlftandAnimonculoryChest` and `AlftandAnimonculoryDoor` and keeps `AlftandLocation`.
+`Papyrus/PapyrusFormIds.cs` and
+`Scripts/Source/GooBelt_FormIds.psc` are regenerated because the marker and chest scripts look the
+Skyrim forms up by ID.
 
 The research INFO is on the existing `GooBelt_NicoleResearchTopic` and its existing branch/view.
 The final topic is on the manager's view, so the Goo Protection view and its exact branch list stay
@@ -307,7 +324,7 @@ unchanged. The manager quest is hidden; the visible quest is the only journal en
   topic completes it.
 - Found first, then asked: the research INFO is hidden by the found global; only the final
   conversation exists, and it does not create the visible quest.
-- Asked first, never found: the quest stays at stage 10 with its Alftand map-marker objective.
+- Asked first, never found: the quest stays at stage 10 with its Animonculory door/chest objective.
 - Interrupted research lines: the quest does not start and the question can be asked again.
 - Interrupted final lines: the discussed global and stage 100 are not set; the topic can be chosen
   again.
@@ -326,8 +343,12 @@ unchanged. The manager quest is hidden; the visible quest is the only journal en
 - The player is belted or restrained: no restraint check on the research INFO; the implant is
   slotless and the final conversation is unaffected. The implant's own belt seal only disables its
   mode controls.
-- The Alftand map marker may be undiscovered; the stage-10 marker points at Alftand's map marker,
-  which exists before the Animonculory cell loads, and the player can follow the compass.
+- The Animonculory door is persistent and the chest is a temporary reference. Outside the chest's
+  cell the marker points at the Animonculory's door (the compass routes to the nearest load door on
+  the way); inside, the manager swaps it to the chest. `OnLocationChange` alone misses cells that
+  share a location, so a one-second watch, run only while the player is in `AlftandLocation` and the
+  quest is at stage 10 or the implant is not yet found, drives the swap. The Alftand surface map
+  marker is only a fallback if the door lookup fails.
 - Alftand's vanilla quests and respawns: the chest is a vanilla reference and the manager restores
   the item after a reset; it does not edit Alftand's cell or navmesh.
 - Saves made before the quest was added: the manager starts on load, the chest item appears, and an
@@ -336,10 +357,10 @@ unchanged. The manager quest is hidden; the visible quest is the only journal en
 ## Automated verification
 
 `DwemerControlVerifier` (new) asserts the manager quest and its view, both quests, aliases
-(Nicole, the chest and the optional Alftand map marker on the visible quest), globals, messages, the
-exact stage/objective and marker targets (stage 10 at the Alftand map-marker alias and stage 20 at
-Nicole), the chest reference, the enchantment and its three effects, and the script properties.
-Existing verifiers are updated:
+(Nicole, the chest and the optional Animonculory door on the visible quest), globals, messages, the
+exact stage/objective and marker targets (stage 10 at the door/chest alias and stage 20 at Nicole),
+the chest reference, the enchantment and its three effects, the script properties, and the marker
+script sources (door outside, chest inside, objective refresh). Existing verifiers are updated:
 
 - `EspVerifier`: 17 → 19 quests, 18 → 20 globals, 165 → 166 dialogue topics, 25 → 28 messages,
   42 → 43 dialogue branches, 27 → 28 top-level branches; spells stay at 2, magic effects 2 → 5.
@@ -362,11 +383,15 @@ Existing verifiers are updated:
 
 ## Manual acceptance
 
-Test IDs will be added to `docs/testplan-full.txt`, and the shipped smoke test will get a short
-checked step, when the feature is built. The core checks:
+DC1/DC1a in `docs/testplan-full.txt` and the shipped smoke test (`packaging/TESTPLAN.txt`) now
+cover these checks. The core checks:
 
-- DC1: post-suit, ask **"Where will your research go from here?"** — five lines, quest starts,
-  marker points at Alftand's map marker; the journal still names the Alftand Animonculory.
+- DC1: post-suit, ask **"Where will your research go from here?"** — five lines, quest starts at
+  stage 10; outside Alftand the marker points at the ruin entrance, in the Glacial Ruins it points
+  at the door to the Animonculory; the journal still names the Alftand Animonculory.
+- DC1a: inside the Alftand Animonculory the marker switches to the entry-bedroom chest; leaving and
+  re-entering swaps back to the doorway then the chest, and a save/reload inside the cell (or an old
+  stage-10 save) corrects itself.
 - DC2: take the implant — the three popups appear after the chest menu closes, the implant equips,
   the three Fortify effects show with source **Dwemer Implant**, and the quest reaches stage 20.
 - DC3: talk to Nicole with **"Something dug under my skin..."** — five lines, quest completes.
