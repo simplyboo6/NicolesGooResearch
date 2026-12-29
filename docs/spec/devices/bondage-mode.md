@@ -2,7 +2,7 @@
 
 ## Soul-Goo Large Ball Gag (bondage mode, part 1)
 
-A large ball gag on a harness (DD Expansion's `zadx_GagEboniteHarnessBallBig`), in the color of the worn Soul-Goo catsuit
+A large ball gag on a harness (DD Expansion's `zadx_GagEboniteHarnessBallBig`), in the color of the worn Soul-Goo suit
 (Black, Red or White; [bondage mode, "Colors"](#colors)), for any gender. The rendered record is slot 44 (`0x4000`) and links DD's
 own ArmorAddons, so it needs no copied files. It comes only from bondage mode ([bondage mode](#bondage-mode-part-2)) and, for
 Nicole, from her Bondage toggle ([Nicole's Ring](../quests/nicoles-ring.md#bondage)): it refuses every manual equip
@@ -144,7 +144,7 @@ arrays): `GooBelt_BondageActive`, the gag's and the arms' release states and the
 | **Black Soul-Goo Boxbinder** | `GooBelt_SoulGooBoxbinder_Inventory` / `_Rendered` | random pick |
 | **Black Soul-Goo Butterfly Binder** | `GooBelt_SoulGooButterfly_Inventory` / `_Rendered` | random pick |
 | **Soul-Goo Binding** (nameless) | `GooBelt_SoulGooBinding_Inventory` / `_Rendered` | the Warded arm cuffs' tie-up |
-| **Soul-Goo Large Ball Gags** (Black, Red, White) | `GooBelt_SoulGoo{Black,Red,White}Gag_Inventory` / `_Rendered` | every fit ([large ball gag](#soul-goo-large-ball-gag-bondage-mode-part-1), color of the catsuit) |
+| **Soul-Goo Large Ball Gags** (Black, Red, White) | `GooBelt_SoulGoo{Black,Red,White}Gag_Inventory` / `_Rendered` | every fit ([large ball gag](#soul-goo-large-ball-gag-bondage-mode-part-1), color of the worn Soul-Goo suit) |
 | `GooBelt_BondageGags` | FormList of the six gag records (inventory then rendered, Black, Red, White); the monitor wakes on any of them |
 | `GooBelt_BondageSpecialMsg` | the shared Special menu of the gag and the restraints ([Special menu](#the-special-menu)) |
 | `GooBelt_BondageCombatAbility` / `GooBelt_BondageCombatEffect` | combat detection ([large ball gag](#soul-goo-large-ball-gag-bondage-mode-part-1)) |
@@ -233,13 +233,15 @@ arrays): `GooBelt_BondageActive`, the gag's and the arms' release states and the
 
 ### Colors
 
-Bondage mode locks its devices in the color of the worn Soul-Goo catsuit: Red catsuits (Heavy or Light Red) give red
-restraints, White give white, and the original Black catsuit, the Heavy and Light Black ones and no catsuit at all give
-black. The color is read when the goo locks a restraint (the first bind, every re-bind and the swap after the Warded
-cuffs come off); a restraint already on keeps its color until it is next bound. The reconcile does not swap a worn
-restraint, since a swap means a removal and a lock, so changing the catsuit while bound shows at the next re-bind.
-The monitor reads the color from two form lists, `GooBelt_SoulGooRedCatsuitsRendered` and
-`GooBelt_SoulGooWhiteCatsuitsRendered` (Heavy then Light catsuit of that color); `GooBelt_BondageRestraints`
+Bondage mode locks its devices in the color of the first worn Soul-Goo piece, checking the **catsuit, then boots, then
+gloves, then hood** (each piece read Red before White). Black pieces and absent pieces fall through to the next kind;
+with no colored piece the devices are black, as they are for the original Black catsuit, the Heavy and Light Black
+ones, and no catsuit. The color is read when the goo locks a restraint (the first bind, every re-bind and the swap after
+the Warded cuffs come off); a restraint already on keeps its color until it is next bound. The reconcile does not swap a
+worn restraint, since a swap means a removal and a lock, so changing pieces while bound shows at the next re-bind.
+The monitor reads the color from eight red/white form lists — `GooBelt_SoulGoo{Red,White}{Catsuits,Boots,Gloves,Hoods}Rendered`
+(Heavy then Light of that color) — and uses the same priority against the locked-device records when a jail strip left
+only the inventory item. `GooBelt_BondageRestraints`
 holds every arm restraint of every color and the binding (inventory then rendered; the monitor wakes on any of
 them). Red and White restraints are the Black one with another DD source and armature, and are otherwise identical
 (keywords, scripts, properties, enchantment, `RequiresBondageMode`, `DestroyOnRemove`, no `zad_InventoryDevice` on the
@@ -256,7 +258,7 @@ rendered record):
 | White Soul-Goo Butterfly Binder | `zadNG_ButterflyWhiteEbonite_ID` `A100A7` | `A100A4` | `GooBelt_SoulGooWhiteButterfly_Inventory` / `_Rendered` |
 
 The large ball gag is colored the same way, from `GooBelt_BondageGags` (inventory then rendered for Black, Red, White) through
-`GooBelt_Utils.BondageGagInventory`/`BondageGagRendered` (the color index of the worn catsuit; `WornBondageGagColor` reads a worn
+`GooBelt_Utils.BondageGagInventory`/`BondageGagRendered` (the priority color of the worn suit; `WornBondageGagColor` reads a worn
 gag's color) and the monitor's `CatsuitColor`. The gag is fitted in the color of the catsuit at its own fit time, so after a
 manual removal or a combat release it can come back in a new color if the catsuit changed meanwhile:
 

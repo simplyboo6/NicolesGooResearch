@@ -519,6 +519,53 @@ UD_CustomDevice_RenderScript Function RegisteredDevice(UDCustomDeviceMain akMain
     return loc_slot.getDeviceByRender(akRendered)
 EndFunction
 
+
+; Last-resort removal shared by the catsuit and Pet-suit paths: when UD's authorized unlock leaves one of our own
+; quest devices on the actor (seen on the catsuit and the Pet suit), remove the UD entry and the rendered/inventory
+; copies directly. The ignore flag keeps DD's OnUnequipped handler from re-adding the quest item while the copies go.
+Bool Function ForceRemoveOwnedDevice(Actor akActor, Armor akInventory, Armor akRendered, String asLabel) Global
+    if !akActor || !akInventory || !akRendered
+        return False
+    endif
+    Int loc_inventory = akActor.GetItemCount(akInventory)
+    Int loc_rendered = akActor.GetItemCount(akRendered)
+    if loc_inventory == 0 && loc_rendered == 0
+        return True
+    endif
+    Debug.Trace("GooBelt: force-removing stuck " + akInventory + " (" + asLabel + ") from " + akActor)
+    UDCustomDeviceMain loc_main = UdMain()
+    SetIgnoreUnequip(akActor, akInventory)
+    Int loc_pass = 0
+    ; DD's OnUnequipped can re-add the quest inventory item after the rendered copy comes off; wait for that callback and
+    ; strip the leftover on a second pass. Both passes keep the ignore flag set, then it is cleared once.
+    while loc_pass < 2 && (akActor.GetItemCount(akRendered) > 0 || akActor.GetItemCount(akInventory) > 0)
+        if loc_pass > 0
+            Debug.Trace("GooBelt: force-removing residual " + akInventory + " (" + asLabel + ") from " + akActor)
+        else
+            UD_CustomDevice_RenderScript loc_device = FindUdDevice(akActor, loc_main, akInventory, akRendered)
+            if loc_device
+                loc_device.removeDevice(akActor)
+                if loc_main && loc_main.isRegistered(akActor)
+                    loc_main.getNPCSlot(akActor).unregisterDevice(loc_device)
+                endif
+            endif
+        endif
+        loc_rendered = akActor.GetItemCount(akRendered)
+        if loc_rendered > 0
+            akActor.UnequipItem(akRendered, False, True)
+            akActor.RemoveItem(akRendered, loc_rendered, True)
+        endif
+        loc_inventory = akActor.GetItemCount(akInventory)
+        if loc_inventory > 0
+            akActor.RemoveItem(akInventory, loc_inventory, True)
+        endif
+        Utility.Wait(RemoveSettleSeconds())
+        loc_pass += 1
+    endwhile
+    ClearIgnoreUnequip(akActor, akInventory)
+    return akActor.GetItemCount(akRendered) == 0 && akActor.GetItemCount(akInventory) == 0
+EndFunction
+
 ; UD often never runs removeDevice after scripted removals, leaving an entry marked unlocked that a later re-lock sits
 ; behind (getDeviceByInventory returns the first match). Waits for UD's own removal first: forcing removeDevice and
 ; unregisterDevice while UD's was still in flight (seen in a play-test on boots and gloves) is reasoned, unverified, to leave
@@ -912,6 +959,21 @@ EndFunction
 
 String Function RemovalRenderedKey() Global
     return "GooBelt_MCM_RemovalRendered"
+EndFunction
+
+Bool Function IsRemovalQueued(Actor akActor, Form akInventory) Global
+    if !akActor || !akInventory
+        return False
+    endif
+    return StorageUtil.FormListFind(akActor, RemovalInventoryKey(), akInventory) >= 0
+EndFunction
+
+String Function McmInstallImplantKey() Global
+    return "GooBelt.MCM.InstallImplant"
+EndFunction
+
+String Function McmInstallRingKey() Global
+    return "GooBelt.MCM.InstallRing"
 EndFunction
 
 ; Keyword on every Autonomous Master's summoned Steel piece, plug and piercing. It lets their equip script tell our own set

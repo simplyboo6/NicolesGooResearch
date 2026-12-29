@@ -78,7 +78,7 @@ Eight buttons, in fixed order (the script resolves absolute indices):
 | 2 | Auto relief | mode is not Auto relief |
 | 3 | Auto shock | mode is not Auto shock |
 | 4 | Denial | mode is not Denial |
-| 5 | Set strength | no Autonomous Master contract is active |
+| 5 | Set strength | no Autonomous Master contract is active and no chastity belt (`zad_DeviousBelt`) is worn |
 | 6 | Autonomous Master | always (a worn belt does not hide it) |
 | 7 | `(Back)` | always |
 
@@ -98,7 +98,7 @@ progress. Examples:
 - `Mode: Auto shock` / `State: Watching: arousal > 30 or progress > 30%`
 - `Mode: Denial` / `State: Vibrating; orgasm prevented`
 
-Under a belt the notice names the current mode; the Special menu still shows the full status.
+Under a belt the notice names the current mode; the Special menu still shows the full status, with Set strength hidden like the sealed mode buttons.
 
 ### Strength
 

@@ -717,6 +717,15 @@ internal static class FormIds
     public static readonly FormKey ConjureEffect = Id(0x000B35);
     public static readonly FormKey ConjureSpell = Id(0x000B36);
 
+    // Bondage-mode color lists (Heavy then Light rendered pieces of each color): the color priority is catsuit, then
+    // boots, gloves and hood. The catsuit lists are the earlier 0x000900/0x000901 lists.
+    public static readonly FormKey SoulGooRedBootsRenderedList = Id(0x000B37);
+    public static readonly FormKey SoulGooWhiteBootsRenderedList = Id(0x000B38);
+    public static readonly FormKey SoulGooRedGlovesRenderedList = Id(0x000B39);
+    public static readonly FormKey SoulGooWhiteGlovesRenderedList = Id(0x000B3A);
+    public static readonly FormKey SoulGooRedHoodsRenderedList = Id(0x000B3B);
+    public static readonly FormKey SoulGooWhiteHoodsRenderedList = Id(0x000B3C);
+
     // 0x000B29 was the Dwemer Implant's wellness ObjectEffect, removed in 0.3.214 when the wellness moved to three
     // ability spells; it stays retired, never reuse it.
     // 0x000AEF was the GooBelt_TemperProbe debug global (T-probe 2), removed in 0.3.158 with the tempering feature; it stays retired, never reuse it.

@@ -69,7 +69,7 @@ internal static class BondageVerifier
     // The restraint records of all colors: the Black three, the Red and White three each, and the invisible binding.
     private static readonly string[] RestraintPrefixes = [.. Restraints.Select(restraint => restraint.Prefix)];
 
-    public static void Verify(VerificationContext context)
+    public static void Verify(VerificationContext context, string repoRoot)
     {
         var mod = context.Mod;
         context.Check("no record uses the retired panel gag FormIDs 0008AB and 0008AC",
@@ -98,7 +98,7 @@ internal static class BondageVerifier
         VerifyMonitor(context);
         VerifyCombatAbility(context);
         VerifyRestraints(context);
-        VerifyColourLists(context);
+        VerifyColourLists(context, repoRoot);
         VerifyBondageFlags(context);
     }
 
@@ -124,23 +124,33 @@ internal static class BondageVerifier
             && context.BoolProperty(context.Script(ties[0], "GooBelt_CuffsRenderScript")!, "TiesArms") == true);
     }
 
-    // The color of bondage mode comes from the worn catsuit: the Red and White lists hold the Heavy then Light catsuit of
-    // that color (Black is the default, so it has no list), and the restraint list holds every arm restraint of every
-    // color and the binding, inventory then rendered, Black then Red then White.
-    private static void VerifyColourLists(VerificationContext context)
+    // The color of bondage mode comes from the first worn Soul-Goo piece in priority order: catsuit, boots,
+    // gloves, hood. Each Red and White list holds the Heavy then Light rendered piece of that color (Black is the default),
+    // and the restraint list holds every arm restraint of every color and the binding, inventory then rendered.
+    private static void VerifyColourLists(VerificationContext context, string repoRoot)
     {
         var mod = context.Mod;
-        // Rendered catsuits of the armored sets: class (Heavy 0, Light 1), color (Black 0, Red 1, White 2), piece 0.
-        FormKey Catsuit(ArmourClass armourClass, ArmourColour colour) => FormIds.ArmouredRendered(armourClass, colour, ArmourPiece.Catsuit);
-        var catsuitLists = new (string EditorId, FormKey Id, FormKey[] Members)[]
+        FormKey Piece(ArmourClass armourClass, ArmourColour colour, ArmourPiece piece) => FormIds.ArmouredRendered(armourClass, colour, piece);
+        var colourLists = new (string EditorId, FormKey Id, ArmourPiece Piece, ArmourColour Colour)[]
         {
-            ("GooBelt_SoulGooRedCatsuitsRendered", RedCatsuitsId, [Catsuit(ArmourClass.Heavy, ArmourColour.Red), Catsuit(ArmourClass.Light, ArmourColour.Red)]),
-            ("GooBelt_SoulGooWhiteCatsuitsRendered", WhiteCatsuitsId, [Catsuit(ArmourClass.Heavy, ArmourColour.White), Catsuit(ArmourClass.Light, ArmourColour.White)]),
+            ("GooBelt_SoulGooRedCatsuitsRendered", RedCatsuitsId, ArmourPiece.Catsuit, ArmourColour.Red),
+            ("GooBelt_SoulGooWhiteCatsuitsRendered", WhiteCatsuitsId, ArmourPiece.Catsuit, ArmourColour.White),
+            ("GooBelt_SoulGooRedBootsRendered", FormIds.SoulGooRedBootsRenderedList, ArmourPiece.Boots, ArmourColour.Red),
+            ("GooBelt_SoulGooWhiteBootsRendered", FormIds.SoulGooWhiteBootsRenderedList, ArmourPiece.Boots, ArmourColour.White),
+            ("GooBelt_SoulGooRedGlovesRendered", FormIds.SoulGooRedGlovesRenderedList, ArmourPiece.Gloves, ArmourColour.Red),
+            ("GooBelt_SoulGooWhiteGlovesRendered", FormIds.SoulGooWhiteGlovesRenderedList, ArmourPiece.Gloves, ArmourColour.White),
+            ("GooBelt_SoulGooRedHoodsRendered", FormIds.SoulGooRedHoodsRenderedList, ArmourPiece.Hood, ArmourColour.Red),
+            ("GooBelt_SoulGooWhiteHoodsRendered", FormIds.SoulGooWhiteHoodsRenderedList, ArmourPiece.Hood, ArmourColour.White),
         };
-        foreach (var (editorId, id, members) in catsuitLists)
+        foreach (var (editorId, id, piece, colour) in colourLists)
         {
+            FormKey[] members =
+            [
+                Piece(ArmourClass.Heavy, colour, piece),
+                Piece(ArmourClass.Light, colour, piece),
+            ];
             var list = mod.FormLists.SingleOrDefault(candidate => candidate.EditorID == editorId);
-            context.Check($"{editorId} exists at {id.ID:X6} and holds the Heavy then Light catsuit of its color",
+            context.Check($"{editorId} exists at {id.ID:X6} and holds the Heavy then Light {piece} of its color",
                 list?.FormKey == id && list.Items?.Select(item => item.FormKey).SequenceEqual(members) == true);
         }
 
@@ -161,6 +171,19 @@ internal static class BondageVerifier
         context.Check("GooBelt_BondageRestraints exists at 000902 and holds the 20 arm restraint records (Black, Red, White, then the binding)",
             restraintList?.FormKey == RestraintListId && restraints.Count == 20
             && restraintList.Items?.Select(item => item.FormKey).SequenceEqual(restraints) == true);
+        var sourcePath = Path.Combine(repoRoot, "Scripts", "Source", "GooBelt_BondageMonitorScript.psc");
+        var source = File.Exists(sourcePath) ? File.ReadAllText(sourcePath) : "";
+        var catsuitAt = source.IndexOf("PieceColor(akPlayer, RedCatsuitList, WhiteCatsuitList)", StringComparison.Ordinal);
+        var bootsAt = source.IndexOf("PieceColor(akPlayer, RedBootsList, WhiteBootsList)", StringComparison.Ordinal);
+        var glovesAt = source.IndexOf("PieceColor(akPlayer, RedGlovesList, WhiteGlovesList)", StringComparison.Ordinal);
+        var hoodAt = source.IndexOf("PieceColor(akPlayer, RedHoodList, WhiteHoodList)", StringComparison.Ordinal);
+        var lockedCatsuitAt = source.IndexOf("LockedPieceColor(akPlayer, RedCatsuitList, WhiteCatsuitList)", StringComparison.Ordinal);
+        var lockedBootsAt = source.IndexOf("LockedPieceColor(akPlayer, RedBootsList, WhiteBootsList)", StringComparison.Ordinal);
+        var lockedGlovesAt = source.IndexOf("LockedPieceColor(akPlayer, RedGlovesList, WhiteGlovesList)", StringComparison.Ordinal);
+        var lockedHoodAt = source.IndexOf("LockedPieceColor(akPlayer, RedHoodList, WhiteHoodList)", StringComparison.Ordinal);
+        context.Check("bondage color priority reads the worn catsuit, then boots, gloves and hood (and repeats that order for stripped lock records)",
+            catsuitAt >= 0 && bootsAt > catsuitAt && glovesAt > bootsAt && hoodAt > glovesAt
+            && lockedCatsuitAt >= 0 && lockedBootsAt > lockedCatsuitAt && lockedGlovesAt > lockedBootsAt && lockedHoodAt > lockedGlovesAt);
         context.Check("the only Soul-Goo gag records are the six large ball gag records",
             mod.Armors.Where(armor => armor.EditorID?.Contains("SoulGoo", StringComparison.Ordinal) == true && armor.EditorID.Contains("Gag", StringComparison.Ordinal))
                 .Select(armor => armor.EditorID ?? "").Order()
@@ -490,8 +513,14 @@ internal static class BondageVerifier
         {
             context.Check("bondage monitor RedCatsuitList link", context.ObjectProperty(script, "RedCatsuitList") == RedCatsuitsId);
             context.Check("bondage monitor WhiteCatsuitList link", context.ObjectProperty(script, "WhiteCatsuitList") == WhiteCatsuitsId);
+            context.Check("bondage monitor RedBootsList link", context.ObjectProperty(script, "RedBootsList") == FormIds.SoulGooRedBootsRenderedList);
+            context.Check("bondage monitor WhiteBootsList link", context.ObjectProperty(script, "WhiteBootsList") == FormIds.SoulGooWhiteBootsRenderedList);
+            context.Check("bondage monitor RedGlovesList link", context.ObjectProperty(script, "RedGlovesList") == FormIds.SoulGooRedGlovesRenderedList);
+            context.Check("bondage monitor WhiteGlovesList link", context.ObjectProperty(script, "WhiteGlovesList") == FormIds.SoulGooWhiteGlovesRenderedList);
+            context.Check("bondage monitor RedHoodList link", context.ObjectProperty(script, "RedHoodList") == FormIds.SoulGooRedHoodsRenderedList);
+            context.Check("bondage monitor WhiteHoodList link", context.ObjectProperty(script, "WhiteHoodList") == FormIds.SoulGooWhiteHoodsRenderedList);
             context.Check("bondage monitor RestraintList link", context.ObjectProperty(script, "RestraintList") == RestraintListId);
-            context.Check("bondage monitor sets exactly those properties", script.Properties.Count == 3);
+            context.Check("bondage monitor sets exactly those properties", script.Properties.Count == 9);
         }
 
         var aliasScript = quest.VirtualMachineAdapter?.Aliases.SingleOrDefault(candidate => candidate.Property.Alias == 0);

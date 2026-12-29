@@ -47,14 +47,42 @@
         </group>
       </optionalFileGroups>
     </installStep>
-    <installStep name="Nicole's voice for other mods">
+    <installStep name="Nicole's voice">
       <optionalFileGroups order="Explicit">
-        <group name="Voice for other mods" type="SelectAny">
+        <group name="Voice" type="SelectAny">
           <plugins order="Explicit">
+            <plugin name="Core voice">
+              <description>Nicole's own spoken lines in her synthetic voice. Voice files only: no plugin is added. Unchecking this leaves her lines silent.</description>
+              <files>
+                <folder source="20 Voice - Core" destination="" priority="1" />
+              </files>
+              <typeDescriptor>
+                <type name="Recommended" />
+              </typeDescriptor>
+            </plugin>
+            <plugin name="Unforgiving Devices">
+              <description>Gives Nicole her own voice for the Unforgiving Devices dialogue lines she speaks, instead of silent lip movement. Needs UnforgivingDevices.esp; it is selected by default only when that plugin is active. Voice files only: no plugin is added.</description>
+              <files>
+                <folder source="21 Voice - Unforgiving Devices" destination="" priority="1" />
+              </files>
+              <typeDescriptor>
+                <dependencyType>
+                  <defaultType name="Optional" />
+                  <patterns>
+                    <pattern>
+                      <dependencies>
+                        <fileDependency file="UnforgivingDevices.esp" state="Active" />
+                      </dependencies>
+                      <type name="Recommended" />
+                    </pattern>
+                  </patterns>
+                </dependencyType>
+              </typeDescriptor>
+            </plugin>
             <plugin name="Devious Lore">
               <description>Gives Nicole her own voice for the Devious Lore dialogue lines she speaks, instead of silent lip movement. Needs Devious Lore.esp; it is selected by default only when that plugin is active. Voice files only: no plugin is added.</description>
               <files>
-                <folder source="20 Voice - Devious Lore" destination="" priority="1" />
+                <folder source="22 Voice - Devious Lore" destination="" priority="1" />
               </files>
               <typeDescriptor>
                 <dependencyType>
@@ -73,7 +101,7 @@
             <plugin name="SexLab Romance">
               <description>Gives Nicole her own voice for the SexLab Romance dialogue lines she speaks, instead of silent lip movement. Needs SexLab Romance.esp; it is selected by default only when that plugin is active. Voice files only: no plugin is added.</description>
               <files>
-                <folder source="21 Voice - SexLab Romance" destination="" priority="1" />
+                <folder source="23 Voice - SexLab Romance" destination="" priority="1" />
               </files>
               <typeDescriptor>
                 <dependencyType>
@@ -92,7 +120,7 @@
             <plugin name="Nether's Follower Framework">
               <description>Gives Nicole her own voice for the Nether's Follower Framework dialogue lines she speaks, instead of silent lip movement. Needs nwsFollowerFramework.esp; it is selected by default only when that plugin is active. Voice files only: no plugin is added.</description>
               <files>
-                <folder source="22 Voice - NFF" destination="" priority="1" />
+                <folder source="24 Voice - NFF" destination="" priority="1" />
               </files>
               <typeDescriptor>
                 <dependencyType>

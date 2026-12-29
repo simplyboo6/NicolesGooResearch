@@ -42,6 +42,8 @@ Int Property DebugActionRandom = 1 AutoReadOnly
 Int Property DebugActionDenial = 8 AutoReadOnly
 Int Property DebugActionRelease = 9 AutoReadOnly
 Int Property DebugActionCancel = 10 AutoReadOnly
+Int Property DebugActionEnd = 11 AutoReadOnly
+Int Property DebugActionComplete = 12 AutoReadOnly
 
 Float Property MaxSentenceDays = 30.0 AutoReadOnly
 Float Property FavorPerDay = 50.0 AutoReadOnly
@@ -59,11 +61,15 @@ String Property LockedEventName = "UDEvent_DeviceLocked" AutoReadOnly
 ; Wakes the background gear fitter (OnFitGearEvent). Papyrus runs a mod event handler on its own thread (reasoned, unverified in game).
 String Property FitGearEventName = "GooBelt_AutonomousFitGear" AutoReadOnly
 Float Property FenceRadius = 3000.0 AutoReadOnly
-Float Property PetDistanceMin = 1200.0 AutoReadOnly
-Float Property PetDistanceMax = 2000.0 AutoReadOnly
+Float Property PetDistanceMin = 2400.0 AutoReadOnly
+Float Property PetDistanceMax = 4000.0 AutoReadOnly
+Float Property PetReachMin = 2000.0 AutoReadOnly
+Float Property PetReachMax = 4800.0 AutoReadOnly
 Float Property PetSuccessRadius = 150.0 AutoReadOnly
+Float Property PetMarkScale = 2.5 AutoReadOnly
 Float Property PetTimeoutSeconds = 180.0 AutoReadOnly
 Int Property PetPlacementAttempts = 8 AutoReadOnly
+Int Property PetFallbackAttempts = 4 AutoReadOnly
 ; Each punishment shock (ApplyDiscipline) also damages this share of the player's maximum Health, but never takes Health below
 ; the floor share, so a punishment cannot kill.
 Float Property PunishmentHealthDamage = 0.15 AutoReadOnly
@@ -79,6 +85,23 @@ EndFunction
 
 Bool Function IsActive()
     return StorageUtil.GetIntValue(Game.GetPlayer(), K("Active"), 0) == 1
+EndFunction
+
+Int Function PendingDebugAction() Global
+    return StorageUtil.GetIntValue(Game.GetPlayer(), GooBelt_Utils.AutonomousKey("DebugAction"), 0)
+EndFunction
+
+; True while a directive, Pet linger, denial or paid release is running. The MCM uses it to label the debug
+; task button In Progress instead of Trigger and to enable Cancel only when there is something to cancel.
+Bool Function HasActiveEvent()
+    Actor loc_player = Game.GetPlayer()
+    if !loc_player || !IsActive()
+        return False
+    endif
+    if StorageUtil.GetIntValue(loc_player, K("Directive"), DirectiveNone) != DirectiveNone         || StorageUtil.GetFloatValue(loc_player, K("PetLingerRemaining"), 0.0) > 0.0         || StorageUtil.GetIntValue(loc_player, K("DenialActive"), 0) == 1         || StorageUtil.GetIntValue(loc_player, K("ReleaseActive"), 0) == 1
+        return True
+    endif
+    return False
 EndFunction
 
 Event OnInit()
@@ -129,6 +152,12 @@ Armor Function AutonomousBeltInventory() Global
 EndFunction
 Armor Function AutonomousBeltRendered() Global
     return Game.GetFormFromFile(GooBelt_FormIds.AutonomousBeltRenderedId(), GooBelt_FormIds.GooBeltPlugin()) as Armor
+EndFunction
+Armor Function AutonomousPetSuitInventory() Global
+    return Game.GetFormFromFile(GooBelt_FormIds.AutonomousPetSuitInventoryId(), GooBelt_FormIds.GooBeltPlugin()) as Armor
+EndFunction
+Armor Function AutonomousPetSuitRendered() Global
+    return Game.GetFormFromFile(GooBelt_FormIds.AutonomousPetSuitRenderedId(), GooBelt_FormIds.GooBeltPlugin()) as Armor
 EndFunction
 Armor Function AutonomousBraInventory() Global
     return Game.GetFormFromFile(GooBelt_FormIds.AutonomousBraInventoryId(), GooBelt_FormIds.GooBeltPlugin()) as Armor
@@ -363,9 +392,15 @@ Function BeginContractFlow()
             Debug.MessageBox(SummaryText(loc_early, loc_strict, loc_confine))
             Int loc_pick = ConfirmMsg.Show()
             if loc_pick == 0
-                loc_sealed = StartContract(loc_early, loc_strict, loc_confine)
-                if !loc_sealed
-                    loc_step = 2
+                String loc_block = SealBlockReason(loc_player)
+                if loc_block != ""
+                    Debug.MessageBox(loc_block)
+                    loc_cancel = True
+                else
+                    loc_sealed = StartContract(loc_early, loc_strict, loc_confine)
+                    if !loc_sealed
+                        loc_cancel = True
+                    endif
                 endif
             elseif loc_pick == 1
                 loc_step = 2
@@ -497,14 +532,29 @@ EndFunction
 ; Starting, completion and the reward
 ; ---------------------------------------------------------------------------------------------------------------------
 
+; The seal pre-flight: a blocking device or combat refuses before any contract state changes. The entry flow shows
+; this as a blocking popup and exits the menu chain, so a failed Seal never reopens the terms or confinement menus.
+String Function SealBlockReason(Actor akPlayer)
+    if !akPlayer || !ImplantWorn()
+        return "The implant is not worn."
+    endif
+    if GearRemovalPending(akPlayer)
+        return "The Master's gear is still being removed."
+    endif
+    if !CanFitBelt(akPlayer) && !GearWorn(BeltRendered)
+        if akPlayer.IsInCombat()
+            return "The Autonomous Master cannot seal a contract in combat."
+        endif
+        return "The Autonomous Master cannot fit its belt while another belt, plug or piercing is worn. Remove the blocking device first."
+    endif
+    return ""
+EndFunction
+
 Bool Function StartContract(Int aiEarly, Int aiStrict, Int aiConfine)
     Actor loc_player = Game.GetPlayer()
-    if !loc_player || !ImplantWorn()
-        Debug.Notification("The implant is not worn.")
-        return False
-    endif
-    if !CanFitBelt(loc_player) && !GearWorn(BeltRendered)
-        Debug.Notification("The Autonomous Master cannot fit its belt now; leave combat and remove other belts, plugs and piercings.")
+    String loc_block = SealBlockReason(loc_player)
+    if loc_block != ""
+        Debug.Trace("GooBelt Autonomous Master: contract seal blocked: " + loc_block)
         return False
     endif
 
@@ -547,6 +597,11 @@ Bool Function StartContract(Int aiEarly, Int aiStrict, Int aiConfine)
     StorageUtil.SetFormValue(loc_player, K("StartCell"), loc_player.GetParentCell())
     StorageUtil.SetFormValue(loc_player, K("PetMark"), None)
     StorageUtil.SetFormValue(loc_player, K("PetCell"), None)
+    ClearPetMarkObjective()
+    StorageUtil.SetFloatValue(loc_player, K("PetMarkX"), 0.0)
+    StorageUtil.SetFloatValue(loc_player, K("PetMarkY"), 0.0)
+    StorageUtil.SetFloatValue(loc_player, K("PetMarkZ"), 0.0)
+    StorageUtil.SetFloatValue(loc_player, K("PetStartedReal"), 0.0)
 
     GooBelt_ImplantRenderScript loc_implant = WornImplant()
     if loc_implant
@@ -728,7 +783,14 @@ Function TickInternal()
     ; Pay a reward deferred by the menu/death guard even after the contract has gone inactive.
     TryReward()
     Actor loc_player = Game.GetPlayer()
-    if !IsActive() || !loc_player
+    if !loc_player
+        ActiveState = False
+        return
+    endif
+    ; A Pet suit left behind without an active Pet task or linger is orphaned (e.g. a failed linger removal or an old
+    ; save): strip it here so the one-second ticker heals the save. During a live Pet the directive is still Pet.
+    CleanupOrphanPetSuit(loc_player)
+    if !IsActive()
         ActiveState = False
         return
     endif
@@ -885,6 +947,7 @@ Function OnLoadReset()
         endif
     endif
     GooBelt_Utils.CleanupDuplicateUdDevices(loc_player, ImplantInventoryForm())
+    RefreshPetMarkObjective()
 EndFunction
 
 ; Favor only accumulates; the player spends it from the status menu (SpendFavor).
@@ -1072,7 +1135,7 @@ Function TickDirective(Actor akPlayer, Float afRealDelta)
         return
     endif
     if loc_directive == DirectivePet && InDanger(akPlayer)
-        AbortPet(akPlayer, False)
+        AbortPet(akPlayer, False, "aborted: danger")
         return
     endif
     if InDanger(akPlayer)
@@ -1163,6 +1226,12 @@ Bool Function StartDirectiveKind(Actor akPlayer, Int aiDirective)
         return False
     endif
     Debug.MessageBox("The Autonomous Master: " + DirectiveInstruction(aiDirective))
+    if aiDirective == DirectivePet
+        ; The clock starts after the instruction popup, so the full three minutes are available to walk.
+        StorageUtil.SetFloatValue(akPlayer, K("PetRemaining"), PetTimeoutSeconds)
+        StorageUtil.SetFloatValue(akPlayer, K("PetStartedReal"), Utility.GetCurrentRealTime())
+        Debug.Trace("GooBelt Autonomous Master: Pet started with " + PetTimeoutSeconds + " s, mark distance " + PetDistance(akPlayer))
+    endif
     StorageUtil.SetFloatValue(akPlayer, K("DirectiveStartGrace"), 5.0)
     if aiDirective == DirectiveComposure
         WatchSprint(akPlayer)
@@ -1263,12 +1332,28 @@ Function QueueDebugCancel()
     StorageUtil.SetIntValue(loc_player, K("DebugAction"), DebugActionCancel)
 EndFunction
 
+Function QueueDebugEnd()
+    Actor loc_player = Game.GetPlayer()
+    if !loc_player || !IsActive()
+        return
+    endif
+    StorageUtil.SetIntValue(loc_player, K("DebugAction"), DebugActionEnd)
+EndFunction
+
+Function QueueDebugComplete()
+    Actor loc_player = Game.GetPlayer()
+    if !loc_player || !IsActive()
+        return
+    endif
+    StorageUtil.SetIntValue(loc_player, K("DebugAction"), DebugActionComplete)
+EndFunction
+
 ; Ends whatever the contract is currently running without a Favor penalty, a credit spend or a Pet linger. The next
 ; automatic task and denial are pushed out to their normal intervals so a cancelled event does not immediately refire.
 Function DebugCancelCurrentTask(Actor akPlayer)
     Int loc_strict = StorageUtil.GetIntValue(akPlayer, K("Strictness"), StandardStrictness())
     if StorageUtil.GetIntValue(akPlayer, K("Directive"), DirectiveNone) == DirectivePet
-        AbortPet(akPlayer, False)
+        AbortPet(akPlayer, False, "cancelled by debug")
     endif
     if StorageUtil.GetFloatValue(akPlayer, K("PetLingerRemaining"), 0.0) > 0.0
         CleanPet(akPlayer)
@@ -1314,6 +1399,14 @@ Function ProcessDebugAction(Actor akPlayer)
     endif
     if loc_action == DebugActionCancel
         DebugCancelCurrentTask(akPlayer)
+        return
+    endif
+    if loc_action == DebugActionEnd
+        EndDebug()
+        return
+    endif
+    if loc_action == DebugActionComplete
+        CompleteDebug()
         return
     endif
     ; Refuse before cancelling: a rejected trigger must leave the current event alone.
@@ -1651,6 +1744,43 @@ EndFunction
 ; Pet
 ; ---------------------------------------------------------------------------------------------------------------------
 
+; The compass objective points at the placed mark so it remains findable around corners and behind terrain.
+Function ShowPetMarkObjective(ObjectReference akMark)
+    if !akMark
+        return
+    endif
+    ReferenceAlias loc_alias = GetAlias(0) as ReferenceAlias
+    if !loc_alias
+        Debug.Trace("GooBelt Autonomous Master: Pet mark objective alias is missing")
+        return
+    endif
+    loc_alias.ForceRefTo(akMark)
+    SetObjectiveDisplayed(10, True)
+EndFunction
+
+Function ClearPetMarkObjective()
+    ReferenceAlias loc_alias = GetAlias(0) as ReferenceAlias
+    if loc_alias
+        loc_alias.Clear()
+    endif
+    if IsObjectiveDisplayed(10)
+        SetObjectiveDisplayed(10, False)
+    endif
+EndFunction
+
+Function RefreshPetMarkObjective()
+    Actor loc_player = Game.GetPlayer()
+    if !loc_player
+        return
+    endif
+    ObjectReference loc_mark = StorageUtil.GetFormValue(loc_player, K("PetMark")) as ObjectReference
+    if StorageUtil.GetIntValue(loc_player, K("Directive"), DirectiveNone) == DirectivePet && loc_mark
+        ShowPetMarkObjective(loc_mark)
+    else
+        ClearPetMarkObjective()
+    endif
+EndFunction
+
 Bool Function IsSafePetLocation(Actor akPlayer)
     Location loc_now = akPlayer.GetCurrentLocation()
     return loc_now && (loc_now.HasKeyword(LocKeyword(GooBelt_FormIds.LocTypeCityId())) \
@@ -1699,9 +1829,21 @@ Bool Function CanStartPet(Actor akPlayer)
     return PetBlockReason(akPlayer) == ""
 EndFunction
 
+; Distance to the stored mark coordinates, not GetDistance(mark): a disabled or unloaded reference can report 0 and
+; end the task immediately. The coordinates persist with the mark and survive reloads.
+Float Function PetDistance(Actor akPlayer)
+    if !akPlayer
+        return 99999.0
+    endif
+    Float loc_dx = akPlayer.GetPositionX() - StorageUtil.GetFloatValue(akPlayer, K("PetMarkX"), 0.0)
+    Float loc_dy = akPlayer.GetPositionY() - StorageUtil.GetFloatValue(akPlayer, K("PetMarkY"), 0.0)
+    Float loc_dz = akPlayer.GetPositionZ() - StorageUtil.GetFloatValue(akPlayer, K("PetMarkZ"), 0.0)
+    return Math.Sqrt(loc_dx * loc_dx + loc_dy * loc_dy + loc_dz * loc_dz)
+EndFunction
+
 ; True only when the mark is placed and the suit is fitted; every False path has already reset the directive and logged why.
-; The mark does not need line of sight: the pet suit's force-walk cap (DD NG Movement.afMaxSpeed, 20 units/s) makes a
-; 1,200-2,000 unit crawl take roughly 60-100 s, inside the two-minute target and the three-minute fail window.
+; The mark does not need line of sight: the pet suit's force-walk cap (DD NG Movement.afMaxSpeed, 20 units/s) shapes the
+; crawl; the doubled 2,400-4,000 range falls back to shorter same-location rings when a city/interior is too small.
 Bool Function StartPet(Actor akPlayer)
     if !CanStartPet(akPlayer)
         Debug.Trace("GooBelt Autonomous Master: Pet cancelled, " + PetBlockReason(akPlayer))
@@ -1719,49 +1861,93 @@ Bool Function StartPet(Actor akPlayer)
     if !loc_po3
         Debug.Trace("GooBelt Autonomous Master: Pet mark not snapped to the navmesh; powerofthree's Papyrus Extender not loaded")
     endif
+    Location loc_playerLocation = akPlayer.GetCurrentLocation()
+    Cell loc_playerCell = akPlayer.GetParentCell()
     ObjectReference loc_mark = None
-    Int loc_attempt = 0
+    Int loc_tier = 0
     Int loc_rejected = 0
-    while loc_attempt < PetPlacementAttempts && !loc_mark
-        ; A forward arc keeps the mark where the player is heading; a 1200-2000 unit crawl is a real walk, not a step.
-        Float loc_angle = akPlayer.GetAngleZ() + Utility.RandomFloat(-60.0, 60.0)
-        Float loc_distance = Utility.RandomFloat(PetDistanceMin, PetDistanceMax)
-        Float loc_x = akPlayer.GetPositionX() + Math.Sin(loc_angle) * loc_distance
-        Float loc_y = akPlayer.GetPositionY() + Math.Cos(loc_angle) * loc_distance
-        ObjectReference loc_candidate = akPlayer.PlaceAtMe(PetMarkBase, 1, True, False)
-        if loc_candidate
-            loc_candidate.SetPosition(loc_x, loc_y, akPlayer.GetPositionZ())
-            Int loc_wait = 0
-            while !loc_candidate.Is3DLoaded() && loc_wait < 10
-                Utility.Wait(0.1)
-                loc_wait += 1
-            endwhile
-            ; Put the mark on walkable ground when PO3 is available. Without it the forward-arc point is still used.
-            if loc_po3
-                PO3_SKSEFunctions.MoveToNearestNavmeshLocation(loc_candidate)
-                Utility.Wait(0.1)
-            endif
-            Float loc_reach = akPlayer.GetDistance(loc_candidate)
-            if loc_candidate.GetParentCell() == akPlayer.GetParentCell() && loc_reach >= 1000.0 && loc_reach <= 2400.0
-                loc_mark = loc_candidate
-            else
-                loc_rejected += 1
-                loc_candidate.Disable()
-                loc_candidate.Delete()
-            endif
+    Float loc_requested = 0.0
+    while loc_tier < 3 && !loc_mark
+        Float loc_min = PetDistanceMin
+        Float loc_max = PetDistanceMax
+        Float loc_reachMin = PetReachMin
+        Float loc_reachMax = PetReachMax
+        Int loc_attemptLimit = PetPlacementAttempts
+        if loc_tier == 1
+            loc_min = 1800.0
+            loc_max = 2400.0
+            loc_reachMin = 1500.0
+            loc_reachMax = 2800.0
+            loc_attemptLimit = PetFallbackAttempts
+        elseif loc_tier == 2
+            loc_min = 1200.0
+            loc_max = 1800.0
+            loc_reachMin = 1000.0
+            loc_reachMax = 2200.0
+            loc_attemptLimit = PetFallbackAttempts
         endif
-        loc_attempt += 1
+        if loc_tier > 0
+            Debug.Trace("GooBelt Autonomous Master: Pet mark falling back to shorter range tier " + loc_tier)
+        endif
+        Int loc_attempt = 0
+        while loc_attempt < loc_attemptLimit && !loc_mark
+            ; A forward arc keeps the mark where the player is heading; the crawl is a real walk, not a step.
+            Float loc_angle = akPlayer.GetAngleZ() + Utility.RandomFloat(-60.0, 60.0)
+            Float loc_distance = Utility.RandomFloat(loc_min, loc_max)
+            Float loc_x = akPlayer.GetPositionX() + Math.Sin(loc_angle) * loc_distance
+            Float loc_y = akPlayer.GetPositionY() + Math.Cos(loc_angle) * loc_distance
+            ObjectReference loc_candidate = akPlayer.PlaceAtMe(PetMarkBase, 1, True, False)
+            if loc_candidate
+                loc_candidate.SetPosition(loc_x, loc_y, akPlayer.GetPositionZ())
+                loc_candidate.SetScale(PetMarkScale)
+                Int loc_wait = 0
+                while !loc_candidate.Is3DLoaded() && loc_wait < 10
+                    Utility.Wait(0.1)
+                    loc_wait += 1
+                endwhile
+                ; Put the mark on walkable ground when PO3 is available. Without it the forward-arc point is still used.
+                if loc_po3
+                    PO3_SKSEFunctions.MoveToNearestNavmeshLocation(loc_candidate)
+                    Utility.Wait(0.1)
+                endif
+                Float loc_reach = akPlayer.GetDistance(loc_candidate)
+                Location loc_markLocation = loc_candidate.GetCurrentLocation()
+                ; The mark must be in the same safe location as the player: a forward arc can cross a city boundary
+                ; in one exterior cell, and PetTaskSafe would then fail the walk once the player reached it.
+                Bool loc_sameCell = loc_candidate.GetParentCell() == loc_playerCell
+                Bool loc_sameLocation = loc_markLocation && loc_markLocation == loc_playerLocation
+                if loc_sameCell && loc_sameLocation && loc_reach >= loc_reachMin && loc_reach <= loc_reachMax
+                    loc_mark = loc_candidate
+                    loc_requested = loc_distance
+                else
+                    loc_rejected += 1
+                    String loc_reason = "reach"
+                    if !loc_sameCell
+                        loc_reason = "cell"
+                    elseif !loc_sameLocation
+                        loc_reason = "location"
+                    endif
+                    Debug.Trace("GooBelt Autonomous Master: Pet mark candidate rejected (" + loc_reason + ") reach " + loc_reach + " requested " + loc_distance)
+                    loc_candidate.Disable()
+                    loc_candidate.Delete()
+                endif
+            endif
+            loc_attempt += 1
+        endwhile
+        loc_tier += 1
     endwhile
     if !loc_mark
-        Debug.Trace("GooBelt Autonomous Master: Pet cancelled, no reachable mark placed in " + PetPlacementAttempts + " attempts (" + loc_rejected + " rejected)")
+        Debug.Trace("GooBelt Autonomous Master: Pet cancelled, no reachable mark placed in " + PetPlacementAttempts + " primary + " + (2 * PetFallbackAttempts) + " fallback attempts (" + loc_rejected + " rejected)")
         StorageUtil.SetIntValue(akPlayer, K("Directive"), DirectiveNone)
         StorageUtil.SetFloatValue(akPlayer, K("NextIn"), 15.0)
         return False
     endif
 
     StorageUtil.SetFormValue(akPlayer, K("PetMark"), loc_mark)
-    StorageUtil.SetFormValue(akPlayer, K("PetCell"), akPlayer.GetParentCell())
-    StorageUtil.SetFloatValue(akPlayer, K("PetRemaining"), PetTimeoutSeconds)
+    StorageUtil.SetFormValue(akPlayer, K("PetCell"), loc_playerCell)
+    StorageUtil.SetFloatValue(akPlayer, K("PetMarkX"), loc_mark.GetPositionX())
+    StorageUtil.SetFloatValue(akPlayer, K("PetMarkY"), loc_mark.GetPositionY())
+    StorageUtil.SetFloatValue(akPlayer, K("PetMarkZ"), loc_mark.GetPositionZ())
     if !FitPetSuit(akPlayer)
         Debug.Trace("GooBelt Autonomous Master: Pet cancelled, the pet suit could not be fitted")
         CleanPet(akPlayer)
@@ -1769,37 +1955,44 @@ Bool Function StartPet(Actor akPlayer)
         StorageUtil.SetFloatValue(akPlayer, K("NextIn"), 15.0)
         return False
     endif
+    ShowPetMarkObjective(loc_mark)
     GooBelt_Utils.CastConjureEffect(akPlayer)
+    Debug.Trace("GooBelt Autonomous Master: Pet mark placed at " + loc_mark.GetPositionX() + ", " \
+        + loc_mark.GetPositionY() + ", " + loc_mark.GetPositionZ() + " requested " + loc_requested \
+        + " distance " + PetDistance(akPlayer) + " (rejected " + loc_rejected + ")")
     return True
 EndFunction
 
 Function UpdatePet(Actor akPlayer, Float afRealDelta)
     ; TickDirective handles danger before this function; a force-removed suit is the no-penalty abort here.
     if PetSuitRendered && akPlayer.GetItemCount(PetSuitRendered) == 0
-        AbortPet(akPlayer, False)
+        AbortPet(akPlayer, False, "ended: suit was removed")
         return
     endif
     if !PetTaskSafe(akPlayer)
-        AbortPet(akPlayer, True)
+        AbortPet(akPlayer, True, "failed: left the safe location or cell")
         return
     endif
     Float loc_remaining = StorageUtil.GetFloatValue(akPlayer, K("PetRemaining"), 0.0) - afRealDelta
     StorageUtil.SetFloatValue(akPlayer, K("PetRemaining"), loc_remaining)
     ObjectReference loc_mark = StorageUtil.GetFormValue(akPlayer, K("PetMark")) as ObjectReference
     if !loc_mark
-        AbortPet(akPlayer, True)
+        AbortPet(akPlayer, True, "failed: mark missing")
         return
     endif
-    if akPlayer.GetDistance(loc_mark) <= PetSuccessRadius
+    if PetDistance(akPlayer) <= PetSuccessRadius
         SucceedPet(akPlayer)
         return
     endif
     if loc_remaining <= 0.0
-        AbortPet(akPlayer, True)
+        AbortPet(akPlayer, True, "failed: time expired")
     endif
 EndFunction
 
 Function SucceedPet(Actor akPlayer)
+    Float loc_elapsed = Utility.GetCurrentRealTime() - StorageUtil.GetFloatValue(akPlayer, K("PetStartedReal"), 0.0)
+    Debug.Trace("GooBelt Autonomous Master: Pet succeeded (elapsed " + loc_elapsed + " s, remaining " \
+        + StorageUtil.GetFloatValue(akPlayer, K("PetRemaining"), 0.0) + " s, distance " + PetDistance(akPlayer) + ")")
     RemovePetDevices()
     AddFavor(akPlayer, 8.0)
     Int loc_strict = StorageUtil.GetIntValue(akPlayer, K("Strictness"), StandardStrictness())
@@ -1815,7 +2008,14 @@ Function SucceedPet(Actor akPlayer)
     Debug.Notification("The Master is pleased.")
 EndFunction
 
-Function AbortPet(Actor akPlayer, Bool abLinger)
+Function AbortPet(Actor akPlayer, Bool abLinger, String asReason = "ended")
+    Float loc_elapsed = 0.0
+    Float loc_started = StorageUtil.GetFloatValue(akPlayer, K("PetStartedReal"), 0.0)
+    if loc_started > 0.0
+        loc_elapsed = Utility.GetCurrentRealTime() - loc_started
+    endif
+    Debug.Trace("GooBelt Autonomous Master: Pet " + asReason + " (elapsed " + loc_elapsed + " s, remaining " \
+        + StorageUtil.GetFloatValue(akPlayer, K("PetRemaining"), 0.0) + " s)")
     RemoveMark()
     if abLinger
         Int loc_strict = StorageUtil.GetIntValue(akPlayer, K("Strictness"), StandardStrictness())
@@ -1826,7 +2026,9 @@ Function AbortPet(Actor akPlayer, Bool abLinger)
         StorageUtil.SetIntValue(akPlayer, K("Directive"), DirectiveNone)
         StorageUtil.SetFloatValue(akPlayer, K("NextIn"), NextDirectiveSeconds(loc_strict))
         if loc_minutes <= 0.0
-            RemovePetSuit()
+            if !RemovePetSuit()
+                StorageUtil.SetFloatValue(akPlayer, K("PetLingerRemaining"), 1.0)
+            endif
         else
             Debug.Notification("The Master leaves the pet suit on for a while.")
         endif
@@ -1843,38 +2045,68 @@ Function TickPetLinger(Actor akPlayer, Float afRealDelta)
         return
     endif
     if InDanger(akPlayer)
-        StorageUtil.SetFloatValue(akPlayer, K("PetLingerRemaining"), 0.0)
-        RemovePetSuit()
-        Debug.Notification("The Autonomous Master's pet suit releases you.")
+        if RemovePetSuit()
+            StorageUtil.SetFloatValue(akPlayer, K("PetLingerRemaining"), 0.0)
+            Debug.Notification("The Autonomous Master's pet suit releases you.")
+        else
+            StorageUtil.SetFloatValue(akPlayer, K("PetLingerRemaining"), 1.0)
+            Debug.Trace("GooBelt Autonomous Master: pet suit linger removal failed in danger; retrying")
+        endif
         return
     endif
     loc_left -= afRealDelta
     if loc_left <= 0.0
-        StorageUtil.SetFloatValue(akPlayer, K("PetLingerRemaining"), 0.0)
-        RemovePetSuit()
-        Debug.Notification("The Autonomous Master's pet suit releases you.")
+        if RemovePetSuit()
+            StorageUtil.SetFloatValue(akPlayer, K("PetLingerRemaining"), 0.0)
+            Debug.Notification("The Autonomous Master's pet suit releases you.")
+        else
+            StorageUtil.SetFloatValue(akPlayer, K("PetLingerRemaining"), 1.0)
+            Debug.Trace("GooBelt Autonomous Master: pet suit linger removal failed; retrying")
+        endif
     else
         StorageUtil.SetFloatValue(akPlayer, K("PetLingerRemaining"), loc_left)
     endif
 EndFunction
 
 Function RemovePetDevices()
-    RemoveMark()
     RemovePetSuit()
+    RemoveMark()
 EndFunction
 
-Function RemovePetSuit()
+Bool Function RemovePetSuit()
     Actor loc_player = Game.GetPlayer()
     if !loc_player || !PetSuitInventory || !PetSuitRendered
+        return False
+    endif
+    ; UD's authorized unlock never removes this quest-item suit (three retries only delayed the release by a minute); the
+    ; same direct force path as the linger/orphan cleanup removes it in a settle pass or two.
+    return GooBelt_Utils.ForceRemoveOwnedDevice(loc_player, PetSuitInventory, PetSuitRendered, "Autonomous pet suit")
+EndFunction
+
+Bool Function PetSuitPresent(Actor akPlayer)
+    if !akPlayer || !PetSuitInventory || !PetSuitRendered
+        return False
+    endif
+    return akPlayer.GetItemCount(PetSuitRendered) > 0 || akPlayer.GetItemCount(PetSuitInventory) > 0
+EndFunction
+
+; A Pet suit left behind without an active Pet task or linger (a failed linger removal, force-removal or an old save)
+; is stripped by the one-second tick. During a live Pet the directive is still Pet, and during the linger the timer is > 0.
+Function CleanupOrphanPetSuit(Actor akPlayer)
+    if !PetSuitPresent(akPlayer)
         return
     endif
-    GooBelt_Utils.RemoveDeviceWithRetries(loc_player, GooBelt_Utils.UdMain(), PetSuitInventory, PetSuitRendered, \
-        None, True, False, GooBelt_Utils.MaxRemoveAttempts(), GooBelt_Utils.DeviceTimeoutSeconds(), \
-        GooBelt_Utils.DevicePollSeconds(), GooBelt_Utils.RemoveSettleSeconds(), "Autonomous pet suit", True)
+    if StorageUtil.GetIntValue(akPlayer, K("Directive"), DirectiveNone) == DirectivePet \
+        || StorageUtil.GetFloatValue(akPlayer, K("PetLingerRemaining"), 0.0) > 0.0
+        return
+    endif
+    Debug.Trace("GooBelt Autonomous Master: force-removing orphaned pet suit")
+    RemovePetSuit()
 EndFunction
 
 Function RemoveMark()
     Actor loc_player = Game.GetPlayer()
+    ClearPetMarkObjective()
     ObjectReference loc_mark = StorageUtil.GetFormValue(loc_player, K("PetMark")) as ObjectReference
     if loc_mark
         loc_mark.Disable()
@@ -1882,11 +2114,19 @@ Function RemoveMark()
     endif
     StorageUtil.SetFormValue(loc_player, K("PetMark"), None)
     StorageUtil.SetFloatValue(loc_player, K("PetRemaining"), 0.0)
+    StorageUtil.SetFloatValue(loc_player, K("PetMarkX"), 0.0)
+    StorageUtil.SetFloatValue(loc_player, K("PetMarkY"), 0.0)
+    StorageUtil.SetFloatValue(loc_player, K("PetMarkZ"), 0.0)
+    StorageUtil.SetFloatValue(loc_player, K("PetStartedReal"), 0.0)
 EndFunction
 
 Function CleanPet(Actor akPlayer)
-    RemovePetDevices()
-    StorageUtil.SetFloatValue(akPlayer, K("PetLingerRemaining"), 0.0)
+    RemoveMark()
+    if RemovePetSuit()
+        StorageUtil.SetFloatValue(akPlayer, K("PetLingerRemaining"), 0.0)
+    else
+        StorageUtil.SetFloatValue(akPlayer, K("PetLingerRemaining"), 1.0)
+    endif
 EndFunction
 
 Bool Function FitPetSuit(Actor akPlayer)
@@ -2358,9 +2598,16 @@ Function RemoveAutonomousGear(Armor akInventory, Armor akRendered, String asLabe
     if !loc_player || !akInventory || !akRendered
         return
     endif
-    if GooBelt_Utils.RemoveDeviceWithRetries(loc_player, GooBelt_Utils.UdMain(), akInventory, akRendered, \
-        None, True, True, GooBelt_Utils.MaxRemoveAttempts(), GooBelt_Utils.DeviceTimeoutSeconds(), \
-        GooBelt_Utils.DevicePollSeconds(), GooBelt_Utils.RemoveSettleSeconds(), asLabel, True)
+    Bool loc_removed
+    if akInventory == PetSuitInventory && akRendered == PetSuitRendered
+        ; The Pet suit uses the same force-removal fallback as its linger cleanup, so the MCM cannot leave it stuck.
+        loc_removed = RemovePetSuit()
+    else
+        loc_removed = GooBelt_Utils.RemoveDeviceWithRetries(loc_player, GooBelt_Utils.UdMain(), akInventory, akRendered, \
+            None, True, True, GooBelt_Utils.MaxRemoveAttempts(), GooBelt_Utils.DeviceTimeoutSeconds(), \
+            GooBelt_Utils.DevicePollSeconds(), GooBelt_Utils.RemoveSettleSeconds(), asLabel, True)
+    endif
+    if loc_removed
         Debug.Notification(asLabel + " dissolves.")
     else
         Debug.Notification(asLabel + " would not come off.")
@@ -2591,7 +2838,7 @@ String Function DirectiveInstruction(Int aiDirective)
     elseif aiDirective == DirectivePet
         ; StartDirective shows this as the only instruction, so the time limit comes from the same constant that enforces it.
         Int loc_minutes = (PetTimeoutSeconds / 60.0) as Int
-        return "crawl to the glowing mark within " + loc_minutes + " minutes."
+        return "crawl to the mark within " + loc_minutes + " minutes."
     endif
     ; DirectiveNone is never shown; any other value means a new directive lacks a case above (the verifier guards this).
     Debug.Trace("GooBelt Autonomous Master: no instruction text for directive " + aiDirective)

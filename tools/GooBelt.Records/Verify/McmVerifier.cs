@@ -86,10 +86,14 @@ internal static class McmVerifier
             && source.Contains("Pages[1] = \"$GooBelt_Page_AutonomousMaster\"", StringComparison.Ordinal)
             && source.Contains("Pages[2] = \"$GooBelt_Page_Quests\"", StringComparison.Ordinal)
             && source.Contains("Pages[3] = \"$GooBelt_Page_Debug\"", StringComparison.Ordinal));
-        context.Check("the Autonomous Master page has the linger setting, status, early release, belt removal and both debug actions",
+        context.Check("the Autonomous Master page has the linger setting, status, early release, belt and Pet suit removal and both debug actions",
             source.Contains("AutonomousPetLingerMinutes", StringComparison.Ordinal)
             && source.Contains("$GooBelt_Label_ReleaseContractEarly", StringComparison.Ordinal)
             && source.Contains("$GooBelt_Label_RemoveBelt", StringComparison.Ordinal)
+            && source.Contains("$GooBelt_Label_RemovePetSuit", StringComparison.Ordinal)
+            && source.Contains("_oidAutonomousRemovePetSuit", StringComparison.Ordinal)
+            && source.Contains("AutonomousPetSuitInventory()", StringComparison.Ordinal)
+            && source.Contains("AutonomousPetSuitRendered()", StringComparison.Ordinal)
             && source.Contains("$GooBelt_Label_EndContractDebug", StringComparison.Ordinal)
             && source.Contains("$GooBelt_Label_CompleteContractDebug", StringComparison.Ordinal)
             && source.Contains("Autonomous()", StringComparison.Ordinal));
@@ -108,6 +112,19 @@ internal static class McmVerifier
             && source.Contains("QueueDebugTask(DebugTaskIndex())", StringComparison.Ordinal)
             && source.Contains("QueueDebugCancel(", StringComparison.Ordinal)
             && !menuAccept.Contains("QueueDebugTask(", StringComparison.Ordinal));
+        context.Check("MCM clickable actions show In Progress and disable themselves while deferred work is pending",
+            source.Contains("MarkOptionInProgress(", StringComparison.Ordinal)
+            && source.Contains("SetTextOptionValue(a_option, \"$GooBelt_Value_InProgress\")", StringComparison.Ordinal)
+            && source.Contains("SetOptionFlags(a_option, OPTION_FLAG_DISABLED)", StringComparison.Ordinal)
+            && source.Contains("DisableAutonomousDebugActions()", StringComparison.Ordinal)
+            && source.Contains("PendingDebugAction()", StringComparison.Ordinal)
+            && source.Contains("HasActiveEvent()", StringComparison.Ordinal)
+            && !source.Contains("elseif loc_ab.HasActiveEvent()\n                _oidAutonomousTriggerTask", StringComparison.Ordinal)
+            && source.Contains("QueueDebugEnd()", StringComparison.Ordinal)
+            && source.Contains("QueueDebugComplete()", StringComparison.Ordinal)
+            && source.Contains("AddRemovalAction(", StringComparison.Ordinal)
+            && source.Contains("$GooBelt_Value_NotWorn", StringComparison.Ordinal)
+            && source.Contains("$GooBelt_Value_InProgress", StringComparison.Ordinal));
         context.Check("the MCM exposes both Nicole waits and the lockout tunables",
             source.Contains("NicoleReturnDays", StringComparison.Ordinal)
             && source.Contains("PureGooResearchDays", StringComparison.Ordinal)
@@ -120,10 +137,17 @@ internal static class McmVerifier
             && source.Contains("$GooBelt_Label_InstallDwemerImplant", StringComparison.Ordinal)
             && source.Contains("$GooBelt_Label_StopDwemerImplant", StringComparison.Ordinal)
             && source.Contains("$GooBelt_Label_RemoveDwemerImplant", StringComparison.Ordinal));
-        context.Check("MCM removals are queued and processed after the menu closes",
+        context.Check("MCM removals and installs are queued and processed after the menu closes",
             source.Contains("EnqueueRemoval", StringComparison.Ordinal)
             && source.Contains("ProcessPendingRemovals", StringComparison.Ordinal)
-            && source.Contains("Utility.IsInMenuMode()", StringComparison.Ordinal));
+            && source.Contains("ProcessPendingActions", StringComparison.Ordinal)
+            && source.Contains("McmInstallImplantKey()", StringComparison.Ordinal)
+            && source.Contains("McmInstallRingKey()", StringComparison.Ordinal)
+            && source.Contains("Marriage.RequestRingLock()", StringComparison.Ordinal)
+            && !source.Contains("Marriage.LockRing()", StringComparison.Ordinal)
+            && source.Contains("Marriage.RemoveRing()", StringComparison.Ordinal)
+            && source.Contains("Utility.IsInMenuMode()", StringComparison.Ordinal)
+            && tick.Contains("ProcessPendingActions()", StringComparison.Ordinal));
         context.Check("the ticker calls the implant's FastTick every second and re-registers on load",
             tick.Contains("FastTick()", StringComparison.Ordinal)
             && tick.Contains("RegisterForSingleUpdate(1.0)", StringComparison.Ordinal)

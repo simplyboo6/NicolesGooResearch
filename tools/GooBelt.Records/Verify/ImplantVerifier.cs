@@ -188,15 +188,23 @@ internal static class ImplantVerifier
             var (text, switchNumber) = buttons[index];
             if (switchNumber == -1)
             {
-                context.Check($"implant Special MESG button {index} is {text}, hidden while the Autonomous Master owns the strength",
-                    button.Text?.String == text && button.Conditions.Count == 1
+                context.Check($"implant Special MESG button {index} is {text}, hidden while the Autonomous Master owns the strength or a chastity belt is worn",
+                    button.Text?.String == text && button.Conditions.Count == 2
                     && button.Conditions[0] is ConditionFloat condition
                     && condition.CompareOperator == CompareOperator.EqualTo && condition.ComparisonValue == 0f
                     && condition.Flags == 0
                     && condition.Data is GetVMQuestVariableConditionData data
                     && data.RunOnType == Condition.RunOnType.Subject
                     && data.Quest.Link.FormKey == FormIds.AutonomousMasterQuest
-                    && data.VariableName == "::ActiveState_var");
+                    && data.VariableName == "::ActiveState_var"
+                    && !condition.Flags.HasFlag(Condition.Flag.OR)
+                    && button.Conditions[1] is ConditionFloat beltCondition
+                    && beltCondition.CompareOperator == CompareOperator.EqualTo && beltCondition.ComparisonValue == 0f
+                    && beltCondition.Flags == 0
+                    && beltCondition.Data is WornHasKeywordConditionData beltData
+                    && beltData.RunOnType == Condition.RunOnType.Reference
+                    && beltData.Reference.FormKey == GameForms.PlayerRef
+                    && beltData.Keyword.Link.FormKey == GameForms.ZadDeviousBelt);
             }
             else if (switchNumber is { } number)
             {

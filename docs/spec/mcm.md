@@ -96,7 +96,7 @@ to 0. Threshold changes affect the next quest start, not one already running.
 | Remove Nicole's Ring | Confirmation → `GooBelt_NicoleMarriageScript.RemoveRing()`. Authorized removal; the ring is destroyed and the marriage state and ring-controls flag are unchanged. |
 | Install Nicole's Ring | Confirmation → `GooBelt_NicoleMarriageScript.LockRing()`. Re-locks the ring; this is the post-wedding path and may re-hire Nicole. |
 
-The ring actions detect “not worn” and “already worn” and notify instead of doing nothing. They use the same synchronous UD waits as the quest, so the MCM can pause for a few seconds while the ring is fitted or removed.
+The ring and implant actions detect “not worn”, “already worn” and “installed” and show the corresponding disabled value. Clicks queue the work for the one-second ticker after the MCM closes; the clicked row shows `In Progress` and is disabled immediately, and the ring uses `RequestRingLock()` rather than running a blocking fit in the MCM callback.
 
 ## Deliberately not exposed
 
@@ -130,4 +130,4 @@ manager start. `tools/compile-papyrus.sh` compiles the MCM against the pinned Sk
 derives its PEX list from `Scripts/Source`.
 
 - Debug page: install, stop and remove the Dwemer Implant. Install sets the Dwemer Control found global; Stop leaves the implant and its three Fortify effects worn. Removal is authorized and destroys the implant and its wellness abilities; it works regardless of contract state, as the backup if something is bugged (an active contract then ends on the Master's next tick, which finds no implant).
-- Debug page: individual Remove actions for every Autonomous Master’s gear piece (also during a contract), plus the implant. Each action queues and runs after the MCM closes, then destroys that piece.
+- Debug page: individual Remove actions for every Autonomous Master’s gear piece, including the Pet suit (also during a contract), plus the implant and Nicole's Ring. Each action queues and runs after the MCM closes, then destroys that piece; the Pet suit uses the force-removal fallback. Rows show `In Progress` (disabled) while queued/removing and `Not worn`/`Not installed` when absent. Install actions queue on the same ticker; Stop reflects the implant's current `Stopped` state.

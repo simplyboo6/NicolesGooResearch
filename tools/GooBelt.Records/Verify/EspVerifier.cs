@@ -103,7 +103,7 @@ internal static class EspVerifier
         TrappedVerifier.Verify(context);
         SoulGooVerifier.Verify(context, VerifyPaths.RepoRoot());
         SoulGooRecipesVerifier.Verify(context);
-        BondageVerifier.Verify(context);
+        BondageVerifier.Verify(context, VerifyPaths.RepoRoot());
         DeviceChecks.VerifyQuestItemFlags(context);
         WardedMenuVerifier.Verify(context);
         ScriptPropertyVerifier.Verify(context, VerifyPaths.RepoRoot());
@@ -136,7 +136,7 @@ internal static class EspVerifier
     {
         var mod = context.Mod;
         context.Check("190 armor records (96, plus the four spare suit pairs, Nicole's twenty-six pairs, the three shared gag pairs, the Red and White Soul-Goo belt pairs, Nicole's ring pair, the implant pair, the Autonomous belt pair and the Autonomous pet suit pair)", mod.Armors.Count == 190);
-        context.Check("nine form lists (four rendered-piece lists, two catsuit color lists, the restraint list, the gag list, the armored catsuit inventories)", mod.FormLists.Count == 9);
+        context.Check("fifteen form lists (four rendered-piece lists, eight color lists, the restraint list, the gag list, the armored catsuit inventories)", mod.FormLists.Count == 15);
         context.Check("sixteen armor addon records (seven, plus six Soul-Goo hood copies, the ring's empty one, the implant's empty one and the Autonomous bra's slot 51 copy)", mod.ArmorAddons.Count == 16);
         context.Check("seven texture set records", mod.TextureSets.Count == 7);
         context.Check("no DD 000D62 override", mod.TextureSets.All(textureSet => textureSet.FormKey != GameForms.DdBeltTextureSetOverride));

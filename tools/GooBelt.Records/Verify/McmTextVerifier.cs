@@ -103,7 +103,7 @@ internal static partial class McmTextVerifier
                 continue;
             }
 
-            var inStrengthHelper = function is "StrengthOptions" or "StrengthLabel" or "TaskOptions";
+            var inStrengthHelper = function is "StrengthOptions" or "StrengthLabel" or "TaskOptions" or "RemovalValue";
             var isDisplayCall = DisplayCall().IsMatch(line) || PageAssignment().IsMatch(line) || PageCompare().IsMatch(line);
             if (!isDisplayCall && !inStrengthHelper)
             {
@@ -165,7 +165,7 @@ internal static partial class McmTextVerifier
     [GeneratedRegex(@"^\s*(?:\w+(?:\[\])?\s+)?Function\s+(\w+)", RegexOptions.IgnoreCase)]
     private static partial Regex FunctionName();
 
-    [GeneratedRegex(@"\b(?:AddHeaderOption|AddTextOption|AddToggleOption|AddSliderOption|AddMenuOption|SetTextOptionValue|SetSliderOptionValue|SetSliderDefault|SetInfoText|ShowMessage|ImplantActionText)\(")]
+    [GeneratedRegex(@"\b(?:AddHeaderOption|AddTextOption|AddToggleOption|AddSliderOption|AddMenuOption|SetTextOptionValue|SetSliderOptionValue|SetSliderDefault|SetInfoText|ShowMessage|AddRemovalAction|MarkOptionInProgress)\(")]
     private static partial Regex DisplayCall();
 
     [GeneratedRegex(@"^Pages\[\d+\]\s*=")]

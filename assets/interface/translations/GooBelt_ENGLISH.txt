@@ -61,6 +61,7 @@ $GooBelt_Label_RemoveGenitalPiercing	Remove genital piercing
 $GooBelt_Label_RemoveNipplePiercings	Remove nipple piercings
 $GooBelt_Label_RemoveVaginalPlug	Remove vaginal plug
 $GooBelt_Label_RemoveAnalPlug	Remove anal plug
+$GooBelt_Label_RemovePetSuit	Remove pet suit
 ; Value
 $GooBelt_Value_View	View
 $GooBelt_Value_Release	Release
@@ -71,10 +72,11 @@ $GooBelt_Value_Installed	Installed
 $GooBelt_Value_NotInstalled	Not installed
 $GooBelt_Value_Stop	Stop
 $GooBelt_Value_Remove	Remove
-$GooBelt_Value_Installing	Installing...
 $GooBelt_Value_Stopped	Stopped
 $GooBelt_Value_Cancel	Cancel
 $GooBelt_Value_Trigger	Trigger
+$GooBelt_Value_InProgress	In Progress
+$GooBelt_Value_NotWorn	Not worn
 ; Fmt
 ${0}	{0}
 ${0} s	{0} s

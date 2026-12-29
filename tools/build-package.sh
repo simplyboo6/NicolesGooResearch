@@ -2,11 +2,11 @@
 # Build a complete MO2-ready Nicole's Goo Research archive from the generated ESP, compiled PEX,
 # packaging templates and loose textures.
 #
-# The archive is a FOMOD installer: fomod/ plus "00 Core" (always installed) and "10 KS Hair" (the optional
-# KS Hairdos hair: GooBelt - KS Hair.esp and the matching FaceGen files), "30 Tempering" (the optional tempering support:
-# GooBelt - Tempering.esp and SKSE/Plugins/GooBeltNative.dll, built by tools/build-native.sh) and one folder per optional
-# "Nicole's voice for other mods" pack (Devious Lore, SexLab Romance, NFF). The Unforgiving Devices pack is
-# a hard dependency's voice, so it is part of "00 Core".
+# The archive is a FOMOD installer: fomod/ plus "00 Core" (always installed), "10 KS Hair" (the optional KS Hairdos
+# hair: GooBelt - KS Hair.esp and the matching FaceGen files), "30 Tempering" (the optional tempering support:
+# GooBelt - Tempering.esp and SKSE/Plugins/GooBeltNative.dll, built by tools/build-native.sh) and the optional voice
+# folders: "20 Voice - Core" (Nicole's own lines) plus one folder per external pack (Unforgiving Devices, Devious Lore,
+# SexLab Romance, NFF). No voice files are forced into "00 Core".
 #
 # Usage: tools/build-package.sh <version>
 #   e.g. tools/build-package.sh 0.1.17
@@ -58,6 +58,7 @@ FOMOD_TEMPLATE_DIR="$TEMPLATE_DIR/fomod"
 KS_SOURCE="$ROOT/assets/optional/ks-hair"
 KS_ESP_NAME="GooBelt - KS Hair.esp"
 CORE_DIR="00 Core"
+CORE_VOICE_DIR="20 Voice - Core"
 KS_DIR="10 KS Hair"
 # The optional tempering support: the recipe plugin and the SKSE plugin that makes tempered armor count.
 TEMPER_ESP_NAME="GooBelt - Tempering.esp"
@@ -77,13 +78,12 @@ WARDED_TEXTURES=(
     goobelt/warded1/legcuffs_ward_d.dds goobelt/warded1/legcuffs_ward_n.dds goobelt/warded1/legcuffs_ward_em.dds
 )
 # Nicole's voice for other mods' dialogue (tools/voice/external-lines.tsv): pack folder|plugin|FOMOD folder.
-# An empty FOMOD folder means the core install. Keep the folders in sync with PACKS in tools/voice/generate.py
-# and the options in packaging/fomod/ModuleConfig.xml.
+# Keep the folders in sync with PACKS in tools/voice/generate.py and the options in packaging/fomod/ModuleConfig.xml.
 VOICE_PACKS=(
-    "unforgiving-devices|UnforgivingDevices.esp|"
-    "devious-lore|Devious Lore.esp|20 Voice - Devious Lore"
-    "sexlab-romance|SexLab Romance.esp|21 Voice - SexLab Romance"
-    "nff|nwsFollowerFramework.esp|22 Voice - NFF"
+    "unforgiving-devices|UnforgivingDevices.esp|21 Voice - Unforgiving Devices"
+    "devious-lore|Devious Lore.esp|22 Voice - Devious Lore"
+    "sexlab-romance|SexLab Romance.esp|23 Voice - SexLab Romance"
+    "nff|nwsFollowerFramework.esp|24 Voice - NFF"
 )
 SEVEN_ZIP=${SEVEN_ZIP:-7z}
 if ! command -v "$SEVEN_ZIP" >/dev/null 2>&1 && [[ "$SEVEN_ZIP" == "7z" ]] && command -v 7zz >/dev/null 2>&1; then
@@ -229,9 +229,10 @@ fi
 STAGE=$(mktemp -d "$ROOT/build/package.XXXXXX")
 PKG="$STAGE/pkg"
 CORE="$PKG/$CORE_DIR"
+CORE_VOICE="$PKG/$CORE_VOICE_DIR"
 KS="$PKG/$KS_DIR"
 TEMPER="$PKG/$TEMPER_DIR"
-mkdir -p "$CORE/Scripts" "$CORE/meshes" "$CORE/textures" "$CORE/Sound" "$PKG/fomod" "$KS" "$TEMPER/SKSE/Plugins"
+mkdir -p "$CORE/Scripts" "$CORE/meshes" "$CORE/textures" "$CORE_VOICE/Sound" "$PKG/fomod" "$KS" "$TEMPER/SKSE/Plugins"
 cp "$ROOT/build/GooBelt.esp" "$CORE/GooBelt.esp"
 for file in "${PEX_FILES[@]}"; do
     cp "$ROOT/Scripts/$file" "$CORE/Scripts/"
@@ -243,15 +244,11 @@ mkdir -p "$CORE/Interface/Translations"
 { printf '\xff\xfe'; sed 's/$/\r/' "$TRANSLATION_SOURCE" | iconv -f UTF-8 -t UTF-16LE; } > "$CORE/$TRANSLATION_ENTRY"
 cp -R "$MESH_SOURCE/." "$CORE/meshes/"
 cp -R "$TEXTURE_SOURCE/." "$CORE/textures/"
-cp -R "$SOUND_SOURCE/." "$CORE/Sound/"
-# Each pack's sound/ tree is staged as Sound/ of its install folder (core for Unforgiving Devices).
+cp -R "$SOUND_SOURCE/." "$CORE_VOICE/Sound/"
+# Each optional external voice pack's sound/ tree is staged as Sound/ of its own FOMOD folder.
 for entry in "${VOICE_PACKS[@]}"; do
     IFS='|' read -r pack _ folder <<<"$entry"
-    target="$CORE"
-    if [[ -n "$folder" ]]; then
-        target="$PKG/$folder"
-        mkdir -p "$target"
-    fi
+    target="$PKG/$folder"
     mkdir -p "$target/Sound"
     cp -R "$VOICE_PACKS_SOURCE/$pack/sound/." "$target/Sound/"
 done
@@ -314,16 +311,18 @@ while IFS= read -r file; do
     EXPECTED_ENTRIES+=("$CORE_DIR/textures/${file#"$TEXTURE_SOURCE/"}")
 done < <(find "$TEXTURE_SOURCE" -type f | LC_ALL=C sort)
 VOICE_FILES=0
+CORE_VOICE_COUNT=0
 while IFS= read -r file; do
-    EXPECTED_ENTRIES+=("$CORE_DIR/Sound/${file#"$SOUND_SOURCE/"}")
-    VOICE_FILES=$((VOICE_FILES + 1))
+    EXPECTED_ENTRIES+=("$CORE_VOICE_DIR/Sound/${file#"$SOUND_SOURCE/"}")
+    CORE_VOICE_COUNT=$((CORE_VOICE_COUNT + 1))
 done < <(find "$SOUND_SOURCE" -type f -name '*.fuz' | LC_ALL=C sort)
+VOICE_FILES=$((VOICE_FILES + CORE_VOICE_COUNT))
+PACK_SUMMARY="core-voice=$CORE_VOICE_COUNT -> $CORE_VOICE_DIR; "
 # Each pack's files must all be in the archive under its own FOMOD folder, and their number must be the
 # expected one (every line of the pack except recordings that failed their guards).
-PACK_SUMMARY=""
 for entry in "${VOICE_PACKS[@]}"; do
     IFS='|' read -r pack plugin folder <<<"$entry"
-    install_dir=${folder:-$CORE_DIR}
+    install_dir="$folder"
     count=0
     while IFS= read -r file; do
         EXPECTED_ENTRIES+=("$install_dir/Sound/${file#"$VOICE_PACKS_SOURCE/$pack/sound/"}")
@@ -345,6 +344,10 @@ done
 for entry in "$CORE_DIR/$NATIVE_DLL_ENTRY" "$CORE_DIR/$TEMPER_ESP_NAME" "$KS_DIR/$NATIVE_DLL_ENTRY" "$KS_DIR/$TEMPER_ESP_NAME"; do
     ! grep -Fxq "$entry" <<<"$ARCHIVE_ENTRIES" || fail "archive holds $entry outside $TEMPER_DIR"
 done
+# No voice files may be forced into core; every voice option lives in its own optional folder.
+if grep -Eq "^$CORE_DIR/Sound/" <<<"$ARCHIVE_ENTRIES"; then
+    fail "archive holds voice files under $CORE_DIR/Sound"
+fi
 [[ "$(grep -Ec '(^|/)GooBeltNative\.dll$|(^|/)GooBelt - Tempering\.esp$' <<<"$ARCHIVE_ENTRIES")" == "2" ]] \
     || fail "the DLL and the Tempering ESP must each appear exactly once in the archive, under $TEMPER_DIR"
 

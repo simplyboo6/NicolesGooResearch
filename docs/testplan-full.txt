@@ -1023,6 +1023,14 @@ BC2 — White catsuit gives white restraints
 BC3 — Black or no catsuit gives black
   Do: engage with the original Black Soul-Goo catsuit, a Heavy/Light Black one, and with no Soul-Goo catsuit.
   Expect: black restraints and a black gag each time.
+BC3a — Color priority from boots, gloves and hood
+  Do: with no catsuit, wear a Heavy or Light Red Soul-Goo pair of boots and engage bondage mode; then wear
+      White boots with Red gloves, Red boots with White gloves, Red gloves with no boots, and Red hood with
+      White gloves.
+  Expect: red boots alone give red; white boots beat red gloves (white); red boots beat white gloves (red);
+      red gloves give red; white gloves beat a red hood (white). The same priority applies to the gag and to
+      the lock-record fallback after a jail strip removes the rendered pieces. Black pieces fall through to the
+      next kind and no colored piece gives black.
 BC4 — Change the catsuit color while bound
   Do: with a red restraint on, take the red catsuit off with the Soul Key and put a white one on.
   Expect: the red restraint stays until the next re-bind (release arm bindings, wait an hour, or combat then
@@ -2179,10 +2187,12 @@ NR-P5 — The arrival stamp: UD in-menu equip prompt
   Report: as NR-P4.
   If it fails: as NR-P4 (the ContainerMenu-close check).
 
-NV17 — Nicole's voice for other mods (0.3.150; needs the matching installer choice and mod)
+NV17 — Nicole's voice choices (0.3.150; needs the matching installer choice and mod)
   Setup: install the voice choices for the mods you run; Nicole as a follower or in her house as the topic needs.
-  Do: Unforgiving Devices (core): talk to Nicole and say "Hello, friend, can you help me?".   Expect: her reply is spoken in
-      her voice, not silent (this needs no installer choice).
+  Do: Unforgiving Devices (choice "Unforgiving Devices", UnforgivingDevices.esp): talk to Nicole and say "Hello, friend,
+      can you help me?".   Expect: her reply is spoken in her voice, not silent.
+  Do: reinstall with "Core voice" and "Unforgiving Devices" unchecked: Nicole's own lines and that reply are silent;
+      gameplay and plugins still work. Reinstall with them checked to restore voice.
   Do: Devious Lore (choice "Devious Lore", Devious Lore.esp): say "Can you help me with something, friend?".   Expect: "Hmm?
       What is it?" is spoken in her voice.
   Do: SexLab Romance (choice "SexLab Romance", SexLab Romance.esp), once married to her: say "I don't know about you, love,
@@ -2280,9 +2290,9 @@ GooBelt_Implant_Inventory/Rendered (help "Dwemer Implant").
        exactly once each, source "Dwemer Implant" (not "<Missing Name>").
   IM2  The Special menu has eight buttons: Off, Manual, Auto relief, Auto shock,
        Denial, Set strength, Autonomous Master (index 6), (Back) (index 7). Set
-       strength is hidden while an Autonomous Master contract runs. There is no
-       Remove implant entry. The header shows the current mode, state, strength,
-       arousal and orgasm progress.
+       strength is hidden while an Autonomous Master contract runs or while any
+       chastity belt is worn. There is no Remove implant entry. The header shows
+       the current mode, state, strength, arousal and orgasm progress.
   IM3  Manual: the implant vibrates, plays DD's vibration sound and raises
        arousal. Strength 3 should feel like a standard vibrating genital
        piercing (about 2.0 arousal/s and 8.0 orgasm/s; the implant
@@ -2307,11 +2317,11 @@ GooBelt_Implant_Inventory/Rendered (help "Dwemer Implant").
        Denial it updates the running vibration; in Off, Auto relief or Auto
        shock it only stores the value.
   IM8  Put on any chastity belt while a mode is active. The mode keeps running,
-       but the Special button is gone, Set strength/Struggle/Cut/Escape cannot
-       be used, and the lock/struggle controls are hidden. Opening the device
-       menu shows the Special menu with "Sealed by belt" in red and no corner
-       notification; clicking a sealed mode choice also shows no corner
-       notification.
+       but the Special button is gone, Set strength is hidden from the Special
+       menu, Struggle/Cut/Escape cannot be used, and the lock/struggle controls
+       are hidden. Opening the device menu shows the Special menu with "Sealed
+       by belt" in red and no corner notification; clicking a sealed mode choice
+       also shows no corner notification.
   IM9  Try to remove the implant (any route, belted or not). It stays on. Put a
        belt on: the controls are hidden; remove the belt: the controls return
        and the mode is unchanged.
@@ -2359,13 +2369,17 @@ The MCM needs SkyUI. Settings are per save. Open it under "Nicole's Goo Research
   MC8  Turn the Goo Evolution override on, set a threshold, and start Goo Evolution on a
        fresh run; the quest uses the override. The same for the Pure Goo Belt. Turning an
        override off writes 0 and restores the default formula for the next start.
-   MC9  Debug > Install Dwemer Implant installs the implant. Debug > Stop Dwemer Implant stops all
-        effects and sets Off, including while a belt is worn; the wellness abilities stay. Debug >
-        Remove Dwemer Implant queues the removal; close the MCM and confirm it and its wellness
-        abilities are gone, with no menu hang.
-  MC10 Debug > Remove Nicole's Ring shows the confirmation, removes the ring, and leaves
-       the marriage state and ring-controls flag unchanged. Debug > Install Nicole's Ring
-       puts it back and may re-hire Nicole.
+   MC9  Debug > Install Dwemer Implant changes to In Progress and disables; close the MCM and
+       the implant installs. Stop changes to Stopped and disables when already off, including
+       while a belt is worn; the wellness abilities stay. Remove shows In Progress, queues the
+       removal; close the MCM and confirm it and its wellness abilities are gone, with no menu hang.
+  MC10 Debug > Remove Nicole's Ring shows In Progress, confirmation queues it, and it removes
+       after the MCM closes; the marriage state and ring-controls flag are unchanged. Install
+       shows In Progress until the delayed fit completes and may re-hire Nicole.
+  MC14 Click any removable gear row, End, Complete or Trigger while the MCM is open: the row
+       immediately shows In Progress and disables, other debug rows disable while one is pending,
+       and the MCM does not hang on an internal wait. After closing, the action runs once and a
+       reopened page shows Remove/Not worn/Installed or the new contract state.
   MC11 Save and reload: all MCM values persist per save; the implant ticker re-registers,
        and active modes resume with correct timers and sound.
   MC12 Without SkyUI installed: the MCM quest logs a missing-script error, but the rest of
@@ -2398,17 +2412,31 @@ Install the implant with the console (IM1). All AM checks are player-only.
   AM6  Start a contract in a safe location. The mandatory belt, plugs and genital piercing fit;
        the UD widget shows both plug icons and the inflation icons, and
        vibration/inflation/shock come from the belt. A foreign belt/plug/piercing refuses the
-       contract instead of being overwritten.
-  AM7  Use Pet in a city/inn/home. The mark appears on walkable ground 1,200-2,000 units ahead,
-       not necessarily in view, and is reachable in about 60-100 s at the pet-suit speed
-       (DD NG caps the player at 20 units/s); the timer is three minutes. Success removes the
-       suit and mark and grants Favor. A mark whose snapped point leaves the cell or the
-       reachable window is discarded and another attempt is made; the log shows the
-       candidate count if all 8 fail. Without PO3 the log notes the mark was not snapped.
-       A worn catsuit or body suit is compatible and does not block Pet.
-  AM8  Fail Pet by timing out: the suit stays for the MCM linger (default 3 minutes; set 0
-       to remove immediately), no new directive starts during the linger, and it removes at
-       expiry. A danger abort removes it at once with no Favor penalty.
+       contract instead of being overwritten. With a blocking plug/piercing equipped, click
+       Seal: a popup names the blocker, the flow exits, and the terms/confinement menus do not
+       reopen.
+  AM7  Use Pet in a city/inn/home. A bright, clearly visible mark appears on walkable ground
+       2,400-4,000 units ahead in the same safe location and cell, not necessarily in view, and
+       a compass/map objective marker points at it even around a corner; in a small city/interior
+       the log shows a shorter-range fallback if the doubled ring has no valid candidates. It is
+       reachable with the doubled range in roughly twice the previous 20-30 s run, and the
+       three-minute timer starts after the instruction popup. Rejection traces name cell,
+       location or reach when a candidate is discarded. Standing still for 10 s does not
+       complete the task. Success removes the suit, mark and compass marker and grants Favor,
+       with start/success/abort elapsed-time lines in Papyrus.0.log. A mark whose snapped point
+       leaves the cell, safe location or reachable window is discarded and another attempt is
+       made; the log shows the rejected candidate count. Without PO3 the log notes the mark was
+       not snapped. A worn catsuit or body suit is compatible and does not block Pet. Reload
+       mid-Pet and confirm the compass marker returns.
+  AM8  Fail Pet by timing out or leaving the safe location/mark: the suit stays for the MCM
+       linger (default 3 minutes; set 0 to remove immediately), no new directive starts during
+       the linger, and it removes at expiry. The log records the failure reason and elapsed
+       time. If UD fails to remove it, the fallback force-strips it and the linger retries until
+       confirmed; trying to unequip or click it manually must not leave it stuck. Save/reload
+       an orphaned suit with no active Pet/linger: the ticker force-removes it. A danger abort
+       removes it at once with no Favor penalty. While the Pet suit is worn (task or linger),
+       Debug page > Remove pet suit asks for confirmation and removes it after the MCM closes,
+       with the Pet task ending cleanly (or the linger clearing) and no stuck suit.
   AM9  Wear the rest of the Steel set during a contract: key/lockpick/repair/UD-menu removal
        is refused. Worn gear grants kept-gear Favor (belt +12, bra +12, collar/cuffs +6),
        and the full Steel set adds +10. The belt already worn when the contract activates
@@ -2435,10 +2463,12 @@ Autonomous Master page while a contract is active.
        Denial session, Allow release), a Trigger selected task button and Cancel current
        task. All three are absent with no active contract. Choosing a menu entry alone
        starts nothing.
-  AM14 Pick Stillness, click Trigger selected task, then close the MCM. Within about a second
-       the Master popup shows "The Autonomous Master: remain still." Repeat for Kneel,
-       Composure, Confine (indoors only), Attention and Pet; each replaces the previous task
-       without a Favor penalty.
+  AM14 Pick Stillness, click Trigger selected task: the button immediately shows In Progress
+       and disables. Close the MCM; within about a second the Master popup shows "The Autonomous
+       Master: remain still." Reopening while the event runs shows Trigger clickable (Cancel
+       enabled) so another debug task can replace it; Trigger shows In Progress only while a
+       queued action is pending. Repeat for Kneel, Composure, Confine (indoors only), Attention
+       and Pet.
   AM15 Pick Random task twice and trigger each. Each starts one of the six directives using
        the normal exclusions (Confine only indoors, Pet only when it can place its mark).
   AM16 Pick Denial session and trigger it. The "The Autonomous Master denies you." notice

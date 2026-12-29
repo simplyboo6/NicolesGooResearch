@@ -378,7 +378,7 @@ SM11 — Armored sets, enchanter and colors (~3 min)
         0.3.169 save show the new weights after loading it.
     [ ] The Enchant tab lists the armored pieces and does NOT list the Black catsuit, gloves, boots or
         hood (if you know an enchantment you may enchant one; skip otherwise).
-    [ ] After engaging, a RED large ball gag (the catsuit's color) and a RED armbinder, boxbinder or butterfly binder are fitted.
+    [ ] After engaging, a RED large ball gag and a RED armbinder, boxbinder or butterfly binder are fitted. If no catsuit is worn, red boots (then gloves, then hood) give the color; black only when no colored piece is worn.
     [ ] "Release bondage mode" removes both and nothing is left in the inventory or stuck on.
   If it fails: docs/testplan-full.txt AR1-AR2, AR8, EN1, EN6, EN7, BC1, BC6, BM1.
 
@@ -542,7 +542,8 @@ NV — Nicole's voice (0.3.124-0.3.125; watch for these during SM4 and PS, subti
     [ ] Voice for other mods (0.3.150, only for the installer choices you made): Unforgiving Devices "Hello, friend, can you
         help me?"; Devious Lore "Can you help me with something, friend?" ("Hmm? What is it?"); SexLab Romance, once
         married, "I don't know about you, love, but I'm in the mood." ("That's nothing new for you, my love."); an NFF
-        command acknowledgement. Each reply is spoken in her voice, never silent.
+        command acknowledgement. Each reply is spoken in her voice when its optional voice choice is installed; with
+        Core voice unchecked, Nicole's own lines are silent too.
   If it fails: docs/testplan-full.txt NV1-NV17.
 
 SM13b — Refactor and load-resume checks (~6 min)
@@ -639,13 +640,13 @@ SM16 — Load recovery and removal bookkeeping (0.3.176, ~5 min)  (save first)
 Implant, MCM and Autonomous Master (IM/MC/AM/AS) — 0.3.190+
   Do: `cqf GooBelt_InitQuest InstallImplant`, open the implant's Special menu.
   Expect: eight buttons, including Autonomous Master at index 6; no Remove. Set strength is
-      hidden while a contract runs. The strength picker, toast and status header use
+      hidden while a contract runs or a chastity belt is worn. The strength picker, toast and status header use
       text levels only. A jail sentence leaves the implant on (IM14).
   Do: open the MCM on a fresh save.
   Expect: Implant, Autonomous Master, Quests and Debug pages appear (MC13).
   Do: while the MCM is open, click Remove Dwemer Implant and Remove Autonomous Master's
       bra/collar; close the MCM.
-  Expect: the MCM does not hang; the queued removals run after the menu closes (MC9/MC14).
+  Expect: each clicked removal shows In Progress and disables; the MCM does not hang; the queued removals run after the menu closes (MC9/MC14).
   Do: start an Autonomous Master contract with the Master's belt already worn; then one with
       an empty gear set. Fail one directive; let a Pet timeout leave the suit, then reach
       the mark on a second Pet.
@@ -710,8 +711,9 @@ Fast MCM removal of the Autonomous Master's items (0.3.197)
 
 Pet start and cancel (0.3.196; placement 0.3.199)
   Do: in a town or home with open floor, wait for a Pet task.
-  Expect: the pet suit locks on, a mark appears 1,200-2,000 units ahead on walkable ground, and only then the popup
-      shows. It is about a 60-100 s crawl at the pet-suit speed; the timer is three minutes.
+  Expect: the pet suit locks on, a mark appears 2,400-4,000 units ahead on walkable ground, and only then the popup
+      shows. The range is doubled; the timer is still three minutes. In a small interior or city the log may show
+      a shorter-range fallback before cancelling; rejection traces name cell, location or reach.
   Do: wear a catsuit or body suit, then start a Pet task.
   Expect: it starts normally; the pet suit uses the chest slot and does not conflict with the catsuit's body slots.
   Do: in a safe location with no room for a mark (a very small room), wait for a Pet task.
@@ -723,13 +725,13 @@ Pet start and cancel (0.3.196; placement 0.3.199)
 Pet instruction popup (0.3.196)
   Do: wait for a Pet task (or, during a contract, select Pet from the MCM Autonomous Master page's Task to trigger menu,
       click Trigger selected task and close the MCM).
-  Expect: a popup reading "The Autonomous Master: crawl to the glowing mark within three minutes." and no corner
+  Expect: a popup reading "The Autonomous Master: crawl to the mark within three minutes." and no corner
       notification repeating it; no directive ever shows only "obey.".
 
 Autonomous Master debug triggers (0.3.198; trigger button 0.3.199)
   Do: during a contract, open the MCM, Autonomous Master page, select Stillness from Task to trigger, click Trigger
       selected task and close the MCM. Repeat for each menu entry.
-  Expect: the Tasks (Debug) header, Task to trigger menu, Trigger selected task button and Cancel current task are shown
+  Expect: the Tasks (Debug) header, Task to trigger menu, Trigger selected task button (showing In Progress after a click) and Cancel current task are shown
       only during a contract; choosing a menu entry alone starts nothing. The chosen task starts within about a second
       after the MCM closes, replacing the current one with no Favor penalty. Random task picks any directive; Denial
       session and Allow release start immediately (a debug release spends no release credit); Cancel current task

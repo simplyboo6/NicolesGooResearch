@@ -16,11 +16,14 @@ pages. Page 1, "Nicole's hair":
                            Enable GooBelt - KS Hair.esp after both GooBelt.esp and KS Hairdo's.esp (tick it in
                            MO2's plugin list if MO2 leaves it unticked after install). To go back to vanilla hair,
                            reinstall and choose Vanilla hair.
-Page 2, "Nicole's voice for other mods" (optional checkboxes; each is preselected only when its plugin is active):
+Page 2, "Nicole's voice" (optional checkboxes; every voice choice is optional):
+  Core voice               Nicole's own 284 spoken lines; selected by default. Unchecking leaves her lines silent.
+  Unforgiving Devices      Nicole's voice for Unforgiving Devices dialogue; selected by default when UnforgivingDevices.esp
+                           is active.
   Devious Lore             Nicole's voice for Devious Lore dialogue; needs Devious Lore.esp.
   SexLab Romance           Nicole's voice for SexLab Romance dialogue; needs SexLab Romance.esp.
   Nether's Follower Framework  Nicole's voice for NFF dialogue; needs nwsFollowerFramework.esp.
-(Her voice for Unforgiving Devices dialogue is always installed.) Voice files only; no plugin is added.
+Voice files only; no plugin is added. The other-mod options are preselected only when their plugin is active.
 Page 3, "Tempering" (checkbox, selected by default):
   Tempering support        Lets you temper the armored Soul-Goo pieces at an armor workbench (one Ebony Ingot each) and makes the
                            tempered armor count while a piece is worn and locked (a few seconds after it locks or after you leave the
@@ -42,7 +45,7 @@ Then enable GooBelt.esp after its masters, in this order:
   Devious Devices - Expansion.esm   (the Devious Devices NG version: the Black Soul-Goo items use
                                      its Black Ebonite armor addons and texture sets; it is also a
                                      master of Unforgiving Devices)
-  UnforgivingDevices.esp            (its dialogue lines that Nicole speaks are voiced in the core install)
+  UnforgivingDevices.esp            (its dialogue lines that Nicole speaks are voiced by the optional installer voice choice)
   Fuz Ro D-oh                       (silent lines for the guards and Wylandriah: their added lines have no
                                      voice files and need it to play. Nicole's own lines are voiced)
 Optional:
@@ -73,8 +76,8 @@ Saves: saves from before 0.3.128 are not supported. Start a new game or load a s
 License: MIT (see LICENSE in the source repository). Skyrim and the mods this one needs are not included and keep their own terms; the libraries linked into GooBeltNative.dll keep their own licenses (SKSE/Plugins/GooBeltNative-THIRD-PARTY-NOTICES.txt).
 
 Contents (the archive holds fomod/ plus folders: "00 Core" is always installed, "10 KS Hair" only
-with the KS Hairdos hair option, "30 Tempering" only with the Tempering support option, and the "2x Voice" folders only with their
-voice options; paths below are inside "00 Core"):
+with the KS Hairdos hair option, "30 Tempering" only with the Tempering support option, and the "20 Voice - Core" and
+"2x Voice - ..." folders only with their voice options; paths below are inside "00 Core"):
   GooBelt.esp
   Scripts/GooBelt_InitScript.pex
   Scripts/GooBelt_BeltRenderScript.pex
@@ -111,7 +114,7 @@ voice options; paths below are inside "00 Core"):
   textures/goobelt/warded1/collar_ward_{d,n,em}.dds
   textures/goobelt/warded1/armcuffs_ward_{d,n,em}.dds
   textures/goobelt/warded1/legcuffs_ward_{d,n,em}.dds
-  (also textures/ and meshes/ files, Sound/ voice files, README.txt and TESTPLAN.txt)
+  (also textures/ and meshes/ files, README.txt and TESTPLAN.txt; voice files are staged in the optional "20 Voice - Core" and other voice folders)
 "10 KS Hair" (KS Hairdos hair option only):
   GooBelt - KS Hair.esp
   meshes/actors/character/facegendata/facegeom/GooBelt.esp/00000811.nif   (overwrites the Core copy)
@@ -204,8 +207,9 @@ Manual residue for this build:
   `tools/GooBelt.Records` and covers only the start-game-enabled quests: Init, GuardMonitor and WardedMonitor.
 - Exterior navmesh, Nicole's exported-face appearance and normal movement speed, and Nicole
   AI/belt/pickpocket checks are conditional: see `docs/manual-ck-residue.md` in the source repository (not packaged).
-- Nicole is voiced: all her lines are synthetic voice acting (Qwen3-TTS, Apache-2.0; no real voice is cloned), shipped as
-  Sound/voice/GooBelt.esp/GooBelt_NicoleVoice/*.fuz. Her voice type replaces the stock one, so her vanilla follower menu
+- Nicole is voiced by default: all her lines are synthetic voice acting (Qwen3-TTS, Apache-2.0; no real voice is cloned),
+  shipped as Sound/voice/GooBelt.esp/GooBelt_NicoleVoice/*.fuz in the optional "20 Voice - Core" folder. Unchecking
+  "Core voice" leaves her lines silent. Her voice type replaces the stock one, so her vanilla follower menu
   (wait, follow, trade, favor), re-recruit after dismissal and generic barks are missing until her own follower lines
   are added. Wylandriah's and the guards' added lines stay unvoiced and use Fuz Ro D-oh.
 

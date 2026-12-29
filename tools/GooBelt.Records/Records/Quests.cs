@@ -377,10 +377,15 @@ internal static class Quests
             type: Quest.TypeEnum.None, flags: Quest.Flag.StartGameEnabled | Quest.Flag.RunOnce, priority: 0, nextAliasId: 1);
 
         var script = BuildHelpers.Script("GooBelt_BondageMonitorScript");
-        // Bondage mode locks restraints in the color of the worn Soul-Goo catsuit: Black unless a Red or White catsuit is
-        // worn.
+        // Bondage mode locks restraints in the color of the first worn Soul-Goo piece: catsuit, then boots, gloves, hood.
         script.Properties.Add(BuildHelpers.ObjectProperty("RedCatsuitList", FormIds.SoulGooRedCatsuitsRenderedList));
         script.Properties.Add(BuildHelpers.ObjectProperty("WhiteCatsuitList", FormIds.SoulGooWhiteCatsuitsRenderedList));
+        script.Properties.Add(BuildHelpers.ObjectProperty("RedBootsList", FormIds.SoulGooRedBootsRenderedList));
+        script.Properties.Add(BuildHelpers.ObjectProperty("WhiteBootsList", FormIds.SoulGooWhiteBootsRenderedList));
+        script.Properties.Add(BuildHelpers.ObjectProperty("RedGlovesList", FormIds.SoulGooRedGlovesRenderedList));
+        script.Properties.Add(BuildHelpers.ObjectProperty("WhiteGlovesList", FormIds.SoulGooWhiteGlovesRenderedList));
+        script.Properties.Add(BuildHelpers.ObjectProperty("RedHoodList", FormIds.SoulGooRedHoodsRenderedList));
+        script.Properties.Add(BuildHelpers.ObjectProperty("WhiteHoodList", FormIds.SoulGooWhiteHoodsRenderedList));
         script.Properties.Add(BuildHelpers.ObjectProperty("RestraintList", FormIds.BondageRestraintsList));
         var adapter = BuildHelpers.QuestAdapter(script);
 

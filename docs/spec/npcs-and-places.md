@@ -231,9 +231,11 @@ Pending in-game confirmation: that the higher-priority blocking branch wins over
 ### Nicole's voice for other mods
 
 Other mods' dialogue that Nicole speaks (she uses the voice type `GooBelt_NicoleVoice`) would be silent without voice
-files, so the mod ships synthetic ones for four plugins: Unforgiving Devices (core install, a hard dependency), and three
-optional FOMOD choices in the step "Nicole's voice for other mods": Devious Lore, SexLab Romance and Nether's Follower
-Framework (each needs its plugin; the option is preselected only when the plugin is active).
+files, so the mod ships synthetic ones as optional FOMOD choices on the "Nicole's voice" page: "Core voice" for Nicole's
+own lines (selected by default), and one option per external plugin — Unforgiving Devices (a hard dependency; preselected
+when active), Devious Lore, SexLab Romance and Nether's Follower Framework (each preselected only when its plugin is
+active). Unchecking any option only omits those voice files; no plugin is added or changed, and the affected lines are
+silent.
 
 - The lines are listed in `tools/voice/external-lines.tsv` (format in `tools/voice/README.md`); the files are generated with
   the same pipeline as her own lines, from the mood's anchor, and committed under `assets/voice-packs/<pack>/sound/voice/`.

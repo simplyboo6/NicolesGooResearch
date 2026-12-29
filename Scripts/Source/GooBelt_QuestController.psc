@@ -1215,31 +1215,7 @@ EndEvent
 ; the unlock never reached UD's unlockDevice and the Red catsuit lock then failed on the old rendered record), remove the
 ; leftover copies and UD entry directly before the replacement catsuit is fitted.
 Function ForceRemoveStuckPiece(Actor akNicole, Armor akInventory, Armor akRendered)
-    if !akNicole || !akInventory || !akRendered
-        return
-    endif
-    Int loc_inventory = akNicole.GetItemCount(akInventory)
-    Int loc_rendered = akNicole.GetItemCount(akRendered)
-    if loc_inventory == 0 && loc_rendered == 0
-        return
-    endif
-    Debug.Trace("GooBelt: force-removing stuck " + akInventory + " from Nicole")
-    GooBelt_Utils.SetIgnoreUnequip(akNicole, akInventory)
-    UD_CustomDevice_RenderScript loc_device = GooBelt_Utils.FindUdDevice(akNicole, UDCDmain, akInventory, akRendered)
-    if loc_device
-        loc_device.removeDevice(akNicole)
-        if UDCDmain.isRegistered(akNicole)
-            UDCDmain.getNPCSlot(akNicole).unregisterDevice(loc_device)
-        endif
-    endif
-    if loc_rendered > 0
-        akNicole.UnequipItem(akRendered, False, True)
-        akNicole.RemoveItem(akRendered, loc_rendered, True)
-    endif
-    if loc_inventory > 0
-        akNicole.RemoveItem(akInventory, loc_inventory, True)
-    endif
-    GooBelt_Utils.ClearIgnoreUnequip(akNicole, akInventory)
+    GooBelt_Utils.ForceRemoveOwnedDevice(akNicole, akInventory, akRendered, "Nicole's set")
 EndFunction
 
 ; Locks the inventory item and its rendered device on her through DD's lock flow (so UD registers the device and the authorized

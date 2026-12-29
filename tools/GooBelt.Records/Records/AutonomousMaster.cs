@@ -18,6 +18,16 @@ internal static class AutonomousMaster
             flags: Quest.Flag.StartGameEnabled,
             priority: 0,
             nextAliasId: 1);
+        // The Pet destination has a compass objective: the glow can be around a corner, so the direction must not
+        // depend on line of sight. The alias is filled with the runtime mark while the task is active.
+        quest.Aliases.Add(new QuestAlias
+        {
+            ID = 0,
+            Name = "PetMark",
+            Type = QuestAlias.TypeEnum.Reference,
+            Flags = QuestAlias.Flag.Optional,
+        });
+        quest.Objectives.Add(BuildHelpers.Objective(10, "Reach the mark", 0));
 
         var script = BuildHelpers.Script("GooBelt_AutonomousMasterScript");
         script.Properties.Add(BuildHelpers.ObjectProperty("ImplantRendered", FormIds.ImplantRendered));

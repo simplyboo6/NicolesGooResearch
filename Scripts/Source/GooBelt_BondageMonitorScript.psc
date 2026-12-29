@@ -1,18 +1,24 @@
 Scriptname GooBelt_BondageMonitorScript extends Quest
 {Bondage mode monitor: owns the large ball gag and the arm restraints for the player. Bondage mode is engaged
  from a Warded piece's Special menu and keeps a gag and an arm restraint on the player, both in the color of the worn Soul-Goo
- catsuit: the gag, and the Warded arm cuffs' tie-up (an invisible binding) when the cuffs are worn, otherwise a random Soul-Goo
- armbinder, boxbinder or butterfly. The goo frees the arms and takes the gag off when combat starts and puts both back once
+ suit (catsuit first, then boots, gloves and hood): the gag, and the Warded arm cuffs' tie-up (an invisible binding) when the
+ cuffs are worn, otherwise a random Soul-Goo armbinder, boxbinder or butterfly. The goo frees the arms and takes the gag off when combat starts and puts both back once
  combat has ended (the gag first); a gag or arms the wearer released by hand come back an hour later, but only once combat has
  also ended. Event-driven, with no polling loop: while bondage mode is on or a gag is worn, a hidden ability reports combat
  starting and ending, inventory and UD events report device changes, and two timers (game time for the hour, real time for the
  after-combat delay and for backoff retries) wake the one Reconcile pass that does every lock and removal.}
 
-; The gag and the arm restraints take the color of the worn Soul-Goo catsuit (black unless one of these lists has a worn
-; piece), picked when bondage mode locks them; a device already on keeps its color until it is next fitted (reconcile does
-; not swap it).
+; The gag and the arm restraints take the color of the first worn Soul-Goo piece in the order catsuit, boots, gloves,
+; hood (black unless one of these lists has a worn piece), picked when bondage mode locks them; a device already on keeps
+; its color until it is next fitted (reconcile does not swap it).
 FormList Property RedCatsuitList Auto
 FormList Property WhiteCatsuitList Auto
+FormList Property RedBootsList Auto
+FormList Property WhiteBootsList Auto
+FormList Property RedGlovesList Auto
+FormList Property WhiteGlovesList Auto
+FormList Property RedHoodList Auto
+FormList Property WhiteHoodList Auto
 ; Every arm restraint of every color, inventory and rendered, and the invisible binding.
 FormList Property RestraintList Auto
 
@@ -161,18 +167,20 @@ Function EnsureForms()
     endif
 EndFunction
 
-; The color bondage mode locks its devices in: that of the worn Soul-Goo catsuit (the original Black one and the Heavy
-; and Light Black ones are black), black with no catsuit. 0 black, 1 red, 2 white, as in
-; GooBelt_Utils.BondageRestraintRendered.
-Int Function CatsuitColor(Actor akPlayer)
-    if GooBelt_Utils.WearsAnyOf(akPlayer, RedCatsuitList)
+; The color one piece kind gives the wearer: Red before White, or -1 when no piece of that kind is worn. Black pieces
+; and an absent piece leave the next lower-priority kind to decide.
+Int Function PieceColor(Actor akPlayer, FormList akRedList, FormList akWhiteList)
+    if GooBelt_Utils.WearsAnyOf(akPlayer, akRedList)
         return 1
     endif
-    if GooBelt_Utils.WearsAnyOf(akPlayer, WhiteCatsuitList)
+    if GooBelt_Utils.WearsAnyOf(akPlayer, akWhiteList)
         return 2
     endif
-    ; A jail strip took the rendered suit away but the lock record still holds its inventory item: its color, not black
-    ; (the repair brings the suit back).
+    return -1
+EndFunction
+
+; The same lookup against the lock record for the jail-strip case: the rendered copy is gone, the inventory item remains.
+Int Function LockedPieceColor(Actor akPlayer, FormList akRedList, FormList akWhiteList)
     String loc_key = GooBelt_Utils.LockedDevicesKey()
     Int loc_index = StorageUtil.FormListCount(akPlayer, loc_key)
     while loc_index > 0
@@ -180,14 +188,55 @@ Int Function CatsuitColor(Actor akPlayer)
         Armor loc_inventory = StorageUtil.FormListGet(akPlayer, loc_key, loc_index) as Armor
         if loc_inventory && akPlayer.GetItemCount(loc_inventory) > 0
             Armor loc_rendered = zadNativeFunctions.GetRenderDevice(loc_inventory)
-            if loc_rendered && RedCatsuitList && RedCatsuitList.HasForm(loc_rendered)
+            if loc_rendered && akRedList && akRedList.HasForm(loc_rendered)
                 return 1
             endif
-            if loc_rendered && WhiteCatsuitList && WhiteCatsuitList.HasForm(loc_rendered)
+            if loc_rendered && akWhiteList && akWhiteList.HasForm(loc_rendered)
                 return 2
             endif
         endif
     endwhile
+    return -1
+EndFunction
+
+; The color bondage mode locks its devices in: the first worn piece in priority order catsuit, then boots, gloves and
+; hood (each read Red before White); black when none is colored. 0 black, 1 red, 2 white, as in
+; GooBelt_Utils.BondageRestraintRendered.
+Int Function CatsuitColor(Actor akPlayer)
+    Int loc_color = PieceColor(akPlayer, RedCatsuitList, WhiteCatsuitList)
+    if loc_color >= 0
+        return loc_color
+    endif
+    loc_color = PieceColor(akPlayer, RedBootsList, WhiteBootsList)
+    if loc_color >= 0
+        return loc_color
+    endif
+    loc_color = PieceColor(akPlayer, RedGlovesList, WhiteGlovesList)
+    if loc_color >= 0
+        return loc_color
+    endif
+    loc_color = PieceColor(akPlayer, RedHoodList, WhiteHoodList)
+    if loc_color >= 0
+        return loc_color
+    endif
+    ; A jail strip took the rendered pieces away but the lock record still holds their inventory items: read the same
+    ; priority order from the records so the repair can bring the right color back.
+    loc_color = LockedPieceColor(akPlayer, RedCatsuitList, WhiteCatsuitList)
+    if loc_color >= 0
+        return loc_color
+    endif
+    loc_color = LockedPieceColor(akPlayer, RedBootsList, WhiteBootsList)
+    if loc_color >= 0
+        return loc_color
+    endif
+    loc_color = LockedPieceColor(akPlayer, RedGlovesList, WhiteGlovesList)
+    if loc_color >= 0
+        return loc_color
+    endif
+    loc_color = LockedPieceColor(akPlayer, RedHoodList, WhiteHoodList)
+    if loc_color >= 0
+        return loc_color
+    endif
     return 0
 EndFunction
 

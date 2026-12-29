@@ -45,6 +45,7 @@ Int _oidAutonomousRemoveGenital
 Int _oidAutonomousRemoveNipples
 Int _oidAutonomousRemovePlugVaginal
 Int _oidAutonomousRemovePlugAnal
+Int _oidAutonomousRemovePetSuit
 Int _oidAutonomousLinger
 Int _oidAutonomousStatus
 Int _oidAutonomousRelease
@@ -108,14 +109,42 @@ Event OnPageReset(String a_page)
         _oidAutonomousTriggerTask = -1
         _oidAutonomousCancelTask = -1
         if loc_ab && loc_ab.IsActive()
-            _oidAutonomousEnd = AddTextOption("$GooBelt_Label_EndContractDebug", "$GooBelt_Value_End")
-            _oidAutonomousComplete = AddTextOption("$GooBelt_Label_CompleteContractDebug", "$GooBelt_Value_Complete")
+            Int loc_pending = GooBelt_AutonomousMasterScript.PendingDebugAction()
+            if loc_pending == loc_ab.DebugActionEnd
+                _oidAutonomousEnd = AddTextOption("$GooBelt_Label_EndContractDebug", "$GooBelt_Value_InProgress", OPTION_FLAG_DISABLED)
+            elseif loc_pending != 0
+                _oidAutonomousEnd = AddTextOption("$GooBelt_Label_EndContractDebug", "$GooBelt_Value_End", OPTION_FLAG_DISABLED)
+            else
+                _oidAutonomousEnd = AddTextOption("$GooBelt_Label_EndContractDebug", "$GooBelt_Value_End")
+            endif
+            if loc_pending == loc_ab.DebugActionComplete
+                _oidAutonomousComplete = AddTextOption("$GooBelt_Label_CompleteContractDebug", "$GooBelt_Value_InProgress", OPTION_FLAG_DISABLED)
+            elseif loc_pending != 0
+                _oidAutonomousComplete = AddTextOption("$GooBelt_Label_CompleteContractDebug", "$GooBelt_Value_Complete", OPTION_FLAG_DISABLED)
+            else
+                _oidAutonomousComplete = AddTextOption("$GooBelt_Label_CompleteContractDebug", "$GooBelt_Value_Complete")
+            endif
             AddHeaderOption("$GooBelt_Header_TasksDebug")
             Int loc_taskIndex = DebugTaskIndex()
             String[] loc_tasks = TaskOptions()
             _oidAutonomousTask = AddMenuOption("$GooBelt_Label_TaskToTrigger", loc_tasks[loc_taskIndex])
-            _oidAutonomousTriggerTask = AddTextOption("$GooBelt_Label_TriggerTask", "$GooBelt_Value_Trigger")
-            _oidAutonomousCancelTask = AddTextOption("$GooBelt_Label_CancelTask", "$GooBelt_Value_Cancel")
+            if loc_pending >= 1 && loc_pending <= 9
+                _oidAutonomousTriggerTask = AddTextOption("$GooBelt_Label_TriggerTask", "$GooBelt_Value_InProgress", OPTION_FLAG_DISABLED)
+            elseif loc_pending != 0
+                _oidAutonomousTriggerTask = AddTextOption("$GooBelt_Label_TriggerTask", "$GooBelt_Value_Trigger", OPTION_FLAG_DISABLED)
+            else
+                ; An active event stays replaceable from the debug trigger, so an enabled Trigger always reads Trigger.
+                _oidAutonomousTriggerTask = AddTextOption("$GooBelt_Label_TriggerTask", "$GooBelt_Value_Trigger")
+            endif
+            if loc_pending == loc_ab.DebugActionCancel
+                _oidAutonomousCancelTask = AddTextOption("$GooBelt_Label_CancelTask", "$GooBelt_Value_InProgress", OPTION_FLAG_DISABLED)
+            elseif loc_pending != 0
+                _oidAutonomousCancelTask = AddTextOption("$GooBelt_Label_CancelTask", "$GooBelt_Value_Cancel", OPTION_FLAG_DISABLED)
+            elseif loc_ab.HasActiveEvent()
+                _oidAutonomousCancelTask = AddTextOption("$GooBelt_Label_CancelTask", "$GooBelt_Value_Cancel")
+            else
+                _oidAutonomousCancelTask = AddTextOption("$GooBelt_Label_CancelTask", "$GooBelt_Value_Cancel", OPTION_FLAG_DISABLED)
+            endif
         endif
     elseif a_page == "$GooBelt_Page_Quests"
         AddHeaderOption("$GooBelt_Header_WardedLockout")
@@ -151,24 +180,54 @@ Event OnPageReset(String a_page)
         endif
         _oidPureValue = AddSliderOption("$GooBelt_Label_ExposureThreshold", ClampMax(PureGooValue(), 4000.0), "${0}", loc_pureFlags)
     elseif a_page == "$GooBelt_Page_Debug"
+        Actor loc_player = Game.GetPlayer()
         AddHeaderOption("$GooBelt_Header_DwemerImplant")
         GooBelt_ImplantRenderScript loc_implant = WornImplant()
-        _oidDebugInstall = AddTextOption("$GooBelt_Label_InstallDwemerImplant", ImplantActionText(loc_implant, "$GooBelt_Value_Install", "$GooBelt_Value_Installed"))
-        _oidDebugStop = AddTextOption("$GooBelt_Label_StopDwemerImplant", ImplantActionText(loc_implant, "$GooBelt_Value_NotInstalled", "$GooBelt_Value_Stop"))
-        _oidDebugRemoveImplant = AddTextOption("$GooBelt_Label_RemoveDwemerImplant", ImplantActionText(loc_implant, "$GooBelt_Value_NotInstalled", "$GooBelt_Value_Remove"))
+        if StorageUtil.GetIntValue(loc_player, GooBelt_Utils.McmInstallImplantKey(), 0) == 1
+            _oidDebugInstall = AddTextOption("$GooBelt_Label_InstallDwemerImplant", "$GooBelt_Value_InProgress", OPTION_FLAG_DISABLED)
+        elseif loc_implant
+            _oidDebugInstall = AddTextOption("$GooBelt_Label_InstallDwemerImplant", "$GooBelt_Value_Installed", OPTION_FLAG_DISABLED)
+        else
+            _oidDebugInstall = AddTextOption("$GooBelt_Label_InstallDwemerImplant", "$GooBelt_Value_Install")
+        endif
+        if !loc_implant
+            _oidDebugStop = AddTextOption("$GooBelt_Label_StopDwemerImplant", "$GooBelt_Value_NotInstalled", OPTION_FLAG_DISABLED)
+        elseif loc_implant.IsStopped()
+            _oidDebugStop = AddTextOption("$GooBelt_Label_StopDwemerImplant", "$GooBelt_Value_Stopped", OPTION_FLAG_DISABLED)
+        else
+            _oidDebugStop = AddTextOption("$GooBelt_Label_StopDwemerImplant", "$GooBelt_Value_Stop")
+        endif
+        _oidDebugRemoveImplant = AddRemovalAction(loc_player, "$GooBelt_Label_RemoveDwemerImplant", ImplantInventory, ImplantRendered, "$GooBelt_Value_NotInstalled")
         AddHeaderOption("$GooBelt_Header_NicolesRing")
-        _oidDebugRemoveRing = AddTextOption("$GooBelt_Label_RemoveNicolesRing", "$GooBelt_Value_Remove")
-        _oidDebugInstallRing = AddTextOption("$GooBelt_Label_InstallNicolesRing", "$GooBelt_Value_Install")
+        Armor loc_ringInventory = None
+        Armor loc_ringRendered = None
+        Bool loc_ringPending = StorageUtil.GetIntValue(loc_player, GooBelt_Utils.McmInstallRingKey(), 0) == 1
+        if Marriage
+            loc_ringInventory = Marriage.RingInventory
+            loc_ringRendered = Marriage.RingRendered
+            if Marriage.IsRingPending()
+                loc_ringPending = True
+            endif
+        endif
+        if loc_ringRendered && loc_player.GetItemCount(loc_ringRendered) > 0
+            _oidDebugInstallRing = AddTextOption("$GooBelt_Label_InstallNicolesRing", "$GooBelt_Value_Installed", OPTION_FLAG_DISABLED)
+        elseif loc_ringPending
+            _oidDebugInstallRing = AddTextOption("$GooBelt_Label_InstallNicolesRing", "$GooBelt_Value_InProgress", OPTION_FLAG_DISABLED)
+        else
+            _oidDebugInstallRing = AddTextOption("$GooBelt_Label_InstallNicolesRing", "$GooBelt_Value_Install")
+        endif
+        _oidDebugRemoveRing = AddRemovalAction(loc_player, "$GooBelt_Label_RemoveNicolesRing", loc_ringInventory, loc_ringRendered, "$GooBelt_Value_NotWorn")
         AddHeaderOption("$GooBelt_Header_AutonomousMastersGear")
-        _oidAutonomousRemoveBelt = AddTextOption("$GooBelt_Label_RemoveBelt", "$GooBelt_Value_Remove")
-        _oidAutonomousRemoveBra = AddTextOption("$GooBelt_Label_RemoveSteelBra", "$GooBelt_Value_Remove")
-        _oidAutonomousRemoveCollar = AddTextOption("$GooBelt_Label_RemovePostureCollar", "$GooBelt_Value_Remove")
-        _oidAutonomousRemoveArmCuffs = AddTextOption("$GooBelt_Label_RemoveArmCuffs", "$GooBelt_Value_Remove")
-        _oidAutonomousRemoveLegCuffs = AddTextOption("$GooBelt_Label_RemoveLegCuffs", "$GooBelt_Value_Remove")
-        _oidAutonomousRemoveGenital = AddTextOption("$GooBelt_Label_RemoveGenitalPiercing", "$GooBelt_Value_Remove")
-        _oidAutonomousRemoveNipples = AddTextOption("$GooBelt_Label_RemoveNipplePiercings", "$GooBelt_Value_Remove")
-        _oidAutonomousRemovePlugVaginal = AddTextOption("$GooBelt_Label_RemoveVaginalPlug", "$GooBelt_Value_Remove")
-        _oidAutonomousRemovePlugAnal = AddTextOption("$GooBelt_Label_RemoveAnalPlug", "$GooBelt_Value_Remove")
+        _oidAutonomousRemoveBelt = AddRemovalAction(loc_player, "$GooBelt_Label_RemoveBelt", GooBelt_AutonomousMasterScript.AutonomousBeltInventory(), GooBelt_AutonomousMasterScript.AutonomousBeltRendered(), "$GooBelt_Value_NotWorn")
+        _oidAutonomousRemoveBra = AddRemovalAction(loc_player, "$GooBelt_Label_RemoveSteelBra", GooBelt_AutonomousMasterScript.AutonomousBraInventory(), GooBelt_AutonomousMasterScript.AutonomousBraRendered(), "$GooBelt_Value_NotWorn")
+        _oidAutonomousRemoveCollar = AddRemovalAction(loc_player, "$GooBelt_Label_RemovePostureCollar", GooBelt_AutonomousMasterScript.AutonomousCollarInventory(), GooBelt_AutonomousMasterScript.AutonomousCollarRendered(), "$GooBelt_Value_NotWorn")
+        _oidAutonomousRemoveArmCuffs = AddRemovalAction(loc_player, "$GooBelt_Label_RemoveArmCuffs", GooBelt_AutonomousMasterScript.AutonomousArmCuffsInventory(), GooBelt_AutonomousMasterScript.AutonomousArmCuffsRendered(), "$GooBelt_Value_NotWorn")
+        _oidAutonomousRemoveLegCuffs = AddRemovalAction(loc_player, "$GooBelt_Label_RemoveLegCuffs", GooBelt_AutonomousMasterScript.AutonomousLegCuffsInventory(), GooBelt_AutonomousMasterScript.AutonomousLegCuffsRendered(), "$GooBelt_Value_NotWorn")
+        _oidAutonomousRemoveGenital = AddRemovalAction(loc_player, "$GooBelt_Label_RemoveGenitalPiercing", GooBelt_AutonomousMasterScript.AutonomousGenitalPiercingInventory(), GooBelt_AutonomousMasterScript.AutonomousGenitalPiercingRendered(), "$GooBelt_Value_NotWorn")
+        _oidAutonomousRemoveNipples = AddRemovalAction(loc_player, "$GooBelt_Label_RemoveNipplePiercings", GooBelt_AutonomousMasterScript.AutonomousNipplePiercingInventory(), GooBelt_AutonomousMasterScript.AutonomousNipplePiercingRendered(), "$GooBelt_Value_NotWorn")
+        _oidAutonomousRemovePlugVaginal = AddRemovalAction(loc_player, "$GooBelt_Label_RemoveVaginalPlug", GooBelt_AutonomousMasterScript.AutonomousPlugVaginalInventory(), GooBelt_AutonomousMasterScript.AutonomousPlugVaginalRendered(), "$GooBelt_Value_NotWorn")
+        _oidAutonomousRemovePlugAnal = AddRemovalAction(loc_player, "$GooBelt_Label_RemoveAnalPlug", GooBelt_AutonomousMasterScript.AutonomousPlugAnalInventory(), GooBelt_AutonomousMasterScript.AutonomousPlugAnalRendered(), "$GooBelt_Value_NotWorn")
+        _oidAutonomousRemovePetSuit = AddRemovalAction(loc_player, "$GooBelt_Label_RemovePetSuit", GooBelt_AutonomousMasterScript.AutonomousPetSuitInventory(), GooBelt_AutonomousMasterScript.AutonomousPetSuitRendered(), "$GooBelt_Value_NotWorn")
     endif
 EndEvent
 
@@ -199,65 +258,98 @@ Event OnOptionSelect(Int a_option)
         endif
         ForcePageReset()
     elseif a_option == _oidAutonomousRemoveBelt
-        RemoveAutonomousGear(GooBelt_AutonomousMasterScript.AutonomousBeltInventory(), GooBelt_AutonomousMasterScript.AutonomousBeltRendered())
+        if RemoveAutonomousGear(GooBelt_AutonomousMasterScript.AutonomousBeltInventory(), GooBelt_AutonomousMasterScript.AutonomousBeltRendered())
+            MarkOptionInProgress(_oidAutonomousRemoveBelt)
+        endif
     elseif a_option == _oidAutonomousRemoveBra
-        RemoveAutonomousGear(GooBelt_AutonomousMasterScript.AutonomousBraInventory(), GooBelt_AutonomousMasterScript.AutonomousBraRendered())
+        if RemoveAutonomousGear(GooBelt_AutonomousMasterScript.AutonomousBraInventory(), GooBelt_AutonomousMasterScript.AutonomousBraRendered())
+            MarkOptionInProgress(_oidAutonomousRemoveBra)
+        endif
     elseif a_option == _oidAutonomousRemoveCollar
-        RemoveAutonomousGear(GooBelt_AutonomousMasterScript.AutonomousCollarInventory(), GooBelt_AutonomousMasterScript.AutonomousCollarRendered())
+        if RemoveAutonomousGear(GooBelt_AutonomousMasterScript.AutonomousCollarInventory(), GooBelt_AutonomousMasterScript.AutonomousCollarRendered())
+            MarkOptionInProgress(_oidAutonomousRemoveCollar)
+        endif
     elseif a_option == _oidAutonomousRemoveArmCuffs
-        RemoveAutonomousGear(GooBelt_AutonomousMasterScript.AutonomousArmCuffsInventory(), GooBelt_AutonomousMasterScript.AutonomousArmCuffsRendered())
+        if RemoveAutonomousGear(GooBelt_AutonomousMasterScript.AutonomousArmCuffsInventory(), GooBelt_AutonomousMasterScript.AutonomousArmCuffsRendered())
+            MarkOptionInProgress(_oidAutonomousRemoveArmCuffs)
+        endif
     elseif a_option == _oidAutonomousRemoveLegCuffs
-        RemoveAutonomousGear(GooBelt_AutonomousMasterScript.AutonomousLegCuffsInventory(), GooBelt_AutonomousMasterScript.AutonomousLegCuffsRendered())
+        if RemoveAutonomousGear(GooBelt_AutonomousMasterScript.AutonomousLegCuffsInventory(), GooBelt_AutonomousMasterScript.AutonomousLegCuffsRendered())
+            MarkOptionInProgress(_oidAutonomousRemoveLegCuffs)
+        endif
     elseif a_option == _oidAutonomousRemoveGenital
-        RemoveAutonomousGear(GooBelt_AutonomousMasterScript.AutonomousGenitalPiercingInventory(), GooBelt_AutonomousMasterScript.AutonomousGenitalPiercingRendered())
+        if RemoveAutonomousGear(GooBelt_AutonomousMasterScript.AutonomousGenitalPiercingInventory(), GooBelt_AutonomousMasterScript.AutonomousGenitalPiercingRendered())
+            MarkOptionInProgress(_oidAutonomousRemoveGenital)
+        endif
     elseif a_option == _oidAutonomousRemoveNipples
-        RemoveAutonomousGear(GooBelt_AutonomousMasterScript.AutonomousNipplePiercingInventory(), GooBelt_AutonomousMasterScript.AutonomousNipplePiercingRendered())
+        if RemoveAutonomousGear(GooBelt_AutonomousMasterScript.AutonomousNipplePiercingInventory(), GooBelt_AutonomousMasterScript.AutonomousNipplePiercingRendered())
+            MarkOptionInProgress(_oidAutonomousRemoveNipples)
+        endif
     elseif a_option == _oidAutonomousRemovePlugVaginal
-        RemoveAutonomousGear(GooBelt_AutonomousMasterScript.AutonomousPlugVaginalInventory(), GooBelt_AutonomousMasterScript.AutonomousPlugVaginalRendered())
+        if RemoveAutonomousGear(GooBelt_AutonomousMasterScript.AutonomousPlugVaginalInventory(), GooBelt_AutonomousMasterScript.AutonomousPlugVaginalRendered())
+            MarkOptionInProgress(_oidAutonomousRemovePlugVaginal)
+        endif
     elseif a_option == _oidAutonomousRemovePlugAnal
-        RemoveAutonomousGear(GooBelt_AutonomousMasterScript.AutonomousPlugAnalInventory(), GooBelt_AutonomousMasterScript.AutonomousPlugAnalRendered())
+        if RemoveAutonomousGear(GooBelt_AutonomousMasterScript.AutonomousPlugAnalInventory(), GooBelt_AutonomousMasterScript.AutonomousPlugAnalRendered())
+            MarkOptionInProgress(_oidAutonomousRemovePlugAnal)
+        endif
+    elseif a_option == _oidAutonomousRemovePetSuit
+        if RemoveAutonomousGear(GooBelt_AutonomousMasterScript.AutonomousPetSuitInventory(), GooBelt_AutonomousMasterScript.AutonomousPetSuitRendered())
+            MarkOptionInProgress(_oidAutonomousRemovePetSuit)
+        endif
     elseif a_option == _oidAutonomousEnd
         GooBelt_AutonomousMasterScript loc_ab = Autonomous()
-        if loc_ab
-            loc_ab.EndDebug()
+        if loc_ab && loc_ab.IsActive()
+            loc_ab.QueueDebugEnd()
+            DisableAutonomousDebugActions()
+            MarkOptionInProgress(_oidAutonomousEnd)
         endif
-        ForcePageReset()
     elseif a_option == _oidAutonomousComplete
         GooBelt_AutonomousMasterScript loc_ab = Autonomous()
-        if loc_ab
-            loc_ab.CompleteDebug()
+        if loc_ab && loc_ab.IsActive()
+            loc_ab.QueueDebugComplete()
+            DisableAutonomousDebugActions()
+            MarkOptionInProgress(_oidAutonomousComplete)
         endif
-        ForcePageReset()
     elseif a_option == _oidAutonomousTriggerTask
         GooBelt_AutonomousMasterScript loc_ab = Autonomous()
-        if loc_ab
+        if loc_ab && loc_ab.IsActive()
             loc_ab.QueueDebugTask(DebugTaskIndex())
+            DisableAutonomousDebugActions()
+            MarkOptionInProgress(_oidAutonomousTriggerTask)
         endif
     elseif a_option == _oidAutonomousCancelTask
         GooBelt_AutonomousMasterScript loc_ab = Autonomous()
-        if loc_ab
+        if loc_ab && loc_ab.IsActive()
             loc_ab.QueueDebugCancel()
+            DisableAutonomousDebugActions()
+            MarkOptionInProgress(_oidAutonomousCancelTask)
         endif
     elseif a_option == _oidDebugInstall
-        SetTextOptionValue(_oidDebugInstall, "$GooBelt_Value_Installing")
-        if InitQuest
-            InitQuest.InstallImplant()
+        if InstallImplant()
+            MarkOptionInProgress(_oidDebugInstall)
         endif
-        SetTextOptionValue(_oidDebugInstall, ImplantActionText(WornImplant(), "$GooBelt_Value_Install", "$GooBelt_Value_Installed"))
     elseif a_option == _oidDebugRemoveImplant
-        RemoveImplant()
+        if RemoveImplant()
+            MarkOptionInProgress(_oidDebugRemoveImplant)
+        endif
     elseif a_option == _oidDebugStop
         GooBelt_ImplantRenderScript loc_implant = WornImplant()
         if loc_implant
             loc_implant.SafeStop()
             SetTextOptionValue(_oidDebugStop, "$GooBelt_Value_Stopped")
+            SetOptionFlags(_oidDebugStop, OPTION_FLAG_DISABLED)
         else
             Debug.Notification("The Dwemer Implant is not worn.")
         endif
     elseif a_option == _oidDebugRemoveRing
-        RemoveRing()
+        if RemoveRing()
+            MarkOptionInProgress(_oidDebugRemoveRing)
+        endif
     elseif a_option == _oidDebugInstallRing
-        InstallRing()
+        if InstallRing()
+            MarkOptionInProgress(_oidDebugInstallRing)
+        endif
     endif
 EndEvent
 
@@ -585,38 +677,114 @@ GooBelt_ImplantRenderScript Function WornImplant()
     return GooBelt_Utils.RegisteredDevice(loc_main, Game.GetPlayer(), ImplantRendered) as GooBelt_ImplantRenderScript
 EndFunction
 
-String Function ImplantActionText(GooBelt_ImplantRenderScript akImplant, String asAbsent, String asPresent)
-    if akImplant
-        return asPresent
+Function MarkOptionInProgress(Int a_option)
+    if a_option < 0
+        return
     endif
-    return asAbsent
+    SetTextOptionValue(a_option, "$GooBelt_Value_InProgress")
+    SetOptionFlags(a_option, OPTION_FLAG_DISABLED)
 EndFunction
 
-Function RemoveAutonomousGear(Armor akInventory, Armor akRendered)
+Function DisableAutonomousDebugActions()
+    if _oidAutonomousEnd >= 0
+        SetOptionFlags(_oidAutonomousEnd, OPTION_FLAG_DISABLED)
+    endif
+    if _oidAutonomousComplete >= 0
+        SetOptionFlags(_oidAutonomousComplete, OPTION_FLAG_DISABLED)
+    endif
+    if _oidAutonomousTriggerTask >= 0
+        SetOptionFlags(_oidAutonomousTriggerTask, OPTION_FLAG_DISABLED)
+    endif
+    if _oidAutonomousCancelTask >= 0
+        SetOptionFlags(_oidAutonomousCancelTask, OPTION_FLAG_DISABLED)
+    endif
+EndFunction
+
+; The value shown for a removal row: Remove when the item is present and idle, In Progress while it is queued or
+; being removed, and the caller's absent label otherwise.
+String Function RemovalValue(Actor akPlayer, Armor akInventory, Armor akRendered, String asAbsent)
+    if !akPlayer || !akInventory || !akRendered
+        return asAbsent
+    endif
+    if akPlayer.GetItemCount(akInventory) == 0 && akPlayer.GetItemCount(akRendered) == 0
+        return asAbsent
+    endif
+    if GooBelt_Utils.IsRemovalQueued(akPlayer, akInventory) \
+        || GooBelt_Utils.IsDeviceRemovalInProgress(akPlayer, akInventory)
+        return "$GooBelt_Value_InProgress"
+    endif
+    return "$GooBelt_Value_Remove"
+EndFunction
+
+Int Function AddRemovalAction(Actor akPlayer, String asLabel, Armor akInventory, Armor akRendered, String asAbsent)
+    String loc_value = RemovalValue(akPlayer, akInventory, akRendered, asAbsent)
+    Int loc_flags = OPTION_FLAG_NONE
+    if loc_value != "$GooBelt_Value_Remove"
+        loc_flags = OPTION_FLAG_DISABLED
+    endif
+    return AddTextOption(asLabel, loc_value, loc_flags)
+EndFunction
+
+Bool Function InstallImplant()
+    Actor loc_player = Game.GetPlayer()
+    if !loc_player || !InitQuest
+        return False
+    endif
+    if WornImplant()
+        return False
+    endif
+    ; Deferred to the ticker after the MCM closes; the click thread must not lock a device.
+    StorageUtil.SetIntValue(loc_player, GooBelt_Utils.McmInstallImplantKey(), 1)
+    Debug.Notification("The implant installation will run when the menu closes.")
+    return True
+EndFunction
+
+Bool Function RemoveAutonomousGear(Armor akInventory, Armor akRendered)
     if !akInventory || !akRendered
-        return
+        return False
     endif
     Message loc_msg = Game.GetFormFromFile(GooBelt_FormIds.McmRemoveAutonomousGearMsgId(), GooBelt_FormIds.GooBeltPlugin()) as Message
     if loc_msg && loc_msg.Show() != 0
-        return
+        return False
     endif
     ; A debug option: allowed during a contract too. Scripted removals pass the Autonomous seal, and the Master re-fits a
     ; removed mandatory piece on its next retry.
     GooBelt_Utils.EnqueueRemoval(akInventory, akRendered)
+    return True
 EndFunction
 
-Function RemoveImplant()
+Bool Function RemoveImplant()
     Armor loc_inventory = Game.GetFormFromFile(GooBelt_FormIds.ImplantInventoryId(), GooBelt_FormIds.GooBeltPlugin()) as Armor
     if !ImplantRendered || !loc_inventory || Game.GetPlayer().GetItemCount(ImplantRendered) == 0
         Debug.Notification("The Dwemer Implant is not worn.")
-        return
+        return False
     endif
     ; A debug backup: allowed during a contract too. The Master's next tick finds no implant and ends the contract.
     Message loc_msg = Game.GetFormFromFile(GooBelt_FormIds.McmRemoveImplantMsgId(), GooBelt_FormIds.GooBeltPlugin()) as Message
     if loc_msg && loc_msg.Show() != 0
-        return
+        return False
     endif
     GooBelt_Utils.EnqueueRemoval(loc_inventory, ImplantRendered)
+    return True
+EndFunction
+
+Function ProcessPendingActions()
+    Actor loc_player = Game.GetPlayer()
+    if !loc_player || Utility.IsInMenuMode()
+        return
+    endif
+    if StorageUtil.GetIntValue(loc_player, GooBelt_Utils.McmInstallImplantKey(), 0) == 1
+        StorageUtil.SetIntValue(loc_player, GooBelt_Utils.McmInstallImplantKey(), 0)
+        if InitQuest
+            InitQuest.InstallImplant()
+        endif
+    endif
+    if StorageUtil.GetIntValue(loc_player, GooBelt_Utils.McmInstallRingKey(), 0) == 1
+        StorageUtil.SetIntValue(loc_player, GooBelt_Utils.McmInstallRingKey(), 0)
+        if Marriage
+            Marriage.RequestRingLock()
+        endif
+    endif
 EndFunction
 
 Function ProcessPendingRemovals()
@@ -637,6 +805,12 @@ Function ProcessPendingRemovals()
 
     if loc_inventory == ImplantInventory
         RemoveImplantNow(loc_inventory as Armor)
+    elseif Marriage && (loc_inventory == Marriage.RingInventory || loc_rendered == Marriage.RingRendered)
+        if Marriage.RemoveRing()
+            Debug.Notification("Nicole's Ring was removed.")
+        else
+            Debug.Notification("Nicole's Ring could not be removed.")
+        endif
     else
         GooBelt_AutonomousMasterScript loc_ab2 = Autonomous()
         if loc_ab2
@@ -662,38 +836,36 @@ Function RemoveImplantNow(Armor akInventory)
     endif
 EndFunction
 
-Function RemoveRing()
+Bool Function RemoveRing()
     if !Marriage
         Debug.Notification("Nicole's Ring is not available.")
-        return
+        return False
     endif
     if Game.GetPlayer().GetItemCount(Marriage.RingRendered) == 0 \
         && Game.GetPlayer().GetItemCount(Marriage.RingInventory) == 0
         Debug.Notification("Nicole's Ring is not worn.")
-        return
+        return False
     endif
     if ConfirmRemoveRing && ConfirmRemoveRing.Show() != 0
-        return
+        return False
     endif
-    if Marriage.RemoveRing()
-        Debug.Notification("Nicole's Ring was removed.")
-    else
-        Debug.Notification("Nicole's Ring could not be removed.")
-    endif
+    GooBelt_Utils.EnqueueRemoval(Marriage.RingInventory, Marriage.RingRendered)
+    return True
 EndFunction
 
-Function InstallRing()
+Bool Function InstallRing()
     if !Marriage
         Debug.Notification("Nicole's Ring is not available.")
-        return
+        return False
     endif
     if Game.GetPlayer().GetItemCount(Marriage.RingRendered) > 0
         Debug.Notification("Nicole's Ring is already worn.")
-        return
+        return False
     endif
     if ConfirmInstallRing && ConfirmInstallRing.Show() != 0
-        return
+        return False
     endif
-    Marriage.LockRing()
-    Debug.Notification("Nicole's Ring installation requested.")
+    StorageUtil.SetIntValue(Game.GetPlayer(), GooBelt_Utils.McmInstallRingKey(), 1)
+    Debug.Notification("The ring installation will run when the menu closes.")
+    return True
 EndFunction

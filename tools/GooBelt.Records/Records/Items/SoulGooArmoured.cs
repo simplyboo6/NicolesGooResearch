@@ -197,10 +197,16 @@ internal static partial class Items
         // and after the last equip.
         NewRenderedList(mod, FormIds.SoulGooArmouredCatsuitsList, "GooBelt_SoulGooArmouredCatsuits", [.. catsuitInventories, .. catsuitRendered]);
 
-        // Bondage mode picks the color of its restraints from the worn catsuit: Black (and no catsuit) is the default, so
-        // only the Red and White catsuits are listed.
-        NewRenderedList(mod, FormIds.SoulGooRedCatsuitsRenderedList, "GooBelt_SoulGooRedCatsuitsRendered", CatsuitsOf(ArmourColour.Red));
-        NewRenderedList(mod, FormIds.SoulGooWhiteCatsuitsRenderedList, "GooBelt_SoulGooWhiteCatsuitsRendered", CatsuitsOf(ArmourColour.White));
+        // Bondage mode picks the color of its restraints from the first worn Soul-Goo piece in priority order: catsuit,
+        // then boots, gloves and hood. Black (and no colored piece) is the default, so only Red and White are listed.
+        NewRenderedList(mod, FormIds.SoulGooRedCatsuitsRenderedList, "GooBelt_SoulGooRedCatsuitsRendered", PiecesOf(ArmourColour.Red, ArmourPiece.Catsuit));
+        NewRenderedList(mod, FormIds.SoulGooWhiteCatsuitsRenderedList, "GooBelt_SoulGooWhiteCatsuitsRendered", PiecesOf(ArmourColour.White, ArmourPiece.Catsuit));
+        NewRenderedList(mod, FormIds.SoulGooRedBootsRenderedList, "GooBelt_SoulGooRedBootsRendered", PiecesOf(ArmourColour.Red, ArmourPiece.Boots));
+        NewRenderedList(mod, FormIds.SoulGooWhiteBootsRenderedList, "GooBelt_SoulGooWhiteBootsRendered", PiecesOf(ArmourColour.White, ArmourPiece.Boots));
+        NewRenderedList(mod, FormIds.SoulGooRedGlovesRenderedList, "GooBelt_SoulGooRedGlovesRendered", PiecesOf(ArmourColour.Red, ArmourPiece.Gloves));
+        NewRenderedList(mod, FormIds.SoulGooWhiteGlovesRenderedList, "GooBelt_SoulGooWhiteGlovesRendered", PiecesOf(ArmourColour.White, ArmourPiece.Gloves));
+        NewRenderedList(mod, FormIds.SoulGooRedHoodsRenderedList, "GooBelt_SoulGooRedHoodsRendered", PiecesOf(ArmourColour.Red, ArmourPiece.Hood));
+        NewRenderedList(mod, FormIds.SoulGooWhiteHoodsRenderedList, "GooBelt_SoulGooWhiteHoodsRendered", PiecesOf(ArmourColour.White, ArmourPiece.Hood));
     }
 
     // Ingredient counts indexed by ArmourPiece: Concentrated Goo, Ebony Ingots by class, and the Red (Red Mountain Flower)
@@ -238,10 +244,10 @@ internal static partial class Items
         }
     }
 
-    private static FormKey[] CatsuitsOf(ArmourColour colour) =>
+    private static FormKey[] PiecesOf(ArmourColour colour, ArmourPiece piece) =>
     [
-        FormIds.ArmouredRendered(ArmourClass.Heavy, colour, ArmourPiece.Catsuit),
-        FormIds.ArmouredRendered(ArmourClass.Light, colour, ArmourPiece.Catsuit),
+        FormIds.ArmouredRendered(ArmourClass.Heavy, colour, piece),
+        FormIds.ArmouredRendered(ArmourClass.Light, colour, piece),
     ];
 
     private static FormList NewRenderedList(SkyrimMod mod, FormKey formKey, string editorId, params FormKey[] members)

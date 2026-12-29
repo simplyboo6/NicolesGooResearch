@@ -350,6 +350,10 @@ Function SafeStop()
     Debug.Notification("The implant falls silent.")
 EndFunction
 
+Bool Function IsStopped()
+    return _mode == ModeOff
+EndFunction
+
 Function StopVibeAndShock()
     Actor loc_wearer = GetWearer()
     RemoveVibe()

@@ -32,6 +32,7 @@ Event OnUpdate()
     GooBelt_MCMConfigScript loc_mcm = GetOwningQuest() as GooBelt_MCMConfigScript
     if loc_mcm
         loc_mcm.ProcessPendingRemovals()
+        loc_mcm.ProcessPendingActions()
     endif
 
     UDCustomDeviceMain loc_main = GooBelt_Utils.UdMain()

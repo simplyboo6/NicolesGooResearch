@@ -34,6 +34,8 @@ internal static class ImplantMenu
             ComparisonValue = 0f,
             Data = data,
         });
+        // A chastity belt seals the implant's strength control too: hide Set strength whenever any DD belt is worn.
+        button.Conditions.Add(Conditions.PlayerWearsKeywordCondition(GameForms.ZadDeviousBelt, CompareOperator.EqualTo, 0));
         return button;
     }
 

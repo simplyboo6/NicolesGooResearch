@@ -43,7 +43,7 @@ For spoilers and additional information check [`docs/spec/README.md`](docs/spec/
 - Devious Lore (`Devious Lore.esp`): only for the installer's voice option for Nicole's Devious Lore lines.
 - SexLab Romance (`SexLab Romance.esp`): only for the installer's voice option for Nicole's SexLab Romance lines.
 
-Nicole's lines in Unforgiving Devices dialogue are voiced in the core install; there is no choice to make.
+Nicole's own lines and her lines for Unforgiving Devices dialogue are optional installer voice choices on the "Nicole's voice" page (Core voice and Unforgiving Devices); Devious Lore, SexLab Romance and NFF have matching choices there too. Unchecking a choice only omits its voice files.
 
 Load the mod after `Skyrim.esm`, `Dawnguard.esm`, `HearthFires.esm`, `Dragonborn.esm`, `SexLab.esm`, `Devious Devices - Assets.esm`,
 `Devious Devices - Integration.esm`, `Devious Devices - Expansion.esm` and `UnforgivingDevices.esp`

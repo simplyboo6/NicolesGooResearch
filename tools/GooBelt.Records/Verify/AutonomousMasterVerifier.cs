@@ -42,10 +42,15 @@ internal static class AutonomousMasterVerifier
     {
         var mod = context.Mod;
         var quest = mod.Quests.SingleOrDefault(candidate => candidate.FormKey == QuestKey);
-        context.Check("the Autonomous Master controller quest exists at 000AFC as a start-game-enabled Type None quest",
+        context.Check("the Autonomous Master controller quest exists at 000AFC as a start-game-enabled Type None quest with the Pet mark alias and objective",
             quest?.EditorID == "GooBelt_AutonomousMasterQuest" && quest.Flags.HasFlag(Quest.Flag.StartGameEnabled)
-            && quest.Type == Quest.TypeEnum.None && quest.Stages.Count == 0 && quest.Objectives.Count == 0
-            && quest.Aliases.Count == 0);
+            && quest.Type == Quest.TypeEnum.None && quest.Stages.Count == 0 && quest.Objectives.Count == 1
+            && quest.Aliases.Count == 1 && quest.NextAliasID == 1
+            && quest.Aliases[0].ID == 0 && quest.Aliases[0].Name == "PetMark"
+            && quest.Aliases[0].Type == QuestAlias.TypeEnum.Reference
+            && quest.Aliases[0].Flags == QuestAlias.Flag.Optional
+            && quest.Objectives[0].Index == 10 && quest.Objectives[0].DisplayText?.String == "Reach the mark"
+            && quest.Objectives[0].Targets.Count == 1 && quest.Objectives[0].Targets[0].AliasID == 0);
         var script = quest?.VirtualMachineAdapter?.Scripts.SingleOrDefault(candidate => candidate.Name == "GooBelt_AutonomousMasterScript");
         context.Check("the controller carries GooBelt_AutonomousMasterScript and links the belt, pet suit, mark, implant and the contract messages",
             script is not null
@@ -319,9 +324,12 @@ internal static class AutonomousMasterVerifier
     private static void VerifyMark(VerificationContext context, SkyrimMod mod)
     {
         var mark = mod.Activators.SingleOrDefault(activator => activator.FormKey == PetMark);
-        context.Check("the Autonomous pet mark exists at 000B05 with a vanilla glow model",
+        context.Check("the Autonomous pet mark exists at 000B05 with a bright vanilla glow model and non-zero bounds",
             mark?.EditorID == "GooBelt_AutonomousPetMark"
-            && mark.Model?.File.GivenPath == "Effects\\FXGlowFillRoundMid.nif");
+            && mark.Model?.File.GivenPath == "Effects\\FXGlowFillRoundXBrt.nif"
+            && mark.ObjectBounds is { First: var first, Second: var second }
+            && first.X < 0 && first.Y < 0 && first.Z < 0
+            && second.X > 0 && second.Y > 0 && second.Z > 0);
     }
 
     // The text from the signature to its end keyword, or "" when the signature is missing.
@@ -385,7 +393,7 @@ internal static class AutonomousMasterVerifier
             && startBody.Contains("Bool loc_newGear = !loc_hadBelt", StringComparison.Ordinal)
             && startBody.Contains("if loc_newGear\n        GooBelt_Utils.CastConjureEffect(loc_player)", StringComparison.Ordinal)
             && queueBody.Contains("GooBelt_Utils.CastConjureEffect(akPlayer)\n            if PayGear", StringComparison.Ordinal)
-            && petStartBody.Contains("GooBelt_Utils.CastConjureEffect(akPlayer)\n    return True", StringComparison.Ordinal)
+            && petStartBody.Contains("GooBelt_Utils.CastConjureEffect(akPlayer)\n    Debug.Trace(\"GooBelt Autonomous Master: Pet mark placed at ", StringComparison.Ordinal)
             && !FunctionBody(source, "Bool Function FitMandatoryGear(Actor akPlayer)").Contains("CastConjureEffect(", StringComparison.Ordinal)
             && utilsSource.Contains("Spell Function ConjureSpell()", StringComparison.Ordinal)
             && utilsSource.Contains("loc_spell.Cast(akActor, akActor)", StringComparison.Ordinal));
@@ -402,24 +410,88 @@ internal static class AutonomousMasterVerifier
             && !instructionBody.Contains("return \"obey.\"", StringComparison.Ordinal)
             && !FunctionBody(source, "Bool Function StartPet(").Contains("Notification(", StringComparison.Ordinal));
         var petBody = FunctionBody(source, "Bool Function StartPet(");
-        context.Check("StartPet returns a Bool, traces each bail-out, places a forward-arc mark 1,200-2,000 units away, snaps it to the navmesh with PO3 and never requires HasLOS",
-            petBody.Split("Debug.Trace(").Length - 1 == 5
+        context.Check("StartPet returns a Bool, traces each bail-out/rejection/placement, tries 2,400-4,000 first and falls back to shorter safe-location rings, snaps with PO3 and never requires HasLOS",
+            petBody.Split("Debug.Trace(").Length - 1 == 8
             && petBody.Split("return False").Length - 1 == 4
             && petBody.Contains("return True", StringComparison.Ordinal)
             && petBody.Contains("PetMarkBase is not set", StringComparison.Ordinal)
             && petBody.Contains("no reachable mark placed", StringComparison.Ordinal)
-            && source.Contains("Float Property PetDistanceMin = 1200.0 AutoReadOnly", StringComparison.Ordinal)
-            && source.Contains("Float Property PetDistanceMax = 2000.0 AutoReadOnly", StringComparison.Ordinal)
+            && source.Contains("Int Property PetFallbackAttempts = 4 AutoReadOnly", StringComparison.Ordinal)
+            && source.Contains("Float Property PetDistanceMin = 2400.0 AutoReadOnly", StringComparison.Ordinal)
+            && source.Contains("Float Property PetDistanceMax = 4000.0 AutoReadOnly", StringComparison.Ordinal)
+            && source.Contains("Float Property PetReachMin = 2000.0 AutoReadOnly", StringComparison.Ordinal)
+            && source.Contains("Float Property PetReachMax = 4800.0 AutoReadOnly", StringComparison.Ordinal)
+            && petBody.Contains("while loc_tier < 3 && !loc_mark", StringComparison.Ordinal)
+            && petBody.Contains("loc_min = 1800.0", StringComparison.Ordinal)
+            && petBody.Contains("loc_min = 1200.0", StringComparison.Ordinal)
+            && petBody.Contains("loc_reach >= loc_reachMin && loc_reach <= loc_reachMax", StringComparison.Ordinal)
+            && petBody.Contains("falling back to shorter range tier", StringComparison.Ordinal)
+            && petBody.Contains("Pet mark candidate rejected (", StringComparison.Ordinal)
+            && petBody.Contains("loc_reason", StringComparison.Ordinal)
+            && petBody.Contains("loc_requested = loc_distance", StringComparison.Ordinal)
+            && source.Contains("Float Property PetMarkScale = 2.5 AutoReadOnly", StringComparison.Ordinal)
             && petBody.Contains("akPlayer.GetAngleZ() + Utility.RandomFloat(-60.0, 60.0)", StringComparison.Ordinal)
             && petBody.Contains("Math.Sin(loc_angle) * loc_distance", StringComparison.Ordinal)
             && petBody.Contains("Math.Cos(loc_angle) * loc_distance", StringComparison.Ordinal)
             && petBody.Contains("zadNativeFunctions.PluginInstalled(GooBelt_Utils.Po3PluginName())", StringComparison.Ordinal)
             && petBody.Contains("PO3_SKSEFunctions.MoveToNearestNavmeshLocation(loc_candidate)", StringComparison.Ordinal)
-            && petBody.Contains("loc_candidate.GetParentCell() == akPlayer.GetParentCell()", StringComparison.Ordinal)
+            && petBody.Contains("loc_candidate.SetScale(PetMarkScale)", StringComparison.Ordinal)
+            && petBody.Contains("loc_candidate.GetParentCell() == loc_playerCell", StringComparison.Ordinal)
+            && petBody.Contains("loc_candidate.GetCurrentLocation()", StringComparison.Ordinal)
+            && petBody.Contains("loc_markLocation == loc_playerLocation", StringComparison.Ordinal)
             && petBody.Contains("akPlayer.GetDistance(loc_candidate)", StringComparison.Ordinal)
+            && petBody.Contains("StorageUtil.SetFloatValue(akPlayer, K(\"PetMarkX\"), loc_mark.GetPositionX())", StringComparison.Ordinal)
             && petBody.Contains("not snapped to the navmesh", StringComparison.Ordinal)
             && !petBody.Contains("HasLOS(", StringComparison.Ordinal)
             && source.Contains("aiDirective == DirectivePet && !StartPet(akPlayer)", StringComparison.Ordinal));
+        context.Check("the Pet mark is a compass objective: alias 0/objective 10 shown with the task, cleared with the mark and restored on load",
+            source.Contains("Function ShowPetMarkObjective(ObjectReference akMark)", StringComparison.Ordinal)
+            && source.Contains("GetAlias(0) as ReferenceAlias", StringComparison.Ordinal)
+            && source.Contains("loc_alias.ForceRefTo(akMark)", StringComparison.Ordinal)
+            && source.Contains("SetObjectiveDisplayed(10, True)", StringComparison.Ordinal)
+            && source.Contains("Function ClearPetMarkObjective()", StringComparison.Ordinal)
+            && source.Contains("loc_alias.Clear()", StringComparison.Ordinal)
+            && source.Contains("SetObjectiveDisplayed(10, False)", StringComparison.Ordinal)
+            && source.Contains("Function RefreshPetMarkObjective()", StringComparison.Ordinal)
+            && FunctionBody(source, "Bool Function StartPet(").Contains("ShowPetMarkObjective(loc_mark)", StringComparison.Ordinal)
+            && FunctionBody(source, "Function RemoveMark()").Contains("ClearPetMarkObjective()", StringComparison.Ordinal)
+            && FunctionBody(source, "Bool Function StartContract(Int aiEarly, Int aiStrict, Int aiConfine)").Contains("ClearPetMarkObjective()", StringComparison.Ordinal)
+            && FunctionBody(source, "Function OnLoadReset()").Contains("RefreshPetMarkObjective()", StringComparison.Ordinal));
+        context.Check("the Pet timer starts after the instruction and progress uses the stored mark coordinates",
+            FunctionBody(source, "Bool Function StartDirectiveKind(Actor akPlayer, Int aiDirective)").Contains("StorageUtil.SetFloatValue(akPlayer, K(\"PetRemaining\"), PetTimeoutSeconds)", StringComparison.Ordinal)
+            && FunctionBody(source, "Bool Function StartDirectiveKind(Actor akPlayer, Int aiDirective)").Contains("K(\"PetStartedReal\")", StringComparison.Ordinal)
+            && FunctionBody(source, "Float Function PetDistance(Actor akPlayer)").Contains("K(\"PetMarkX\")", StringComparison.Ordinal)
+            && FunctionBody(source, "Function UpdatePet(Actor akPlayer, Float afRealDelta)").Contains("PetDistance(akPlayer) <= PetSuccessRadius", StringComparison.Ordinal)
+            && FunctionBody(source, "Function SucceedPet(Actor akPlayer)").Contains("Debug.Trace(\"GooBelt Autonomous Master: Pet succeeded", StringComparison.Ordinal)
+            && FunctionBody(source, "Function AbortPet(Actor akPlayer, Bool abLinger, String asReason = \"ended\")").Contains("Debug.Trace(\"GooBelt Autonomous Master: Pet ", StringComparison.Ordinal)
+            && FunctionBody(source, "Function UpdatePet(Actor akPlayer, Float afRealDelta)").Contains("failed: time expired", StringComparison.Ordinal)
+            && FunctionBody(source, "Function UpdatePet(Actor akPlayer, Float afRealDelta)").Contains("failed: left the safe location or cell", StringComparison.Ordinal)
+            && FunctionBody(source, "String Function DirectiveInstruction(Int aiDirective)").Contains("crawl to the mark within ", StringComparison.Ordinal)
+            && !source.Contains("glowing mark", StringComparison.Ordinal));
+        context.Check("Pet suit removal falls back to direct force removal, retries a failed linger and cleans orphaned suits",
+            source.Contains("Bool Function RemovePetSuit()", StringComparison.Ordinal)
+            && source.Contains("GooBelt_Utils.ForceRemoveOwnedDevice(loc_player, PetSuitInventory, PetSuitRendered,", StringComparison.Ordinal)
+            && utilsSource.Contains("Bool Function ForceRemoveOwnedDevice(Actor akActor, Armor akInventory, Armor akRendered, String asLabel) Global", StringComparison.Ordinal)
+            && source.Contains("Bool Function PetSuitPresent(Actor akPlayer)", StringComparison.Ordinal)
+            && source.Contains("Function CleanupOrphanPetSuit(Actor akPlayer)", StringComparison.Ordinal)
+            && FunctionBody(source, "Function TickInternal(").Contains("CleanupOrphanPetSuit(loc_player)", StringComparison.Ordinal)
+            && FunctionBody(source, "Function TickPetLinger(Actor akPlayer, Float afRealDelta)").Contains("if RemovePetSuit()", StringComparison.Ordinal)
+            && FunctionBody(source, "Function TickPetLinger(Actor akPlayer, Float afRealDelta)").Contains("StorageUtil.SetFloatValue(akPlayer, K(\"PetLingerRemaining\"), 1.0)", StringComparison.Ordinal)
+            && FunctionBody(source, "Function RemovePetDevices()").Contains("RemovePetSuit()\n    RemoveMark()", StringComparison.Ordinal)
+            && FunctionBody(source, "Bool Function RemovePetSuit()").Contains("GooBelt_Utils.ForceRemoveOwnedDevice", StringComparison.Ordinal)
+            && !FunctionBody(source, "Bool Function RemovePetSuit()").Contains("RemoveDeviceWithRetries", StringComparison.Ordinal)
+            && utilsSource.Contains("Int loc_pass = 0", StringComparison.Ordinal)
+            && utilsSource.Contains("while loc_pass < 2", StringComparison.Ordinal)
+            && utilsSource.Contains("force-removing residual", StringComparison.Ordinal));
+        var contractFlowBody = FunctionBody(source, "Function BeginContractFlow()");
+        context.Check("Seal checks blockers before mutating state, shows a blocking popup and exits without reopening the menu chain",
+            source.Contains("String Function SealBlockReason(Actor akPlayer)", StringComparison.Ordinal)
+            && contractFlowBody.Contains("String loc_block = SealBlockReason(loc_player)", StringComparison.Ordinal)
+            && contractFlowBody.Contains("Debug.MessageBox(loc_block)", StringComparison.Ordinal)
+            && contractFlowBody.Contains("loc_cancel = True", StringComparison.Ordinal)
+            && !System.Text.RegularExpressions.Regex.IsMatch(contractFlowBody, @"if \(!loc_sealed\)\s*\n\s*loc_step = 2")
+            && FunctionBody(source, "Bool Function StartContract(Int aiEarly, Int aiStrict, Int aiConfine)").Contains("String loc_block = SealBlockReason(loc_player)", StringComparison.Ordinal)
+            && source.Contains("The Autonomous Master cannot fit its belt while another belt, plug or piercing is worn.", StringComparison.Ordinal));
         context.Check("Pet allows body suits and catsuits and refuses only danger, unsafe locations, existing pet suits, heavy bondage or an occupied pet-suit slot",
             source.Contains("String Function PetBlockReason(Actor akPlayer)", StringComparison.Ordinal)
             && source.Contains("zad_DeviousHeavyBondage", StringComparison.Ordinal)
@@ -456,10 +528,14 @@ internal static class AutonomousMasterVerifier
             && source.Split("GearRemovalPending(").Length - 1 >= 4);
         var mcmSource = File.ReadAllText(Path.Combine(repoRoot, "Scripts", "Source", "GooBelt_MCMConfigScript.psc"));
         var mcmGear = mcmSource.IndexOf("Function RemoveAutonomousGear(", StringComparison.Ordinal);
-        context.Check("the MCM queues an Autonomous gear removal without refusing during a contract",
+        context.Check("the MCM queues an Autonomous gear removal without refusing during a contract, including the Pet suit force-removal path",
             mcmGear >= 0
             && !mcmSource[mcmGear..mcmSource.IndexOf("EndFunction", mcmGear, StringComparison.Ordinal)].Contains("IsActive()", StringComparison.Ordinal)
-            && !mcmSource.Contains("The contract must end before the Master's gear", StringComparison.Ordinal));
+            && !mcmSource.Contains("The contract must end before the Master's gear", StringComparison.Ordinal)
+            && mcmSource.Contains("_oidAutonomousRemovePetSuit", StringComparison.Ordinal)
+            && mcmSource.Contains("AutonomousPetSuitInventory()", StringComparison.Ordinal)
+            && FunctionBody(source, "Function RemoveAutonomousGear(Armor akInventory, Armor akRendered, String asLabel)").Contains("akInventory == PetSuitInventory", StringComparison.Ordinal)
+            && FunctionBody(source, "Function RemoveAutonomousGear(Armor akInventory, Armor akRendered, String asLabel)").Contains("loc_removed = RemovePetSuit()", StringComparison.Ordinal));
         context.Check("the controller is a Conditional Quest script so the Set strength MESG can read ActiveState",
             source.Contains("Scriptname GooBelt_AutonomousMasterScript extends Quest Conditional", StringComparison.Ordinal)
             && source.Contains("Bool Property ActiveState Auto Conditional", StringComparison.Ordinal));
@@ -580,6 +656,12 @@ internal static class AutonomousMasterVerifier
             && debugBody.Contains("DebugActionRelease", StringComparison.Ordinal)
             && debugBody.Contains("StartDirectiveKind(akPlayer, loc_action - 1)", StringComparison.Ordinal)
             && debugBody.Contains("StartDenial(akPlayer)", StringComparison.Ordinal)
+            && debugBody.Contains("if loc_action == DebugActionEnd", StringComparison.Ordinal)
+            && debugBody.Contains("if loc_action == DebugActionComplete", StringComparison.Ordinal)
+            && source.Contains("Function QueueDebugEnd()", StringComparison.Ordinal)
+            && source.Contains("Function QueueDebugComplete()", StringComparison.Ordinal)
+            && source.Contains("Int Function PendingDebugAction() Global", StringComparison.Ordinal)
+            && source.Contains("Bool Function HasActiveEvent()", StringComparison.Ordinal)
             && source.Contains("StorageUtil.SetIntValue(akPlayer, K(\"ReleasePaid\"), 1)", StringComparison.Ordinal)
             && FunctionBody(source, "Function OnLoadReset(").Contains("K(\"DebugAction\"), 0", StringComparison.Ordinal));
         context.Check("debug starts respect the danger gate for directives and denial but allow a release",

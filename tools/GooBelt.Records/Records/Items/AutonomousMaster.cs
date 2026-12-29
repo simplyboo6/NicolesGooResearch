@@ -88,9 +88,13 @@ internal static partial class Items
         var mark = mod.Activators.AddNew().WithFormKey(FormIds.AutonomousPetMark);
         mark.EditorID = "GooBelt_AutonomousPetMark";
         mark.Name = "Autonomous Master's Mark";
-        // A vanilla glow, so the mark is visible without adding art to the package.
-        mark.Model = new Model { File = "Effects\\FXGlowFillRoundMid.nif" };
-        mark.ObjectBounds = new ObjectBounds();
+        // A bright vanilla glow with explicit bounds: an empty ObjectBounds lets the engine cull the mark at range.
+        mark.Model = new Model { File = "Effects\\FXGlowFillRoundXBrt.nif" };
+        mark.ObjectBounds = new ObjectBounds
+        {
+            First = new P3Int16(-128, -128, -128),
+            Second = new P3Int16(128, 128, 128),
+        };
     }
 
     private static FormKey SourceDeviceKeyword(Armor sourceInventory)

@@ -17,7 +17,8 @@ Nicole also speaks lines defined by other plugins. `tools/voice/external-lines.t
 Devious Lore.esp, SexLab Romance.esp, nwsFollowerFramework.esp); the same command (`tools/generate-voice.sh`) voices them with
 the same anchors, guards, attempts, LIP and `.fuz` packing, into `assets/voice-packs/<pack>/sound/voice/<plugin>/GooBelt_NicoleVoice/`
 (packs: `unforgiving-devices`, `devious-lore`, `sexlab-romance`, `nff`). Their state is `tools/voice/external-state.json`, keyed by
-the voice path. The first pack is staged into the core install, the others into the FOMOD step "Nicole's voice for other mods".
+the voice path. All packs are optional FOMOD choices on the "Nicole's voice" page; Nicole's own lines are the separate
+optional "Core voice" folder.
 
 Columns (tab-separated, header row first): `plugin` (defining plugin), `voice_path` (the exact game path, `Sound/Voice/<plugin>/
 GooBelt_NicoleVoice/<quest10>_<topic16>_<INFO id 8 hex>_<response>.fuz`), `info_formkey` (`<6 hex>:<plugin>`), `response_no`, `chain_id`

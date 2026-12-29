@@ -669,6 +669,11 @@ Function RequestRingLock()
     Debug.Trace("GooBelt: the ring lock was requested")
 EndFunction
 
+; True while a requested ring lock has not completed (including the active fit).
+Bool Function IsRingPending()
+    return _ringLockPending || _lockingRing
+EndFunction
+
 ; UD sends this once it has set a device up. Mod event registrations are not saved, so LockRing registers before every lock.
 Event OnRingDeviceLocked(String asSource, Form akWearer, Form akInventory, Form akRendered)
     GooBelt_Utils.TrackLockedDevice(self, LockedDevicesKey, akWearer, akRendered, MaxTrackedDevices)

@@ -25,7 +25,9 @@ flow; nothing is locked until the final confirmation.
    confirmation MESG with Seal / Back / Cancel.
 
 The Autonomous Master's Steel belt, vaginal/anal plugs and genital piercing are mandatory and fitted before the contract
-seals. There is no No-belt choice.
+seals. There is no No-belt choice. If Seal is clicked while the implant is missing, a blocking belt/plug/piercing is worn,
+gear removal is pending or the player is in combat, a blocking `Debug.MessageBox` reports the reason and the whole contract
+flow exits; no contract state changes and the terms/confinement menus do not reopen.
 
 All choices are stored with the contract, survive saves, and are shown in the
 MCM. They cannot be changed while the contract is active.
@@ -163,9 +165,9 @@ starts in danger; an active one pauses there. There is no Edge directive.
 | Attention | after the call, remain still within a 30 s window | 10 s | reactive stillness, no button |
 | Pet | reach the placed mark within 180 s | within ~150 units of the mark | see below |
 
-Pet is announced only once it has really started (mark placed and suit fitted). If it is cancelled (a pre-start conflict, no visible mark, or a failed suit fit) nothing is shown, the reason goes to `Papyrus.0.log` and the next task is tried after 15 s. The MCM debug trigger is the exception: a pre-start Pet conflict is reported in a notification and the current task keeps running. Placement waits up to 1 s for each candidate mark's 3D before the line-of-sight test.
+Pet is announced only once it has really started (mark placed and suit fitted). If it is cancelled (a pre-start conflict, no visible mark, or a failed suit fit) nothing is shown, the reason goes to `Papyrus.0.log` and the next task is tried after 15 s. The MCM debug trigger is the exception: a pre-start Pet conflict is reported in a notification and the current task keeps running. Placement waits up to 1 s for each candidate mark's 3D. The timer starts after the instruction popup, so the player gets the full three minutes after dismissing it; Pet start and every success/abort path trace the elapsed and remaining time.
 
-Every directive is announced by one popup, "The Autonomous Master: <instruction>" (Pet: "crawl to the glowing mark within three minutes."); Pet shows no separate notification.
+Every directive is announced by one popup, "The Autonomous Master: <instruction>" (Pet: "crawl to the mark within three minutes."); Pet shows no separate notification.
 
 Success grants the strictness Favor value and a short tease pulse (the worn plugs and piercings).
 Failure takes the strictness Failure Favor (no sentence extension) and applies the strictness discipline
@@ -179,19 +181,24 @@ Pet is offered only when it can be set up safely:
 - The current location has at least one safe social keyword: `LocTypeCity`,
   `LocTypeTown`, `LocTypeInn`, `LocTypeDwelling` (homes and farms),
   `LocTypeHouse` or `LocTypePlayerHouse`.
-- A mark can be placed in the same cell 1,200–2,000 units ahead of the player
+- A mark can be placed in the player's current safe location and cell, 2,400–4,000 units ahead
   in a 120° forward arc. There is no line-of-sight requirement: the mark only
   has to be reachable. With powerofthree's Papyrus Extender, the mark is snapped
   to the nearest navmesh so it sits on walkable ground; without PO3 the
   forward-arc point is used and the log traces that the mark was not snapped. A
-  candidate whose cell or snapped distance falls outside the reachable window is
-  discarded; after 8 attempts Pet is skipped and another task is chosen.
+  candidate whose cell, current safe location or snapped distance falls outside
+  the reachable window (2,000–4,800 after the PO3 snap) is discarded with a trace naming
+  the failed check (cell, location or reach). After 8 primary attempts in a location
+  too small for the doubled range, Pet falls back to 4 attempts at 1,800–2,400
+  (reachable 1,500–2,800) and then 4 at 1,200–1,800 (reachable 1,000–2,200) before
+  skipping the task. Rejecting a location mismatch keeps the mark from landing
+  outside a city/town boundary.
 
 The pet suit's force-walk mode caps the player at DD NG's `Movement.afMaxSpeed`
 (20 units/s by default; the same enchantment's `Movement.afMaxSpeedMult` also
-truncates input to 0.15, 0.4 while sprinting). A 1,200–2,000 unit mark is
-therefore about 60–100 s of crawling on open ground, inside the two-minute target
-and the three-minute fail window.
+truncates input to 0.15, 0.4 while sprinting). The mark range is doubled to
+2,400–4,000 units; the 180 s timer is unchanged (a 1,500-unit run took about
+21–30 s in the 0.3.220/0.3.221 play-tests), so the far end remains the hard target.
 
 **The suit.** The Master locks a temporary Autonomous Master's Pet Suit on the
 player. It is a deep copy of DD Expansion's Black Leather Pet Suit
@@ -210,22 +217,39 @@ The suit is unremovable: `NoLocks=true`, `DestroyOnRemove=true`,
 `LockMinigameAllowed` and the menu so every key, lockpick, repair and UD-menu
 removal is refused. Only the Master's authorized scripted removal takes it off.
 
-**The mark.** A new visible Activator using a simple vanilla glow/goo mesh (no
-new art), placed in the same cell. With PO3 the mark snaps to the nearest
-navmesh; it is not required to be in line of sight. The mark is removed on
-success, failure, safety abort and contract end.
+**The mark.** A new visible Activator using the bright vanilla glow mesh
+`Effects\FXGlowFillRoundXBrt.nif` (no new art), with explicit non-zero
+`ObjectBounds` and placed at 2.5× scale so the engine does not cull it at range.
+With PO3 the mark snaps to the nearest navmesh; it is not required to be in line
+of sight. The controller quest also carries optional Reference alias 0
+`PetMark` and objective 10 “Reach the mark” targeting that alias:
+`ShowPetMarkObjective` force-fills the alias and displays the objective when
+the suit is fitted, so the compass and map point at the mark around corners;
+`RemoveMark` clears the alias/objective, and `RefreshPetMarkObjective` restores
+it after a reload mid-Pet. The mark's X/Y/Z coordinates are stored with
+`PetMark`; success is measured from those coordinates rather than only from
+`GetDistance(mark)`, so a disabled or unloaded reference cannot report zero and
+end the task early. The mark and its compass objective are removed on success,
+failure, safety abort and contract end.
 
 **Success.** Reach the mark within 180 s with the standard petsuit slowdown
 still in effect. Remove the suit and mark; grant `+8 Favor`; count a directive
 success for release credits.
 
-**Ordinary failure** (timeout, leaving the safe cell, mark lost): take the Failure Favor,
+**Ordinary failure** (timeout, leaving the safe cell/location, mark lost): take the Failure Favor,
 apply the discipline effect, and leave the suit on for the MCM's Pet failure
 linger (default 3 minutes; 0 removes it immediately). The linger is real time and pauses in menus/sleep. During it the
 suit remains unremovable, the Master issues no new directives or denial
 sessions, and the suit is scripted-removed at expiry. The linger is persisted
 and resumes after a load. The duration is the MCM value
-`GooBelt_Config_AutonomousPetLingerMinutes` (StorageUtil, default 3).
+`GooBelt_Config_AutonomousPetLingerMinutes` (StorageUtil, default 3). Pet suit removal uses the direct force path
+`GooBelt_Utils.ForceRemoveOwnedDevice` (UD's authorized unlock does not remove this
+quest-item suit): it strips the UD entry and the rendered/inventory copies, makes a
+second pass after `RemoveSettleSeconds` if DD re-added the inventory item, and leaves
+the mark/objective to clear with the release. `PetLingerRemaining` is only cleared
+after removal is confirmed, and a failed attempt retries on the next tick. If the
+suit is left without an active Pet task or linger (a failed cleanup or an older
+save), the one-second ticker force-removes the orphan.
 
 **Safety abort** (combat, a dungeon/hostile location, or death): remove the suit, mark and linger immediately, with no Favor penalty.
 If the suit is force-removed during the task, the **Pet task only** fails; the contract continues and the no-penalty path removes the mark and clears the directive without awarding Favor. Leaving the safe cell/location or losing the mark is an ordinary failure, not a safety abort.
@@ -341,14 +365,22 @@ The MCM infrastructure is in [mcm](../mcm.md). Add an **Autonomous Master** page
 | --- | --- | --- |
 | Pet failure linger | 3 minutes | 0–10, step 0.5, `GooBelt_Config_AutonomousPetLingerMinutes` |
 | Release contract (early) | — | shown while active only when early release was allowed; scaled gold reward |
-| Remove belt | — | under the Autonomous Master's Gear header; keyless scripted removal, destroys the belt; the other items have Remove steel bra, Remove posture collar, Remove arm cuffs, Remove leg cuffs, Remove genital piercing, Remove nipple piercings, Remove vaginal plug and Remove anal plug |
+| Remove belt | — | under the Autonomous Master's Gear header; keyless scripted removal, destroys the belt; the other items have Remove steel bra, Remove posture collar, Remove arm cuffs, Remove leg cuffs, Remove genital piercing, Remove nipple piercings, Remove vaginal plug, Remove anal plug and Remove pet suit (force-removal fallback) |
 | End contract (debug) | — | shown while active only; ends without reward; cleans up Pet |
 | Complete contract (debug) | — | shown while active only; credits the unserved remainder to `ServedDays`, sets the sentence to 0 and runs the normal completion/gold reward |
 | Task to trigger (debug) | — | shown while active only; Random, Stillness, Kneel, Composure, Confine, Attention, Pet, Denial session or Allow release |
 | Cancel current task (debug) | — | shown while active only; cancels the current directive/Pet linger/denial/release without a penalty or credit spend |
 | Status | — | active/completed, exact remaining days, Favor, strictness, confinement, early release, release credits, Pet linger, denial state |
 
-The task triggers are queued, not run in the MCM thread: the controller processes
+The task triggers, End/Complete debug actions, gear/ring/implant removals and
+implant/ring installs are queued, not run in the MCM thread: the controller/ticker
+processes them after the MCM closes. Any clicked action immediately changes to
+`In Progress` and is disabled; page resets derive `In Progress`, `Not worn`,
+`Installed`, `Stopped`, `Trigger` or `Remove` from actual state, and the ticker
+clears the pending request once done. The debug trigger shows `In Progress` only
+while its queued action is pending and disabled; once no action is queued it
+reads `Trigger` and remains clickable even while another event is active (Cancel
+is enabled in that state). The controller processes
 `GooBelt.Autonomous.DebugAction` from its one-second ticker after the MCM closes
 and clears it on load. A triggered directive replaces the current one without a
 penalty; directives and denial still refuse in danger and a debug Confine still
@@ -368,7 +400,7 @@ Contract state lives in `StorageUtil` on the player under `GooBelt.Autonomous.*`
 `LastTickGame`, `PreventOwned`, `ShockCooldownRemaining`, `MandatoryGearRetryRemaining`,
 `ReleaseCredits`, `ReleaseProgress`, `ReleaseActive`, `ReleaseOrgasmStart`,
 `DenialActive`, `DenialRemaining`, `ReleaseRemaining`, `TeaseRemaining`,
-`PetMark`, `PetCell`, `PetRemaining`, `PetLingerRemaining`,
+`PetMark`, `PetCell`, `PetMarkX/Y/Z`, `PetStartedReal`, `PetRemaining`, `PetLingerRemaining`,
 `ConfinementGrace`, `ConfinementNext`, `ConfineWarned`, `StartX/Y/Z`,
 `StartLocation`, `StartCell`, `RewardPending`, `DebugAction`.
 
@@ -402,7 +434,7 @@ Shipped records (`Data/FormIds.cs`; the MCM block is `0xAF7`-`0xAF9`, the Autono
 | FormID | Record | Purpose |
 | --- | --- | --- |
 | `0x000AFA` / `0x000AFB` | `AutonomousBeltInventory` / `AutonomousBeltRendered` | the mandatory Steel belt (DD Steel texture/ARMA, `GooBelt_AutonomousBeltRenderScript`) |
-| `0x000AFC` | `AutonomousMasterQuest` | start-game-enabled controller quest, Type None, no stages/objectives |
+| `0x000AFC` | `AutonomousMasterQuest` | start-game-enabled controller quest, Type None, no stages; optional alias 0 `PetMark` and objective 10 “Reach the mark” target the runtime Pet mark for the compass |
 | `0x000AFD`-`0x000B01` | `AutonomousTermsMsg`, `AutonomousStrictnessMsg`, `AutonomousConfinementMsg`, `AutonomousConfirmMsg` | contract option MESGs |
 | `0x000B02` | `AutonomousStatusMsg` | early-release status entry |
 | `0x000B03` / `0x000B04` | `AutonomousPetSuitInventory` / `AutonomousPetSuitRendered` | deep copy of DD Expansion's Black Leather Pet Suit |
@@ -410,7 +442,8 @@ Shipped records (`Data/FormIds.cs`; the MCM block is `0xAF7`-`0xAF9`, the Autono
 
 No new armor addons, textures, spells or magic effects. The belt reuses DD Steel's texture and ArmorAddon; the new `GooBelt_AutonomousGear` keyword marks the set. The pet suit keeps DD Expansion's ArmorAddon, keywords, world model and
 rendered `ObjectEffect`; that source enchantment is the suit's slow effect, so no SpeedMult script or
-second effect is added. The mark uses the vanilla `Effects\FXGlowFillRoundMid.nif` mesh.
+second effect is added. The mark uses the bright vanilla `Effects\FXGlowFillRoundXBrt.nif` mesh with non-zero
+`ObjectBounds` and is placed at 2.5× scale.
 
 Expected verifier counts after the feature: **190 armors**, **15 armor addons**, **5 keywords**,
 **23 messages**, **17 quests**, **14 globals**, 7 textures and 34 constructible objects.
