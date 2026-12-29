@@ -17,7 +17,7 @@ if present. Use the instance's own SSEEdit, not a system xedit.
 | `PAPYRUS` | Papyrus compiler/assembler used by UD and this mod |
 | `IHateMyKite.github.io` | Generated NaturalDocs site (**do not hand-edit `Documentation/`**) |
 | `Mutagen-docs` | Sparse clone of Mutagen's documentation branch |
-| `GooBelt` | This independent mod; see its `AGENTS.md` and `PLAN.md` |
+| `GooBelt` | This independent mod; see its `AGENTS.md` and `docs/spec/` |
 
 `DeviousCurses_0.9.0.1.7z` and `DeviousCurses_extracted/` also live in the parent folder.
 

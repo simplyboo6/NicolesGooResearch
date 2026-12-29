@@ -364,8 +364,8 @@ the conversation has not happened yet.
 
 - **Conditions.** The ring is "worn" when the player has the rendered ring in their inventory (`GetItemCount` of
   `GooBelt_NicoleRing_Rendered` is at least 1), which is exactly while it is locked on (`GooBelt_Utils.IsDeviceWorn` counts the same way). Decision for batch B4:
-  `GetEquipped` on the rendered ring was not used, because whether a slotless device registers as equipped is itself unverified (see "Unverified until
-  play-tested"); `WornHasKeyword GooBelt_DeviousRing` does not apply because the keyword is not on the armor. The conversation has not
+  `GetEquipped` on the rendered ring was not used, because whether a slotless device registers as equipped is itself unverified
+  (recorded in `AGENTS.md` known caveats); `WornHasKeyword GooBelt_DeviousRing` does not apply because the keyword is not on the armor. The conversation has not
   happened when the quest script's `ControlsUnlocked` is false (`GetGlobalValue GooBelt_NicoleRingControls == 0`).
 
 - **"I really love the ring."**
@@ -658,26 +658,3 @@ actor exclusion hook. No other mod's settings are changed.
   - the topic overrides hold only our INFOs;
   - the master list;
   - the voice manifest covers every new line.
-
-## Unverified until play-tested
-
-- A UD device with no body slot equips, renders its menu, survives a save reload and is not
-  stripped. (*Reasoned* from UD's slot checks finding nothing.)
-- The finger visual can be attached as an art object. Not built in B4: the ring is invisible when worn.
-- The `GetItemCount` of the rendered ring is 1 exactly while it is locked on (the topic's "worn" test).
-- The vow scene advances with her voice file. *Reasoned:* an unconditioned scene line advances
-  as a timed subtitle even without audio. Probed: the phase waits only on the line's action and has no timer, so the voice file stays mandatory if it stalls.
-- Nicole's "farmhouse for now" fragment setting FIN stage 10 without `MoveSpouse` leaves FIN in a
-  usable state: Lover's Comfort works, and a later move still works.
-- NFF's Wait keeps her a player teammate, so the timer counts.
-- NFF's home system versus the FIN city-house packages when she is dismissed after moving in.
-- NFF resets her outfit on dismiss, and the re-run of `EquipNicoleSet` recovers it.
-- The break-up quest starts when wedding stage 200 sets rank -2 and fills its alias for Nicole. Probed in the records (external alias, no conditions); not seen in game.
-- A DD gag and arm restraint on an NPC work with our scripts: the lock with the authorization flag, UD registering the devices, her speech
-  (DD's gag effect on a gagged NPC is not probed) and a bound follower still following. The restraint-free combat and the re-bind after it.
-- The arrival stamp catches every player trade path, including UD's equip prompt inside the
-  container menu.
-- Our "How are the kids?" topic in `BYOHRelationshipAdoption` appears under its own branch the way
-  Kallax's does (Kallax's branch, conditions and SharedInfo are probed; in-game appearance is not).
-
-A play-test checklist (TESTPLAN NR1-NRn) is written with the build.

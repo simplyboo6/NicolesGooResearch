@@ -1697,7 +1697,7 @@ USSEP overrides `075CAB` and `075CAC` with different conditions (the other mirro
 
 ## P1-10 Master change
 
-See the section in the repository `PLAN.md` ("Nicole's Ring probes") for the evidence. Result summary:
+Result summary:
 
 - Scratch worktree, `HearthFires.esm` inserted between `Dawnguard` and `Dragonborn` in `GameForms.Masters` only (plus its `ModKey`), then `tools/quick-check.sh`:
   build succeeded and the verifier failed exactly two checks: `master HearthFires.esm is present` and `masters are in load order`. The written ESP's master list had no `HearthFires.esm`:

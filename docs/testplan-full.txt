@@ -2,7 +2,7 @@ Nicole's Goo Research — full regression test plan
 =================================================
 
 The quick smoke run is packaging/TESTPLAN.txt (shipped as TESTPLAN.txt). This file is the detailed
-reference whose IDs PLAN.md cites.
+reference for the regression test IDs cited by the specs.
 
 Use a save made BEFORE the belt was first equipped. Papyrus logging is
 already enabled by the MO2 profile (`profiles/Default/skyrimcustom.ini`);
@@ -1453,7 +1453,7 @@ PG15 — Interrupted Blocking line repeats
       and she does not repeat the speech in the same conversation. Then, if a run ever ends a speech with the advance failing
       (Pure Goo 35 or 60 when the belt cannot be removed: the log shows "could not remove the prototype belt; staying at
       stage 35"), watch what she does next.   Expect: either the speech is repeated only on the next activation, or, if it replays at once in the same
-      conversation, record that as a failure of the no-loop assumption in PLAN.md.
+      conversation, record that as a failure of the no-loop assumption in `docs/spec/conventions.md`.
 
 The Pure Goo Suit quest (PS1-PS25; docs/spec/quests/the-pure-goo-suit.md)
 -----------------------------------------------------------------------
@@ -2146,7 +2146,7 @@ NR42 — Her gag's expression (probe)
       [GagExpression] bNPCsEnabled at true (default) and repeat. Talk to her.
   Expect: her mouth takes the large ball gag's expression (open, tight); it is applied when the gag locks and on each UD update of the device. While she
       speaks she lip-syncs normally (the gag does not block NPC dialogue; a separate design round will gate her dialogue). Report if the mouth stays closed:
-      the cause is then outside our records (see PLAN.md "Nicole's gag expression").
+      the cause is then outside our records (see `docs/spec/devices/bondage-mode.md`).
 NR43 — Her gagged talk
   Do: with the controls unlocked, turn Bondage on (gag on), then talk to Nicole: once while she follows, once while she waits, and (if you can
       reach the state) once as a potential recruit after she was dismissed. Then turn Bondage off and talk again.
@@ -2157,7 +2157,7 @@ NR43 — Her gagged talk
 
 Nicole's Ring in-game probes (from P2; NR-P1..NR-P5)
 ----------------------------------------------
-These are the checks deferred from PLAN.md P2 (no game on the build host). Each was built on an assumption with a fallback; report
+These are the deferred P2 probes (from the build host with no game). Each was built on an assumption with a fallback; report
 the result and the matching Papyrus.0.log lines. The ring finger visual (an art object on a finger node) is not built, so it has no
 probe.
 
@@ -2200,7 +2200,7 @@ NV17 — Nicole's voice choices (0.3.150; needs the matching installer choice an
   Do: Nether's Follower Framework (choice "Nether's Follower Framework", nwsFollowerFramework.esp): give her a command and
       listen to the acknowledgement.   Expect: it is spoken in her voice.
   Expect (all): lips move, subtitles match, and one mood throughout each reply. A line left silent: note the mod, topic and
-      INFO (see PLAN Active known-unknowns: shared responses and response number 0 are reasoned, unverified).
+      INFO (see `AGENTS.md` known caveats: shared responses and response number 0 are reasoned, unverified).
 
 JR1 — Jail repair with bondage mode on (0.3.159)
   Do: wear the Warded set and the Soul-Goo set, with bondage mode on (gag and arm restraint fitted). Note the lockout end.

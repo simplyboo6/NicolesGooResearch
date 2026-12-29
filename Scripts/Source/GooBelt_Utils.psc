@@ -603,7 +603,7 @@ Function FinishUDRemoval(Actor akActor, UDCustomDeviceMain akMain, UD_CustomDevi
     ; Acts only on this UD instance (removeDevice and unregisterDevice take the script, not a keyword). Play-test evidence for the
     ; scope: after the MCM removal of the Autonomous nipple piercings, the player's own Jeweled Rings (Nipples) (Soulgem) were
     ; unequipped by DD ("Starting unequip operation for zad_DeviousPiercingsNipple") 15 s after being equipped, while this
-    ; forced cleanup of the stale entry was still pending (cause not pinned; see PLAN.md).
+    ; forced cleanup of the stale entry was still pending (cause not pinned; see AGENTS.md known caveats).
     Debug.Trace("GooBelt: " + asLabel + " forced UD's cleanup of " + akDevice.deviceInventory + " after " \
         + loc_waited + " s (limit " + loc_limit + " s)")
     akDevice.removeDevice(akActor)

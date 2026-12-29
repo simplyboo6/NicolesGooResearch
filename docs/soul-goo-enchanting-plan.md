@@ -2,7 +2,8 @@
 
 Status: the armored Heavy and Light sets, their enchanting, and forge recipes are built; optional tempering (an SKSE plugin plus a
 recipe plugin, 0.3.160) is built. Authoritative text: `docs/spec/devices/soul-goo.md` ("Enchanting", "Armored sets", "Recipes",
-"Tempering (optional)"), `PLAN.md` verified facts, TESTPLAN EN1-EN8, AR1-AR9, DI1, TM1-TM8.
+"Tempering (optional)"); probe results in `docs/native-temper-probe.md`; test steps TESTPLAN EN1-EN8,
+AR1-AR9, DI1, TM1-TM8; caveats in `AGENTS.md`.
 
 ## Facts the design rests on
 

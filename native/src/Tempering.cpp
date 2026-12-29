@@ -4,7 +4,7 @@
 // and a slotted rendered copy whose armor rating is the one the game counts. The forge writes the temper (ExtraHealth) onto the
 // inventory item's worn extra list only. The engine reads a worn item's temper when it is equipped, so CopyWornTemper copies the
 // value onto the rendered copy's worn list and the Papyrus caller then quietly unequips and re-equips that copy. Verified in game
-// (PLAN.md, docs/native-temper-probe.md): writing the value alone, or Actor::WornArmorChanged(), does not change the counted armor.
+// (docs/native-temper-probe.md): writing the value alone, or Actor::WornArmorChanged(), does not change the counted armor.
 //
 // The plugin has no threads, event sinks or tasks of its own. Everything runs inside a Papyrus call. Natives registered without
 // the callable-from-tasklets flag (the default here) run on Papyrus VM job threads (observed: the play test showed several

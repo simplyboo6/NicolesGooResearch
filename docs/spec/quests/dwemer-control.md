@@ -124,7 +124,7 @@ spell names are the Active Effects source, so each effect is listed once with **
 its source while worn. The MCM Stop action leaves the implant and the abilities worn; the MCM Remove
 action destroys them with the implant. Console installs get the same abilities. The implant's item
 description gains a sentence naming the fortification, and the third chest popup describes it. The
-in-game source name and the removal/reload behavior are open checks in `PLAN.md`.
+in-game source name and the removal/reload behavior are accepted.
 
 ## The merged research topic
 

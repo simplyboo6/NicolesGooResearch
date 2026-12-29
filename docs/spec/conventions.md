@@ -55,11 +55,11 @@ Not CK residue:
 
 ### Packaging and walkthrough
 
-- Build a FOMOD from a clean tree. It exists (`packaging/fomod/`, built by `tools/build-package.sh`) with a "Nicole's hair" step: Vanilla hair (default unless KS Hairdo's.esp is active) or the KS Hairdos hair (default when it is) (`GooBelt - KS Hair.esp`).
-- Add/retain a GitHub Actions workflow that builds a CI-versioned package from pinned
-  dependencies and uploads it.
-- Write `WALKTHROUGH.md` covering the manual residue and the player-facing walkthrough/test
-  path.
+- The package is a FOMOD built from a clean tree (`packaging/fomod/`, built by `tools/build-package.sh`) with a "Nicole's hair" step: Vanilla hair (default unless KS Hairdo's.esp is active) or the KS Hairdos hair (default when it is) (`GooBelt - KS Hair.esp`).
+- A GitHub Actions workflow (`.github/workflows/build.yml`) builds a CI-versioned package from
+  pinned dependencies and uploads it.
+- The player-facing instructions are `packaging/README.txt`; the shipped smoke test is
+  `packaging/TESTPLAN.txt` and the detailed regression plan is `docs/testplan-full.txt`.
 
 ### Blocking quest lines
 
@@ -74,7 +74,7 @@ and no menu first (reasoned, unverified; in-game check in the PG-series of `docs
   is slow and the speech replayed during it); a failed removal is covered by that quest's "Can you get me out of this
   suit?" fallback topic instead of a repeat.
 - Topic priority 70 orders these topics within their quest. Across quests the higher quest priority is assumed to
-  win between Blocking branches (reasoned, unverified; `PLAN.md` known-unknowns). Nicole's follower quest (priority
+  win between Blocking branches (reasoned, unverified; see `AGENTS.md` known caveats). Nicole's follower quest (priority
   60) outranks these quests (50), so the starting INFOs of its favor Blocking branch and its gagged-talk Blocking
   branch carry seven `GetStage <quest> != <stage>` conditions, one per line below, and step aside exactly when one of
   these lines is eligible. DD's gag quest (priority 0) loses to our quests (50). These lines therefore win even
@@ -138,9 +138,12 @@ FormIDs for save stability. Code-owned FormIDs stay below `0x1000`; new records 
 ## Verification Policy
 
 - Verify every library/API/framework behavior claim before code depends on it (see `AGENTS.md`).
+- The verifier checks wiring and load-bearing values only; exact player-facing text lives in `docs/spec/` and is not
+  asserted, except The Pure Goo Suit and Nicole's location-comment verifiers assert their lines literally, so a wording
+  change there also needs the verifier updated.
 - Automated checks must not be treated as engine proof. The plugin verifier and Papyrus compile
   are necessary but not sufficient; play-test checklists cover runtime behavior.
-- Each batch ends with plan checkboxes updated, verification evidence recorded, and manual
+- Each batch ends with the owning docs updated, verification evidence recorded, and manual
   residue listed for the user.
 - Save/reload and console `SetStage` paths are part of the acceptance surface, not optional
   polish.

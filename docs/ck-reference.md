@@ -169,7 +169,7 @@ discovered the marker. If it never appears after discovery, check the source bin
 
 ## In-game checklist
 
-The open farmhouse checks live in the "Open work" section of `PLAN.md`; in short: the house sits on the ground, nothing floats,
+Farmhouse checks: the house sits on the ground, nothing floats,
 the doors work both ways, the journal is readable and its quest marker points inside, Nicole paths
 through the door and uses the bed, followers can enter and leave, the room is lit like the vanilla
 house, and **Nicole's Farmhouse** is absent from the map at the start, appears once discovered, and then fast travel arrives outside the door.

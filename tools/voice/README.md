@@ -38,7 +38,7 @@ same pack with the same mood and `tts_text`, whose file is copied) and `notes`.
   A later reroll replaces the accepted take.
 - `tools/generate-voice.sh pack-manifest` prints the expected file count per pack; `build-package.sh` checks it.
 - Response number 0 (Unforgiving Devices INFO `014F9E`, `..._00014f9e_0.fuz`) and shared-response (DNAM) INFOs are reasoned,
-  unverified in game: the files ship under that rule; see `PLAN.md` Active known-unknowns.
+  unverified in game: the files ship under that rule; see `AGENTS.md` known caveats.
 
 ## Setup
 

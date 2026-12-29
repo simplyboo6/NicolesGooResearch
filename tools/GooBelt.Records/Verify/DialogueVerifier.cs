@@ -164,7 +164,7 @@ internal static class DialogueVerifier
 
         // Her quest-progress Blocking topics are prompt-less Blocking branches. Her follower quest (priority 60) outranks their quests (50), so
         // its favor and gagged-talk starting INFOs must step aside at exactly these stages (the higher quest priority is assumed to win across
-        // quests: reasoned, unverified, PLAN.md known-unknowns).
+        // quests: reasoned, unverified, see AGENTS.md known caveats).
         var blockingStages = new List<(FormKey Quest, float Stage)>();
         foreach (var (editorId, stage) in new (string, float)[]
         {

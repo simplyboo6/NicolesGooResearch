@@ -311,7 +311,7 @@ EndFunction
 
 ; Puts the hidden combat ability on the player, which reports combat starting and ending. Costs nothing while idle.
 ; Whether the engine re-evaluates the ability's IsInCombat condition about once a second and fires
-; OnEffectStart/OnEffectFinish on each change for the player is reasoned, unverified (PLAN.md Active known-unknowns); a
+; OnEffectStart/OnEffectFinish on each change for the player is reasoned, unverified (AGENTS.md known caveats); a
 ; missed finish is caught by the safety net in FinishReconcile, a missed start only at the next event.
 Function GoActive()
     Actor loc_player = Game.GetPlayer()

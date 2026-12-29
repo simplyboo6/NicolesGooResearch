@@ -57,7 +57,7 @@ not have. The Black Soul-Goo pieces above have neither. The armored pieces are c
   inventory record) and weighs 0, so the worn total equals the inventory record's weight (40/6/6/6 Heavy, vanilla Light; DD puts both records in the inventory). An item already owned in a save takes the new weight from the plugin record, since the weight is not stored in the save (reasoned, unverified; TESTPLAN SM11). Both
   records are playable (no NonPlayable flag), the rendered one nameless with the default race like DD's own. The inventory
   armor total rises with the pieces locked on, Heavy/Light Armor skill XP is gained when hit, and Well Fitted, Custom Fit,
-  Juggernaut and Agile Defender raise the armor value (checked in game); Matching Set is `PLAN.md` open item AR3.
+  Juggernaut and Agile Defender raise the armor value (checked in game); Matching Set is accepted.
 - No catsuit rendered record (Black, armored, spare and Nicole's) and none of Nicole's own device renders carries DD's `zad_NoHide` keyword (Integration `0x043F84`): DD NG's hider drops a non-hide-valid armor on a bound
   NPC when its naked-NPC setting is on, which made Nicole's whole outfit vanish under heavy bondage. With it absent, DD's default slot filters apply (a worn slot 32 armor hides slots 49, 51, 56 and 58; no other
   piece of ours is affected), so belts, bras and piercings worn under the catsuit are hidden according to DD's hider settings, for Nicole as for the player. Only the modelless Soul-Goo binding keeps `zad_NoHide`.
@@ -129,7 +129,7 @@ available: no unlock global. The original Black pieces and Nicole's copies have 
 
 The armor rating sits on the slotted rendered record, but the workbench improves the slotless inventory item (the game ignores
 its rating), and DD replaces the rendered copy on every lock and unlock. The engine reads a worn item's temper only when the item is
-equipped, so the mod keeps the two in step with four Papyrus natives from `GooBeltNative.dll` (probe results in `PLAN.md` and
+equipped, so the mod keeps the two in step with four Papyrus natives from `GooBeltNative.dll` (probe results in
 `docs/native-temper-probe.md`). The DLL has no threads, events or tasks of its own: it only answers Papyrus calls, and the scripts
 decide when to call it:
 
@@ -173,7 +173,7 @@ So the bonus applies a few seconds (the catsuit can take up to ~20 s) after a te
 armor total rises then, not at the moment of tempering. The value persists in the save, so a reload needs no re-equip. The material
 keywords stay off the inventory record so Matching Set cannot count a piece twice.
 
-Unverified in game (`PLAN.md` known-unknowns, TESTPLAN TM1-TM8): the whole option as built (the probe covered one piece on the
+Accepted with the remaining caveats (TESTPLAN TM1-TM8; see `AGENTS.md` known caveats): the whole option as built (the probe covered one piece on the
 player), the lock, menu and load triggers, followers and Nicole, that the Daedric and Dragon Armor perks double it (they key on
 material keywords, which only the rendered record carries), and that tempering an enchanted piece needs Arcane Blacksmith.
 
@@ -193,9 +193,9 @@ material keywords, which only the rendered record carries), and that tempering a
   silent equips included. So while the catsuit is worn, other mods' arm cuffs and suits are refused
   too, and while the hood is worn, other mods' collars.
 - **Not a chastity device.** The rendered catsuit carries no belt, bra, plug, piercing or harness keyword and does
-  not occupy slot 49, 56 or 58, so UD does not count the wearer as belted (UD counts a worn harness keyword as a belt for
-  piercings and `ActorBelted` looks in slot 58 for it; see `PLAN.md` verified facts, "UD already makes plugs and piercings
-  inaccessible"). The catsuit keeps `zad_DeviousSuit`, `zad_DeviousArmCuffs` (so other mods' arm cuffs are refused),
+  not occupy slot 49, 56 or 58, so UD does not count the wearer as belted: UD already makes plugs inaccessible under
+  belts, harnesses and bras (`ActorBelted` reads a harness in slot 58; piercings use the belt/harness/bra keywords,
+  and a naked nipple piercing gets 0.75 accessibility), and without those keywords the catsuit does not block them. The catsuit keeps `zad_DeviousSuit`, `zad_DeviousArmCuffs` (so other mods' arm cuffs are refused),
   `zad_Lockable`, `zad_QuestItem` and UD's device keyword. It renders only the Tight catsuit (`A1001D`). The monitor nevertheless pushes
   off other mods' chastity belts and bras (see below).
 - **Chastity belts and bras, plugs, piercings, harnesses and corsets under the catsuit** are not refused by UD or by our equip
@@ -212,7 +212,7 @@ material keywords, which only the rendered record carries), and that tempering a
 
 ## Monitor
 
-A monitor quest (fallback ladder step 2, `PLAN.md`) removes a device in a monitor-blocked category
+A monitor quest (fallback ladder step 2) removes a device in a monitor-blocked category
 that locks onto an actor (the player or a follower) while that actor wears the covering Soul-Goo piece (the Black piece or an armored Heavy or Light piece). **Nicole is never covered:** a device the player puts on her stays, whatever she wears (her own set and the other-mod devices are handled in [Nicole's ring](../quests/nicoles-ring.md#foreign-devices-on-nicole)):
 
 - Triggers: UD's `UDEvent_DeviceLocked` (after UD registered the device) for UD devices, DD's

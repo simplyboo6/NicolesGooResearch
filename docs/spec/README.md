@@ -1,7 +1,7 @@
 # Nicole's Goo Research — Specification
 
-This is the authoritative requirements document for the mod. Implementation status, evidence,
-and open task tracking live in `PLAN.md`.
+This is the authoritative requirements and behavior document for the mod. Version and build
+history are in git history; durable technical caveats are in `AGENTS.md` and `BUILDING.md`.
 
 The mod is an independent Skyrim SE/AE add-on built on **Devious Devices NG** and
 **Unforgiving Devices**, with **Devious Curses** support for the Warded set. It must not modify those
@@ -90,7 +90,6 @@ sources.
   house location and map-marker binding, and the manual-source/build-merge workflow.
 - `assets/ck/README.md` — the manual CK source layout.
 - `BUILDING.md` — build commands and prerequisites.
-- `PLAN.md` — implementation status, evidence, known-unknowns, and feature checklists.
 - Git history (`git log`, `git show`) — version and build history and historical justifications.
 - `AGENTS.md` — the batch/verification loop contract and review policy.
 - `docs/mutagen-notes.md` — verified Mutagen/record-tool facts and focused inspection commands.

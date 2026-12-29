@@ -6,7 +6,7 @@ namespace GooBelt.Records;
 
 // Nicole's Ring batch B2 (docs/spec/quests/nicoles-ring.md "Relationship timer" and "Proposal"): the hidden GooBelt_NicoleMarriage quest and
 // the proposal topic; batch B3a adds the overrides of the vanilla and HearthFires marriage topics (NicoleMarriageVerifier.Overrides.cs). Expectations are written out independently of the builder (literal FormIDs, text and conditions as text).
-// Vanilla IDs were read from Skyrim.esm on 2026-11-24 (PLAN.md "Nicole's Ring probes").
+// Vanilla IDs were read from Skyrim.esm on 2026-11-24 (docs/nicoles-ring-probes.md).
 internal static partial class NicoleMarriageVerifier
 {
     private const int MaxLineLength = 150;

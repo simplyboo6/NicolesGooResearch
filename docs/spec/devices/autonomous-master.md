@@ -5,7 +5,7 @@ A text-only, player-only contract mode for the slotless Goo Vibrating Implant
 contract is entered from the implant's Special menu. It summons a mandatory
 Steel belt, vaginal/anal plugs and a genital piercing, sets tasks and denial sessions, holds its own Steel set in place, and pays the player gold when it deactivates.
 
-**Status:** implemented in 0.3.183; review fixes through 0.3.188; plugs and piercings driven by UD's own vibrator scripts in 0.3.189. Play-test tracking lives in `PLAN.md`.
+**Status:** implemented in 0.3.183; review fixes through 0.3.188; plugs and piercings driven by UD's own vibrator scripts in 0.3.189. 
 
 ## Entry and contract options
 
@@ -471,35 +471,6 @@ no forced orgasm at contract end); `ImplantVerifier` (AM entry, early-release ca
 (AM page/version); `EspVerifier` counts; `WardedMenuVerifier`/`NicoleMarriageVerifier.Controls`
 message counts; `SuitDevicesVerifier` no-UD_LockList list; `BondageVerifier` (47); and
 `WardedLockoutVerifier` (57, unchanged because the AM belt does not obey the Warded lockout).
-
-## Open in-game checks
-
-- The options flow, Back/Cancel, and the confirmed choices surviving a save.
-- Early release from the implant while belted; gold reward scaled by player
-  level, days served (including Favor-bought days) and strictness, with no
-  forced orgasm; debug end with no reward.
-- Strictness ranges, directive intervals, Failure Favor and failure effects.
-- Confinement warnings/grace/extensions for Anywhere/Fence/Hold/Cell; no teleport.
-- No directive/denial starts in a dungeon, hostile lair or combat; an active
-  task pauses and resumes safely.
-- Pet only in the safe locations; mark placement/LOS; standard petsuit slowdown
-  (and no duplicate); success, timeout, cell change, safety abort, force
-  removal, 3-minute linger and the MCM value; save/reload during Pet and linger.
-- Separate Autonomous Master's plug and piercing models/inventory copies; mandatory slot checks.
-- All four plugs/piercings show their UD icons and blink during a tease; both plugs inflate and deflate; nothing vibrates or inflates outside the contract.
-- Optional Autonomous Master's Steel gear cost/Favor, kept-gear popup and individual removal/destruction.
-- Inflation/release-credit/denial cycle, denial-until-blocked and the Master holding credits.
-- Gold reward automatic on completion/early release, scaled by level, days and
-  strictness, with no forced orgasm; no reward on debug or abort.
-- The MCM page and `GooBelt_Config_AutonomousPetLingerMinutes`.
-
-## Open verification items
-
-- Confirm UD's vibrator icon color/blink and inflation magnitude colors in
-  game; the implementation must use the UD status-effect API, not custom UI.
-- Confirm the `Location.HasCommonParent` behaviour for the Hold confinement and
-  the safe-location keyword set.
-
 
 ## As built in 0.3.185
 

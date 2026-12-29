@@ -23,7 +23,18 @@ Entirely procedural, from `tools/textures/generate-warded-textures.py` (rune lay
 outlines `tools/textures/daedric-glyphs.json`, extracted by `tools/textures/extract-skyrim-font-glyphs.py`; UVs
 from DD's `_go` meshes via `tools/textures/export-uv-template.py`; see `tools/textures/README.md`).
 The nine DDS files under `goobelt\warded1\` are committed and authoritative; regenerating rewrites
-all of them. Runes go on the outer shell islands only. Island and material facts: `PLAN.md`.
+all of them. Runes go on the outer shell islands only.
+
+DD's padded UVs have outer-shell islands and inner-padding islands: the large textured atlas
+panels face the body (inner padding), and the sparse black islands are the visible outer shell
+(found with `tools/textures/export-uv-template.py`). On DD's atlases the outer shell is a
+constant (diffuse 0, specular 255, environment about 74, flat normal); inner padding is diffuse
+about 16, specular 33, environment about 12; metal parts are diffuse above about 25.
+`tools/textures/warded-materials.json` records the levels per island; the generator rasterizes
+in Python because ImageMagick's policy blocks `@file` input. DD's `_go` ground meshes share the
+worn belt, bra and collar UV islands, so the generator reads them for UVs; they ship in DD 5.2
+but not in the DD NG mod alone. ImageMagick's multithreaded DDS encoder is nondeterministic;
+`write_dds` passes `-limit thread 1`, which is byte-stable.
 
 ## Assumption
 

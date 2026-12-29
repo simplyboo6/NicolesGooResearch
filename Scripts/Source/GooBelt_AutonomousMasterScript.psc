@@ -741,7 +741,7 @@ Function TryReward()
         return
     endif
     ; The gold MiscObject is a VMAD property, but a controller instance created before 0.3.200 never picked it up
-    ; (PLAN.md save gotcha), so fall back to the skyrim.esm form the same way GoldCount does.
+    ; (AGENTS.md saved-property gotcha), so fall back to the skyrim.esm form the same way GoldCount does.
     Form loc_gold = Gold
     if !loc_gold
         loc_gold = Game.GetFormFromFile(0x0000000F, GooBelt_FormIds.SkyrimPlugin())

@@ -192,27 +192,3 @@ scripts and their properties, the eight menu buttons, the three **Dwemer Implant
 and their Fortify effects, and the script source's belt control seal, Auto relief cycle, Denial
 prevent-orgasm flag, shock cadence, dynamic status header and absence of health damage. The focused
 gate is `tools/quick-check.sh`; the full gate is `tools/build-package.sh <version>`.
-
-## Open in-game checks
-
-- The Alftand Animonculory chest has the implant from game start and restores one copy after a chest
-  reset until it has been taken.
-- The implant equips, survives a save reload, is invisible worn, and cannot be removed by any
-  player route (belted or not).
-- The player's inventory lists exactly one **Dwemer Implant** while it is worn.
-- The three Fortify effects appear in the active magic effects list with source **Dwemer Implant**
-  while worn, exactly once each; the abilities are added on equip and survive a save reload.
-- The +50 is removed with the implant (MCM Remove or console removal) and stays while the implant is
-  worn after MCM Stop; a console `dispelallspells` is repaired within one second.
-- The UD device menu exposes the Special button; the dynamic header shows the mode, state, strength,
-  arousal and progress.
-- Strength 3 feels like a standard vibrating genital piercing; strength 5 is stronger and uses the
-  VeryStrong sound.
-- Auto relief does nothing below 50; above 50 it runs at maximum, forces an orgasm, stops, and does
-  not fire again until below 40 plus the cooldown.
-- Auto shock shocks above 30 arousal or 30% progress at most every 3 s, with no health loss.
-- Denial prevents every orgasm while active and repeats the 90%/50% edge cycle every 3 s or more.
-- Wearing a belt hides the controls while the active mode continues; the notice names the mode;
-  removing the belt restores control.
-- Serving a jail sentence leaves the implant worn and puts no copy in the evidence chest (the
-  engine Quest Item flag).

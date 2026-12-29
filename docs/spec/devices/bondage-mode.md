@@ -28,7 +28,12 @@ in a leveled list.
   a bound NPC). It is destroy-on-remove (`DestroyOnRemove` true on the inventory script).
 - **Script.** `GooBelt_BondageGagRenderScript` (UD device type "Gag"), one script for both wearers. It wakes the bondage
   monitor on `InitPostPost` and `onRemoveDevicePost` when the wearer is the player. On a wearer who is not the player it sets
-  DD's gag expression (`InitPostPost`, `OnUpdatePost`).
+  DD's gag expression (`InitPostPost`, `OnUpdatePost`). DD shows a gag's mouth on an NPC only from its native update
+  (`UpdateManager::UpdateCharacter` → `UpdateGagExpressionTimed` when `GagExpression.bNPCsEnabled` is true, finding the
+  worn slot-44 armor with `zad_DeviousGag`); Nicole's gag records carry that keyword, `zad_DeviousGagLarge` and
+  `zad_enchGag`, and `GooBelt_SoulGooRenderScript.ApplyNicoleGagExpression` calls `libs.ApplyGagEffect` there because
+  the legacy quest script only holds properties. DD does not stop NPC speech, and lip-sync overrides the mouth while
+  she talks.
 - **Waits out a jail strip.** The monitor fits, rebinds, regags, recolors and ends nothing while a jail strip is recent or the
   Warded repair is pending ([Repair of lost rendered copies](warded.md#repair-of-lost-rendered-copies)); the repair's wake ends the
   wait. If the worn suit's rendered copy is gone but its inventory item is on the lock record, the gag and the arm restraint take
@@ -43,7 +48,7 @@ in a leveled list.
 - **Hood.** The Soul-Goo hood does not conflict: `CheckConflict` refuses only another mod's gag, the
   Soul-Goo monitor exempts our keyword, and the slots differ (hood `0x1002`, gag `0x4000`). The hood's
   `zad_PermitOral` is reasoned (unverified) to let a gag through DD's own equip-time check; that
-  code is only stubs in `tools/deps` (`PLAN.md`, Active known-unknowns). The gag is a ball gag in slot 44, so it sits under
+  code is only stubs in `tools/deps`. The gag is a ball gag in slot 44, so it sits under
   the hood's open mouth (TESTPLAN SM9b).
 - **No panel gag.** The Black Soul-Goo Panel Gag of 0.3.94-0.3.169 is gone: its records (`GooBelt_SoulGooGag_Inventory` /
   `_Rendered`, `0x0008AB` / `0x0008AC`) and script are deleted, with no migration. A save from before 0.3.170 with a panel gag
@@ -99,7 +104,7 @@ it on load:
   the pass runs on the monitor's own `OnUpdate`, never on the effect's thread, because the effect instance is deleted when combat
   ends, possibly mid-pass). It is removed again when the monitor goes idle. Reasoned, unverified:
   that the engine re-evaluates the condition about once a second and fires `OnEffectStart` /
-  `OnEffectFinish` on the transitions for the player (PLAN.md Active known-unknowns). A finish that never arrives is covered:
+  `OnEffectFinish` on the transitions for the player (see `AGENTS.md` known caveats). A finish that never arrives is covered:
   while in combat the monitor rechecks every 5 real seconds (the pass re-reads `IsInCombat`), which costs nothing
   outside combat; a start that never arrives is noticed only at the next event or wake. `IsInCombat` is also read
   once when the monitor wakes and at the start of every pass. A pass that holds the monitor busy for over 150 real

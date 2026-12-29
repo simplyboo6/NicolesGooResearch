@@ -11,6 +11,8 @@
   path, not through ordinary DD/UD removal menus.
 - The Soul Key is reusable; using it does not consume it. There is no Soul Key forge recipe: the key is
   bought from Nicole ([Goo Protection](../quests/goo-protection.md)).
+- User-facing text is Goo-Steel. Existing belt EditorIDs/FormIDs (`GooBelt_GooResistant_*`) stay
+  unchanged for save stability; new bra IDs use `GooSteel`. The ESP and repo name stay `GooBelt`.
 
 ## Crafting
 

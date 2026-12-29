@@ -2,8 +2,6 @@
 
 The definition of manual CK residue and the expected list are in `docs/spec/conventions.md` "Manual CK residue". This file
 keeps the per-item workflow pointers. It is a maintainer document and is not shipped to players.
-Open in-game checks for these items are in the "Open work" section of `PLAN.md`.
-
 ## Current residue
 
 ### 1. SEQ file — automated
@@ -29,7 +27,7 @@ above: `docs/ck-nicole-face.md`.
 
 ### 4. Voice — not CK residue
 
-Nicole's 108 response lines are voiced by generated `.fuz` files under
+Nicole's 284 response lines are voiced by generated `.fuz` files under
 `assets/sound/voice/GooBelt.esp/GooBelt_NicoleVoice/`, made by `tools/generate-voice.sh` (`BUILDING.md`,
 `tools/voice/README.md`); no CK voice step is required. The Wylandriah and guard lines this mod adds are still
 unvoiced. Fuz Ro D-oh - Silent Voice is a required dependency that makes them readable and gives

@@ -33,8 +33,11 @@
   "Voice" below).
   Code owns voice, class, combat style, stats, level, flags, factions, spells/perks, AI data,
   packages, outfit, scripts, and quest bindings.
-- Levels with the player using PC-level scaling, with sensible minimum and maximum levels for a
-  researcher rather than a fixed low-level NPC.
+- Levels with the player using PC-level scaling (`PcLevelMult` 1.0, minimum 10, maximum 50), with
+  sensible minimum and maximum levels for a researcher rather than a fixed low-level NPC; +50
+  health and +500 magicka. Her class is `GooBelt_NicoleClass` (Alteration, Conjuration and
+  Restoration 3 each, Destruction 0) and her combat style `GooBelt_NicoleCombatStyle`, copied
+  from `csHumanMagic`.
 - Her class, combat style, perks, and spell list focus on **Alteration**, **Conjuration** and
   **Restoration**: Alteration armor/utility spells (including Ash Shell), Conjuration summons
   (including Conjure Seeker and Conjure Ash Spawn), and Restoration heals, wards and Poison Rune.

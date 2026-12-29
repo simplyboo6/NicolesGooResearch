@@ -78,7 +78,8 @@ MSVC CRT and Windows SDK unpacked by xwin, with CommonLibSSE-GG from vcpkg (pinn
 
 `tools/compile-papyrus.sh` compiles and assembles one script per process, `PAPYRUS_JOBS` at a
 time (default `nproc`, minimum 1). The Papyrus step takes about 10-15 s on a 12-core machine
-(the compiler's own `-all` mode took ~400 s under Mono). Each Mono process peaks at roughly
+(the compiler's own `-all` mode took ~400 s under Mono). Mono always exits non-zero (it cannot
+launch the native assembler), so success is a written `.pas`/PEX; the script checks outputs. Each Mono process peaks at roughly
 0.4-0.7 GB RSS, so lower `PAPYRUS_JOBS` on a small-memory machine. The first script is assembled
 serially so a cold Wine prefix (a fresh CI runner, or a new `WINEPREFIX`) is created before the
 parallel jobs start; expect that first run to take a few seconds longer.
@@ -103,6 +104,15 @@ Validate the source with
 stub with `--add-source-stubs`, including `Can Be Owner`. Recreate it from a full output with
 `--bootstrap-source <full-plugin> <source>`; that is a destructive
 bootstrap/recovery step, not routine editing. See `assets/ck/README.md`.
+
+Manual-source merge caveats: the source needs only `Skyrim.esm`; keep it named `GooBelt.esp` in
+its own directory (Mutagen refuses a filename that does not match its ModKey).
+`EnumerateMajorRecords()` also yields nested placed refs, landscape and navmesh, so a generic
+copier must skip `IPlacedGetter`/`ILandscapeGetter`/`INavigationMeshGetter` and worldspaces/cells
+before `GetTopLevelGroup`. `ManualSource.Apply` copies only the `GooBeltNicoleHouseInterior`
+interior cell; the generator copies the source NPC, skips the source journal and faction stubs,
+and injects VMAD. The verifier requires only the journal and Nicole refs plus structural checks;
+the forge, smelter, enchanting table and desk are CK-owned scene content.
 
 The package is written to `build/NicolesGooResearch-<version>.zip` and includes the generated
 `seq/GooBelt.seq`.

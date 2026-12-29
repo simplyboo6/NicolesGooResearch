@@ -45,7 +45,7 @@ internal static class GameForms
     public static readonly FormKey NicoleVanillaHair = Key(Skyrim, 0x000EAA74);
     public static readonly FormKey NicoleKsHair = Key(KsHairdos, 0x00081919);
     public static readonly FormKey CraftingSmithingForge = Key(Skyrim, 0x00088105);
-    // Armor workbench (the tempering table); vanilla armor temper COBJs use it (probed in Skyrim.esm, PLAN.md verified facts).
+    // Armor workbench (the tempering table); vanilla armor temper COBJs use it (probed in Skyrim.esm).
     public static readonly FormKey CraftingSmithingArmorTable = Key(Skyrim, 0x000ADB78);
     // Perk that lets the player temper an enchanted item; the vanilla temper COBJs' second condition.
     public static readonly FormKey ArcaneBlacksmithPerk = Key(Skyrim, 0x0005218E);
