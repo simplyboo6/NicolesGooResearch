@@ -16,6 +16,7 @@ internal static class EvolutionVerifier
         VerifyEvolvingBelt(context);
         VerifyQuestLockWiring(context);
         VerifyAnalysisSpell(context);
+        VerifyConjureSpell(context);
         VerifyNoForcegreets(context);
         VerifyNicoleSet(context);
         context.Check("Devious Curses is still not a master",
@@ -85,7 +86,6 @@ internal static class EvolutionVerifier
                 ("ThresholdOverride", FormIds.EvolutionThresholdOverride),
                 ("WardedRecipesUnlocked", FormIds.WardedRecipesUnlocked),
                 ("AnalysisSpell", FormIds.AnalysisSpell),
-                ("EvolveExplosion", GameForms.UdEvolveExplosionSpell),
                 ("GooProtection", FormIds.GooProtectionQuest),
             })
             {
@@ -182,6 +182,36 @@ internal static class EvolutionVerifier
             && spell.Effects[0].Data?.Magnitude == 0f
             && spell.Effects[0].Data?.Duration == 0);
         context.Check("analysis spell costs nothing", spell?.BaseCost == 0);
+    }
+
+    private static void VerifyConjureSpell(VerificationContext context)
+    {
+        var mod = context.Mod;
+        var effect = mod.MagicEffects.SingleOrDefault(candidate => candidate.FormKey == FormIds.ConjureEffect);
+        var spell = mod.Spells.SingleOrDefault(candidate => candidate.FormKey == FormIds.ConjureSpell);
+        context.Check("conjure effect is a harmless Script-archetype effect with no script",
+            effect?.EditorID == "GooBelt_ConjureEffect"
+            && effect.Archetype is MagicEffectArchetype { Type: MagicEffectArchetype.TypeEnum.Script }
+            && effect.VirtualMachineAdapter is null);
+        context.Check("conjure effect keeps the conjuration hit visual and has no projectile",
+            effect is not null && (!effect.HitEffectArt.IsNull || !effect.HitShader.IsNull) && effect.Projectile.IsNull);
+        context.Check("conjure effect is fire-and-forget, delivered to the target actor",
+            effect?.CastType == CastType.FireAndForget && effect.TargetType == TargetType.TargetActor);
+        context.Check("conjure effect has no keywords", effect?.Keywords is null or { Count: 0 });
+        context.Check("conjure spell is a zero-cost target-actor spell with one zero-magnitude effect",
+            spell?.CastType == CastType.FireAndForget && spell.TargetType == TargetType.TargetActor
+            && spell.BaseCost == 0 && spell.Effects.Count == 1
+            && spell.Effects[0].BaseEffect.FormKeyNullable == effect?.FormKey
+            && spell.Effects[0].Data?.Magnitude == 0f && spell.Effects[0].Data?.Duration == 2);
+        var scriptPath = Path.Combine(VerifyPaths.RepoRoot(), "Scripts", "Source", "GooBelt_EvolutionQuestScript.psc");
+        var utilsPath = Path.Combine(VerifyPaths.RepoRoot(), "Scripts", "Source", "GooBelt_Utils.psc");
+        var script = File.Exists(scriptPath) ? File.ReadAllText(scriptPath) : string.Empty;
+        var utils = File.Exists(utilsPath) ? File.ReadAllText(utilsPath) : string.Empty;
+        context.Check("Goo Evolution plays the shared conjuration effect and the helper targets the actor explicitly",
+            script.Contains("GooBelt_Utils.CastConjureEffect(loc_player)", StringComparison.Ordinal)
+            && !script.Contains("EvolveExplosion", StringComparison.Ordinal)
+            && utils.Contains("Spell Function ConjureSpell()", StringComparison.Ordinal)
+            && utils.Contains("loc_spell.Cast(akActor, akActor)", StringComparison.Ordinal));
     }
 
     private static void VerifyNoForcegreets(VerificationContext context)

@@ -199,7 +199,6 @@ internal static class Quests
         script.Properties.Add(BuildHelpers.ObjectProperty("ThresholdOverride", globals.EvolutionThresholdOverride.FormKey));
         script.Properties.Add(BuildHelpers.ObjectProperty("WardedRecipesUnlocked", globals.WardedRecipesUnlocked.FormKey));
         script.Properties.Add(BuildHelpers.ObjectProperty("AnalysisSpell", FormIds.AnalysisSpell));
-        script.Properties.Add(BuildHelpers.ObjectProperty("EvolveExplosion", GameForms.UdEvolveExplosionSpell));
         script.Properties.Add(BuildHelpers.ObjectProperty("GooProtection", FormIds.GooProtectionQuest));
         script.Properties.Add(AliasProperty(FormIds.GooEvolutionQuest, "NicoleAlias", 0));
         var adapter = BuildHelpers.QuestAdapter(script);

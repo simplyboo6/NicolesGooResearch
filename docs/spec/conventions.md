@@ -90,11 +90,12 @@ Suit stage 50 (`GooBelt_PureGooSuitTestTopic`).
 
 ### Scripted conjuration effect
 
-A device a script conjures wears the same visual as an Unforgiving Devices evolution: UD's
-`UD_ModEvolveHitEffect_SPELL` (`UnforgivingDevices.esp` `0x0150E9`), self-cast on the player.
-`GooBelt_Utils.CastConjureEffect` resolves the spell at runtime and plays it once per successful
+A device a script conjures plays a GooBelt conjuration pulse: `GooBelt_ConjureSpell` carries a
+harmless `GooBelt_ConjureEffect` copied from a vanilla conjuration hit visual. It is delivered to
+the target actor, and `GooBelt_Utils.CastConjureEffect` calls `Cast(player, player)` so the visual
+lands on the player. The helper resolves the spell at runtime and plays it once per successful
 scripted action, only when that action fitted at least one new piece. Goo Evolution's belt
-transformation already casts the same spell through its `EvolveExplosion` property.
+transformation and the Autonomous Master gear use the same helper.
 
 Included: the Autonomous Master's summoned contract gear, optional gear and Pet suit, and Goo
 Evolution's belt transformation. Excluded because the plot has the device physically fitted or
@@ -117,7 +118,7 @@ Reused IDs: `0x000AD6-0x000ADB` were Nicole-only gag records until 0.3.170; they
 
 `0x0008AB` and `0x0008AC` (the Black Soul-Goo Panel Gag, `GooBelt_SoulGooGag_Inventory` / `_Rendered`) are retired since 0.3.171: never reuse them.
 
-The Autonomous Master block is `0x000AFA`-`0x000B21` (belt pair, controller, contract messages, pet suit pair and mark, Steel gear pairs, MCM gear messages, the gear keyword, the Favor menu, the bra addon copy, the bra-fitted popup and the four gear fit-pending globals). The Dwemer Control block is `0x000B22`-`0x000B34` (manager and visible quests, globals, acquisition messages, the three Fortify MGEFs, research INFO, found-first topic/INFO/branch, manager view and the three wellness ability spells); `0x000B29` was the wellness ObjectEffect and is retired since 0.3.214. The next free code-owned ID is `0x000B35`.
+The Autonomous Master block is `0x000AFA`-`0x000B21` (belt pair, controller, contract messages, pet suit pair and mark, Steel gear pairs, MCM gear messages, the gear keyword, the Favor menu, the bra addon copy, the bra-fitted popup and the four gear fit-pending globals). The Dwemer Control block is `0x000B22`-`0x000B34` (manager and visible quests, globals, acquisition messages, the three Fortify MGEFs, research INFO, found-first topic/INFO/branch, manager view and the three wellness ability spells); `0x000B29` was the wellness ObjectEffect and is retired since 0.3.214. The conjuration visual is `0x000B35`/`0x000B36` (`GooBelt_ConjureEffect`/`GooBelt_ConjureSpell`). The next free code-owned ID is `0x000B37`.
 
 The placed references `GooBelt_JournalRef`, `GooBelt_NicoleRef`, `GooBeltNicoleHouseInterior`,
 `GooBelt_NicoleHouseMapMarker`, `GooBelt_Forge` and `GooBelt_Smelter` are manual-source owned and keep their

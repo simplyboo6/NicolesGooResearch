@@ -150,8 +150,8 @@ internal static class EspVerifier
         context.Check("Nicole is the only NPC record, with no vanilla NPC overrides", mod.Npcs.Count == 1);
         context.Check("twenty globals (the eleven of the belt and quests, the three the marriage script mirrors, the four Autonomous gear pending globals and the two Dwemer Control globals)", mod.Globals.Count == 20);
         context.Check("166 dialogue topics (the 165 before plus the found-first Dwemer Control topic)", mod.DialogTopics.Count == 166);
-        context.Check("five spell records (the analysis spell, the bondage combat ability and the three Dwemer Implant wellness abilities)", mod.Spells.Count == 5);
-        context.Check("five magic effect records (the analysis effect, the bondage combat effect and the three Dwemer Implant Fortify effects)", mod.MagicEffects.Count == 5);
+        context.Check("six spell records (the analysis spell, the conjure spell, the bondage combat ability and the three Dwemer Implant wellness abilities)", mod.Spells.Count == 6);
+        context.Check("six magic effect records (the analysis effect, the conjure effect, the bondage combat effect and the three Dwemer Implant Fortify effects)", mod.MagicEffects.Count == 6);
         context.Check("seven package records (Nicole's four routines, The Pure Goo Suit's follow and wait packages and the Elope forcegreet)", mod.Packages.Count == 7);
         context.Check("one outfit record (Nicole's empty outfit)", mod.Outfits.Count == 1);
         context.Check("one worldspace override", mod.Worldspaces.Count == 1);

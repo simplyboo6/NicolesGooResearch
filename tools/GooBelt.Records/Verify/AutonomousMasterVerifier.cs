@@ -380,15 +380,15 @@ internal static class AutonomousMasterVerifier
         var startBody = FunctionBody(source, "Bool Function StartContract(Int aiEarly, Int aiStrict, Int aiConfine)");
         var queueBody = FunctionBody(source, "Function FitQueuedGear(Actor akPlayer, Int aiWhich)");
         var petStartBody = FunctionBody(source, "Bool Function StartPet(");
-        context.Check("the conjuration equip effect plays once on a contract start that fitted new gear, an optional gear fit and a Pet start, through UD's evolution spell",
+        context.Check("the conjuration equip effect plays once on a contract start that fitted new gear, an optional gear fit and a Pet start, through GooBelt's conjuration spell",
             source.Split("CastConjureEffect(", StringSplitOptions.None).Length - 1 == 3
             && startBody.Contains("Bool loc_newGear = !loc_hadBelt", StringComparison.Ordinal)
             && startBody.Contains("if loc_newGear\n        GooBelt_Utils.CastConjureEffect(loc_player)", StringComparison.Ordinal)
             && queueBody.Contains("GooBelt_Utils.CastConjureEffect(akPlayer)\n            if PayGear", StringComparison.Ordinal)
             && petStartBody.Contains("GooBelt_Utils.CastConjureEffect(akPlayer)\n    return True", StringComparison.Ordinal)
             && !FunctionBody(source, "Bool Function FitMandatoryGear(Actor akPlayer)").Contains("CastConjureEffect(", StringComparison.Ordinal)
-            && utilsSource.Contains("Spell Function UdEvolveExplosionSpell()", StringComparison.Ordinal)
-            && utilsSource.Contains("loc_spell.Cast(akActor)", StringComparison.Ordinal));
+            && utilsSource.Contains("Spell Function ConjureSpell()", StringComparison.Ordinal)
+            && utilsSource.Contains("loc_spell.Cast(akActor, akActor)", StringComparison.Ordinal));
         var instructionBody = FunctionBody(source, "String Function DirectiveInstruction(Int aiDirective)");
         var directiveNames = System.Text.RegularExpressions.Regex
             .Matches(source, @"^Int Property (Directive\w+) = \d+ AutoReadOnly", System.Text.RegularExpressions.RegexOptions.Multiline)

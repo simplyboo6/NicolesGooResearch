@@ -26,13 +26,12 @@ Dialogue rules and formatting follow [Goo Protection](goo-protection.md#dialogue
 
 The implant is placed in the chest by the hidden manager quest, not by a manual cell edit. The chest
 is a vanilla reference in `Alftand Animonculory`; its exact FormKey is probed at implementation and
-added to `Data/GameForms.cs` as `AlftandAnimonculoryChest`. The manager and the visible quest force
-that reference into their chest aliases, but the chest is a temporary reference: a forced alias stays
-empty while its cell is unloaded and does not refill on its own. Seeding therefore resolves the chest
-by FormID (`GooBelt_Utils.AlftandChest()`) and only writes while the player and the chest share a
-loaded cell; it force-fills the manager's chest alias when it succeeds. Alftand is unowned, so taking
-the implant is not a crime, and the vanilla Alftand/Blackreach quests are unaffected. There is no new
-Creation Kit cell work.
+added to `Data/GameForms.cs` as `AlftandAnimonculoryChest`. The manager and the visible quest declare
+optional, unforced chest aliases (a forced alias to the temporary reference stays empty while its cell
+is unloaded). Seeding resolves the chest by FormID (`GooBelt_Utils.AlftandChest()`) and only writes
+while the player and the chest share a loaded cell; it force-fills both chest aliases when it
+succeeds. Alftand is unowned, so taking the implant is not a crime, and the vanilla
+Alftand/Blackreach quests are unaffected. There is no new Creation Kit cell work.
 
 The manager quest `GooBelt_DwemerControlMonitor` is a hidden Start Game Enabled quest
 (Type None, no stages or objectives). It has:
@@ -40,7 +39,7 @@ The manager quest `GooBelt_DwemerControlMonitor` is a hidden Start Game Enabled 
 | Alias | Flags / target |
 | --- | --- |
 | 0 Player | optional, unique player, run on the player, script `GooBelt_DwemerControlPlayerAlias` |
-| 1 Chest | optional, forced to `AlftandAnimonculoryChest`, no reserve |
+| 1 Chest | optional, unforced (`Specific Reference: None`); filled by the manager while its cell is loaded |
 
 On `OnInit`, on every game load, and on every Alftand location event or watch tick (the watch is gated
 below), the manager calls `EnsureChestItem()`: if `GooBelt_DwemerImplantFound` is 0 and the player holds neither the inventory
@@ -223,7 +222,7 @@ Quest description:
 
 | Stage | Trigger | Objective | Log |
 | --- | --- | --- | --- |
-| 10 | The post-suit research INFO finishes | Search the Alftand Animonculory for anything unusual (target: Animonculory door outside, chest inside) | Nicole's old tome points to Alftand. She thinks the Dwemer may have tried other things to control the Snow Elves. |
+| 10 | The post-suit research INFO finishes | Objective 10: Search the Alftand Animonculory for anything unusual (target: Animonculory door, alias 2); objective 11 has the same text and targets the chest (alias 1). The manager displays one at a time. | Nicole's old tome points to Alftand. She thinks the Dwemer may have tried other things to control the Snow Elves. |
 | 20 | The manager acquires the implant while the quest is running | Talk to Nicole (target: Nicole) | I found a strange Dwemer device in a chest. It's under my skin now. Nicole might know something. |
 | 100 | The final conversation's `OnEnd` | none | Nicole thinks the device was an attempt to control the Snow Elves. The device is part of me now. |
 
@@ -232,22 +231,25 @@ Quest aliases:
 | ID | Name | Flags / target |
 | --- | --- | --- |
 | 0 | Nicole | optional, forced to the placed `GooBelt_NicoleRef`, `AllowDisabled` |
-| 1 | Chest | optional, forced to `AlftandAnimonculoryChest`, no reserve |
-| 2 | Alftand | optional, forced to `AlftandAnimonculoryDoor` (`Skyrim.esm:05704B`); the manager swaps it to the chest inside the cell |
+| 1 | Chest | optional, unforced (`Specific Reference: None`); the manager fills it with `AlftandAnimonculoryChest` while its cell is loaded (objective 11) |
+| 2 | Alftand | optional, forced to the Animonculory's persistent door (`Skyrim.esm:05704B`; objective 10) |
 
-The stage-10 marker starts at the Animonculory's persistent door back to the Glacial Ruins
-(`Skyrim.esm:05704B`), which exists before the chest's temporary reference and cell load. From the
-surface the compass routes to Alftand's entrance; from the Glacial Ruins it routes to the door into
-the Animonculory. Once the player is in the chest's cell, the manager force-fills alias 2 with the
-chest and re-displays the objective so the compass and map pick up the new reference. Leaving the
-cell (before the implant is taken) swaps the door back. Because `Alftand01` and `Alftand02` share
+The stage-10 marker uses two fixed-target objectives because Skyrim resolves an objective's target
+alias when it is displayed and does not re-resolve it when the alias changes later. Objective 10
+always targets the persistent Animonculory door back to the Glacial Ruins (`Skyrim.esm:05704B`,
+alias 2), which exists before the chest's temporary reference and cell load. Objective 11 has the
+same text and targets the chest (alias 1). The manager fills the unforced chest alias while the
+player and chest share a loaded cell, and only then hides objective 10 and shows objective 11.
+Leaving the cell hides objective 11 and shows objective 10 again. From the surface the compass
+routes to Alftand's entrance; from the Glacial Ruins it routes to the door into the Animonculory. Because `Alftand01` and `Alftand02` share
 `AlftandLocation`, `OnLocationChange` does not fire between them; while the player is in
 `AlftandLocation` the manager keeps a one-second watch (only while the visible quest is at stage 10
 or `GooBelt_DwemerImplantFound` is 0) so the swap also happens on cell changes that keep the same
-location. The same runtime swap heals a quest already
-at stage 10 on a save whose alias was forced to Alftand's surface map marker (`015D4A`), which
-remains only as a last-resort lookup fallback. Chest seeding resolves the chest by the same lookup and
-only writes inside its loaded cell; the manager's chest alias is force-filled on success. The stage-20
+location. The fixed-target objectives also heal a quest already at stage 10 on an older save: the
+manager fills the chest alias and shows objective 11 in the cell, while objective 10 uses the forced
+door alias outside. The surface map marker (`015D4A`) remains only as a last-resort lookup fallback
+when the door lookup fails. Chest seeding resolves the chest by the same lookup and only writes inside
+its loaded cell; both chest aliases are filled on success. The stage-20
 marker points at Nicole. There is no Player alias and no location alias: the stage-10 marker is a
 reference alias, not a location alias, and the objective text names Alftand and the Animonculory
 directly. A console `setstage` changes the stage but runs no script logic.
@@ -368,7 +370,7 @@ unchanged. The manager quest is hidden; the visible quest is the only journal en
 (Nicole, the chest and the optional Animonculory door on the visible quest), globals, messages, the
 exact stage/objective and marker targets (stage 10 at the door/chest alias and stage 20 at Nicole),
 the chest reference, the three wellness ability spells and their effects, the script properties, and
-the marker script sources (door outside, chest inside, objective refresh). Existing verifiers are updated:
+the marker script sources (fixed door/chest objectives and chest alias fill before objective 11). Existing verifiers are updated:
 
 - `EspVerifier`: 17 → 19 quests, 18 → 20 globals, 165 → 166 dialogue topics, 25 → 28 messages,
   42 → 43 dialogue branches, 27 → 28 top-level branches; spells stay at 2, magic effects 2 → 5.

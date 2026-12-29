@@ -150,6 +150,8 @@ internal static class GameForms
     // RestoreHealthFFActor: an aimed, harmless Restoration effect whose casting and hit visuals the
     // analysis spell borrows.
     public static readonly FormKey AnalysisVisualEffectSource = Key(Skyrim, 0x0001CEA7);
+    // SummonFamiliar: the vanilla conjuration hit visual the scripted conjure pulse borrows.
+    public static readonly FormKey ConjureVisualEffectSource = Key(Skyrim, 0x000640B4);
     public static readonly FormKey SandboxWorkingTemplate = Key(Skyrim, 0x000604EE);
     public static readonly FormKey EatPackageTemplate = Key(Skyrim, 0x00019714);
     public static readonly FormKey SleepPackageTemplate = Key(Skyrim, 0x00019717);
@@ -372,10 +374,6 @@ internal static class GameForms
     // UDCustomDeviceMain's quest; the same form GooBelt_InitScript resolves at runtime.
     public static readonly FormKey UdCustomDeviceQuest = Key(UnforgivingDevices, 0x0015E73C);
     // The Goo Evolution fitting devices (inventory items), locked on in this order.
-    // UD_ModEvolveHitEffect_SPELL: the spell UnforgivingDevices.esp assigns to UD_ModOutcome_Evolution's
-    // EvolveExplosion property (VMAD of the MISC record UD_ModOutcome_Evolution, 0x014FBF), cast on the
-    // wearer when a device evolves.
-    public static readonly FormKey UdEvolveExplosionSpell = Key(UnforgivingDevices, 0x0150E9);
     public static readonly FormKey DcWardCharm = Key(DeviousCurses, 0x000845);
     public static readonly FormKey UdCursedAnalPlugInventory = Key(UnforgivingDevices, 0x0013C471);
     public static readonly FormKey UdCursedVaginalPlugInventory = Key(UnforgivingDevices, 0x000120CA);

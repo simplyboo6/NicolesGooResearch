@@ -30,28 +30,33 @@ internal static class DwemerControlVerifier
             return;
         }
 
-        context.Check("the visible quest has stages 10, 20 and 100 and objectives 10 (Animonculory door) and 20 (Nicole)",
+        context.Check("the visible quest has stages 10, 20 and 100 and fixed-target objectives 10 (door), 11 (chest) and 20 (Nicole)",
             visible.Stages.Select(stage => (int)stage.Index).SequenceEqual([10, 20, 100])
-            && visible.Objectives.Select(objective => (int)objective.Index).SequenceEqual([10, 20])
+            && visible.Objectives.Select(objective => (int)objective.Index).SequenceEqual([10, 11, 20])
             && visible.Objectives.Single(objective => objective.Index == 10).Targets.Single().AliasID == 2
-            && visible.Objectives.Single(objective => objective.Index == 20).Targets.Single().AliasID == 0);
+            && visible.Objectives.Single(objective => objective.Index == 11).Targets.Single().AliasID == 1
+            && visible.Objectives.Single(objective => objective.Index == 20).Targets.Single().AliasID == 0
+            && visible.Objectives.Single(objective => objective.Index == 10).DisplayText?.String
+                == visible.Objectives.Single(objective => objective.Index == 11).DisplayText?.String);
 
-        context.Check("the visible quest aliases are optional Nicole, optional Alftand chest and optional Animonculory door",
+        context.Check("the visible quest aliases are optional Nicole, an unforced optional chest and a forced optional Alftand door",
             visible.Aliases.Count == 3
             && visible.Aliases.Single(alias => alias.ID == 0).Flags == (QuestAlias.Flag.AllowDisabled | QuestAlias.Flag.Optional)
             && visible.Aliases.Single(alias => alias.ID == 0).ForcedReference.FormKeyNullable == ManualIds.NicoleRef
             && visible.Aliases.Single(alias => alias.ID == 1).Flags == QuestAlias.Flag.Optional
-            && visible.Aliases.Single(alias => alias.ID == 1).ForcedReference.FormKeyNullable == GameForms.AlftandAnimonculoryChest
+            && visible.Aliases.Single(alias => alias.ID == 1).Type == QuestAlias.TypeEnum.Reference
+            && visible.Aliases.Single(alias => alias.ID == 1).ForcedReference.FormKeyNullable is null
             && visible.Aliases.Single(alias => alias.ID == 2).Name == "Alftand"
             && visible.Aliases.Single(alias => alias.ID == 2).Flags == QuestAlias.Flag.Optional
             && visible.Aliases.Single(alias => alias.ID == 2).ForcedReference.FormKeyNullable == GameForms.AlftandAnimonculoryDoor);
 
-        context.Check("the manager aliases are an optional forced player and an optional Alftand chest",
+        context.Check("the manager aliases are an optional forced player and an unforced optional Alftand chest",
             manager.Aliases.Count == 2
             && manager.Aliases.Single(alias => alias.ID == 0).Flags == QuestAlias.Flag.Optional
             && manager.Aliases.Single(alias => alias.ID == 0).ForcedReference.FormKeyNullable == GameForms.PlayerRef
             && manager.Aliases.Single(alias => alias.ID == 1).Flags == QuestAlias.Flag.Optional
-            && manager.Aliases.Single(alias => alias.ID == 1).ForcedReference.FormKeyNullable == GameForms.AlftandAnimonculoryChest);
+            && manager.Aliases.Single(alias => alias.ID == 1).Type == QuestAlias.TypeEnum.Reference
+            && manager.Aliases.Single(alias => alias.ID == 1).ForcedReference.FormKeyNullable is null);
 
         context.Check("the Dwemer Implant found and discussed globals are integer 0 at 000B24 and 000B25",
             mod.Globals.SingleOrDefault(global => global.FormKey == FormIds.DwemerImplantFound) is GlobalInt { Data: 0 }
@@ -104,6 +109,8 @@ internal static class DwemerControlVerifier
         var monitorPath = Path.Combine(repoRoot, "Scripts", "Source", "GooBelt_DwemerControlMonitorScript.psc");
         var utils = File.Exists(utilsPath) ? File.ReadAllText(utilsPath) : string.Empty;
         var monitor = File.Exists(monitorPath) ? File.ReadAllText(monitorPath) : string.Empty;
+        var tifPath = Path.Combine(repoRoot, "Scripts", "Source", "TIF_GooBelt_DwemerResearch.psc");
+        var tif = File.Exists(tifPath) ? File.ReadAllText(tifPath) : string.Empty;
         context.Check("the marker follows the Animonculory cell, the watch is gated to Alftand and a failed lock is not retried",
             utils.Contains("ObjectReference Function AlftandChest()", StringComparison.Ordinal)
             && utils.Contains("ObjectReference Function AlftandAnimonculoryDoor()", StringComparison.Ordinal)
@@ -112,15 +119,21 @@ internal static class DwemerControlVerifier
             && monitor.Contains("GooBelt_Utils.AlftandAnimonculoryDoor()", StringComparison.Ordinal)
             && monitor.Contains("GooBelt_Utils.AlftandLocation()", StringComparison.Ordinal)
             && monitor.Contains("loc_playerCell == loc_chestCell", StringComparison.Ordinal)
-            && monitor.Contains("ForceRefTo(loc_target)", StringComparison.Ordinal)
+            && monitor.Contains("ForceRefTo(loc_chest)", StringComparison.Ordinal)
             && monitor.Contains("Function ArmWatch()", StringComparison.Ordinal)
             && monitor.Contains("Function InAlftand()", StringComparison.Ordinal)
             && monitor.Contains("_acquireFailed = True", StringComparison.Ordinal)
             && monitor.Contains("!_acquireFailed", StringComparison.Ordinal)
-            && monitor.Contains("_markerRefreshPending", StringComparison.Ordinal)
-            && monitor.Contains("if !DwemerControl.IsObjectiveDisplayed(10)", StringComparison.Ordinal)
+            && monitor.Contains("DwemerControl.GetAlias(1)", StringComparison.Ordinal)
+            && monitor.Contains("loc_chestAlias.ForceRefTo(loc_chest)", StringComparison.Ordinal)
+            && monitor.Contains("if !DwemerControl.IsObjectiveDisplayed(11)", StringComparison.Ordinal)
             && monitor.Contains("SetObjectiveDisplayed(10, False)", StringComparison.Ordinal)
-            && monitor.Contains("SetObjectiveDisplayed(10, True)", StringComparison.Ordinal));
+            && monitor.Contains("SetObjectiveDisplayed(11, True)", StringComparison.Ordinal)
+            && monitor.Contains("if !DwemerControl.IsObjectiveDisplayed(10)", StringComparison.Ordinal)
+            && monitor.Contains("SetObjectiveDisplayed(11, False)", StringComparison.Ordinal)
+            && monitor.Contains("SetObjectiveDisplayed(10, True)", StringComparison.Ordinal)
+            && tif.Contains("loc_monitor.EnsureMarker()", StringComparison.Ordinal)
+            && tif.IndexOf("loc_monitor.EnsureMarker()", StringComparison.Ordinal) < tif.IndexOf("loc_quest.SetObjectiveDisplayed(10, True)", StringComparison.Ordinal));
 
         var markerTargetStart = monitor.IndexOf("ObjectReference Function MarkerTarget()", StringComparison.Ordinal);
         var markerTargetEnd = markerTargetStart < 0

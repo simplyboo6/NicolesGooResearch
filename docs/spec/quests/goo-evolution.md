@@ -113,8 +113,8 @@ starts both conversations from the quest objectives.
 - Evolution mirrors UD's own evolution outcome (`UD_ModOutcome_Evolution`) for the belt only: the
   evolving belt is unlocked through UD with the destroy and evolution flags, the script waits only
   until the belt is off, settles for one second because DD can re-equip a device, then finishes UD's
-  cleanup itself (`removeDevice` and unregistering the slot entry) because UD often does not, then checks it is neither worn nor in the inventory, re-checks and retries the removal up to 3 times, then casts UD's EvolveExplosion
-  spell (`UD_ModEvolveHitEffect_SPELL`, `UnforgivingDevices.esp` `0150E9`) on the player and shows
+  cleanup itself (`removeDevice` and unregistering the slot entry) because UD often does not, then checks it is neither worn nor in the inventory, re-checks and retries the removal up to 3 times, then plays GooBelt's conjuration
+  pulse (`GooBelt_ConjureSpell`, target-delivered to the player) and shows
   "The Prototype Goo-Steel Chastity Belt has evolved into the Warded Goo-Steel Chastity Belt!". The player int
   `UD_blockSlotUpdate` is set while the removal runs (as UD's "Unlock all" does) and cleared before
   the Warded belt is locked on. The plugs and piercing are never touched. The evolving belt must be

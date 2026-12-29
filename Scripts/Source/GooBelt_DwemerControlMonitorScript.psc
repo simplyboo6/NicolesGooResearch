@@ -19,9 +19,6 @@ Bool _acquiring = False
 ; The last lock attempt failed; the watch must not retry and re-show the popups until load or a new item add.
 Bool _acquireFailed = False
 
-; ForceRefTo applies rapidly but not immediately, so the objective refresh waits for the next watch tick.
-Bool _markerRefreshPending = False
-
 Event OnInit()
     ; The aliases can fill a moment after the quest starts, especially when the ticker starts it on an old save.
     RegisterForSingleUpdate(0.5)
@@ -78,32 +75,44 @@ Function RequestAcquire()
     RegisterForSingleUpdate(0.1)
 EndFunction
 
-; Points the visible quest's stage-10 alias (alias 2) at the Animonculory chest while the player is in the chest's
-; cell, and at the Animonculory's persistent entry door otherwise. The chest is temporary, so the door keeps the
-; compass marker alive before the cell loads; swapping the alias also heals a quest already at stage 10 on an old save.
+; The stage-10 marker uses two fixed-target objectives: objective 10 targets the persistent Animonculory door
+; (alias 2) and objective 11 targets the chest (alias 1). Skyrim does not re-resolve an already-displayed objective's
+; target when its alias changes, so the manager fills the chest alias first and then switches displayed objectives.
 Function EnsureMarker()
     if !DwemerControl || !DwemerControl.IsRunning() || DwemerControl.GetStage() != 10
         return
     endif
-    ReferenceAlias loc_alias = DwemerControl.GetAlias(2) as ReferenceAlias
-    if !loc_alias
+    ReferenceAlias loc_chestAlias = DwemerControl.GetAlias(1) as ReferenceAlias
+    if !loc_chestAlias
         return
     endif
     ObjectReference loc_target = MarkerTarget()
-    if !loc_target
-        Debug.Trace("GooBelt: the Dwemer Control marker has no target")
-        return
+    ObjectReference loc_chest = GooBelt_Utils.AlftandChest()
+    if !loc_chest
+        loc_chest = ChestAlias.GetReference()
     endif
-    if loc_alias.GetReference() == loc_target
-        if _markerRefreshPending
-            _markerRefreshPending = False
-            RefreshStage10Marker()
+    if loc_target && loc_chest && loc_target == loc_chest
+        if loc_chestAlias.GetReference() != loc_chest
+            loc_chestAlias.ForceRefTo(loc_chest)
+            Debug.Trace("GooBelt: filling the Dwemer Control chest marker alias")
+            return
+        endif
+        if !DwemerControl.IsObjectiveDisplayed(11)
+            if DwemerControl.IsObjectiveDisplayed(10)
+                DwemerControl.SetObjectiveDisplayed(10, False)
+            endif
+            DwemerControl.SetObjectiveDisplayed(11, True)
+            Debug.Trace("GooBelt: showing the Dwemer Control chest objective")
         endif
         return
     endif
-    loc_alias.ForceRefTo(loc_target)
-    _markerRefreshPending = True
-    Debug.Trace("GooBelt: moved the Dwemer Control marker to its cell target")
+    if !DwemerControl.IsObjectiveDisplayed(10)
+        if DwemerControl.IsObjectiveDisplayed(11)
+            DwemerControl.SetObjectiveDisplayed(11, False)
+        endif
+        DwemerControl.SetObjectiveDisplayed(10, True)
+        Debug.Trace("GooBelt: showing the Dwemer Control door objective")
+    endif
 EndFunction
 
 ; True while the player is in Alftand's location (Alftand01 and Alftand02 share it).
@@ -145,18 +154,6 @@ ObjectReference Function MarkerTarget()
         return loc_door
     endif
     return GooBelt_Utils.AlftandMapMarker()
-EndFunction
-
-; Re-displays the stage-10 objective while it is shown so the compass and map pick up the alias's new reference.
-Function RefreshStage10Marker()
-    if !DwemerControl || !DwemerControl.IsRunning() || DwemerControl.GetStage() != 10
-        return
-    endif
-    if !DwemerControl.IsObjectiveDisplayed(10)
-        return
-    endif
-    DwemerControl.SetObjectiveDisplayed(10, False)
-    DwemerControl.SetObjectiveDisplayed(10, True)
 EndFunction
 
 ; Adds exactly one implant to the Alftand chest when it is still findable and the player holds neither copy.
@@ -259,5 +256,7 @@ Function AdvanceToFound()
     DwemerControl.SetStage(20)
     DwemerControl.SetObjectiveCompleted(10, True)
     DwemerControl.SetObjectiveDisplayed(10, False)
+    DwemerControl.SetObjectiveCompleted(11, True)
+    DwemerControl.SetObjectiveDisplayed(11, False)
     DwemerControl.SetObjectiveDisplayed(20, True)
 EndFunction

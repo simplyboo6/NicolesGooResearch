@@ -151,6 +151,15 @@ internal static partial class NicoleMarriageVerifier
             !System.Text.RegularExpressions.Regex.IsMatch(quest, @"^\w+\[\]\s+(?:Property\s+)?\w+", System.Text.RegularExpressions.RegexOptions.Multiline));
 
         var controller = Read("GooBelt_QuestController");
+        context.Check("the Black catsuit fallback force-removes a leftover copy before the replacement catsuit locks",
+            controller.Contains("Function ForceRemoveStuckPiece(Actor akNicole, Armor akInventory, Armor akRendered)", StringComparison.Ordinal)
+            && controller.Contains("GooBelt_Utils.SetIgnoreUnequip(akNicole, akInventory)", StringComparison.Ordinal)
+            && controller.Contains("loc_device.removeDevice(akNicole)", StringComparison.Ordinal)
+            && controller.Contains("akNicole.UnequipItem(akRendered, False, True)", StringComparison.Ordinal)
+            && controller.Contains("akNicole.RemoveItem(akRendered, loc_rendered, True)", StringComparison.Ordinal)
+            && controller.Contains("akNicole.RemoveItem(akInventory, loc_inventory, True)", StringComparison.Ordinal)
+            && controller.Contains("if loc_redDue\n            ForceRemoveStuckPiece(loc_nicole, NicoleBlackCatsuitInventory, NicoleBlackCatsuitRendered)", StringComparison.Ordinal)
+            && controller.Contains("WearNicolePiece(akNicole, NicoleBlackCatsuitInventory, NicoleBlackCatsuitRendered, False)\n    ForceRemoveStuckPiece(akNicole, NicoleBlackCatsuitInventory, NicoleBlackCatsuitRendered)", StringComparison.Ordinal));
         context.Check("EquipNicoleSet's first branch is the stored choices once the controls are unlocked (the stage-based set is the fallback)",
             controller.Contains("    if loc_chosenSet\n        EquipNicoleChosenSet(loc_nicole)\n    elseif IsSoulGooOutfitDue() || IsRedOutfitDue()", StringComparison.Ordinal)
             && controller.Contains("Bool Function AreNicoleControlsUnlocked()", StringComparison.Ordinal)

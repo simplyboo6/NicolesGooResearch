@@ -124,14 +124,20 @@ internal static class DwemerControl
         quest.Stages.Add(Stage(100, "Nicole thinks the device was an attempt to control the Snow Elves. The device is part of me now.", complete: true));
 
         quest.Objectives.Add(Objective(10, "Search the Alftand Animonculory for anything unusual", 2));
+        quest.Objectives.Add(Objective(11, "Search the Alftand Animonculory for anything unusual", 1));
         quest.Objectives.Add(Objective(20, "Talk to Nicole", 0));
 
         quest.Aliases.Add(NicoleAlias(0));
-        var chest = ForcedReference(1, "Chest", GameForms.AlftandAnimonculoryChest);
-        chest.Flags = QuestAlias.Flag.Optional;
+        // The chest objective target is filled by the manager while its cell is loaded; a temp forced alias stays empty
+        // outside the cell. The door objective target is the persistent door and never changes.
+        var chest = new QuestAlias
+        {
+            ID = 1,
+            Name = "Chest",
+            Type = QuestAlias.TypeEnum.Reference,
+            Flags = QuestAlias.Flag.Optional,
+        };
         quest.Aliases.Add(chest);
-        // The stage-10 marker: the Animonculory's persistent door back to the Glacial Ruins, which exists before the
-        // chest's temporary reference and cell load. The manager swaps the alias to the chest while inside the cell.
         var alftand = ForcedReference(2, "Alftand", GameForms.AlftandAnimonculoryDoor);
         alftand.Flags = QuestAlias.Flag.Optional;
         quest.Aliases.Add(alftand);
@@ -161,8 +167,13 @@ internal static class DwemerControl
         var player = ForcedReference(0, "Player", GameForms.PlayerRef);
         player.Flags = QuestAlias.Flag.Optional;
         quest.Aliases.Add(player);
-        var chest = ForcedReference(1, "Chest", GameForms.AlftandAnimonculoryChest);
-        chest.Flags = QuestAlias.Flag.Optional;
+        var chest = new QuestAlias
+        {
+            ID = 1,
+            Name = "Chest",
+            Type = QuestAlias.TypeEnum.Reference,
+            Flags = QuestAlias.Flag.Optional,
+        };
         quest.Aliases.Add(chest);
         return quest;
     }

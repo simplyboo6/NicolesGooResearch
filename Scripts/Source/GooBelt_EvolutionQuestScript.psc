@@ -24,9 +24,6 @@ Keyword Property LockableKeyword Auto
 GlobalVariable Property ThresholdOverride Auto
 GlobalVariable Property WardedRecipesUnlocked Auto
 Spell Property AnalysisSpell Auto
-; UD_ModEvolveHitEffect_SPELL from UnforgivingDevices.esp, the spell UD itself casts on a wearer whose device evolves
-; (UD_ModOutcome_Evolution.EvolveExplosion).
-Spell Property EvolveExplosion Auto
 ReferenceAlias Property NicoleAlias Auto
 GooBelt_QuestController Property GooProtection Auto
 
@@ -181,7 +178,7 @@ Function AddExposure(Float afDamage)
 EndFunction
 
 ; Replaces the evolving belt with the Warded belt, like UD's own evolution outcome
-; (UD_ModOutcome_Evolution: destroy the device, cast EvolveExplosion, lock the new device). The plugs
+; (destroy the device, play the conjuration visual, lock the new device). The plugs
 ; and piercing are deliberately left on: the Warded belt is locked over them. Each step checks what is
 ; worn, so running it again after an interrupted attempt carries on.
 Function Evolve()
@@ -208,12 +205,7 @@ Function Evolve()
         return
     endif
 
-    if EvolveExplosion
-        Debug.Trace("GooBelt: Goo Evolution casting " + EvolveExplosion + " on the player")
-        EvolveExplosion.Cast(loc_player)
-    else
-        Debug.Trace("GooBelt: Goo Evolution has no EvolveExplosion spell")
-    endif
+    GooBelt_Utils.CastConjureEffect(loc_player)
 
     ; Lock and move on, like UD_ModOutcome_Evolution: waiting for the belt to be worn delayed the stage by
     ; ~50 s when the Papyrus VM was overloaded in combat. The skip key names the Warded belt, and

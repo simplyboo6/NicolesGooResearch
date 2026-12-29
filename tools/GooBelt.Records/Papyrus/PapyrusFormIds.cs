@@ -30,7 +30,7 @@ internal static class PapyrusFormIds
         new("DdLibsId", GameForms.DdLibsQuest, "Devious Devices' zadLibs quest."),
         new("UdMainId", GameForms.UdCustomDeviceQuest, "Unforgiving Devices' UDCustomDeviceMain quest."),
         new("ConcentratedGooId", GameForms.ConcentratedGoo, "Unforgiving Devices' Concentrated Black Goo ingredient."),
-        new("UdEvolveExplosionSpellId", GameForms.UdEvolveExplosionSpell, "Unforgiving Devices' evolution hit-effect spell, the conjuration effect around a wearer whose device evolves."),
+        new("ConjureSpellId", FormIds.ConjureSpell, "GooBelt's scripted conjuration visual spell."),
         new("WardedMonitorId", FormIds.WardedMonitor, "The Warded monitor quest."),
         new("GuardMonitorId", FormIds.GuardMonitor, "The guard monitor quest."),
         new("GooProtectionQuestId", FormIds.GooProtectionQuest, "The Goo Protection quest."),

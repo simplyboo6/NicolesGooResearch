@@ -34,7 +34,14 @@ internal static partial class Dialogue
                     StageCondition(FormIds.PureGooSuitQuest, CompareOperator.LessThan, 70),
                 ],
                 Prerequisite: StageCondition(main.FormKey, CompareOperator.GreaterThanOrEqualTo, 70),
-                ExtraOfferConditions: [StageCondition(FormIds.PureGooBeltQuest, CompareOperator.GreaterThanOrEqualTo, 100)],
+                ExtraOfferConditions:
+                [
+                    StageCondition(FormIds.PureGooBeltQuest, CompareOperator.GreaterThanOrEqualTo, 100),
+                    // A completed quest is no longer running and stays at stage 100; do not offer the adventure again.
+                    StageCondition(FormIds.PureGooSuitQuest, CompareOperator.LessThan, 100),
+                    // RecipeUnlocked is set by Complete(); also guards a quest whose stage may have been reset.
+                    GlobalCondition(FormIds.SoulGooArmorRecipesUnlocked, CompareOperator.EqualTo, 0),
+                ],
                 // GetQuestRunning, not the stage, so a quest stopped by the wait timeout offers again.
                 Open: () => QuestRunningCondition(FormIds.PureGooSuitQuest, 0),
                 OfferLine: "Could we go on a little adventure together to test it?",

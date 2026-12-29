@@ -37,9 +37,11 @@ The player answers:
 - **"Maybe later"**: Nicole says "Suit yourself. I'll be here when you're ready." The offer stays.
 
 Asking the topic again repeats all five lines. The five-line version shows while this quest is not
-running (`GetQuestRunning`, so a quest stopped by the wait timeout offers again); while it runs,
-before stage 70, the topic gives the original four lines. Once stage 70 is reached the topic is retired,
-because she no longer wears the black suit.
+running and has not completed (`GetQuestRunning == 0`, `GetStage < 100`, and
+`GooBelt_SoulGooArmorRecipesUnlocked == 0`, so a quest stopped by the wait timeout offers again);
+while it runs, before stage 70, the topic gives the original four lines. Once stage 70 is reached
+the topic is retired, because she no longer wears the black suit; the completion guards keep the
+offer from returning at stage 100 after the quest is completed.
 
 ## The ruin: Yngol Barrow
 

@@ -889,6 +889,7 @@ Function EquipNicoleSet()
         WearNicolePiece(loc_nicole, NicoleBlackGlovesInventory, NicoleBlackGlovesRendered, !loc_redDue)
         WearNicolePiece(loc_nicole, NicoleBlackBootsInventory, NicoleBlackBootsRendered, !loc_redDue)
         if loc_redDue
+            ForceRemoveStuckPiece(loc_nicole, NicoleBlackCatsuitInventory, NicoleBlackCatsuitRendered)
             WearNicolePiece(loc_nicole, NicoleRedCatsuitInventory, NicoleRedCatsuitRendered, True)
             WearNicolePiece(loc_nicole, NicoleRedGlovesInventory, NicoleRedGlovesRendered, True)
             WearNicolePiece(loc_nicole, NicoleRedBootsInventory, NicoleRedBootsRendered, True)
@@ -967,6 +968,7 @@ Function EquipNicoleChosenSet(Actor akNicole)
     ; The suit is the Light armored pieces of the chosen Color; the old unarmored Black ones come off first, then the other colors' (WearNicoleChoice).
     Int loc_color = GetNicoleChoice(GroupColor)
     WearNicolePiece(akNicole, NicoleBlackCatsuitInventory, NicoleBlackCatsuitRendered, False)
+    ForceRemoveStuckPiece(akNicole, NicoleBlackCatsuitInventory, NicoleBlackCatsuitRendered)
     WearNicoleChoice(akNicole, ColorIfOn(GroupCatsuit, loc_color), NicoleLightBlackCatsuitInventory, NicoleLightBlackCatsuitRendered, \
         NicoleRedCatsuitInventory, NicoleRedCatsuitRendered, NicoleLightWhiteCatsuitInventory, NicoleLightWhiteCatsuitRendered)
     WearNicolePiece(akNicole, NicoleBlackGlovesInventory, NicoleBlackGlovesRendered, False)
@@ -1208,6 +1210,37 @@ EndFunction
 Event OnNicoleDeviceLocked(String asSource, Form akWearer, Form akInventory, Form akRendered)
     GooBelt_Utils.TrackLockedDevice(self, LockedDevicesKey, akWearer, akRendered, MaxTrackedDevices, NicoleRef)
 EndEvent
+
+; Edge-case fallback: the Black Soul-Goo catsuit normally comes off through UD, but if UD leaves it worn (seen 2026-12-29:
+; the unlock never reached UD's unlockDevice and the Red catsuit lock then failed on the old rendered record), remove the
+; leftover copies and UD entry directly before the replacement catsuit is fitted.
+Function ForceRemoveStuckPiece(Actor akNicole, Armor akInventory, Armor akRendered)
+    if !akNicole || !akInventory || !akRendered
+        return
+    endif
+    Int loc_inventory = akNicole.GetItemCount(akInventory)
+    Int loc_rendered = akNicole.GetItemCount(akRendered)
+    if loc_inventory == 0 && loc_rendered == 0
+        return
+    endif
+    Debug.Trace("GooBelt: force-removing stuck " + akInventory + " from Nicole")
+    GooBelt_Utils.SetIgnoreUnequip(akNicole, akInventory)
+    UD_CustomDevice_RenderScript loc_device = GooBelt_Utils.FindUdDevice(akNicole, UDCDmain, akInventory, akRendered)
+    if loc_device
+        loc_device.removeDevice(akNicole)
+        if UDCDmain.isRegistered(akNicole)
+            UDCDmain.getNPCSlot(akNicole).unregisterDevice(loc_device)
+        endif
+    endif
+    if loc_rendered > 0
+        akNicole.UnequipItem(akRendered, False, True)
+        akNicole.RemoveItem(akRendered, loc_rendered, True)
+    endif
+    if loc_inventory > 0
+        akNicole.RemoveItem(akInventory, loc_inventory, True)
+    endif
+    GooBelt_Utils.ClearIgnoreUnequip(akNicole, akInventory)
+EndFunction
 
 ; Locks the inventory item and its rendered device on her through DD's lock flow (so UD registers the device and the authorized
 ; removal finds it), or (abWear False) takes both away through UD's authorized unlock with our removal token, like the player's

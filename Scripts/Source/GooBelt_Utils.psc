@@ -19,25 +19,24 @@ Ingredient Function ConcentratedGoo() Global
     return Game.GetFormFromFile(GooBelt_FormIds.ConcentratedGooId(), GooBelt_FormIds.UnforgivingDevicesPlugin()) as Ingredient
 EndFunction
 
-; UD_ModEvolveHitEffect_SPELL, the spell UD casts on a wearer whose device evolves. Resolved at runtime so the Autonomous
-; Master quest instance needs no new script property.
-Spell Function UdEvolveExplosionSpell() Global
-    return Game.GetFormFromFile(GooBelt_FormIds.UdEvolveExplosionSpellId(), \
-        GooBelt_FormIds.UnforgivingDevicesPlugin()) as Spell
+; GooBelt's visible conjuration pulse, resolved at runtime so the scripts need no new spell property.
+Spell Function ConjureSpell() Global
+    return Game.GetFormFromFile(GooBelt_FormIds.ConjureSpellId(), GooBelt_FormIds.GooBeltPlugin()) as Spell
 EndFunction
 
 ; Plays the conjuration effect around the player for a device a script has just conjured. Callers play it once per
-; successful scripted action and only when a new piece was fitted.
+; successful scripted action and only when a new piece was fitted. The explicit target makes the hit visual land on
+; the player even when the spell's delivery is target-based.
 Function CastConjureEffect(Actor akActor) Global
     if !akActor || akActor != Game.GetPlayer()
         return
     endif
-    Spell loc_spell = UdEvolveExplosionSpell()
+    Spell loc_spell = ConjureSpell()
     if loc_spell
-        Debug.Trace("GooBelt: casting conjuration equip effect " + loc_spell + " on " + akActor)
-        loc_spell.Cast(akActor)
+        Debug.Trace("GooBelt: casting conjuration effect " + loc_spell + " on " + akActor)
+        loc_spell.Cast(akActor, akActor)
     else
-        Debug.Trace("GooBelt: conjuration equip effect spell is unavailable")
+        Debug.Trace("GooBelt: conjuration effect spell is unavailable")
     endif
 EndFunction
 

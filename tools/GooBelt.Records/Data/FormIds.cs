@@ -713,6 +713,10 @@ internal static class FormIds
     public static readonly FormKey DwemerImplantWellnessMagickaAbility = Id(0x000B33);
     public static readonly FormKey DwemerImplantWellnessStaminaAbility = Id(0x000B34);
 
+    // Scripted conjuration visual for Goo Evolution and the Autonomous Master.
+    public static readonly FormKey ConjureEffect = Id(0x000B35);
+    public static readonly FormKey ConjureSpell = Id(0x000B36);
+
     // 0x000B29 was the Dwemer Implant's wellness ObjectEffect, removed in 0.3.214 when the wellness moved to three
     // ability spells; it stays retired, never reuse it.
     // 0x000AEF was the GooBelt_TemperProbe debug global (T-probe 2), removed in 0.3.158 with the tempering feature; it stays retired, never reuse it.

@@ -122,6 +122,7 @@ internal static class GooBeltBuilder
         var dwemer = DwemerControl.BuildRecords(mod, sources);
         var trapped = Quests.BuildTrappedInWardsQuest(mod);
         Evolution.BuildAnalysisSpell(mod, sources.Skyrim);
+        ConjureEffect.Build(mod, sources.Skyrim);
         var monitor = Quests.BuildGuardMonitor(mod, globals, main);
         Quests.BuildWardedMonitor(mod);
         Quests.BuildSoulGooMonitor(mod);

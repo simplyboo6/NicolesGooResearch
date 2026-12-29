@@ -279,8 +279,10 @@ internal static class PureGooSuitVerifier
             && offer?.FormKey == new FormKey(GooBelt, 0x94E) && original?.FormKey == new FormKey(GooBelt, 0x923));
         context.Check("the offer INFO says the four existing lines then the fifth",
             Lines(offer, [.. fourLines, "Could we go on a little adventure together to test it?"]));
-        context.Check("the offer INFO needs The Pure Goo Belt at stage 100 or more and The Pure Goo Suit not running",
+        context.Check("the offer INFO needs The Pure Goo Belt at stage 100 or more, The Pure Goo Suit not running, and below completion",
             HasStage(offer, pureGooBelt, CompareOperator.GreaterThanOrEqualTo, 100) && HasRunning(offer, quest.FormKey, 0)
+            && HasStage(offer, quest.FormKey, CompareOperator.LessThan, 100)
+            && HasGlobal(offer, FormIds.SoulGooArmorRecipesUnlocked, 0)
             && IsSpokenBy(offer, nicole) && HasStage(offer, main!.FormKey, CompareOperator.GreaterThanOrEqualTo, 70) && !IsGoodbye(offer));
         context.Check("the original INFO keeps the four lines and shows only while the suit quest runs before stage 70",
             Lines(original, fourLines)

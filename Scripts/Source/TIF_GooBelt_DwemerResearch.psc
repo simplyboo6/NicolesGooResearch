@@ -20,8 +20,8 @@ Function Fragment_0(ObjectReference akSpeakerRef)
     if loc_quest.GetStage() < 10
         loc_quest.SetStage(10)
     endif
-    loc_quest.SetObjectiveDisplayed(10, True)
     if loc_monitor
         loc_monitor.EnsureMarker()
     endif
+    loc_quest.SetObjectiveDisplayed(10, True)
 EndFunction
