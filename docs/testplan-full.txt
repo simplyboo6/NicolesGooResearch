@@ -2274,8 +2274,10 @@ Dwemer Implant (IM1-IM14)
 --------------------------------
 Console-only device (no recipe). Use a current save; the implant records are
 GooBelt_Implant_Inventory/Rendered (help "Dwemer Implant").
-  IM1  cqf GooBelt_InitQuest InstallImplant. The notification shows, and the
-       implant appears as a worn device in UD's device menu.
+  IM1  cqf GooBelt_InitQuest InstallImplant. The notification shows, the
+       implant appears as a worn device in UD's device menu, and the inventory lists exactly one
+       Dwemer Implant. Active Effects lists Fortify Health, Fortify Magicka and Fortify Stamina
+       exactly once each, source "Dwemer Implant" (not "<Missing Name>").
   IM2  The Special menu has eight buttons: Off, Manual, Auto relief, Auto shock,
        Denial, Set strength, Autonomous Master (index 6), (Back) (index 7). Set
        strength is hidden while an Autonomous Master contract runs. There is no
@@ -2291,7 +2293,10 @@ GooBelt_Implant_Inventory/Rendered (help "Dwemer Implant").
        and stops. It does not fire again until arousal is below 40 and 30 s pass.
   IM5  Auto shock: with no vibration, arousal above 30 OR orgasm progress above
        30% shocks (DD shader/sound) and lowers both; the visible shock plays at
-       most every 3 s. No health is lost.
+       most every 3 s. No health is lost. With OSL Aroused installed, current arousal stays near
+       the 30 threshold while Auto shock runs instead of falling once and climbing back to baseline; the
+       header's Arousal number matches OSL's current arousal. Baseline Arousal and Libido may stay high
+       and should only fall as arousal is held low over time.
   IM6  Denial: while active, no orgasm can finish from the implant or another
        device/scene. The implant vibrates; at 90% orgasm progress it stops,
        shocks once and denies. It resumes below 50% after at least 3 s.
@@ -2310,14 +2315,16 @@ GooBelt_Implant_Inventory/Rendered (help "Dwemer Implant").
   IM9  Try to remove the implant (any route, belted or not). It stays on. Put a
        belt on: the controls are hidden; remove the belt: the controls return
        and the mode is unchanged.
-  IM10 The implant is permanent in play: no menu, key, lockpick, repair or jail
-       route removes it. UD's debug 'Unlock all' can still force it off. The MCM
-       Debug page removes it through the deferred queue; close the MCM and
-       confirm the vibration, orgasm change, shock change and prevent-orgasm
-       flag are cleared.
-  IM11 Save and reload in each mode. The mode and strength survive; Manual and
-       Denial vibration, active Auto relief and Denial's prevent flag re-apply.
-       The one-second ticker restarts and sound returns; timers are not stuck.
+   IM10 The implant is permanent in play: no menu, key, lockpick, repair or jail
+        route removes it. UD's debug 'Unlock all' can still force it off. The MCM
+        Debug page removes it through the deferred queue; close the MCM and
+        confirm the vibration, orgasm change, shock change and prevent-orgasm
+        flag are cleared and the three wellness abilities are gone from Active
+        Effects.
+   IM11 Save and reload in each mode. The mode and strength survive; Manual and
+        Denial vibration, active Auto relief and Denial's prevent flag re-apply.
+        The one-second ticker restarts and sound returns; timers are not stuck.
+        The three wellness abilities are present once each after the reload.
   IM12 Put a belt on while Off. The implant stays Off. Try the same while in
        Denial: orgasm remains prevented and the edge cycle continues.
   IM13 Change the strength in Auto shock and at Denial's edge. The shock's
@@ -2352,9 +2359,10 @@ The MCM needs SkyUI. Settings are per save. Open it under "Nicole's Goo Research
   MC8  Turn the Goo Evolution override on, set a threshold, and start Goo Evolution on a
        fresh run; the quest uses the override. The same for the Pure Goo Belt. Turning an
        override off writes 0 and restores the default formula for the next start.
-  MC9  Debug > Install Dwemer Implant installs the implant. Debug > Stop Dwemer Implant stops all
-       effects and sets Off, including while a belt is worn. Debug > Remove Dwemer Implant
-       queues the removal; close the MCM and confirm it is gone, with no menu hang.
+   MC9  Debug > Install Dwemer Implant installs the implant. Debug > Stop Dwemer Implant stops all
+        effects and sets Off, including while a belt is worn; the wellness abilities stay. Debug >
+        Remove Dwemer Implant queues the removal; close the MCM and confirm it and its wellness
+        abilities are gone, with no menu hang.
   MC10 Debug > Remove Nicole's Ring shows the confirmation, removes the ring, and leaves
        the marriage state and ring-controls flag unchanged. Debug > Install Nicole's Ring
        puts it back and may re-hire Nicole.
@@ -2397,6 +2405,7 @@ Install the implant with the console (IM1). All AM checks are player-only.
        suit and mark and grants Favor. A mark whose snapped point leaves the cell or the
        reachable window is discarded and another attempt is made; the log shows the
        candidate count if all 8 fail. Without PO3 the log notes the mark was not snapped.
+       A worn catsuit or body suit is compatible and does not block Pet.
   AM8  Fail Pet by timing out: the suit stays for the MCM linger (default 3 minutes; set 0
        to remove immediately), no new directive starts during the linger, and it removes at
        expiry. A danger abort removes it at once with no Favor penalty.
@@ -2442,6 +2451,9 @@ Autonomous Master page while a contract is active.
        notice says the Master cannot set it there and nothing starts. Queue Allow
        release there instead: it still starts. Queue Confine outdoors: it is refused
        with a notice and the current task is left running.
+  AM18a Trigger Pet while wearing a catsuit or body suit: it starts normally. Trigger Pet while
+       wearing heavy bondage, another pet suit, or with the pet suit's chest slot occupied: the
+       notice names the conflict and the current task keeps running; no mark or suit is created.
 
 
 Autonomous Master's Steel set (AS1-AS16)
@@ -2501,12 +2513,12 @@ Dwemer Control (DC1-DC12, 0.3.204)
   DC1  Post-suit (The Pure Goo Suit stage 100), ask Nicole "Where will your research go from here?". Five lines;
        the "Dwemer Control" journal starts at stage 10; outside Alftand the marker points at the ruin entrance,
        in the Glacial Ruins at the door to the Animonculory, and the journal still names the Alftand Animonculory.
-  DC1a Inside the Alftand Animonculory the marker switches from the doorway to the entry-bedroom chest. Leave and
-       re-enter (doorway then chest), save/reload inside the cell, and load a pre-fix save at stage 10; each time
-       the marker corrects itself.
-  DC2  Take the implant from the Alftand Animonculory entry-bedroom chest. After the chest menu closes, the three
-       popups play in order, the implant locks, the three Fortify effects show with source "Dwemer Implant", and the
-       quest reaches stage 20.
+  DC1a Inside the Alftand Animonculory the marker switches from the doorway to the entry-bedroom chest and the chest
+       holds exactly one Dwemer Implant. Leave and re-enter (doorway then chest), save/reload inside the cell, and load
+       a pre-fix save at stage 10; each time the marker corrects itself and the untaken implant is present.
+  DC2  Take the implant from the Alftand Animonculory entry-bedroom chest (it holds one copy). After the chest menu closes,
+       the three popups play in order, the implant locks, the inventory lists exactly one Dwemer Implant, the three
+       Fortify effects each show once with source "Dwemer Implant" (not "<Missing Name>"), and the quest reaches stage 20.
   DC3  Talk to Nicole with "Something dug under my skin...". Five lines; the quest completes.
   DC4  Found first after Goo Protection stage 70: no visible quest, the final topic appears once, and no quest is
        created.

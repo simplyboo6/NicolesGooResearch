@@ -133,5 +133,22 @@ internal static class DwemerControlVerifier
         var doorReturn = markerTarget.IndexOf("return loc_door", StringComparison.Ordinal);
         context.Check("MarkerTarget prefers the chest over the door",
             chestReturn >= 0 && doorReturn > chestReturn);
+
+        var seedStart = monitor.IndexOf("Function EnsureChestItem()", StringComparison.Ordinal);
+        var seedEnd = seedStart < 0
+            ? -1
+            : monitor.IndexOf("EndFunction", seedStart, StringComparison.Ordinal);
+        var seed = seedStart >= 0 && seedEnd > seedStart
+            ? monitor[(seedStart + "Function EnsureChestItem()".Length)..seedEnd]
+            : string.Empty;
+        var seedLookup = seed.IndexOf("GooBelt_Utils.AlftandChest()", StringComparison.Ordinal);
+        var seedAlias = seed.IndexOf("ChestAlias.GetReference()", StringComparison.Ordinal);
+        context.Check("EnsureChestItem resolves the chest by ID and only seeds it while its cell is loaded",
+            seedLookup >= 0
+            && seedAlias > seedLookup
+            && seed.Contains("loc_player.GetParentCell()", StringComparison.Ordinal)
+            && seed.Contains("loc_chest.GetParentCell()", StringComparison.Ordinal)
+            && seed.Contains("loc_playerCell != loc_chestCell", StringComparison.Ordinal)
+            && seed.Contains("AddItem(ImplantInventory, 1)", StringComparison.Ordinal));
     }
 }

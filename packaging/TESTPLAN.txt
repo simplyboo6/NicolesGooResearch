@@ -706,6 +706,8 @@ Pet start and cancel (0.3.196; placement 0.3.199)
   Do: in a town or home with open floor, wait for a Pet task.
   Expect: the pet suit locks on, a mark appears 1,200-2,000 units ahead on walkable ground, and only then the popup
       shows. It is about a 60-100 s crawl at the pet-suit speed; the timer is three minutes.
+  Do: wear a catsuit or body suit, then start a Pet task.
+  Expect: it starts normally; the pet suit uses the chest slot and does not conflict with the catsuit's body slots.
   Do: in a safe location with no room for a mark (a very small room), wait for a Pet task.
   Expect: no popup and no suit; Papyrus.0.log has "GooBelt Autonomous Master: Pet cancelled, ... no reachable mark ..."
       and another task is tried about 15 s later.
@@ -730,6 +732,9 @@ Autonomous Master debug triggers (0.3.198; trigger button 0.3.199)
   Expect: the task/denial is refused with a notice after the MCM closes; the release still starts.
   Do: queue Confine outdoors, then queue it indoors.
   Expect: outdoors it is refused with a notice and the current event keeps running; indoors it starts.
+  Do: trigger Pet while wearing a catsuit or body suit, then while wearing heavy bondage or another pet suit.
+  Expect: the catsuit does not block it; the real conflict is refused with a notice naming the reason and the current
+      event keeps running; no mark or suit is created.
   Do: wear any chastity belt with the implant's Special menu available.
   Expect: the menu shows "Sealed by belt" in red and there is no corner notification, whether the menu is opened or a
       sealed mode is clicked.
@@ -854,10 +859,11 @@ Dwemer Control (0.3.204)
       the Alftand Animonculory chest holds one Dwemer Implant.
   Do: enter the Alftand Animonculory, then leave and re-enter it, and save/reload inside it.
   Expect: the marker switches to the entry-bedroom chest inside the cell and back to the doorway outside; the
-      reloaded save corrects itself.
+      reloaded save corrects itself, and the untaken chest holds exactly one Dwemer Implant each time.
   Do: take the implant.
-  Expect: the three popups, then it locks; the three Fortify Health/Magicka/Stamina effects show with source
-      "Dwemer Implant"; the journal says to talk to Nicole.
+  Expect: the three popups, then it locks; the inventory lists exactly one Dwemer Implant; the three
+      Fortify Health/Magicka/Stamina effects each show once with source "Dwemer Implant" (not "<Missing Name>")
+      and survive a save/reload; the journal says to talk to Nicole.
   Do: talk to Nicole with "Something dug under my skin...".
   Expect: five lines; the quest completes.
   Do: on a fresh save, take/equip the implant (or console-install it) before asking the research question, then talk

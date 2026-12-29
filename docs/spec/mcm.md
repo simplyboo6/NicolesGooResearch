@@ -62,8 +62,10 @@ processes the queue from its one-second ticker after the MCM closes; the action
 is cleared on load. A triggered directive replaces the current one without a
 penalty, and directives/denial still refuse to start in combat or a
 dungeon/hostile lair, while a debug Confine also needs an interior cell (a
-release is allowed anywhere). A debug release never consumes an earned release
-credit.
+release is allowed anywhere). A debug Pet reports a pre-start conflict (heavy
+bondage, another pet suit, or its chest slot in use) and leaves the current task
+running; a body suit or catsuit is compatible. A debug release never consumes an
+earned release credit.
 
 The page calls the controller's public API; it does not change a live contract
 except through early release, the linger setting and the debug actions. The
@@ -127,5 +129,5 @@ also checks the Autonomous Master page and its linger setting and the ticker's h
 manager start. `tools/compile-papyrus.sh` compiles the MCM against the pinned SkyUI source; the package
 derives its PEX list from `Scripts/Source`.
 
-- Debug page: install, stop and remove the Dwemer Implant. Install sets the Dwemer Control found global; Stop leaves the implant and its three Fortify effects worn. Removal is authorized and destroys the implant and the enchantment; it works regardless of contract state, as the backup if something is bugged (an active contract then ends on the Master's next tick, which finds no implant).
+- Debug page: install, stop and remove the Dwemer Implant. Install sets the Dwemer Control found global; Stop leaves the implant and its three Fortify effects worn. Removal is authorized and destroys the implant and its wellness abilities; it works regardless of contract state, as the backup if something is bugged (an active contract then ends on the Master's next tick, which finds no implant).
 - Debug page: individual Remove actions for every Autonomous Master’s gear piece (also during a contract), plus the implant. Each action queues and runs after the MCM closes, then destroys that piece.

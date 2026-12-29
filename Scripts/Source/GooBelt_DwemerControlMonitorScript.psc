@@ -171,9 +171,24 @@ Function EnsureChestItem()
     if loc_player.GetItemCount(ImplantInventory) > 0 || (ImplantRendered && loc_player.GetItemCount(ImplantRendered) > 0)
         return
     endif
-    ObjectReference loc_chest = ChestAlias.GetReference()
+    ; The chest alias is forced to a temporary reference, so it stays empty while the cell is unloaded and does not
+    ; refill on its own. Resolve the chest by ID, like MarkerTarget, and only write while its cell is loaded: the watch
+    ; also runs in the Glacial Ruins, which shares AlftandLocation but not the chest's cell.
+    ObjectReference loc_chest = GooBelt_Utils.AlftandChest()
     if !loc_chest
+        loc_chest = ChestAlias.GetReference()
+    endif
+    if !loc_chest
+        Debug.Trace("GooBelt: not seeding the Alftand chest; the chest is missing")
         return
+    endif
+    Cell loc_playerCell = loc_player.GetParentCell()
+    Cell loc_chestCell = loc_chest.GetParentCell()
+    if !loc_playerCell || !loc_chestCell || loc_playerCell != loc_chestCell
+        return
+    endif
+    if ChestAlias && ChestAlias.GetReference() != loc_chest
+        ChestAlias.ForceRefTo(loc_chest)
     endif
     if loc_chest.GetItemCount(ImplantInventory) == 0
         loc_chest.AddItem(ImplantInventory, 1)

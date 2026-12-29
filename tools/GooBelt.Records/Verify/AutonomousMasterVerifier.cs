@@ -407,6 +407,12 @@ internal static class AutonomousMasterVerifier
             && petBody.Contains("not snapped to the navmesh", StringComparison.Ordinal)
             && !petBody.Contains("HasLOS(", StringComparison.Ordinal)
             && source.Contains("aiDirective == DirectivePet && !StartPet(akPlayer)", StringComparison.Ordinal));
+        context.Check("Pet allows body suits and catsuits and refuses only danger, unsafe locations, existing pet suits, heavy bondage or an occupied pet-suit slot",
+            source.Contains("String Function PetBlockReason(Actor akPlayer)", StringComparison.Ordinal)
+            && source.Contains("zad_DeviousHeavyBondage", StringComparison.Ordinal)
+            && source.Contains("PetSuitRendered.GetSlotMask()", StringComparison.Ordinal)
+            && !source.Contains("zad_DeviousSuit", StringComparison.Ordinal)
+            && FunctionBody(source, "Bool Function CanStartPet(Actor akPlayer)").Contains("PetBlockReason(akPlayer) == \"\"", StringComparison.Ordinal));
         context.Check("the bra text is a popup (AutonomousBraFittedMsgId), not a notification",
             source.Contains("AutonomousBraFittedMsgId()", StringComparison.Ordinal)
             && !source.Contains("Notification(\"The bra squeezes", StringComparison.Ordinal));
@@ -577,6 +583,13 @@ internal static class AutonomousMasterVerifier
             && debugBody.IndexOf("loc_action - 1 == DirectiveConfine", StringComparison.Ordinal) is var confineAt
             && confineAt >= 0
             && confineAt < debugBody.LastIndexOf("DebugCancelCurrentTask(akPlayer)", StringComparison.Ordinal));
+        context.Check("a debug Pet trigger reports its pre-start conflict and does not cancel the current event",
+            debugBody.Contains("loc_action - 1 == DirectivePet", StringComparison.Ordinal)
+            && debugBody.Contains("PetBlockReason(akPlayer)", StringComparison.Ordinal)
+            && debugBody.Contains("The Master cannot start a pet task:", StringComparison.Ordinal)
+            && debugBody.IndexOf("loc_action - 1 == DirectivePet", StringComparison.Ordinal) is var petAt
+            && petAt >= 0
+            && petAt < debugBody.LastIndexOf("DebugCancelCurrentTask(akPlayer)", StringComparison.Ordinal));
     }
 
     // The plug and piercing scripts are the only thing between UD's vibrator and the contract: UD must never start them itself, and the

@@ -28,26 +28,34 @@ internal static class ImplantVerifier
             return;
         }
 
-        context.Check("the implant is named and described", !string.IsNullOrWhiteSpace(inventory.Name?.String)
-            && !string.IsNullOrWhiteSpace(inventory.Description?.String));
+        context.Check("the inventory record is named and described and the rendered record is nameless",
+            inventory.Name?.String == "Dwemer Implant"
+            && !string.IsNullOrWhiteSpace(inventory.Description?.String)
+            && string.IsNullOrEmpty(rendered.Name?.String) && rendered.Description is null);
         context.Check("the implant inventory and rendered records have no body slot",
             inventory.BodyTemplate?.FirstPersonFlags == 0 && rendered.BodyTemplate?.FirstPersonFlags == 0);
         context.Check("the implant never adds to carry weight (both records weigh nothing)",
             inventory.Weight == 0f && rendered.Weight == 0f);
-        var enchantment = mod.ObjectEffects.SingleOrDefault(effect => effect.FormKey == FormIds.DwemerImplantEnchantment);
-        context.Check("the implant carries the constant Dwemer Implant enchantment with three +50 Fortify effects",
-            enchantment is not null
-            && enchantment.Name?.String == "Dwemer Implant"
-            && enchantment.EnchantType == ObjectEffect.EnchantTypeEnum.Enchantment
-            && enchantment.CastType == CastType.ConstantEffect
-            && enchantment.TargetType == TargetType.Self
-            && enchantment.Effects.Count == 3
-            && enchantment.Effects.All(effect => effect.Data is { Magnitude: 50f, Area: 0, Duration: 0 })
-            && enchantment.Effects.Select(effect => effect.BaseEffect.FormKeyNullable).SequenceEqual(
-                [FormIds.DwemerImplantFortifyHealth, FormIds.DwemerImplantFortifyMagicka, FormIds.DwemerImplantFortifyStamina]));
-        context.Check("the implant inventory and rendered records link the enchantment",
-            inventory.ObjectEffect.FormKeyNullable == FormIds.DwemerImplantEnchantment
-            && rendered.ObjectEffect.FormKeyNullable == FormIds.DwemerImplantEnchantment);
+        context.Check("neither implant armor carries a constant enchantment; the wellness comes from abilities",
+            inventory.ObjectEffect.FormKeyNullable is null && rendered.ObjectEffect.FormKeyNullable is null);
+        foreach (var (spellKey, effectKey, actorValue) in new[]
+                 {
+                     (FormIds.DwemerImplantWellnessHealthAbility, FormIds.DwemerImplantFortifyHealth, ActorValue.Health),
+                     (FormIds.DwemerImplantWellnessMagickaAbility, FormIds.DwemerImplantFortifyMagicka, ActorValue.Magicka),
+                     (FormIds.DwemerImplantWellnessStaminaAbility, FormIds.DwemerImplantFortifyStamina, ActorValue.Stamina),
+                 })
+        {
+            var spell = mod.Spells.SingleOrDefault(candidate => candidate.FormKey == spellKey);
+            context.Check($"the {actorValue} wellness ability is a constant-self Ability named Dwemer Implant with one +50 effect",
+                spell is not null
+                && spell.Name?.String == "Dwemer Implant"
+                && spell.Type == SpellType.Ability
+                && spell.CastType == CastType.ConstantEffect
+                && spell.TargetType == TargetType.Self
+                && spell.Effects.Count == 1
+                && spell.Effects[0].Data is { Magnitude: 50f, Area: 0, Duration: 0 }
+                && spell.Effects[0].BaseEffect.FormKeyNullable == effectKey);
+        }
         foreach (var (key, actorValue) in new[]
                  {
                      (FormIds.DwemerImplantFortifyHealth, ActorValue.Health),
@@ -269,6 +277,13 @@ internal static class ImplantVerifier
             source.Contains("ShockOrgasmProgress", StringComparison.Ordinal)
             && source.Contains("ShockVisibleSeconds", StringComparison.Ordinal)
             && source.Contains("DenialEdgeProgress", StringComparison.Ordinal));
+        context.Check("Auto shock and the status header read the live framework arousal, not UD's cached OrgasmSystem value",
+            source.Contains("Function WornArousal(Actor akActor)", StringComparison.Ordinal)
+            && source.Contains("OrgasmSystem.UseArousalFallback()", StringComparison.Ordinal)
+            && source.Contains("libs.aroused.GetActorArousal(akActor)", StringComparison.Ordinal)
+            && source.Contains("Float loc_arousal = WornArousal(loc_wearer)", StringComparison.Ordinal)
+            && source.Contains("Round(WornArousal(loc_wearer))", StringComparison.Ordinal)
+            && !source.Contains("Float loc_arousal = OrgasmSystem.GetOrgasmVariable(loc_wearer, 8)", StringComparison.Ordinal));
         context.Check("the special menu shows a dynamic mode/status header",
             source.Contains("_GetSpecialActionsMenuText", StringComparison.Ordinal)
             && source.Contains("ModeName()", StringComparison.Ordinal)
@@ -317,5 +332,24 @@ internal static class ImplantVerifier
             && source.Contains("AutonomousShock", StringComparison.Ordinal));
         context.Check("the implant's shock effect deals no health damage",
             !source.Contains("damageAV(\"Health\"", StringComparison.OrdinalIgnoreCase));
+        context.Check("the render script applies the wellness abilities while worn and removes them when the implant leaves",
+            source.Contains("GooBelt_Utils.EnsureDwemerImplantWellness", StringComparison.Ordinal)
+            && source.Contains("GooBelt_Utils.RemoveDwemerImplantWellness", StringComparison.Ordinal)
+            && source.Contains("Event OnEquipped(Actor akActor)", StringComparison.Ordinal)
+            && source.Contains("Event OnContainerChanged(ObjectReference akNewContainer, ObjectReference akOldContainer)", StringComparison.Ordinal));
+        var utilsPath = Path.Combine(repoRoot, "Scripts", "Source", "GooBelt_Utils.psc");
+        var utils = File.Exists(utilsPath) ? File.ReadAllText(utilsPath) : "";
+        context.Check("GooBelt_Utils resolves and adds or removes the three wellness abilities at runtime",
+            utils.Contains("Function EnsureDwemerImplantWellness(Actor akActor) Global", StringComparison.Ordinal)
+            && utils.Contains("Function RemoveDwemerImplantWellness(Actor akActor) Global", StringComparison.Ordinal)
+            && utils.Contains("DwemerImplantWellnessHealthId()", StringComparison.Ordinal)
+            && utils.Contains("DwemerImplantWellnessMagickaId()", StringComparison.Ordinal)
+            && utils.Contains("DwemerImplantWellnessStaminaId()", StringComparison.Ordinal));
+        var tickerPath = Path.Combine(repoRoot, "Scripts", "Source", "GooBelt_ImplantTickerScript.psc");
+        var ticker = File.Exists(tickerPath) ? File.ReadAllText(tickerPath) : "";
+        context.Check("the one-second implant ticker reconciles the wellness abilities by the rendered item's equip state",
+            ticker.Contains("loc_actor.IsEquipped(ImplantRendered)", StringComparison.Ordinal)
+            && ticker.Contains("GooBelt_Utils.EnsureDwemerImplantWellness(loc_actor)", StringComparison.Ordinal)
+            && ticker.Contains("GooBelt_Utils.RemoveDwemerImplantWellness(loc_actor)", StringComparison.Ordinal));
     }
 }

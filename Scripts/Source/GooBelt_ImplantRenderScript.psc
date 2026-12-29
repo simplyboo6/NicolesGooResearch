@@ -102,7 +102,25 @@ Function InitPostPost()
     elseif _mode == ModeAutoShock
         SetPreventOrgasm()
     endif
+    ; The three constant wellness abilities follow the worn device. Runtime lookups keep old implant instances working;
+    ; the one-second ticker re-adds them if a dispel or a missed init removes them.
+    GooBelt_Utils.EnsureDwemerImplantWellness(loc_wearer)
 EndFunction
+
+Event OnEquipped(Actor akActor)
+    GooBelt_Utils.EnsureDwemerImplantWellness(akActor)
+EndEvent
+
+; The rendered armor can leave the actor without an unequip event we see (removal, transfer, a jail strip). Remove the
+; abilities from the old wearer; a transfer's new actor gets them from its own init.
+Event OnContainerChanged(ObjectReference akNewContainer, ObjectReference akOldContainer)
+    parent.OnContainerChanged(akNewContainer, akOldContainer)
+    Actor loc_old = akOldContainer as Actor
+    Actor loc_new = akNewContainer as Actor
+    if loc_old && loc_old != loc_new
+        GooBelt_Utils.RemoveDwemerImplantWellness(loc_old)
+    endif
+EndEvent
 
 Bool Function IsBeltWorn(Actor akActor)
     return akActor && libs && akActor.WornHasKeyword(libs.zad_DeviousBelt)
@@ -405,7 +423,7 @@ String Function _GetSpecialActionsMenuText()
     loc_res += UDMTF.Text("Strength:" + StrengthName())
     if loc_wearer
         loc_res += UDMTF.LineBreak()
-        loc_res += UDMTF.Text("Arousal: " + Round(OrgasmSystem.GetOrgasmVariable(loc_wearer, 8)) \
+        loc_res += UDMTF.Text("Arousal: " + Round(WornArousal(loc_wearer)) \
             + "   Orgasm progress: " + Round(OrgasmSystem.GetOrgasmProgress(loc_wearer, 1) * 100.0) + "%")
     endif
     if IsBeltWorn(loc_wearer)
@@ -602,6 +620,21 @@ Function OnUpdatePost(Float timePassed)
     FastTick()
 EndFunction
 
+; UD's OrgasmSystem caches its arousal and only refreshes it when UD itself pushes a change. OSL/SLA and other mods
+; move the live value without going through UD, so the shock and relief thresholds must read the framework's arousal.
+Float Function WornArousal(Actor akActor)
+    if !akActor
+        return 0.0
+    endif
+    if !OrgasmSystem.UseArousalFallback() && libs && libs.aroused
+        Float loc_arousal = libs.aroused.GetActorArousal(akActor) as Float
+        if loc_arousal >= 0.0
+            return loc_arousal
+        endif
+    endif
+    return OrgasmSystem.GetOrgasmVariable(akActor, 8)
+EndFunction
+
 ; Runs from UD's device update and from the one-second ticker alias, so the 3 s shock and denial timers are real even
 ; though UD's default device update is 5 s. The Autonomous Master is driven by the ticker alias alone; this function must
 ; not call its Tick(), or the contract's Pet fit and completion waits can be re-entered.
@@ -610,6 +643,7 @@ Function FastTick()
     if !loc_wearer || !libs
         return
     endif
+    GooBelt_Utils.EnsureDwemerImplantWellness(loc_wearer)
 
     Float loc_now = Utility.GetCurrentRealTime()
     if loc_now < _lastRealTime
@@ -624,7 +658,7 @@ Function FastTick()
         return
     endif
 
-    Float loc_arousal = OrgasmSystem.GetOrgasmVariable(loc_wearer, 8)
+    Float loc_arousal = WornArousal(loc_wearer)
     Float loc_progress = OrgasmSystem.GetOrgasmProgress(loc_wearer, 1)
 
     if _mode == ModeManual

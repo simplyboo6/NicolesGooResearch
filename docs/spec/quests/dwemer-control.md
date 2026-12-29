@@ -18,8 +18,8 @@ Dialogue rules and formatting follow [Goo Protection](goo-protection.md#dialogue
 | Manager | Hidden Start Game Enabled `GooBelt_DwemerControlMonitor`, with the final conversation on its own dialogue view |
 | Research topic | Merged into the existing `GooBelt_NicoleResearchTopic`, prompt **"Where will your research go from here?"** |
 | Found-first timing | Available from Goo Protection stage 70 (same as the bra-unlock topic) |
-| Wellness | One constant **Dwemer Implant** enchantment with three visible Fortify effects (+50 Health, Magicka, Stamina) |
-| Removal | The MCM Debug Remove destroys the implant and the enchantment; Stop only stops the implant's modes |
+| Wellness | Three constant **Dwemer Implant** abilities with visible Fortify effects (+50 Health, Magicka, Stamina) |
+| Removal | The MCM Debug Remove destroys the implant and its abilities; Stop only stops the implant's modes |
 | Voice | Ten new Nicole lines; one mood per INFO |
 
 ## Acquisition and the Alftand chest
@@ -27,8 +27,12 @@ Dialogue rules and formatting follow [Goo Protection](goo-protection.md#dialogue
 The implant is placed in the chest by the hidden manager quest, not by a manual cell edit. The chest
 is a vanilla reference in `Alftand Animonculory`; its exact FormKey is probed at implementation and
 added to `Data/GameForms.cs` as `AlftandAnimonculoryChest`. The manager and the visible quest force
-that reference into their chest aliases. Alftand is unowned, so taking the implant is not a crime,
-and the vanilla Alftand/Blackreach quests are unaffected. There is no new Creation Kit cell work.
+that reference into their chest aliases, but the chest is a temporary reference: a forced alias stays
+empty while its cell is unloaded and does not refill on its own. Seeding therefore resolves the chest
+by FormID (`GooBelt_Utils.AlftandChest()`) and only writes while the player and the chest share a
+loaded cell; it force-fills the manager's chest alias when it succeeds. Alftand is unowned, so taking
+the implant is not a crime, and the vanilla Alftand/Blackreach quests are unaffected. There is no new
+Creation Kit cell work.
 
 The manager quest `GooBelt_DwemerControlMonitor` is a hidden Start Game Enabled quest
 (Type None, no stages or objectives). It has:
@@ -42,8 +46,8 @@ On `OnInit`, on every game load, and on every Alftand location event or watch ti
 below), the manager calls `EnsureChestItem()`: if `GooBelt_DwemerImplantFound` is 0 and the player holds neither the inventory
 nor the rendered implant, it adds exactly one `GooBelt_Implant_Inventory` to the chest when the chest
 does not already contain one. A chest reset therefore restores an untaken implant; once the player
-has taken it, the found global prevents a second copy. The manager traces the placement and otherwise
-does nothing (rather than duplicating) while the chest alias is empty or the record is missing. The
+has taken it, the found global prevents a second copy. The manager traces the placement; when the
+chest or its cell is not available it does nothing (rather than duplicating). The
 one-second watch runs only while the player is in `AlftandLocation`, and only while the visible quest
 is at stage 10 or `GooBelt_DwemerImplantFound` is 0; this also seeds the chest for a player who
 enters the Animonculory before starting the quest (found-first path).
@@ -69,8 +73,8 @@ filters for `GooBelt_Implant_Inventory` and ignores a second copy once
    set it to stage 20.
 
 The manager never starts the visible quest. If the lock fails, it traces and leaves the inventory
-item with the player, who can equip it manually; the enchantment applies when the rendered record is
-worn. A failed `zadLibs.LockDevice` sets an internal failure flag so the watch does not retry and
+item with the player, who can equip it manually; the wellness abilities are added when the implant is
+equipped. A failed `zadLibs.LockDevice` sets an internal failure flag so the watch does not retry and
 re-show the popups; a retry remains on load or a new item-add event, and the player can equip the
 item by hand. A chest item's engine Quest Item flag keeps it from being dropped. The three messages are
 `Message` records with the `MessageBox` flag and one "OK" button; they are not dialogue responses,
@@ -90,13 +94,15 @@ The chest is the normal path. The existing MCM Debug **Install Dwemer Implant** 
 three chest popups. A console `player.additem` reaches the manager's `OnItemAdded` if the manager is
 running; otherwise the next load's `EnsureChestItem`/load check sees the implant, sets the global and
 does not add a chest copy. Existing saves that already wear an implant get the found global set on
-load and the enchantment from the record. The MCM Stop action leaves the implant and the enchantment
-in place; the MCM Remove action destroys the implant and therefore the enchantment.
+load and the wellness abilities from the script. The MCM Stop action leaves the implant and its
+abilities in place; the MCM Remove action destroys the implant and therefore the abilities.
 
-## The wellness enchantment
+## The wellness abilities
 
-The implant carries one constant `ObjectEffect` named **Dwemer Implant**
-(`GooBelt_DwemerImplantEnchantment`) with three visible `ValueModifier` effects:
+The implant adds three constant ability spells, each named **Dwemer Implant**
+(`GooBelt_DwemerImplantWellnessHealth`, `GooBelt_DwemerImplantWellnessMagicka` and
+`GooBelt_DwemerImplantWellnessStamina`, `0x000B32`-`0x000B34`), each carrying one visible
+`ValueModifier` effect:
 
 | Effect | Actor value | Magnitude |
 | --- | --- | --- |
@@ -107,19 +113,19 @@ The implant carries one constant `ObjectEffect` named **Dwemer Implant**
 The three `MagicEffect` records are `GooBelt_DwemerImplantFortifyHealth`,
 `GooBelt_DwemerImplantFortifyMagicka` and `GooBelt_DwemerImplantFortifyStamina`. They are
 `ConstantEffect`/`Self`, have no duration or area, are not `HideInUI`, and use no resist value or
-magic skill. The enchantment is attached to the implant's rendered armor (the worn record) and its
-inventory armor (the item card). `MagicDisallowEnchanting` stays on both records; it only prevents
-the player from enchanting the item at an altar, not this preset enchantment.
+magic skill. The ability spells are `SpellType.Ability`/`ConstantEffect`/`Self` with magnitude 50 and
+`ManualCostCalc`. The armor records carry no enchantment and the rendered armor stays nameless (a
+named rendered armor would appear as a second inventory item). `MagicDisallowEnchanting` stays on
+both records; it only prevents the player from enchanting the item at an altar.
 
-While the implant is worn, the player's active magic effects list shows the three Fortify effects
-with **Dwemer Implant** as their source. There is no script add/remove and no `WellnessAbility`
-property on the render script: the effects follow the worn record. The implant's item description
-gains a sentence naming the fortification. The third chest popup describes this effect.
-
-The intended in-game behavior is that the slotless armor's constant enchantment applies. This is an
-open check; if a slotless armor does not apply its enchantment, the fallback is three constant
-abilities named **Dwemer Implant** added by the render script, with the same three effects. The
-fallback is recorded in `PLAN.md` known-unknowns rather than assumed.
+The render script adds the three spells to the wearer from `InitPostPost`, `OnEquipped` and
+`FastTick`; the one-second ticker also adds them while the rendered item is equipped and removes them
+when it is not. The render script removes them when the rendered item leaves the wearer. The
+spell names are the Active Effects source, so each effect is listed once with **Dwemer Implant** as
+its source while worn. The MCM Stop action leaves the implant and the abilities worn; the MCM Remove
+action destroys them with the implant. Console installs get the same abilities. The implant's item
+description gains a sentence naming the fortification, and the third chest popup describes it. The
+in-game source name and the removal/reload behavior are open checks in `PLAN.md`.
 
 ## The merged research topic
 
@@ -240,7 +246,8 @@ cell (before the implant is taken) swaps the door back. Because `Alftand01` and 
 or `GooBelt_DwemerImplantFound` is 0) so the swap also happens on cell changes that keep the same
 location. The same runtime swap heals a quest already
 at stage 10 on a save whose alias was forced to Alftand's surface map marker (`015D4A`), which
-remains only as a last-resort lookup fallback. The chest alias still seeds the chest. The stage-20
+remains only as a last-resort lookup fallback. Chest seeding resolves the chest by the same lookup and
+only writes inside its loaded cell; the manager's chest alias is force-filled on success. The stage-20
 marker points at Nicole. There is no Player alias and no location alias: the stage-10 marker is a
 reference alias, not a location alias, and the objective text names Alftand and the Animonculory
 directly. A console `setstage` changes the stage but runs no script logic.
@@ -282,7 +289,7 @@ New code-owned FormIDs begin at `0x000B22`; the exact allocation is made in
 - the globals `GooBelt_DwemerImplantFound` and `GooBelt_DwemerImplantDiscussed` (0/1, default 0);
 - the three acquisition messages (`GooBelt_DwemerImplantPierceMsg`,
   `GooBelt_DwemerImplantErrorMsg`, `GooBelt_DwemerImplantWellnessMsg`);
-- the enchantment `GooBelt_DwemerImplantEnchantment` and its three magic effects;
+- the three wellness ability spells `0x000B32`-`0x000B34` and their three magic effects;
 - the research INFO `GooBelt_DwemerResearchInfo`;
 - the final topic `GooBelt_DwemerImplantTopic`, its INFO and its branch.
 
@@ -297,8 +304,9 @@ Scripts (flat under `Scripts/Source`):
   running.
 
 There is no `GooBelt_DwemerControlQuestScript`: the visible quest is stage, objective and alias data
-only. There is no wellness code on `GooBelt_ImplantRenderScript`; the enchantment is on the armor
-records. `GooBelt_InitScript.InstallImplant` gains a `GooBelt_DwemerImplantFound` property and sets
+only. `GooBelt_ImplantRenderScript` and the one-second ticker add and remove the wellness abilities,
+with the spell forms resolved at runtime by `GooBelt_Utils` so older implant instances need no new
+property. `GooBelt_InitScript.InstallImplant` gains a `GooBelt_DwemerImplantFound` property and sets
 it; `GooBelt_ImplantTickerScript` gains the manager-start fallback. `GooBelt_Utils` gains
 `DwemerControlMonitor()`, `DwemerControlQuest()`, `AlftandChest()`,
 `AlftandAnimonculoryDoor()` and `AlftandLocation()` lookups. `GameForms` gains
@@ -314,8 +322,8 @@ unchanged. The manager quest is hidden; the visible quest is the only journal en
 ## Persistence and edge cases
 
 - Save/reload at every stage; the found and discussed globals, the chest item, the quest stage and
-  the enchantment all persist. The manager is Start Game Enabled and the ticker restores a missing
-  manager on an older save.
+  the wellness abilities all persist. The manager is Start Game Enabled and the ticker restores a
+  missing manager on an older save.
 - Found first after Goo Protection stage 70: the chest item works, the popups play, the final topic
   appears, no visible quest is created, and the conversation plays once.
 - Found first before Goo Protection stage 70: the implant works, but the final topic waits for
@@ -332,11 +340,11 @@ unchanged. The manager quest is hidden; the visible quest is the only journal en
   uses the found/discussed globals. Console `set GooBelt_DwemerImplantFound to 1` and
   `set GooBelt_DwemerImplantDiscussed to 1` are the debug state overrides.
 - MCM Remove before the conversation: the found global stays 1, so the final conversation remains
-  available; the implant and the enchantment are gone. MCM Stop leaves both.
+  available; the implant and the wellness abilities are gone. MCM Stop leaves both.
 - Chest reset before taking: the manager re-adds one implant. Chest reset after taking: the found
   global prevents a new copy.
-- Duplicate/console implant: the manager does not add a second chest copy; the enchantment is on the
-  shared record.
+- Duplicate/console implant: the manager does not add a second chest copy; the wellness abilities are
+  added by the render script and ticker, and the rendered record stays nameless.
 - Nicole is a follower or at the farmhouse: the final topic is on the manager and appears wherever
   she is. Gagged Nicole uses the existing gag branch first, then the normal menu. The visible quest's
   Nicole alias is `AllowDisabled` for console starts before she is enabled.
@@ -352,15 +360,15 @@ unchanged. The manager quest is hidden; the visible quest is the only journal en
 - Alftand's vanilla quests and respawns: the chest is a vanilla reference and the manager restores
   the item after a reset; it does not edit Alftand's cell or navmesh.
 - Saves made before the quest was added: the manager starts on load, the chest item appears, and an
-  already-worn implant gets the found global and the enchantment on load.
+  already-worn implant gets the found global and the wellness abilities on load.
 
 ## Automated verification
 
 `DwemerControlVerifier` (new) asserts the manager quest and its view, both quests, aliases
 (Nicole, the chest and the optional Animonculory door on the visible quest), globals, messages, the
 exact stage/objective and marker targets (stage 10 at the door/chest alias and stage 20 at Nicole),
-the chest reference, the enchantment and its three effects, the script properties, and the marker
-script sources (door outside, chest inside, objective refresh). Existing verifiers are updated:
+the chest reference, the three wellness ability spells and their effects, the script properties, and
+the marker script sources (door outside, chest inside, objective refresh). Existing verifiers are updated:
 
 - `EspVerifier`: 17 → 19 quests, 18 → 20 globals, 165 → 166 dialogue topics, 25 → 28 messages,
   42 → 43 dialogue branches, 27 → 28 top-level branches; spells stay at 2, magic effects 2 → 5.
@@ -371,11 +379,11 @@ script sources (door outside, chest inside, objective refresh). Existing verifie
   Evolution offer; the final topic joins the
   progress-topic priority list. The Goo Protection view stays at eleven branches; the manager view
   adds the twenty-eighth top-level branch.
-- `ImplantVerifier`: asserts the Dwemer Implant enchantment, the three Fortify effects, +50
-  magnitudes, visible/constant/self, and the rendered/inventory attachment.
+- `ImplantVerifier`: asserts the three Dwemer Implant wellness abilities, the three Fortify effects,
+  +50 magnitudes, visible/constant/self, no armor enchantment and the nameless rendered record.
 - `GooSteelVerifier.VerifyInitQuest`: asserts the found global property on `GooBelt_InitScript`.
 - `McmVerifier`: asserts the ticker's manager start fallback; the Install/Stop/Remove behavior is
-  unchanged apart from the found global and the enchantment.
+  unchanged apart from the found global and the wellness abilities.
 - `VoiceVerifier`: ten new lines, their moods, `tools/voice/lines.json`, the audio files and the
   one-mood-per-INFO rule.
 - `FormIdAudit`: the new block from `0x000B22`; `PapyrusFormIdsVerifier` if the generated file
@@ -436,9 +444,9 @@ popups are not voiced.
   already carries the DD/UD records.
 - No new Creation Kit residue: the chest is a vanilla reference, the item is added by script, and
   no cell, navmesh, mesh or texture is authored.
-- The implant remains slotless, genderless and invisible worn; the enchantment is on the armor
-  records, not a body slot. The implant carries no `zad_Devious` type keyword and does not block or
-  swap other devices.
+- The implant remains slotless, genderless and invisible worn; the wellness comes from ability spells,
+  not a body slot. The implant carries no `zad_Devious` type keyword and does not block or swap other
+  devices.
 - The visible quest is hidden until the research INFO; the hidden manager never appears in the
   journal.
 - Save compatibility: the new Start Game Enabled manager is started by the existing ticker on an

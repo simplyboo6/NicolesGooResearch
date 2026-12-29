@@ -701,7 +701,6 @@ internal static class FormIds
     public static readonly FormKey DwemerImplantPierceMsg = Id(0x000B26);
     public static readonly FormKey DwemerImplantErrorMsg = Id(0x000B27);
     public static readonly FormKey DwemerImplantWellnessMsg = Id(0x000B28);
-    public static readonly FormKey DwemerImplantEnchantment = Id(0x000B29);
     public static readonly FormKey DwemerImplantFortifyHealth = Id(0x000B2A);
     public static readonly FormKey DwemerImplantFortifyMagicka = Id(0x000B2B);
     public static readonly FormKey DwemerImplantFortifyStamina = Id(0x000B2C);
@@ -710,7 +709,12 @@ internal static class FormIds
     public static readonly FormKey DwemerImplantInfo = Id(0x000B2F);
     public static readonly FormKey DwemerImplantBranch = Id(0x000B30);
     public static readonly FormKey DwemerControlView = Id(0x000B31);
+    public static readonly FormKey DwemerImplantWellnessHealthAbility = Id(0x000B32);
+    public static readonly FormKey DwemerImplantWellnessMagickaAbility = Id(0x000B33);
+    public static readonly FormKey DwemerImplantWellnessStaminaAbility = Id(0x000B34);
 
+    // 0x000B29 was the Dwemer Implant's wellness ObjectEffect, removed in 0.3.214 when the wellness moved to three
+    // ability spells; it stays retired, never reuse it.
     // 0x000AEF was the GooBelt_TemperProbe debug global (T-probe 2), removed in 0.3.158 with the tempering feature; it stays retired, never reuse it.
 
     /// <summary>Every FormKey declared above, named fields and computed tables alike.</summary>
@@ -721,7 +725,7 @@ internal static class FormIds
     internal static IReadOnlySet<uint> RetiredIds { get; } = new HashSet<uint>(
         new uint[] { 0x000855, 0x000880, 0x000881, 0x000949, 0x000A2A, 0x000A48, 0x000A80, 0x000A84, 0x000A85, 0x000A8E }
             .Concat(Enumerable.Range(0x000A8F, 3).Select(id => (uint)id))
-            .Concat(new uint[] { 0x000A93, 0x000AA0, 0x000AA1, 0x000AEE, 0x000AEF, 0x0008AB, 0x0008AC, 0x000B00 })
+            .Concat(new uint[] { 0x000A93, 0x000AA0, 0x000AA1, 0x000AEE, 0x000AEF, 0x0008AB, 0x0008AC, 0x000B00, 0x000B29 })
             .Concat(Enumerable.Range(0x0009ED, 0x000A04 - 0x0009ED + 1).Select(id => (uint)id)));
 
     internal static IReadOnlyList<FormKey> All { get; } = BuildAll();

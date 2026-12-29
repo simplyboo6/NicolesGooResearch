@@ -62,7 +62,7 @@ internal static class GameForms
     public static readonly FormKey AlftandLocation = Key(Skyrim, 0x00018EE1);
     // Alftand's persistent surface map marker: the last-resort fallback if the Animonculory doorway is missing.
     public static readonly FormKey AlftandMapMarker = Key(Skyrim, 0x00015D4A);
-    // The vanilla constant-self Fortify effects the Dwemer Implant's enchantment is copied from.
+    // The vanilla constant-self Fortify effects the Dwemer Implant's wellness abilities are copied from.
     public static readonly FormKey EnchFortifyHealthConstantSelf = Key(Skyrim, 0x000493AA);
     public static readonly FormKey EnchFortifyMagickaConstantSelf = Key(Skyrim, 0x00049504);
     public static readonly FormKey EnchFortifyStaminaConstantSelf = Key(Skyrim, 0x00049507);

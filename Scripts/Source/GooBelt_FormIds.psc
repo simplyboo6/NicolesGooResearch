@@ -346,6 +346,21 @@ Int Function DwemerImplantFoundId() Global
     return 0xB24
 EndFunction
 
+; The Dwemer Implant's Fortify Health ability. [GooBelt.esp]
+Int Function DwemerImplantWellnessHealthId() Global
+    return 0xB32
+EndFunction
+
+; The Dwemer Implant's Fortify Magicka ability. [GooBelt.esp]
+Int Function DwemerImplantWellnessMagickaId() Global
+    return 0xB33
+EndFunction
+
+; The Dwemer Implant's Fortify Stamina ability. [GooBelt.esp]
+Int Function DwemerImplantWellnessStaminaId() Global
+    return 0xB34
+EndFunction
+
 ; The Alftand Animonculory chest in Skyrim.esm. [Skyrim.esm]
 Int Function AlftandChestId() Global
     return 0x925B4

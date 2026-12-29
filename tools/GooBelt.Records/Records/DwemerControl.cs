@@ -7,7 +7,7 @@ using static GooBelt.Records.BuildHelpers;
 namespace GooBelt.Records;
 
 // Dwemer Control (docs/spec/quests/dwemer-control.md): the hidden manager that seeds the Alftand chest and handles the
-// acquisition, the visible quest that only the post-suit research question starts, and the implant's wellness enchantment.
+// acquisition, the visible quest that only the post-suit research question starts, and the implant's wellness abilities.
 internal sealed record DwemerControlQuests(Quest Manager, Quest Visible);
 
 internal static class DwemerControl
@@ -19,7 +19,7 @@ internal static class DwemerControl
     {
         BuildGlobals(mod);
         BuildMessages(mod);
-        BuildEnchantment(mod, sources);
+        BuildWellnessAbilities(mod, sources);
         var visible = BuildVisibleQuest(mod);
         var manager = BuildManagerQuest(mod);
         return new(manager, visible);
@@ -55,7 +55,7 @@ internal static class DwemerControl
         mod.Messages.Add(message);
     }
 
-    private static void BuildEnchantment(SkyrimMod mod, SourceMods sources)
+    private static void BuildWellnessAbilities(SkyrimMod mod, SourceMods sources)
     {
         CopyFortify(mod, sources.Skyrim, GameForms.EnchFortifyHealthConstantSelf, FormIds.DwemerImplantFortifyHealth,
             "GooBelt_DwemerImplantFortifyHealth", "Fortify Health", "Increases Health by 50 points.");
@@ -64,20 +64,31 @@ internal static class DwemerControl
         CopyFortify(mod, sources.Skyrim, GameForms.EnchFortifyStaminaConstantSelf, FormIds.DwemerImplantFortifyStamina,
             "GooBelt_DwemerImplantFortifyStamina", "Fortify Stamina", "Increases Stamina by 50 points.");
 
-        var enchantment = new ObjectEffect(FormIds.DwemerImplantEnchantment, mod.SkyrimRelease)
-        {
-            EditorID = "GooBelt_DwemerImplantEnchantment",
-            Name = "Dwemer Implant",
-            EnchantType = ObjectEffect.EnchantTypeEnum.Enchantment,
-            CastType = CastType.ConstantEffect,
-            TargetType = TargetType.Self,
-            EnchantmentCost = 202,
-            EnchantmentAmount = 202,
-        };
-        enchantment.Effects.Add(FortifyEffect(FormIds.DwemerImplantFortifyHealth));
-        enchantment.Effects.Add(FortifyEffect(FormIds.DwemerImplantFortifyMagicka));
-        enchantment.Effects.Add(FortifyEffect(FormIds.DwemerImplantFortifyStamina));
-        mod.ObjectEffects.Add(enchantment);
+        AddWellnessAbility(mod, FormIds.DwemerImplantWellnessHealthAbility,
+            "GooBelt_DwemerImplantWellnessHealth", FormIds.DwemerImplantFortifyHealth);
+        AddWellnessAbility(mod, FormIds.DwemerImplantWellnessMagickaAbility,
+            "GooBelt_DwemerImplantWellnessMagicka", FormIds.DwemerImplantFortifyMagicka);
+        AddWellnessAbility(mod, FormIds.DwemerImplantWellnessStaminaAbility,
+            "GooBelt_DwemerImplantWellnessStamina", FormIds.DwemerImplantFortifyStamina);
+    }
+
+    // One constant ability per Fortify effect, all named for the Active Effects source. The render script adds them to
+    // the wearer and removes them when the implant leaves (docs/spec/devices/implant.md "Wellness").
+    private static void AddWellnessAbility(SkyrimMod mod, FormKey key, string editorId, FormKey effect)
+    {
+        var spell = mod.Spells.AddNew().WithFormKey(key);
+        spell.EditorID = editorId;
+        spell.Name = "Dwemer Implant";
+        spell.ObjectBounds = new ObjectBounds();
+        spell.BaseCost = 0;
+        spell.Type = SpellType.Ability;
+        spell.CastType = CastType.ConstantEffect;
+        spell.TargetType = TargetType.Self;
+        spell.ChargeTime = 0f;
+        spell.CastDuration = 0f;
+        spell.Range = 0f;
+        spell.Flags = SpellDataFlag.ManualCostCalc;
+        spell.Effects.Add(FortifyEffect(effect));
     }
 
     private static void CopyFortify(SkyrimMod mod, SkyrimMod skyrim, FormKey sourceKey, FormKey key, string editorId,

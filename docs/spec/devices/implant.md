@@ -24,12 +24,17 @@ path below. There is no recipe.
   the render script's `UD_DeviceKeyword`, never a type keyword on the armor, so it neither blocks
   nor swaps other devices. It extends our `GooBelt_DeviceRenderScript`, so only an authorized
   removal bypasses the guard.
-- **Wellness.** A constant enchantment named **Dwemer Implant** on the inventory and rendered armor
-  carries three visible `ValueModifier` effects: Fortify Health +50, Fortify Magicka +50 and
-  Fortify Stamina +50. While worn, the active magic effects list shows them with the implant as their
-  source. The effects follow the worn record: the MCM Debug Remove destroys them with the implant,
-  while Stop leaves the implant worn. Console installs get the same effects. The item description
-  names the fortification.
+- **Wellness.** Three constant abilities, each named **Dwemer Implant**, carry one visible
+  `ValueModifier` effect: Fortify Health +50, Fortify Magicka +50 and Fortify Stamina +50. The armor
+  records carry no enchantment and the rendered record stays nameless (a named rendered armor shows
+  as a second, non-interactable inventory item). The render script adds the abilities to the wearer
+  and the one-second ticker re-adds them if a dispel removes them; the render script removes them
+  when the rendered item leaves the wearer, and the ticker also removes them when it is no longer
+  equipped, covering an unequip or a removal path that skipped the device events. The spell names
+  supply the Active Effects source, so each effect is listed once with the implant as its source
+  while worn. The MCM Debug Remove destroys them with the implant, while Stop
+  leaves the implant and the abilities worn. Console installs get the same abilities. The item
+  description names the fortification.
 - **A worn chastity belt seals its controls.** While any worn device carries `zad_DeviousBelt`:
   - its controls cannot be changed (no mode or strength change; removal is already impossible);
   - the current mode keeps running (including Auto relief and Denial);
@@ -151,6 +156,15 @@ fixed -35/8 arousal rate and `-2.0` orgasm rate. It lowers arousal and orgasm pr
 not scale with the selected vibration strength. The fixed key refreshes the change instead of stacking
 it. No health damage and no tears.
 
+Auto shock, Auto relief and the status header read the wearer's live arousal from the arousal
+framework (`libs.aroused.GetActorArousal`, which OSL and SexLab Aroused expose through the DD/SLA
+API) instead of UD's cached `OrgasmSystem` value. UD only refreshes that cache when it pushes an
+arousal change itself, so other mods raising arousal would otherwise leave Auto shock blind and it
+would stop shocking while the real value climbed back. With OSL Aroused, the live value is the
+current OSL arousal; Baseline Arousal and Libido are OSL state values that a single shock does not
+lower. Holding current arousal below Libido is what makes Libido fall over time, and a raised
+baseline returns when the devices or states that raised it are removed.
+
 ## Autonomous Master contract
 
 The implant is also the host for the **Autonomous Master** contract: a text-only,
@@ -167,13 +181,15 @@ implant to Off.
   belt, bra, plug, piercing, suit or collar, and DD's hider does not touch it.
 - It is not a Warded or Pure-Goo cover and is not put back by the Warded monitor.
 - Orgasm, arousal and the prevent-orgasm flag use `OrgasmSystem`, the same system UD's own vibrators
-  and shock effects use.
+  and shock effects use. The arousal thresholds and status read the live framework value through
+  `libs.aroused.GetActorArousal` when an external arousal mod is active, because UD's `OrgasmSystem`
+  arousal is only a cache of the values UD itself changed.
 
 ## Verification
 
 `ImplantVerifier` asserts the records, the exact keyword sets, the engine Quest Item flag, the
-scripts and their properties, the eight menu buttons, the **Dwemer Implant** enchantment and its
-three Fortify effects, and the script source's belt control seal, Auto relief cycle, Denial
+scripts and their properties, the eight menu buttons, the three **Dwemer Implant** wellness abilities
+and their Fortify effects, and the script source's belt control seal, Auto relief cycle, Denial
 prevent-orgasm flag, shock cadence, dynamic status header and absence of health damage. The focused
 gate is `tools/quick-check.sh`; the full gate is `tools/build-package.sh <version>`.
 
@@ -183,9 +199,11 @@ gate is `tools/quick-check.sh`; the full gate is `tools/build-package.sh <versio
   reset until it has been taken.
 - The implant equips, survives a save reload, is invisible worn, and cannot be removed by any
   player route (belted or not).
+- The player's inventory lists exactly one **Dwemer Implant** while it is worn.
 - The three Fortify effects appear in the active magic effects list with source **Dwemer Implant**
-  while worn; the slotless armor's enchantment applies in game; the +50 is removed with the implant
-  and survives a save reload.
+  while worn, exactly once each; the abilities are added on equip and survive a save reload.
+- The +50 is removed with the implant (MCM Remove or console removal) and stays while the implant is
+  worn after MCM Stop; a console `dispelallspells` is repaired within one second.
 - The UD device menu exposes the Special button; the dynamic header shows the mode, state, strength,
   arousal and progress.
 - Strength 3 feels like a standard vibrating genital piercing; strength 5 is stronger and uses the

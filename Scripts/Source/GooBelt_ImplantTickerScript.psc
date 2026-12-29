@@ -43,5 +43,14 @@ Event OnUpdate()
             loc_implant.FastTick()
         endif
     endif
+    ; The wellness abilities follow the rendered item being equipped. The render script adds them on equip and on every
+    ; FastTick; this is the safety net that removes them after an unequip or a removal path that skipped the device events.
+    if loc_actor && ImplantRendered
+        if loc_actor.IsEquipped(ImplantRendered)
+            GooBelt_Utils.EnsureDwemerImplantWellness(loc_actor)
+        else
+            GooBelt_Utils.RemoveDwemerImplantWellness(loc_actor)
+        endif
+    endif
     RegisterForSingleUpdate(1.0)
 EndEvent

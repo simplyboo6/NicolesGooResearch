@@ -79,6 +79,77 @@ Spell Function BondageCombatAbility() Global
         GooBelt_FormIds.GooBeltPlugin()) as Spell
 EndFunction
 
+; The Dwemer Implant's three constant wellness abilities. Looked up at runtime so an implant script instance from an
+; older save needs no new property (docs/spec/devices/implant.md "Wellness").
+Spell Function DwemerImplantWellnessHealth() Global
+    return Game.GetFormFromFile(GooBelt_FormIds.DwemerImplantWellnessHealthId(), \
+        GooBelt_FormIds.GooBeltPlugin()) as Spell
+EndFunction
+
+Spell Function DwemerImplantWellnessMagicka() Global
+    return Game.GetFormFromFile(GooBelt_FormIds.DwemerImplantWellnessMagickaId(), \
+        GooBelt_FormIds.GooBeltPlugin()) as Spell
+EndFunction
+
+Spell Function DwemerImplantWellnessStamina() Global
+    return Game.GetFormFromFile(GooBelt_FormIds.DwemerImplantWellnessStaminaId(), \
+        GooBelt_FormIds.GooBeltPlugin()) as Spell
+EndFunction
+
+; Adds each ability the actor lacks. The implant render script calls this while the device is worn and its one-second
+; ticker calls it as a safety net, so a dispel or a missed init is repaired within a second.
+Function EnsureDwemerImplantWellness(Actor akActor) Global
+    if !akActor
+        return
+    endif
+    Bool loc_added = False
+    Spell loc_health = DwemerImplantWellnessHealth()
+    if loc_health && !akActor.HasSpell(loc_health)
+        akActor.AddSpell(loc_health, False)
+        loc_added = True
+    endif
+    Spell loc_magicka = DwemerImplantWellnessMagicka()
+    if loc_magicka && !akActor.HasSpell(loc_magicka)
+        akActor.AddSpell(loc_magicka, False)
+        loc_added = True
+    endif
+    Spell loc_stamina = DwemerImplantWellnessStamina()
+    if loc_stamina && !akActor.HasSpell(loc_stamina)
+        akActor.AddSpell(loc_stamina, False)
+        loc_added = True
+    endif
+    if loc_added
+        Debug.Trace("GooBelt: added the Dwemer Implant wellness abilities to " + akActor)
+    endif
+EndFunction
+
+; Removes each ability the actor has; the no-op when the spell is already absent keeps the ticker and the unequip
+; handlers safe to run together.
+Function RemoveDwemerImplantWellness(Actor akActor) Global
+    if !akActor
+        return
+    endif
+    Bool loc_removed = False
+    Spell loc_health = DwemerImplantWellnessHealth()
+    if loc_health && akActor.HasSpell(loc_health)
+        akActor.RemoveSpell(loc_health)
+        loc_removed = True
+    endif
+    Spell loc_magicka = DwemerImplantWellnessMagicka()
+    if loc_magicka && akActor.HasSpell(loc_magicka)
+        akActor.RemoveSpell(loc_magicka)
+        loc_removed = True
+    endif
+    Spell loc_stamina = DwemerImplantWellnessStamina()
+    if loc_stamina && akActor.HasSpell(loc_stamina)
+        akActor.RemoveSpell(loc_stamina)
+        loc_removed = True
+    endif
+    if loc_removed
+        Debug.Trace("GooBelt: removed the Dwemer Implant wellness abilities from " + akActor)
+    endif
+EndFunction
+
 GooBelt_SoulGooMonitorScript Function SoulGooMonitor() Global
     return Game.GetFormFromFile(GooBelt_FormIds.SoulGooMonitorId(), GooBelt_FormIds.GooBeltPlugin()) \
         as GooBelt_SoulGooMonitorScript

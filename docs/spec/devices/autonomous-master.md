@@ -163,7 +163,7 @@ starts in danger; an active one pauses there. There is no Edge directive.
 | Attention | after the call, remain still within a 30 s window | 10 s | reactive stillness, no button |
 | Pet | reach the placed mark within 180 s | within ~150 units of the mark | see below |
 
-Pet is announced only once it has really started (mark placed and suit fitted). If it is cancelled (a pre-start conflict, no visible mark, or a failed suit fit) nothing is shown, the reason goes to `Papyrus.0.log` and the next task is tried after 15 s. Placement waits up to 1 s for each candidate mark's 3D before the line-of-sight test.
+Pet is announced only once it has really started (mark placed and suit fitted). If it is cancelled (a pre-start conflict, no visible mark, or a failed suit fit) nothing is shown, the reason goes to `Papyrus.0.log` and the next task is tried after 15 s. The MCM debug trigger is the exception: a pre-start Pet conflict is reported in a notification and the current task keeps running. Placement waits up to 1 s for each candidate mark's 3D before the line-of-sight test.
 
 Every directive is announced by one popup, "The Autonomous Master: <instruction>" (Pet: "crawl to the glowing mark within three minutes."); Pet shows no separate notification.
 
@@ -230,7 +230,7 @@ and resumes after a load. The duration is the MCM value
 **Safety abort** (combat, a dungeon/hostile location, or death): remove the suit, mark and linger immediately, with no Favor penalty.
 If the suit is force-removed during the task, the **Pet task only** fails; the contract continues and the no-penalty path removes the mark and clears the directive without awarding Favor. Leaving the safe cell/location or losing the mark is an ordinary failure, not a safety abort.
 
-The suit can coexist with the rest of the Autonomous Master's set unless a real body-slot conflict exists; if a conflicting suit/heavy bondage is already worn, Pet is skipped.
+The suit occupies the chest slot (46), so the rest of the Autonomous Master's set and any body suit or catsuit (body/forearm/calf slots) coexist with it. Pet is skipped only when heavy bondage or another pet suit is worn, or when the pet suit's own chest slot is already occupied.
 
 ## Teasing, denial and earned orgasms
 

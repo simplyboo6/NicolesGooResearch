@@ -24,8 +24,6 @@ internal static partial class Items
             value: 250,
             weight: 0f,
             firstPersonFlags: (BipedObjectFlag)0);
-        inventory.ObjectEffect = new FormLinkNullable<IObjectEffectGetter>(FormIds.DwemerImplantEnchantment);
-
         SetKeywords(
             inventory,
             [
@@ -51,6 +49,8 @@ internal static partial class Items
         inventory.VirtualMachineAdapter = BuildHelpers.Adapter(equipScript);
 
         var rendered = mod.Armors.AddNew().WithFormKey(FormIds.ImplantRendered);
+        // Nameless like every rendered device: a named rendered record appears as a second, non-interactable copy in the
+        // player's inventory while it is equipped. The wellness comes from the ability spells the render script adds.
         SetArmorBase(
             rendered,
             "GooBelt_Implant_Rendered",
@@ -59,7 +59,6 @@ internal static partial class Items
             value: 275,
             weight: 0f,
             firstPersonFlags: (BipedObjectFlag)0);
-        rendered.ObjectEffect = new FormLinkNullable<IObjectEffectGetter>(FormIds.DwemerImplantEnchantment);
 
         SetKeywords(
             rendered,

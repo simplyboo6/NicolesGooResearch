@@ -1328,6 +1328,14 @@ Function ProcessDebugAction(Actor akPlayer)
             return
         endif
     endif
+    ; Pet has its own pre-start conflicts; report them and leave the current event alone.
+    if loc_action >= 2 && loc_action <= 7 && loc_action - 1 == DirectivePet
+        String loc_petReason = PetBlockReason(akPlayer)
+        if loc_petReason != ""
+            Debug.Notification("The Master cannot start a pet task: " + loc_petReason + ".")
+            return
+        endif
+    endif
     DebugCancelCurrentTask(akPlayer)
     if loc_action == DebugActionDenial
         StartDenial(akPlayer)
@@ -1336,7 +1344,9 @@ Function ProcessDebugAction(Actor akPlayer)
     elseif loc_action == DebugActionRandom
         StartDirective(akPlayer)
     elseif loc_action >= 2 && loc_action <= 7
-        StartDirectiveKind(akPlayer, loc_action - 1)
+        if !StartDirectiveKind(akPlayer, loc_action - 1) && loc_action - 1 == DirectivePet
+            Debug.Notification("The Master could not set up the pet task; see the log.")
+        endif
     endif
 EndFunction
 
@@ -1655,16 +1665,33 @@ Bool Function PetTaskSafe(Actor akPlayer)
     return loc_petCell && akPlayer.GetParentCell() == loc_petCell
 EndFunction
 
-Bool Function CanStartPet(Actor akPlayer)
-    if InDanger(akPlayer) || !IsSafePetLocation(akPlayer)
-        return False
+; The pet suit occupies the chest slot (46), so body suits and catsuits (body/forearm/calf slots) are compatible.
+; Only real conflicts block Pet. Returns "" when Pet can start; every failure path in StartPet traces this reason.
+String Function PetBlockReason(Actor akPlayer)
+    if InDanger(akPlayer)
+        return "you are in danger"
+    endif
+    if !IsSafePetLocation(akPlayer)
+        return "this is not a safe place"
     endif
     if PetSuitRendered && akPlayer.GetItemCount(PetSuitRendered) > 0
-        return False
+        return "a pet suit is already present"
     endif
     zadLibs loc_libs = GooBelt_Utils.DdLibs()
-    return !loc_libs || (!akPlayer.WornHasKeyword(loc_libs.zad_DeviousHeavyBondage) \
-        && !akPlayer.WornHasKeyword(loc_libs.zad_DeviousSuit))
+    if loc_libs && akPlayer.WornHasKeyword(loc_libs.zad_DeviousHeavyBondage)
+        return "heavy bondage is worn"
+    endif
+    if PetSuitRendered
+        Int loc_slot = PetSuitRendered.GetSlotMask()
+        if loc_slot != 0 && akPlayer.GetWornForm(loc_slot)
+            return "the pet suit's body slot is already in use"
+        endif
+    endif
+    return ""
+EndFunction
+
+Bool Function CanStartPet(Actor akPlayer)
+    return PetBlockReason(akPlayer) == ""
 EndFunction
 
 ; True only when the mark is placed and the suit is fitted; every False path has already reset the directive and logged why.
@@ -1672,7 +1699,7 @@ EndFunction
 ; 1,200-2,000 unit crawl take roughly 60-100 s, inside the two-minute target and the three-minute fail window.
 Bool Function StartPet(Actor akPlayer)
     if !CanStartPet(akPlayer)
-        Debug.Trace("GooBelt Autonomous Master: Pet cancelled, CanStartPet is false")
+        Debug.Trace("GooBelt Autonomous Master: Pet cancelled, " + PetBlockReason(akPlayer))
         StorageUtil.SetIntValue(akPlayer, K("Directive"), DirectiveNone)
         StorageUtil.SetFloatValue(akPlayer, K("NextIn"), 15.0)
         return False
