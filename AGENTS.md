@@ -8,7 +8,7 @@ Nicole's Goo Research is an independent Skyrim SE/AE mod (this folder is the mod
 2. `PLAN.md` — current status, feature checklist, decisions, active known-unknowns, open work (in-game tests and unfinished code), and load-bearing verified facts. Follow it; keep its checkboxes/status current and append newly verified facts you learn (with `file:line` evidence).
 3. `BUILDING.md` — build, bootstrap and environment commands. `WORKSPACE.md` — in-repo snapshot of the workspace-level AGENTS.md: sibling-repo build/CI/release facts and the live MO2 path. Keep it in sync when the workspace layout changes.
 4. `docs/mutagen-notes.md` — records-tool commands (`--dump`, `--verify`), versions and verified Mutagen behavior. `assets/ck/README.md` — the manual CK source. `docs/ck-reference.md` — CK how-to. `docs/ck-nicole-face.md` — Nicole's face export.
-5. `CHANGELOG.md` — version and build history; keep history out of the status docs.
+5. Git history (`git log`, `git show`) — version and build history and historical justifications live in commit messages; keep history out of the status docs.
 6. `WORKSPACE.local.md` (optional, untracked) — machine-local absolute paths (parent folder, game, MO2 instance, SSEEdit, Papyrus log); read it if present.
 
 ## Environment
@@ -36,7 +36,7 @@ Nicole's Goo Research is an independent Skyrim SE/AE mod (this folder is the mod
   currently `Simplyboo6 <sb6@t3s.uk>`) and never pass `--author` or set `GIT_AUTHOR_*`/`GIT_COMMITTER_*`
   to anything else. A local `pre-commit` hook (untracked, `.git/hooks/`) rejects violations;
   do not bypass it with `--no-verify`.
-- **Update `PLAN.md` at batch boundaries, not after every edit.** It is the handoff source of truth: tick feature checkboxes when a batch is complete, append newly verified facts (with `file:line` evidence) to **Verified facts the build relies on**, move resolved items out of **Active known-unknowns**, and refresh **Status** once per batch or session. Version history belongs in `CHANGELOG.md`; do not append it to `AGENTS.md`, `PLAN.md` or `docs/spec/`.
+- **Update `PLAN.md` at batch boundaries, not after every edit.** It is the handoff source of truth: tick feature checkboxes when a batch is complete, append newly verified facts (with `file:line` evidence) to **Verified facts the build relies on**, move resolved items out of **Active known-unknowns**, and refresh **Status** once per batch or session. Version history and historical justifications belong in commit messages; do not append them to `AGENTS.md`, `PLAN.md` or `docs/spec/`.
 
 ## Workflow
 
@@ -55,7 +55,7 @@ These are the maintainer's iteration rules for this repo; follow them by default
 - **One batch = one coherent feature or fix with one acceptance criterion.** Specify the intended records, scripts and verifier assertions first (research once, record verified facts in `PLAN.md` or `docs/mutagen-notes.md`), then make all record, script, verifier and test edits together. Do not regenerate after every individual edit.
 - **Fast check inside the batch.** `tools/quick-check.sh` builds the records tool, regenerates the ESP, and runs the verifier without compiling Papyrus or packaging; `--verify-only` when only verifier code changed. Run it once per batch; re-run only after a fix. If the batch is not green after roughly two fix rounds, stop and re-plan or ask.
 - **One package build per batch, at the end.** `tools/build-package.sh <version>` runs the full gate; `NO_PACKAGE=1` does generate + Papyrus compile + verify without staging or zipping. Do not run `tools/compile-papyrus.sh` or the Mutagen generator separately unless a gate fails. Do not bump the version or build for a single record field, a doc-only edit, or when `quick-check.sh` answers the question.
-- **Never rebuild for docs.** Update `PLAN.md`, `docs/spec/` and `CHANGELOG.md` after the gate, batched at the end; they do not affect the ESP/PEX. Commit code, verifier and tests as one change; the docs/version update may be a separate commit.
+- **Never rebuild for docs.** Update `PLAN.md` and `docs/spec/` after the gate, batched at the end; they do not affect the ESP/PEX. Commit code, verifier and tests as one change; the docs update may be a separate commit, and the commit message carries the version/build history.
 - **Trust the build manifest.** `build-package.sh` prints the verifier result, packaged PEX count/list, ESP hash and ZIP hash. Use that as the iteration report; do not run `sha256sum`, `7z l`, or extract the archive afterward.
 - **The archive PEX list is derived from `Scripts/Source/*.psc`.** Adding a script automatically requires its PEX; a missing PEX fails the build.
 - **Inspect records with `--dump`/`--dump-area`/`--verify`** (`docs/mutagen-notes.md`) only when debugging or when the user asks for record-level detail; do not create ad-hoc Mutagen projects or reload `Skyrim.esm` for routine checks.
@@ -114,6 +114,6 @@ These are the maintainer's iteration rules for this repo; follow them by default
 
 ## Current status
 
-Current state, feature checklists, and verified implementation facts: [`PLAN.md`](PLAN.md). Version
-and build history: [`CHANGELOG.md`](CHANGELOG.md). Open manual/play-test work: the "Open work" section of [`PLAN.md`](PLAN.md)
+Current state, feature checklists, and verified implementation facts: [`PLAN.md`](PLAN.md). Version,
+build history, and historical justifications: git history (`git log`, `git show`). Open manual/play-test work: the "Open work" section of [`PLAN.md`](PLAN.md)
 and [`docs/manual-ck-residue.md`](docs/manual-ck-residue.md).

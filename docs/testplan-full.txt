@@ -667,7 +667,7 @@ Armored Soul-Goo sets (0.3.103; AR1-AR9; docs/spec/devices/soul-goo.md "Armored 
 ----------------------------------------------------------------------------------------
 Setup: a NEW save or freshly spawned pieces. Heavy and Light in Black, Red and White, each a catsuit,
 gloves, ballet boots and hood (24 pieces). Obtained with `player.additem`; list the item IDs from the
-CHANGELOG or the table in docs/spec/devices/soul-goo.md (inventory records 0008C0, 0008C2, ... step 2).
+table in docs/spec/devices/soul-goo.md (inventory records 0008C0, 0008C2, ... step 2).
 
 AR1 — Spawn and look
   Do: `player.additem` every class/color piece and look at each in the inventory (name, 3D preview,

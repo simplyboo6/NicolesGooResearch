@@ -90,7 +90,7 @@ sources.
 - `assets/ck/README.md` — the manual CK source layout.
 - `BUILDING.md` — build commands and prerequisites.
 - `PLAN.md` — implementation status, evidence, known-unknowns, and feature checklists.
-- `CHANGELOG.md` — version and build history.
+- Git history (`git log`, `git show`) — version and build history and historical justifications.
 - `AGENTS.md` — the batch/verification loop contract and review policy.
 - `docs/mutagen-notes.md` — verified Mutagen/record-tool facts and focused inspection commands.
 - `packaging/TESTPLAN.txt` — the shipped ~35-minute smoke test; `docs/testplan-full.txt` — the detailed regression plan (test IDs) and debug/console commands
