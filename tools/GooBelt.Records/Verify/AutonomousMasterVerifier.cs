@@ -351,6 +351,7 @@ internal static class AutonomousMasterVerifier
         }
 
         var source = File.ReadAllText(controller);
+        var utilsSource = File.ReadAllText(Path.Combine(repoRoot, "Scripts", "Source", "GooBelt_Utils.psc"));
         var gearMenu = source.IndexOf("Function ManageAutonomousGear()", StringComparison.Ordinal);
         var gearMenuBody = gearMenu < 0 ? "" : source[gearMenu..source.IndexOf("EndFunction", gearMenu, StringComparison.Ordinal)];
         context.Check("the gear menu loops until Back, acts only on the four purchase buttons and has no all-worn early exit",
@@ -376,6 +377,18 @@ internal static class AutonomousMasterVerifier
             FunctionBody(source, "Function CompleteInternal(Bool abEarly, Bool abDebug)").Contains("ClearGearFitState(", StringComparison.Ordinal)
             && FunctionBody(source, "Function OnLoadReset()").Contains("ClearGearFitState(", StringComparison.Ordinal)
             && FunctionBody(source, "Bool Function StartContract(Int aiEarly, Int aiStrict, Int aiConfine)").Contains("ClearGearFitState(", StringComparison.Ordinal));
+        var startBody = FunctionBody(source, "Bool Function StartContract(Int aiEarly, Int aiStrict, Int aiConfine)");
+        var queueBody = FunctionBody(source, "Function FitQueuedGear(Actor akPlayer, Int aiWhich)");
+        var petStartBody = FunctionBody(source, "Bool Function StartPet(");
+        context.Check("the conjuration equip effect plays once on a contract start that fitted new gear, an optional gear fit and a Pet start, through UD's evolution spell",
+            source.Split("CastConjureEffect(", StringSplitOptions.None).Length - 1 == 3
+            && startBody.Contains("Bool loc_newGear = !loc_hadBelt", StringComparison.Ordinal)
+            && startBody.Contains("if loc_newGear\n        GooBelt_Utils.CastConjureEffect(loc_player)", StringComparison.Ordinal)
+            && queueBody.Contains("GooBelt_Utils.CastConjureEffect(akPlayer)\n            if PayGear", StringComparison.Ordinal)
+            && petStartBody.Contains("GooBelt_Utils.CastConjureEffect(akPlayer)\n    return True", StringComparison.Ordinal)
+            && !FunctionBody(source, "Bool Function FitMandatoryGear(Actor akPlayer)").Contains("CastConjureEffect(", StringComparison.Ordinal)
+            && utilsSource.Contains("Spell Function UdEvolveExplosionSpell()", StringComparison.Ordinal)
+            && utilsSource.Contains("loc_spell.Cast(akActor)", StringComparison.Ordinal));
         var instructionBody = FunctionBody(source, "String Function DirectiveInstruction(Int aiDirective)");
         var directiveNames = System.Text.RegularExpressions.Regex
             .Matches(source, @"^Int Property (Directive\w+) = \d+ AutoReadOnly", System.Text.RegularExpressions.RegexOptions.Multiline)
@@ -431,7 +444,6 @@ internal static class AutonomousMasterVerifier
             && equipSource.Contains("McmRemoveAutonomousGearMsgId()", StringComparison.Ordinal)
             && equipSource.Contains("GooBelt_Utils.EnqueueRemoval(deviceInventory, deviceRendered)", StringComparison.Ordinal)
             && equipSource.Contains("parent.DeviceMenu(msgChoice)", StringComparison.Ordinal));
-        var utilsSource = File.ReadAllText(Path.Combine(repoRoot, "Scripts", "Source", "GooBelt_Utils.psc"));
         context.Check("a scripted removal stops when a newer copy of the device was locked, and one MCM click queues one removal",
             utilsSource.Contains("UD_CustomDevice_RenderScript Function LiveUdDevice(", StringComparison.Ordinal)
             && utilsSource.Contains("loc_replaced = loc_original && loc_live && loc_live != loc_original", StringComparison.Ordinal)

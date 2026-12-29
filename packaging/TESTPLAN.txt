@@ -660,6 +660,12 @@ Implant, MCM and Autonomous Master (IM/MC/AM/AS) — 0.3.190+
       once unless already worn, nipple piercings are free with the bra, and kept/full-set
       Favor is paid. All nine Autonomous pieces refuse key/lockpick/repair/UD-menu removal
       while the contract is active (AS1-AS10).
+  Do: seal a contract from an empty gear set, buy optional gear, start a Pet; then reload and
+      let a removed mandatory piece re-fit.
+  Expect: UD's conjuration effect plays around the player once per action that adds gear
+      (contract seal, optional purchase, Pet start), but not on reload or recovery, nor for
+      Goo Evolution's initial fitting, The Pure Goo Belt/Suit, bondage mode, Nicole's Ring or
+      the Dwemer implant (AM19).
   Do: complete or early-release the contract and remove the belt from the MCM.
   Expect: the reward fires once; the keyless belt is destroyed after the MCM closes; no
       Warded piece is held after completion and nothing is auto-removed.

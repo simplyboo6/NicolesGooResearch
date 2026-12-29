@@ -36,6 +36,11 @@ Int Function ConcentratedGooId() Global
     return 0x1553DF
 EndFunction
 
+; Unforgiving Devices' evolution hit-effect spell, the conjuration effect around a wearer whose device evolves. [UnforgivingDevices.esp]
+Int Function UdEvolveExplosionSpellId() Global
+    return 0x150E9
+EndFunction
+
 ; The Warded monitor quest. [GooBelt.esp]
 Int Function WardedMonitorId() Global
     return 0x86B

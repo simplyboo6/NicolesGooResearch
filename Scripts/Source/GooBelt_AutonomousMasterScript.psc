@@ -554,6 +554,8 @@ Bool Function StartContract(Int aiEarly, Int aiStrict, Int aiConfine)
     endif
 
     Bool loc_hadBelt = GearWorn(BeltRendered)
+    Bool loc_newGear = !loc_hadBelt || !GearWorn(AutonomousPlugVaginalRendered()) \
+        || !GearWorn(AutonomousPlugAnalRendered()) || !GearWorn(AutonomousGenitalPiercingRendered())
     ResetGearFlags(loc_player)
     ClearGearFitState(loc_player)
     AwardKeptGear(loc_player)
@@ -576,6 +578,9 @@ Bool Function StartContract(Int aiEarly, Int aiStrict, Int aiConfine)
     StorageUtil.SetIntValue(loc_player, K("Completed"), 0)
     StorageUtil.SetIntValue(loc_player, K("Active"), 1)
     ActiveState = True
+    if loc_newGear
+        GooBelt_Utils.CastConjureEffect(loc_player)
+    endif
     Debug.Notification("The Autonomous Master's terms are sealed.")
     return True
 EndFunction
@@ -1764,6 +1769,7 @@ Bool Function StartPet(Actor akPlayer)
         StorageUtil.SetFloatValue(akPlayer, K("NextIn"), 15.0)
         return False
     endif
+    GooBelt_Utils.CastConjureEffect(akPlayer)
     return True
 EndFunction
 
@@ -2233,11 +2239,14 @@ Function FitQueuedGear(Actor akPlayer, Int aiWhich)
             Debug.Notification("The Autonomous Master's " + loc_name + " costs 100 Septims.")
         elseif !FitGear(akPlayer, GearInventory(aiWhich), loc_rendered, "Autonomous " + loc_name)
             Debug.Notification("The Autonomous Master's " + loc_name + " would not settle.")
-        elseif PayGear(akPlayer, loc_flag)
-            if aiWhich == 0 && !GearWorn(AutonomousNipplePiercingRendered())
-                FitGear(akPlayer, AutonomousNipplePiercingInventory(), AutonomousNipplePiercingRendered(), "Autonomous nipple piercings")
+        else
+            GooBelt_Utils.CastConjureEffect(akPlayer)
+            if PayGear(akPlayer, loc_flag)
+                if aiWhich == 0 && !GearWorn(AutonomousNipplePiercingRendered())
+                    FitGear(akPlayer, AutonomousNipplePiercingInventory(), AutonomousNipplePiercingRendered(), "Autonomous nipple piercings")
+                endif
+                AwardGearFavor(akPlayer, aiWhich)
             endif
-            AwardGearFavor(akPlayer, aiWhich)
         endif
     endif
     SetGearPending(aiWhich, 0)

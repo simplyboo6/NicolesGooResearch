@@ -300,6 +300,11 @@ piercings use the DD piercing models. No DD art is copied or shipped.
   the item behaves as before (`GooBelt_AutonomousEquipScript.DeviceMenu`).
 - The MCM's Remove actions (including the implant's) are debug options and also work during a contract (scripted removals pass the seal); removing the implant ends the contract on the Master's next tick. The Master
   re-fits a removed mandatory piece (belt, plugs, genital piercing) on its next retry while the contract runs.
+- **Conjuring effect.** The Master's summoning plays UD's `UD_ModEvolveHitEffect_SPELL` around the player once per
+  scripted action that adds a new piece: sealing a contract, buying optional gear (the bra and its free nipple
+  piercings are one action), and starting a Pet. A contract start where the belt and all mandatory gear are already
+  worn plays none, and the tick's mandatory-gear recovery re-fit plays none. `GooBelt_Utils.CastConjureEffect` resolves
+  the spell at runtime; there is no new record or script property.
 - While the belt is worn the implant keeps prevent-orgasm asserted outside a granted release and auto-shocks high
   progress; there are no unauthorized-orgasm penalties.
 

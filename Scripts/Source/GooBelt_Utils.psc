@@ -19,6 +19,28 @@ Ingredient Function ConcentratedGoo() Global
     return Game.GetFormFromFile(GooBelt_FormIds.ConcentratedGooId(), GooBelt_FormIds.UnforgivingDevicesPlugin()) as Ingredient
 EndFunction
 
+; UD_ModEvolveHitEffect_SPELL, the spell UD casts on a wearer whose device evolves. Resolved at runtime so the Autonomous
+; Master quest instance needs no new script property.
+Spell Function UdEvolveExplosionSpell() Global
+    return Game.GetFormFromFile(GooBelt_FormIds.UdEvolveExplosionSpellId(), \
+        GooBelt_FormIds.UnforgivingDevicesPlugin()) as Spell
+EndFunction
+
+; Plays the conjuration effect around the player for a device a script has just conjured. Callers play it once per
+; successful scripted action and only when a new piece was fitted.
+Function CastConjureEffect(Actor akActor) Global
+    if !akActor || akActor != Game.GetPlayer()
+        return
+    endif
+    Spell loc_spell = UdEvolveExplosionSpell()
+    if loc_spell
+        Debug.Trace("GooBelt: casting conjuration equip effect " + loc_spell + " on " + akActor)
+        loc_spell.Cast(akActor)
+    else
+        Debug.Trace("GooBelt: conjuration equip effect spell is unavailable")
+    endif
+EndFunction
+
 GooBelt_WardedMonitorScript Function WardedMonitor() Global
     return Game.GetFormFromFile(GooBelt_FormIds.WardedMonitorId(), GooBelt_FormIds.GooBeltPlugin()) \
         as GooBelt_WardedMonitorScript

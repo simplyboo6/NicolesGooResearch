@@ -2454,6 +2454,21 @@ Autonomous Master page while a contract is active.
   AM18a Trigger Pet while wearing a catsuit or body suit: it starts normally. Trigger Pet while
        wearing heavy bondage, another pet suit, or with the pet suit's chest slot occupied: the
        notice names the conflict and the current task keeps running; no mark or suit is created.
+  AM19 Scripted conjuration effect:
+       Do: with no Autonomous gear worn, seal a contract.
+       Expect: one conjuration effect around the player after the belt, plugs and piercing have
+       fitted (UD's evolution effect, not one per piece); Papyrus.0.log has one
+       "GooBelt: casting conjuration equip effect" trace.
+       Do: buy the bra (with its free nipple piercings), then buy another optional piece, then
+       start a Pet.
+       Expect: one effect per action (the bra and nipple piercings share one), with one trace each.
+       Do: start another contract while wearing the Master's belt and mandatory gear, remove one
+       mandatory piece and let the tick's mandatory-gear recovery re-fit it, and reload mid-contract.
+       Expect: no effect for gear that was already worn, the recovery re-fit, or the reload.
+       Do: let Goo Evolution's fitting finish, fit The Pure Goo Belt or Suit, engage bondage mode,
+       put on Nicole's Ring, and acquire the Dwemer implant.
+       Expect: no conjuration effect for any of those physical fittings/formations. Goo Evolution's
+       belt transformation still plays its one UD evolve effect as in E6.
 
 
 Autonomous Master's Steel set (AS1-AS16)

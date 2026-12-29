@@ -88,6 +88,20 @@ The seven Blocking lines: Goo Protection stage 65 (`GooBelt_NicoleGooDoneTopic`)
 Evolution stages 20 and 50 (`GooBelt_EvolutionBriefingTopic`, `GooBelt_EvolutionResultTopic`) and The Pure Goo
 Suit stage 50 (`GooBelt_PureGooSuitTestTopic`).
 
+### Scripted conjuration effect
+
+A device a script conjures wears the same visual as an Unforgiving Devices evolution: UD's
+`UD_ModEvolveHitEffect_SPELL` (`UnforgivingDevices.esp` `0x0150E9`), self-cast on the player.
+`GooBelt_Utils.CastConjureEffect` resolves the spell at runtime and plays it once per successful
+scripted action, only when that action fitted at least one new piece. Goo Evolution's belt
+transformation already casts the same spell through its `EvolveExplosion` property.
+
+Included: the Autonomous Master's summoned contract gear, optional gear and Pet suit, and Goo
+Evolution's belt transformation. Excluded because the plot has the device physically fitted or
+formed rather than conjured: Goo Evolution's initial fitting, The Pure Goo Belt and The Pure Goo
+Suit (Nicole fits them), bondage mode (the goo forms over the wearer), Nicole's Ring, the Dwemer
+Implant, NPC equipment, manual equips, and repair, jail-recovery, load-retry or re-lock paths.
+
 ## Record and FormID Conventions
 
 `tools/GooBelt.Records/Data/FormIds.cs` (named `FormKey` fields) is the single list of code-owned record IDs and

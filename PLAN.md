@@ -6,9 +6,9 @@ environment commands: `BUILDING.md`; live MO2 path and sibling-repo facts: `WORK
 
 ## Status
 
-Last packaged build 0.3.214 (`dwemer-control-marker-interior`): verifier PASS 10597, 91 PEX, ESP sha256
+Last packaged build 0.3.215 (`main`): verifier PASS 10598, 91 PEX, ESP sha256
 `2785460192cffa258ea99d742c5f9eab2beba30ad74b467d88d58053de369983`, ZIP sha256
-`62d9276c0969a1ae6c2dc2a1972746b2c5ce0d432512798ff78b46006af5cd82`; the version history and package gates are in
+`8ab05ef83ddf2b9ac85f8dd39ffee13343b4a69d8bd03095e2374cf8e32939b8`; the version history and package gates are in
 `CHANGELOG.md`. Only part of the mod has been play-tested: the open in-game checks are listed in "Open work" below, with
 their steps in `docs/testplan-full.txt` and the shipped smoke run `packaging/TESTPLAN.txt`.
 
@@ -316,9 +316,13 @@ in `packaging/TESTPLAN.txt`. One reviewer pass run (2026-11-25), findings applie
     orgasm at any contract end, and Favor-bought days credited to `ServedDays`; the Favor "Allow an orgasm" purchase stays.
     The 0.3.201 fixes add a `skyrim.esm` form fallback for pre-0.3.200 controller instances and credit the debug Complete's
     unserved remainder to `ServedDays`.
-  - [ ] In-game acceptance (TESTPLAN AM1-AM18): options, early release while belted, strictness/confinement, danger pause,
+  - [x] Scripted conjuration effect (0.3.215): `GooBelt_Utils.CastConjureEffect` plays UD's `UD_ModEvolveHitEffect_SPELL`
+    around the player once per Autonomous Master action that adds new gear (contract seal, optional purchase, Pet start).
+    Goo Evolution's transformation already casts the same spell; physical fittings/formations and recovery paths are
+    excluded (`docs/spec/conventions.md` "Scripted conjuration effect").
+  - [ ] In-game acceptance (TESTPLAN AM1-AM19): options, early release while belted, strictness/confinement, danger pause,
     Pet/linger/abort, UD plug widgets, Warded hold/bonuses, the level/days gold reward (including Favor-bought days) with
-    no forced orgasm, keyless belt removal, save/reload and the debug triggers.
+    no forced orgasm, keyless belt removal, save/reload, the debug triggers and the conjuration effect.
 - [ ] **Dwemer Control (`docs/spec/quests/dwemer-control.md`):** built in 0.3.204; in-game acceptance open. The visible quest
   starts from the post-Pure-Goo-Suit research question; the found-first conversation is available from Goo Protection stage 70 when the implant is worn and lives on the hidden manager quest; the implant is findable in the Alftand Animonculory chest from game start; the implant carries three **Dwemer Implant** wellness abilities
   with three visible Fortify effects (+50 Health, Magicka and Stamina).
@@ -1681,6 +1685,7 @@ conditions and fragment code: `docs/nicoles-ring-probes.md`. HearthFires/Dawngua
 - **Pet speed and mark placement (0.3.199):** the pet suit keeps DD Expansion's `zadx_EnchHobbleSkirt` enchantment; its `zadx_effForcedWalk` effect carries `zadNG_EffectWalk`, so DD NG's movement manager caps the player at `Movement.afMaxSpeed` (20 units/s default; input `afMaxSpeedMult` 0.15, sprint 0.4) (`DeviousDevicesNG/src/MovementManager.cpp:46-50`, `include/Hooks.h:104-113`, `dist/SKSE/Plugins/DeviousDevices.ini:61-69`). `StartPet` (`GooBelt_AutonomousMasterScript.psc:1640`) places 1,200-2,000 units ahead in a 120° arc, snaps to the navmesh with PO3, requires the same cell and a snapped distance of 1,000-2,400, and never uses `HasLOS` (camera-clipped); the 180 s timer leaves a 3-minute fail window while the mark is a 60-100 s crawl. Without PO3 the mark is not snapped and `StartPet` traces that so the log explains an unreachable mark.
 - **Gold completion reward (0.3.200):** `TryReward` (`GooBelt_AutonomousMasterScript.psc:668`) grants `Round((75 + 15 × PlayerLevel + 100 × ServedDays) × RewardMult)` gold (`:50-52`, `:683-689`) and no longer calls `ForceOrgasm` or adds an afterglow; the paid release (`BuyOrgasm` `:907`, `StartRelease` `:1402`) is unchanged. `RemoveDayForFavor` (`:934`) adds the removed time to `ServedDays` (`:948`), so Favor-bought days increase the payout. The level term approximates one full ~10-device UD Abadon set: the installed UD's GOLD+ "Rewarding with gold" preset Ground tier is `5,25,1,5` (A + B × device level; `UD_ModOutcome_AddGold.psc:52`, `DataStrOffset = 7` in `UD_ModOutcome.psc:51`) and `UD_Level` tracks the wearer's level (`UD_CustomDevice_RenderScript.psc:152,963-972`), so ~5 GOLD+ devices average `75 + 15 × level`. 0.3.201 adds a `skyrim.esm` `GetFormFromFile(0x0000000F)` fallback for controller instances created before the `Gold` VMAD property existed (their saved instance never picked it up), and `CompleteDebug` credits the unserved remainder to `ServedDays` so the MCM button pays the full formula.
 - **Counts:** 190 armors, 23 messages, 17 quests, 14 globals, 15 ARMAs, 5 keywords, 7 textures, 34 recipes, 2 spells, 2 MGEF; `BondageVerifier` 47, `WardedLockoutVerifier` 57. The MCM has four pages (Implant, Autonomous Master, Quests, Debug).
+- **Conjuration effect (0.3.215):** `GooBelt_Utils.CastConjureEffect` resolves `UD_ModEvolveHitEffect_SPELL` (`UnforgivingDevices.esp` `0x0150E9`) at runtime through `GooBelt_FormIds.UdEvolveExplosionSpellId` and self-casts it on the player. The spell record itself is a self FireAndForget spell with a 2 s `UD_ModEvolveHitEffect_ME` (`0x0150E7`) effect: a zero-magnitude Stamina ValueModifier, `NoMagnitude`/`NoArea`/`HideInUI`, with the hit shader/art, so it is a visual. `GooBelt_AutonomousMasterScript` calls it once per action that fits a new piece (contract seal at `StartContract`, optional gear at `FitQueuedGear`, Pet at `StartPet`); `AutonomousMasterVerifier` checks exactly those three call sites. No new record or script property is added; Goo Evolution's belt swap keeps its existing `EvolveExplosion` cast of the same spell.
 
 ### Goo Vibrating Implant (0.3.180)
 
