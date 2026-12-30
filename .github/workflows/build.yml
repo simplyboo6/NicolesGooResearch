@@ -1,9 +1,9 @@
 name: Build MO2 package
 
 on:
-  # Branches only: publishing a release also pushes its tag, which would build twice.
+  # Pull requests cover other branches and the release event covers tags, so neither builds twice.
   push:
-    branches: ["**"]
+    branches: [main]
   pull_request:
   release:
     types: [published]
