@@ -1,8 +1,12 @@
 name: Build MO2 package
 
 on:
+  # Branches only: publishing a release also pushes its tag, which would build twice.
   push:
+    branches: ["**"]
   pull_request:
+  release:
+    types: [published]
   workflow_dispatch:
 
 permissions:
@@ -28,6 +32,19 @@ jobs:
         # Container jobs default to sh.
         shell: bash
     steps:
+      # A release's tag sets the package version; every other build gets a CI version.
+      - name: Set version
+        run: |
+          version="0.0.0-ci.$GITHUB_RUN_NUMBER"
+          if [[ "$GITHUB_EVENT_NAME" == release ]]; then
+            version="${GITHUB_REF_NAME#v}"
+            if [[ ! "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+              echo "error: release tags must look like v0.3.227, got '$GITHUB_REF_NAME'" >&2
+              exit 1
+            fi
+          fi
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+
       - name: Check out repository
         uses: actions/checkout@v4
 
@@ -72,8 +89,6 @@ jobs:
         run: tools/bootstrap-deps.sh --pin
 
       - name: Build package
-        env:
-          VERSION: 0.0.0-ci.${{ github.run_number }}
         run: tools/build-package.sh "$VERSION"
 
       - name: Upload MO2 package
@@ -82,3 +97,25 @@ jobs:
           name: NicolesGooResearch-${{ github.run_number }}.zip
           path: build/NicolesGooResearch-*.zip
           if-no-files-found: error
+
+  # Attaches the ZIP to the release that started this run. Runs on a hosted runner so the self-hosted one never gets
+  # a token with write access.
+  attach-to-release:
+    if: github.event_name == 'release'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download MO2 package
+        uses: actions/download-artifact@v4
+        with:
+          name: NicolesGooResearch-${{ github.run_number }}.zip
+          path: dist
+
+      - name: Attach package to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        # --clobber lets a re-run replace its own ZIP.
+        run: gh release upload "$GITHUB_REF_NAME" dist/*.zip --clobber
