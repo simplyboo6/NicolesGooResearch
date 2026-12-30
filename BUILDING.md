@@ -227,14 +227,13 @@ Ubuntu, with `.NET` installed by `actions/setup-dotnet`, then uploads the ZIP
 as a build artifact. The pinned checkouts are fetched into the workspace at
 `tools/deps` (there is no separate cache).
 
-The package job needs the game's `Skyrim.esm` available on the runner:
-GitHub and Gitea *hosted* runners have no game files, so use a self-hosted
-runner or a step that places the file before the build. `GOOBELT_SKYRIM_SOURCE`
-must point at an existing file on that runner, not at a path from a developer
-machine; the workflow checks it up front and fails fast when it is wrong. A
-copy at `tools/deps/Skyrim.esm` works too, but `actions/checkout`'s clean
-removes one left over from a previous run, so it has to be placed again every
-time.
+The package job needs the game's `Skyrim.esm`, which hosted runners do not have,
+so it uses a self-hosted Linux x64 runner with Docker installed and the master at
+`/opt/Skyrim.esm`. The job runs in an Ubuntu 22.04 container; the workflow mounts
+the master read-only and sets `GOOBELT_SKYRIM_SOURCE` to it. The workflow checks
+the path up front and fails fast when it is wrong. If the file is missing on the
+host, Docker creates a directory at that path instead: remove that directory
+before placing the file.
 
 External source revisions are pinned by `tools/deps.lock`; update that file
 deliberately when moving to newer UD/DDNG/PAPYRUS revisions, then run

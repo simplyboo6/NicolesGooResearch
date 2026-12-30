@@ -10,7 +10,20 @@ permissions:
 
 jobs:
   build:
-    runs-on: ubuntu-22.04
+    # Needs a self-hosted runner with Docker and the game's Skyrim.esm at /opt/Skyrim.esm (BUILDING.md "CI").
+    runs-on: [self-hosted, linux, x64]
+    container:
+      image: catthehacker/ubuntu:act-22.04
+      volumes:
+        - /opt/Skyrim.esm:/opt/Skyrim.esm:ro
+    env:
+      GOOBELT_SKYRIM_SOURCE: /opt/Skyrim.esm
+      # The runner's default HOME is a mount owned by the host user, where Wine refuses to create a prefix.
+      HOME: /root
+    defaults:
+      run:
+        # Container jobs default to sh.
+        shell: bash
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -23,7 +36,7 @@ jobs:
               exit 1
             fi
           elif [[ ! -f tools/deps/Skyrim.esm ]]; then
-            echo "error: Skyrim.esm source is not configured. The GOOBELT_SKYRIM_SOURCE repository variable must point at the runner's Skyrim.esm (or place a copy at tools/deps/Skyrim.esm)." >&2
+            echo "error: Skyrim.esm source is not configured. The job's GOOBELT_SKYRIM_SOURCE must point at the runner's Skyrim.esm (or place a copy at tools/deps/Skyrim.esm)." >&2
             exit 1
           fi
 
