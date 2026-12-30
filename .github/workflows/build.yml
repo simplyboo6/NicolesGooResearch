@@ -16,7 +16,10 @@ jobs:
       image: docker.gitea.com/runner-images:ubuntu-22.04
       volumes:
         - /opt/Skyrim.esm:/opt/Skyrim.esm:ro
+        # xwin's SDK, vcpkg and its binary cache, kept on the runner host between runs.
+        - /opt/goobelt-native-cache:/opt/goobelt-native-cache
     env:
+      GOOBELT_NATIVE_CACHE: /opt/goobelt-native-cache
       GOOBELT_SKYRIM_SOURCE: /opt/Skyrim.esm
       # The runner's default HOME is a mount owned by the host user, where Wine refuses to create a prefix.
       HOME: /root
@@ -61,13 +64,6 @@ jobs:
           sudo /tmp/llvm.sh 19
           # clang-cl is in clang-tools-19, which llvm.sh does not install by default.
           sudo apt-get install -y --no-install-recommends clang-tools-19 lld-19 llvm-19 cmake ninja-build
-
-      # xwin's downloaded SDK, vcpkg and its binary cache; keyed on everything that decides what they hold.
-      - name: Cache native toolchain
-        uses: actions/cache@v4
-        with:
-          path: ~/.cache/goobelt-native
-          key: goobelt-native-${{ runner.os }}-${{ hashFiles('native/vcpkg.json', 'native/vcpkg-configuration.json', 'native/vcpkg-ports/**', 'tools/build-native.sh') }}
 
       - name: Set up native toolchain
         run: tools/build-native.sh --setup

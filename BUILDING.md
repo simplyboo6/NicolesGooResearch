@@ -235,6 +235,10 @@ the path up front and fails fast when it is wrong. If the file is missing on the
 host, Docker creates a directory at that path instead: remove that directory
 before placing the file.
 
+The native toolchain cache (about 3 GB) is `/opt/goobelt-native-cache` on the runner
+host, which Docker creates on the first run and every branch shares. Nothing
+expires it; delete the directory to force a clean toolchain setup.
+
 External source revisions are pinned by `tools/deps.lock`; update that file
 deliberately when moving to newer UD/DDNG/PAPYRUS revisions, then run
 `tools/bootstrap-deps.sh --refresh` locally.

@@ -50,13 +50,19 @@ setup() {
     if [[ ! -d "$CACHE/winsysroot/VC/Tools/MSVC" ]]; then
         # The winsysroot layout lets clang-cl and lld-link find everything with one /winsysroot flag; MS arch names
         # (x64) are what that layout expects. Symlinks stay on for the SDK's mixed-case include names.
+        # Splat beside the final path and move it, so an interrupted run is not mistaken for a finished SDK. The unpack
+        # directory goes too because splat moves files out of it.
+        rm -rf "$CACHE/winsysroot" "$CACHE/winsysroot.tmp" "$CACHE/xwin-cache/unpack"
         "$CACHE/bin/xwin" --accept-license --cache-dir "$CACHE/xwin-cache" --http-retry 3 \
-            splat --use-winsysroot-style --preserve-ms-arch-notation --output "$CACHE/winsysroot"
+            splat --use-winsysroot-style --preserve-ms-arch-notation --output "$CACHE/winsysroot.tmp"
+        mv "$CACHE/winsysroot.tmp" "$CACHE/winsysroot"
     fi
-    if [[ ! -x "$CACHE/vcpkg/vcpkg" ]]; then
+    # The commit check makes a persistent cache follow a changed pin.
+    if [[ ! -x "$CACHE/vcpkg/vcpkg" ]] || [[ "$(git -C "$CACHE/vcpkg" rev-parse HEAD)" != "$VCPKG_COMMIT" ]]; then
         if [[ ! -d "$CACHE/vcpkg/.git" ]]; then
             git clone https://github.com/microsoft/vcpkg.git "$CACHE/vcpkg"
         fi
+        git -C "$CACHE/vcpkg" cat-file -e "$VCPKG_COMMIT^{commit}" 2>/dev/null || git -C "$CACHE/vcpkg" fetch --quiet origin
         git -C "$CACHE/vcpkg" checkout --quiet "$VCPKG_COMMIT"
         "$CACHE/vcpkg/bootstrap-vcpkg.sh" -disableMetrics
     fi
