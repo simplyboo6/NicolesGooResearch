@@ -239,6 +239,11 @@ The native toolchain cache (about 3 GB) is `/opt/goobelt-native-cache` on the ru
 host, which Docker creates on the first run and every branch shares. Nothing
 expires it; delete the directory to force a clean toolchain setup.
 
+To release, publish a release on GitHub with a new `v<major>.<minor>.<patch>` tag
+(`v0.3.227` builds version `0.3.227`). That starts the build, and a second job on a
+GitHub-hosted runner then attaches the ZIP to the release. Saving a draft does not
+start a build. See `AGENTS.md` "Before any public release" first.
+
 External source revisions are pinned by `tools/deps.lock`; update that file
 deliberately when moving to newer UD/DDNG/PAPYRUS revisions, then run
 `tools/bootstrap-deps.sh --refresh` locally.
