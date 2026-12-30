@@ -13,7 +13,7 @@ jobs:
     # Needs a self-hosted runner with Docker and the game's Skyrim.esm at /opt/Skyrim.esm (BUILDING.md "CI").
     runs-on: [self-hosted, linux, x64]
     container:
-      image: catthehacker/ubuntu:act-22.04
+      image: docker.gitea.com/runner-images:ubuntu-22.04
       volumes:
         - /opt/Skyrim.esm:/opt/Skyrim.esm:ro
     env:
